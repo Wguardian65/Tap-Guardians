@@ -41,8 +41,21 @@ export class SaveManager {
   }
 
   migrate(data) {
-    // Phase 1: only v1. Future phases bump saveVersion here.
     if (data.saveVersion < 1) data.saveVersion = 1;
+    if (data.saveVersion < 2) {
+      data.heroes ||= {};
+      data.inventory ||= [];
+      data.equipped ||= {};
+      data.skills ||= {};
+      data.familiars ||= {};
+      data.bestiary ||= {};
+      data.achievements ||= {};
+      data.daily ||= { streak: 0, lastDay: null, claimedDay: 0 };
+      data.rebirthCount ||= 0;
+      data.corruptionLevel ||= 0;
+      data.bonusSkillPoints ||= 0;
+      data.saveVersion = 2;
+    }
     return data;
   }
 

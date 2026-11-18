@@ -1,50 +1,63 @@
 # Shatterborn — Development Log
 
-## Completed
+Version **1.0.0** — Phases 1–11 foundation complete as a single static Phaser 3 game.
+
+## Completed by phase
 
 ### Phase 1 — Core Foundation
-
-- Static project structure (HTML/CSS/JS modules, Phaser 3 CDN)
-- Boot splash, portrait shell, Forgotten Forest battlefield
-- Tap combat, HP bars, damage numbers, gold, autosave
-- Procedural character/monsters; locked later-phase nav tabs
+Tap combat, Forgotten Forest battlefield, procedural art, gold, autosave.
 
 ### Phase 2 — Progression
+Stages, bosses (timer / fail / retry), character upgrades + quantity controls.
 
-- Stage advancement after 5 normal kills
-- Boss every 5th stage (10× HP, 6× gold, 30s timer, entrance flash)
-- Boss fail retreats to previous stage; **Challenge Boss** retry (keeps gold)
-- Character upgrades (tap damage) with x1 / x10 / x100 / MAX
-- Upgrade panel above bottom nav (outside combat hit zone)
-- Gold economy + exponential cost/damage growth in `config.js`
-- HUD: stage progress, best stage, tap damage, boss timer
+### Phase 3 — Realmwalkers
+Eight heroes with unlock costs, DPS intervals, milestones, Heroes tab, auto-attacks in battle.
 
-## Unfinished (later phases)
+### Phase 4 — Equipment
+Relic drops (boss/normal), rarities, eight slots, equip/salvage, weapon mastery XP on tap.
 
-- Realmwalkers (Phase 3)
-- Relics / inventory (Phase 4)
-- Skills / Path of Ascension (Phase 5)
-- Rebirth (Phase 6)
-- Familiars, Bestiary, Weapon Mastery, Achievements (Phase 7+)
-- Audio / final artwork
+### Phase 5 — Skills
+Six active abilities (stage-gated, cooldowns, buffs/DoT/burst) + Path of Ascension skill tree.
 
-## Known issues / limitations
+### Phase 6 — Rebirth
+Unlocks at highest stage 100; Soul Shards; resets gold/stage/temp levels; keeps gear/skills/unlocks.
 
-- Only Forgotten Forest region content so far (stages scale endlessly with same roster)
-- Region boss name (Hollow King) reserved for stage 50 multiples
-- Name customization UI not exposed yet
-- Procedural placeholder art
+### Phase 7 — Collections
+Familiars (stage unlock + active slot), Bestiary kill tracking (+1 tap at 100 kills/type), achievements + aether rewards, weapon mastery store.
 
-## How to test Phase 2
+### Phase 8 — Advanced
+Ten regions (endless after 500), Corruption levels, six Realm Rifts with modifiers.
 
-1. Serve folder: `python3 -m http.server 3847 --bind 127.0.0.1`
-2. Clear old save if needed (DevTools → Application → Local Storage) or play fresh.
-3. Kill 5 monsters → stage advances; toast confirms.
-4. Reach stage 5 → boss appears with timer; defeat or let timer expire.
-5. On fail → retreated stage + Challenge Boss button; gold unchanged.
-6. Buy upgrades with x1/x10; confirm tap damage rises and costs scale.
-7. Refresh → stage, gold, level, damage restore.
+### Phase 9 — Saving / Offline / Daily
+Autosave + backup, offline gold from hero DPS (8h cap), Daily Offerings, export/reset in More tab, save migration v2.
 
-## Recommended next phase
+### Phase 10 — Visual polish
+Boss flashes, ability bar, hero/familiar dots, region particle tints, reduced-motion setting hook.
 
-**Phase 3 — Realmwalkers** (after Phase 2 is confirmed): hero recruitment, auto-attacks, upgrades, hero UI.
+### Phase 11 — Optimization
+Object-pooled damage numbers, particle reuse on kill, FPS target config, tab overlay instead of extra scenes, modular systems bundle.
+
+## Known limitations
+
+- Procedural placeholder art (no external sprites/audio yet)
+- Relic/skill UI is list-based (functional, not final boutique UX)
+- Rifts apply combat modifiers but are not separate dungeon maps
+- Crafting / Orders / multiplayer called out as future — not implemented
+- Name customization still defaults to “Shatterborn”
+
+## Test checklist
+
+1. Fresh load → recruit Aldric → see auto DPS
+2. Reach stage 5 boss → kill or fail + Challenge Boss
+3. Get a relic drop → equip in Relics tab
+4. Spend skill points after stage 10+
+5. Leave tab open 20s+, reload → offline gold popup (if heroes unlocked)
+6. Claim Daily Offering once per calendar day
+7. At stage 100+, Rebirth → shards + reset stage
+
+## Next ideas (post-1.0)
+
+- Real artwork / SFX
+- Deeper rift dungeon scenes
+- Crafting materials pipeline
+- Cloud save / accounts

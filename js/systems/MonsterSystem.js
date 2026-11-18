@@ -9,7 +9,10 @@ export class MonsterSystem {
 
   spawnForCurrentStage() {
     const stage = this.state.data.stage;
-    const stats = monsterStatsForStage(stage, { forceBoss: isBossStage(stage) });
+    const stats = monsterStatsForStage(stage, {
+      forceBoss: isBossStage(stage),
+      corruption: this.state.data.corruptionLevel || 0,
+    });
     this.current = {
       ...stats,
       maxHealth: stats.health,
@@ -19,7 +22,7 @@ export class MonsterSystem {
     return this.current;
   }
 
-  applyDamage(amount) {
+  applyDamage(amount, { goldScaler } = {}) {
     if (!this.current || this.current.dying || this.current.health <= 0) {
       return { killed: false, overkill: 0 };
     }
@@ -28,7 +31,8 @@ export class MonsterSystem {
     if (this.current.health <= 0) {
       this.current.dying = true;
       this.current.health = 0;
-      const gold = this.current.gold;
+      let gold = this.current.gold;
+      if (goldScaler) gold = goldScaler(gold);
       const wasBoss = !!this.current.isBoss;
       this.state.addGold(gold);
       this.state.data.totalMonstersDefeated += 1;

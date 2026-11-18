@@ -1,2 +1,84 @@
-/** Placeholder data file for Phase 5 skills. Not used in Phase 1. */
-export const SKILLS = [];
+/** Active abilities + Path of Ascension nodes. */
+export const ABILITIES = [
+  {
+    id: 'shattering_strike',
+    name: 'Shattering Strike',
+    desc: 'Massive instant damage.',
+    unlockStage: 3,
+    cooldown: 20,
+    duration: 0,
+    kind: 'burst',
+    mult: 25,
+  },
+  {
+    id: 'realm_fury',
+    name: 'Realm Fury',
+    desc: 'Multiplies tap damage briefly.',
+    unlockStage: 8,
+    cooldown: 35,
+    duration: 8,
+    kind: 'tapMult',
+    mult: 3,
+  },
+  {
+    id: 'phantom_assault',
+    name: 'Phantom Assault',
+    desc: 'Raises critical chance.',
+    unlockStage: 15,
+    cooldown: 40,
+    duration: 10,
+    kind: 'critChance',
+    mult: 0.25,
+  },
+  {
+    id: 'aether_storm',
+    name: 'Aether Storm',
+    desc: 'Magical damage over time.',
+    unlockStage: 25,
+    cooldown: 45,
+    duration: 6,
+    kind: 'dot',
+    mult: 4,
+  },
+  {
+    id: 'soul_harvest',
+    name: 'Soul Harvest',
+    desc: 'Increases gold earned.',
+    unlockStage: 35,
+    cooldown: 50,
+    duration: 12,
+    kind: 'goldMult',
+    mult: 2,
+  },
+  {
+    id: 'call_of_the_fallen',
+    name: 'Call of the Fallen',
+    desc: 'Empowers Realmwalkers.',
+    unlockStage: 45,
+    cooldown: 55,
+    duration: 12,
+    kind: 'heroMult',
+    mult: 2.5,
+  },
+];
+
+export const SKILL_TREE = [
+  { id: 'w1', path: 'warrior', name: 'Iron Will', desc: '+8% tap damage', max: 10, cost: 1, effect: { tapDamage: 0.08 } },
+  { id: 'w2', path: 'warrior', name: 'Heavy Hands', desc: '+5% tap damage', max: 15, cost: 1, effect: { tapDamage: 0.05 }, req: 'w1' },
+  { id: 's1', path: 'shadows', name: 'Keen Edge', desc: '+2% crit chance', max: 10, cost: 1, effect: { critChance: 0.02 } },
+  { id: 's2', path: 'shadows', name: 'Fatal Bloom', desc: '+10% crit damage', max: 10, cost: 1, effect: { critDamage: 0.1 }, req: 's1' },
+  { id: 'a1', path: 'arcane', name: 'Aether Channel', desc: '+10% skill damage', max: 10, cost: 1, effect: { skillDamage: 0.1 } },
+  { id: 'c1', path: 'command', name: 'War Council', desc: '+8% Realmwalker damage', max: 15, cost: 1, effect: { heroDamage: 0.08 } },
+  { id: 'f1', path: 'fortune', name: 'Gilded Path', desc: '+6% gold find', max: 15, cost: 1, effect: { goldFind: 0.06 } },
+  { id: 'e1', path: 'eternity', name: 'Shard Memory', desc: '+5% Soul Shards from Rebirth', max: 10, cost: 2, effect: { soulShardGain: 0.05 } },
+  { id: 'e2', path: 'eternity', name: 'Eternal Spark', desc: '+4% permanent tap damage', max: 20, cost: 2, effect: { tapDamage: 0.04 }, req: 'e1' },
+];
+
+export const SKILL_PATHS = [
+  { id: 'warrior', name: 'Path of the Warrior' },
+  { id: 'shadows', name: 'Path of Shadows' },
+  { id: 'arcane', name: 'Path of the Arcane' },
+  { id: 'command', name: 'Path of Command' },
+  { id: 'fortune', name: 'Path of Fortune' },
+  { id: 'eternity', name: 'Path of Eternity' },
+];

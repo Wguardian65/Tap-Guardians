@@ -1,9 +1,8 @@
 import { BALANCE, GAME } from '../config.js';
 
-/** Central mutable state for Shatterborn. Systems mutate this; UI reads it. */
 export function createInitialState() {
   return {
-    saveVersion: 1,
+    saveVersion: 2,
     gameVersion: GAME.version,
     playerName: BALANCE.playerName,
     playerLevel: BALANCE.playerLevel,
@@ -21,14 +20,32 @@ export function createInitialState() {
     pendingBossStage: null,
     upgradeQtyMode: 1,
     regionId: 'forgotten_forest',
+    heroes: {},
+    inventory: [],
+    equipped: {},
+    weaponMastery: {},
+    skills: {},
+    abilityLevels: {},
+    familiars: {},
+    activeFamiliar: null,
+    familiarSlots: 1,
+    bestiary: {},
+    achievements: {},
+    daily: { streak: 0, lastDay: null, claimedDay: 0 },
+    rebirthCount: 0,
+    corruptionLevel: 0,
+    activeRift: null,
+    bonusSkillPoints: 0,
     settings: {
       screenShake: true,
       damageNumbers: true,
       particles: true,
       musicVolume: 0.6,
       sfxVolume: 0.8,
+      reducedMotion: false,
     },
     lastSaveAt: Date.now(),
+    lastOfflineClaimAt: null,
   };
 }
 
@@ -39,11 +56,8 @@ export class GameState {
       ...base,
       ...data,
       settings: { ...base.settings, ...(data.settings || {}) },
+      daily: { ...base.daily, ...(data.daily || {}) },
     };
-    // Migrate older Phase 1 saves
-    if (this.data.pendingBossStage === undefined) this.data.pendingBossStage = null;
-    if (this.data.upgradeQtyMode === undefined) this.data.upgradeQtyMode = 1;
-    if (this.data.totalBossesDefeated === undefined) this.data.totalBossesDefeated = 0;
     this.listeners = new Set();
   }
 
@@ -91,6 +105,7 @@ export class GameState {
       ...this.data,
       lastSaveAt: Date.now(),
       gameVersion: GAME.version,
+      saveVersion: 2,
     };
   }
 

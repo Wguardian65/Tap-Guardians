@@ -1,8 +1,8 @@
-/** Global tuning values for Shatterborn. Keep balancing here. */
+/** Global tuning — keep balancing here. */
 export const GAME = {
   name: 'Shatterborn',
   tagline: 'The realm may be broken. Your power is not.',
-  version: '0.2.0',
+  version: '1.0.0',
   saveKey: 'shatterborn_save_v1',
   backupKey: 'shatterborn_save_v1_backup',
   width: 390,
@@ -23,6 +23,17 @@ export const COLORS = {
   hp: 0xba304d,
   hpBg: 0x2a1a28,
   crit: '#ffd76a',
+};
+
+export const RARITY = {
+  common: { id: 'common', name: 'Common', color: '#9aa0a6', mult: 1 },
+  uncommon: { id: 'uncommon', name: 'Uncommon', color: '#3dd68c', mult: 1.15 },
+  rare: { id: 'rare', name: 'Rare', color: '#5b9dff', mult: 1.35 },
+  epic: { id: 'epic', name: 'Epic', color: '#b388ff', mult: 1.6 },
+  legendary: { id: 'legendary', name: 'Legendary', color: '#ff9800', mult: 2.0 },
+  mythic: { id: 'mythic', name: 'Mythic', color: '#ff5252', mult: 2.5 },
+  celestial: { id: 'celestial', name: 'Celestial', color: '#d4af37', mult: 3.0 },
+  corrupted: { id: 'corrupted', name: 'Corrupted', color: '#c77dff', mult: 3.0 },
 };
 
 export const BALANCE = {
@@ -46,6 +57,12 @@ export const BALANCE = {
   upgradeCostGrowth: 1.18,
   upgradeDamageBase: 1,
   upgradeDamageGrowth: 1.05,
+  firstHeroCost: 100,
+  heroUpgradeGrowth: 1.2,
+  rebirthStage: 100,
+  offlineCapHours: 8,
+  relicDropBoss: 0.35,
+  relicDropNormal: 0.02,
   playerName: 'Shatterborn',
 };
 
@@ -55,4 +72,5 @@ export const LAYOUT = {
   combatTop: 112,
   upgradePanelH: 92,
   bottomNavH: 78,
+  abilityBarH: 52,
 };
