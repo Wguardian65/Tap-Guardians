@@ -165,7 +165,8 @@ export function monsterTextureKey(monster) {
 }
 
 export function weaponTextureKey(type) {
-  const key = `weapon-${type || 'sword'}`;
+  const t = type || 'sword';
+  const key = `weapon-${t}`;
   return key;
 }
 

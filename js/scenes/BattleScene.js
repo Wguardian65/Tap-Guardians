@@ -57,27 +57,24 @@ export class BattleScene extends Phaser.Scene {
       stroke: '#000', strokeThickness: 5, align: 'center',
     }).setOrigin(0.5).setDepth(30).setAlpha(0);
 
-    // Player lower-left (Tap Titans Sword Master placement)
-    this.playerHomeX = width * 0.20;
+    // Player + weapon as one unit (Tap Titans: the character swings the blade)
+    this.playerHomeX = width * 0.22;
     this.playerHomeY = this.combatBottom - 4;
-    this.player = this.add.image(this.playerHomeX, this.playerHomeY, 'player')
-      .setOrigin(0.5, 1)
-      .setDisplaySize(132, 176)
+    this.playerBody = this.add.image(0, 0, 'player')
+      .setOrigin(0.45, 0.92)
+      .setDisplaySize(140, 186);
+    this.weapon = this.add.image(42, -88, this.currentWeaponKey())
+      .setOrigin(0.5, 0.92)
+      .setDisplaySize(110, 110)
+      .setAngle(-40);
+    this.player = this.add.container(this.playerHomeX, this.playerHomeY, [this.playerBody, this.weapon])
       .setDepth(12);
-    this.tweens.add({
+    this.weaponRestAngle = -40;
+    this._playerSwingTween = null;
+    this._weaponSwingTween = null;
+    this._playerIdleTween = this.tweens.add({
       targets: this.player, y: this.playerHomeY - 6, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
     });
-
-    // Equipped weapon — swings on every tap
-    const wKey = this.currentWeaponKey();
-    this.weapon = this.add.image(this.playerHomeX + 38, this.playerHomeY - 96, wKey)
-      .setOrigin(0.15, 0.85)
-      .setDisplaySize(78, 78)
-      .setDepth(13)
-      .setAngle(-28);
-    this.weaponHome = { x: this.playerHomeX + 38, y: this.playerHomeY - 96, angle: -28 };
-    this._weaponSwingTween = null;
-    this._playerSwingTween = null;
 
     this.monsterHomeX = width * 0.62;
     this.monsterHomeY = this.combatTop + this.combatHeight * 0.48;
@@ -184,7 +181,7 @@ export class BattleScene extends Phaser.Scene {
     if (!this.weapon) return;
     const key = this.currentWeaponKey();
     if (this.textures.exists(key)) this.weapon.setTexture(key);
-    this.weapon.setPosition(this.weaponHome.x, this.weaponHome.y).setAngle(this.weaponHome.angle);
+    this.weapon.setPosition(42, -88).setAngle(this.weaponRestAngle).setDisplaySize(110, 110);
   }
 
   refreshHelpers() {
@@ -490,55 +487,66 @@ export class BattleScene extends Phaser.Scene {
   }
 
   playPlayerSwing() {
-    const homeX = this.playerHomeX ?? this.player.x;
-    const wh = this.weaponHome;
+    const homeX = this.playerHomeX;
+    const homeY = this.player.y; // keep current idle-bob Y
     this.refreshWeapon();
 
-    // Body lunge
+    // Stop prior swing; keep idle bob running on Y
     if (this._playerSwingTween) this._playerSwingTween.stop();
+    if (this._weaponSwingTween) this._weaponSwingTween.stop();
     this.player.x = homeX;
+    this.player.angle = 0;
+    this.weapon.setAngle(this.weaponRestAngle);
+
+    // Whole character lunges + rotates into the hit (Tap Titans feel)
     this._playerSwingTween = this.tweens.add({
-      targets: this.player, x: homeX + 26, duration: 80, yoyo: true, ease: 'Quad.easeOut',
-      onComplete: () => { this.player.x = homeX; this._playerSwingTween = null; },
+      targets: this.player,
+      x: homeX + 36,
+      angle: 18,
+      duration: 90,
+      yoyo: true,
+      ease: 'Back.easeOut',
+      onComplete: () => {
+        this.player.x = homeX;
+        this.player.angle = 0;
+        this._playerSwingTween = null;
+      },
     });
 
-    // Real weapon arc swing toward the monster
-    if (this.weapon) {
-      if (this._weaponSwingTween) this._weaponSwingTween.stop();
-      this.weapon.setPosition(wh.x, wh.y).setAngle(wh.angle).setAlpha(1);
-      this._weaponSwingTween = this.tweens.add({
-        targets: this.weapon,
-        angle: 55,
-        x: wh.x + 42,
-        y: wh.y - 18,
-        duration: 110,
-        yoyo: true,
-        ease: 'Back.easeOut',
-        onComplete: () => {
-          this.weapon.setPosition(wh.x, wh.y).setAngle(wh.angle);
-          this._weaponSwingTween = null;
-        },
-      });
-    }
+    // Blade arcs with the character (handle-pivoted swing)
+    this._weaponSwingTween = this.tweens.add({
+      targets: this.weapon,
+      angle: 70,
+      x: 58,
+      y: -70,
+      duration: 90,
+      yoyo: true,
+      ease: 'Cubic.easeOut',
+      onComplete: () => {
+        this.weapon.setPosition(42, -88).setAngle(this.weaponRestAngle);
+        this._weaponSwingTween = null;
+      },
+    });
 
-    // Slash FX traveling into the foe
-    const slashKey = this.textures.exists('slash') ? 'slash' : 'slash';
-    const slash = this.add.image(homeX + 48, (this.playerHomeY ?? this.player.y) - 100, slashKey)
-      .setDepth(15).setAlpha(1).setDisplaySize(100, 100).setAngle(-35);
+    // Slash trail from the blade into the monster
     const mx = this.monsterHomeX ?? this.monster.x;
     const my = this.monsterHomeY ?? this.monster.y;
-    this.tweens.add({
-      targets: slash,
-      x: mx - 30,
-      y: my - 8,
-      angle: 40,
-      alpha: 0,
-      displayWidth: 160,
-      displayHeight: 160,
-      duration: 180,
-      ease: 'Cubic.easeOut',
-      onComplete: () => slash.destroy(),
-    });
+    if (this.textures.exists('slash')) {
+      const slash = this.add.image(homeX + 70, homeY - 110, 'slash')
+        .setDepth(15).setAlpha(0.95).setDisplaySize(120, 120).setAngle(-20);
+      this.tweens.add({
+        targets: slash,
+        x: mx - 24,
+        y: my,
+        angle: 50,
+        alpha: 0,
+        displayWidth: 180,
+        displayHeight: 180,
+        duration: 170,
+        ease: 'Cubic.easeOut',
+        onComplete: () => slash.destroy(),
+      });
+    }
   }
 
   playMonsterHit(crit) {
