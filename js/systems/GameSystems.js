@@ -10,6 +10,7 @@ import { UpgradeSystem } from './UpgradeSystem.js';
 import { StageSystem } from './StageSystem.js';
 import { CombatSystem } from './CombatSystem.js';
 import { MonsterSystem } from './MonsterSystem.js';
+import { AudioSystem } from './AudioSystem.js';
 import { computeBonuses } from './Bonuses.js';
 
 /** Bundle of systems shared across scenes. */
@@ -26,10 +27,11 @@ export function createSystems(state) {
   const stages = new StageSystem(state);
   const combat = new CombatSystem(state, skills);
   const monsters = new MonsterSystem(state);
+  const audio = new AudioSystem(state);
 
   return {
     skills, heroes, equipment, rebirth, offline, achievements,
-    familiars, bestiary, upgrades, stages, combat, monsters,
+    familiars, bestiary, upgrades, stages, combat, monsters, audio,
     bonuses: (buffs) => computeBonuses(state, buffs || skills.activeBuffMap()),
   };
 }

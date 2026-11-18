@@ -44,7 +44,9 @@ After 800, themes cycle again (Cycle 2, Cycle 3, …).
 4. **Heroes** — recruit Aldric (100g) and more; upgrade their levels.
 5. **Relics** — boss drops; equip / salvage in the Relics tab.
 6. **Skills** — Path of Ascension (points from stages/10 + Soul Shards) and battle abilities.
-7. **More** — Rebirth, Daily Offering, Corruption, Realm Rifts, Familiars, settings.
+7. **More** — Rebirth, Daily Offering, Corruption, Realm Rifts, Familiars, sound, rename, settings.
+
+Tap once to unlock sound. Mute anytime under **More**.
 
 ## Project layout
 

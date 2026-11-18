@@ -29,10 +29,16 @@ export class BootScene extends Phaser.Scene {
       wordWrap: { width: width * 0.82 },
     }).setOrigin(0.5);
 
-    this.add.text(width / 2, height * 0.64, 'Awakening the Void…', {
+    this.add.text(width / 2, height * 0.58, 'Awakening the Void…', {
       fontFamily: 'Trebuchet MS, sans-serif',
       fontSize: '12px',
       color: '#e040fb',
+    }).setOrigin(0.5);
+
+    this.add.text(width / 2, height * 0.84, `v${GAME.version} · New realm every 100 stages`, {
+      fontFamily: 'Trebuchet MS, sans-serif',
+      fontSize: '11px',
+      color: '#8a7aa3',
     }).setOrigin(0.5);
 
     this.load.on('progress', (v) => {

@@ -2,7 +2,7 @@
 export const GAME = {
   name: 'Shatterborn',
   tagline: 'The realm may be broken. Your power is not.',
-  version: '1.0.0',
+  version: '1.1.0',
   saveKey: 'shatterborn_save_v1',
   backupKey: 'shatterborn_save_v1_backup',
   width: 390,

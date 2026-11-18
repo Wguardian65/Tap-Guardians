@@ -38,13 +38,13 @@ const config = {
   },
   scene: [BootScene, BattleScene, UIScene],
   banner: false,
-  audio: { noAudio: true },
   fps: { target: 60, min: 30 },
   callbacks: {
     preBoot: (game) => {
       game.registry.set('gameState', gameState);
       game.registry.set('saveManager', saveManager);
       game.registry.set('systems', systems);
+      game.registry.set('audio', systems.audio);
       if (offlineReward) game.registry.set('offlineReward', offlineReward);
     },
   },

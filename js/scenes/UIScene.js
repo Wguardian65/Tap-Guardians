@@ -17,27 +17,30 @@ export class UIScene extends Phaser.Scene {
     this.gameState = this.registry.get('gameState');
     this.saveManager = this.registry.get('saveManager');
     this.sysx = this.registry.get('systems');
+    this.audio = this.registry.get('audio') || this.sysx.audio;
     this.tab = 'battle';
     this.panelNodes = [];
 
     // Top bar
     this.add.rectangle(width / 2, LAYOUT.topBarH / 2, width, LAYOUT.topBarH, COLORS.panel, 0.94).setDepth(100);
-    this.add.rectangle(width / 2, LAYOUT.topBarH, width, 2, COLORS.gold, 0.45).setDepth(101);
+    this.topAccent = this.add.rectangle(width / 2, LAYOUT.topBarH, width, 2, COLORS.gold, 0.45).setDepth(101);
     this.titleText = this.add.text(12, 8, GAME.name, { fontFamily: 'Georgia, serif', fontSize: '14px', color: '#f4eefc' }).setDepth(102);
     this.nameText = this.add.text(12, 26, '', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '10px', color: '#b9a8d4' }).setDepth(102);
     this.currencyText = this.add.text(width - 12, 20, '', {
       fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#d4af37', align: 'right',
     }).setOrigin(1, 0.5).setDepth(102);
-    this.settingsBtn = this.add.text(width - 12, 42, '⚙ Settings', {
+    this.settingsBtn = this.add.text(width - 12, 42, '⚙ More', {
       fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#cbb6ef',
     }).setOrigin(1, 0.5).setDepth(102).setInteractive({ useHandCursor: true });
-    this.settingsBtn.on('pointerdown', () => this.openTab('shop'));
+    this.settingsBtn.on('pointerdown', () => { this.audio?.ui(); this.openTab('shop'); });
 
-    // Stage strip
+    // Stage strip + theme band progress
     const stageY = LAYOUT.topBarH + LAYOUT.stageBarH / 2;
     this.add.rectangle(width / 2, stageY, width, LAYOUT.stageBarH, 0x241833, 0.9).setDepth(100);
-    this.regionText = this.add.text(width / 2, stageY - 8, '', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#cbb6ef' }).setOrigin(0.5).setDepth(102);
-    this.stageText = this.add.text(width / 2, stageY + 10, '', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#f4eefc' }).setOrigin(0.5).setDepth(102);
+    this.regionText = this.add.text(width / 2, stageY - 10, '', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#cbb6ef' }).setOrigin(0.5).setDepth(102);
+    this.stageText = this.add.text(width / 2, stageY + 6, '', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#f4eefc' }).setOrigin(0.5).setDepth(102);
+    this.themeBarBg = this.add.rectangle(width / 2, stageY + 18, width - 48, 4, 0x3a2a50, 1).setDepth(102);
+    this.themeBarFill = this.add.rectangle(24, stageY + 18, 4, 4, COLORS.magenta, 1).setOrigin(0, 0.5).setDepth(103);
 
     // Overlay panel for non-battle tabs
     this.overlayBg = this.add.rectangle(width / 2, (LAYOUT.combatTop + height - LAYOUT.bottomNavH) / 2, width, height - LAYOUT.topBarH - LAYOUT.stageBarH - LAYOUT.bottomNavH, 0x120e1c, 0.97)
@@ -363,21 +366,51 @@ export class UIScene extends Phaser.Scene {
     // Achievements count
     const got = Object.keys(d.achievements || {}).length;
     this.addPanel(this.add.text(20, y, `Achievements ${got}/${ACHIEVEMENTS.length}`, { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#cbb6ef' }));
-    y += 22;
+    y += 18;
+    this.addPanel(this.add.text(20, y, 'Themes every 100 stages: Void → Frost → Infernal → Cursed → Toxic → Shadow → Celestial → Throne', {
+      fontFamily: 'Trebuchet MS, sans-serif', fontSize: '10px', color: '#8a7aa3', wordWrap: { width: width - 48 },
+    }));
+    y += 34;
 
     // Settings / save
+    this.addPanel(this.add.text(20, y, `v${GAME.version}`, {
+      fontFamily: 'Trebuchet MS, sans-serif', fontSize: '10px', color: '#6d5f82',
+    }));
+    y += 18;
+    mkBtn(`Sound: ${d.settings.sfxMuted ? 'Off' : 'On'}`, y, () => {
+      d.settings.sfxMuted = !d.settings.sfxMuted;
+      this.audio?.ui();
+      this.flashToast(d.settings.sfxMuted ? 'Sound muted' : 'Sound on');
+      this.saveManager.save();
+      this.renderTab();
+    });
+    y += 36;
     mkBtn('Toggle Screen Shake', y, () => {
       d.settings.screenShake = !d.settings.screenShake;
+      this.audio?.ui();
       this.flashToast(`Shake ${d.settings.screenShake ? 'on' : 'off'}`);
       this.saveManager.save();
     });
-    y += 40;
+    y += 36;
+    mkBtn('Rename Warrior', y, () => {
+      const next = window.prompt('Warrior name', d.playerName || 'Shatterborn');
+      if (!next) return;
+      const cleaned = next.trim().slice(0, 18);
+      if (!cleaned) return;
+      d.playerName = cleaned;
+      this.gameState.notify('name');
+      this.audio?.ui();
+      this.flashToast(`You are ${cleaned}`);
+      this.saveManager.save();
+      this.refresh();
+    });
+    y += 36;
     mkBtn('Export Save (console)', y, () => {
       // eslint-disable-next-line no-console
       console.log(this.saveManager.exportSave());
       this.flashToast('Save printed to browser console');
     });
-    y += 40;
+    y += 36;
     mkBtn('Reset Progress (confirm)', y, () => this.confirmReset());
   }
 
@@ -461,12 +494,23 @@ export class UIScene extends Phaser.Scene {
     this.nameText.setText(`${d.playerName} · Lv ${d.playerLevel}`);
     this.currencyText.setText(`🪙 ${formatNumber(d.gold)}   ✦ ${formatNumber(d.aetherGems || 0)}   ◆ ${formatNumber(d.soulShards || 0)}`);
     this.regionText.setText(hud.themeName || region.name);
-    if (hud.themeAccent) this.regionText.setColor(hud.themeAccent);
+    if (hud.themeAccent) {
+      this.regionText.setColor(hud.themeAccent);
+      const accent = Phaser.Display.Color.HexStringToColor(hud.themeAccent).color;
+      this.topAccent?.setFillStyle(accent, 0.7);
+      this.themeBarFill?.setFillStyle(accent, 1);
+    }
+    const bandStart = hud.themeBandStart || 1;
+    const bandEnd = hud.themeBandEnd || 100;
+    const themeProg = Math.max(0, Math.min(1, (d.stage - bandStart) / (bandEnd - bandStart + 1)));
+    const barW = this.scale.width - 48;
+    if (this.themeBarFill) this.themeBarFill.width = Math.max(4, barW * themeProg);
+
     if (hud.isBoss) {
       this.stageText.setText(`BOSS · Stage ${d.stage} · ${hud.bossTimeLeft || 0}s`);
       this.stageText.setColor('#ffd76a');
     } else {
-      this.stageText.setText(`Stage ${d.stage} · ${progress} · Best ${d.highestStage}`);
+      this.stageText.setText(`Stage ${d.stage} · ${progress} · Theme ${bandStart}–${bandEnd}`);
       this.stageText.setColor('#f4eefc');
     }
     const show = !!d.pendingBossStage && this.tab === 'battle';

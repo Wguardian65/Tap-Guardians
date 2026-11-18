@@ -6,6 +6,8 @@
   --magenta: #e040fb;
   --cyan: #64ffda;
   --gold: #d4af37;
+  --theme-accent: #e040fb;
+  --theme-glow: #e040fb;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -23,9 +25,10 @@ body {
   height: 100%;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 18%, rgba(176, 72, 255, 0.28), transparent 50%),
-    radial-gradient(ellipse at 70% 90%, rgba(224, 64, 251, 0.12), transparent 40%),
+    radial-gradient(ellipse at 50% 18%, color-mix(in srgb, var(--theme-accent) 35%, transparent), transparent 50%),
+    radial-gradient(ellipse at 70% 90%, color-mix(in srgb, var(--theme-glow) 18%, transparent), transparent 40%),
     linear-gradient(180deg, #1a0a2e 0%, var(--obsidian) 55%, #030208 100%);
+  transition: background 0.6s ease;
   color: #f4eefc;
   font-family: "Trebuchet MS", "Segoe UI", sans-serif;
   touch-action: none;

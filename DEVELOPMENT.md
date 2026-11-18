@@ -1,6 +1,6 @@
 # Shatterborn — Development Log
 
-Version **1.0.0** — Phases 1–11 foundation complete as a single static Phaser 3 game.
+Version **1.1.0** — Phases 1–11 foundation + art/theme/audio polish as a single static Phaser 3 game.
 
 ## Completed by phase
 
@@ -45,15 +45,22 @@ Object-pooled damage numbers, particle reuse on kill, FPS target config, tab ove
 - Weapon icon set (crystal void style)
 - Neon purple / cyan / obsidian palette across CSS + HUD
 
+## 1.1 polish
+
+- Opaque chroma-cleaned monsters, player, boss, heroes, slash, coin
+- Full visual theme packs every 100 stages (8 themes, endless cycle)
+- Theme HUD progress bar + shell accent color sync
+- Web Audio SFX (tap, crit, kill, boss, theme, UI) with mute toggle
+- Rename warrior in More tab
+
 ## Known limitations
 
-- No licensed Tap Titans assets (original art only); audio still missing
-- JPG→PNG knockout can leave soft edges on some sprites
-- Weapon icons are stylized placeholders (except voidblade hero weapon art)
-- Relic/skill UI is list-based (functional, not final boutique UX)
+- Original art only (no licensed Tap Titans assets)
+- Weapon icons are still stylized / light placeholders
+- Relic/skill UI is list-based (functional, not boutique)
 - Rifts apply combat modifiers but are not separate dungeon maps
-- Crafting / Orders / multiplayer called out as future — not implemented
-- Name customization still defaults to “Shatterborn”
+- Crafting / Orders / multiplayer not implemented
+- No music bed yet (SFX only)
 
 ## Test checklist
 

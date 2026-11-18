@@ -15,6 +15,7 @@ export class BattleScene extends Phaser.Scene {
     this.gameState = this.registry.get('gameState');
     this.saveManager = this.registry.get('saveManager');
     this.sysx = this.registry.get('systems');
+    this.audio = this.registry.get('audio') || this.sysx.audio;
     this.damagePool = [];
     this.busy = false;
     this.bossTimerEvent = null;
@@ -279,8 +280,28 @@ export class BattleScene extends Phaser.Scene {
       const g = (next.accent >> 8) & 0xff;
       const b = next.accent & 0xff;
       this.cameras.main.flash(280, r, g, b);
+      this.audio?.theme();
+      this.applyShellTheme(next);
+    } else if (!announce) {
+      this.applyShellTheme(next);
     }
     return next;
+  }
+
+  applyShellTheme(theme) {
+    try {
+      const root = document.documentElement;
+      root.style.setProperty('--theme-accent', theme.accentCss);
+      root.style.setProperty('--theme-glow', theme.accentCss);
+      const frame = document.getElementById('game-frame');
+      if (frame) {
+        frame.style.boxShadow = `
+          0 0 0 1px ${theme.accentCss}73,
+          0 0 0 5px rgba(40, 16, 64, 0.9),
+          0 0 40px ${theme.accentCss}59,
+          0 24px 60px rgba(0, 0, 0, 0.65)`;
+      }
+    } catch (_) { /* ignore */ }
   }
 
   spawnMonster(initial = false) {
@@ -311,6 +332,7 @@ export class BattleScene extends Phaser.Scene {
       const g = (theme.accent >> 8) & 0xff;
       const b = theme.accent & 0xff;
       this.cameras.main.flash(200, r, g, b);
+      this.audio?.boss();
       this.startBossTimer();
     } else this.bossBanner.setAlpha(0);
 
@@ -340,6 +362,9 @@ export class BattleScene extends Phaser.Scene {
       themeId: theme.id,
       themeName: theme.name,
       themeAccent: theme.accentCss,
+      themeBandStart: theme.bandStart,
+      themeBandEnd: theme.bandEnd,
+      themeProgress: (d.stage - theme.bandStart) / (theme.bandEnd - theme.bandStart + 1),
       gold: d.gold,
       aether: d.aetherGems,
       souls: d.soulShards,
@@ -387,6 +412,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.playPlayerSwing();
     this.playMonsterHit(hit.crit);
+    this.audio?.tap(hit.crit);
     this.spawnDamageNumber(x, y, dmg, hit.crit);
     this.updateHpBar();
     this.pushHud();
@@ -464,11 +490,13 @@ export class BattleScene extends Phaser.Scene {
     const drop = this.sysx.equipment.tryDrop({ isBoss: wasBoss, stage: this.gameState.data.stage });
     this.sysx.familiars.tryUnlockByStage();
 
+    this.audio?.kill(wasBoss);
     if (this.gameState.data.settings.particles && !this.gameState.data.settings.reducedMotion) {
+      const tint = this.theme?.particle || 0xe040fb;
       const emitter = this.add.particles(this.monster.x, this.monster.y, this.fxKey, {
         speed: { min: 70, max: 180 }, angle: { min: 200, max: 340 },
         scale: { start: 0.18, end: 0.04 }, lifespan: 750, quantity: wasBoss ? 18 : 10, emitting: false,
-        tint: 0xe040fb,
+        tint,
       });
       emitter.explode(wasBoss ? 18 : 10);
       this.time.delayedCall(800, () => emitter.destroy());
@@ -480,6 +508,7 @@ export class BattleScene extends Phaser.Scene {
         this.monster.angle = 0;
         const prevBest = this.gameState.data.highestStage;
         let toast = `+${formatNumber(gold)} gold`;
+        this.audio?.gold();
 
         if (wasBoss) {
           this.sysx.stages.onBossKill();
