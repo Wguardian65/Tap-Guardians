@@ -49,68 +49,72 @@ export class BattleScene extends Phaser.Scene {
       blendMode: 'ADD',
     }).setDepth(2);
 
-    // Tap Titans–style arena floor glow under the monster
-    this.groundGlow = this.add.ellipse(width * 0.55, this.combatBottom - 48, 260, 48, this.theme.glow, 0.18).setDepth(3);
+    // Arena floor glow under fighters
+    this.groundGlow = this.add.ellipse(width * 0.58, this.combatBottom - 22, 300, 42, this.theme.glow, 0.22).setDepth(3);
 
     this.themeBanner = this.add.text(width / 2, this.combatTop + this.combatHeight * 0.18, '', {
       fontFamily: 'Georgia, serif', fontSize: '18px', color: this.theme.accentCss,
       stroke: '#000', strokeThickness: 5, align: 'center',
     }).setOrigin(0.5).setDepth(30).setAlpha(0);
 
-    // Player + weapon as one unit (Tap Titans: the character swings the blade)
-    this.playerHomeX = width * 0.22;
-    this.playerHomeY = this.combatBottom - 4;
+    // Ground line for Tap Titans arena staging
+    this.arenaFloorY = this.combatBottom - 18;
+
+    // Player + crystal weapon as one unit
+    this.playerHomeX = width * 0.26;
+    this.playerHomeY = this.arenaFloorY;
     this.playerBody = this.add.image(0, 0, 'player')
-      .setOrigin(0.45, 0.92)
-      .setDisplaySize(140, 186);
-    this.weapon = this.add.image(42, -88, this.currentWeaponKey())
-      .setOrigin(0.5, 0.92)
-      .setDisplaySize(110, 110)
-      .setAngle(-40);
+      .setOrigin(0.42, 0.95)
+      .setDisplaySize(128, 170);
+    this.weapon = this.add.image(36, -78, this.currentWeaponKey())
+      .setOrigin(0.35, 0.9)
+      .setDisplaySize(120, 120)
+      .setAngle(-35);
     this.player = this.add.container(this.playerHomeX, this.playerHomeY, [this.playerBody, this.weapon])
       .setDepth(12);
-    this.weaponRestAngle = -40;
+    this.weaponRestAngle = -35;
     this._playerSwingTween = null;
     this._weaponSwingTween = null;
     this._playerIdleTween = this.tweens.add({
-      targets: this.player, y: this.playerHomeY - 6, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+      targets: this.player, y: this.playerHomeY - 5, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
     });
 
-    this.monsterHomeX = width * 0.62;
-    this.monsterHomeY = this.combatTop + this.combatHeight * 0.48;
+    // Monster stands ON the arena floor (not floating in the sky)
+    this.monsterHomeX = width * 0.64;
+    this.monsterHomeY = this.arenaFloorY;
     this._monsterHitTween = null;
 
-    this.familiarSpr = this.add.image(width * 0.06, this.combatBottom - 70, 'ui-coin')
-      .setDisplaySize(28, 28).setDepth(9).setVisible(false).setTint(COLORS.cyan);
+    this.familiarSpr = this.add.image(width * 0.08, this.arenaFloorY - 40, 'ui-coin')
+      .setDisplaySize(26, 26).setDepth(9).setVisible(false).setTint(COLORS.cyan);
 
-    // Recruited Realmwalkers stand on the battlefield (Tap Titans squad)
+    // Little recruited characters standing in the arena (Tap Titans party line)
     this.heroSprites = HEROES.map((h, i) => {
       const key = `hero-${h.id}`;
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const x = 34 + col * 52 + row * 6;
-      const y = this.combatBottom - 55 - row * 58;
+      // Arc behind / beside the swordmaster along the ground
+      const x = 18 + i * 28;
+      const y = this.arenaFloorY - 2 - (i % 3) * 3;
       let spr;
       if (this.textures.exists(key)) {
-        spr = this.add.image(x, y, key).setOrigin(0.5, 1).setDisplaySize(56, 72).setDepth(7 + row).setVisible(false);
+        spr = this.add.image(x, y, key).setOrigin(0.5, 1).setDisplaySize(38, 50).setDepth(8).setVisible(false);
       } else {
-        spr = this.add.circle(x, y - 28, 22, h.tint, 0.95).setDepth(7 + row).setVisible(false);
+        spr = this.add.circle(x, y - 20, 16, h.tint, 0.95).setDepth(8).setVisible(false);
       }
-      const name = this.add.text(x, y + 2, h.name.split(' ')[0], {
-        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '9px', color: '#f4eefc', stroke: '#000', strokeThickness: 3,
+      const shadow = this.add.ellipse(x, y - 1, 28, 8, 0x000000, 0.35).setDepth(7).setVisible(false);
+      const name = this.add.text(x, y + 1, '', {
+        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '8px', color: '#f4eefc', stroke: '#000', strokeThickness: 2,
       }).setOrigin(0.5, 0).setDepth(14).setVisible(false);
-      const ring = this.add.ellipse(x, y - 4, 48, 14, h.tint, 0.22).setDepth(6).setVisible(false);
       this.tweens.add({
-        targets: spr, y: y - 4, duration: 1200 + i * 90, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 80,
+        targets: spr, y: y - 3, duration: 1100 + i * 70, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 60,
       });
-      return { id: h.id, spr, ring, name, homeX: x, homeY: y };
+      return { id: h.id, spr, ring: shadow, name, homeX: x, homeY: y };
     });
 
-    // Large central monster (Tap Titans focal target)
+    // Large grounded monster
     this.monster = this.add.image(this.monsterHomeX, this.monsterHomeY, 'monster-crawler')
-      .setOrigin(0.5, 0.55)
-      .setDisplaySize(240, 240)
+      .setOrigin(0.5, 1)
+      .setDisplaySize(220, 220)
       .setDepth(10);
+    this.monsterShadow = this.add.ellipse(this.monsterHomeX, this.arenaFloorY - 2, 160, 28, 0x000000, 0.35).setDepth(9);
 
     this.monsterName = this.add.text(this.monsterHomeX, this.combatTop + 18, '', {
       fontFamily: 'Trebuchet MS, sans-serif', fontSize: '17px', color: COLORS.text, stroke: '#000', strokeThickness: 4,
@@ -181,7 +185,7 @@ export class BattleScene extends Phaser.Scene {
     if (!this.weapon) return;
     const key = this.currentWeaponKey();
     if (this.textures.exists(key)) this.weapon.setTexture(key);
-    this.weapon.setPosition(42, -88).setAngle(this.weaponRestAngle).setDisplaySize(110, 110);
+    this.weapon.setPosition(36, -78).setAngle(this.weaponRestAngle).setDisplaySize(120, 120);
   }
 
   refreshHelpers() {
@@ -370,18 +374,21 @@ export class BattleScene extends Phaser.Scene {
 
     const tex = monsterTextureKey(m);
     const key = this.textures.exists(tex) ? tex : (this.textures.exists(`monster-${m.body}`) ? `monster-${m.body}` : 'monster-crawler');
-    const size = m.isBoss ? 280 : 220;
     this.monster.setTexture(key);
     this.monster.clearTint();
     this.monster.setBlendMode(Phaser.BlendModes.NORMAL);
     // Keep bodies solid — never apply wash tints that read as see-through
     this.monster.setAlpha(1).setAngle(0);
-    this.monster.setDisplaySize(size * 0.2, size * 0.2);
+    const display = m.isBoss ? 270 : 210;
+    this.monster.setDisplaySize(display * 0.2, display * 0.2);
     if (this._monsterHitTween) { this._monsterHitTween.stop(); this._monsterHitTween = null; }
     this.tweens.killTweensOf(this.monster);
-    this.monsterHomeX = width * 0.62;
-    this.monsterHomeY = this.combatTop + this.combatHeight * 0.48;
+    this.monsterHomeX = width * 0.64;
+    this.monsterHomeY = this.arenaFloorY;
+    this.monster.setOrigin(0.5, 1);
     this.monster.setPosition(this.monsterHomeX, this.monsterHomeY);
+    this.monsterShadow?.setPosition(this.monsterHomeX, this.arenaFloorY - 2);
+    this.monsterShadow?.setDisplaySize(m.isBoss ? 200 : 150, 28);
     this.monsterName.setText(m.name).setColor(m.isBoss ? theme.accentCss : COLORS.text);
     this.monsterName.setPosition(this.monsterHomeX, this.combatTop + 18);
     this.hpBg.setPosition(this.monsterHomeX, this.combatTop + 44);
@@ -401,8 +408,8 @@ export class BattleScene extends Phaser.Scene {
 
     this.tweens.add({
       targets: this.monster,
-      displayWidth: size,
-      displayHeight: size,
+      displayWidth: display,
+      displayHeight: display,
       duration: initial ? 380 : 300,
       ease: 'Back.easeOut',
     });
@@ -513,17 +520,17 @@ export class BattleScene extends Phaser.Scene {
       },
     });
 
-    // Blade arcs with the character (handle-pivoted swing)
+    // Crystal blade arcs with the character
     this._weaponSwingTween = this.tweens.add({
       targets: this.weapon,
-      angle: 70,
-      x: 58,
-      y: -70,
-      duration: 90,
+      angle: 55,
+      x: 52,
+      y: -62,
+      duration: 95,
       yoyo: true,
       ease: 'Cubic.easeOut',
       onComplete: () => {
-        this.weapon.setPosition(42, -88).setAngle(this.weaponRestAngle);
+        this.weapon.setPosition(36, -78).setAngle(this.weaponRestAngle);
         this._weaponSwingTween = null;
       },
     });
