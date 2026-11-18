@@ -11,18 +11,20 @@ export const GAME = {
 };
 
 export const COLORS = {
-  obsidian: 0x16121f,
-  voidPurple: 0x382452,
-  aether: 0x8247d9,
+  obsidian: 0x07040f,
+  voidPurple: 0x1a0f2c,
+  aether: 0xb388ff,
+  magenta: 0xe040fb,
+  cyan: 0x64ffda,
   gold: 0xd4af37,
-  corruption: 0xba304d,
-  panel: 0x1e1730,
-  panelBorder: 0x5a3d8a,
+  corruption: 0xff4081,
+  panel: 0x14081f,
+  panelBorder: 0x8247d9,
   text: '#f4eefc',
-  muted: '#b9a8d4',
-  hp: 0xba304d,
-  hpBg: 0x2a1a28,
-  crit: '#ffd76a',
+  muted: '#cbb6ef',
+  hp: 0xe040fb,
+  hpBg: 0x2a1038,
+  crit: '#64ffda',
 };
 
 export const RARITY = {

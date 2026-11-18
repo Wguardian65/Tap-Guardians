@@ -37,9 +37,19 @@ Boss flashes, ability bar, hero/familiar dots, region particle tints, reduced-mo
 ### Phase 11 — Optimization
 Object-pooled damage numbers, particle reuse on kill, FPS target config, tab overlay instead of extra scenes, modular systems bundle.
 
+## Art pass (void / crystal theme)
+
+- Tap Titans–style combat framing: large center monster, player lower-left, hero portrait strip
+- Original generated sprites for player, 8 heroes, 8 monsters, crystal boss, slash FX, coin/UI
+- Photo backgrounds from provided theme refs (arena / ruins / castle / swamp) by stage band
+- Weapon icon set (crystal void style)
+- Neon purple / cyan / obsidian palette across CSS + HUD
+
 ## Known limitations
 
-- Procedural placeholder art (no external sprites/audio yet)
+- No licensed Tap Titans assets (original art only); audio still missing
+- JPG→PNG knockout can leave soft edges on some sprites
+- Weapon icons are stylized placeholders (except voidblade hero weapon art)
 - Relic/skill UI is list-based (functional, not final boutique UX)
 - Rifts apply combat modifiers but are not separate dungeon maps
 - Crafting / Orders / multiplayer called out as future — not implemented

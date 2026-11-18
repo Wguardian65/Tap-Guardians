@@ -1,48 +1,61 @@
 import { COLORS, GAME } from '../config.js';
-import { generateTextures } from '../systems/AssetFactory.js';
+import { preloadAssets, generateFallbackTextures } from '../systems/AssetFactory.js';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('BootScene');
   }
 
-  create() {
-    this.cameras.main.setBackgroundColor(COLORS.obsidian);
+  preload() {
     const { width, height } = this.scale;
+    this.cameras.main.setBackgroundColor(COLORS.obsidian);
 
-    const title = this.add.text(width / 2, height * 0.38, GAME.name, {
+    const barBg = this.add.rectangle(width / 2, height * 0.72, 220, 14, 0x2a1540, 1);
+    const bar = this.add.rectangle(width / 2 - 108, height * 0.72, 4, 10, COLORS.aether, 1).setOrigin(0, 0.5);
+
+    this.add.text(width / 2, height * 0.36, GAME.name, {
       fontFamily: 'Georgia, "Times New Roman", serif',
-      fontSize: '42px',
+      fontSize: '40px',
       color: '#f4eefc',
       stroke: '#8247d9',
-      strokeThickness: 2,
+      strokeThickness: 3,
     }).setOrigin(0.5);
 
-    this.add.text(width / 2, height * 0.46, GAME.tagline, {
-      fontFamily: 'Trebuchet MS, sans-serif',
-      fontSize: '14px',
-      color: '#b9a8d4',
-      align: 'center',
-      wordWrap: { width: width * 0.8 },
-    }).setOrigin(0.5);
-
-    this.add.text(width / 2, height * 0.62, 'Forging the Shattered Realm…', {
+    this.add.text(width / 2, height * 0.44, GAME.tagline, {
       fontFamily: 'Trebuchet MS, sans-serif',
       fontSize: '13px',
-      color: '#d4af37',
+      color: '#cbb6ef',
+      align: 'center',
+      wordWrap: { width: width * 0.82 },
     }).setOrigin(0.5);
 
-    this.tweens.add({
-      targets: title,
-      alpha: { from: 0.7, to: 1 },
-      duration: 900,
-      yoyo: true,
-      repeat: -1,
+    this.add.text(width / 2, height * 0.64, 'Awakening the Void…', {
+      fontFamily: 'Trebuchet MS, sans-serif',
+      fontSize: '12px',
+      color: '#e040fb',
+    }).setOrigin(0.5);
+
+    this.load.on('progress', (v) => {
+      bar.width = Math.max(4, 216 * v);
     });
 
-    generateTextures(this);
+    preloadAssets(this);
+  }
 
-    this.time.delayedCall(700, () => {
+  create() {
+    generateFallbackTextures(this);
+    if (this.textures.exists('ui-coin') && !this.textures.exists('gold-coin')) {
+      // Tiny procedural alias so older particle keys still resolve
+      const g = this.make.graphics({ x: 0, y: 0, add: false });
+      g.fillStyle(0xd4af37, 1);
+      g.fillCircle(16, 16, 14);
+      g.fillStyle(0xe040fb, 1);
+      g.fillCircle(16, 16, 6);
+      g.generateTexture('gold-coin', 32, 32);
+      g.destroy();
+    }
+
+    this.time.delayedCall(200, () => {
       this.scene.start('BattleScene');
       this.scene.launch('UIScene');
     });

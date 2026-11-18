@@ -3,6 +3,7 @@ import { formatNumber } from '../core/NumberFormatter.js';
 import { regionForStage } from '../data/regions.js';
 import { ABILITIES } from '../data/skills.js';
 import { HEROES } from '../data/heroes.js';
+import { backgroundKeyForStage, monsterTextureKey } from '../systems/AssetFactory.js';
 
 export class BattleScene extends Phaser.Scene {
   constructor() {
@@ -26,51 +27,76 @@ export class BattleScene extends Phaser.Scene {
     this.combatBottom = height - LAYOUT.bottomNavH - LAYOUT.upgradePanelH - LAYOUT.abilityBarH - 4;
     this.combatHeight = this.combatBottom - this.combatTop;
 
-    this.bg = this.add.image(width / 2, height / 2, 'bg-forest').setDisplaySize(width, height);
-    this.mist = this.add.particles(0, 0, 'gold-coin', {
+    this.fxKey = this.textures.exists('ui-coin') ? 'ui-coin' : 'gold-coin';
+    const bgKey = this.textures.exists('bg-arena') ? backgroundKeyForStage(this.gameState.data.stage) : 'bg-forest';
+    this.bg = this.add.image(width / 2, height / 2, bgKey).setDisplaySize(width, height).setDepth(0);
+    // Darken vignette so UI stays readable over photo BGs
+    this.add.rectangle(width / 2, height / 2, width, height, 0x07040f, 0.28).setDepth(1);
+
+    this.mist = this.add.particles(0, 0, this.fxKey, {
       x: { min: 0, max: width },
-      y: { min: this.combatTop + 20, max: this.combatBottom - 40 },
-      scale: { start: 0.15, end: 0 },
-      alpha: { start: 0.2, end: 0 },
-      tint: regionForStage(this.gameState.data.stage).particle || 0x7ec8a3,
-      lifespan: 2800,
-      frequency: this.gameState.data.settings.reducedMotion ? 400 : 180,
-      speedY: { min: -12, max: -28 },
+      y: { min: this.combatTop + 40, max: this.combatBottom - 60 },
+      scale: { start: 0.08, end: 0 },
+      alpha: { start: 0.35, end: 0 },
+      tint: 0xe040fb,
+      lifespan: 2600,
+      frequency: this.gameState.data.settings.reducedMotion ? 400 : 160,
+      speedY: { min: -18, max: -40 },
       blendMode: 'ADD',
-    });
+    }).setDepth(2);
 
-    this.groundGlow = this.add.ellipse(width / 2, this.combatBottom - 36, 220, 36, COLORS.aether, 0.12);
+    // Tap Titans–style arena floor glow under the monster
+    this.groundGlow = this.add.ellipse(width * 0.55, this.combatBottom - 48, 260, 48, COLORS.magenta, 0.18).setDepth(3);
 
-    this.player = this.add.sprite(width * 0.26, this.combatBottom - 70, 'player').setScale(1.05).setDepth(5);
+    // Player lower-left (Swordmaster-style placement)
+    this.player = this.add.image(width * 0.22, this.combatBottom - 8, 'player')
+      .setOrigin(0.5, 1)
+      .setDisplaySize(120, 160)
+      .setDepth(8);
     this.tweens.add({
-      targets: this.player, y: this.player.y - 6, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+      targets: this.player, y: this.player.y - 5, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
     });
 
-    this.familiarSpr = this.add.circle(width * 0.14, this.combatBottom - 50, 10, 0xd4af37, 0.9).setDepth(6).setVisible(false);
+    this.familiarSpr = this.add.circle(width * 0.08, this.combatBottom - 36, 12, COLORS.cyan, 0.85).setDepth(9).setVisible(false);
 
-    this.heroSprites = HEROES.slice(0, 4).map((h, i) => {
-      const s = this.add.circle(width * 0.12 + i * 18, this.combatBottom - 28, 7, h.tint, 0.85).setDepth(4).setVisible(false);
-      return { id: h.id, spr: s };
+    // Hero portraits along the bottom of the combat arena (idle DPS squad)
+    this.heroSprites = HEROES.map((h, i) => {
+      const key = `hero-${h.id}`;
+      const x = 28 + (i % 8) * 44;
+      const y = this.combatBottom - 18;
+      let spr;
+      if (this.textures.exists(key)) {
+        spr = this.add.image(x, y, key).setDisplaySize(36, 36).setDepth(7).setVisible(false);
+      } else {
+        spr = this.add.circle(x, y, 14, h.tint, 0.9).setDepth(7).setVisible(false);
+      }
+      const ring = this.add.circle(x, y, 18, COLORS.aether, 0).setStrokeStyle(2, COLORS.magenta, 0.9).setDepth(6).setVisible(false);
+      return { id: h.id, spr, ring };
     });
 
-    this.monster = this.add.sprite(width * 0.68, this.combatBottom - 90, 'monster-crawler').setScale(1.35).setDepth(6);
+    // Large central monster (Tap Titans focal target)
+    this.monster = this.add.image(width * 0.58, this.combatTop + this.combatHeight * 0.52, 'monster-crawler')
+      .setOrigin(0.5, 0.55)
+      .setDisplaySize(220, 220)
+      .setDepth(10);
 
-    this.monsterName = this.add.text(width * 0.68, this.combatTop + 28, '', {
-      fontFamily: 'Trebuchet MS, sans-serif', fontSize: '15px', color: COLORS.text, stroke: '#000', strokeThickness: 3,
+    this.monsterName = this.add.text(width * 0.58, this.combatTop + 22, '', {
+      fontFamily: 'Trebuchet MS, sans-serif', fontSize: '16px', color: COLORS.text, stroke: '#000', strokeThickness: 4,
     }).setOrigin(0.5).setDepth(20);
 
-    this.bossBanner = this.add.text(width / 2, this.combatTop + 8, '', {
-      fontFamily: 'Georgia, serif', fontSize: '14px', color: '#ffd76a', stroke: '#000', strokeThickness: 3,
+    this.bossBanner = this.add.text(width / 2, this.combatTop + 4, '', {
+      fontFamily: 'Georgia, serif', fontSize: '15px', color: '#e040fb', stroke: '#000', strokeThickness: 4,
     }).setOrigin(0.5).setDepth(21).setAlpha(0);
 
-    this.hpBg = this.add.rectangle(width * 0.68, this.combatTop + 52, 168, 14, COLORS.hpBg, 0.95).setDepth(20);
-    this.hpFill = this.add.rectangle(this.hpBg.x - 84, this.hpBg.y, 168, 14, COLORS.hp, 1).setOrigin(0, 0.5).setDepth(21);
-    this.hpText = this.add.text(width * 0.68, this.combatTop + 52, '', {
+    this.hpBg = this.add.rectangle(width * 0.58, this.combatTop + 48, 210, 16, COLORS.hpBg, 0.95)
+      .setStrokeStyle(1, COLORS.aether, 0.8).setDepth(20);
+    this.hpFill = this.add.rectangle(this.hpBg.x - 105, this.hpBg.y, 210, 16, COLORS.hp, 1).setOrigin(0, 0.5).setDepth(21);
+    this.hpText = this.add.text(width * 0.58, this.combatTop + 48, '', {
       fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#fff',
     }).setOrigin(0.5).setDepth(22);
 
-    this.bossTimerText = this.add.text(width * 0.68, this.combatTop + 70, '', {
-      fontFamily: 'Trebuchet MS, sans-serif', fontSize: '13px', color: '#ff8aa8', stroke: '#000', strokeThickness: 3,
+    this.bossTimerText = this.add.text(width * 0.58, this.combatTop + 68, '', {
+      fontFamily: 'Trebuchet MS, sans-serif', fontSize: '13px', color: '#64ffda', stroke: '#000', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(22).setAlpha(0);
 
     this.hitZone = this.add.zone(width / 2, this.combatTop + this.combatHeight / 2, width, this.combatHeight).setInteractive();
@@ -114,11 +140,10 @@ export class BattleScene extends Phaser.Scene {
 
   refreshHelpers() {
     const d = this.gameState.data;
-    const unlockedHeroes = HEROES.filter((h) => d.heroes?.[h.id]?.unlocked);
-    this.heroSprites.forEach((hs, i) => {
-      const h = unlockedHeroes[i];
-      hs.spr.setVisible(!!h);
-      if (h) hs.spr.setFillStyle(h.tint, 0.9);
+    this.heroSprites.forEach((hs) => {
+      const unlocked = !!d.heroes?.[hs.id]?.unlocked;
+      hs.spr.setVisible(unlocked);
+      hs.ring?.setVisible(unlocked);
     });
     const fam = d.activeFamiliar && d.familiars?.[d.activeFamiliar]?.unlocked;
     this.familiarSpr.setVisible(!!fam);
@@ -219,23 +244,38 @@ export class BattleScene extends Phaser.Scene {
     this.clearBossTimer();
     const m = this.sysx.monsters.spawnForCurrentStage();
     this.monsters = this.sysx.monsters;
-    const scale = m.isBoss ? 1.7 : 1.35;
+    const { width } = this.scale;
     const region = regionForStage(this.gameState.data.stage);
-    this.mist.particleTint = region.particle;
+    const bgKey = this.textures.exists('bg-arena') ? backgroundKeyForStage(this.gameState.data.stage) : 'bg-forest';
+    if (this.textures.exists(bgKey)) this.bg.setTexture(bgKey);
 
-    this.monster.setTexture(`monster-${m.body}`);
-    this.monster.setTint(m.tint);
-    this.monster.setAlpha(1).setAngle(0).setScale(0.2);
-    this.monster.setPosition(this.scale.width * 0.68, this.combatBottom - (m.isBoss ? 100 : 90));
-    this.monsterName.setText(m.name).setColor(m.isBoss ? '#ffd76a' : COLORS.text);
+    const tex = monsterTextureKey(m);
+    const key = this.textures.exists(tex) ? tex : (this.textures.exists(`monster-${m.body}`) ? `monster-${m.body}` : 'monster-crawler');
+    const size = m.isBoss ? 280 : 220;
+    this.monster.setTexture(key);
+    this.monster.clearTint();
+    this.monster.setAlpha(1).setAngle(0);
+    this.monster.setDisplaySize(size * 0.2, size * 0.2);
+    this.monster.setPosition(width * 0.58, this.combatTop + this.combatHeight * 0.52);
+    this.monsterName.setText(m.name).setColor(m.isBoss ? '#e040fb' : COLORS.text);
+    this.monsterName.setPosition(width * 0.58, this.combatTop + 22);
+    this.hpBg.setPosition(width * 0.58, this.combatTop + 48);
+    this.hpText.setPosition(width * 0.58, this.combatTop + 48);
+    this.bossTimerText.setPosition(width * 0.58, this.combatTop + 68);
 
     if (m.isBoss) {
       this.bossBanner.setText('BOSS BATTLE').setAlpha(1);
-      this.cameras.main.flash(180, 130, 71, 217);
+      this.cameras.main.flash(200, 176, 72, 255);
       this.startBossTimer();
     } else this.bossBanner.setAlpha(0);
 
-    this.tweens.add({ targets: this.monster, scale, duration: initial ? 350 : 280, ease: 'Back.easeOut' });
+    this.tweens.add({
+      targets: this.monster,
+      displayWidth: size,
+      displayHeight: size,
+      duration: initial ? 380 : 300,
+      ease: 'Back.easeOut',
+    });
     this.updateHpBar();
     this.pushHud();
     this.refreshHelpers();
@@ -269,7 +309,7 @@ export class BattleScene extends Phaser.Scene {
   updateHpBar() {
     const m = this.sysx.monsters.current;
     if (!m) return;
-    const barW = m.isBoss ? 200 : 168;
+    const barW = m.isBoss ? 240 : 210;
     this.hpBg.width = barW;
     this.hpFill.width = Math.max(0, barW * this.sysx.monsters.hpRatio());
     this.hpFill.x = this.hpBg.x - barW / 2;
@@ -309,20 +349,28 @@ export class BattleScene extends Phaser.Scene {
   }
 
   playPlayerSwing() {
-    const slash = this.add.image(this.player.x + 40, this.player.y - 10, 'slash')
-      .setDepth(8).setAlpha(0.95).setTint(COLORS.aether).setScale(0.7).setAngle(-20);
-    this.tweens.add({ targets: this.player, x: this.player.x + 18, duration: 70, yoyo: true });
+    const slashKey = this.textures.exists('slash') ? 'slash' : 'slash';
+    const slash = this.add.image(this.player.x + 36, this.player.y - 70, slashKey)
+      .setDepth(15).setAlpha(0.95).setDisplaySize(90, 90).setAngle(-25);
+    this.tweens.add({ targets: this.player, x: this.player.x + 22, duration: 70, yoyo: true });
     this.tweens.add({
-      targets: slash, x: this.monster.x - 10, y: this.monster.y - 20, angle: 25, alpha: 0, scale: 1.2, duration: 180,
+      targets: slash,
+      x: this.monster.x - 20,
+      y: this.monster.y - 10,
+      angle: 30,
+      alpha: 0,
+      displayWidth: 140,
+      displayHeight: 140,
+      duration: 200,
       onComplete: () => slash.destroy(),
     });
   }
 
   playMonsterHit(crit) {
-    this.monster.setTint(0xffffff);
+    this.monster.setTint(crit ? COLORS.cyan : 0xffffff);
     this.tweens.add({
-      targets: this.monster, x: this.monster.x + (crit ? 14 : 8), duration: 50, yoyo: true,
-      onComplete: () => { if (this.sysx.monsters.current) this.monster.setTint(this.sysx.monsters.current.tint); },
+      targets: this.monster, x: this.monster.x + (crit ? 16 : 10), duration: 55, yoyo: true,
+      onComplete: () => { this.monster.clearTint(); },
     });
   }
 
@@ -365,11 +413,12 @@ export class BattleScene extends Phaser.Scene {
     this.sysx.familiars.tryUnlockByStage();
 
     if (this.gameState.data.settings.particles && !this.gameState.data.settings.reducedMotion) {
-      const emitter = this.add.particles(this.monster.x, this.monster.y, 'gold-coin', {
-        speed: { min: 60, max: 160 }, angle: { min: 220, max: 320 },
-        scale: { start: 0.45, end: 0.1 }, lifespan: 700, quantity: wasBoss ? 16 : 8, emitting: false,
+      const emitter = this.add.particles(this.monster.x, this.monster.y, this.fxKey, {
+        speed: { min: 70, max: 180 }, angle: { min: 200, max: 340 },
+        scale: { start: 0.18, end: 0.04 }, lifespan: 750, quantity: wasBoss ? 18 : 10, emitting: false,
+        tint: 0xe040fb,
       });
-      emitter.explode(wasBoss ? 16 : 8);
+      emitter.explode(wasBoss ? 18 : 10);
       this.time.delayedCall(800, () => emitter.destroy());
     }
 
