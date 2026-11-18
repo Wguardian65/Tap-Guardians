@@ -316,7 +316,8 @@ export class BattleScene extends Phaser.Scene {
     const size = m.isBoss ? 280 : 220;
     this.monster.setTexture(key);
     this.monster.clearTint();
-    if (theme.monsterTint) this.monster.setTint(theme.monsterTint);
+    this.monster.setBlendMode(Phaser.BlendModes.NORMAL);
+    // Keep bodies solid — never apply wash tints that read as see-through
     this.monster.setAlpha(1).setAngle(0);
     this.monster.setDisplaySize(size * 0.2, size * 0.2);
     this.monster.setPosition(width * 0.58, this.combatTop + this.combatHeight * 0.52);

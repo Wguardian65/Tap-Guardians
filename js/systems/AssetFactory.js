@@ -20,7 +20,7 @@ export const ASSET_MANIFEST = {
     { key: 'monster-crawler', path: 'assets/monsters/crawler.png' },
     { key: 'monster-wolf', path: 'assets/monsters/wolf.png' },
     { key: 'monster-slime', path: 'assets/monsters/slime.png' },
-    { key: 'monster-spider', path: 'assets/monsters/spider.png' },
+    { key: 'monster-spider', path: 'assets/monsters/spider_v2.png' },
     { key: 'monster-stalker', path: 'assets/monsters/stalker.png' },
     { key: 'monster-skeleton', path: 'assets/monsters/skeleton.png' },
     { key: 'monster-frost_wolf', path: 'assets/monsters/frost_wolf.png' },
