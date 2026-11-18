@@ -58,13 +58,19 @@ export class BattleScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(30).setAlpha(0);
 
     // Player lower-left (Swordmaster-style placement)
-    this.player = this.add.image(width * 0.22, this.combatBottom - 8, 'player')
+    this.playerHomeX = width * 0.22;
+    this.playerHomeY = this.combatBottom - 8;
+    this.player = this.add.image(this.playerHomeX, this.playerHomeY, 'player')
       .setOrigin(0.5, 1)
       .setDisplaySize(120, 160)
       .setDepth(8);
     this.tweens.add({
-      targets: this.player, y: this.player.y - 5, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+      targets: this.player, y: this.playerHomeY - 5, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
     });
+    this.monsterHomeX = width * 0.58;
+    this.monsterHomeY = this.combatTop + this.combatHeight * 0.52;
+    this._monsterHitTween = null;
+    this._playerSwingTween = null;
 
     this.familiarSpr = this.add.circle(width * 0.08, this.combatBottom - 36, 12, COLORS.cyan, 0.85).setDepth(9).setVisible(false);
 
@@ -320,7 +326,11 @@ export class BattleScene extends Phaser.Scene {
     // Keep bodies solid — never apply wash tints that read as see-through
     this.monster.setAlpha(1).setAngle(0);
     this.monster.setDisplaySize(size * 0.2, size * 0.2);
-    this.monster.setPosition(width * 0.58, this.combatTop + this.combatHeight * 0.52);
+    this.monsterHomeX = width * 0.58;
+    this.monsterHomeY = this.combatTop + this.combatHeight * 0.52;
+    if (this._monsterHitTween) { this._monsterHitTween.stop(); this._monsterHitTween = null; }
+    this.tweens.killTweensOf(this.monster);
+    this.monster.setPosition(this.monsterHomeX, this.monsterHomeY);
     this.monsterName.setText(m.name).setColor(m.isBoss ? theme.accentCss : COLORS.text);
     this.monsterName.setPosition(width * 0.58, this.combatTop + 22);
     this.hpBg.setPosition(width * 0.58, this.combatTop + 48);
@@ -425,14 +435,24 @@ export class BattleScene extends Phaser.Scene {
   }
 
   playPlayerSwing() {
+    const homeX = this.playerHomeX ?? this.player.x;
+    const homeY = this.playerHomeY ?? this.player.y;
     const slashKey = this.textures.exists('slash') ? 'slash' : 'slash';
-    const slash = this.add.image(this.player.x + 36, this.player.y - 70, slashKey)
+    const slash = this.add.image(homeX + 36, homeY - 70, slashKey)
       .setDepth(15).setAlpha(0.95).setDisplaySize(90, 90).setAngle(-25);
-    this.tweens.add({ targets: this.player, x: this.player.x + 22, duration: 70, yoyo: true });
+    // Stop only the swing tween so the idle Y-bob keeps running
+    if (this._playerSwingTween) this._playerSwingTween.stop();
+    this.player.x = homeX;
+    this._playerSwingTween = this.tweens.add({
+      targets: this.player, x: homeX + 22, duration: 70, yoyo: true,
+      onComplete: () => { this.player.x = homeX; this._playerSwingTween = null; },
+    });
+    const mx = this.monsterHomeX ?? this.monster.x;
+    const my = this.monsterHomeY ?? this.monster.y;
     this.tweens.add({
       targets: slash,
-      x: this.monster.x - 20,
-      y: this.monster.y - 10,
+      x: mx - 20,
+      y: my - 10,
       angle: 30,
       alpha: 0,
       displayWidth: 140,
@@ -443,12 +463,22 @@ export class BattleScene extends Phaser.Scene {
   }
 
   playMonsterHit(crit) {
+    const homeX = this.monsterHomeX ?? this.monster.x;
+    const homeY = this.monsterHomeY ?? this.monster.y;
+    const knock = crit ? 16 : 10;
+    // Reset to home each hit so stacked knockbacks can't shove the foe off-screen
+    if (this._monsterHitTween) this._monsterHitTween.stop();
+    this.monster.setPosition(homeX, homeY);
     this.monster.setTint(crit ? COLORS.cyan : 0xffffff);
-    this.tweens.add({
-      targets: this.monster, x: this.monster.x + (crit ? 16 : 10), duration: 55, yoyo: true,
+    this._monsterHitTween = this.tweens.add({
+      targets: this.monster,
+      x: homeX + knock,
+      duration: 55,
+      yoyo: true,
       onComplete: () => {
+        this.monster.setPosition(homeX, homeY);
         this.monster.clearTint();
-        if (this.theme?.monsterTint) this.monster.setTint(this.theme.monsterTint);
+        this._monsterHitTween = null;
       },
     });
   }
