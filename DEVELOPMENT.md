@@ -36,6 +36,7 @@
 - No audio (Phaser audio disabled until assets arrive)
 - Monster art is procedural placeholders, not final illustration
 - Name customization UI not yet exposed (default name `Shatterborn`)
+- Fixed during Phase 1 QA: monster taps no longer double-apply damage (single hit zone + tap debounce)
 
 ## How to test Phase 1
 
