@@ -6,6 +6,7 @@ import { RELIC_SLOTS } from '../data/weapons.js';
 import { SKILL_TREE, SKILL_PATHS, ABILITIES } from '../data/skills.js';
 import { FAMILIARS } from '../data/familiars.js';
 import { ACHIEVEMENTS } from '../data/achievements.js';
+import { itemTextureKey } from '../systems/AssetFactory.js';
 
 export class UIScene extends Phaser.Scene {
   constructor() {
@@ -49,25 +50,26 @@ export class UIScene extends Phaser.Scene {
       fontFamily: 'Georgia, serif', fontSize: '18px', color: '#f4eefc',
     }).setOrigin(0.5).setDepth(151).setVisible(false);
 
-    // Upgrade panel (battle only)
+    // Upgrade panel — big Tap Titans style buy button
     const panelY = height - LAYOUT.bottomNavH - LAYOUT.upgradePanelH / 2;
     this.upgradeRoot = this.add.container(0, 0).setDepth(100);
-    const ubg = this.add.rectangle(width / 2, panelY, width, LAYOUT.upgradePanelH, 0x1a1428, 0.96);
-    this.upgradeInfo = this.add.text(14, panelY - 30, '', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#b9a8d4' });
+    const ubg = this.add.rectangle(width / 2, panelY, width, LAYOUT.upgradePanelH, 0x16101f, 0.97);
+    const uTop = this.add.rectangle(width / 2, panelY - LAYOUT.upgradePanelH / 2, width, 2, COLORS.gold, 0.35);
+    this.upgradeInfo = this.add.text(14, panelY - 34, '', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#cbb6ef' });
     this.qtyModes = [1, 10, 100, 'MAX'];
     this.qtyButtons = this.qtyModes.map((mode, i) => {
-      const x = 28 + i * 48;
-      const y = panelY + 8;
-      const bg = this.add.rectangle(x, y, 42, 22, COLORS.voidPurple, 1).setStrokeStyle(1, COLORS.panelBorder).setInteractive({ useHandCursor: true });
-      const label = this.add.text(x, y, mode === 'MAX' ? 'MAX' : `x${mode}`, { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '10px', color: '#f4eefc' }).setOrigin(0.5);
-      bg.on('pointerdown', () => { this.gameState.data.upgradeQtyMode = mode; this.refreshUpgrades(); });
+      const x = 30 + i * 50;
+      const y = panelY + 10;
+      const bg = this.add.rectangle(x, y, 44, 26, COLORS.voidPurple, 1).setStrokeStyle(1, COLORS.panelBorder).setInteractive({ useHandCursor: true });
+      const label = this.add.text(x, y, mode === 'MAX' ? 'MAX' : `x${mode}`, { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#f4eefc' }).setOrigin(0.5);
+      bg.on('pointerdown', () => { this.audio?.ui(); this.gameState.data.upgradeQtyMode = mode; this.refreshUpgrades(); });
       return { mode, bg, label };
     });
-    this.buyBtn = this.add.rectangle(width - 88, panelY + 4, 150, 40, COLORS.aether, 1).setStrokeStyle(2, COLORS.gold).setInteractive({ useHandCursor: true });
-    this.buyLabel = this.add.text(width - 88, panelY - 4, 'Upgrade', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#fff', fontStyle: 'bold' }).setOrigin(0.5);
-    this.buyCost = this.add.text(width - 88, panelY + 12, '', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '10px', color: '#ffe9a0' }).setOrigin(0.5);
-    this.buyBtn.on('pointerdown', () => this.tryBuy());
-    this.upgradeRoot.add([ubg, this.upgradeInfo, ...this.qtyButtons.flatMap((q) => [q.bg, q.label]), this.buyBtn, this.buyLabel, this.buyCost]);
+    this.buyBtn = this.add.rectangle(width - 92, panelY + 6, 160, 48, COLORS.aether, 1).setStrokeStyle(3, COLORS.gold).setInteractive({ useHandCursor: true });
+    this.buyLabel = this.add.text(width - 92, panelY - 4, 'LEVEL UP', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '14px', color: '#fff', fontStyle: 'bold' }).setOrigin(0.5);
+    this.buyCost = this.add.text(width - 92, panelY + 14, '', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#ffe9a0' }).setOrigin(0.5);
+    this.buyBtn.on('pointerdown', () => { this.audio?.ui(); this.tryBuy(); });
+    this.upgradeRoot.add([ubg, uTop, this.upgradeInfo, ...this.qtyButtons.flatMap((q) => [q.bg, q.label]), this.buyBtn, this.buyLabel, this.buyCost]);
 
     // Challenge boss
     const challengeY = height - LAYOUT.bottomNavH - LAYOUT.upgradePanelH - LAYOUT.abilityBarH - 18;
@@ -75,27 +77,32 @@ export class UIScene extends Phaser.Scene {
     this.challengeLabel = this.add.text(width / 2, challengeY, 'Challenge Boss', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#fff', fontStyle: 'bold' }).setOrigin(0.5).setDepth(111).setVisible(false);
     this.challengeBtn.on('pointerdown', () => this.registry.set('challenge-boss', true));
 
-    // Bottom nav — all unlocked now
+    // Bottom nav with icons
     const navY = height - LAYOUT.bottomNavH / 2;
-    this.add.rectangle(width / 2, navY, width, LAYOUT.bottomNavH, COLORS.panel, 0.96).setDepth(100);
+    this.add.rectangle(width / 2, navY, width, LAYOUT.bottomNavH, COLORS.panel, 0.97).setDepth(100);
     this.add.rectangle(width / 2, height - LAYOUT.bottomNavH, width, 2, COLORS.panelBorder, 0.7).setDepth(101);
     const tabs = [
-      { id: 'battle', label: 'Battle' },
-      { id: 'heroes', label: 'Heroes' },
-      { id: 'relics', label: 'Relics' },
-      { id: 'skills', label: 'Skills' },
-      { id: 'shop', label: 'More' },
+      { id: 'battle', label: 'Battle', icon: 'nav-battle' },
+      { id: 'heroes', label: 'Heroes', icon: 'nav-heroes' },
+      { id: 'relics', label: 'Relics', icon: 'nav-relics' },
+      { id: 'skills', label: 'Skills', icon: 'nav-skills' },
+      { id: 'shop', label: 'More', icon: 'nav-more' },
     ];
     this.navLabels = [];
-    this.navUnder = [];
     tabs.forEach((tab, i) => {
       const x = (width / tabs.length) * (i + 0.5);
-      const label = this.add.text(x, navY - 4, tab.label, {
-        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#f4eefc',
+      let icon = null;
+      if (this.textures.exists(tab.icon)) {
+        icon = this.add.image(x, navY - 12, tab.icon).setDisplaySize(22, 22).setDepth(102);
+      }
+      const label = this.add.text(x, navY + 14, tab.label, {
+        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: i === 0 ? '#f4eefc' : '#9a8bb8',
       }).setOrigin(0.5).setDepth(102).setInteractive({ useHandCursor: true });
-      const under = this.add.rectangle(x, navY + 16, 34, 3, COLORS.aether, i === 0 ? 1 : 0).setDepth(102);
-      label.on('pointerdown', () => this.openTab(tab.id));
-      this.navLabels.push({ id: tab.id, label, under });
+      const under = this.add.rectangle(x, navY + 26, 36, 3, COLORS.aether, i === 0 ? 1 : 0).setDepth(102);
+      const hit = this.add.zone(x, navY, width / tabs.length - 4, LAYOUT.bottomNavH).setInteractive({ useHandCursor: true }).setDepth(103);
+      hit.on('pointerdown', () => { this.audio?.ui(); this.openTab(tab.id); });
+      label.on('pointerdown', () => { this.audio?.ui(); this.openTab(tab.id); });
+      this.navLabels.push({ id: tab.id, label, under, icon });
     });
 
     this.toast = this.add.text(width / 2, height * 0.48, '', {
@@ -163,70 +170,120 @@ export class UIScene extends Phaser.Scene {
 
   renderHeroes(top, width) {
     this.overlayTitle.setText('Realmwalkers');
-    let y = top + 24;
+    let y = top + 20;
     const dps = formatNumber(Math.floor(this.sysx.heroes.totalDps(this.sysx.combat.bonuses().heroMult)));
-    this.addPanel(this.add.text(width / 2, y, `Squad DPS ${dps}`, { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#cbb6ef' }).setOrigin(0.5));
-    y += 22;
+    this.addPanel(this.add.text(width / 2, y, `Squad DPS ${dps} · they fight beside you`, {
+      fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#cbb6ef',
+    }).setOrigin(0.5));
+    y += 28;
     HEROES.forEach((h) => {
       const row = this.gameState.data.heroes[h.id] || { unlocked: false, level: 0 };
-      const line = row.unlocked
-        ? `${h.name} Lv${row.level} · ${formatNumber(Math.floor(this.sysx.heroes.dps(h.id)))} dps`
-        : `${h.name} — ${formatNumber(h.unlockCost)} gold`;
-      const t = this.add.text(16, y, line, { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: row.unlocked ? '#f4eefc' : '#8a7a9a' });
-      const btn = this.add.text(width - 16, y, row.unlocked ? 'Upgrade' : 'Recruit', {
-        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#d4af37',
-      }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
-      btn.on('pointerdown', () => {
+      const card = this.add.rectangle(width / 2, y + 28, width - 24, 64, 0x1a1428, 1)
+        .setStrokeStyle(1, row.unlocked ? h.tint : 0x3a2a50);
+      const key = `hero-${h.id}`;
+      let portrait;
+      if (this.textures.exists(key)) {
+        portrait = this.add.image(42, y + 28, key).setDisplaySize(48, 48);
+      } else {
+        portrait = this.add.circle(42, y + 28, 22, h.tint, 1);
+      }
+      const title = this.add.text(76, y + 10, `${h.name} · ${h.title}`, {
+        fontFamily: 'Georgia, serif', fontSize: '13px', color: row.unlocked ? '#f4eefc' : '#8a7a9a',
+      });
+      const detail = this.add.text(76, y + 30, row.unlocked
+        ? `Lv ${row.level} · ${formatNumber(Math.floor(this.sysx.heroes.dps(h.id)))} DPS · ${h.className}`
+        : `${formatNumber(h.unlockCost)} gold · ${h.className}`, {
+        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#b9a8d4',
+      });
+      const btnBg = this.add.rectangle(width - 58, y + 28, 84, 32, row.unlocked ? COLORS.aether : 0x3a2a60, 1)
+        .setStrokeStyle(1, COLORS.gold).setInteractive({ useHandCursor: true });
+      const btn = this.add.text(width - 58, y + 28, row.unlocked ? 'Upgrade' : 'Recruit', {
+        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#fff', fontStyle: 'bold',
+      }).setOrigin(0.5);
+      btnBg.on('pointerdown', () => {
         const r = row.unlocked ? this.sysx.heroes.upgrade(h.id, 1) : this.sysx.heroes.unlock(h.id);
-        this.flashToast(r.ok ? (row.unlocked ? 'Hero upgraded' : `${h.name} joins you`) : 'Not enough gold');
+        this.audio?.ui();
+        this.flashToast(r.ok ? (row.unlocked ? `${h.name} stronger` : `${h.name} joins the field!`) : 'Not enough gold');
         this.saveManager.save();
+        this.scene.get('BattleScene')?.refreshHelpers?.();
         this.renderTab();
         this.refresh();
       });
-      this.addPanel(t, btn);
-      y += 28;
+      this.addPanel(card, portrait, title, detail, btnBg, btn);
+      y += 72;
+      if (y > this.scale.height - LAYOUT.bottomNavH - 40) return;
     });
   }
 
   renderRelics(top, width) {
-    this.overlayTitle.setText('Relics');
-    let y = top + 20;
-    this.addPanel(this.add.text(16, y, 'Equipped', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#d4af37' }));
-    y += 18;
+    this.overlayTitle.setText('Relics & Gear');
+    let y = top + 16;
+    this.addPanel(this.add.text(16, y, 'Equipped', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '13px', color: '#d4af37' }));
+    y += 22;
     for (const slot of RELIC_SLOTS) {
       const id = this.gameState.data.equipped?.[slot];
       const item = (this.gameState.data.inventory || []).find((i) => i.id === id);
-      const label = item ? `${slot}: ${item.name}` : `${slot}: —`;
-      this.addPanel(this.add.text(20, y, label, {
-        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '10px', color: item ? (RARITY[item.rarity]?.color || '#fff') : '#6d5f82',
-      }));
-      y += 16;
+      const iconKey = item ? itemTextureKey(item) : `item-${slot}`;
+      const fallback = this.textures.exists(iconKey) ? iconKey : 'item-relic';
+      const rowBg = this.add.rectangle(width / 2, y + 18, width - 24, 40, 0x1a1428, 0.9);
+      let icon;
+      if (this.textures.exists(fallback)) {
+        icon = this.add.image(36, y + 18, fallback).setDisplaySize(30, 30);
+      } else {
+        icon = this.add.circle(36, y + 18, 14, COLORS.aether, 0.8);
+      }
+      const label = this.add.text(60, y + 8, slot.toUpperCase(), {
+        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '10px', color: '#8a7aa3',
+      });
+      const name = this.add.text(60, y + 22, item ? item.name : 'Empty slot', {
+        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px',
+        color: item ? (RARITY[item.rarity]?.color || '#fff') : '#6d5f82',
+      });
+      this.addPanel(rowBg, icon, label, name);
+      y += 44;
     }
-    y += 8;
-    this.addPanel(this.add.text(16, y, `Inventory (${(this.gameState.data.inventory || []).length}) — tap to equip`, { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#d4af37' }));
-    y += 18;
-    const inv = (this.gameState.data.inventory || []).slice(-12).reverse();
+    y += 6;
+    this.addPanel(this.add.text(16, y, `Bag (${(this.gameState.data.inventory || []).length}) — tap icon to equip`, {
+      fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#d4af37',
+    }));
+    y += 24;
+    const inv = (this.gameState.data.inventory || []).slice(-10).reverse();
     inv.forEach((item) => {
-      const t = this.add.text(20, y, `${item.name} [${item.rarity}]`, {
-        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '10px', color: RARITY[item.rarity]?.color || '#fff',
+      const iconKey = itemTextureKey(item);
+      const key = this.textures.exists(iconKey) ? iconKey : 'item-relic';
+      const rowBg = this.add.rectangle(width / 2, y + 18, width - 24, 40, 0x140e20, 1)
+        .setStrokeStyle(1, Phaser.Display.Color.HexStringToColor(RARITY[item.rarity]?.color || '#8247d9').color);
+      const icon = this.add.image(36, y + 18, key).setDisplaySize(30, 30).setInteractive({ useHandCursor: true });
+      const t = this.add.text(60, y + 8, item.name, {
+        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: RARITY[item.rarity]?.color || '#fff',
       }).setInteractive({ useHandCursor: true });
-      t.on('pointerdown', () => {
+      const sub = this.add.text(60, y + 24, `${item.slot} · ${item.rarity}`, {
+        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '10px', color: '#8a7aa3',
+      });
+      const equip = () => {
         this.sysx.equipment.equip(item.id);
+        this.audio?.ui();
         this.flashToast(`Equipped ${item.name}`);
         this.saveManager.save();
+        this.scene.get('BattleScene')?.refreshHelpers?.();
         this.renderTab();
-      });
-      const sal = this.add.text(width - 16, y, 'Salvage', { fontFamily: 'Trebuchet MS, sans-serif', fontSize: '10px', color: '#ba304d' }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
+      };
+      icon.on('pointerdown', equip);
+      t.on('pointerdown', equip);
+      const sal = this.add.text(width - 18, y + 18, 'Salvage', {
+        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#ba304d',
+      }).setOrigin(1, 0.5).setInteractive({ useHandCursor: true });
       sal.on('pointerdown', () => {
         const r = this.sysx.equipment.salvage(item.id);
+        this.audio?.ui();
         this.flashToast(r ? `Salvaged +${r.gold}g` : 'Cannot salvage');
         this.saveManager.save();
         this.renderTab();
         this.refresh();
       });
-      this.addPanel(t, sal);
-      y += 16;
-      if (y > this.scale.height - LAYOUT.bottomNavH - 20) return;
+      this.addPanel(rowBg, icon, t, sub, sal);
+      y += 46;
+      if (y > this.scale.height - LAYOUT.bottomNavH - 24) return;
     });
   }
 

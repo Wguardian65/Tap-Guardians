@@ -38,7 +38,7 @@ After 800, themes cycle again (Cycle 2, Cycle 3, …).
 
 ## How to play
 
-1. **Battle** — tap the battlefield; heroes DPS automatically once recruited.
+1. **Battle** — tap to swing your weapon; recruited Realmwalkers stand on the field and idle-attack.
 2. Clear 5 monsters per stage; **boss every 5th stage** (30s timer).
 3. **Upgrade** tap damage (x1/x10/x100/MAX) on the battle bar.
 4. **Heroes** — recruit Aldric (100g) and more; upgrade their levels.

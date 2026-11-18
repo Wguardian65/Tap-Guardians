@@ -2,7 +2,7 @@
 export const GAME = {
   name: 'Shatterborn',
   tagline: 'The realm may be broken. Your power is not.',
-  version: '1.1.1',
+  version: '1.2.0',
   saveKey: 'shatterborn_save_v1',
   backupKey: 'shatterborn_save_v1_backup',
   width: 390,
@@ -69,10 +69,10 @@ export const BALANCE = {
 };
 
 export const LAYOUT = {
-  topBarH: 64,
-  stageBarH: 42,
-  combatTop: 112,
-  upgradePanelH: 92,
-  bottomNavH: 78,
-  abilityBarH: 52,
+  topBarH: 58,
+  stageBarH: 44,
+  combatTop: 108,
+  upgradePanelH: 100,
+  bottomNavH: 72,
+  abilityBarH: 56,
 };

@@ -48,6 +48,19 @@ export const ASSET_MANIFEST = {
     { key: 'weapon-grimoire', path: 'assets/weapons/grimoire.png' },
     { key: 'weapon-chainblade', path: 'assets/weapons/chainblade.png' },
     { key: 'weapon-voidblade', path: 'assets/weapons/voidblade.png' },
+    { key: 'item-helmet', path: 'assets/items/helmet.png' },
+    { key: 'item-chestplate', path: 'assets/items/chestplate.png' },
+    { key: 'item-gloves', path: 'assets/items/gloves.png' },
+    { key: 'item-boots', path: 'assets/items/boots.png' },
+    { key: 'item-ring', path: 'assets/items/ring.png' },
+    { key: 'item-amulet', path: 'assets/items/amulet.png' },
+    { key: 'item-artifact', path: 'assets/items/artifact.png' },
+    { key: 'item-relic', path: 'assets/items/relic.png' },
+    { key: 'nav-battle', path: 'assets/ui/nav-battle.png' },
+    { key: 'nav-heroes', path: 'assets/ui/nav-heroes.png' },
+    { key: 'nav-relics', path: 'assets/ui/nav-relics.png' },
+    { key: 'nav-skills', path: 'assets/ui/nav-skills.png' },
+    { key: 'nav-more', path: 'assets/ui/nav-more.png' },
   ],
 };
 
@@ -149,4 +162,16 @@ export function monsterTextureKey(monster) {
     skeleton_warrior: 'monster-skeleton',
   };
   return map[id] || `monster-${monster.body || 'crawler'}`;
+}
+
+export function weaponTextureKey(type) {
+  const key = `weapon-${type || 'sword'}`;
+  return key;
+}
+
+export function itemTextureKey(item) {
+  if (!item) return 'item-relic';
+  if (item.slot === 'weapon') return weaponTextureKey(item.type || 'sword');
+  const slotKey = `item-${item.slot}`;
+  return slotKey;
 }

@@ -4,7 +4,7 @@ import { regionForStage } from '../data/regions.js';
 import { themeForStage } from '../data/themes.js';
 import { ABILITIES } from '../data/skills.js';
 import { HEROES } from '../data/heroes.js';
-import { backgroundKeyForStage, monsterTextureKey } from '../systems/AssetFactory.js';
+import { backgroundKeyForStage, monsterTextureKey, weaponTextureKey } from '../systems/AssetFactory.js';
 
 export class BattleScene extends Phaser.Scene {
   constructor() {
@@ -57,60 +57,80 @@ export class BattleScene extends Phaser.Scene {
       stroke: '#000', strokeThickness: 5, align: 'center',
     }).setOrigin(0.5).setDepth(30).setAlpha(0);
 
-    // Player lower-left (Swordmaster-style placement)
-    this.playerHomeX = width * 0.22;
-    this.playerHomeY = this.combatBottom - 8;
+    // Player lower-left (Tap Titans Sword Master placement)
+    this.playerHomeX = width * 0.20;
+    this.playerHomeY = this.combatBottom - 4;
     this.player = this.add.image(this.playerHomeX, this.playerHomeY, 'player')
       .setOrigin(0.5, 1)
-      .setDisplaySize(120, 160)
-      .setDepth(8);
+      .setDisplaySize(132, 176)
+      .setDepth(12);
     this.tweens.add({
-      targets: this.player, y: this.playerHomeY - 5, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+      targets: this.player, y: this.playerHomeY - 6, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
     });
-    this.monsterHomeX = width * 0.58;
-    this.monsterHomeY = this.combatTop + this.combatHeight * 0.52;
-    this._monsterHitTween = null;
+
+    // Equipped weapon — swings on every tap
+    const wKey = this.currentWeaponKey();
+    this.weapon = this.add.image(this.playerHomeX + 38, this.playerHomeY - 96, wKey)
+      .setOrigin(0.15, 0.85)
+      .setDisplaySize(78, 78)
+      .setDepth(13)
+      .setAngle(-28);
+    this.weaponHome = { x: this.playerHomeX + 38, y: this.playerHomeY - 96, angle: -28 };
+    this._weaponSwingTween = null;
     this._playerSwingTween = null;
 
-    this.familiarSpr = this.add.circle(width * 0.08, this.combatBottom - 36, 12, COLORS.cyan, 0.85).setDepth(9).setVisible(false);
+    this.monsterHomeX = width * 0.62;
+    this.monsterHomeY = this.combatTop + this.combatHeight * 0.48;
+    this._monsterHitTween = null;
 
-    // Hero portraits along the bottom of the combat arena (idle DPS squad)
+    this.familiarSpr = this.add.image(width * 0.06, this.combatBottom - 70, 'ui-coin')
+      .setDisplaySize(28, 28).setDepth(9).setVisible(false).setTint(COLORS.cyan);
+
+    // Recruited Realmwalkers stand on the battlefield (Tap Titans squad)
     this.heroSprites = HEROES.map((h, i) => {
       const key = `hero-${h.id}`;
-      const x = 28 + (i % 8) * 44;
-      const y = this.combatBottom - 18;
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const x = 34 + col * 52 + row * 6;
+      const y = this.combatBottom - 55 - row * 58;
       let spr;
       if (this.textures.exists(key)) {
-        spr = this.add.image(x, y, key).setDisplaySize(36, 36).setDepth(7).setVisible(false);
+        spr = this.add.image(x, y, key).setOrigin(0.5, 1).setDisplaySize(56, 72).setDepth(7 + row).setVisible(false);
       } else {
-        spr = this.add.circle(x, y, 14, h.tint, 0.9).setDepth(7).setVisible(false);
+        spr = this.add.circle(x, y - 28, 22, h.tint, 0.95).setDepth(7 + row).setVisible(false);
       }
-      const ring = this.add.circle(x, y, 18, COLORS.aether, 0).setStrokeStyle(2, COLORS.magenta, 0.9).setDepth(6).setVisible(false);
-      return { id: h.id, spr, ring };
+      const name = this.add.text(x, y + 2, h.name.split(' ')[0], {
+        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '9px', color: '#f4eefc', stroke: '#000', strokeThickness: 3,
+      }).setOrigin(0.5, 0).setDepth(14).setVisible(false);
+      const ring = this.add.ellipse(x, y - 4, 48, 14, h.tint, 0.22).setDepth(6).setVisible(false);
+      this.tweens.add({
+        targets: spr, y: y - 4, duration: 1200 + i * 90, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 80,
+      });
+      return { id: h.id, spr, ring, name, homeX: x, homeY: y };
     });
 
     // Large central monster (Tap Titans focal target)
-    this.monster = this.add.image(width * 0.58, this.combatTop + this.combatHeight * 0.52, 'monster-crawler')
+    this.monster = this.add.image(this.monsterHomeX, this.monsterHomeY, 'monster-crawler')
       .setOrigin(0.5, 0.55)
-      .setDisplaySize(220, 220)
+      .setDisplaySize(240, 240)
       .setDepth(10);
 
-    this.monsterName = this.add.text(width * 0.58, this.combatTop + 22, '', {
-      fontFamily: 'Trebuchet MS, sans-serif', fontSize: '16px', color: COLORS.text, stroke: '#000', strokeThickness: 4,
+    this.monsterName = this.add.text(this.monsterHomeX, this.combatTop + 18, '', {
+      fontFamily: 'Trebuchet MS, sans-serif', fontSize: '17px', color: COLORS.text, stroke: '#000', strokeThickness: 4,
     }).setOrigin(0.5).setDepth(20);
 
-    this.bossBanner = this.add.text(width / 2, this.combatTop + 4, '', {
-      fontFamily: 'Georgia, serif', fontSize: '15px', color: '#e040fb', stroke: '#000', strokeThickness: 4,
+    this.bossBanner = this.add.text(width / 2, this.combatTop + 2, '', {
+      fontFamily: 'Georgia, serif', fontSize: '16px', color: '#e040fb', stroke: '#000', strokeThickness: 4,
     }).setOrigin(0.5).setDepth(21).setAlpha(0);
 
-    this.hpBg = this.add.rectangle(width * 0.58, this.combatTop + 48, 210, 16, COLORS.hpBg, 0.95)
-      .setStrokeStyle(1, COLORS.aether, 0.8).setDepth(20);
-    this.hpFill = this.add.rectangle(this.hpBg.x - 105, this.hpBg.y, 210, 16, COLORS.hp, 1).setOrigin(0, 0.5).setDepth(21);
-    this.hpText = this.add.text(width * 0.58, this.combatTop + 48, '', {
-      fontFamily: 'Trebuchet MS, sans-serif', fontSize: '11px', color: '#fff',
+    this.hpBg = this.add.rectangle(this.monsterHomeX, this.combatTop + 44, 230, 18, COLORS.hpBg, 0.95)
+      .setStrokeStyle(2, COLORS.aether, 0.85).setDepth(20);
+    this.hpFill = this.add.rectangle(this.hpBg.x - 115, this.hpBg.y, 230, 18, COLORS.hp, 1).setOrigin(0, 0.5).setDepth(21);
+    this.hpText = this.add.text(this.monsterHomeX, this.combatTop + 44, '', {
+      fontFamily: 'Trebuchet MS, sans-serif', fontSize: '12px', color: '#fff', stroke: '#000', strokeThickness: 2,
     }).setOrigin(0.5).setDepth(22);
 
-    this.bossTimerText = this.add.text(width * 0.58, this.combatTop + 68, '', {
+    this.bossTimerText = this.add.text(this.monsterHomeX, this.combatTop + 66, '', {
       fontFamily: 'Trebuchet MS, sans-serif', fontSize: '13px', color: '#64ffda', stroke: '#000', strokeThickness: 3,
     }).setOrigin(0.5).setDepth(22).setAlpha(0);
 
@@ -120,17 +140,17 @@ export class BattleScene extends Phaser.Scene {
       this.handleTap(pointer.x, pointer.y);
     });
 
-    // Ability buttons
+    // Ability buttons — Tap Titans-style skill row
     this.abilityBtns = ABILITIES.map((a, i) => {
-      const x = 28 + (i % 6) * 58;
-      const y = this.combatBottom + 26;
-      const bg = this.add.rectangle(x, y, 52, 36, COLORS.voidPurple, 1).setStrokeStyle(1, COLORS.panelBorder).setDepth(40)
+      const x = 32 + (i % 6) * 60;
+      const y = this.combatBottom + 28;
+      const bg = this.add.rectangle(x, y, 54, 42, 0x1c1230, 1).setStrokeStyle(2, COLORS.panelBorder).setDepth(40)
         .setInteractive({ useHandCursor: true });
-      const label = this.add.text(x, y - 4, a.name.split(' ')[0], {
-        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '9px', color: '#f4eefc', align: 'center', wordWrap: { width: 50 },
+      const label = this.add.text(x, y - 6, a.name.split(' ')[0], {
+        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '10px', color: '#f4eefc', align: 'center', wordWrap: { width: 50 },
       }).setOrigin(0.5).setDepth(41);
-      const cd = this.add.text(x, y + 10, '', {
-        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '9px', color: '#ffd76a',
+      const cd = this.add.text(x, y + 12, '', {
+        fontFamily: 'Trebuchet MS, sans-serif', fontSize: '10px', color: '#ffd76a',
       }).setOrigin(0.5).setDepth(41);
       bg.on('pointerdown', () => this.castAbility(a.id));
       return { a, bg, label, cd };
@@ -153,15 +173,48 @@ export class BattleScene extends Phaser.Scene {
     this.events.on('update', this.combatUpdate, this);
   }
 
+  currentWeaponKey() {
+    const eqId = this.gameState.data.equipped?.weapon;
+    const item = (this.gameState.data.inventory || []).find((i) => i.id === eqId);
+    const key = weaponTextureKey(item?.type || 'sword');
+    return this.textures.exists(key) ? key : (this.textures.exists('weapon-voidblade') ? 'weapon-voidblade' : 'weapon-sword');
+  }
+
+  refreshWeapon() {
+    if (!this.weapon) return;
+    const key = this.currentWeaponKey();
+    if (this.textures.exists(key)) this.weapon.setTexture(key);
+    this.weapon.setPosition(this.weaponHome.x, this.weaponHome.y).setAngle(this.weaponHome.angle);
+  }
+
   refreshHelpers() {
     const d = this.gameState.data;
     this.heroSprites.forEach((hs) => {
       const unlocked = !!d.heroes?.[hs.id]?.unlocked;
       hs.spr.setVisible(unlocked);
       hs.ring?.setVisible(unlocked);
+      hs.name?.setVisible(unlocked);
     });
     const fam = d.activeFamiliar && d.familiars?.[d.activeFamiliar]?.unlocked;
     this.familiarSpr.setVisible(!!fam);
+    this.refreshWeapon();
+  }
+
+  playHeroAttack(heroId) {
+    const hs = this.heroSprites.find((h) => h.id === heroId);
+    if (!hs || !hs.spr.visible) return;
+    const homeX = hs.homeX;
+    this.tweens.killTweensOf(hs.spr);
+    hs.spr.x = homeX;
+    this.tweens.add({
+      targets: hs.spr, x: homeX + 18, duration: 90, yoyo: true, ease: 'Quad.easeOut',
+      onComplete: () => {
+        hs.spr.x = homeX;
+        this.tweens.add({
+          targets: hs.spr, y: hs.homeY - 4, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
+        });
+      },
+    });
   }
 
   combatUpdate(_t, dt) {
@@ -179,6 +232,7 @@ export class BattleScene extends Phaser.Scene {
         this.heroAcc[h.id] = 0;
         let dmg = this.sysx.heroes.dps(h.id, b.heroMult) * (def.interval / 1000);
         if (this.monsters.current?.isBoss && h.specialty === 'boss') dmg *= 1.5;
+        this.playHeroAttack(h.id);
         this.applyAutoDamage(dmg, false);
       }
     }
@@ -326,16 +380,17 @@ export class BattleScene extends Phaser.Scene {
     // Keep bodies solid — never apply wash tints that read as see-through
     this.monster.setAlpha(1).setAngle(0);
     this.monster.setDisplaySize(size * 0.2, size * 0.2);
-    this.monsterHomeX = width * 0.58;
-    this.monsterHomeY = this.combatTop + this.combatHeight * 0.52;
     if (this._monsterHitTween) { this._monsterHitTween.stop(); this._monsterHitTween = null; }
     this.tweens.killTweensOf(this.monster);
+    this.monsterHomeX = width * 0.62;
+    this.monsterHomeY = this.combatTop + this.combatHeight * 0.48;
     this.monster.setPosition(this.monsterHomeX, this.monsterHomeY);
     this.monsterName.setText(m.name).setColor(m.isBoss ? theme.accentCss : COLORS.text);
-    this.monsterName.setPosition(width * 0.58, this.combatTop + 22);
-    this.hpBg.setPosition(width * 0.58, this.combatTop + 48);
-    this.hpText.setPosition(width * 0.58, this.combatTop + 48);
-    this.bossTimerText.setPosition(width * 0.58, this.combatTop + 68);
+    this.monsterName.setPosition(this.monsterHomeX, this.combatTop + 18);
+    this.hpBg.setPosition(this.monsterHomeX, this.combatTop + 44);
+    this.hpText.setPosition(this.monsterHomeX, this.combatTop + 44);
+    this.bossTimerText.setPosition(this.monsterHomeX, this.combatTop + 66);
+    this.refreshWeapon();
 
     if (m.isBoss) {
       this.bossBanner.setText('BOSS BATTLE').setAlpha(1);
@@ -436,28 +491,52 @@ export class BattleScene extends Phaser.Scene {
 
   playPlayerSwing() {
     const homeX = this.playerHomeX ?? this.player.x;
-    const homeY = this.playerHomeY ?? this.player.y;
-    const slashKey = this.textures.exists('slash') ? 'slash' : 'slash';
-    const slash = this.add.image(homeX + 36, homeY - 70, slashKey)
-      .setDepth(15).setAlpha(0.95).setDisplaySize(90, 90).setAngle(-25);
-    // Stop only the swing tween so the idle Y-bob keeps running
+    const wh = this.weaponHome;
+    this.refreshWeapon();
+
+    // Body lunge
     if (this._playerSwingTween) this._playerSwingTween.stop();
     this.player.x = homeX;
     this._playerSwingTween = this.tweens.add({
-      targets: this.player, x: homeX + 22, duration: 70, yoyo: true,
+      targets: this.player, x: homeX + 26, duration: 80, yoyo: true, ease: 'Quad.easeOut',
       onComplete: () => { this.player.x = homeX; this._playerSwingTween = null; },
     });
+
+    // Real weapon arc swing toward the monster
+    if (this.weapon) {
+      if (this._weaponSwingTween) this._weaponSwingTween.stop();
+      this.weapon.setPosition(wh.x, wh.y).setAngle(wh.angle).setAlpha(1);
+      this._weaponSwingTween = this.tweens.add({
+        targets: this.weapon,
+        angle: 55,
+        x: wh.x + 42,
+        y: wh.y - 18,
+        duration: 110,
+        yoyo: true,
+        ease: 'Back.easeOut',
+        onComplete: () => {
+          this.weapon.setPosition(wh.x, wh.y).setAngle(wh.angle);
+          this._weaponSwingTween = null;
+        },
+      });
+    }
+
+    // Slash FX traveling into the foe
+    const slashKey = this.textures.exists('slash') ? 'slash' : 'slash';
+    const slash = this.add.image(homeX + 48, (this.playerHomeY ?? this.player.y) - 100, slashKey)
+      .setDepth(15).setAlpha(1).setDisplaySize(100, 100).setAngle(-35);
     const mx = this.monsterHomeX ?? this.monster.x;
     const my = this.monsterHomeY ?? this.monster.y;
     this.tweens.add({
       targets: slash,
-      x: mx - 20,
-      y: my - 10,
-      angle: 30,
+      x: mx - 30,
+      y: my - 8,
+      angle: 40,
       alpha: 0,
-      displayWidth: 140,
-      displayHeight: 140,
-      duration: 200,
+      displayWidth: 160,
+      displayHeight: 160,
+      duration: 180,
+      ease: 'Cubic.easeOut',
       onComplete: () => slash.destroy(),
     });
   }
