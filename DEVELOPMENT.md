@@ -5,48 +5,46 @@
 ### Phase 1 — Core Foundation
 
 - Static project structure (HTML/CSS/JS modules, Phaser 3 CDN)
-- Boot splash with Shatterborn branding
-- Responsive portrait shell with safe-area friendly framing
-- Forgotten Forest procedural background and atmosphere particles
-- Main character (Shatterborn) with idle bob and swing attack
-- Five basic monsters with procedural bodies + tint variants
-- Tap/click combat limited to the battlefield (UI chrome does not attack)
-- Monster health bar and name
-- Floating damage numbers (pooled) + critical styling
-- Hit flash, screen shake, slash FX, death tween, gold particles
-- Gold rewards on kill
-- Automatic monster respawn
-- Basic `localStorage` save/autosave (`GameState` + `SaveManager`)
-- Bottom nav shows Battle active; Heroes/Relics/Skills/Shop clearly locked for later phases
+- Boot splash, portrait shell, Forgotten Forest battlefield
+- Tap combat, HP bars, damage numbers, gold, autosave
+- Procedural character/monsters; locked later-phase nav tabs
 
-## Unfinished (by design — later phases)
+### Phase 2 — Progression
 
-- Stage advancement / bosses / upgrades (Phase 2)
+- Stage advancement after 5 normal kills
+- Boss every 5th stage (10× HP, 6× gold, 30s timer, entrance flash)
+- Boss fail retreats to previous stage; **Challenge Boss** retry (keeps gold)
+- Character upgrades (tap damage) with x1 / x10 / x100 / MAX
+- Upgrade panel above bottom nav (outside combat hit zone)
+- Gold economy + exponential cost/damage growth in `config.js`
+- HUD: stage progress, best stage, tap damage, boss timer
+
+## Unfinished (later phases)
+
 - Realmwalkers (Phase 3)
 - Relics / inventory (Phase 4)
 - Skills / Path of Ascension (Phase 5)
 - Rebirth (Phase 6)
 - Familiars, Bestiary, Weapon Mastery, Achievements (Phase 7+)
-- Audio assets
-- External artwork (currently procedural)
+- Audio / final artwork
 
 ## Known issues / limitations
 
-- Stage stays at 1 in Phase 1; kills accumulate for HUD feedback only
-- No audio (Phaser audio disabled until assets arrive)
-- Monster art is procedural placeholders, not final illustration
-- Name customization UI not yet exposed (default name `Shatterborn`)
-- Fixed during Phase 1 QA: monster taps no longer double-apply damage (single hit zone + tap debounce)
+- Only Forgotten Forest region content so far (stages scale endlessly with same roster)
+- Region boss name (Hollow King) reserved for stage 50 multiples
+- Name customization UI not exposed yet
+- Procedural placeholder art
 
-## How to test Phase 1
+## How to test Phase 2
 
-1. Serve the folder with any static HTTP server.
-2. Confirm boot title appears, then battle loads.
-3. Tap the combat area repeatedly — damage numbers, shake, and HP drop.
-4. Kill a monster — gold toast, particles, next monster spawns.
-5. Refresh the page — gold and kill counters should restore from save.
-6. Tap locked bottom tabs — toast explains they unlock later (no fake screens).
+1. Serve folder: `python3 -m http.server 3847 --bind 127.0.0.1`
+2. Clear old save if needed (DevTools → Application → Local Storage) or play fresh.
+3. Kill 5 monsters → stage advances; toast confirms.
+4. Reach stage 5 → boss appears with timer; defeat or let timer expire.
+5. On fail → retreated stage + Challenge Boss button; gold unchanged.
+6. Buy upgrades with x1/x10; confirm tap damage rises and costs scale.
+7. Refresh → stage, gold, level, damage restore.
 
 ## Recommended next phase
 
-**Phase 2 — Progression** (only after Phase 1 is confirmed): stage advancement, boss battles, character upgrades, difficulty scaling, upgrade quantity controls.
+**Phase 3 — Realmwalkers** (after Phase 2 is confirmed): hero recruitment, auto-attacks, upgrades, hero UI.

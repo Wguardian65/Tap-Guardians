@@ -1,4 +1,5 @@
 import { monsterStatsForStage } from '../data/monsters.js';
+import { isBossStage } from './StageSystem.js';
 
 export class MonsterSystem {
   constructor(state) {
@@ -7,11 +8,13 @@ export class MonsterSystem {
   }
 
   spawnForCurrentStage() {
-    const stats = monsterStatsForStage(this.state.data.stage);
+    const stage = this.state.data.stage;
+    const stats = monsterStatsForStage(stage, { forceBoss: isBossStage(stage) });
     this.current = {
       ...stats,
       maxHealth: stats.health,
       health: stats.health,
+      dying: false,
     };
     return this.current;
   }
@@ -26,11 +29,13 @@ export class MonsterSystem {
       this.current.dying = true;
       this.current.health = 0;
       const gold = this.current.gold;
+      const wasBoss = !!this.current.isBoss;
       this.state.addGold(gold);
       this.state.data.totalMonstersDefeated += 1;
-      this.state.data.monstersDefeatedOnStage += 1;
+      if (!wasBoss) this.state.data.monstersDefeatedOnStage += 1;
+      if (wasBoss) this.state.data.totalBossesDefeated += 1;
       this.state.notify('kill');
-      return { killed: true, gold, monster: this.current };
+      return { killed: true, gold, monster: this.current, wasBoss };
     }
     this.state.notify('hit');
     return { killed: false, monster: this.current };

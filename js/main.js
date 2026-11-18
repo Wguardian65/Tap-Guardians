@@ -41,6 +41,9 @@ const config = {
 
 const game = new Phaser.Game(config);
 
+// Dev/test access (also handy in the browser console)
+window.Shatterborn = { game, gameState, saveManager };
+
 // Prevent pull-to-refresh / page scroll stealing taps on mobile
 document.addEventListener('touchmove', (e) => {
   if (e.target.closest('#game-container')) e.preventDefault();

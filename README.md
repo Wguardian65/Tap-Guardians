@@ -2,7 +2,7 @@
 
 **The realm may be broken. Your power is not.**
 
-Shatterborn is a portrait idle action RPG for mobile and desktop web. Phase 1 delivers the combat foundation: tap the battlefield, defeat corrupted monsters in the Forgotten Forest, earn gold, and watch procedural dark-fantasy combat effects.
+Shatterborn is a portrait idle action RPG for mobile and desktop web. Phase 2 adds stage progression, bosses, and character upgrades on top of the Phase 1 combat foundation.
 
 ## Stack
 
@@ -23,12 +23,13 @@ Open `http://127.0.0.1:3847` in your browser.
 
 Any static host works the same way (GitHub Pages, Netlify, etc.).
 
-## How to play (Phase 1)
+## How to play (Phase 2)
 
-1. Tap or click anywhere on the battlefield (not the top/bottom chrome).
-2. Damage numbers and hit effects appear on the monster.
-3. When a monster dies, you gain gold and the next creature spawns.
-4. Progress autosaves every 10 seconds.
+1. Tap the battlefield to attack (not the upgrade bar or nav).
+2. Defeat 5 monsters to clear a stage; every 5th stage is a timed boss.
+3. Spend gold on **Upgrade** (x1 / x10 / x100 / MAX) to raise tap damage.
+4. If a boss timer runs out, you retreat one stage and can **Challenge Boss** again.
+5. Progress autosaves every 10 seconds.
 
 ## Project layout
 
@@ -36,4 +37,4 @@ See `DEVELOPMENT.md` for phase tracking. Source lives under `js/` (core, scenes,
 
 ## Next
 
-Phase 2 adds stage advancement, bosses, character upgrades, and the gold economy. Do not start it until Phase 1 is confirmed working.
+Phase 3 adds Realmwalkers (auto-attacking heroes). Wait until Phase 2 feels right before continuing.

@@ -1,8 +1,8 @@
-/** Global tuning values for Shatterborn Phase 1. Keep balancing here. */
+/** Global tuning values for Shatterborn. Keep balancing here. */
 export const GAME = {
   name: 'Shatterborn',
   tagline: 'The realm may be broken. Your power is not.',
-  version: '0.1.0',
+  version: '0.2.0',
   saveKey: 'shatterborn_save_v1',
   backupKey: 'shatterborn_save_v1_backup',
   width: 390,
@@ -35,10 +35,17 @@ export const BALANCE = {
   firstMonsterReward: 5,
   monstersPerStage: 5,
   firstBossStage: 5,
+  bossTimerSec: 30,
+  bossHpMultiplier: 10,
+  bossGoldMultiplier: 6,
   criticalChance: 0.05,
   criticalDamage: 2.0,
   monsterHpScale: 1.35,
   monsterGoldScale: 1.22,
+  firstUpgradeCost: 10,
+  upgradeCostGrowth: 1.18,
+  upgradeDamageBase: 1,
+  upgradeDamageGrowth: 1.05,
   playerName: 'Shatterborn',
 };
 
@@ -46,6 +53,6 @@ export const LAYOUT = {
   topBarH: 64,
   stageBarH: 42,
   combatTop: 112,
-  combatBottomPad: 118,
+  upgradePanelH: 92,
   bottomNavH: 78,
 };

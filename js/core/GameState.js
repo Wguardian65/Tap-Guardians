@@ -15,8 +15,11 @@ export function createInitialState() {
     highestStage: 1,
     monstersDefeatedOnStage: 0,
     totalMonstersDefeated: 0,
+    totalBossesDefeated: 0,
     totalTaps: 0,
     totalGoldEarned: 0,
+    pendingBossStage: null,
+    upgradeQtyMode: 1,
     regionId: 'forgotten_forest',
     settings: {
       screenShake: true,
@@ -31,7 +34,16 @@ export function createInitialState() {
 
 export class GameState {
   constructor(data = createInitialState()) {
-    this.data = { ...createInitialState(), ...data, settings: { ...createInitialState().settings, ...(data.settings || {}) } };
+    const base = createInitialState();
+    this.data = {
+      ...base,
+      ...data,
+      settings: { ...base.settings, ...(data.settings || {}) },
+    };
+    // Migrate older Phase 1 saves
+    if (this.data.pendingBossStage === undefined) this.data.pendingBossStage = null;
+    if (this.data.upgradeQtyMode === undefined) this.data.upgradeQtyMode = 1;
+    if (this.data.totalBossesDefeated === undefined) this.data.totalBossesDefeated = 0;
     this.listeners = new Set();
   }
 
@@ -78,6 +90,7 @@ export class GameState {
     return {
       ...this.data,
       lastSaveAt: Date.now(),
+      gameVersion: GAME.version,
     };
   }
 
