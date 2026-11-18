@@ -149,7 +149,11 @@ export class BattleScene extends Phaser.Scene {
   }
 
   handleTap(x, y) {
-    if (this.busy || !this.monsters.current) return;
+    if (this.busy || !this.monsters.current || this.monsters.current.dying) return;
+    const now = this.time.now;
+    // Prevent OS/browser double-dispatch from applying two hits for one tap.
+    if (this._lastTapAt && now - this._lastTapAt < 45) return;
+    this._lastTapAt = now;
 
     this.gameState.recordTap();
     const hit = this.combat.rollHit();
