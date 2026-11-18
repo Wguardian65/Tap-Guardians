@@ -17,9 +17,14 @@ export class MonsterSystem {
   }
 
   applyDamage(amount) {
-    if (!this.current) return { killed: false, overkill: 0 };
-    this.current.health = Math.max(0, this.current.health - amount);
+    if (!this.current || this.current.dying || this.current.health <= 0) {
+      return { killed: false, overkill: 0 };
+    }
+    const dealt = Math.max(0, Math.floor(amount));
+    this.current.health = Math.max(0, this.current.health - dealt);
     if (this.current.health <= 0) {
+      this.current.dying = true;
+      this.current.health = 0;
       const gold = this.current.gold;
       this.state.addGold(gold);
       this.state.data.totalMonstersDefeated += 1;

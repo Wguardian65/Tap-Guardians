@@ -55,8 +55,8 @@ export class BattleScene extends Phaser.Scene {
 
     this.monster = this.add.sprite(width * 0.68, this.combatBottom - 90, 'monster-crawler')
       .setScale(1.35)
-      .setDepth(6)
-      .setInteractive({ useHandCursor: true });
+      .setDepth(6);
+    // Combat taps come only from hitZone so monster clicks do not double-register.
 
     this.monsterName = this.add.text(width * 0.68, this.combatTop + 28, '', {
       fontFamily: 'Trebuchet MS, sans-serif',
@@ -87,10 +87,6 @@ export class BattleScene extends Phaser.Scene {
     this.hitZone.on('pointerdown', (pointer) => {
       // Ignore if pointer began over a UI interactive object (bottom/top chrome)
       if (pointer.y < this.combatTop || pointer.y > this.combatBottom) return;
-      this.handleTap(pointer.x, pointer.y);
-    });
-
-    this.monster.on('pointerdown', (pointer) => {
       this.handleTap(pointer.x, pointer.y);
     });
 
