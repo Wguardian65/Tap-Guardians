@@ -1,6 +1,7 @@
 import { BALANCE, COLORS, LAYOUT } from '../config.js';
 import { formatNumber } from '../core/NumberFormatter.js';
 import { regionForStage } from '../data/regions.js';
+import { themeForStage } from '../data/themes.js';
 import { ABILITIES } from '../data/skills.js';
 import { HEROES } from '../data/heroes.js';
 import { backgroundKeyForStage, monsterTextureKey } from '../systems/AssetFactory.js';
@@ -28,17 +29,19 @@ export class BattleScene extends Phaser.Scene {
     this.combatHeight = this.combatBottom - this.combatTop;
 
     this.fxKey = this.textures.exists('ui-coin') ? 'ui-coin' : 'gold-coin';
-    const bgKey = this.textures.exists('bg-arena') ? backgroundKeyForStage(this.gameState.data.stage) : 'bg-forest';
+    this.theme = themeForStage(this.gameState.data.stage);
+    const bgKey = this.textures.exists(this.theme.bg) ? this.theme.bg
+      : (this.textures.exists('bg-arena') ? backgroundKeyForStage(this.gameState.data.stage) : 'bg-forest');
     this.bg = this.add.image(width / 2, height / 2, bgKey).setDisplaySize(width, height).setDepth(0);
     // Darken vignette so UI stays readable over photo BGs
-    this.add.rectangle(width / 2, height / 2, width, height, 0x07040f, 0.28).setDepth(1);
+    this.vignette = this.add.rectangle(width / 2, height / 2, width, height, this.theme.vignette, this.theme.vignetteAlpha).setDepth(1);
 
     this.mist = this.add.particles(0, 0, this.fxKey, {
       x: { min: 0, max: width },
       y: { min: this.combatTop + 40, max: this.combatBottom - 60 },
       scale: { start: 0.08, end: 0 },
       alpha: { start: 0.35, end: 0 },
-      tint: 0xe040fb,
+      tint: this.theme.particle,
       lifespan: 2600,
       frequency: this.gameState.data.settings.reducedMotion ? 400 : 160,
       speedY: { min: -18, max: -40 },
@@ -46,7 +49,12 @@ export class BattleScene extends Phaser.Scene {
     }).setDepth(2);
 
     // Tap Titans–style arena floor glow under the monster
-    this.groundGlow = this.add.ellipse(width * 0.55, this.combatBottom - 48, 260, 48, COLORS.magenta, 0.18).setDepth(3);
+    this.groundGlow = this.add.ellipse(width * 0.55, this.combatBottom - 48, 260, 48, this.theme.glow, 0.18).setDepth(3);
+
+    this.themeBanner = this.add.text(width / 2, this.combatTop + this.combatHeight * 0.18, '', {
+      fontFamily: 'Georgia, serif', fontSize: '18px', color: this.theme.accentCss,
+      stroke: '#000', strokeThickness: 5, align: 'center',
+    }).setOrigin(0.5).setDepth(30).setAlpha(0);
 
     // Player lower-left (Swordmaster-style placement)
     this.player = this.add.image(width * 0.22, this.combatBottom - 8, 'player')
@@ -240,24 +248,58 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
+  applyTheme(stage, { announce = false } = {}) {
+    const next = themeForStage(stage);
+    const changed = !this.theme || this.theme.id !== next.id || this.theme.bandStart !== next.bandStart;
+    this.theme = next;
+
+    const bgKey = this.textures.exists(next.bg) ? next.bg
+      : (this.textures.exists('bg-arena') ? backgroundKeyForStage(stage) : 'bg-forest');
+    if (this.textures.exists(bgKey)) this.bg.setTexture(bgKey);
+
+    this.vignette.setFillStyle(next.vignette, next.vignetteAlpha);
+    this.groundGlow.setFillStyle(next.glow, 0.18);
+    this.hpFill.setFillStyle(next.hp, 1);
+    this.hpBg.setStrokeStyle(1, next.accent, 0.85);
+    this.bossBanner.setColor(next.accentCss);
+    this.themeBanner.setColor(next.accentCss);
+
+    if (this.mist) {
+      if (typeof this.mist.setParticleTint === 'function') this.mist.setParticleTint(next.particle);
+      else if (this.mist.particleTint !== undefined) this.mist.particleTint = next.particle;
+    }
+
+    if (announce && changed) {
+      this.themeBanner.setText(`${next.name}\nStages ${next.bandStart}–${next.bandEnd}`).setAlpha(1);
+      this.tweens.killTweensOf(this.themeBanner);
+      this.tweens.add({
+        targets: this.themeBanner, alpha: 0, duration: 900, delay: 1600, ease: 'Quad.easeIn',
+      });
+      const r = (next.accent >> 16) & 0xff;
+      const g = (next.accent >> 8) & 0xff;
+      const b = next.accent & 0xff;
+      this.cameras.main.flash(280, r, g, b);
+    }
+    return next;
+  }
+
   spawnMonster(initial = false) {
     this.clearBossTimer();
     const m = this.sysx.monsters.spawnForCurrentStage();
     this.monsters = this.sysx.monsters;
     const { width } = this.scale;
-    const region = regionForStage(this.gameState.data.stage);
-    const bgKey = this.textures.exists('bg-arena') ? backgroundKeyForStage(this.gameState.data.stage) : 'bg-forest';
-    if (this.textures.exists(bgKey)) this.bg.setTexture(bgKey);
+    const theme = this.applyTheme(this.gameState.data.stage, { announce: !initial });
 
     const tex = monsterTextureKey(m);
     const key = this.textures.exists(tex) ? tex : (this.textures.exists(`monster-${m.body}`) ? `monster-${m.body}` : 'monster-crawler');
     const size = m.isBoss ? 280 : 220;
     this.monster.setTexture(key);
     this.monster.clearTint();
+    if (theme.monsterTint) this.monster.setTint(theme.monsterTint);
     this.monster.setAlpha(1).setAngle(0);
     this.monster.setDisplaySize(size * 0.2, size * 0.2);
     this.monster.setPosition(width * 0.58, this.combatTop + this.combatHeight * 0.52);
-    this.monsterName.setText(m.name).setColor(m.isBoss ? '#e040fb' : COLORS.text);
+    this.monsterName.setText(m.name).setColor(m.isBoss ? theme.accentCss : COLORS.text);
     this.monsterName.setPosition(width * 0.58, this.combatTop + 22);
     this.hpBg.setPosition(width * 0.58, this.combatTop + 48);
     this.hpText.setPosition(width * 0.58, this.combatTop + 48);
@@ -265,7 +307,10 @@ export class BattleScene extends Phaser.Scene {
 
     if (m.isBoss) {
       this.bossBanner.setText('BOSS BATTLE').setAlpha(1);
-      this.cameras.main.flash(200, 176, 72, 255);
+      const r = (theme.accent >> 16) & 0xff;
+      const g = (theme.accent >> 8) & 0xff;
+      const b = theme.accent & 0xff;
+      this.cameras.main.flash(200, r, g, b);
       this.startBossTimer();
     } else this.bossBanner.setAlpha(0);
 
@@ -284,6 +329,7 @@ export class BattleScene extends Phaser.Scene {
   pushHud() {
     const m = this.sysx.monsters.current;
     const d = this.gameState.data;
+    const theme = this.theme || themeForStage(d.stage);
     this.registry.set('battleHud', {
       monsterName: m?.name || '',
       hp: m?.health || 0,
@@ -291,6 +337,9 @@ export class BattleScene extends Phaser.Scene {
       stage: d.stage,
       highestStage: d.highestStage,
       region: regionForStage(d.stage).name,
+      themeId: theme.id,
+      themeName: theme.name,
+      themeAccent: theme.accentCss,
       gold: d.gold,
       aether: d.aetherGems,
       souls: d.soulShards,
@@ -370,7 +419,10 @@ export class BattleScene extends Phaser.Scene {
     this.monster.setTint(crit ? COLORS.cyan : 0xffffff);
     this.tweens.add({
       targets: this.monster, x: this.monster.x + (crit ? 16 : 10), duration: 55, yoyo: true,
-      onComplete: () => { this.monster.clearTint(); },
+      onComplete: () => {
+        this.monster.clearTint();
+        if (this.theme?.monsterTint) this.monster.setTint(this.theme.monsterTint);
+      },
     });
   }
 

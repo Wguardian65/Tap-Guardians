@@ -1,10 +1,17 @@
 import { COLORS } from '../config.js';
+import { themeBackgroundKey } from '../data/themes.js';
 
 /** Texture keys used by battle / UI. */
 export const ASSET_MANIFEST = {
   backgrounds: [
     { key: 'bg-arena', path: 'assets/backgrounds/bg-arena.jpg' },
+    { key: 'bg-frost', path: 'assets/backgrounds/bg-frost.jpg' },
+    { key: 'bg-infernal', path: 'assets/backgrounds/bg-infernal.jpg' },
+    { key: 'bg-cursed', path: 'assets/backgrounds/bg-cursed.jpg' },
+    { key: 'bg-toxic', path: 'assets/backgrounds/bg-toxic.jpg' },
     { key: 'bg-ruins', path: 'assets/backgrounds/bg-ruins.jpg' },
+    { key: 'bg-celestial', path: 'assets/backgrounds/bg-celestial.jpg' },
+    { key: 'bg-throne', path: 'assets/backgrounds/bg-throne.jpg' },
     { key: 'bg-castle', path: 'assets/backgrounds/bg-castle.jpg' },
     { key: 'bg-swamp', path: 'assets/backgrounds/bg-swamp.jpg' },
   ],
@@ -124,10 +131,7 @@ function makeSlash(scene) {
 }
 
 export function backgroundKeyForStage(stage) {
-  if (stage >= 201) return 'bg-swamp';
-  if (stage >= 101) return 'bg-castle';
-  if (stage >= 51) return 'bg-ruins';
-  return 'bg-arena';
+  return themeBackgroundKey(stage);
 }
 
 export function monsterTextureKey(monster) {

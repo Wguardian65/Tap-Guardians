@@ -460,7 +460,8 @@ export class UIScene extends Phaser.Scene {
 
     this.nameText.setText(`${d.playerName} · Lv ${d.playerLevel}`);
     this.currencyText.setText(`🪙 ${formatNumber(d.gold)}   ✦ ${formatNumber(d.aetherGems || 0)}   ◆ ${formatNumber(d.soulShards || 0)}`);
-    this.regionText.setText(region.name);
+    this.regionText.setText(hud.themeName || region.name);
+    if (hud.themeAccent) this.regionText.setColor(hud.themeAccent);
     if (hud.isBoss) {
       this.stageText.setText(`BOSS · Stage ${d.stage} · ${hud.bossTimeLeft || 0}s`);
       this.stageText.setColor('#ffd76a');

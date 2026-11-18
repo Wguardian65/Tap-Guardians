@@ -19,6 +19,23 @@ python3 -m http.server 3847 --bind 127.0.0.1
 
 Open `http://127.0.0.1:3847`
 
+## Themes
+
+Every **100 stages** the realm shifts to a new visual theme (background, accent colors, particles, HP bar):
+
+| Stages | Theme |
+|--------|--------|
+| 1–100 | Void Crystals |
+| 101–200 | Frozen Wastes |
+| 201–300 | Burning Abyss |
+| 301–400 | Cursed Kingdom |
+| 401–500 | Toxic Marsh |
+| 501–600 | Shadow Realm |
+| 601–700 | Fallen Heavens |
+| 701–800 | Shattered Throne |
+
+After 800, themes cycle again (Cycle 2, Cycle 3, …).
+
 ## How to play
 
 1. **Battle** — tap the battlefield; heroes DPS automatically once recruited.
