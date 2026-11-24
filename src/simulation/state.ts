@@ -92,6 +92,10 @@ export interface Stats {
   itemsCrafted: number;
   companionStrikes: number;
   abilitiesUsed: number;
+  familiarStrikes: number;
+  eggsFound: number;
+  familiarsHatched: number;
+  offlineKills: number;
 }
 
 /** Everything the simulation owns. Rendering and UI read from this, they never write to it. */
@@ -114,6 +118,18 @@ export interface GameState {
   nextItemUid: number;
   fragments: Decimal;
   abilities: Record<string, AbilityRuntime>;
+  /** Ancient Shards: permanent currency earned by Rebirth. */
+  shards: Decimal;
+  /** Completed Rebirths. Each one adds permanent bonuses and skill points. */
+  rebirths: number;
+  /** Relic id → level. Present means discovered. */
+  relics: Record<string, number>;
+  /** Familiar id → level. Present means owned; duplicates raise the level. */
+  familiars: Record<string, number>;
+  equippedFamiliar: string | null;
+  eggs: number;
+  /** Guardian Path node id → level. */
+  paths: Record<string, number>;
   monster: MonsterState | null;
   boss: BossState;
   stats: Stats;
@@ -135,6 +151,10 @@ export function emptyStats(): Stats {
     itemsCrafted: 0,
     companionStrikes: 0,
     abilitiesUsed: 0,
+    familiarStrikes: 0,
+    eggsFound: 0,
+    familiarsHatched: 0,
+    offlineKills: 0,
   };
 }
 
@@ -155,6 +175,13 @@ export function createInitialState(now = Date.now()): GameState {
     nextItemUid: 1,
     fragments: new Decimal(0),
     abilities: {},
+    shards: new Decimal(0),
+    rebirths: 0,
+    relics: {},
+    familiars: {},
+    equippedFamiliar: null,
+    eggs: 0,
+    paths: {},
     monster: null,
     boss: { active: false, timeLeft: 0, duration: 0 },
     stats: emptyStats(),

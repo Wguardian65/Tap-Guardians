@@ -82,6 +82,8 @@ export interface BalanceConfig {
     /** Extra strike damage per familiar level above 1, as a fraction. */
     levelDamage: number;
     bossEggChance: number;
+    /** A boss at a multiple of this stage always drops an egg. */
+    milestoneEvery: number;
     maxLevel: number;
   };
   specials: {
@@ -96,6 +98,10 @@ export interface BalanceConfig {
     crystalMimicCrystals: number;
     relicKeeperEggs: number;
     timePhantomHasteSeconds: number;
+  };
+  relics: {
+    /** Shard cost of the next relic level is base cost × this growth^level. */
+    costGrowth: number;
   };
   rebirth: {
     /** Stage that must be reached before Rebirth is offered. */
@@ -199,6 +205,7 @@ export const BALANCE: BalanceConfig = {
     damageFraction: 0.6,
     levelDamage: 0.1,
     bossEggChance: 0.25,
+    milestoneEvery: 10,
     maxLevel: 100,
   },
   specials: {
@@ -210,6 +217,9 @@ export const BALANCE: BalanceConfig = {
     crystalMimicCrystals: 1,
     relicKeeperEggs: 2,
     timePhantomHasteSeconds: 20,
+  },
+  relics: {
+    costGrowth: 1.25,
   },
   rebirth: {
     stage: 60,

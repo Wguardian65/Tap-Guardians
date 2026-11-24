@@ -3,7 +3,8 @@ import { COMPANIONS } from '../../src/content/companions';
 import { ITEM_BASES } from '../../src/content/equipment';
 import { Decimal } from '../../src/core/bignum';
 import { createRng } from '../../src/core/rng';
-import { computeBonuses, computeModifiers, isAbilityUnlocked } from '../../src/systems/modifiers';
+import { computeBonuses, computeModifiers, isAbilityUnlocked, type BonusSources } from '../../src/systems/modifiers';
+
 import { companionRecruitCost, companionUpgradeCost, canRecruit } from '../../src/systems/companions';
 import { createItem } from '../../src/systems/equipment';
 import { craftCost } from '../../src/systems/equipment';
@@ -11,6 +12,16 @@ import { emptyBonuses } from '../../src/content/stats';
 import { decodeSave, encodeSave, checksumOf, SAVE_VERSION } from '../../src/persistence/saveFormat';
 import { createInitialState, type GameState, type Item } from '../../src/simulation/state';
 import { cloneConfig, makeSim, waitUntilAlive } from './helpers';
+
+const sourcesWith = (companions: Record<string, number>): BonusSources => ({
+  equipped: {},
+  companions,
+  familiars: {},
+  equippedFamiliar: null,
+  relics: {},
+  paths: {},
+  rebirths: 0,
+});
 
 const firstTier = COMPANIONS.find((c) => c.tier === 0)!;
 const secondTier = COMPANIONS.find((c) => c.tier === 1)!;
@@ -70,9 +81,9 @@ describe('companions', () => {
   });
 
   it('passives grow at milestones only', () => {
-    const base = computeBonuses({}, { [firstTier.id]: 9 });
+    const base = computeBonuses(sourcesWith({ [firstTier.id]: 9 }));
     expect(base).toEqual(emptyBonuses());
-    const at10 = computeBonuses({}, { [firstTier.id]: 10 });
+    const at10 = computeBonuses(sourcesWith({ [firstTier.id]: 10 }));
     expect(at10[firstTier.passive.stat]).toBeCloseTo(firstTier.passive.perMilestone);
   });
 });

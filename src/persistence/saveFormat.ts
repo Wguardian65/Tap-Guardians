@@ -1,4 +1,7 @@
 import { getAbilityDef } from '../content/abilities';
+import { getFamiliarDef } from '../content/familiars';
+import { getPathNode } from '../content/paths';
+import { getRelicDef } from '../content/relics';
 import { COMPANIONS } from '../content/companions';
 import { getItemBase, RARITIES, SLOTS, type Slot } from '../content/equipment';
 import { STAT_KEYS, type StatKey } from '../content/stats';
@@ -15,10 +18,10 @@ import {
   type Settings,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** Serialized, versioned shape. Large numbers are stored as strings so nothing passes through float64. */
-export interface SaveDataV2 {
+export interface SaveDataV3 {
   stage: number;
   highestStage: number;
   killsThisStage: number;
@@ -34,6 +37,13 @@ export interface SaveDataV2 {
   nextItemUid: number;
   fragments: string;
   abilities: Record<string, AbilityRuntime>;
+  shards: string;
+  rebirths: number;
+  relics: Record<string, number>;
+  familiars: Record<string, number>;
+  equippedFamiliar: string | null;
+  eggs: number;
+  paths: Record<string, number>;
   stats: {
     taps: number;
     kills: number;
@@ -47,6 +57,10 @@ export interface SaveDataV2 {
     itemsCrafted: number;
     companionStrikes: number;
     abilitiesUsed: number;
+    familiarStrikes: number;
+    eggsFound: number;
+    familiarsHatched: number;
+    offlineKills: number;
   };
   settings: Settings;
   createdAt: number;
@@ -67,7 +81,7 @@ export function checksumOf(data: unknown): string {
   return hashString(JSON.stringify(data)).toString(16);
 }
 
-export function toSaveData(state: GameState): SaveDataV2 {
+export function toSaveData(state: GameState): SaveDataV3 {
   return {
     stage: state.stage,
     highestStage: state.highestStage,
@@ -84,6 +98,13 @@ export function toSaveData(state: GameState): SaveDataV2 {
     nextItemUid: state.nextItemUid,
     fragments: serializeDecimal(state.fragments),
     abilities: structuredClone(state.abilities),
+    shards: serializeDecimal(state.shards),
+    rebirths: state.rebirths,
+    relics: { ...state.relics },
+    familiars: { ...state.familiars },
+    equippedFamiliar: state.equippedFamiliar,
+    eggs: state.eggs,
+    paths: { ...state.paths },
     stats: {
       taps: state.stats.taps,
       kills: state.stats.kills,
@@ -97,10 +118,25 @@ export function toSaveData(state: GameState): SaveDataV2 {
       itemsCrafted: state.stats.itemsCrafted,
       companionStrikes: state.stats.companionStrikes,
       abilitiesUsed: state.stats.abilitiesUsed,
+      familiarStrikes: state.stats.familiarStrikes,
+      eggsFound: state.stats.eggsFound,
+      familiarsHatched: state.stats.familiarsHatched,
+      offlineKills: state.stats.offlineKills,
     },
     settings: { ...state.settings },
     createdAt: state.createdAt,
   };
+}
+
+/** Wall-clock time the save was written, or null when the raw text is not a readable envelope. */
+export function savedAtOf(raw: string): number | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (isObj(parsed) && typeof parsed.savedAt === 'number' && Number.isFinite(parsed.savedAt)) return parsed.savedAt;
+  } catch {
+    /* unreadable saves have no timestamp */
+  }
+  return null;
 }
 
 export function encodeSave(state: GameState, now = Date.now()): string {
@@ -135,6 +171,23 @@ export const MIGRATIONS: Record<number, Migration> = {
       itemsCrafted: 0,
       companionStrikes: 0,
       abilitiesUsed: 0,
+    },
+  }),
+  2: (data) => ({
+    ...data,
+    shards: '0',
+    rebirths: 0,
+    relics: {},
+    familiars: {},
+    equippedFamiliar: null,
+    eggs: 0,
+    paths: {},
+    stats: {
+      ...(typeof data.stats === 'object' && data.stats !== null ? data.stats : {}),
+      familiarStrikes: 0,
+      eggsFound: 0,
+      familiarsHatched: 0,
+      offlineKills: 0,
     },
   }),
 };
@@ -237,6 +290,38 @@ function decodeCompanions(raw: unknown): Record<string, number> {
   return out;
 }
 
+function decodeRelics(raw: unknown): Record<string, number> {
+  if (!isObj(raw)) throw new SaveError('Invalid relics');
+  const out: Record<string, number> = {};
+  for (const [id, level] of Object.entries(raw)) {
+    const def = getRelicDef(id);
+    if (!def) throw new SaveError(`Unknown relic ${id}`);
+    out[id] = int(level, `relics.${id}`, 1, def.maxLevel);
+  }
+  return out;
+}
+
+function decodeFamiliars(raw: unknown, maxLevel: number): Record<string, number> {
+  if (!isObj(raw)) throw new SaveError('Invalid familiars');
+  const out: Record<string, number> = {};
+  for (const [id, level] of Object.entries(raw)) {
+    if (!getFamiliarDef(id)) throw new SaveError(`Unknown familiar ${id}`);
+    out[id] = int(level, `familiars.${id}`, 1, maxLevel);
+  }
+  return out;
+}
+
+function decodePaths(raw: unknown): Record<string, number> {
+  if (!isObj(raw)) throw new SaveError('Invalid paths');
+  const out: Record<string, number> = {};
+  for (const [id, level] of Object.entries(raw)) {
+    const node = getPathNode(id);
+    if (!node) throw new SaveError(`Unknown path node ${id}`);
+    out[id] = int(level, `paths.${id}`, 1, node.maxLevel);
+  }
+  return out;
+}
+
 function decodeAbilities(raw: unknown): Record<string, AbilityRuntime> {
   if (!isObj(raw)) throw new SaveError('Invalid abilities');
   const out: Record<string, AbilityRuntime> = {};
@@ -251,7 +336,12 @@ function decodeAbilities(raw: unknown): Record<string, AbilityRuntime> {
   return out;
 }
 
-export function decodeSave(raw: string, maxGuardianLevel: number, monstersPerStage: number): GameState {
+export function decodeSave(
+  raw: string,
+  maxGuardianLevel: number,
+  monstersPerStage: number,
+  maxFamiliarLevel = Number.MAX_SAFE_INTEGER,
+): GameState {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -296,6 +386,18 @@ export function decodeSave(raw: string, maxGuardianLevel: number, monstersPerSta
   state.nextItemUid = Math.max(int(data.nextItemUid, 'nextItemUid', 1), ...uids.map((u) => u + 1));
   state.fragments = dec(data.fragments, 'fragments');
   state.abilities = decodeAbilities(data.abilities);
+  state.shards = dec(data.shards, 'shards');
+  state.rebirths = int(data.rebirths, 'rebirths', 0, 1_000_000);
+  state.relics = decodeRelics(data.relics);
+  state.familiars = decodeFamiliars(data.familiars, maxFamiliarLevel);
+  if (data.equippedFamiliar !== null) {
+    if (typeof data.equippedFamiliar !== 'string' || !(state.familiars[data.equippedFamiliar] > 0)) {
+      throw new SaveError('Equipped familiar is not owned');
+    }
+  }
+  state.equippedFamiliar = data.equippedFamiliar as string | null;
+  state.eggs = int(data.eggs, 'eggs', 0, 1_000_000);
+  state.paths = decodePaths(data.paths);
   state.stats = {
     ...emptyStats(),
     taps: int(stats.taps, 'stats.taps', 0),
@@ -310,6 +412,10 @@ export function decodeSave(raw: string, maxGuardianLevel: number, monstersPerSta
     itemsCrafted: int(stats.itemsCrafted, 'stats.itemsCrafted', 0),
     companionStrikes: int(stats.companionStrikes, 'stats.companionStrikes', 0),
     abilitiesUsed: int(stats.abilitiesUsed, 'stats.abilitiesUsed', 0),
+    familiarStrikes: int(stats.familiarStrikes, 'stats.familiarStrikes', 0),
+    eggsFound: int(stats.eggsFound, 'stats.eggsFound', 0),
+    familiarsHatched: int(stats.familiarsHatched, 'stats.familiarsHatched', 0),
+    offlineKills: int(stats.offlineKills, 'stats.offlineKills', 0),
   };
   state.settings = sanitizeSettings(data.settings);
   state.createdAt = finite(data.createdAt, 'createdAt');

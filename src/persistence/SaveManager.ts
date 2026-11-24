@@ -1,6 +1,6 @@
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import { createInitialState, type GameState } from '../simulation/state';
-import { decodeSave, encodeSave } from './saveFormat';
+import { decodeSave, encodeSave, savedAtOf } from './saveFormat';
 import type { StorageAdapter } from './storage';
 
 export const SAVE_KEYS = {
@@ -14,6 +14,8 @@ export type LoadSource = 'primary' | 'backup' | 'new';
 export interface LoadResult {
   state: GameState;
   source: LoadSource;
+  /** When the loaded save was written, used to credit offline progress. Null for a new game. */
+  savedAt: number | null;
   /** Human readable reason when the primary save could not be used. */
   problem: string | null;
 }
@@ -34,7 +36,7 @@ export class SaveManager {
   }
 
   private decode(raw: string): GameState {
-    return decodeSave(raw, this.cfg.guardian.maxLevel, this.cfg.stage.monstersPerStage);
+    return decodeSave(raw, this.cfg.guardian.maxLevel, this.cfg.stage.monstersPerStage, this.cfg.familiars.maxLevel);
   }
 
   load(): LoadResult {
@@ -42,7 +44,7 @@ export class SaveManager {
     let problem: string | null = null;
     if (primary !== null) {
       try {
-        return { state: this.decode(primary), source: 'primary', problem: null };
+        return { state: this.decode(primary), source: 'primary', savedAt: savedAtOf(primary), problem: null };
       } catch (err) {
         problem = err instanceof Error ? err.message : 'Unreadable save';
         this.quarantine(primary);
@@ -52,14 +54,14 @@ export class SaveManager {
     if (backup !== null) {
       try {
         const state = this.decode(backup);
-        return { state, source: 'backup', problem: problem ?? 'Primary save missing' };
+        return { state, source: 'backup', savedAt: savedAtOf(backup), problem: problem ?? 'Primary save missing' };
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Unreadable backup';
         problem = problem ? `${problem}; backup: ${msg}` : `Backup: ${msg}`;
         this.quarantine(backup);
       }
     }
-    return { state: createInitialState(), source: 'new', problem };
+    return { state: createInitialState(), source: 'new', savedAt: null, problem };
   }
 
   /** Keeps unreadable saves under a separate key so they are never silently destroyed. */

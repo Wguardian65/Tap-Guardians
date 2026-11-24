@@ -5,7 +5,7 @@ import type { Slot } from '../content/equipment';
 import type { BuyMode } from '../economy/formulas';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
 import type { StorageAdapter } from '../persistence/storage';
-import { GameSimulation, type TapResult } from '../simulation/GameSimulation';
+import { GameSimulation, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
 import { createInitialState, type Settings } from '../simulation/state';
 
 export interface ControllerEvents {
@@ -27,6 +27,8 @@ export class GameController {
   sim: GameSimulation;
   buyMode: BuyMode = 1;
   loadResult: LoadResult | null = null;
+  /** Progress credited for time spent away on the most recent boot. The welcome-back screen reads it once. */
+  offlineReport: OfflineReport | null = null;
   private accumulator = 0;
   private autosaveTimer = 0;
   private saveTimeout: number | null = null;
@@ -44,7 +46,8 @@ export class GameController {
     this.wireSimulation();
     this.sim.start();
     this.audio.setVolumes(result.state.settings.sfxVolume, result.state.settings.musicVolume);
-    if (result.source !== 'primary') this.saveNow();
+    this.offlineReport = result.savedAt !== null ? this.sim.applyOffline((Date.now() - result.savedAt) / 1000) : null;
+    if (result.source !== 'primary' || this.offlineReport) this.saveNow();
     return result;
   }
 
@@ -110,6 +113,50 @@ export class GameController {
     const ok = this.sim.upgradeCompanion(id);
     this.audio.play(ok ? 'upgrade' : 'denied');
     return ok;
+  }
+
+  rebirthPreview(): RebirthPreview {
+    return this.sim.rebirthPreview();
+  }
+
+  rebirth(): boolean {
+    const ok = this.sim.rebirth();
+    this.audio.play(ok ? 'discovery' : 'denied');
+    return ok;
+  }
+
+  upgradeRelic(id: string): boolean {
+    const ok = this.sim.upgradeRelic(id);
+    this.audio.play(ok ? 'upgrade' : 'denied');
+    return ok;
+  }
+
+  upgradePathNode(id: string): boolean {
+    const ok = this.sim.upgradePathNode(id);
+    this.audio.play(ok ? 'upgrade' : 'denied');
+    return ok;
+  }
+
+  resetPaths(): boolean {
+    const ok = this.sim.resetPaths();
+    this.audio.play(ok ? 'ui' : 'denied');
+    return ok;
+  }
+
+  equipFamiliar(id: string | null): boolean {
+    const ok = this.sim.equipFamiliar(id);
+    this.audio.play(ok ? 'ui' : 'denied');
+    return ok;
+  }
+
+  hatchEgg(): boolean {
+    const hatch = this.sim.hatchEgg();
+    this.audio.play(hatch ? 'discovery' : 'denied');
+    return hatch !== null;
+  }
+
+  dismissOfflineReport(): void {
+    this.offlineReport = null;
   }
 
   useAbility(id: string): boolean {
@@ -187,6 +234,7 @@ export class GameController {
     state.settings = settings;
     this.sim = new GameSimulation({ state });
     this.wireSimulation();
+    this.offlineReport = null;
     this.events.emit('reset', {});
     this.sim.start();
     this.saveNow();
