@@ -118,8 +118,8 @@ phones.
 - `tests/e2e` (Playwright, Chromium, mobile portrait 390x844 with touch and desktop 1440x900):
   loading, layout aspect, immediate tap damage, HUD not attacking, single rewards, upgrade
   affordability, boss retreat/retry/victory, reload persistence, corrupt-save recovery, locked
-  panels and settings, unlocked Phase 4 tabs and the Rebirth gate. The page exposes a read-only
-  `window.__tapGuardians` hook for these tests.
+  panels and settings, unlocked Phase 4 tabs, the Rebirth gate and the Journal. The page exposes a
+  read-only `window.__tapGuardians` hook for these tests.
 
 ## Future integration points
 
@@ -128,5 +128,10 @@ phones.
 - **Capacitor**: the build is a static site with relative paths and a web manifest, ready to wrap.
 - **Companions and familiars** render as extra actors beside the Guardian. Their damage is queued in
   the simulation (`allyQueue`) and applied to the next live monster.
+- **Special monsters** are rolled at spawn (`rollSpecial`), keep a `fleeTimer`, and resolve on kill
+  or flee. They emit `specialFound` and `specialFled`, which drive toasts and the spawn banner.
+- **Quests and achievements**: quest periods are keyed by UTC day and week and reset when the key
+  changes. Achievements are computed from the state with metric functions; only claimed IDs are
+  saved, and unlocks are announced once per session through an in-memory set.
 - **Equipment, relics, paths, rebirth and familiars** contribute to `BonusSources`, which
   `computeBonuses` and `computeModifiers` turn into `StatModifiers`.

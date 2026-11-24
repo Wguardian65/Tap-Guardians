@@ -2,6 +2,29 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.4.0] — 2026-11-24 — Phase 5: Expanded Content
+
+### Added
+
+- Journal tab with three sections: quests, achievements and the collection.
+- Daily quests (UTC day) and weekly quests (Monday UTC week) from fixed pools. Progress resets at
+  each rollover, and completed quests are claimed for Realm Crystals.
+- 39 achievements in 13 families, three tiers each. Each unlock is announced once and its reward is
+  claimed in the Journal.
+- Special monsters: six kinds (Gilded Mimic, Crystal Mimic, Rift Walker, Mana Wraith, Time Phantom,
+  Relic Keeper) appear on 2% of regular spawns with 3x HP and a distinct look. They flee after 12
+  seconds if not defeated.
+- Six more companions (12 in total), each with a passive stat.
+- Two more equipment sets: Emberlord and Starweave.
+- Save format version 4 with migration from version 3.
+- Unit tests for specials, quests, achievements, content sets and the version 4 migration, and a
+  browser test for the Journal (119 unit tests in total).
+
+### Changed
+
+- Companions panel and layout hold twelve companions, with a minimum spacing so they stay readable.
+- The Journal tab is unlocked.
+
 ## [0.3.0] — 2026-11-24 — Phase 4: Permanent Progression
 
 ### Added

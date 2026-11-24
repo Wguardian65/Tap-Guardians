@@ -10,6 +10,8 @@ from Tap Titans or any other commercial game.
 | Monsters and bosses (36) | `src/rendering/art/monsters/` | Drawn in code from archetypes + per-monster features and palettes | Original, project code. **Temporary placeholder art** |
 | Effect textures (sparks, slash, coin, ring, fog…) | `src/rendering/art/fxTextures.ts` | Drawn in code | Original, project code |
 | Familiars (10) | `src/content/familiars.ts` | Drawn in code with the monster rig (`familiarArtDef`) | Original, project code. **Temporary placeholder art** |
+| Special monsters (6) | `src/content/specials.ts` | Realm monster art recoloured and scaled (`specialArtDef`) | Original, project code. **Temporary placeholder art** |
+| Companions (12) | `src/content/companions.ts` | Drawn in code with the monster rig (`companionArtDef`) | Original, project code. **Temporary placeholder art** |
 | Interface icons | `src/ui/icons.ts` | Hand-written inline SVG | Original, project code. **Temporary**, to be replaced by production UI art |
 | App icon | `public/icon.svg` | Hand-written SVG | Original, project code |
 | Sound effects and music | `src/audio/AudioEngine.ts` | Synthesized at runtime with Web Audio | Original, project code. **Temporary placeholder audio** |

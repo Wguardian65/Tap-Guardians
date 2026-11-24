@@ -3,9 +3,10 @@
 A 2D fantasy idle action RPG set in **the Shattered Realm**. Tap to strike monsters, collect gold,
 level up your Guardian, defeat a boss every ten monsters and push through six realms.
 
-The current build is **Phase 1: Playable Core**, together with the visual foundation for Phase 2.
-See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full master brief and [`ROADMAP.md`](ROADMAP.md)
-for what is done and what is next.
+The current build includes **Phases 1 to 5**: the playable core, progression, permanent progression
+and expanded content. Phase 6 (Realm and Void Trials, seasonal events, cosmetics) is next. See
+[`GAME_DESIGN.md`](GAME_DESIGN.md) for the full master brief and [`ROADMAP.md`](ROADMAP.md) for what
+is done and what is next.
 
 ## What you can do in this build
 
@@ -29,8 +30,13 @@ Companions, equipment, familiars, Guardian Paths and Ancient Relics are playable
 60 earns Ancient Shards for permanent relics and path skills. Progress continues offline for up to
 8 hours (companions and the equipped familiar only; bosses are never fought offline).
 
+The Journal tab holds daily and weekly quests, 39 achievements and your collection. Special monsters
+(two in a hundred regular spawns) are rare, have their own rewards, and flee if you do not defeat them
+in time. Companions now number 12 and there are four equipment sets.
+
 Guilds, Realm Raids, the Shop and accounts appear as clearly **locked** panels that name the phase
-they arrive in. Realm and Void Trials and seasonal events arrive in Phase 6 with the server work.
+they arrive in. Realm and Void Trials, seasonal events and cosmetics are planned for Phase 6;
+multiplayer and real accounts need a server, which is not part of this build.
 
 ## Run it
 

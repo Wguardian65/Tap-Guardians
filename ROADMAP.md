@@ -73,10 +73,20 @@ Not in Phase 3: familiars, rebirth, relics and paths (Phase 4); achievements and
 Not in Phase 4: achievements, quests and the Journal (Phase 5); Realm Trials, Void Trials and seasonal
 events (Phase 6).
 
-## Phase 5 — Expanded Content
+## Phase 5 — Expanded Content (done)
 
-Achievements, quests, special monsters, more equipment sets and companions, more realms,
-collections.
+| Item                    | Status | Notes |
+| ----------------------- | ------ | ----- |
+| Quests                  | Done   | Three daily quests (UTC day) and three weekly quests (Monday UTC week) from fixed pools; progress resets at rollover and rewards are claimed for Realm Crystals |
+| Achievements            | Done   | 39 achievements (13 families, three tiers each) derived from the state; unlocks are announced once and rewards are claimed in the Journal |
+| Special monsters        | Done   | Six kinds appear on 2% of regular spawns with 3x HP and a distinct look. Defeat them for their reward, or they flee after 12 seconds |
+| Companions              | Done   | 12 companions (six added), each with its own passive stat |
+| Equipment sets          | Done   | 4 sets (two added: Emberlord and Starweave) |
+| Journal and collections | Done   | Quests, achievements and counts for companions, familiars, relics and special monsters; unseen specials stay hidden |
+| Save format version 4   | Done   | Migration from version 3 adds specials seen, achievements, quest periods and three stats |
+| Balance                 | Untuned | Special, quest, achievement and companion numbers are first estimates and need simulation and playtesting |
+
+Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop (Phase 6).
 
 ## Phase 6 — Multiplayer and Endgame
 
