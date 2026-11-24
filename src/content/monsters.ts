@@ -1,0 +1,208 @@
+import type { MonsterDef } from './types';
+
+type Def = Omit<MonsterDef, 'isBoss' | 'scale'> & { scale?: number };
+
+const regular = (d: Def): MonsterDef => ({ ...d, isBoss: false, scale: d.scale ?? 1 });
+const boss = (d: Def): MonsterDef => ({ ...d, isBoss: true, scale: d.scale ?? 1.22 });
+
+export const MONSTERS: MonsterDef[] = [
+  // The Hollowwood
+  regular({
+    id: 'corrupted-treant', name: 'Corrupted Treant', realmId: 'hollowwood', archetype: 'treant',
+    palette: { primary: '#4a3a32', secondary: '#6b2f7a', dark: '#1d1418', accent: '#c45cff', eye: '#e7a6ff' },
+    features: ['moss', 'crystals'], lore: 'An elder of the wood, its sap turned to violet poison.',
+  }),
+  regular({
+    id: 'hollow-wolf', name: 'Hollow Wolf', realmId: 'hollowwood', archetype: 'beast',
+    palette: { primary: '#3b3550', secondary: '#5d567a', dark: '#15121f', accent: '#7af0ff', eye: '#9ff7ff' },
+    features: ['mane'], lore: 'Its ribs glow where a heart used to beat.',
+  }),
+  regular({
+    id: 'thorn-beast', name: 'Thorn Beast', realmId: 'hollowwood', archetype: 'beast',
+    palette: { primary: '#3e4a2c', secondary: '#6a7a3a', dark: '#161a10', accent: '#d36bff', eye: '#ffd36b' },
+    features: ['thorns', 'horns'], lore: 'Bramble and bone, grown together by spite.',
+  }),
+  regular({
+    id: 'forest-wraith', name: 'Forest Wraith', realmId: 'hollowwood', archetype: 'wraith',
+    palette: { primary: '#2b4a4a', secondary: '#4c7a72', dark: '#0d1a1a', accent: '#7dffcf', eye: '#c8fff0' },
+    features: ['chains'], lore: 'A lost wanderer, bound to the paths it never left.',
+  }),
+  regular({
+    id: 'moss-golem', name: 'Moss Golem', realmId: 'hollowwood', archetype: 'golem',
+    palette: { primary: '#5a5d55', secondary: '#4f7a3a', dark: '#1e211c', accent: '#b56bff', eye: '#e3b8ff' },
+    features: ['moss', 'crystals'], lore: 'Ruin-stones that remembered how to walk.',
+  }),
+  boss({
+    id: 'hollow-king', name: 'The Hollow King', realmId: 'hollowwood', archetype: 'knight',
+    palette: { primary: '#2c2433', secondary: '#4b2d5c', dark: '#100b14', accent: '#d07bff', eye: '#ffb3ff' },
+    features: ['antlers', 'cape', 'staff', 'moss'], lore: 'Once warden of the wood. Now its hunger.',
+  }),
+
+  // The Crystal Expanse
+  regular({
+    id: 'crystal-golem', name: 'Crystal Golem', realmId: 'crystal-expanse', archetype: 'golem',
+    palette: { primary: '#3d4a78', secondary: '#5a78c8', dark: '#141a33', accent: '#6ff3ff', eye: '#d6fbff' },
+    features: ['crystals'], lore: 'Every step rings like a struck bell.',
+  }),
+  regular({
+    id: 'shardling', name: 'Shardling', realmId: 'crystal-expanse', archetype: 'elemental',
+    palette: { primary: '#6a5ad8', secondary: '#9b8cff', dark: '#1d1748', accent: '#ff8af0', eye: '#ffffff' },
+    features: ['crystals'], scale: 0.9, lore: 'A splinter of the great crystal, angry and alone.',
+  }),
+  regular({
+    id: 'prism-serpent', name: 'Prism Serpent', realmId: 'crystal-expanse', archetype: 'serpent',
+    palette: { primary: '#3c6aa8', secondary: '#7ad0e8', dark: '#132240', accent: '#ff7ee6', eye: '#fff6a8' },
+    features: ['crystals', 'fins'], lore: 'Its scales split light into blades.',
+  }),
+  regular({
+    id: 'geode-beast', name: 'Geode Beast', realmId: 'crystal-expanse', archetype: 'beast',
+    palette: { primary: '#4d4660', secondary: '#7b6f93', dark: '#1a1624', accent: '#b98bff', eye: '#f2d4ff' },
+    features: ['crystals', 'horns'], lore: 'Crack its hide and find a cave of amethyst.',
+  }),
+  regular({
+    id: 'crystal-elemental', name: 'Crystal Elemental', realmId: 'crystal-expanse', archetype: 'elemental',
+    palette: { primary: '#2f8fb0', secondary: '#7fe7ff', dark: '#0f2c3a', accent: '#a8fff5', eye: '#ffffff' },
+    features: ['crystals', 'rings'], lore: 'Pure resonance given a body.',
+  }),
+  boss({
+    id: 'shard-colossus', name: 'The Shard Colossus', realmId: 'crystal-expanse', archetype: 'golem',
+    palette: { primary: '#2e3266', secondary: '#5866d6', dark: '#0e1030', accent: '#ff7cf2', eye: '#ffe6ff' },
+    features: ['crystals', 'crown'], scale: 1.25, lore: 'A mountain that decided to stand up.',
+  }),
+
+  // The Frostveil
+  regular({
+    id: 'frost-wraith', name: 'Frost Wraith', realmId: 'frostveil', archetype: 'wraith',
+    palette: { primary: '#3d5a7a', secondary: '#9fc8e8', dark: '#0f1c2a', accent: '#b5f2ff', eye: '#ffffff' },
+    features: ['icicles'], lore: 'The last breath of the frozen court.',
+  }),
+  regular({
+    id: 'ice-golem', name: 'Ice Golem', realmId: 'frostveil', archetype: 'golem',
+    palette: { primary: '#5f87a8', secondary: '#bfe3f5', dark: '#1c2c3a', accent: '#7ff0ff', eye: '#e0ffff' },
+    features: ['icicles'], lore: 'A glacier with a grudge.',
+  }),
+  regular({
+    id: 'glacial-wolf', name: 'Glacial Wolf', realmId: 'frostveil', archetype: 'beast',
+    palette: { primary: '#8aa8c2', secondary: '#dbeaf5', dark: '#2a3a4a', accent: '#8ff6ff', eye: '#7ff0ff' },
+    features: ['icicles', 'mane'], lore: 'It hunts by the warmth of your heartbeat.',
+  }),
+  regular({
+    id: 'frozen-knight', name: 'Frozen Knight', realmId: 'frostveil', archetype: 'knight',
+    palette: { primary: '#4a5f78', secondary: '#9ab8d4', dark: '#151f2c', accent: '#8de9ff', eye: '#d8fbff' },
+    features: ['icicles', 'shield'], lore: 'Still guarding a king who froze centuries ago.',
+  }),
+  regular({
+    id: 'snow-beast', name: 'Snow Beast', realmId: 'frostveil', archetype: 'golem',
+    palette: { primary: '#d6e2ec', secondary: '#a9bccc', dark: '#4a5866', accent: '#7fdcff', eye: '#3fb8ff' },
+    features: ['fur', 'horns'], lore: 'Avalanches are just its footsteps.',
+  }),
+  boss({
+    id: 'frozen-sovereign', name: 'The Frozen Sovereign', realmId: 'frostveil', archetype: 'knight',
+    palette: { primary: '#33495f', secondary: '#7fa6c9', dark: '#0e1722', accent: '#9ff3ff', eye: '#ffffff' },
+    features: ['crown', 'cape', 'icicles', 'staff'], lore: 'She stopped time to keep her throne.',
+  }),
+
+  // The Ashen Wastes
+  regular({
+    id: 'magma-elemental', name: 'Magma Elemental', realmId: 'ashen-wastes', archetype: 'elemental',
+    palette: { primary: '#5a2418', secondary: '#c4471c', dark: '#1e0b07', accent: '#ffb43a', eye: '#fff2a8' },
+    features: ['flames', 'lavaCracks'], lore: 'The mountain\'s blood, given a temper.',
+  }),
+  regular({
+    id: 'ash-demon', name: 'Ash Demon', realmId: 'ashen-wastes', archetype: 'knight',
+    palette: { primary: '#3a2a2a', secondary: '#6e3a2c', dark: '#140c0c', accent: '#ff7a2a', eye: '#ffd76a' },
+    features: ['horns', 'wings', 'flames', 'axe'], lore: 'Born where the last city burned.',
+  }),
+  regular({
+    id: 'infernal-hound', name: 'Infernal Hound', realmId: 'ashen-wastes', archetype: 'beast',
+    palette: { primary: '#3a2220', secondary: '#7a2e1e', dark: '#140a09', accent: '#ff8a2a', eye: '#ffe36a' },
+    features: ['flames', 'mane', 'horns'], lore: 'Its howl leaves scorch marks.',
+  }),
+  regular({
+    id: 'lava-golem', name: 'Lava Golem', realmId: 'ashen-wastes', archetype: 'golem',
+    palette: { primary: '#2e2626', secondary: '#4a3a36', dark: '#0f0b0b', accent: '#ff9a2a', eye: '#fff0a0' },
+    features: ['lavaCracks', 'flames'], lore: 'Cooling stone over a furnace heart.',
+  }),
+  regular({
+    id: 'flame-drake', name: 'Flame Drake', realmId: 'ashen-wastes', archetype: 'serpent',
+    palette: { primary: '#6a2418', secondary: '#d6612a', dark: '#220b07', accent: '#ffc24a', eye: '#fff4b0' },
+    features: ['wings', 'horns', 'flames'], lore: 'Small for a dragon. Plenty large for you.',
+  }),
+  boss({
+    id: 'infernal-monarch', name: 'The Infernal Monarch', realmId: 'ashen-wastes', archetype: 'knight',
+    palette: { primary: '#2a1614', secondary: '#7a1e14', dark: '#0e0606', accent: '#ff6a1a', eye: '#ffef8a' },
+    features: ['crown', 'horns', 'wings', 'flames', 'axe'], scale: 1.28, lore: 'Every ember in the Wastes bows to it.',
+  }),
+
+  // The Drowned Kingdom
+  regular({
+    id: 'abyssal-serpent', name: 'Abyssal Serpent', realmId: 'drowned-kingdom', archetype: 'serpent',
+    palette: { primary: '#1d4a5a', secondary: '#2f8a8a', dark: '#08191f', accent: '#5affd8', eye: '#d8fff4' },
+    features: ['fins'], lore: 'It circled the sunken towers long before they sank.',
+  }),
+  regular({
+    id: 'drowned-knight', name: 'Drowned Knight', realmId: 'drowned-kingdom', archetype: 'knight',
+    palette: { primary: '#2f4a4a', secondary: '#5f7f6a', dark: '#0f1a1a', accent: '#6affd0', eye: '#c8fff0' },
+    features: ['barnacles', 'trident', 'cape'], lore: 'His oath was to never leave his post. He didn\'t.',
+  }),
+  regular({
+    id: 'coral-golem', name: 'Coral Golem', realmId: 'drowned-kingdom', archetype: 'golem',
+    palette: { primary: '#5a3a4a', secondary: '#e06a7a', dark: '#1e1218', accent: '#7affea', eye: '#e0fff8' },
+    features: ['coral', 'barnacles'], lore: 'A reef that learned to clench a fist.',
+  }),
+  regular({
+    id: 'deep-wraith', name: 'Deep Wraith', realmId: 'drowned-kingdom', archetype: 'wraith',
+    palette: { primary: '#173a4a', secondary: '#2a6a7a', dark: '#06141a', accent: '#4affe0', eye: '#e0fffa' },
+    features: ['tentacles'], lore: 'A drowned voice that still calls for help.',
+  }),
+  regular({
+    id: 'leviathan-spawn', name: 'Leviathan Spawn', realmId: 'drowned-kingdom', archetype: 'serpent',
+    palette: { primary: '#2a3a6a', secondary: '#4a6ab0', dark: '#0c1226', accent: '#7af0ff', eye: '#fff6a0' },
+    features: ['fins', 'horns'], lore: 'A youngling. Its mother is somewhere below.',
+  }),
+  boss({
+    id: 'abyssal-emperor', name: 'The Abyssal Emperor', realmId: 'drowned-kingdom', archetype: 'serpent',
+    palette: { primary: '#14324a', secondary: '#2a7a8a', dark: '#050f18', accent: '#ffd36a', eye: '#fff8c0' },
+    features: ['crown', 'fins', 'horns'], scale: 1.3, lore: 'The tide answers to one throne.',
+  }),
+
+  // The Endless Void
+  regular({
+    id: 'void-stalker', name: 'Void Stalker', realmId: 'endless-void', archetype: 'beast',
+    palette: { primary: '#1e1630', secondary: '#3a2a5a', dark: '#08060f', accent: '#ff4ae0', eye: '#ff9af0' },
+    features: ['void', 'horns'], lore: 'You only see it between blinks.',
+  }),
+  regular({
+    id: 'nightmare-beast', name: 'Nightmare Beast', realmId: 'endless-void', archetype: 'beast',
+    palette: { primary: '#2a1a3a', secondary: '#4a2a6a', dark: '#0c0614', accent: '#6af0ff', eye: '#ff5ad6' },
+    features: ['manyEyes', 'mane', 'void'], lore: 'Shaped from every fear you never named.',
+  }),
+  regular({
+    id: 'rift-demon', name: 'Rift Demon', realmId: 'endless-void', archetype: 'knight',
+    palette: { primary: '#22183a', secondary: '#4a3080', dark: '#0a0716', accent: '#4af6ff', eye: '#ff6af0' },
+    features: ['horns', 'void', 'wings', 'axe'], lore: 'It tore its way in. It means to tear its way out.',
+  }),
+  regular({
+    id: 'shadow-colossus', name: 'Shadow Colossus', realmId: 'endless-void', archetype: 'golem',
+    palette: { primary: '#1a1626', secondary: '#2e2846', dark: '#06050c', accent: '#b44aff', eye: '#ff7af0' },
+    features: ['void', 'horns'], lore: 'A silhouette of a giant that never existed.',
+  }),
+  regular({
+    id: 'astral-horror', name: 'Astral Horror', realmId: 'endless-void', archetype: 'elemental',
+    palette: { primary: '#2a1a4a', secondary: '#6a3ab0', dark: '#0a0618', accent: '#ff6ad8', eye: '#ffffff' },
+    features: ['tentacles', 'manyEyes', 'void'], lore: 'Stars went out so this could open its eyes.',
+  }),
+  boss({
+    id: 'void-god', name: 'The Void God', realmId: 'endless-void', archetype: 'elemental',
+    palette: { primary: '#140c26', secondary: '#4a1e8a', dark: '#05030c', accent: '#ff3ad0', eye: '#ffffff' },
+    features: ['crown', 'rings', 'tentacles', 'void'], scale: 1.45, lore: 'The corruption, wearing a face.',
+  }),
+];
+
+const BY_ID = new Map(MONSTERS.map((m) => [m.id, m]));
+
+export function getMonsterDef(id: string): MonsterDef {
+  const def = BY_ID.get(id);
+  if (!def) throw new Error(`Unknown monster: ${id}`);
+  return def;
+}
