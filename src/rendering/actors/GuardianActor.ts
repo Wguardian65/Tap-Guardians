@@ -23,6 +23,9 @@ const SWINGS: Swing[] = [
 const SWING_MS = 230;
 const STRIKE_FRACTION = 0.3;
 
+/** Trail colour per weapon tier: cool steel at the start, warming to gold and ember as the blade awakens. */
+const TIER_TRAIL = [0xcff6ff, 0xd9b8ff, 0xffd56a, 0xff7a5a];
+
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
@@ -130,7 +133,7 @@ export class GuardianActor {
     trail.setDepth(this.root.depth + 1);
     const size = (SWORD_REACH + ARM_LEN) / 186;
     trail.setScale(size * 0.5);
-    const tint = crit ? 0xffc04a : this.tier >= 2 ? this.glowColor : 0xcff6ff;
+    const tint = crit ? 0xffc04a : TIER_TRAIL[Math.max(0, Math.min(TIER_TRAIL.length - 1, this.tier))];
     trail.setTint(tint);
     if (clockwise) {
       trail.setRotation(a0 + Math.PI / 2);

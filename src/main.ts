@@ -2,6 +2,7 @@ import '@fontsource/cinzel/700.css';
 import '@fontsource/cinzel/900.css';
 import '@fontsource/lilita-one/400.css';
 import './ui/styles.css';
+import './ui/panels.css';
 
 import Phaser from 'phaser';
 import { GameController } from './game/GameController';

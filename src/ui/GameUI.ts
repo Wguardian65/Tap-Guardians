@@ -476,15 +476,22 @@ export class GameUI implements UiBridge {
   private bindSimulation(): void {
     const ev = this.controller.sim.events;
     ev.on('monsterDamaged', () => this.refreshMonster());
-    ev.on('monsterKilled', () => {
+    ev.on('monsterKilled', ({ gold }) => {
       this.refreshMonster();
       this.refs.tapHint.classList.add('tap-hint--gone');
+      this.floatGold(gold);
     });
     ev.on('guardianUpgraded', () => {
       this.refs.gLevel.classList.remove('pop');
       void this.refs.gLevel.offsetWidth;
       this.refs.gLevel.classList.add('pop');
     });
+  }
+
+  private floatGold(amount: Parameters<typeof formatNumber>[0]): void {
+    const el = h('span', { class: 'gold-float', 'aria-hidden': 'true' }, [`+${this.fmt(amount)}`]);
+    this.refs.goldPill.append(el);
+    el.addEventListener('animationend', () => el.remove());
   }
 
   private setExpanded(on: boolean): void {
@@ -506,6 +513,9 @@ export class GameUI implements UiBridge {
     }
     setText(r.panelTitle, tab.label === 'Paths' ? 'Guardian Paths' : tab.label === 'Relics' ? 'Ancient Relics' : tab.label);
     r.panelBody.replaceChildren();
+    r.panelBody.classList.remove('tab-enter');
+    void r.panelBody.offsetWidth;
+    r.panelBody.classList.add('tab-enter');
     if (!tab.lockedUntil) {
       r.panelBody.append(r.guardianPanel);
       this.refreshGuardian(true);
