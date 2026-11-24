@@ -1,0 +1,41 @@
+import type { Archetype, MonsterDef } from '../../../content/types';
+import type { RigBlueprint } from '../../rig/types';
+import { beastBlueprint } from './beast';
+import { elementalBlueprint } from './elemental';
+import { makeBuildCtx, type BuildCtx } from './features';
+import { golemBlueprint, treantBlueprint } from './golem';
+import { knightBlueprint } from './knight';
+import { serpentBlueprint } from './serpent';
+import { wraithBlueprint } from './wraith';
+
+const BUILDERS: Record<Archetype, (b: BuildCtx) => RigBlueprint> = {
+  beast: beastBlueprint,
+  golem: golemBlueprint,
+  treant: treantBlueprint,
+  wraith: wraithBlueprint,
+  serpent: serpentBlueprint,
+  elemental: elementalBlueprint,
+  knight: knightBlueprint,
+};
+
+/** Base on-screen scale per archetype so every monster reads as clearly larger than the Guardian. */
+export const ARCHETYPE_SCALE: Record<Archetype, number> = {
+  beast: 1.12,
+  golem: 1.0,
+  treant: 0.9,
+  wraith: 1.05,
+  serpent: 1.02,
+  elemental: 1.05,
+  knight: 1.05,
+};
+
+const cache = new Map<string, RigBlueprint>();
+
+export function monsterBlueprint(def: MonsterDef): RigBlueprint {
+  let bp = cache.get(def.id);
+  if (!bp) {
+    bp = BUILDERS[def.archetype](makeBuildCtx(def));
+    cache.set(def.id, bp);
+  }
+  return bp;
+}

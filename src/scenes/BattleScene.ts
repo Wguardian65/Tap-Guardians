@@ -1,0 +1,348 @@
+import Phaser from 'phaser';
+import { BALANCE } from '../config/balance';
+import { getMonsterDef } from '../content/monsters';
+import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
+import type { RealmDef } from '../content/types';
+import { formatNumber } from '../core/format';
+import { weaponTier } from '../economy/formulas';
+import type { GameController } from '../game/GameController';
+import { GuardianActor } from '../rendering/actors/GuardianActor';
+import { MonsterActor } from '../rendering/actors/MonsterActor';
+import { hexToInt } from '../rendering/art/paint';
+import { Battlefield } from '../rendering/Battlefield';
+import { CoinShower } from '../rendering/effects/CoinShower';
+import { DamageNumbers } from '../rendering/effects/DamageNumbers';
+import { HitEffects } from '../rendering/effects/HitEffects';
+import type { MonsterState } from '../simulation/state';
+import type { UiBridge } from '../ui/UiBridge';
+
+const DEPTH = { monster: 22, guardian: 30, fx: 40, numbers: 50 };
+
+export class BattleScene extends Phaser.Scene {
+  private controller!: GameController;
+  private ui!: UiBridge;
+  private renderScale = 1;
+  private battlefield!: Battlefield;
+  private guardian!: GuardianActor;
+  private monster: MonsterActor | null = null;
+  private leaving: MonsterActor[] = [];
+  private numbers!: DamageNumbers;
+  private coins!: CoinShower;
+  private fx!: HitEffects;
+  private realm: RealmDef | null = null;
+  private viewW = 720;
+  private viewH = 1280;
+  private groundY = 900;
+  private battleTop = 200;
+  private pendingImpact: { x: number; y: number } | null = null;
+  private unsubscribers: (() => void)[] = [];
+  private dimmer!: Phaser.GameObjects.Rectangle;
+  private loadingRealms = new Set<string>();
+
+  constructor() {
+    super('battle');
+  }
+
+  create(): void {
+    this.controller = this.registry.get('controller') as GameController;
+    this.ui = this.registry.get('ui') as UiBridge;
+    this.renderScale = this.registry.get('renderScale') as number;
+
+    const cam = this.cameras.main;
+    cam.setOrigin(0, 0);
+    cam.setZoom(this.renderScale);
+    cam.setBackgroundColor('#0b0812');
+
+    this.battlefield = new Battlefield(this);
+    this.guardian = new GuardianActor(this, 150, 900);
+    this.guardian.setDepth(DEPTH.guardian);
+    this.numbers = new DamageNumbers(this, this.renderScale * 1.25);
+    this.numbers.depth = DEPTH.numbers;
+    this.coins = new CoinShower(this);
+    this.coins.depth = DEPTH.fx;
+    this.coins.onCollect = () => {
+      this.controller.audio.play('coin');
+      this.ui.pulseGold();
+    };
+    this.fx = new HitEffects(this, DEPTH.fx);
+    this.dimmer = this.add.rectangle(0, 0, 10, 10, 0x000000, 1).setOrigin(0).setDepth(65).setAlpha(0);
+
+    this.applySettings();
+    this.setRealm(realmForStage(this.controller.sim.state.stage), false);
+    this.guardian.setWeaponTier(weaponTier(this.controller.sim.state.guardianLevel), false);
+
+    this.input.addPointer(3);
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.handleTap(p));
+
+    this.scale.on('resize', () => this.layout());
+    this.ui.onLayoutChange(() => this.layout());
+    this.layout();
+
+    this.bindSimulation();
+    this.unsubscribers.push(
+      this.controller.events.on('settingsChanged', () => this.applySettings()),
+      this.controller.events.on('reset', () => this.handleReset()),
+    );
+    this.events.once('shutdown', () => this.unsubscribers.forEach((u) => u()));
+
+    // The simulation may already have spawned a monster before the scene existed.
+    const m = this.controller.sim.state.monster;
+    if (m) this.spawnActor(m, false);
+
+    this.preloadOtherRealms();
+  }
+
+  private preloadOtherRealms(): void {
+    const base = import.meta.env.BASE_URL;
+    let queued = false;
+    for (const r of REALMS) {
+      if (!this.textures.exists(r.background.key)) {
+        this.load.image(r.background.key, `${base}${r.background.path}`);
+        queued = true;
+      }
+    }
+    if (queued) this.load.start();
+  }
+
+  private bindSimulation(): void {
+    const ev = this.controller.sim.events;
+    this.unsubscribers.push(
+      ev.on('monsterSpawned', ({ monster }) => this.spawnActor(monster, true)),
+      ev.on('monsterDamaged', ({ monster, amount, crit }) => this.onDamaged(monster, amount.toString(), crit)),
+      ev.on('monsterKilled', ({ monster }) => this.onKilled(monster)),
+      ev.on('monsterDespawned', ({ monster }) => this.onDespawned(monster)),
+      ev.on('bossStarted', ({ monster }) => this.onBossStarted(monster)),
+      ev.on('bossFailed', ({ reason }) => this.onBossFailed(reason)),
+      ev.on('stageAdvanced', (e) => this.onStageAdvanced(e.to, e.realmChanged)),
+      ev.on('guardianUpgraded', (e) => {
+        if (e.weaponTierChanged) {
+          this.guardian.setWeaponTier(weaponTier(e.level));
+          this.ui.banner('Weapon Awakened', `Your blade grows stronger at level ${e.level}`, 'level');
+        } else if (e.levels >= 10 || Math.random() < 0.35) {
+          this.guardian.celebrate();
+        }
+      }),
+    );
+  }
+
+  private handleReset(): void {
+    this.unsubscribers.forEach((u) => u());
+    this.unsubscribers = [
+      this.controller.events.on('settingsChanged', () => this.applySettings()),
+      this.controller.events.on('reset', () => this.handleReset()),
+    ];
+    this.monster?.destroy();
+    this.monster = null;
+    this.numbers.clear();
+    this.controller.audio.setBossMode(false);
+    this.bindSimulation();
+    this.setRealm(realmForStage(this.controller.sim.state.stage), false);
+    this.guardian.setWeaponTier(weaponTier(this.controller.sim.state.guardianLevel), false);
+  }
+
+  private applySettings(): void {
+    const s = this.controller.settings;
+    if (this.fx) this.fx.reducedEffects = s.reducedEffects;
+    if (this.guardian) this.guardian.reducedEffects = s.reducedEffects;
+    this.battlefield?.setReducedEffects(s.reducedEffects);
+  }
+
+  private setRealm(realm: RealmDef, animate: boolean): void {
+    const apply = () => {
+      this.realm = realm;
+      this.battlefield.setRealm(realm);
+      this.battlefield.layout(this.viewW, this.viewH, this.groundY);
+      this.controller.audio.setStyle(realm.music);
+    };
+    const ensureLoaded = (cb: () => void) => {
+      if (this.textures.exists(realm.background.key)) {
+        cb();
+        return;
+      }
+      if (!this.loadingRealms.has(realm.id)) {
+        this.loadingRealms.add(realm.id);
+        this.load.image(realm.background.key, `${import.meta.env.BASE_URL}${realm.background.path}`);
+      }
+      this.load.once(`filecomplete-image-${realm.background.key}`, cb);
+      if (!this.load.isLoading()) this.load.start();
+    };
+    if (!animate) {
+      ensureLoaded(apply);
+      return;
+    }
+    this.tweens.add({
+      targets: this.dimmer,
+      alpha: 1,
+      duration: 260,
+      ease: 'Quad.easeIn',
+      onComplete: () => {
+        ensureLoaded(() => {
+          apply();
+          this.controller.audio.play('realm');
+          const cycle = realmCycleForStage(this.controller.sim.state.stage);
+          this.ui.banner(realm.name, cycle > 1 ? `${realm.tagline} · Cycle ${cycle}` : realm.tagline, 'realm');
+          this.tweens.add({ targets: this.dimmer, alpha: 0, duration: 520, ease: 'Quad.easeOut' });
+        });
+      },
+    });
+  }
+
+  /** Centre of the current monster in world units, for tests and tooling. */
+  monsterWorldCenter(): { x: number; y: number } | null {
+    return this.monster && this.monster.alive ? this.monster.center() : null;
+  }
+
+  private layout(): void {
+    this.renderScale = (this.registry.get('renderScale') as number) || this.renderScale;
+    this.cameras.main.setZoom(this.renderScale);
+    const w = this.scale.width / this.renderScale;
+    const h = this.scale.height / this.renderScale;
+    this.viewW = w;
+    this.viewH = h;
+    const ui = this.ui.getLayout();
+    const k = ui.shellWidth > 0 ? w / ui.shellWidth : 1;
+    this.battleTop = ui.battleTop * k;
+    const battleBottom = Math.max(this.battleTop + 300, ui.battleBottom * k);
+    this.groundY = battleBottom - Math.min(70, (battleBottom - this.battleTop) * 0.12);
+    this.dimmer.setSize(w, h);
+    this.battlefield.layout(w, h, this.groundY);
+    this.guardian.setPosition(w * 0.2, this.groundY + 16);
+    this.positionMonster(this.monster);
+    this.coins.setTarget(ui.goldTarget.x * k, ui.goldTarget.y * k);
+  }
+
+  private positionMonster(actor: MonsterActor | null): void {
+    if (!actor) return;
+    const x = this.viewW * 0.63;
+    actor.setPosition(x, this.groundY);
+    actor.fit(Math.max(200, this.groundY - this.battleTop - 24), Math.max(300, (this.viewW - x) * 2 + 60));
+  }
+
+  private spawnActor(monster: MonsterState, animate: boolean): void {
+    if (this.monster && this.monster.uid === monster.uid) return;
+    if (this.monster) {
+      const old = this.monster;
+      this.leaving.push(old);
+      old.leave(() => this.retire(old));
+    }
+    const def = getMonsterDef(monster.defId);
+    const actor = new MonsterActor(this, def, monster.uid, this.viewW * 0.63, this.groundY);
+    actor.setDepth(DEPTH.monster);
+    this.positionMonster(actor);
+    const seconds = monster.isBoss ? BALANCE.stage.bossSpawnSeconds : BALANCE.stage.spawnSeconds;
+    actor.enter(animate ? monster.phaseTimer || seconds : 0.12, monster.isBoss);
+    this.monster = actor;
+    if (animate && !this.controller.settings.reducedEffects) {
+      const c = actor.center();
+      this.fx.ring(c.x, this.groundY - 10, actor.accentColor, 0.2, monster.isBoss ? 3 : 1.6, 0.45);
+    }
+  }
+
+  private retire(actor: MonsterActor): void {
+    this.leaving = this.leaving.filter((a) => a !== actor);
+    this.time.delayedCall(0, () => actor.destroy());
+  }
+
+  private handleTap(pointer: Phaser.Input.Pointer): void {
+    this.controller.audio.unlock();
+    const wx = pointer.worldX;
+    const wy = pointer.worldY;
+    if (wy < this.battleTop * 0.6) return;
+    const actor = this.monster;
+    if (!actor || !actor.alive) return;
+    this.pendingImpact = actor.contains(wx, wy) ? { x: wx, y: wy } : actor.randomImpactPoint();
+    const result = this.controller.tap();
+    this.pendingImpact = null;
+    if (!result) return;
+    this.guardian.attack(result.crit);
+    this.controller.audio.play('swing');
+  }
+
+  private onDamaged(monster: MonsterState, amountStr: string, crit: boolean): void {
+    const actor = this.monster;
+    if (!actor || actor.uid !== monster.uid) return;
+    const p = this.pendingImpact ?? actor.randomImpactPoint();
+    const tint = hexToInt(this.realm?.palette.accent ?? '#ffffff');
+    actor.hit(crit);
+    const angle = -35 + Math.random() * 70 + (Math.random() < 0.5 ? 0 : 180);
+    this.fx.slash(p.x, p.y, angle, crit, 0xe8fbff);
+    this.fx.impact(p.x, p.y, crit, tint);
+    if (this.controller.settings.damageNumbers) {
+      this.numbers.spawn(p.x, p.y - 30, formatNumber(amountStr, { notation: this.controller.settings.notation }), crit);
+    }
+    this.controller.audio.play(crit ? 'crit' : 'hit');
+    if (crit) this.shake(110, 0.0045);
+  }
+
+  private onKilled(monster: MonsterState): void {
+    const actor = this.monster;
+    if (!actor || actor.uid !== monster.uid) return;
+    const c = actor.center();
+    this.fx.death(c.x, c.y, actor.primaryColor, actor.accentColor, monster.isBoss);
+    const coinCount = monster.isBoss ? 18 : this.controller.settings.reducedEffects ? 3 : 6;
+    this.coins.burst(c.x, c.y, this.groundY, coinCount);
+    this.controller.audio.play('death');
+    actor.die(BALANCE.stage.deathSeconds + (monster.isBoss ? 0.25 : 0), () => {
+      if (this.monster === actor) this.monster = null;
+      this.retire(actor);
+    });
+    if (monster.isBoss) {
+      this.shake(380, 0.012);
+      this.controller.audio.setBossMode(false);
+      this.controller.audio.play('stageClear');
+      this.cameras.main.flash(180, 255, 240, 200, false);
+    }
+  }
+
+  private onDespawned(monster: MonsterState): void {
+    const actor = this.monster;
+    if (!actor || actor.uid !== monster.uid) return;
+    this.monster = null;
+    this.leaving.push(actor);
+    actor.leave(() => this.retire(actor));
+  }
+
+  private onBossStarted(monster: MonsterState): void {
+    this.controller.audio.setBossMode(true);
+    this.controller.audio.play('bossAppear');
+    this.ui.banner(monster.name, `Boss of Stage ${monster.stage} — defeat it in ${BALANCE.stage.bossTimerSeconds}s`, 'boss');
+    this.shake(500, 0.007);
+    if (!this.controller.settings.reducedEffects) {
+      this.tweens.add({ targets: this.dimmer, alpha: { from: 0.55, to: 0 }, duration: 900, ease: 'Quad.easeOut' });
+    }
+  }
+
+  private onBossFailed(reason: 'timeout' | 'retreat'): void {
+    this.controller.audio.setBossMode(false);
+    this.controller.audio.play('bossFail');
+    const auto = this.controller.settings.autoBoss;
+    const retry = auto ? `Auto-challenge returns after ${BALANCE.stage.autoBossRetryKills} more defeats` : 'Grow stronger, then press Fight Boss';
+    this.ui.banner(reason === 'timeout' ? 'The boss escaped' : 'You retreated', retry, 'fail');
+  }
+
+  private onStageAdvanced(to: number, realmChanged: boolean): void {
+    if (realmChanged) {
+      this.time.delayedCall(320, () => this.setRealm(realmForStage(to), true));
+    } else {
+      this.ui.banner(`Stage ${to}`, realmForStage(to).name, 'stage');
+    }
+  }
+
+  private shake(ms: number, intensity: number): void {
+    if (!this.controller.settings.screenShake) return;
+    const k = this.controller.settings.reducedEffects ? 0.5 : 1;
+    this.cameras.main.shake(ms, intensity * k);
+  }
+
+  update(_time: number, delta: number): void {
+    const dt = Math.min(0.1, delta / 1000);
+    this.controller.update(delta / 1000);
+    this.battlefield.update(dt);
+    this.guardian.update(dt);
+    this.monster?.update(dt);
+    for (const a of this.leaving) a.update(dt);
+    this.numbers.update(dt);
+    this.coins.update(dt);
+    this.fx.update(dt);
+  }
+}

@@ -1,0 +1,693 @@
+import { BALANCE } from '../config/balance';
+import { realmCycleForStage, realmForStage } from '../content/realms';
+import { formatDuration, formatNumber, formatPercent, type Notation } from '../core/format';
+import { BUY_MODES, type BuyMode } from '../economy/formulas';
+import type { GameController } from '../game/GameController';
+import { drawGuardianPortrait } from '../rendering/art/guardianArt';
+import type { Settings } from '../simulation/state';
+import { ICONS, type IconName } from './icons';
+import type { BannerKind, UiBridge, UiLayout } from './UiBridge';
+
+interface TabDef {
+  id: string;
+  label: string;
+  icon: IconName;
+  /** null for implemented tabs. */
+  lockedUntil: string | null;
+  summary: string;
+}
+
+const TABS: TabDef[] = [
+  { id: 'guardian', label: 'Guardian', icon: 'guardian', lockedUntil: null, summary: '' },
+  {
+    id: 'companions',
+    label: 'Companions',
+    icon: 'companions',
+    lockedUntil: 'Phase 3',
+    summary: 'Recruit heroes who fight beside you on the battlefield and attack automatically.',
+  },
+  {
+    id: 'equipment',
+    label: 'Equipment',
+    icon: 'equipment',
+    lockedUntil: 'Phase 3',
+    summary: 'Weapons, armor and trinkets dropped by bosses, with rarities and set bonuses.',
+  },
+  {
+    id: 'familiars',
+    label: 'Familiars',
+    icon: 'familiars',
+    lockedUntil: 'Phase 4',
+    summary: 'Magical creatures that follow your Guardian and join the fight.',
+  },
+  {
+    id: 'paths',
+    label: 'Paths',
+    icon: 'paths',
+    lockedUntil: 'Phase 4',
+    summary: 'Guardian Paths skill trees: Vanguard, Soulbinder, Arcanist, Beastwarden, Nightblade and Artificer.',
+  },
+  {
+    id: 'relics',
+    label: 'Relics',
+    icon: 'relics',
+    lockedUntil: 'Phase 4',
+    summary: 'Ancient Relics bought with Ancient Shards earned through Rebirth.',
+  },
+  {
+    id: 'guilds',
+    label: 'Guilds',
+    icon: 'guilds',
+    lockedUntil: 'Phase 6',
+    summary: 'Join other Guardians, chat and take on Realm Raids together. Requires online accounts.',
+  },
+  {
+    id: 'shop',
+    label: 'Shop',
+    icon: 'shop',
+    lockedUntil: 'Later phase',
+    summary: 'Cosmetics and convenience items. Real-money purchases are disabled during development.',
+  },
+];
+
+type El = HTMLElement;
+
+function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attrs: Record<string, string> = {},
+  children: (Node | string)[] = [],
+): HTMLElementTagNameMap[K] {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else el.setAttribute(k, v);
+  }
+  for (const c of children) el.append(c);
+  return el;
+}
+
+function icon(name: IconName, cls = 'icon'): El {
+  return h('span', { class: cls, html: ICONS[name] });
+}
+
+/** Writes text only when it changed, to keep per-frame DOM work minimal. */
+function setText(el: El, text: string): void {
+  if (el.textContent !== text) el.textContent = text;
+}
+
+function setClass(el: El, cls: string, on: boolean): void {
+  if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on);
+}
+
+/**
+ * The accessible HTML/CSS interface layered over the Phaser battlefield. It only reads simulation
+ * state and calls controller actions; it never mutates game state directly.
+ */
+export class GameUI implements UiBridge {
+  private root: El;
+  private shell: El;
+  private top!: El;
+  private bottom!: El;
+  private layoutListeners: (() => void)[] = [];
+  private refs: Record<string, El> = {};
+  private activeTab = 'guardian';
+  private panelExpanded = false;
+  private bannerTimer: number | null = null;
+  private lastFrame = 0;
+  private hpPercent = -1;
+  private resetArmed = false;
+  private controller: GameController;
+
+  constructor(shell: El, controller: GameController) {
+    this.shell = shell;
+    this.controller = controller;
+    this.root = h('div', { class: 'ui', id: 'ui' });
+    this.shell.append(this.root);
+    this.build();
+    this.bind();
+    const ro = new ResizeObserver(() => this.notifyLayout());
+    ro.observe(this.top);
+    ro.observe(this.bottom);
+    ro.observe(this.shell);
+    requestAnimationFrame((t) => this.frame(t));
+  }
+
+  // ---------------------------------------------------------------- UiBridge
+
+  getLayout(): UiLayout {
+    const shellRect = this.shell.getBoundingClientRect();
+    const topRect = this.top.getBoundingClientRect();
+    const bottomRect = this.bottom.getBoundingClientRect();
+    const goldRect = this.refs.goldIcon.getBoundingClientRect();
+    return {
+      shellWidth: shellRect.width,
+      shellHeight: shellRect.height,
+      battleTop: topRect.bottom - shellRect.top,
+      battleBottom: bottomRect.top - shellRect.top,
+      goldTarget: {
+        x: goldRect.left + goldRect.width / 2 - shellRect.left,
+        y: goldRect.top + goldRect.height / 2 - shellRect.top,
+      },
+    };
+  }
+
+  onLayoutChange(cb: () => void): void {
+    this.layoutListeners.push(cb);
+  }
+
+  banner(title: string, subtitle: string, kind: BannerKind): void {
+    const b = this.refs.banner;
+    b.className = `banner banner--${kind}`;
+    setText(this.refs.bannerTitle, title);
+    setText(this.refs.bannerSub, subtitle);
+    void b.offsetWidth;
+    b.classList.add('banner--show');
+    if (this.bannerTimer !== null) window.clearTimeout(this.bannerTimer);
+    this.bannerTimer = window.setTimeout(() => b.classList.remove('banner--show'), kind === 'realm' ? 2600 : 1900);
+  }
+
+  pulseGold(): void {
+    const el = this.refs.goldPill;
+    el.classList.remove('pulse');
+    void el.offsetWidth;
+    el.classList.add('pulse');
+  }
+
+  toast(message: string, tone: 'info' | 'warn' | 'good' = 'info'): void {
+    const t = h('div', { class: `toast toast--${tone}`, role: 'status' }, [message]);
+    this.refs.toasts.append(t);
+    window.setTimeout(() => t.classList.add('toast--out'), 3800);
+    window.setTimeout(() => t.remove(), 4300);
+  }
+
+  private notifyLayout(): void {
+    for (const cb of this.layoutListeners) cb();
+  }
+
+  // ---------------------------------------------------------------- Build
+
+  private build(): void {
+    const r = this.refs;
+
+    // Top HUD
+    r.stage = h('span', { class: 'stage-num', 'data-testid': 'stage' });
+    r.highest = h('span', { class: 'stage-best', 'data-testid': 'highest-stage' });
+    r.realm = h('div', { class: 'realm-name', 'data-testid': 'realm' });
+    r.gold = h('span', { class: 'pill-value', 'data-testid': 'gold' });
+    r.goldIcon = icon('gold', 'icon icon--currency');
+    r.goldPill = h('div', { class: 'pill pill--gold', title: 'Gold' }, [r.goldIcon, r.gold]);
+    r.crystals = h('span', { class: 'pill-value', 'data-testid': 'crystals' });
+    const crystalPill = h('div', { class: 'pill pill--crystal', title: 'Realm Crystals — earned in a later phase' }, [
+      icon('crystal', 'icon icon--currency'),
+      r.crystals,
+    ]);
+    r.settingsBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Settings', 'data-testid': 'open-settings' }, [
+      icon('settings'),
+    ]);
+
+    r.monsterName = h('span', { class: 'monster-name', 'data-testid': 'monster-name' });
+    r.bossTag = h('span', { class: 'boss-tag' }, [icon('skull', 'icon icon--xs'), 'BOSS']);
+    r.hpFill = h('div', { class: 'hp-fill' });
+    r.hpTrail = h('div', { class: 'hp-trail' });
+    r.hpText = h('span', { class: 'hp-text', 'data-testid': 'monster-hp' });
+    r.hpBar = h('div', { class: 'hp-bar', role: 'progressbar', 'aria-label': 'Monster health', 'aria-valuemin': '0', 'aria-valuemax': '100' }, [
+      r.hpTrail,
+      r.hpFill,
+      r.hpText,
+    ]);
+
+    r.pips = h('div', { class: 'pips', 'data-testid': 'monster-pips' });
+    for (let i = 0; i < BALANCE.stage.monstersPerStage; i++) r.pips.append(h('i'));
+    r.progressLabel = h('span', { class: 'progress-label', 'data-testid': 'progress-label' });
+    r.timerFill = h('div', { class: 'timer-fill' });
+    r.timerText = h('span', { class: 'timer-text', 'data-testid': 'boss-timer' });
+    r.timer = h('div', { class: 'boss-timer' }, [icon('skull', 'icon icon--xs'), h('div', { class: 'timer-track' }, [r.timerFill]), r.timerText]);
+    r.bossBtn = h('button', { class: 'boss-btn', type: 'button', 'data-testid': 'boss-button' });
+
+    this.top = h('header', { class: 'hud-top' }, [
+      h('div', { class: 'hud-row' }, [
+        h('div', { class: 'stage-badge' }, [h('span', { class: 'stage-label' }, ['STAGE']), r.stage, r.highest]),
+        h('div', { class: 'currencies' }, [r.goldPill, crystalPill]),
+        r.settingsBtn,
+      ]),
+      r.realm,
+      h('div', { class: 'monster-row' }, [r.bossTag, r.monsterName]),
+      r.hpBar,
+      h('div', { class: 'progress-row' }, [h('div', { class: 'progress-main' }, [r.pips, r.timer, r.progressLabel]), r.bossBtn]),
+    ]);
+
+    // Battle overlays
+    r.bannerTitle = h('div', { class: 'banner-title' });
+    r.bannerSub = h('div', { class: 'banner-sub' });
+    r.banner = h('div', { class: 'banner', 'aria-live': 'polite' }, [r.bannerTitle, r.bannerSub]);
+    r.toasts = h('div', { class: 'toasts' });
+    r.tapHint = h('div', { class: 'tap-hint' }, ['Tap the monster to attack']);
+
+    // Lower HUD
+    r.statTap = h('b', { 'data-testid': 'tap-damage' });
+    r.statCrit = h('b');
+    const stats = h('div', { class: 'combat-strip' }, [
+      h('div', { class: 'stat' }, [icon('sword', 'icon icon--sm'), h('span', {}, ['Tap damage']), r.statTap]),
+      h('div', { class: 'stat' }, [icon('crit', 'icon icon--sm'), h('span', {}, ['Critical']), r.statCrit]),
+      h('div', { class: 'stat stat--locked', title: 'Companions arrive in Phase 3' }, [
+        icon('companions', 'icon icon--sm'),
+        h('span', {}, ['Companions']),
+        h('b', {}, [icon('lock', 'icon icon--xs'), 'Phase 3']),
+      ]),
+    ]);
+
+    r.panelTitle = h('h2', { class: 'panel-title' });
+    r.panelToggle = h('button', { class: 'icon-btn icon-btn--sm panel-toggle', type: 'button', 'aria-label': 'Expand panel', 'aria-expanded': 'false' }, [
+      icon('chevronUp'),
+    ]);
+    r.panelBody = h('div', { class: 'panel-body', 'data-scroll': '' });
+    r.panel = h('section', { class: 'panel', 'aria-labelledby': 'panel-title' }, [
+      h('div', { class: 'panel-head' }, [r.panelTitle, r.panelToggle]),
+      r.panelBody,
+    ]);
+    r.panelTitle.id = 'panel-title';
+
+    r.nav = h('nav', { class: 'bottom-nav', 'aria-label': 'Game sections' });
+    for (const tab of TABS) {
+      const btn = h('button', { class: 'nav-btn', type: 'button', 'data-tab': tab.id, 'aria-label': tab.lockedUntil ? `${tab.label} (locked)` : tab.label }, [
+        icon(tab.icon, 'icon nav-icon'),
+        h('span', { class: 'nav-label' }, [tab.label]),
+      ]);
+      if (tab.lockedUntil) btn.append(icon('lock', 'icon nav-lock'));
+      r.nav.append(btn);
+    }
+
+    this.bottom = h('footer', { class: 'hud-bottom' }, [stats, r.panel, r.nav]);
+
+    this.buildGuardianPanel();
+    this.buildSettings();
+
+    this.bottom.prepend(r.tapHint);
+    this.root.append(this.top, r.banner, r.toasts, this.bottom, r.modal);
+    this.renderTab();
+  }
+
+  private buildGuardianPanel(): void {
+    const r = this.refs;
+    const portrait = h('canvas', { class: 'portrait', width: '112', height: '112', 'aria-hidden': 'true' });
+    const ctx = portrait.getContext('2d');
+    if (ctx) drawGuardianPortrait(ctx, 112);
+    r.gLevel = h('span', { class: 'g-level', 'data-testid': 'guardian-level' });
+    r.gDamage = h('span', { class: 'g-detail' });
+    r.gMilestone = h('span', { class: 'g-detail g-detail--dim' });
+    r.buyModes = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Purchase amount' });
+    for (const mode of BUY_MODES) {
+      r.buyModes.append(
+        h('button', { type: 'button', role: 'radio', 'data-mode': String(mode), 'data-testid': `buy-mode-${mode}` }, [
+          mode === 'max' ? 'MAX' : `x${mode}`,
+        ]),
+      );
+    }
+    r.buyLevels = h('span', { class: 'buy-levels' });
+    r.buyCost = h('span', { class: 'buy-cost', 'data-testid': 'upgrade-cost' });
+    r.buyBtn = h('button', { class: 'buy-btn', type: 'button', 'data-testid': 'buy-guardian' }, [
+      r.buyLevels,
+      h('span', { class: 'buy-cost-row' }, [icon('gold', 'icon icon--xs'), r.buyCost]),
+    ]);
+
+    r.gStats = h('dl', { class: 'g-stats' });
+    r.guardianPanel = h('div', { class: 'guardian-panel', 'data-testid': 'guardian-panel' }, [
+      h('div', { class: 'g-row' }, [
+        h('div', { class: 'portrait-frame' }, [portrait]),
+        h('div', { class: 'g-info' }, [h('div', { class: 'g-name' }, ['Guardian ', r.gLevel]), r.gDamage, r.gMilestone]),
+        h('div', { class: 'g-buy' }, [r.buyModes, r.buyBtn]),
+      ]),
+      r.gStats,
+    ]);
+  }
+
+  private buildSettings(): void {
+    const r = this.refs;
+    const toggle = (key: keyof Settings, label: string, hint: string) => {
+      const input = h('input', { type: 'checkbox', 'data-setting': key, 'data-testid': `setting-${key}` });
+      return h('label', { class: 'setting setting--toggle' }, [
+        h('span', { class: 'setting-text' }, [h('span', { class: 'setting-label' }, [label]), h('span', { class: 'setting-hint' }, [hint])]),
+        input,
+        h('span', { class: 'switch', 'aria-hidden': 'true' }),
+      ]);
+    };
+    const slider = (key: 'musicVolume' | 'sfxVolume', label: string) =>
+      h('label', { class: 'setting setting--slider' }, [
+        h('span', { class: 'setting-label' }, [label]),
+        h('input', { type: 'range', min: '0', max: '100', step: '5', 'data-setting': key, 'data-testid': `setting-${key}` }),
+      ]);
+
+    r.notation = h('div', { class: 'segmented segmented--sm', role: 'radiogroup', 'aria-label': 'Number format' }, [
+      h('button', { type: 'button', role: 'radio', 'data-notation': 'letters' }, ['1.5aa']),
+      h('button', { type: 'button', role: 'radio', 'data-notation': 'scientific' }, ['1.5e33']),
+    ]);
+    r.saveInfo = h('p', { class: 'save-info', 'data-testid': 'save-info' });
+    r.saveNow = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'save-now' }, ['Save now']);
+    r.resetBtn = h('button', { class: 'text-btn text-btn--danger', type: 'button', 'data-testid': 'reset-progress' }, ['Reset progress']);
+    r.statsList = h('dl', { class: 'run-stats' });
+    r.closeSettings = h('button', { class: 'icon-btn icon-btn--sm', type: 'button', 'aria-label': 'Close settings', 'data-testid': 'close-settings' }, [
+      icon('close'),
+    ]);
+
+    const dialog = h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'settings-title' }, [
+      h('div', { class: 'dialog-head' }, [h('h2', { id: 'settings-title' }, ['Settings']), r.closeSettings]),
+      h('div', { class: 'dialog-body', 'data-scroll': '' }, [
+        h('h3', {}, ['Sound']),
+        slider('musicVolume', 'Music'),
+        slider('sfxVolume', 'Sound effects'),
+        h('h3', {}, ['Gameplay & effects']),
+        toggle('autoBoss', 'Auto boss challenge', 'Challenge the boss automatically when ready'),
+        toggle('screenShake', 'Screen shake', 'Shake on critical hits and boss events'),
+        toggle('reducedEffects', 'Reduce effects', 'Fewer particles and calmer motion'),
+        toggle('damageNumbers', 'Damage numbers', 'Show floating damage values'),
+        h('div', { class: 'setting' }, [h('span', { class: 'setting-label' }, ['Number format']), r.notation]),
+        h('h3', {}, ['Progress']),
+        r.statsList,
+        r.saveInfo,
+        h('div', { class: 'dialog-actions' }, [r.saveNow, r.resetBtn]),
+        h('p', { class: 'fineprint' }, [
+          'Phase 1 build. Characters, monsters and sound are temporary procedural assets; realm backdrops are AI-generated concept art. See ASSETS.md.',
+        ]),
+      ]),
+    ]);
+    r.modal = h('div', { class: 'modal', hidden: '' }, [dialog]);
+  }
+
+  // ---------------------------------------------------------------- Behaviour
+
+  private bind(): void {
+    const r = this.refs;
+    const c = this.controller;
+    const stop = (e: Event) => e.stopPropagation();
+    for (const el of [this.top, this.bottom, r.modal]) {
+      el.addEventListener('pointerdown', stop);
+      el.addEventListener('pointerdown', () => c.audio.unlock(), { once: false });
+    }
+
+    r.bossBtn.addEventListener('click', () => {
+      if (c.sim.state.boss.active) c.retreatFromBoss();
+      else if (!c.challengeBoss()) this.toast('Defeat more monsters before challenging the boss.', 'info');
+    });
+    r.buyModes.addEventListener('click', (e) => {
+      const btn = (e.target as El).closest<HTMLButtonElement>('button[data-mode]');
+      if (!btn) return;
+      const raw = btn.dataset.mode!;
+      c.setBuyMode((raw === 'max' ? 'max' : Number(raw)) as BuyMode);
+      c.audio.play('ui');
+    });
+    r.buyBtn.addEventListener('click', () => {
+      if (!c.buyGuardian()) r.buyBtn.classList.add('shake');
+      window.setTimeout(() => r.buyBtn.classList.remove('shake'), 300);
+    });
+    r.nav.addEventListener('click', (e) => {
+      const btn = (e.target as El).closest<HTMLButtonElement>('button[data-tab]');
+      if (!btn) return;
+      const id = btn.dataset.tab!;
+      if (this.activeTab === id) {
+        this.setExpanded(!this.panelExpanded);
+      } else {
+        this.activeTab = id;
+        if (TABS.find((t) => t.id === id)?.lockedUntil) this.setExpanded(true);
+        this.renderTab();
+      }
+      c.audio.play('ui');
+    });
+    r.panelToggle.addEventListener('click', () => this.setExpanded(!this.panelExpanded));
+
+    r.settingsBtn.addEventListener('click', () => this.openSettings());
+    r.closeSettings.addEventListener('click', () => this.closeSettings());
+    r.modal.addEventListener('click', (e) => {
+      if (e.target === r.modal) this.closeSettings();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !r.modal.hidden) this.closeSettings();
+    });
+    r.modal.addEventListener('change', (e) => {
+      const input = e.target as HTMLInputElement;
+      const key = input.dataset.setting as keyof Settings | undefined;
+      if (!key) return;
+      if (input.type === 'checkbox') c.updateSettings({ [key]: input.checked } as Partial<Settings>);
+      if (key === 'autoBoss') c.sim.setAutoBoss(input.checked);
+    });
+    r.modal.addEventListener('input', (e) => {
+      const input = e.target as HTMLInputElement;
+      const key = input.dataset.setting;
+      if (input.type === 'range' && (key === 'musicVolume' || key === 'sfxVolume')) {
+        c.updateSettings({ [key]: Number(input.value) / 100 });
+      }
+    });
+    r.notation.addEventListener('click', (e) => {
+      const btn = (e.target as El).closest<HTMLButtonElement>('button[data-notation]');
+      if (!btn) return;
+      c.updateSettings({ notation: btn.dataset.notation as Notation });
+      this.syncSettings();
+    });
+    r.saveNow.addEventListener('click', () => {
+      if (c.saveNow()) this.toast('Progress saved on this device.', 'good');
+    });
+    r.resetBtn.addEventListener('click', () => {
+      if (!this.resetArmed) {
+        this.resetArmed = true;
+        setText(r.resetBtn, 'Tap again to erase all progress');
+        window.setTimeout(() => {
+          this.resetArmed = false;
+          setText(r.resetBtn, 'Reset progress');
+        }, 3500);
+        return;
+      }
+      this.resetArmed = false;
+      setText(r.resetBtn, 'Reset progress');
+      c.resetProgress();
+      this.closeSettings();
+      this.toast('Progress reset. A new journey begins.', 'info');
+    });
+
+    c.events.on('toast', ({ message, tone }) => this.toast(message, tone));
+    c.events.on('settingsChanged', () => this.syncSettings());
+    c.events.on('saved', () => this.updateSaveInfo());
+    c.events.on('reset', () => {
+      this.hpPercent = -1;
+      this.bindSimulation();
+    });
+    this.bindSimulation();
+  }
+
+  private bindSimulation(): void {
+    const ev = this.controller.sim.events;
+    ev.on('monsterDamaged', () => this.refreshMonster());
+    ev.on('monsterKilled', () => {
+      this.refreshMonster();
+      this.refs.tapHint.classList.add('tap-hint--gone');
+    });
+    ev.on('guardianUpgraded', () => {
+      this.refs.gLevel.classList.remove('pop');
+      void this.refs.gLevel.offsetWidth;
+      this.refs.gLevel.classList.add('pop');
+    });
+  }
+
+  private setExpanded(on: boolean): void {
+    this.panelExpanded = on;
+    setClass(this.refs.panel, 'panel--expanded', on);
+    this.refs.panelToggle.setAttribute('aria-expanded', String(on));
+    this.refs.panelToggle.setAttribute('aria-label', on ? 'Collapse panel' : 'Expand panel');
+  }
+
+  private renderTab(): void {
+    const r = this.refs;
+    const tab = TABS.find((t) => t.id === this.activeTab)!;
+    for (const btn of r.nav.querySelectorAll<HTMLButtonElement>('button[data-tab]')) {
+      const active = btn.dataset.tab === tab.id;
+      setClass(btn, 'nav-btn--active', active);
+      setClass(btn, 'nav-btn--locked', !!TABS.find((t) => t.id === btn.dataset.tab)?.lockedUntil);
+      if (active) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    }
+    setText(r.panelTitle, tab.label === 'Paths' ? 'Guardian Paths' : tab.label === 'Relics' ? 'Ancient Relics' : tab.label);
+    r.panelBody.replaceChildren();
+    if (!tab.lockedUntil) {
+      r.panelBody.append(r.guardianPanel);
+      this.refreshGuardian(true);
+      return;
+    }
+    r.panelBody.append(
+      h('div', { class: 'locked-panel', 'data-testid': `locked-${tab.id}` }, [
+        h('div', { class: 'locked-icon' }, [icon(tab.icon), icon('lock', 'icon locked-badge')]),
+        h('div', {}, [
+          h('div', { class: 'locked-title' }, [`Locked · arrives in ${tab.lockedUntil}`]),
+          h('p', {}, [tab.summary]),
+        ]),
+      ]),
+    );
+  }
+
+  private openSettings(): void {
+    this.syncSettings();
+    this.updateSaveInfo();
+    this.refreshRunStats();
+    this.refs.modal.hidden = false;
+    this.refs.closeSettings.focus();
+    this.controller.audio.play('ui');
+  }
+
+  private closeSettings(): void {
+    this.refs.modal.hidden = true;
+    this.refs.settingsBtn.focus();
+  }
+
+  private syncSettings(): void {
+    const s = this.controller.settings;
+    for (const input of this.refs.modal.querySelectorAll<HTMLInputElement>('input[data-setting]')) {
+      const key = input.dataset.setting as keyof Settings;
+      if (input.type === 'checkbox') input.checked = Boolean(s[key]);
+      else input.value = String(Math.round((s[key] as number) * 100));
+    }
+    for (const btn of this.refs.notation.querySelectorAll<HTMLButtonElement>('button')) {
+      btn.setAttribute('aria-checked', String(btn.dataset.notation === s.notation));
+    }
+    document.documentElement.classList.toggle('reduced-effects', s.reducedEffects);
+  }
+
+  private updateSaveInfo(): void {
+    const at = this.controller.saves.lastSavedAt;
+    const err = this.controller.saves.lastError;
+    const when = at ? new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : 'not yet';
+    setText(
+      this.refs.saveInfo,
+      err
+        ? `Saving failed: ${err}`
+        : `Progress is saved locally in this browser (last saved ${when}). It is not a cloud save and can be lost if browser data is cleared.`,
+    );
+  }
+
+  private refreshRunStats(): void {
+    const st = this.controller.sim.state.stats;
+    const n = (v: Parameters<typeof formatNumber>[0]) => formatNumber(v, { notation: this.controller.settings.notation });
+    const rows: [string, string][] = [
+      ['Monsters defeated', n(st.kills)],
+      ['Bosses defeated', n(st.bossesDefeated)],
+      ['Taps', n(st.taps)],
+      ['Critical hits', n(st.crits)],
+      ['Gold earned', n(st.totalGoldEarned)],
+      ['Play time', formatDuration(st.playTimeSeconds)],
+    ];
+    this.refs.statsList.replaceChildren(...rows.flatMap(([k, v]) => [h('dt', {}, [k]), h('dd', {}, [v])]));
+  }
+
+  // ---------------------------------------------------------------- Per-frame refresh
+
+  private frame(t: number): void {
+    requestAnimationFrame((tt) => this.frame(tt));
+    if (t - this.lastFrame < 50) return;
+    this.lastFrame = t;
+    this.refreshHud();
+    this.refreshMonster();
+    if (!this.refs.modal.hidden) this.refreshRunStats();
+    if (this.activeTab === 'guardian') this.refreshGuardian(false);
+  }
+
+  private fmt(v: Parameters<typeof formatNumber>[0]): string {
+    return formatNumber(v, { notation: this.controller.settings.notation });
+  }
+
+  private refreshHud(): void {
+    const r = this.refs;
+    const s = this.controller.sim.state;
+    setText(r.stage, String(s.stage));
+    setText(r.highest, `Best ${s.highestStage}`);
+    const realm = realmForStage(s.stage);
+    const cycle = realmCycleForStage(s.stage);
+    setText(r.realm, cycle > 1 ? `${realm.name} · Cycle ${cycle}` : realm.name);
+    this.shell.style.setProperty('--realm-accent', realm.palette.accent);
+    setText(r.gold, this.fmt(s.gold));
+    const gs = this.controller.sim.guardianStats;
+    setText(r.statTap, this.fmt(gs.tapDamage));
+    setText(r.statCrit, `${formatPercent(gs.critChance, 0)} · x${gs.critMultiplier.toFixed(1)}`);
+    setText(r.crystals, this.fmt(s.realmCrystals));
+
+    const boss = s.boss.active;
+    setClass(r.timer, 'hidden', !boss);
+    setClass(r.pips, 'hidden', boss);
+    const pipEls = r.pips.children;
+    const need = BALANCE.stage.monstersPerStage;
+    for (let i = 0; i < pipEls.length; i++) setClass(pipEls[i] as El, 'on', i < s.killsThisStage);
+    if (boss) {
+      const frac = s.boss.duration > 0 ? s.boss.timeLeft / s.boss.duration : 0;
+      r.timerFill.style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`;
+      setText(r.timerText, `${s.boss.timeLeft.toFixed(1)}s`);
+      setClass(r.timer, 'urgent', s.boss.timeLeft <= 10);
+      setText(r.progressLabel, '');
+    } else if (s.bossFailed) {
+      const left = Math.max(0, BALANCE.stage.autoBossRetryKills - s.farmKillsSinceFail);
+      setText(r.progressLabel, s.settings.autoBoss ? `Auto retry in ${left}` : 'Boss ready');
+    } else {
+      setText(r.progressLabel, `${Math.min(s.killsThisStage, need)}/${need} until boss`);
+    }
+
+    let label = '';
+    let mode = 'none';
+    if (boss) {
+      label = 'Retreat';
+      mode = 'retreat';
+    } else if (this.controller.sim.canChallengeBoss) {
+      label = 'Fight Boss';
+      mode = 'fight';
+    }
+    setText(r.bossBtn, label);
+    r.bossBtn.dataset.mode = mode;
+    setClass(r.bossBtn, 'hidden', mode === 'none');
+  }
+
+  private refreshMonster(): void {
+    const r = this.refs;
+    const m = this.controller.sim.state.monster;
+    if (!m) {
+      setText(r.monsterName, '');
+      setClass(r.bossTag, 'hidden', true);
+      return;
+    }
+    setText(r.monsterName, m.name);
+    setClass(r.bossTag, 'hidden', !m.isBoss);
+    setClass(r.hpBar, 'hp-bar--boss', m.isBoss);
+    const pct = m.maxHp.gt(0) ? Math.max(0, Math.min(1, m.hp.div(m.maxHp).toNumber())) : 0;
+    if (pct !== this.hpPercent) {
+      const rising = pct > this.hpPercent;
+      this.hpPercent = pct;
+      r.hpFill.style.transform = `scaleX(${pct})`;
+      setClass(r.hpTrail, 'instant', rising);
+      r.hpTrail.style.transform = `scaleX(${pct})`;
+      r.hpBar.setAttribute('aria-valuenow', String(Math.round(pct * 100)));
+    }
+    setText(r.hpText, `${this.fmt(m.hp.ceil())} / ${this.fmt(m.maxHp)}`);
+  }
+
+  private refreshGuardian(force: boolean): void {
+    const r = this.refs;
+    const c = this.controller;
+    const s = c.sim.state;
+    const stats = c.sim.guardianStats;
+    const quote = c.sim.quoteGuardian(c.buyMode);
+    setText(r.gLevel, `Lv ${s.guardianLevel}`);
+    setText(r.gDamage, `${this.fmt(stats.tapDamage)} damage per tap`);
+    setText(r.gMilestone, `Lv ${stats.nextMilestone}: damage x${BALANCE.guardian.milestoneMultiplier}`);
+    for (const btn of r.buyModes.querySelectorAll<HTMLButtonElement>('button')) {
+      btn.setAttribute('aria-checked', String(btn.dataset.mode === String(c.buyMode)));
+    }
+    const maxed = quote.levels === 0;
+    setText(r.buyLevels, maxed ? 'Max level' : `Level up +${quote.levels}`);
+    setText(r.buyCost, maxed ? '—' : this.fmt(quote.cost));
+    setClass(r.buyBtn, 'buy-btn--ready', quote.affordable);
+    r.buyBtn.setAttribute('aria-disabled', String(!quote.affordable));
+    if (force || this.panelExpanded) {
+      const rows: [string, string][] = [
+        ['Tap damage', this.fmt(stats.tapDamage)],
+        ['Critical chance', formatPercent(stats.critChance)],
+        ['Critical damage', `x${stats.critMultiplier.toFixed(1)}`],
+        ['Next milestone', `Level ${stats.nextMilestone}`],
+      ];
+      const html = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+      if (r.gStats.innerHTML !== html) r.gStats.innerHTML = html;
+    }
+  }
+}

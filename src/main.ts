@@ -1,0 +1,159 @@
+import '@fontsource/cinzel/700.css';
+import '@fontsource/cinzel/900.css';
+import '@fontsource/lilita-one/400.css';
+import './ui/styles.css';
+
+import Phaser from 'phaser';
+import { GameController } from './game/GameController';
+import { installInputGuard } from './input/InputGuard';
+import { createDefaultStorage } from './persistence/storage';
+import { BattleScene } from './scenes/BattleScene';
+import { BootScene } from './scenes/BootScene';
+import { GameUI } from './ui/GameUI';
+
+export const LOGICAL_WIDTH = 720;
+export const LOGICAL_HEIGHT = 1280;
+
+interface Metrics {
+  dpr: number;
+  width: number;
+  height: number;
+  renderScale: number;
+}
+
+function measure(parent: HTMLElement): Metrics {
+  const rect = parent.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.max(1, Math.round(rect.width * dpr));
+  const height = Math.max(1, Math.round(rect.height * dpr));
+  // The logical world is always 720 units wide; its height follows the screen's aspect ratio.
+  return { dpr, width, height, renderScale: width / LOGICAL_WIDTH };
+}
+
+/** Portrait shell: fills phones, letterboxes into a centred 9:16 column on wide screens. */
+function sizeShell(shell: HTMLElement): void {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const maxAspect = 0.6;
+  const width = Math.min(vw, Math.round(vh * maxAspect));
+  shell.style.width = `${width}px`;
+  shell.style.height = `${vh}px`;
+  document.documentElement.classList.toggle('framed', width < vw);
+}
+
+async function waitForFonts(): Promise<void> {
+  const timeout = new Promise<void>((resolve) => setTimeout(resolve, 2000));
+  const fonts = Promise.all([
+    document.fonts.load('400 32px "Lilita One"'),
+    document.fonts.load('700 24px "Cinzel"'),
+    document.fonts.load('900 24px "Cinzel"'),
+  ]).then(() => undefined);
+  await Promise.race([fonts, timeout]).catch(() => undefined);
+}
+
+async function start(): Promise<void> {
+  const shell = document.getElementById('shell')!;
+  const parent = document.getElementById('game')!;
+  const bootEl = document.getElementById('boot');
+  sizeShell(shell);
+  installInputGuard(document.body);
+
+  await waitForFonts();
+
+  const controller = new GameController(createDefaultStorage());
+  const load = controller.boot();
+  controller.installLifecycle();
+  const ui = new GameUI(shell, controller);
+
+  if (load.problem) {
+    const message =
+      load.source === 'backup'
+        ? 'Your latest save could not be read, so the backup save was restored.'
+        : 'Your save could not be read and was set aside. A new game has started.';
+    ui.toast(message, 'warn');
+  } else if (load.source === 'primary') {
+    ui.toast(`Welcome back, Guardian. Stage ${controller.sim.state.stage} awaits.`, 'good');
+  }
+
+  let metrics = measure(parent);
+  const scenes: Phaser.Types.Scenes.SceneType[] = [BootScene, BattleScene];
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('gallery')) {
+    const { GalleryScene } = await import('./scenes/dev/GalleryScene');
+    scenes.unshift(GalleryScene);
+    document.documentElement.classList.add('gallery');
+  }
+  const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent,
+    width: metrics.width,
+    height: metrics.height,
+    backgroundColor: '#0b0812',
+    scale: { mode: Phaser.Scale.NONE, zoom: 1 / metrics.dpr },
+    render: { antialias: true, powerPreference: 'high-performance' },
+    input: { activePointers: 4 },
+    disableContextMenu: true,
+    banner: false,
+    fps: { target: 60, smoothStep: true },
+    callbacks: {
+      preBoot: (g) => {
+        g.registry.set('controller', controller);
+        g.registry.set('ui', ui);
+        g.registry.set('renderScale', metrics.renderScale);
+      },
+      postBoot: () => {
+        bootEl?.classList.add('boot--done');
+        window.setTimeout(() => bootEl?.remove(), 700);
+      },
+    },
+    scene: scenes,
+  });
+
+  const resize = () => {
+    sizeShell(shell);
+    const next = measure(parent);
+    if (next.width === metrics.width && next.height === metrics.height && next.dpr === metrics.dpr) return;
+    metrics = next;
+    game.registry.set('renderScale', metrics.renderScale);
+    game.scale.setZoom(1 / metrics.dpr);
+    game.scale.resize(metrics.width, metrics.height);
+  };
+  window.addEventListener('resize', resize);
+  window.visualViewport?.addEventListener('resize', resize);
+  new ResizeObserver(resize).observe(parent);
+
+  // Read-only hooks used by the browser tests. They expose state; they cannot change it.
+  const battle = () => game.scene.getScene('battle') as BattleScene | null;
+  (window as unknown as { __tapGuardians: unknown }).__tapGuardians = {
+    ready: () => Boolean(battle()?.sys.isActive()),
+    renderer: () => (game.renderer.type === Phaser.WEBGL ? 'webgl' : 'canvas'),
+    snapshot: () => {
+      const s = controller.sim.state;
+      return {
+        stage: s.stage,
+        highestStage: s.highestStage,
+        killsThisStage: s.killsThisStage,
+        gold: s.gold.toString(),
+        guardianLevel: s.guardianLevel,
+        bossActive: s.boss.active,
+        bossFailed: s.bossFailed,
+        bossTimeLeft: s.boss.timeLeft,
+        monster: s.monster
+          ? { name: s.monster.name, hp: s.monster.hp.toString(), maxHp: s.monster.maxHp.toString(), phase: s.monster.phase, isBoss: s.monster.isBoss }
+          : null,
+        taps: s.stats.taps,
+        kills: s.stats.kills,
+        settings: { ...s.settings },
+      };
+    },
+    monsterScreenPoint: () => {
+      const scene = battle();
+      const p = scene?.monsterWorldCenter();
+      if (!p) return null;
+      const rect = game.canvas.getBoundingClientRect();
+      const k = rect.width / LOGICAL_WIDTH;
+      return { x: rect.left + p.x * k, y: rect.top + p.y * k };
+    },
+  };
+}
+
+void start();

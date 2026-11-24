@@ -1,0 +1,63 @@
+import Phaser from 'phaser';
+import { getMonsterDef } from '../../content/monsters';
+import { REALMS } from '../../content/realms';
+import { GuardianActor } from '../../rendering/actors/GuardianActor';
+import { MonsterActor } from '../../rendering/actors/MonsterActor';
+import { fxTextures } from '../../rendering/art/fxTextures';
+import { guardianBlueprint } from '../../rendering/art/guardianArt';
+import { ensureTexture } from '../../rendering/rig/Rig';
+
+/**
+ * Development-only art review: `?gallery=<realmIndex>` shows every monster of a realm, animated,
+ * next to the Guardian for scale. Tap a monster to play its hit reaction. Not included in builds.
+ */
+export class GalleryScene extends Phaser.Scene {
+  private actors: MonsterActor[] = [];
+  private guardian!: GuardianActor;
+
+  constructor() {
+    super('gallery');
+  }
+
+  create(): void {
+    for (const t of fxTextures()) ensureTexture(this, t);
+    for (const t of guardianBlueprint().textures) ensureTexture(this, t);
+    const rs = this.registry.get('renderScale') as number;
+    this.cameras.main.setOrigin(0, 0).setZoom(rs).setBackgroundColor('#1a1426');
+    const params = new URLSearchParams(location.search);
+    const realm = REALMS[Math.max(0, Math.min(REALMS.length - 1, Number(params.get('gallery')) || 0))];
+    const ids = [...realm.monsters, realm.boss];
+    const w = 720;
+    const h = this.scale.height / rs;
+    this.add.text(20, 16, `${realm.name} — temporary procedural art`, { fontFamily: 'Cinzel', fontSize: '26px', color: '#ffe39a' }).setResolution(rs);
+    const cols = 2;
+    const rows = 3;
+    const cellW = w / cols;
+    const cellH = (h - 70) / rows;
+    ids.forEach((id, i) => {
+      const def = getMonsterDef(id);
+      const cx = cellW * (i % cols) + cellW / 2;
+      const ground = 70 + cellH * (Math.floor(i / cols) + 1) - 30;
+      const a = new MonsterActor(this, def, i, cx, ground);
+      a.fit(cellH - 50, cellW - 20);
+      a.enter(0.01, def.isBoss);
+      this.actors.push(a);
+      this.add
+        .text(cx, ground + 6, def.isBoss ? `${def.name} (boss)` : def.name, { fontFamily: 'Lilita One', fontSize: '20px', color: '#ffffff' })
+        .setOrigin(0.5, 0)
+        .setResolution(rs);
+    });
+    this.guardian = new GuardianActor(this, cellW * 0.22, 70 + cellH - 30);
+    this.guardian.setDepth(40);
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      for (const a of this.actors) if (a.contains(p.worldX, p.worldY)) a.hit(Math.random() < 0.3);
+      this.guardian.attack(false);
+    });
+  }
+
+  update(_t: number, delta: number): void {
+    const dt = delta / 1000;
+    for (const a of this.actors) a.update(dt);
+    this.guardian.update(dt);
+  }
+}

@@ -1,0 +1,57 @@
+/** Original inline SVG glyphs for the interface (24x24 grid). */
+const svg = (body: string, extra = '') =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" ${extra}>${body}</svg>`;
+
+export const ICONS = {
+  guardian: svg(
+    '<path fill="currentColor" d="M12 2c4.4 0 7 3 7 7v4.5c0 3.6-3 6.9-7 8.5-4-1.6-7-4.9-7-8.5V9c0-4 2.6-7 7-7Z" opacity=".25"/><path fill="currentColor" d="M12 3.5c3.6 0 5.6 2.4 5.6 5.6V12H6.4V9.1c0-3.2 2-5.6 5.6-5.6Zm-5.4 9.8h10.8c-.4 2.8-2.6 5.2-5.4 6.5-2.8-1.3-5-3.7-5.4-6.5ZM9 9.6h6v1.2H9z"/>',
+  ),
+  companions: svg(
+    '<circle cx="8" cy="7.5" r="3" fill="currentColor"/><circle cx="16.5" cy="8.5" r="2.5" fill="currentColor" opacity=".7"/><path fill="currentColor" d="M2.5 19c0-3.3 2.5-5.8 5.5-5.8s5.5 2.5 5.5 5.8z"/><path fill="currentColor" opacity=".7" d="M12.8 19c.1-2.2-.6-3.9-1.8-5 1.2-.8 2.3-1.1 3.6-1.1 2.7 0 4.9 2.3 4.9 5.2V19z"/>',
+  ),
+  equipment: svg(
+    '<path fill="currentColor" d="M8 3h8l1.2 2.2L21 6.5l-1.3 4.6-2.7-.6V20c-1.6.7-3.2 1-5 1s-3.4-.3-5-1v-9.5l-2.7.6L3 6.5l3.8-1.3z" opacity=".9"/><path fill="#0d0912" opacity=".45" d="M10 4.6h4l-2 2.6z"/>',
+  ),
+  familiars: svg(
+    '<ellipse cx="12" cy="15.5" rx="4.6" ry="4" fill="currentColor"/><ellipse cx="6" cy="10" rx="2" ry="2.6" fill="currentColor"/><ellipse cx="18" cy="10" rx="2" ry="2.6" fill="currentColor"/><ellipse cx="9.2" cy="6" rx="1.9" ry="2.5" fill="currentColor"/><ellipse cx="14.8" cy="6" rx="1.9" ry="2.5" fill="currentColor"/>',
+  ),
+  paths: svg(
+    '<path stroke="currentColor" stroke-width="2" fill="none" d="M12 20v-6m0 0-5-5m5 5 5-5M7 9V5m10 4V5"/><circle cx="12" cy="20" r="2" fill="currentColor"/><circle cx="7" cy="5" r="2" fill="currentColor"/><circle cx="17" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="13.5" r="2" fill="currentColor"/>',
+  ),
+  relics: svg(
+    '<path fill="none" stroke="currentColor" stroke-width="1.8" d="M8 3.5c0 2.4 1.8 3.8 4 3.8s4-1.4 4-3.8"/><circle cx="12" cy="14" r="6.2" fill="currentColor" opacity=".3"/><path fill="currentColor" d="m12 8.6 1.7 3.6 3.9.4-2.9 2.6.8 3.8-3.5-2-3.5 2 .8-3.8-2.9-2.6 3.9-.4z"/>',
+  ),
+  guilds: svg(
+    '<path fill="currentColor" d="M5 2.5h1.6v19H5z"/><path fill="currentColor" d="M7.4 3.5H19l-2.6 4.1L19 11.7H7.4z" opacity=".9"/>',
+  ),
+  shop: svg(
+    '<path fill="currentColor" d="M9 4.2c.4-1 1.7-1.7 3-1.7s2.6.7 3 1.7l-1.2 1.6h-3.6z" opacity=".75"/><path fill="currentColor" d="M8.4 6.4h7.2c2.9 2.2 4.9 5.8 4.9 9.3 0 3.2-3.8 5.3-8.5 5.3s-8.5-2.1-8.5-5.3c0-3.5 2-7.1 4.9-9.3Z"/><path fill="#0d0912" opacity=".4" d="M11.2 11h1.6v6h-1.6z"/>',
+  ),
+  gold: svg(
+    '<circle cx="12" cy="12" r="9" fill="#f2b632"/><circle cx="12" cy="12" r="9" fill="none" stroke="#7a4a08" stroke-width="1.4"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#ffe9a0" stroke-width="1.4"/><path fill="#ffe9a0" d="M8.5 8.4a5 5 0 0 1 4-2.1v1.4a3.7 3.7 0 0 0-3 1.6z"/>',
+  ),
+  crystal: svg(
+    '<path fill="#6ff3ff" d="m12 2 6 6.5L12 22 6 8.5z"/><path fill="#c6fbff" d="M12 2 6 8.5h12z" opacity=".8"/><path fill="#2a8fb0" d="M12 22 18 8.5h-6z" opacity=".6"/><path fill="none" stroke="#0b3a4a" stroke-width="1.1" d="m12 2 6 6.5L12 22 6 8.5z"/>',
+  ),
+  settings: svg(
+    '<path fill="currentColor" d="m13.8 2 .5 2.4c.7.2 1.3.6 1.9 1l2.3-.8 1.8 3.1-1.8 1.6a7 7 0 0 1 0 2.2l1.8 1.6-1.8 3.1-2.3-.8c-.6.4-1.2.8-1.9 1l-.5 2.6h-3.6l-.5-2.6c-.7-.2-1.3-.6-1.9-1l-2.3.8-1.8-3.1 1.8-1.6a7 7 0 0 1 0-2.2L3.7 7.7l1.8-3.1 2.3.8c.6-.4 1.2-.8 1.9-1L10.2 2Zm-1.8 6.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z"/>',
+  ),
+  lock: svg(
+    '<path fill="currentColor" d="M7.5 10V7.6a4.5 4.5 0 0 1 9 0V10h1.2c.7 0 1.3.6 1.3 1.3v8.4c0 .7-.6 1.3-1.3 1.3H6.3c-.7 0-1.3-.6-1.3-1.3v-8.4c0-.7.6-1.3 1.3-1.3Zm2 0h5V7.6a2.5 2.5 0 0 0-5 0Z"/>',
+  ),
+  sword: svg(
+    '<path fill="currentColor" d="M19.5 2.5 21.5 4.5 11 15l-2-2z"/><path fill="currentColor" opacity=".7" d="m6.2 12.6 5.2 5.2-1.4 1.4-1.6-1.6-2.6 2.6.2 1.3-1.3.6-2.5-2.5.6-1.3 1.3.2 2.6-2.6-1.6-1.6z"/>',
+  ),
+  crit: svg(
+    '<path fill="currentColor" d="m12 1.8 2.2 6.4 6.8.2-5.4 4.1 2 6.5L12 15l-5.6 4 2-6.5-5.4-4.1 6.8-.2z"/>',
+  ),
+  skull: svg(
+    '<path fill="currentColor" d="M12 2.5c4.7 0 8 3.2 8 7.6 0 2.6-1.3 4.5-3 5.6V19c0 .8-.7 1.5-1.5 1.5h-7C7.7 20.5 7 19.8 7 19v-3.3c-1.7-1.1-3-3-3-5.6 0-4.4 3.3-7.6 8-7.6Z"/><circle cx="8.8" cy="11" r="2.1" fill="#0d0912"/><circle cx="15.2" cy="11" r="2.1" fill="#0d0912"/><path fill="#0d0912" d="M11 14.5h2l-1 2z"/>',
+  ),
+  chevronUp: svg('<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m6 15 6-6 6 6"/>'),
+  close: svg('<path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/>'),
+  flag: svg('<path fill="currentColor" d="M5 2.5h1.6v19H5z"/><path fill="currentColor" d="M7.4 3.5H19l-2.6 4.1L19 11.7H7.4z"/>'),
+  retreat: svg('<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M10 6 4 12l6 6M4 12h12a4 4 0 0 1 4 4"/>'),
+} as const;
+
+export type IconName = keyof typeof ICONS;
