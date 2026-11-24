@@ -128,6 +128,12 @@ export interface BalanceConfig {
     voidSeconds: number;
     voidHpMultiplier: number;
     voidGoldMultiplier: number;
+    /** Highest stage needed before each trial can be started. */
+    realmUnlockStage: number;
+    voidUnlockStage: number;
+    /** Realm Crystals paid for every ten stages reached in a trial. */
+    realmCrystalsPerTenStages: number;
+    voidCrystalsPerTenStages: number;
   };
   input: {
     /** Taps per second above this are ignored, to blunt autoclickers and accidental double dispatch. */
@@ -243,6 +249,10 @@ export const BALANCE: BalanceConfig = {
     voidSeconds: 600,
     voidHpMultiplier: 2,
     voidGoldMultiplier: 3,
+    realmUnlockStage: 10,
+    voidUnlockStage: 40,
+    realmCrystalsPerTenStages: 3,
+    voidCrystalsPerTenStages: 6,
   },
   input: {
     maxTapsPerSecond: 20,

@@ -4,6 +4,8 @@ import type { Slot } from '../content/equipment';
 import type { StatKey } from '../content/stats';
 import type { SpecialKind } from '../content/specials';
 import type { QuestPeriodId } from '../content/quests';
+import type { TrialKind } from '../content/trials';
+import { DEFAULT_SLASH_TRAIL } from '../content/cosmetics';
 
 export interface Settings {
   screenShake: boolean;
@@ -92,6 +94,25 @@ export interface QuestPeriod {
   claimed: string[];
 }
 
+export interface TrialRecord {
+  /** Highest stage reached in this kind of trial. */
+  best: number;
+  /** Completed trials of this kind. */
+  runs: number;
+}
+
+export interface TrialResult {
+  kind: TrialKind;
+  stage: number;
+  crystals: number;
+  reason: 'timeUp' | 'left';
+}
+
+export interface Cosmetics {
+  owned: string[];
+  equippedTrail: string;
+}
+
 export interface Stats {
   taps: number;
   kills: number;
@@ -112,6 +133,34 @@ export interface Stats {
   legendaryFinds: number;
   specialsDefeated: number;
   questsCompleted: number;
+}
+
+/** Fields of the run that a trial replaces with a fresh run and restores when the trial ends. */
+export type RunFields = Pick<
+  GameState,
+  | 'stage'
+  | 'highestStage'
+  | 'killsThisStage'
+  | 'bossFailed'
+  | 'farmKillsSinceFail'
+  | 'gold'
+  | 'guardianLevel'
+  | 'companions'
+  | 'mana'
+  | 'inventory'
+  | 'equipped'
+  | 'abilities'
+>;
+
+export interface ActiveTrial {
+  kind: TrialKind;
+  /** Seconds left. The clock only runs while the game is open. */
+  timeLeft: number;
+  duration: number;
+  /** Highest stage reached so far in this trial. */
+  bestStage: number;
+  /** The main run, restored when the trial ends. */
+  main: RunFields;
 }
 
 /** Everything the simulation owns. Rendering and UI read from this, they never write to it. */
@@ -151,6 +200,11 @@ export interface GameState {
   /** Achievement ids whose reward has been claimed. Unlocking is derived from progress. */
   achievementsClaimed: string[];
   quests: Record<QuestPeriodId, QuestPeriod>;
+  /** Set while a Realm or Void Trial is running. */
+  trial: ActiveTrial | null;
+  trials: Record<TrialKind, TrialRecord>;
+  lastTrial: TrialResult | null;
+  cosmetics: Cosmetics;
   monster: MonsterState | null;
   boss: BossState;
   stats: Stats;
@@ -213,6 +267,10 @@ export function createInitialState(now = Date.now()): GameState {
     specialsSeen: [],
     achievementsClaimed: [],
     quests: { daily: emptyQuestPeriod(), weekly: emptyQuestPeriod() },
+    trial: null,
+    trials: { realm: { best: 0, runs: 0 }, void: { best: 0, runs: 0 } },
+    lastTrial: null,
+    cosmetics: { owned: [DEFAULT_SLASH_TRAIL], equippedTrail: DEFAULT_SLASH_TRAIL },
     monster: null,
     boss: { active: false, timeLeft: 0, duration: 0 },
     stats: emptyStats(),

@@ -325,7 +325,7 @@ describe('save format v3', () => {
     expect(restored.rebirths).toBe(0);
     expect(restored.paths).toEqual({});
     expect(restored.stats.offlineKills).toBe(0);
-    expect(SAVE_VERSION).toBe(4);
+    expect(SAVE_VERSION).toBe(5);
   });
 
   it('rejects unknown relics, familiars and path nodes', () => {

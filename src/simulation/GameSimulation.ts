@@ -9,6 +9,9 @@ import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../conte
 import { getSpecialDef, SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
 import { RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
+import { getSlashTrail } from '../content/cosmetics';
+import { activeSeason } from '../content/seasons';
+import type { TrialKind } from '../content/trials';
 import { getMonsterDef } from '../content/monsters';
 import { realmForStage, realmIndexForStage } from '../content/realms';
 import type { Bonuses } from '../content/stats';
@@ -46,7 +49,16 @@ import {
   manaRegenFor,
   maxManaFor,
 } from '../systems/modifiers';
-import { createInitialState, emptyQuestPeriod, type AbilityRuntime, type GameState, type Item, type MonsterState } from './state';
+import {
+  createInitialState,
+  emptyQuestPeriod,
+  type AbilityRuntime,
+  type GameState,
+  type Item,
+  type MonsterState,
+  type RunFields,
+  type TrialResult,
+} from './state';
 
 export interface OfflineReport {
   elapsedSeconds: number;
@@ -76,6 +88,8 @@ export interface SimEvents {
   monsterDespawned: { monster: MonsterState; reason: 'bossTimeout' | 'retreat' | 'replaced' | 'fled' };
   specialFound: { kind: SpecialKind; stage: number };
   specialFled: { kind: SpecialKind };
+  trialStarted: { kind: TrialKind; duration: number };
+  trialEnded: TrialResult;
   questCompleted: { id: string; period: QuestPeriodId };
   achievementUnlocked: { id: string };
   bossStarted: { monster: MonsterState; duration: number };
@@ -239,6 +253,7 @@ export class GameSimulation {
     if (!(dt > 0)) return;
     const s = this.state;
     s.stats.playTimeSeconds += dt;
+    this.tickTrial(dt);
     this.limiter.refill(dt);
     this.tickMana(dt);
     this.tickAbilities(dt);
@@ -549,7 +564,7 @@ export class GameSimulation {
     s.killsThisStage = 0;
     s.bossFailed = false;
     s.farmKillsSinceFail = 0;
-    const newHighest = to > s.highestStage;
+    const newHighest = !s.trial && to > s.highestStage;
     if (newHighest) s.highestStage = to;
     this.events.emit('stageAdvanced', { from, to, realmChanged, newHighest });
     this.events.emit('checkpoint', { reason: 'stage' });
@@ -680,7 +695,7 @@ export class GameSimulation {
 
   rebirthPreview(): RebirthPreview {
     const s = this.state;
-    const allowed = s.stage >= this.cfg.rebirth.stage;
+    const allowed = s.stage >= this.cfg.rebirth.stage && !s.trial;
     const shards = rebirthShardReward(s.stage, this.derive().bonuses.shardGain, this.cfg);
     const startStage = Math.min(1 + Math.floor(this.derive().bonuses.startStage), s.highestStage);
     return { allowed, shards, startStage };
@@ -802,6 +817,7 @@ export class GameSimulation {
   applyOffline(elapsedSeconds: number): OfflineReport | null {
     if (!(elapsedSeconds >= this.cfg.offline.minSeconds)) return null;
     const s = this.state;
+    if (s.trial) return null;
     const d = this.derive();
     const cap = offlineCapSeconds(d.bonuses.offlineHours, this.cfg);
     const credited = Math.min(elapsedSeconds, cap);
@@ -954,8 +970,141 @@ export class GameSimulation {
     this.spawnRegular(this.cfg.stage.spawnSeconds);
   }
 
+  trialUnlockStage(kind: TrialKind): number {
+    return kind === 'void' ? this.cfg.trials.voidUnlockStage : this.cfg.trials.realmUnlockStage;
+  }
+
+  trialDuration(kind: TrialKind): number {
+    return kind === 'void' ? this.cfg.trials.voidSeconds : this.cfg.trials.realmSeconds;
+  }
+
+  /** Realm Crystals a trial pays out for reaching `stage`. */
+  trialCrystals(kind: TrialKind, stage: number): number {
+    const perTen = kind === 'void' ? this.cfg.trials.voidCrystalsPerTenStages : this.cfg.trials.realmCrystalsPerTenStages;
+    return Math.floor(stage / 10) * perTen;
+  }
+
+  canStartTrial(kind: TrialKind): boolean {
+    const s = this.state;
+    return !s.trial && s.highestStage >= this.trialUnlockStage(kind);
+  }
+
+  startTrial(kind: TrialKind): boolean {
+    if (!this.canStartTrial(kind)) return false;
+    const s = this.state;
+    const duration = this.trialDuration(kind);
+    s.trial = { kind, timeLeft: duration, duration, bestStage: 1, main: this.runFields() };
+    Object.assign(s, {
+      stage: 1,
+      killsThisStage: 0,
+      bossFailed: false,
+      farmKillsSinceFail: 0,
+      gold: ZERO,
+      guardianLevel: 1,
+      companions: {},
+      mana: 0,
+      inventory: [],
+      equipped: {},
+      abilities: {},
+    });
+    this.restartRun();
+    this.events.emit('trialStarted', { kind, duration });
+    this.events.emit('checkpoint', { reason: 'trialStart' });
+    return true;
+  }
+
+  leaveTrial(): boolean {
+    if (!this.state.trial) return false;
+    this.endTrial('left');
+    return true;
+  }
+
+  private runFields(): RunFields {
+    const s = this.state;
+    return {
+      stage: s.stage,
+      highestStage: s.highestStage,
+      killsThisStage: s.killsThisStage,
+      bossFailed: s.bossFailed,
+      farmKillsSinceFail: s.farmKillsSinceFail,
+      gold: s.gold,
+      guardianLevel: s.guardianLevel,
+      companions: { ...s.companions },
+      mana: s.mana,
+      inventory: s.inventory,
+      equipped: s.equipped,
+      abilities: s.abilities,
+    };
+  }
+
+  private trialMultipliers(): { hp: number; gold: number } {
+    if (this.state.trial?.kind !== 'void') return { hp: 1, gold: 1 };
+    return { hp: this.cfg.trials.voidHpMultiplier, gold: this.cfg.trials.voidGoldMultiplier };
+  }
+
+  private tickTrial(dt: number): void {
+    const trial = this.state.trial;
+    if (!trial) return;
+    trial.timeLeft = Math.max(0, trial.timeLeft - dt);
+    trial.bestStage = Math.max(trial.bestStage, this.state.stage);
+    if (trial.timeLeft <= 0) this.endTrial('timeUp');
+  }
+
+  private endTrial(reason: TrialResult['reason']): void {
+    const s = this.state;
+    const trial = s.trial;
+    if (!trial) return;
+    const stage = Math.max(trial.bestStage, s.stage);
+    const crystals = this.trialCrystals(trial.kind, stage);
+    Object.assign(s, trial.main);
+    s.trial = null;
+    const record = s.trials[trial.kind];
+    record.best = Math.max(record.best, stage);
+    record.runs++;
+    s.realmCrystals = s.realmCrystals.add(crystals);
+    const result: TrialResult = { kind: trial.kind, stage, crystals, reason };
+    s.lastTrial = result;
+    this.restartRun();
+    this.events.emit('trialEnded', result);
+    this.events.emit('checkpoint', { reason: 'trialEnd' });
+  }
+
+  /** Clears live combat state after a trial starts or ends; the run fields are already in place. */
+  private restartRun(): void {
+    const s = this.state;
+    s.monster = null;
+    s.boss = { active: false, timeLeft: 0, duration: 0 };
+    this.companionTimers = {};
+    this.familiarTimer = 0;
+    this.allyQueue = ZERO;
+    this.invalidate();
+    this.spawnNext();
+    this.events.emit('loadoutChanged', {});
+  }
+
+  buySlashTrail(id: string): boolean {
+    const s = this.state;
+    const def = getSlashTrail(id);
+    if (!def || s.cosmetics.owned.includes(id)) return false;
+    if (def.season && activeSeason(this.clock())?.id !== def.season) return false;
+    if (s.realmCrystals.lt(def.cost)) return false;
+    s.realmCrystals = s.realmCrystals.sub(def.cost);
+    s.cosmetics.owned.push(id);
+    this.events.emit('checkpoint', { reason: 'cosmetic' });
+    return true;
+  }
+
+  equipSlashTrail(id: string): boolean {
+    const s = this.state;
+    if (!getSlashTrail(id) || !s.cosmetics.owned.includes(id)) return false;
+    s.cosmetics.equippedTrail = id;
+    this.events.emit('checkpoint', { reason: 'cosmetic' });
+    return true;
+  }
+
   private rollSpecial(): SpecialKind | null {
-    if (this.rng() >= this.cfg.specials.spawnChance) return null;
+    const multiplier = activeSeason(this.clock())?.specialChanceMultiplier ?? 1;
+    if (this.rng() >= this.cfg.specials.spawnChance * multiplier) return null;
     return SPECIAL_KINDS[Math.floor(this.rng() * SPECIAL_KINDS.length) % SPECIAL_KINDS.length];
   }
 
@@ -968,9 +1117,10 @@ export class GameSimulation {
     this.lastRegularId = defId;
     const def = getMonsterDef(defId);
     const special = this.rollSpecial();
-    const baseHp = monsterHp(s.stage, this.cfg);
+    const trialMul = this.trialMultipliers();
+    const baseHp = monsterHp(s.stage, this.cfg).mul(trialMul.hp);
     const hp = special ? baseHp.mul(this.cfg.specials.hpMultiplier) : baseHp;
-    const goldReward = monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg);
+    const goldReward = monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg).mul(trialMul.gold);
     const monster: MonsterState = {
       uid: this.nextUid++,
       defId,
@@ -995,7 +1145,8 @@ export class GameSimulation {
     const s = this.state;
     const realm = this.realm;
     const def = getMonsterDef(realm.boss);
-    const hp = bossHp(s.stage, this.cfg);
+    const trialMul = this.trialMultipliers();
+    const hp = bossHp(s.stage, this.cfg).mul(trialMul.hp);
     const monster: MonsterState = {
       uid: this.nextUid++,
       defId: def.id,
@@ -1007,7 +1158,7 @@ export class GameSimulation {
       hp,
       phase: 'spawning',
       phaseTimer: this.cfg.stage.bossSpawnSeconds,
-      goldReward: bossGold(s.stage, this.guardianStats.goldMultiplier, this.cfg),
+      goldReward: bossGold(s.stage, this.guardianStats.goldMultiplier, this.cfg).mul(trialMul.gold),
       rewarded: false,
       special: null,
       fleeTimer: 0,

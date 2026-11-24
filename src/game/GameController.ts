@@ -5,6 +5,7 @@ import type { Slot } from '../content/equipment';
 import type { BuyMode } from '../economy/formulas';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
 import type { QuestPeriodId } from '../content/quests';
+import type { TrialKind } from '../content/trials';
 import type { StorageAdapter } from '../persistence/storage';
 import { GameSimulation, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
 import { createInitialState, type Settings } from '../simulation/state';
@@ -160,6 +161,30 @@ export class GameController {
     const crystals = this.sim.claimAchievement(id);
     this.audio.play(crystals !== null ? 'discovery' : 'denied');
     return crystals !== null;
+  }
+
+  startTrial(kind: TrialKind): boolean {
+    const started = this.sim.startTrial(kind);
+    this.audio.play(started ? 'ui' : 'denied');
+    return started;
+  }
+
+  leaveTrial(): boolean {
+    const left = this.sim.leaveTrial();
+    this.audio.play(left ? 'ui' : 'denied');
+    return left;
+  }
+
+  buySlashTrail(id: string): boolean {
+    const bought = this.sim.buySlashTrail(id);
+    this.audio.play(bought ? 'discovery' : 'denied');
+    return bought;
+  }
+
+  equipSlashTrail(id: string): boolean {
+    const equipped = this.sim.equipSlashTrail(id);
+    this.audio.play(equipped ? 'ui' : 'denied');
+    return equipped;
   }
 
   hatchEgg(): boolean {

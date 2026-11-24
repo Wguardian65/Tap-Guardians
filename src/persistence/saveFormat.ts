@@ -3,6 +3,8 @@ import { getFamiliarDef } from '../content/familiars';
 import { getPathNode } from '../content/paths';
 import { getRelicDef } from '../content/relics';
 import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
+import { DEFAULT_SLASH_TRAIL, getSlashTrail } from '../content/cosmetics';
+import { TRIAL_KINDS, type TrialKind } from '../content/trials';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { COMPANIONS } from '../content/companions';
 import { getItemBase, RARITIES, SLOTS, type Slot } from '../content/equipment';
@@ -13,15 +15,20 @@ import {
   createInitialState,
   defaultSettings,
   emptyStats,
+  type ActiveTrial,
   type AbilityRuntime,
+  type Cosmetics,
   type GameState,
   type Item,
   type ItemStat,
   type QuestPeriod,
+  type RunFields,
   type Settings,
+  type TrialRecord,
+  type TrialResult,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -29,23 +36,35 @@ export interface SaveQuestPeriod {
   claimed: string[];
 }
 
-/** Serialized, versioned shape. Large numbers are stored as strings so nothing passes through float64. */
-export interface SaveDataV4 {
+/** Run-level fields in serialized form. A trial stores a copy of these for the main run. */
+export interface SaveRunFields {
   stage: number;
   highestStage: number;
   killsThisStage: number;
   bossFailed: boolean;
   farmKillsSinceFail: number;
   gold: string;
-  realmCrystals: string;
   guardianLevel: number;
   companions: Record<string, number>;
   mana: number;
   inventory: Item[];
   equipped: Partial<Record<Slot, Item>>;
-  nextItemUid: number;
-  fragments: string;
   abilities: Record<string, AbilityRuntime>;
+}
+
+export interface SaveTrial {
+  kind: string;
+  timeLeft: number;
+  duration: number;
+  bestStage: number;
+  main: SaveRunFields;
+}
+
+/** Serialized, versioned shape. Large numbers are stored as strings so nothing passes through float64. */
+export interface SaveDataV5 extends SaveRunFields {
+  nextItemUid: number;
+  realmCrystals: string;
+  fragments: string;
   shards: string;
   rebirths: number;
   relics: Record<string, number>;
@@ -56,6 +75,10 @@ export interface SaveDataV4 {
   specialsSeen: string[];
   achievementsClaimed: string[];
   quests: { daily: SaveQuestPeriod; weekly: SaveQuestPeriod };
+  trial: SaveTrial | null;
+  trials: Record<TrialKind, { best: number; runs: number }>;
+  lastTrial: TrialResult | null;
+  cosmetics: Cosmetics;
   stats: {
     taps: number;
     kills: number;
@@ -96,23 +119,44 @@ export function checksumOf(data: unknown): string {
   return hashString(JSON.stringify(data)).toString(16);
 }
 
-export function toSaveData(state: GameState): SaveDataV4 {
+function toSaveRun(run: RunFields): SaveRunFields {
   return {
-    stage: state.stage,
-    highestStage: state.highestStage,
-    killsThisStage: state.killsThisStage,
-    bossFailed: state.bossFailed,
-    farmKillsSinceFail: state.farmKillsSinceFail,
-    gold: serializeDecimal(state.gold),
-    realmCrystals: serializeDecimal(state.realmCrystals),
-    guardianLevel: state.guardianLevel,
-    companions: { ...state.companions },
-    mana: state.mana,
-    inventory: structuredClone(state.inventory),
-    equipped: structuredClone(state.equipped),
+    stage: run.stage,
+    highestStage: run.highestStage,
+    killsThisStage: run.killsThisStage,
+    bossFailed: run.bossFailed,
+    farmKillsSinceFail: run.farmKillsSinceFail,
+    gold: serializeDecimal(run.gold),
+    guardianLevel: run.guardianLevel,
+    companions: { ...run.companions },
+    mana: run.mana,
+    inventory: structuredClone(run.inventory),
+    equipped: structuredClone(run.equipped),
+    abilities: structuredClone(run.abilities),
+  };
+}
+
+export function toSaveData(state: GameState): SaveDataV5 {
+  return {
+    ...toSaveRun(state),
     nextItemUid: state.nextItemUid,
+    realmCrystals: serializeDecimal(state.realmCrystals),
     fragments: serializeDecimal(state.fragments),
-    abilities: structuredClone(state.abilities),
+    trial: state.trial
+      ? {
+          kind: state.trial.kind,
+          timeLeft: state.trial.timeLeft,
+          duration: state.trial.duration,
+          bestStage: state.trial.bestStage,
+          main: toSaveRun(state.trial.main),
+        }
+      : null,
+    trials: {
+      realm: { ...state.trials.realm },
+      void: { ...state.trials.void },
+    },
+    lastTrial: state.lastTrial ? { ...state.lastTrial } : null,
+    cosmetics: { owned: [...state.cosmetics.owned], equippedTrail: state.cosmetics.equippedTrail },
     shards: serializeDecimal(state.shards),
     rebirths: state.rebirths,
     relics: { ...state.relics },
@@ -225,6 +269,13 @@ export const MIGRATIONS: Record<number, Migration> = {
       specialsDefeated: 0,
       questsCompleted: 0,
     },
+  }),
+  4: (data) => ({
+    ...data,
+    trial: null,
+    trials: { realm: { best: 0, runs: 0 }, void: { best: 0, runs: 0 } },
+    lastTrial: null,
+    cosmetics: { owned: [DEFAULT_SLASH_TRAIL], equippedTrail: DEFAULT_SLASH_TRAIL },
   }),
 };
 
@@ -406,6 +457,91 @@ function decodeAbilities(raw: unknown): Record<string, AbilityRuntime> {
   return out;
 }
 
+interface DecodeLimits {
+  maxGuardianLevel: number;
+  monstersPerStage: number;
+  maxFamiliarLevel: number;
+}
+
+function decodeRunFields(data: Record<string, unknown>, limits: DecodeLimits): RunFields {
+  const stage = int(data.stage, 'stage', 1, 1_000_000_000);
+  const highestStage = Math.max(int(data.highestStage, 'highestStage', 1, 1_000_000_000), stage);
+  if (!Array.isArray(data.inventory) || data.inventory.length > MAX_INVENTORY) throw new SaveError('Invalid inventory');
+  if (!isObj(data.equipped)) throw new SaveError('Invalid equipped');
+  const equipped: Partial<Record<Slot, Item>> = {};
+  for (const [slot, item] of Object.entries(data.equipped)) {
+    if (!(SLOTS as readonly string[]).includes(slot)) throw new SaveError(`Unknown slot ${slot}`);
+    const decoded = decodeItem(item, `equipped.${slot}`);
+    if (decoded.slot !== slot) throw new SaveError(`Item in wrong slot ${slot}`);
+    equipped[slot as Slot] = decoded;
+  }
+  return {
+    stage,
+    highestStage,
+    killsThisStage: int(data.killsThisStage, 'killsThisStage', 0, limits.monstersPerStage),
+    bossFailed: bool(data.bossFailed, 'bossFailed'),
+    farmKillsSinceFail: int(data.farmKillsSinceFail, 'farmKillsSinceFail', 0),
+    gold: dec(data.gold, 'gold'),
+    guardianLevel: int(data.guardianLevel, 'guardianLevel', 1, limits.maxGuardianLevel),
+    companions: decodeCompanions(data.companions),
+    mana: finite(data.mana, 'mana'),
+    inventory: data.inventory.map((item, i) => decodeItem(item, `inventory[${i}]`)),
+    equipped,
+    abilities: decodeAbilities(data.abilities),
+  };
+}
+
+function decodeTrial(raw: unknown, limits: DecodeLimits): ActiveTrial | null {
+  if (raw === null || raw === undefined) return null;
+  if (!isObj(raw)) throw new SaveError('Invalid trial');
+  if (!(TRIAL_KINDS as readonly string[]).includes(raw.kind as string)) throw new SaveError('Unknown trial kind');
+  if (!isObj(raw.main)) throw new SaveError('Invalid trial snapshot');
+  const duration = finite(raw.duration, 'trial.duration', 1);
+  return {
+    kind: raw.kind as TrialKind,
+    timeLeft: Math.min(duration, finite(raw.timeLeft, 'trial.timeLeft')),
+    duration,
+    bestStage: int(raw.bestStage, 'trial.bestStage', 1, 1_000_000_000),
+    main: decodeRunFields(raw.main, limits),
+  };
+}
+
+function decodeTrials(raw: unknown): Record<TrialKind, TrialRecord> {
+  if (!isObj(raw)) throw new SaveError('Invalid trials');
+  const record = (value: unknown, field: string): TrialRecord => {
+    if (!isObj(value)) throw new SaveError(`Invalid ${field}`);
+    return { best: int(value.best, `${field}.best`, 0, 1_000_000_000), runs: int(value.runs, `${field}.runs`, 0, 1_000_000_000) };
+  };
+  return { realm: record(raw.realm, 'trials.realm'), void: record(raw.void, 'trials.void') };
+}
+
+function decodeLastTrial(raw: unknown): TrialResult | null {
+  if (raw === null || raw === undefined) return null;
+  if (!isObj(raw)) throw new SaveError('Invalid lastTrial');
+  if (!(TRIAL_KINDS as readonly string[]).includes(raw.kind as string)) throw new SaveError('Unknown lastTrial kind');
+  if (raw.reason !== 'timeUp' && raw.reason !== 'left') throw new SaveError('Invalid lastTrial reason');
+  return {
+    kind: raw.kind as TrialKind,
+    stage: int(raw.stage, 'lastTrial.stage', 1, 1_000_000_000),
+    crystals: int(raw.crystals, 'lastTrial.crystals', 0, 1_000_000_000),
+    reason: raw.reason,
+  };
+}
+
+function decodeCosmetics(raw: unknown): Cosmetics {
+  if (!isObj(raw) || !Array.isArray(raw.owned)) throw new SaveError('Invalid cosmetics');
+  const owned: string[] = [];
+  for (const id of raw.owned) {
+    if (typeof id !== 'string' || !getSlashTrail(id)) throw new SaveError(`Unknown slash trail ${String(id)}`);
+    if (!owned.includes(id)) owned.push(id);
+  }
+  if (!owned.includes(DEFAULT_SLASH_TRAIL)) owned.unshift(DEFAULT_SLASH_TRAIL);
+  if (typeof raw.equippedTrail !== 'string' || !owned.includes(raw.equippedTrail)) {
+    throw new SaveError('Equipped slash trail is not owned');
+  }
+  return { owned, equippedTrail: raw.equippedTrail };
+}
+
 export function decodeSave(
   raw: string,
   maxGuardianLevel: number,
@@ -428,34 +564,12 @@ export function decodeSave(
   const data = migrate(parsed.data, version);
   const stats = isObj(data.stats) ? data.stats : null;
   if (!stats) throw new SaveError('Missing stats');
+  const limits: DecodeLimits = { maxGuardianLevel, monstersPerStage, maxFamiliarLevel };
 
   const state = createInitialState();
-  state.stage = int(data.stage, 'stage', 1, 1_000_000_000);
-  state.highestStage = int(data.highestStage, 'highestStage', 1, 1_000_000_000);
-  if (state.highestStage < state.stage) state.highestStage = state.stage;
-  state.killsThisStage = int(data.killsThisStage, 'killsThisStage', 0, monstersPerStage);
-  state.bossFailed = bool(data.bossFailed, 'bossFailed');
-  state.farmKillsSinceFail = int(data.farmKillsSinceFail, 'farmKillsSinceFail', 0);
-  state.gold = dec(data.gold, 'gold');
+  Object.assign(state, decodeRunFields(data, limits));
   state.realmCrystals = dec(data.realmCrystals, 'realmCrystals');
-  state.guardianLevel = int(data.guardianLevel, 'guardianLevel', 1, maxGuardianLevel);
-  state.companions = decodeCompanions(data.companions);
-  state.mana = finite(data.mana, 'mana');
-  if (!Array.isArray(data.inventory) || data.inventory.length > MAX_INVENTORY) throw new SaveError('Invalid inventory');
-  state.inventory = data.inventory.map((item, i) => decodeItem(item, `inventory[${i}]`));
-  if (!isObj(data.equipped)) throw new SaveError('Invalid equipped');
-  const equipped: Partial<Record<Slot, Item>> = {};
-  for (const [slot, item] of Object.entries(data.equipped)) {
-    if (!(SLOTS as readonly string[]).includes(slot)) throw new SaveError(`Unknown slot ${slot}`);
-    const decoded = decodeItem(item, `equipped.${slot}`);
-    if (decoded.slot !== slot) throw new SaveError(`Item in wrong slot ${slot}`);
-    equipped[slot as Slot] = decoded;
-  }
-  state.equipped = equipped;
-  const uids = [...state.inventory, ...Object.values(equipped)].map((i) => i?.uid ?? 0);
-  state.nextItemUid = Math.max(int(data.nextItemUid, 'nextItemUid', 1), ...uids.map((u) => u + 1));
   state.fragments = dec(data.fragments, 'fragments');
-  state.abilities = decodeAbilities(data.abilities);
   state.shards = dec(data.shards, 'shards');
   state.rebirths = int(data.rebirths, 'rebirths', 0, 1_000_000);
   state.relics = decodeRelics(data.relics);
@@ -475,6 +589,10 @@ export function decodeSave(
     daily: decodeQuestPeriod(data.quests.daily, 'quests.daily'),
     weekly: decodeQuestPeriod(data.quests.weekly, 'quests.weekly'),
   };
+  state.trial = decodeTrial(data.trial, limits);
+  state.trials = decodeTrials(data.trials);
+  state.lastTrial = decodeLastTrial(data.lastTrial);
+  state.cosmetics = decodeCosmetics(data.cosmetics);
   state.stats = {
     ...emptyStats(),
     taps: int(stats.taps, 'stats.taps', 0),
@@ -499,5 +617,11 @@ export function decodeSave(
   };
   state.settings = sanitizeSettings(data.settings);
   state.createdAt = finite(data.createdAt, 'createdAt');
+  const uids = [
+    ...state.inventory,
+    ...Object.values(state.equipped),
+    ...(state.trial ? [...state.trial.main.inventory, ...Object.values(state.trial.main.equipped)] : []),
+  ].map((i) => i?.uid ?? 0);
+  state.nextItemUid = Math.max(int(data.nextItemUid, 'nextItemUid', 1), ...uids.map((u) => u + 1));
   return state;
 }
