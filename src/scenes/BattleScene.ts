@@ -189,7 +189,9 @@ export class BattleScene extends Phaser.Scene {
 
   /** Centre of the current monster in world units, for tests and tooling. */
   monsterWorldCenter(): { x: number; y: number } | null {
-    return this.monster && this.monster.alive ? this.monster.center() : null;
+    const m = this.controller.sim.state.monster;
+    if (!this.monster || !m || m.phase !== 'alive' || m.uid !== this.monster.uid) return null;
+    return this.monster.center();
   }
 
   private layout(): void {

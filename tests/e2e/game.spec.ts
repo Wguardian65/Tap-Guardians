@@ -1,0 +1,182 @@
+import { expect, test } from '@playwright/test';
+import { monsterPoint, openGame, snapshot, tapAt, tapMonster, tapUntil } from './helpers';
+
+test.describe('battlefield', () => {
+  test('loads a portrait battlefield with HUD bound to simulation state', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await openGame(page);
+
+    await expect(page.locator('#game canvas')).toBeVisible();
+    await expect(page.getByTestId('stage')).toHaveText('1');
+    await expect(page.getByTestId('highest-stage')).toHaveText('Best 1');
+    await expect(page.getByTestId('gold')).toHaveText('0');
+    const s = await snapshot(page);
+    await expect(page.getByTestId('monster-name')).toHaveText(s.monster!.name);
+    await expect(page.getByTestId('progress-label')).toHaveText('0/10 until boss');
+
+    // The page itself never scrolls; the game owns the viewport.
+    const scroll = await page.evaluate(() => ({ sh: document.documentElement.scrollHeight, ih: window.innerHeight }));
+    expect(scroll.sh).toBeLessThanOrEqual(scroll.ih);
+    expect(errors).toEqual([]);
+  });
+
+  test('keeps a portrait aspect without distorting the battlefield', async ({ page }) => {
+    await openGame(page);
+    const box = await page.locator('#shell').boundingBox();
+    const canvas = await page.locator('#game canvas').boundingBox();
+    const viewport = page.viewportSize()!;
+    expect(box).not.toBeNull();
+    expect(box!.height).toBeCloseTo(viewport.height, 0);
+    expect(box!.width).toBeLessThanOrEqual(viewport.width);
+    expect(box!.width / box!.height).toBeLessThanOrEqual(0.61);
+    // Canvas fills the shell exactly (no stretching to the window).
+    expect(Math.abs(canvas!.width - box!.width)).toBeLessThan(2);
+    expect(Math.abs(canvas!.height - box!.height)).toBeLessThan(2);
+  });
+});
+
+test.describe('combat', () => {
+  test('each valid tap immediately damages the monster and updates the health bar', async ({ page }) => {
+    await openGame(page);
+    const p = await monsterPoint(page);
+    const before = await snapshot(page);
+    await tapAt(page, p.x, p.y);
+    const after = await snapshot(page);
+    expect(after.taps).toBe(before.taps + 1);
+    expect(Number(after.monster!.hp)).toBeLessThan(Number(before.monster!.hp));
+    await expect(page.getByTestId('monster-hp')).toContainText(`${after.monster!.hp} /`);
+  });
+
+  test('tapping interface panels does not attack', async ({ page }) => {
+    await openGame(page);
+    await monsterPoint(page);
+    const before = await snapshot(page);
+    await page.getByTestId('guardian-panel').click();
+    await page.getByTestId('stage').click();
+    const after = await snapshot(page);
+    expect(after.taps).toBe(before.taps);
+  });
+
+  test('defeating monsters grants gold once and advances the counter', async ({ page }) => {
+    await openGame(page);
+    const s = await tapUntil(page, (x) => x.kills >= 3);
+    expect(s.killsThisStage).toBe(s.kills);
+    const goldPerKill = Number(s.gold) / s.kills;
+    expect(goldPerKill).toBeGreaterThan(0);
+    // Wait through the death animation: gold must not change again without new kills.
+    await page.waitForTimeout(800);
+    const later = await snapshot(page);
+    expect(later.gold).toBe(s.gold);
+    await expect(page.getByTestId('monster-pips').locator('i.on')).toHaveCount(later.killsThisStage);
+  });
+});
+
+test.describe('progression', () => {
+  test('guardian upgrades check affordability, deduct gold and increase damage', async ({ page }) => {
+    await openGame(page);
+    const buy = page.getByTestId('buy-guardian');
+    await expect(buy).toHaveAttribute('aria-disabled', 'true');
+    await buy.click({ force: true });
+    expect((await snapshot(page)).guardianLevel).toBe(1);
+
+    await tapUntil(page, (s) => Number(s.gold) >= 5);
+    await expect(buy).toHaveAttribute('aria-disabled', 'false');
+    const before = await snapshot(page);
+    const cost = Number(await page.getByTestId('upgrade-cost').innerText());
+    await buy.click();
+    const after = await snapshot(page);
+    expect(after.guardianLevel).toBe(2);
+    expect(Number(after.gold)).toBe(Number(before.gold) - cost);
+    await expect(page.getByTestId('tap-damage')).toHaveText('2');
+
+    await page.getByTestId('buy-mode-max').click();
+    await expect(page.getByTestId('buy-mode-max')).toHaveAttribute('aria-checked', 'true');
+    await page.getByTestId('buy-mode-10').click();
+    await expect(page.getByTestId('buy-guardian')).toContainText('+10');
+  });
+
+  test('boss: retreat returns to farming, challenge again, victory advances the stage', async ({ page }) => {
+    test.setTimeout(150_000);
+    await openGame(page);
+    let s = await tapUntil(page, (x) => x.bossActive, 90_000);
+    expect(s.killsThisStage).toBe(10);
+    await expect(page.getByTestId('boss-timer')).toBeVisible();
+    await expect(page.getByTestId('boss-button')).toHaveText('Retreat');
+    expect(s.bossTimeLeft).toBeLessThanOrEqual(30);
+
+    await page.getByTestId('boss-button').click();
+    s = await snapshot(page);
+    expect(s.bossActive).toBe(false);
+    expect(s.bossFailed).toBe(true);
+    expect(s.stage).toBe(1);
+    await expect(page.getByTestId('boss-button')).toHaveText('Fight Boss');
+
+    // Spend the farmed gold first so the fight is quick on slow, software-rendered CI browsers.
+    await page.getByTestId('buy-mode-max').click();
+    await page.getByTestId('buy-guardian').click();
+    expect((await snapshot(page)).guardianLevel).toBeGreaterThan(1);
+    await page.getByTestId('boss-button').click();
+    await expect.poll(async () => (await snapshot(page)).bossActive).toBe(true);
+    s = await tapUntil(page, (x) => x.stage === 2, 60_000);
+    expect(s.highestStage).toBe(2);
+    await expect(page.getByTestId('stage')).toHaveText('2');
+    await expect(page.getByTestId('highest-stage')).toHaveText('Best 2');
+  });
+});
+
+test.describe('persistence', () => {
+  test('progress and settings survive a reload', async ({ page }) => {
+    await openGame(page);
+    await tapUntil(page, (s) => s.kills >= 2);
+    await page.getByTestId('open-settings').click();
+    await page.locator('label:has([data-testid="setting-damageNumbers"])').click();
+    await page.getByTestId('save-now').click();
+    await page.getByTestId('close-settings').click();
+    const before = await snapshot(page);
+    expect(before.settings.damageNumbers).toBe(false);
+
+    await page.reload();
+    await page.waitForFunction(() => window.__tapGuardians?.ready() === true);
+    const after = await snapshot(page);
+    expect(after.stage).toBe(before.stage);
+    expect(after.gold).toBe(before.gold);
+    expect(after.kills).toBe(before.kills);
+    expect(after.guardianLevel).toBe(before.guardianLevel);
+    expect(after.settings.damageNumbers).toBe(false);
+  });
+
+  test('a corrupted save is set aside and the game still starts', async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem('seeded')) {
+        sessionStorage.setItem('seeded', '1');
+        localStorage.setItem('tap-guardians.save', '{"game":"tap-guardians","version":1,"checksum":"bad","data":{');
+      }
+    });
+    await openGame(page);
+    await expect(page.locator('.toast--warn')).toBeVisible();
+    const s = await snapshot(page);
+    expect(s.stage).toBe(1);
+    const keys = await page.evaluate(() => Object.keys(localStorage));
+    expect(keys.some((k) => k.startsWith('tap-guardians.save.corrupt.'))).toBe(true);
+    await tapMonster(page);
+    expect((await snapshot(page)).taps).toBe(1);
+  });
+});
+
+test.describe('interface', () => {
+  test('locked future panels are labelled and settings toggles apply', async ({ page }) => {
+    await openGame(page);
+    await page.locator('[data-tab="companions"]').click();
+    await expect(page.getByTestId('locked-companions')).toContainText('Phase 3');
+    await page.locator('[data-tab="guardian"]').click();
+    await expect(page.getByTestId('guardian-panel')).toBeVisible();
+
+    await page.getByTestId('open-settings').click();
+    await page.locator('label:has([data-testid="setting-reducedEffects"])').click();
+    expect((await snapshot(page)).settings.reducedEffects).toBe(true);
+    await expect(page.locator('html')).toHaveClass(/reduced-effects/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.modal')).toBeHidden();
+  });
+});
