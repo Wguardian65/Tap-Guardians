@@ -908,3 +908,101 @@
 .special-row--seen {
   background: rgba(255, 215, 106, 0.08);
 }
+
+.trial-list,
+.trail-list {
+  display: grid;
+  gap: 0.6em;
+}
+
+.trial-card {
+  display: grid;
+  gap: 0.4em;
+  padding: 0.7em;
+  border-radius: 0.7em;
+  background: rgba(36, 22, 52, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.trial-card--active {
+  border-color: var(--gold, #f2c14e);
+}
+
+.trial-status,
+.trial-reward,
+.trial-record,
+.trial-last,
+.trial-price-note {
+  margin: 0;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+
+.trial-actions,
+.trail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
+.trial-actions .companion-action,
+.trail-actions .companion-action {
+  margin-top: 0;
+}
+
+.trial-pill {
+  align-self: center;
+  padding: 0.25em 0.8em;
+  border-radius: 999px;
+  border: 1px solid var(--gold, #f2c14e);
+  background: rgba(20, 12, 30, 0.85);
+  color: #ffe9a0;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
+.trail-card {
+  align-items: center;
+}
+
+.trail-card .companion-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.trail-card .trail-actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.trail-card--equipped {
+  border-color: var(--gold, #f2c14e);
+}
+
+.trail-swatch {
+  flex: 0 0 auto;
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, var(--trail-color, #e8fbff));
+  box-shadow: 0 0 12px var(--trail-color, #e8fbff);
+}
+
+.shop-heading {
+  margin: 0.8em 0 0.4em;
+}
+
+.season-banner {
+  margin: 0.6em 0;
+  padding: 0.6em 0.8em;
+  border-radius: 0.6em;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.9em;
+  color: var(--muted);
+}
+
+.season-banner--live {
+  border: 1px solid rgba(255, 179, 71, 0.6);
+  color: #ffe0b0;
+  background: rgba(255, 179, 71, 0.08);
+}

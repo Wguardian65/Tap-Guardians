@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BALANCE } from '../config/balance';
+import { getSlashTrail } from '../content/cosmetics';
 import { COMPANIONS, companionArtDef } from '../content/companions';
 import { familiarArtDef, getFamiliarDef } from '../content/familiars';
 import { getMonsterDef } from '../content/monsters';
@@ -124,6 +125,8 @@ export class BattleScene extends Phaser.Scene {
       ev.on('loadoutChanged', () => this.syncCompanions()),
       ev.on('familiarStrike', () => this.onFamiliarStrike()),
       ev.on('specialFound', () => this.onSpecialDefeated()),
+      ev.on('trialStarted', () => this.onRunSwapped()),
+      ev.on('trialEnded', () => this.onRunSwapped()),
       ev.on('rebirthed', ({ stage }) => this.onRebirthed(stage)),
       ev.on('abilityUsed', () => this.onAbilityUsed()),
       ev.on('bossStarted', ({ monster }) => this.onBossStarted(monster)),
@@ -206,6 +209,18 @@ export class BattleScene extends Phaser.Scene {
     this.tweens.killTweensOf(actor);
     const base = actor.y;
     this.tweens.add({ targets: actor, y: base - 14, duration: 120, yoyo: true, ease: 'Quad.easeOut' });
+  }
+
+  /** A trial swaps the whole run in or out, so the battlefield is rebuilt to match the current state. */
+  private onRunSwapped(): void {
+    const s = this.controller.sim.state;
+    this.guardian.setWeaponTier(weaponTier(s.guardianLevel), false);
+    this.setRealm(realmForStage(s.stage), false);
+    this.syncCompanions();
+  }
+
+  private slashColor(): number {
+    return getSlashTrail(this.controller.sim.state.cosmetics.equippedTrail)?.color ?? 0xe8fbff;
   }
 
   private onRebirthed(stage: number): void {
@@ -377,7 +392,7 @@ export class BattleScene extends Phaser.Scene {
     const tint = hexToInt(this.realm?.palette.accent ?? '#ffffff');
     actor.hit(crit);
     const angle = -35 + Math.random() * 70 + (Math.random() < 0.5 ? 0 : 180);
-    this.fx.slash(p.x, p.y, angle, crit, 0xe8fbff);
+    this.fx.slash(p.x, p.y, angle, crit, this.slashColor());
     this.fx.impact(p.x, p.y, crit, tint);
     if (this.controller.settings.damageNumbers) {
       this.numbers.spawn(p.x, p.y - 30, formatNumber(amountStr, { notation: this.controller.settings.notation }), crit);

@@ -17,9 +17,12 @@ import { FamiliarsPanel } from './panels/FamiliarsPanel';
 import { PathsPanel } from './panels/PathsPanel';
 import { RelicsPanel } from './panels/RelicsPanel';
 import { JournalPanel } from './panels/JournalPanel';
+import { ShopPanel } from './panels/ShopPanel';
+import { TrialsPanel } from './panels/TrialsPanel';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { DAILY_QUESTS, WEEKLY_QUESTS } from '../content/quests';
 import { getSpecialDef } from '../content/specials';
+import { getTrialDef } from '../content/trials';
 import type { BannerKind, UiBridge, UiLayout } from './UiBridge';
 
 interface TabDef {
@@ -76,18 +79,25 @@ const TABS: TabDef[] = [
     summary: '',
   },
   {
-    id: 'guilds',
-    label: 'Guilds',
-    icon: 'guilds',
-    lockedUntil: 'Phase 6',
-    summary: 'Join other Guardians, chat and take on Realm Raids together. Requires online accounts.',
+    id: 'trials',
+    label: 'Trials',
+    icon: 'trials',
+    lockedUntil: null,
+    summary: '',
   },
   {
     id: 'shop',
     label: 'Shop',
     icon: 'shop',
-    lockedUntil: 'Later phase',
-    summary: 'Cosmetics and convenience items. Real-money purchases are disabled during development.',
+    lockedUntil: null,
+    summary: '',
+  },
+  {
+    id: 'guilds',
+    label: 'Guilds',
+    icon: 'guilds',
+    lockedUntil: 'Needs online accounts',
+    summary: 'Join other Guardians, chat and take on Realm Raids together. Requires online accounts that this build does not include.',
   },
 ];
 
@@ -115,6 +125,8 @@ export class GameUI implements UiBridge {
   private pathsPanel: PathsPanel;
   private relicsPanel: RelicsPanel;
   private journalPanel: JournalPanel;
+  private trialsPanel: TrialsPanel;
+  private shopPanel: ShopPanel;
   private abilityRefs: Record<string, { btn: El; sub: El; fill: El }> = {};
 
   constructor(shell: El, controller: GameController) {
@@ -126,6 +138,8 @@ export class GameUI implements UiBridge {
     this.pathsPanel = new PathsPanel(controller);
     this.relicsPanel = new RelicsPanel(controller, () => this.openRebirth());
     this.journalPanel = new JournalPanel(controller);
+    this.trialsPanel = new TrialsPanel(controller);
+    this.shopPanel = new ShopPanel(controller);
     this.root = h('div', { class: 'ui', id: 'ui' });
     this.shell.append(this.root);
     this.build();
@@ -229,6 +243,7 @@ export class GameUI implements UiBridge {
     r.progressLabel = h('span', { class: 'progress-label', 'data-testid': 'progress-label' });
     r.timerFill = h('div', { class: 'timer-fill' });
     r.timerText = h('span', { class: 'timer-text', 'data-testid': 'boss-timer' });
+    r.trialPill = h('div', { class: 'trial-pill hidden', 'data-testid': 'trial-pill' });
     r.timer = h('div', { class: 'boss-timer' }, [icon('skull', 'icon icon--xs'), h('div', { class: 'timer-track' }, [r.timerFill]), r.timerText]);
     r.bossBtn = h('button', { class: 'boss-btn', type: 'button', 'data-testid': 'boss-button' });
 
@@ -239,6 +254,7 @@ export class GameUI implements UiBridge {
         r.settingsBtn,
       ]),
       r.realm,
+      r.trialPill,
       h('div', { class: 'monster-row' }, [r.bossTag, r.monsterName]),
       r.hpBar,
       h('div', { class: 'progress-row' }, [h('div', { class: 'progress-main' }, [r.pips, r.timer, r.progressLabel]), r.bossBtn]),
@@ -470,6 +486,10 @@ export class GameUI implements UiBridge {
 
   private openRebirth(): void {
     const r = this.refs;
+    if (this.controller.sim.state.trial) {
+      this.toast('Rebirth is paused during a trial. Leave the trial first.', 'info');
+      return;
+    }
     const preview = this.controller.rebirthPreview();
     if (!preview.allowed) {
       this.toast(`Reach stage ${BALANCE.rebirth.stage} to Rebirth.`, 'info');
@@ -652,6 +672,14 @@ export class GameUI implements UiBridge {
       const def = monster.special ? getSpecialDef(monster.special) : null;
       if (def) this.banner(def.name, 'A special monster appears. Defeat it before it flees.', 'special');
     });
+    ev.on('trialStarted', ({ kind }) => {
+      this.banner(getTrialDef(kind)?.name ?? 'Trial', 'Your main run is set aside until the timer ends.', 'realm');
+    });
+    ev.on('trialEnded', ({ kind, stage, crystals, reason }) => {
+      const name = getTrialDef(kind)?.name ?? 'Trial';
+      this.banner(reason === 'timeUp' ? 'Time is up' : 'Trial over', `${name}: stage ${stage} · +${crystals} Realm Crystals`, 'stage');
+      this.toast(`Your main run is restored. ${crystals} Realm Crystals earned.`, crystals > 0 ? 'good' : 'info');
+    });
     ev.on('specialFound', ({ kind }) => {
       const def = getSpecialDef(kind);
       if (def) this.toast(`${def.name} defeated: ${def.reward}`, 'good');
@@ -733,6 +761,16 @@ export class GameUI implements UiBridge {
       this.journalPanel.update();
       return;
     }
+    if (tab.id === 'trials') {
+      r.panelBody.append(this.trialsPanel.el);
+      this.trialsPanel.update();
+      return;
+    }
+    if (tab.id === 'shop') {
+      r.panelBody.append(this.shopPanel.el);
+      this.shopPanel.update();
+      return;
+    }
     if (!tab.lockedUntil) {
       r.panelBody.append(r.guardianPanel);
       this.refreshGuardian(true);
@@ -742,7 +780,7 @@ export class GameUI implements UiBridge {
       h('div', { class: 'locked-panel', 'data-testid': `locked-${tab.id}` }, [
         h('div', { class: 'locked-icon' }, [icon(tab.icon), icon('lock', 'icon locked-badge')]),
         h('div', {}, [
-          h('div', { class: 'locked-title' }, [`Locked · arrives in ${tab.lockedUntil}`]),
+          h('div', { class: 'locked-title' }, [`Not in this build · ${tab.lockedUntil}`]),
           h('p', {}, [tab.summary]),
         ]),
       ]),
@@ -823,6 +861,8 @@ export class GameUI implements UiBridge {
     if (this.activeTab === 'paths') this.pathsPanel.update();
     if (this.activeTab === 'relics') this.relicsPanel.update();
     if (this.activeTab === 'journal') this.journalPanel.update();
+    if (this.activeTab === 'trials') this.trialsPanel.update();
+    if (this.activeTab === 'shop') this.shopPanel.update();
   }
 
   private fmt(v: Parameters<typeof formatNumber>[0]): string {
@@ -846,6 +886,9 @@ export class GameUI implements UiBridge {
     setText(r.statDps, companionDps.gt(0) ? this.fmt(companionDps) : 'None yet');
     setText(r.crystals, this.fmt(s.realmCrystals));
     setText(r.shards, this.fmt(s.shards));
+    const trial = s.trial;
+    setClass(r.trialPill, 'hidden', !trial);
+    if (trial) setText(r.trialPill, `${getTrialDef(trial.kind)?.name ?? 'Trial'} · ${formatDuration(trial.timeLeft)} left · stage ${s.stage}`);
 
     const boss = s.boss.active;
     setClass(r.timer, 'hidden', !boss);

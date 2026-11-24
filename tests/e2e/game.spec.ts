@@ -175,7 +175,7 @@ test.describe('interface', () => {
     await page.locator('[data-tab="equipment"]').click();
     await expect(page.getByTestId('equipment-panel')).toBeVisible();
     await page.locator('[data-tab="guilds"]').click();
-    await expect(page.getByTestId('locked-guilds')).toContainText('Phase 6');
+    await expect(page.getByTestId('locked-guilds')).toContainText('Needs online accounts');
     await page.locator('[data-tab="guardian"]').click();
     await expect(page.getByTestId('guardian-panel')).toBeVisible();
 
@@ -220,5 +220,26 @@ test.describe('interface', () => {
     const firstQuestAction = page.getByTestId('daily-quests').locator('button').first();
     await expect(firstQuestAction).toHaveText('In progress');
     await expect(firstQuestAction).toBeDisabled();
+  });
+
+  test('trials stay locked until stage 10 and the shop starts with the Steel Arc equipped', async ({ page }) => {
+    await openGame(page);
+    await page.locator('[data-tab="trials"]').click();
+    await expect(page.getByTestId('trials-panel')).toBeVisible();
+    await expect(page.getByTestId('trial-status-realm')).toContainText('Reach stage 10');
+    await expect(page.getByTestId('start-trial-realm')).toBeDisabled();
+    await expect(page.getByTestId('start-trial-void')).toBeDisabled();
+    await expect(page.getByTestId('leave-trial-realm')).toBeDisabled();
+    await expect(page.getByTestId('trial-pill')).toBeHidden();
+
+    await page.locator('[data-tab="shop"]').click();
+    await expect(page.getByTestId('shop-panel')).toBeVisible();
+    await expect(page.getByTestId('crystal-balance')).toHaveText('Realm Crystals: 0');
+    await expect(page.getByTestId('equip-trail-steel-arc')).toBeDisabled();
+    await expect(page.getByTestId('equip-trail-steel-arc')).toHaveText('Equipped');
+    await expect(page.getByTestId('buy-trail-ember-arc')).toBeDisabled();
+
+    await page.locator('[data-tab="guilds"]').click();
+    await expect(page.getByTestId('locked-guilds')).toContainText('Needs online accounts');
   });
 });
