@@ -9,7 +9,7 @@ export interface UiLayout {
   goldTarget: { x: number; y: number };
 }
 
-export type BannerKind = 'realm' | 'boss' | 'stage' | 'fail' | 'level';
+export type BannerKind = 'realm' | 'boss' | 'stage' | 'fail' | 'level' | 'special';
 
 /** What the battle scene needs from the DOM interface. */
 export interface UiBridge {

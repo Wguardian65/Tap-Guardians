@@ -16,6 +16,10 @@ import { EquipmentPanel } from './panels/EquipmentPanel';
 import { FamiliarsPanel } from './panels/FamiliarsPanel';
 import { PathsPanel } from './panels/PathsPanel';
 import { RelicsPanel } from './panels/RelicsPanel';
+import { JournalPanel } from './panels/JournalPanel';
+import { ACHIEVEMENTS } from '../content/achievements';
+import { DAILY_QUESTS, WEEKLY_QUESTS } from '../content/quests';
+import { getSpecialDef } from '../content/specials';
 import type { BannerKind, UiBridge, UiLayout } from './UiBridge';
 
 interface TabDef {
@@ -65,6 +69,13 @@ const TABS: TabDef[] = [
     summary: 'Ancient Relics bought with Ancient Shards. Rebirth resets your run and earns more shards.',
   },
   {
+    id: 'journal',
+    label: 'Journal',
+    icon: 'journal',
+    lockedUntil: null,
+    summary: '',
+  },
+  {
     id: 'guilds',
     label: 'Guilds',
     icon: 'guilds',
@@ -103,6 +114,7 @@ export class GameUI implements UiBridge {
   private familiarsPanel: FamiliarsPanel;
   private pathsPanel: PathsPanel;
   private relicsPanel: RelicsPanel;
+  private journalPanel: JournalPanel;
   private abilityRefs: Record<string, { btn: El; sub: El; fill: El }> = {};
 
   constructor(shell: El, controller: GameController) {
@@ -113,6 +125,7 @@ export class GameUI implements UiBridge {
     this.familiarsPanel = new FamiliarsPanel(controller);
     this.pathsPanel = new PathsPanel(controller);
     this.relicsPanel = new RelicsPanel(controller, () => this.openRebirth());
+    this.journalPanel = new JournalPanel(controller);
     this.root = h('div', { class: 'ui', id: 'ui' });
     this.shell.append(this.root);
     this.build();
@@ -635,6 +648,26 @@ export class GameUI implements UiBridge {
       this.toast(isNew ? `${name} has hatched and joined you.` : `${name} grew to level ${level}.`, 'good');
     });
     ev.on('eggFound', () => this.toast('A boss dropped an egg. Hatch it in the Familiars tab.', 'good'));
+    ev.on('monsterSpawned', ({ monster }) => {
+      const def = monster.special ? getSpecialDef(monster.special) : null;
+      if (def) this.banner(def.name, 'A special monster appears. Defeat it before it flees.', 'special');
+    });
+    ev.on('specialFound', ({ kind }) => {
+      const def = getSpecialDef(kind);
+      if (def) this.toast(`${def.name} defeated: ${def.reward}`, 'good');
+    });
+    ev.on('specialFled', ({ kind }) => {
+      const def = getSpecialDef(kind);
+      if (def) this.toast(`${def.name} escaped.`, 'warn');
+    });
+    ev.on('questCompleted', ({ id, period }) => {
+      const quest = (period === 'daily' ? DAILY_QUESTS : WEEKLY_QUESTS).find((q) => q.id === id);
+      this.toast(`Quest complete: ${quest?.name ?? id}. Claim it in the Journal.`, 'good');
+    });
+    ev.on('achievementUnlocked', ({ id }) => {
+      const def = ACHIEVEMENTS.find((a) => a.id === id);
+      this.toast(`Achievement unlocked: ${def?.name ?? id}. Claim it in the Journal.`, 'good');
+    });
     ev.on('guardianUpgraded', () => {
       this.refs.gLevel.classList.remove('pop');
       void this.refs.gLevel.offsetWidth;
@@ -693,6 +726,11 @@ export class GameUI implements UiBridge {
     if (tab.id === 'relics') {
       r.panelBody.append(this.relicsPanel.el);
       this.relicsPanel.update();
+      return;
+    }
+    if (tab.id === 'journal') {
+      r.panelBody.append(this.journalPanel.el);
+      this.journalPanel.update();
       return;
     }
     if (!tab.lockedUntil) {
@@ -763,6 +801,7 @@ export class GameUI implements UiBridge {
       ['Rebirths', n(this.controller.sim.state.rebirths)],
       ['Familiars hatched', n(st.familiarsHatched)],
       ['Offline monster kills', n(st.offlineKills)],
+      ['Special monsters defeated', n(st.specialsDefeated)],
     ];
     this.refs.statsList.replaceChildren(...rows.flatMap(([k, v]) => [h('dt', {}, [k]), h('dd', {}, [v])]));
   }
@@ -783,6 +822,7 @@ export class GameUI implements UiBridge {
     if (this.activeTab === 'familiars') this.familiarsPanel.update();
     if (this.activeTab === 'paths') this.pathsPanel.update();
     if (this.activeTab === 'relics') this.relicsPanel.update();
+    if (this.activeTab === 'journal') this.journalPanel.update();
   }
 
   private fmt(v: Parameters<typeof formatNumber>[0]): string {

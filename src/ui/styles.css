@@ -608,6 +608,12 @@ input:focus-visible {
     0 0 30px color-mix(in srgb, var(--realm-accent) 70%, transparent);
 }
 
+.banner--special .banner-title {
+  font-size: 1.6em;
+  color: #ffd76a;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.8), 0 0 24px rgba(255, 215, 106, 0.6);
+}
+
 .banner--stage .banner-title {
   font-size: 1.7em;
 }

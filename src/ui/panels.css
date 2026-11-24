@@ -826,3 +826,85 @@
   color: var(--muted);
   font-size: 0.9em;
 }
+
+.journal-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.journal-section {
+  display: grid;
+  gap: 8px;
+}
+
+.journal-section h3,
+.journal-section h4 {
+  margin: 4px 0 0;
+}
+
+.task-list {
+  display: grid;
+  gap: 8px;
+}
+
+.task-card {
+  align-items: start;
+}
+
+.task-card--claimed {
+  opacity: 0.6;
+}
+
+.task-card--done .task-fill {
+  background: var(--gold, #f2c14e);
+}
+
+.task-bar {
+  display: block;
+  height: 8px;
+  margin: 6px 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.task-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--realm-accent, #7fb6ff);
+  transition: width 200ms ease;
+}
+
+.task-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.collection-count {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.special-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.special-row {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.special-row--seen {
+  background: rgba(255, 215, 106, 0.08);
+}

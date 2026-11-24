@@ -3,6 +3,7 @@ import { BALANCE } from '../config/balance';
 import { COMPANIONS, companionArtDef } from '../content/companions';
 import { familiarArtDef, getFamiliarDef } from '../content/familiars';
 import { getMonsterDef } from '../content/monsters';
+import { getSpecialDef, specialArtDef } from '../content/specials';
 import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
 import type { RealmDef } from '../content/types';
 import { formatNumber } from '../core/format';
@@ -122,6 +123,7 @@ export class BattleScene extends Phaser.Scene {
       ev.on('companionChanged', () => this.syncCompanions()),
       ev.on('loadoutChanged', () => this.syncCompanions()),
       ev.on('familiarStrike', () => this.onFamiliarStrike()),
+      ev.on('specialFound', () => this.onSpecialDefeated()),
       ev.on('rebirthed', ({ stage }) => this.onRebirthed(stage)),
       ev.on('abilityUsed', () => this.onAbilityUsed()),
       ev.on('bossStarted', ({ monster }) => this.onBossStarted(monster)),
@@ -217,11 +219,16 @@ export class BattleScene extends Phaser.Scene {
     const guardianX = this.guardian.x;
     const available = Math.max(0, this.viewW * 0.63 - guardianX - 70);
     const ordered = COMPANIONS.map((def) => this.companionActors.get(def.id)).filter((a): a is MonsterActor => !!a);
-    const spacing = ordered.length > 0 ? Math.min(46, available / ordered.length) : 46;
+    const spacing = ordered.length > 0 ? Math.max(12, Math.min(46, available / ordered.length)) : 46;
     ordered.forEach((actor, slot) => {
       actor.setPosition(guardianX + 52 + slot * spacing, this.groundY + 6);
       actor.fit(Math.max(120, (this.groundY - this.battleTop) * 0.4), 120);
     });
+  }
+
+  private onSpecialDefeated(): void {
+    if (this.controller.settings.reducedEffects) return;
+    this.fx.ring(this.viewW * 0.63, this.groundY - 10, 0xffd76a, 0.35, 3, 0.6);
   }
 
   private onCompanionStrike(companionId: string): void {
@@ -328,7 +335,9 @@ export class BattleScene extends Phaser.Scene {
       this.leaving.push(old);
       old.leave(() => this.retire(old));
     }
-    const def = getMonsterDef(monster.defId);
+    const base = getMonsterDef(monster.defId);
+    const special = monster.special ? getSpecialDef(monster.special) : undefined;
+    const def = special ? specialArtDef(base, special) : base;
     const actor = new MonsterActor(this, def, monster.uid, this.viewW * 0.63, this.groundY);
     actor.setDepth(DEPTH.monster);
     this.positionMonster(actor);

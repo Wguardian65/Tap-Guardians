@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ACHIEVEMENTS } from '../../src/content/achievements';
 import { monsterPoint, openGame, snapshot, tapAt, tapMonster, tapUntil } from './helpers';
 
 test.describe('battlefield', () => {
@@ -205,5 +206,19 @@ test.describe('interface', () => {
     await expect(page.getByTestId('rebirth-button')).toBeDisabled();
     await expect(page.getByTestId('rebirth-modal')).toBeHidden();
     expect((await snapshot(page)).rebirths).toBe(0);
+  });
+  test('the journal lists quests, achievements and the collection with claims locked', async ({ page }) => {
+    await openGame(page);
+    await page.locator('[data-tab="journal"]').click();
+    await expect(page.getByTestId('journal-panel')).toBeVisible();
+    await expect(page.getByTestId('daily-quests').locator('.task-card')).toHaveCount(3);
+    await expect(page.getByTestId('weekly-quests').locator('.task-card')).toHaveCount(3);
+    await expect(page.getByTestId('achievement-list').locator('.task-card')).toHaveCount(ACHIEVEMENTS.length);
+    await expect(page.getByTestId('collection-companions')).toContainText('/ 12');
+    await expect(page.getByTestId('collection-specials')).toContainText('0 / 6');
+    await expect(page.getByTestId('special-list').locator('.special-row').first()).toContainText('Unknown special');
+    const firstQuestAction = page.getByTestId('daily-quests').locator('button').first();
+    await expect(firstQuestAction).toHaveText('In progress');
+    await expect(firstQuestAction).toBeDisabled();
   });
 });

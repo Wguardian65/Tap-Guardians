@@ -4,6 +4,7 @@ import { Emitter } from '../core/events';
 import type { Slot } from '../content/equipment';
 import type { BuyMode } from '../economy/formulas';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
+import type { QuestPeriodId } from '../content/quests';
 import type { StorageAdapter } from '../persistence/storage';
 import { GameSimulation, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
 import { createInitialState, type Settings } from '../simulation/state';
@@ -147,6 +148,18 @@ export class GameController {
     const ok = this.sim.equipFamiliar(id);
     this.audio.play(ok ? 'ui' : 'denied');
     return ok;
+  }
+
+  claimQuest(period: QuestPeriodId, id: string): boolean {
+    const crystals = this.sim.claimQuest(period, id);
+    this.audio.play(crystals !== null ? 'discovery' : 'denied');
+    return crystals !== null;
+  }
+
+  claimAchievement(id: string): boolean {
+    const crystals = this.sim.claimAchievement(id);
+    this.audio.play(crystals !== null ? 'discovery' : 'denied');
+    return crystals !== null;
   }
 
   hatchEgg(): boolean {

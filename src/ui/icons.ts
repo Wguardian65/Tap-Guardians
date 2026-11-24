@@ -21,6 +21,9 @@ export const ICONS = {
   relics: svg(
     '<path fill="none" stroke="currentColor" stroke-width="1.8" d="M8 3.5c0 2.4 1.8 3.8 4 3.8s4-1.4 4-3.8"/><circle cx="12" cy="14" r="6.2" fill="currentColor" opacity=".3"/><path fill="currentColor" d="m12 8.6 1.7 3.6 3.9.4-2.9 2.6.8 3.8-3.5-2-3.5 2 .8-3.8-2.9-2.6 3.9-.4z"/>',
   ),
+  journal: svg(
+    '<path fill="currentColor" d="M5 3h11a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5z" opacity=".85"/><path fill="#0d0912" opacity=".45" d="M8 7.5h7v1.6H8zM8 11.2h7v1.6H8z"/>',
+  ),
   guilds: svg(
     '<path fill="currentColor" d="M5 2.5h1.6v19H5z"/><path fill="currentColor" d="M7.4 3.5H19l-2.6 4.1L19 11.7H7.4z" opacity=".9"/>',
   ),
