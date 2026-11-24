@@ -118,13 +118,15 @@ phones.
 - `tests/e2e` (Playwright, Chromium, mobile portrait 390x844 with touch and desktop 1440x900):
   loading, layout aspect, immediate tap damage, HUD not attacking, single rewards, upgrade
   affordability, boss retreat/retry/victory, reload persistence, corrupt-save recovery, locked
-  panels and settings. The page exposes a read-only `window.__tapGuardians` hook for these tests.
+  panels and settings, unlocked Phase 4 tabs and the Rebirth gate. The page exposes a read-only
+  `window.__tapGuardians` hook for these tests.
 
 ## Future integration points
 
 - **Supabase**: implement `StorageAdapter` (or a sibling async adapter) for cloud saves; add
   server-side validation before any competitive or multiplayer feature.
 - **Capacitor**: the build is a static site with relative paths and a web manifest, ready to wrap.
-- **Companions, Familiars**: render as additional actors on battlefield platforms; their DPS feeds
-  the simulation through `tick` and `applyDamage`.
-- **Equipment, Relics, Paths**: produce `StatModifiers` for `setModifiers`.
+- **Companions and familiars** render as extra actors beside the Guardian. Their damage is queued in
+  the simulation (`allyQueue`) and applied to the next live monster.
+- **Equipment, relics, paths, rebirth and familiars** contribute to `BonusSources`, which
+  `computeBonuses` and `computeModifiers` turn into `StatModifiers`.

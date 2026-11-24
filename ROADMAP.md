@@ -57,9 +57,21 @@ locked and labelled with the phase they arrive in.
 
 Not in Phase 3: familiars, rebirth, relics and paths (Phase 4); achievements and quests (Phase 5).
 
-## Phase 4 — Permanent Progression (in progress)
+## Phase 4 — Permanent Progression (done)
 
-Rebirth, Ancient Shards, Ancient Relics, Guardian Paths, Familiars, offline progression.
+| Item                    | Status | Notes |
+| ----------------------- | ------ | ----- |
+| Rebirth                 | Done   | Offered from stage 60. Resets stage, gold, Guardian level and companions; keeps equipment, familiars, relics, paths, shards and records |
+| Ancient Shards          | Done   | Earned per Rebirth from the stage reached; each Rebirth adds +20% all damage and +15% gold permanently |
+| Ancient Relics          | Done   | 10 relics bought with shards; each level raises one stat and costs more (cost growth 1.25) |
+| Guardian Paths          | Done   | 6 paths, 48 nodes with prerequisites and Rebirth gates; skill points come from new highest stages (every 5) and each Rebirth |
+| Familiars               | Done   | 10 familiars from boss eggs (25% per boss, always on milestone bosses); equip one for an active strike and a passive bonus |
+| Offline progress        | Done   | Companion and familiar kills only, never bosses; capped at 8 hours plus relic and path bonuses; welcome-back summary; saved immediately so it cannot be credited twice |
+| Save format version 3   | Done   | Migration from version 2 adds shards, rebirths, relics, familiars, eggs and paths |
+| Balance                 | Untuned | Familiar, relic, path, rebirth and offline numbers are first estimates and need simulation and playtesting |
+
+Not in Phase 4: achievements, quests and the Journal (Phase 5); Realm Trials, Void Trials and seasonal
+events (Phase 6).
 
 ## Phase 5 — Expanded Content
 

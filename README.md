@@ -25,9 +25,12 @@ for what is done and what is next.
 - Progress saves automatically on this device (every 15 seconds, after purchases, stage changes and
   settings changes, and when the tab is hidden or closed).
 
-Companions, Equipment, Familiars, Guardian Paths, Ancient Relics, Guilds and the Shop appear in the
-bottom navigation as clearly **locked** panels that name the phase they arrive in. They have no
-working controls yet.
+Companions, equipment, familiars, Guardian Paths and Ancient Relics are playable. Rebirth from stage
+60 earns Ancient Shards for permanent relics and path skills. Progress continues offline for up to
+8 hours (companions and the equipped familiar only; bosses are never fought offline).
+
+Guilds, Realm Raids, the Shop and accounts appear as clearly **locked** panels that name the phase
+they arrive in. Realm and Void Trials and seasonal events arrive in Phase 6 with the server work.
 
 ## Run it
 

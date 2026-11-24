@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BALANCE } from '../config/balance';
 import { COMPANIONS, companionArtDef } from '../content/companions';
+import { familiarArtDef, getFamiliarDef } from '../content/familiars';
 import { getMonsterDef } from '../content/monsters';
 import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
 import type { RealmDef } from '../content/types';
@@ -40,6 +41,8 @@ export class BattleScene extends Phaser.Scene {
   private dimmer!: Phaser.GameObjects.Rectangle;
   private loadingRealms = new Set<string>();
   private companionActors = new Map<string, MonsterActor>();
+  private familiarActor: MonsterActor | null = null;
+  private familiarId: string | null = null;
   private lastHitSoundAt = 0;
 
   constructor() {
@@ -117,6 +120,9 @@ export class BattleScene extends Phaser.Scene {
       ev.on('monsterDespawned', ({ monster }) => this.onDespawned(monster)),
       ev.on('companionStrike', ({ companionId }) => this.onCompanionStrike(companionId)),
       ev.on('companionChanged', () => this.syncCompanions()),
+      ev.on('loadoutChanged', () => this.syncCompanions()),
+      ev.on('familiarStrike', () => this.onFamiliarStrike()),
+      ev.on('rebirthed', ({ stage }) => this.onRebirthed(stage)),
       ev.on('abilityUsed', () => this.onAbilityUsed()),
       ev.on('bossStarted', ({ monster }) => this.onBossStarted(monster)),
       ev.on('bossFailed', ({ reason }) => this.onBossFailed(reason)),
@@ -162,7 +168,49 @@ export class BattleScene extends Phaser.Scene {
       actor.enter(0.2, false);
       this.companionActors.set(def.id, actor);
     });
+    this.syncFamiliar();
     this.layoutCompanions();
+  }
+
+  private syncFamiliar(): void {
+    const s = this.controller.sim.state;
+    const id = s.equippedFamiliar && s.familiars[s.equippedFamiliar] > 0 ? s.equippedFamiliar : null;
+    if (id === this.familiarId) {
+      this.layoutFamiliar();
+      return;
+    }
+    this.familiarActor?.destroy();
+    this.familiarActor = null;
+    this.familiarId = id;
+    const def = id ? getFamiliarDef(id) : undefined;
+    if (!def) return;
+    const actor = new MonsterActor(this, familiarArtDef(def), -100, 0, this.groundY);
+    actor.setDepth(DEPTH.guardian - 1);
+    actor.enter(0.2, false);
+    this.familiarActor = actor;
+    this.layoutFamiliar();
+  }
+
+  private layoutFamiliar(): void {
+    const actor = this.familiarActor;
+    if (!actor) return;
+    actor.setPosition(this.guardian.x + 46, this.groundY - 140);
+    actor.fit(Math.max(90, (this.groundY - this.battleTop) * 0.22), 90);
+  }
+
+  private onFamiliarStrike(): void {
+    const actor = this.familiarActor;
+    if (!actor) return;
+    this.tweens.killTweensOf(actor);
+    const base = actor.y;
+    this.tweens.add({ targets: actor, y: base - 14, duration: 120, yoyo: true, ease: 'Quad.easeOut' });
+  }
+
+  private onRebirthed(stage: number): void {
+    this.guardian.setWeaponTier(weaponTier(this.controller.sim.state.guardianLevel), false);
+    const realm = realmForStage(stage);
+    if (realm.id !== this.realm?.id) this.time.delayedCall(320, () => this.setRealm(realm, true));
+    this.syncCompanions();
   }
 
   private layoutCompanions(): void {
@@ -262,6 +310,7 @@ export class BattleScene extends Phaser.Scene {
     this.guardian.setPosition(w * 0.2, this.groundY + 16);
     this.positionMonster(this.monster);
     this.layoutCompanions();
+    this.layoutFamiliar();
     this.coins.setTarget(ui.goldTarget.x * k, ui.goldTarget.y * k);
   }
 

@@ -2,6 +2,31 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.3.0] — 2026-11-24 — Phase 4: Permanent Progression
+
+### Added
+
+- Rebirth from stage 60 (`balance.rebirth.stage`): resets stage, gold, Guardian level and companions,
+  and keeps equipment, familiars, relics, paths, shards and records. Each Rebirth earns Ancient
+  Shards and adds permanent all-damage and gold bonuses. A confirmation shows what is gained, reset
+  and kept.
+- Ancient Relics: ten relics bought with Ancient Shards. Each level costs more than the last.
+- Guardian Paths: six paths with 48 nodes, prerequisites, Rebirth gates and skill points.
+- Familiars: ten familiars hatched from boss eggs (25% per boss, always on milestone bosses). One
+  familiar can be equipped; it strikes automatically and adds a passive bonus. The equipped familiar
+  appears beside the Guardian.
+- Offline progress: while the game is closed, companions and the equipped familiar keep fighting
+  regular monsters (never bosses). Progress is capped at 8 hours plus relic and path bonuses. A
+  welcome-back dialog summarises it.
+- Save format version 3 with migration from version 2.
+- Browser tests for the unlocked Phase 4 tabs and the Rebirth gate, and unit tests for progression,
+  relics, paths, familiars, offline credit and the version 3 migration (105 unit tests in total).
+
+### Changed
+
+- Familiars, Guardian Paths and Ancient Relics tabs are unlocked.
+- Ancient Shards are shown in the HUD.
+
 ## [0.2.0] — 2026-11-24 — Phase 3: Progression
 
 ### Added

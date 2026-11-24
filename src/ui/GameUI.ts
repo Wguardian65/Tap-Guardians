@@ -1,16 +1,21 @@
 import { BALANCE } from '../config/balance';
 import { ABILITIES } from '../content/abilities';
+import { FAMILIARS } from '../content/familiars';
 import { realmCycleForStage, realmForStage } from '../content/realms';
 import { Decimal } from '../core/bignum';
 import { formatDuration, formatNumber, formatPercent, type Notation } from '../core/format';
 import { BUY_MODES, type BuyMode } from '../economy/formulas';
 import type { GameController } from '../game/GameController';
+import type { OfflineReport } from '../simulation/GameSimulation';
 import { drawGuardianPortrait } from '../rendering/art/guardianArt';
 import type { Settings } from '../simulation/state';
 import type { IconName } from './icons';
 import { h, icon, setClass, setText, type El } from './dom';
 import { CompanionsPanel } from './panels/CompanionsPanel';
 import { EquipmentPanel } from './panels/EquipmentPanel';
+import { FamiliarsPanel } from './panels/FamiliarsPanel';
+import { PathsPanel } from './panels/PathsPanel';
+import { RelicsPanel } from './panels/RelicsPanel';
 import type { BannerKind, UiBridge, UiLayout } from './UiBridge';
 
 interface TabDef {
@@ -42,22 +47,22 @@ const TABS: TabDef[] = [
     id: 'familiars',
     label: 'Familiars',
     icon: 'familiars',
-    lockedUntil: 'Phase 4',
-    summary: 'Magical creatures that follow your Guardian and join the fight.',
+    lockedUntil: null,
+    summary: 'Magical creatures that follow your Guardian and join the fight. Hatch them from boss eggs.',
   },
   {
     id: 'paths',
     label: 'Paths',
     icon: 'paths',
-    lockedUntil: 'Phase 4',
+    lockedUntil: null,
     summary: 'Guardian Paths skill trees: Vanguard, Soulbinder, Arcanist, Beastwarden, Nightblade and Artificer.',
   },
   {
     id: 'relics',
     label: 'Relics',
     icon: 'relics',
-    lockedUntil: 'Phase 4',
-    summary: 'Ancient Relics bought with Ancient Shards earned through Rebirth.',
+    lockedUntil: null,
+    summary: 'Ancient Relics bought with Ancient Shards. Rebirth resets your run and earns more shards.',
   },
   {
     id: 'guilds',
@@ -95,6 +100,9 @@ export class GameUI implements UiBridge {
   private controller: GameController;
   private companionsPanel: CompanionsPanel;
   private equipmentPanel: EquipmentPanel;
+  private familiarsPanel: FamiliarsPanel;
+  private pathsPanel: PathsPanel;
+  private relicsPanel: RelicsPanel;
   private abilityRefs: Record<string, { btn: El; sub: El; fill: El }> = {};
 
   constructor(shell: El, controller: GameController) {
@@ -102,6 +110,9 @@ export class GameUI implements UiBridge {
     this.controller = controller;
     this.companionsPanel = new CompanionsPanel(controller);
     this.equipmentPanel = new EquipmentPanel(controller);
+    this.familiarsPanel = new FamiliarsPanel(controller);
+    this.pathsPanel = new PathsPanel(controller);
+    this.relicsPanel = new RelicsPanel(controller, () => this.openRebirth());
     this.root = h('div', { class: 'ui', id: 'ui' });
     this.shell.append(this.root);
     this.build();
@@ -111,6 +122,7 @@ export class GameUI implements UiBridge {
     ro.observe(this.bottom);
     ro.observe(this.shell);
     requestAnimationFrame((t) => this.frame(t));
+    if (controller.offlineReport) this.openWelcome(controller.offlineReport);
   }
 
   // ---------------------------------------------------------------- UiBridge
@@ -177,6 +189,8 @@ export class GameUI implements UiBridge {
     r.gold = h('span', { class: 'pill-value', 'data-testid': 'gold' });
     r.goldIcon = icon('gold', 'icon icon--currency');
     r.goldPill = h('div', { class: 'pill pill--gold', title: 'Gold' }, [r.goldIcon, r.gold]);
+    r.shards = h('span', { class: 'pill-value', 'data-testid': 'shards' });
+    const shardPill = h('div', { class: 'pill pill--shard', title: 'Ancient Shards — earned by Rebirth' }, [icon('shard', 'icon icon--currency'), r.shards]);
     r.crystals = h('span', { class: 'pill-value', 'data-testid': 'crystals' });
     const crystalPill = h('div', { class: 'pill pill--crystal', title: 'Realm Crystals — earned in a later phase' }, [
       icon('crystal', 'icon icon--currency'),
@@ -208,7 +222,7 @@ export class GameUI implements UiBridge {
     this.top = h('header', { class: 'hud-top' }, [
       h('div', { class: 'hud-row' }, [
         h('div', { class: 'stage-badge' }, [h('span', { class: 'stage-label' }, ['STAGE']), r.stage, r.highest]),
-        h('div', { class: 'currencies' }, [r.goldPill, crystalPill]),
+        h('div', { class: 'currencies' }, [r.goldPill, shardPill, crystalPill]),
         r.settingsBtn,
       ]),
       r.realm,
@@ -262,7 +276,9 @@ export class GameUI implements UiBridge {
     this.buildSettings();
 
     this.bottom.prepend(r.tapHint);
-    this.root.append(this.top, r.banner, r.toasts, this.bottom, r.modal);
+    this.buildRebirthDialog();
+    this.buildWelcomeDialog();
+    this.root.append(this.top, r.banner, r.toasts, this.bottom, r.modal, r.rebirthModal, r.welcomeModal);
     this.renderTab();
   }
 
@@ -411,13 +427,107 @@ export class GameUI implements UiBridge {
     r.modal = h('div', { class: 'modal', hidden: '' }, [dialog]);
   }
 
+  private buildRebirthDialog(): void {
+    const r = this.refs;
+    r.rebirthBody = h('div', { class: 'rebirth-body' });
+    r.rebirthConfirm = h('button', { class: 'buy-btn buy-btn--ready', type: 'button', 'data-testid': 'confirm-rebirth' }, ['Rebirth now']);
+    r.rebirthCancel = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'cancel-rebirth' }, ['Not yet']);
+    const dialog = h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rebirth-title' }, [
+      h('div', { class: 'dialog-head' }, [h('h2', { id: 'rebirth-title' }, ['Rebirth']), h('span')]),
+      h('div', { class: 'dialog-body', 'data-scroll': '' }, [r.rebirthBody]),
+      h('div', { class: 'dialog-actions' }, [r.rebirthCancel, r.rebirthConfirm]),
+    ]);
+    r.rebirthModal = h('div', { class: 'modal', hidden: '', 'data-testid': 'rebirth-modal' }, [dialog]);
+    r.rebirthConfirm.addEventListener('click', () => {
+      const before = this.controller.sim.state.rebirths;
+      const shards = this.controller.rebirthPreview().shards;
+      this.closeRebirth();
+      if (!this.controller.rebirth()) {
+        this.toast('You need to reach the Rebirth stage first.', 'warn');
+        return;
+      }
+      this.banner('Rebirth', `+${this.fmt(shards)} Ancient Shards · Rebirth ${before + 1}`, 'realm');
+      this.toast('Your Guardian begins anew, stronger than before.', 'good');
+    });
+    r.rebirthCancel.addEventListener('click', () => this.closeRebirth());
+    r.rebirthModal.addEventListener('click', (e) => {
+      if (e.target === r.rebirthModal) this.closeRebirth();
+    });
+  }
+
+  private openRebirth(): void {
+    const r = this.refs;
+    const preview = this.controller.rebirthPreview();
+    if (!preview.allowed) {
+      this.toast(`Reach stage ${BALANCE.rebirth.stage} to Rebirth.`, 'info');
+      return;
+    }
+    const kept = ['Relics and their levels', 'Familiars, boss eggs and the equipped familiar', 'Guardian Paths and skill points', 'Equipment, inventory and fragments', 'Best stage and Ancient Shards'];
+    const reset = ['Stage returns to ' + preview.startStage, 'Gold', 'Guardian level and companions', 'Mana and active abilities'];
+    const gains = [
+      `+${this.fmt(preview.shards)} Ancient Shards`,
+      `+${Math.round(BALANCE.rebirth.allDamagePerRebirth * 100)}% all damage (permanent)`,
+      `+${Math.round(BALANCE.rebirth.goldPerRebirth * 100)}% gold gain (permanent)`,
+    ];
+    const list = (title: string, items: string[]) => [h('h3', {}, [title]), h('ul', { class: 'rebirth-list' }, items.map((i) => h('li', {}, [i])))];
+    r.rebirthBody.replaceChildren(
+      h('p', {}, [`You are on stage ${this.controller.sim.state.stage}. A Rebirth starts a fresh run with permanent gains.`]),
+      ...list('You gain', gains),
+      ...list('You reset', reset),
+      ...list('You keep', kept),
+    );
+    r.rebirthModal.hidden = false;
+    r.rebirthCancel.focus();
+    this.controller.audio.play('ui');
+  }
+
+  private closeRebirth(): void {
+    this.refs.rebirthModal.hidden = true;
+  }
+
+  private buildWelcomeDialog(): void {
+    const r = this.refs;
+    r.welcomeBody = h('div', { class: 'welcome-body' });
+    r.welcomeDismiss = h('button', { class: 'buy-btn buy-btn--ready', type: 'button', 'data-testid': 'dismiss-welcome' }, ['Continue']);
+    const dialog = h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'welcome-title' }, [
+      h('div', { class: 'dialog-head' }, [h('h2', { id: 'welcome-title' }, ['Welcome back, Guardian']), h('span')]),
+      h('div', { class: 'dialog-body', 'data-scroll': '' }, [r.welcomeBody]),
+      h('div', { class: 'dialog-actions' }, [r.welcomeDismiss]),
+    ]);
+    r.welcomeModal = h('div', { class: 'modal', hidden: '', 'data-testid': 'welcome-modal' }, [dialog]);
+    r.welcomeDismiss.addEventListener('click', () => this.closeWelcome());
+  }
+
+  private openWelcome(report: OfflineReport): void {
+    const r = this.refs;
+    const n = (v: Parameters<typeof formatNumber>[0]) => this.fmt(v);
+    const lines: string[] = [];
+    lines.push(`You were away for ${formatDuration(report.elapsedSeconds)}.`);
+    if (report.capped) lines.push(`Only the first ${formatDuration(report.creditedSeconds)} counts toward your offline earnings. Raise the offline cap through relics and paths.`);
+    if (report.kills > 0) {
+      lines.push(`Your companions and familiar defeated ${n(report.kills)} monsters and earned ${n(report.gold)} gold.`);
+    } else {
+      lines.push('Nothing was earned while you were away: recruit companions or equip a familiar to farm offline.');
+    }
+    lines.push('Bosses are never fought offline. Return to face them yourself.');
+    r.welcomeBody.replaceChildren(...lines.map((l) => h('p', {}, [l])));
+    r.welcomeModal.hidden = false;
+    r.welcomeDismiss.focus();
+  }
+
+  private closeWelcome(): void {
+    this.refs.welcomeModal.hidden = true;
+    this.controller.dismissOfflineReport();
+    this.controller.audio.play('ui');
+  }
+
   // ---------------------------------------------------------------- Behaviour
 
   private bind(): void {
     const r = this.refs;
     const c = this.controller;
     const stop = (e: Event) => e.stopPropagation();
-    for (const el of [this.top, this.bottom, r.modal]) {
+    for (const el of [this.top, this.bottom, r.modal, r.rebirthModal, r.welcomeModal]) {
       el.addEventListener('pointerdown', stop);
       el.addEventListener('pointerdown', () => c.audio.unlock(), { once: false });
     }
@@ -458,7 +568,9 @@ export class GameUI implements UiBridge {
       if (e.target === r.modal) this.closeSettings();
     });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !r.modal.hidden) this.closeSettings();
+      if (e.key !== 'Escape') return;
+      if (!r.modal.hidden) this.closeSettings();
+      else if (!r.rebirthModal.hidden) this.closeRebirth();
     });
     r.modal.addEventListener('change', (e) => {
       const input = e.target as HTMLInputElement;
@@ -518,6 +630,11 @@ export class GameUI implements UiBridge {
       this.refs.tapHint.classList.add('tap-hint--gone');
       this.floatGold(gold);
     });
+    ev.on('familiarHatched', ({ familiarId, level, isNew }) => {
+      const name = FAMILIARS.find((f) => f.id === familiarId)?.name ?? 'A familiar';
+      this.toast(isNew ? `${name} has hatched and joined you.` : `${name} grew to level ${level}.`, 'good');
+    });
+    ev.on('eggFound', () => this.toast('A boss dropped an egg. Hatch it in the Familiars tab.', 'good'));
     ev.on('guardianUpgraded', () => {
       this.refs.gLevel.classList.remove('pop');
       void this.refs.gLevel.offsetWidth;
@@ -561,6 +678,21 @@ export class GameUI implements UiBridge {
     if (tab.id === 'equipment') {
       r.panelBody.append(this.equipmentPanel.el);
       this.equipmentPanel.update();
+      return;
+    }
+    if (tab.id === 'familiars') {
+      r.panelBody.append(this.familiarsPanel.el);
+      this.familiarsPanel.update();
+      return;
+    }
+    if (tab.id === 'paths') {
+      r.panelBody.append(this.pathsPanel.el);
+      this.pathsPanel.update();
+      return;
+    }
+    if (tab.id === 'relics') {
+      r.panelBody.append(this.relicsPanel.el);
+      this.relicsPanel.update();
       return;
     }
     if (!tab.lockedUntil) {
@@ -628,6 +760,9 @@ export class GameUI implements UiBridge {
       ['Critical hits', n(st.crits)],
       ['Gold earned', n(st.totalGoldEarned)],
       ['Play time', formatDuration(st.playTimeSeconds)],
+      ['Rebirths', n(this.controller.sim.state.rebirths)],
+      ['Familiars hatched', n(st.familiarsHatched)],
+      ['Offline monster kills', n(st.offlineKills)],
     ];
     this.refs.statsList.replaceChildren(...rows.flatMap(([k, v]) => [h('dt', {}, [k]), h('dd', {}, [v])]));
   }
@@ -645,6 +780,9 @@ export class GameUI implements UiBridge {
     if (this.activeTab === 'guardian') this.refreshGuardian(false);
     if (this.activeTab === 'companions') this.companionsPanel.update();
     if (this.activeTab === 'equipment') this.equipmentPanel.update();
+    if (this.activeTab === 'familiars') this.familiarsPanel.update();
+    if (this.activeTab === 'paths') this.pathsPanel.update();
+    if (this.activeTab === 'relics') this.relicsPanel.update();
   }
 
   private fmt(v: Parameters<typeof formatNumber>[0]): string {
@@ -667,6 +805,7 @@ export class GameUI implements UiBridge {
     const companionDps = Object.keys(s.companions).reduce((sum, id) => sum.add(this.controller.sim.companionDps(id)), new Decimal(0));
     setText(r.statDps, companionDps.gt(0) ? this.fmt(companionDps) : 'None yet');
     setText(r.crystals, this.fmt(s.realmCrystals));
+    setText(r.shards, this.fmt(s.shards));
 
     const boss = s.boss.active;
     setClass(r.timer, 'hidden', !boss);

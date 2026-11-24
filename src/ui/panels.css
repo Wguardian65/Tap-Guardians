@@ -561,3 +561,268 @@
     animation: none;
   }
 }
+
+/* Phase 4: familiars, paths, relics and ascension */
+.pill--shard {
+  border-color: rgba(127, 255, 212, 0.4);
+}
+
+.egg-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  flex-wrap: wrap;
+  padding: 0.5em 0.6em;
+  border-radius: 0.7em;
+  background: rgba(36, 22, 52, 0.55);
+  border: 1px dashed rgba(127, 231, 255, 0.25);
+}
+
+.egg-label {
+  font-family: var(--font-title);
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.egg-count {
+  font-family: var(--font-num);
+  color: var(--cyan);
+  font-size: 1.15em;
+}
+
+.egg-row .buy-btn {
+  margin-left: auto;
+}
+
+.familiar-card--equipped {
+  border-color: rgba(127, 231, 255, 0.45);
+  box-shadow: 0 0 0 1px rgba(127, 231, 255, 0.15) inset;
+}
+
+.skill-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+
+.skill-head .panel-intro {
+  margin: 0;
+  flex: 1;
+}
+
+.path-section {
+  display: grid;
+  gap: 0.4em;
+  padding: 0.6em;
+  border-radius: 0.7em;
+  background: rgba(36, 22, 52, 0.55);
+  border-left: 3px solid var(--path, var(--violet));
+}
+
+.path-section h3 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1em;
+}
+
+.path-focus {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8em;
+}
+
+.path-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4em;
+}
+
+.path-node {
+  display: grid;
+  gap: 0.15em;
+  text-align: left;
+  padding: 0.5em 0.55em;
+  border-radius: 0.6em;
+  color: var(--text);
+  background: rgba(11, 8, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  font: inherit;
+}
+
+.path-node:disabled {
+  cursor: default;
+}
+
+.path-node--owned {
+  border-color: color-mix(in srgb, var(--path, var(--violet)) 60%, transparent);
+}
+
+.path-node--ready {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px rgba(242, 182, 50, 0.25) inset;
+}
+
+.path-node--locked {
+  opacity: 0.6;
+}
+
+.path-node--maxed {
+  border-color: var(--gold-hi);
+}
+
+.node-name {
+  font-family: var(--font-title);
+  font-size: 0.85em;
+}
+
+.node-effect {
+  font-size: 0.78em;
+  color: var(--cyan);
+}
+
+.node-level {
+  font-size: 0.72em;
+  color: var(--muted);
+}
+
+.node-hint {
+  font-size: 0.7em;
+  color: var(--muted);
+  min-height: 1em;
+}
+
+.relic-list {
+  display: grid;
+  gap: 0.5em;
+}
+
+.relic-card {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  padding: 0.5em;
+  border-radius: 0.7em;
+  background: rgba(36, 22, 52, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.relic-card--owned {
+  border-color: color-mix(in srgb, var(--badge) 55%, transparent);
+}
+
+.relic-card--maxed {
+  border-color: var(--gold-hi);
+}
+
+.relic-gem {
+  width: 2.2em;
+  height: 2.2em;
+  flex: none;
+  transform: rotate(45deg);
+  border-radius: 0.3em;
+  background: linear-gradient(135deg, #ffffff55, transparent 60%), var(--badge);
+  box-shadow: 0 0 0.6em color-mix(in srgb, var(--badge) 60%, transparent);
+}
+
+.relic-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.15em;
+}
+
+.relic-body .companion-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4em;
+}
+
+.relic-body h3 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 0.9em;
+}
+
+.relic-action {
+  flex: none;
+  display: grid;
+  gap: 0.2em;
+  justify-items: center;
+  padding: 0.4em 0.55em;
+  border-radius: 0.6em;
+  color: var(--text);
+  background: rgba(11, 8, 18, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font: inherit;
+  font-size: 0.75em;
+  cursor: pointer;
+}
+
+.relic-action:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.rebirth-card {
+  display: grid;
+  gap: 0.5em;
+  padding: 0.7em;
+  border-radius: 0.8em;
+  background: linear-gradient(160deg, rgba(127, 255, 212, 0.12), rgba(36, 22, 52, 0.7));
+  border: 1px solid rgba(127, 255, 212, 0.3);
+}
+
+.rebirth-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.rebirth-head h3 {
+  margin: 0;
+  font-family: var(--font-title);
+}
+
+.shard-pill {
+  font-family: var(--font-num);
+  color: #7fffd4;
+  font-size: 0.85em;
+}
+
+.shard-count {
+  font-family: var(--font-num);
+}
+
+.rebirth-summary {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+.rebirth-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.rebirth-body h3,
+.welcome-body h3 {
+  margin: 0.6em 0 0.2em;
+  font-family: var(--font-title);
+  font-size: 0.95em;
+}
+
+.rebirth-body p,
+.welcome-body p {
+  margin: 0.2em 0;
+}
+
+.rebirth-list {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--muted);
+  font-size: 0.9em;
+}

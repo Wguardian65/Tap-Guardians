@@ -183,6 +183,27 @@ test.describe('interface', () => {
     expect((await snapshot(page)).settings.reducedEffects).toBe(true);
     await expect(page.locator('html')).toHaveClass(/reduced-effects/);
     await page.keyboard.press('Escape');
-    await expect(page.locator('.modal')).toBeHidden();
+    await expect(page.locator('.modal:not([hidden])')).toHaveCount(0);
+  });
+
+  test('familiars, paths and relics are unlocked and rebirth waits for stage 60', async ({ page }) => {
+    await openGame(page);
+    await expect(page.getByTestId('shards')).toHaveText('0');
+    await expect(page.getByTestId('welcome-modal')).toBeHidden();
+
+    await page.locator('[data-tab="familiars"]').click();
+    await expect(page.getByTestId('familiars-panel')).toBeVisible();
+    await expect(page.getByTestId('egg-count')).toHaveText('0');
+
+    await page.locator('[data-tab="paths"]').click();
+    await expect(page.getByTestId('paths-panel')).toBeVisible();
+    await expect(page.getByTestId('node-vanguard-0')).toBeVisible();
+
+    await page.locator('[data-tab="relics"]').click();
+    await expect(page.getByTestId('relics-panel')).toBeVisible();
+    await expect(page.getByTestId('shard-count')).toHaveText('0');
+    await expect(page.getByTestId('rebirth-button')).toBeDisabled();
+    await expect(page.getByTestId('rebirth-modal')).toBeHidden();
+    expect((await snapshot(page)).rebirths).toBe(0);
   });
 });

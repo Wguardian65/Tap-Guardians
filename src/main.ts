@@ -72,7 +72,7 @@ async function start(): Promise<void> {
         ? 'Your latest save could not be read, so the backup save was restored.'
         : 'Your save could not be read and was set aside. A new game has started.';
     ui.toast(message, 'warn');
-  } else if (load.source === 'primary') {
+  } else if (load.source === 'primary' && !controller.offlineReport) {
     ui.toast(`Welcome back, Guardian. Stage ${controller.sim.state.stage} awaits.`, 'good');
   }
 
@@ -143,6 +143,8 @@ async function start(): Promise<void> {
           : null,
         taps: s.stats.taps,
         kills: s.stats.kills,
+        rebirths: s.rebirths,
+        shards: s.shards.toString(),
         settings: { ...s.settings },
       };
     },

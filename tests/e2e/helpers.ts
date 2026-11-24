@@ -12,6 +12,8 @@ export interface Snapshot {
   monster: { name: string; hp: string; maxHp: string; phase: string; isBoss: boolean } | null;
   taps: number;
   kills: number;
+  rebirths: number;
+  shards: string;
   settings: Record<string, unknown>;
 }
 

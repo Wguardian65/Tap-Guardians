@@ -70,6 +70,7 @@ export const ICONS = {
   chevronUp: svg('<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m6 15 6-6 6 6"/>'),
   close: svg('<path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/>'),
   flag: svg('<path fill="currentColor" d="M5 2.5h1.6v19H5z"/><path fill="currentColor" d="M7.4 3.5H19l-2.6 4.1L19 11.7H7.4z"/>'),
+  shard: svg('<path fill="currentColor" d="M12 2.5 19.5 9 12 21.5 4.5 9z" opacity=".9"/><path fill="#0d0912" opacity=".35" d="M4.5 9h15L12 21.5z"/>'),
   retreat: svg('<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M10 6 4 12l6 6M4 12h12a4 4 0 0 1 4 4"/>'),
 } as const;
 
