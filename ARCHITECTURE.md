@@ -118,8 +118,8 @@ phones.
 - `tests/e2e` (Playwright, Chromium, mobile portrait 390x844 with touch and desktop 1440x900):
   loading, layout aspect, immediate tap damage, HUD not attacking, single rewards, upgrade
   affordability, boss retreat/retry/victory, reload persistence, corrupt-save recovery, locked
-  panels and settings, unlocked Phase 4 tabs, the Rebirth gate and the Journal. The page exposes a
-  read-only `window.__tapGuardians` hook for these tests.
+  panels and settings, unlocked Phase 4 tabs, the Rebirth gate, the Journal, and the Trials and Shop
+  tabs. The page exposes a read-only `window.__tapGuardians` hook for these tests.
 
 ## Future integration points
 
@@ -133,5 +133,17 @@ phones.
 - **Quests and achievements**: quest periods are keyed by UTC day and week and reset when the key
   changes. Achievements are computed from the state with metric functions; only claimed IDs are
   saved, and unlocks are announced once per session through an in-memory set.
+- **Trials** are a snapshot over the run, not a second game. `startTrial` copies the run fields
+  (`RunFields`: stage, highest stage, kills, boss flags, gold, Guardian level, companions, mana,
+  inventory, equipped, abilities) into `state.trial.main` and resets them. `endTrial` restores them
+  with `Object.assign`. Meta state (shards, relics, paths, familiars, eggs, crystals, quests,
+  achievements, stats, cosmetics and trial records) is never in the snapshot, so it carries through.
+  While a trial runs, `tickTrial` counts down in `tick`, `advanceStage` does not raise the main
+  `highestStage`, `rebirthPreview` is blocked, `applyOffline` credits nothing, and Void multipliers
+  apply in `spawnRegular` and `spawnBoss`.
+- **Seasons and cosmetics.** `src/content/seasons.ts` defines dated seasons (UTC). `rollSpecial`
+  multiplies the special chance by the active season's multiplier, which reads the injected clock.
+  `src/content/cosmetics.ts` defines slash trails. `buySlashTrail` and `equipSlashTrail` live in the
+  simulation, and the Guardian's slash colour is read from `cosmetics.equippedTrail` on each hit.
 - **Equipment, relics, paths, rebirth and familiars** contribute to `BonusSources`, which
   `computeBonuses` and `computeModifiers` turn into `StatModifiers`.

@@ -2,6 +2,33 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.5.0] — 2026-11-24 — Phase 6: Trials, Events and Shop
+
+### Added
+
+- Realm Trial (unlocks at highest stage 10) and Void Trial (unlocks at highest stage 40). Each is a
+  timed run for Realm Crystals that sets the main run aside and restores it exactly when it ends.
+  Leaving early pays the same reward as running out the clock.
+- Trials tab with rules, unlock state, live countdown, best stage, run count and the last result, and
+  a trial pill in the HUD while one runs.
+- Shop tab with six cosmetic slash trails bought with Realm Crystals. The equipped trail colours the
+  Guardian's slash.
+- Lantern Festival seasonal event (1 December 2026 to 10 January 2027, UTC): special monsters appear
+  twice as often and the Lantern Arc is sold only during the festival.
+- Save format version 5 with migration from version 4.
+- Unit tests for trials, seasons, cosmetics and the version 5 migration, and browser tests for the
+  Trials and Shop tabs (142 unit tests and 26 browser tests in total across both viewports).
+
+### Changed
+
+- Rebirth shows a message instead of opening its dialog while a trial is running.
+- The bottom navigation scrolls horizontally so all tabs fit on a phone.
+- Guilds is labelled as needing online accounts instead of a phase date.
+
+### Not in this release
+
+- Guilds, Realm Raids, accounts, cloud saves and real-money purchases need a server and are not built.
+
 ## [0.4.0] — 2026-11-24 — Phase 5: Expanded Content
 
 ### Added

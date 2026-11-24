@@ -3,10 +3,10 @@
 A 2D fantasy idle action RPG set in **the Shattered Realm**. Tap to strike monsters, collect gold,
 level up your Guardian, defeat a boss every ten monsters and push through six realms.
 
-The current build includes **Phases 1 to 5**: the playable core, progression, permanent progression
-and expanded content. Phase 6 (Realm and Void Trials, seasonal events, cosmetics) is next. See
-[`GAME_DESIGN.md`](GAME_DESIGN.md) for the full master brief and [`ROADMAP.md`](ROADMAP.md) for what
-is done and what is next.
+The current build includes **Phases 1 to 6** of the master brief, except the parts that need a server:
+the playable core, progression, permanent progression, expanded content, timed trials, a seasonal
+event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full master brief and
+[`ROADMAP.md`](ROADMAP.md) for what is done, untuned and not built.
 
 ## What you can do in this build
 
@@ -34,9 +34,14 @@ The Journal tab holds daily and weekly quests, 39 achievements and your collecti
 (two in a hundred regular spawns) are rare, have their own rewards, and flee if you do not defeat them
 in time. Companions now number 12 and there are four equipment sets.
 
-Guilds, Realm Raids, the Shop and accounts appear as clearly **locked** panels that name the phase
-they arrive in. Realm and Void Trials, seasonal events and cosmetics are planned for Phase 6;
-multiplayer and real accounts need a server, which is not part of this build.
+The Trials tab holds the Realm Trial (unlocks at stage 10) and the Void Trial (unlocks at stage 40).
+A trial is a timed run for Realm Crystals. Starting one sets your main run aside; leaving or running
+out the clock restores it exactly, and only your best trial stage pays out. The Shop sells cosmetic
+slash trails for Realm Crystals. The Lantern Festival (1 December 2026 to 10 January 2027, UTC) doubles
+the chance of special monsters and is the only time its Lantern Arc can be bought.
+
+Guilds and Realm Raids appear as **locked** panels because they need online accounts, which need a
+server that this build does not include. No real-money purchases exist.
 
 ## Run it
 

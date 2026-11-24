@@ -88,8 +88,17 @@ events (Phase 6).
 
 Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop (Phase 6).
 
-## Phase 6 — Multiplayer and Endgame
+## Phase 6 — Endgame and Events (offline parts done)
 
-Accounts and database-backed saves (Supabase) with server-side validation, Guilds, Realm Raids,
-Realm Trials, Void Trials, seasonal events. Real-money purchases stay disabled until explicitly
-approved.
+| Item                                | Status           | Notes |
+| ----------------------------------- | ---------------- | ----- |
+| Realm Trial                         | Done             | Unlocks at highest stage 10. 15 minutes. The main run is set aside and restored exactly when the trial ends. Pays 3 Realm Crystals per 10 stages reached |
+| Void Trial                          | Done             | Unlocks at highest stage 40. 10 minutes. Monsters have 2x health and drop 3x gold. Pays 6 Realm Crystals per 10 stages reached |
+| Trial rules                         | Done             | Rebirth and offline progress are paused during a trial. Trial stages never raise the main Best stage |
+| Seasonal events                     | Done (one season) | Lantern Festival, 1 Dec 2026 to 10 Jan 2027 (UTC): special monsters twice as likely and the Lantern Arc sold. Further seasons are entries in `src/content/seasons.ts`. Seasonal monsters and equipment are not built |
+| Cosmetic shop                       | Done             | Six slash trails for Realm Crystals. Cosmetics only; no combat effect |
+| Save format version 5               | Done             | Migration from version 4 adds trial state, trial records, the last trial result and cosmetics |
+| Balance                             | Untuned          | Trial lengths, crystal rewards, the Void multipliers and trail prices are first estimates. A headless probe that taps 6 times a second and buys the most levels each second reached stage 50 in a 15-minute Realm Trial (15 crystals) and stage 43 in a 10-minute Void Trial (24 crystals), so rewards look generous and need playtesting |
+| Accounts and cloud saves (Supabase) | Not built        | Needs a server and server-side validation before any competitive feature |
+| Guilds and Realm Raids              | Not built        | Need accounts and a server. The tab stays locked and says so |
+| Real-money purchases                | Not built        | Disabled until explicitly approved |
