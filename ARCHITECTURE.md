@@ -1,0 +1,130 @@
+# Architecture
+
+Tap Guardians is a TypeScript + Vite web game. Phaser 3 renders the battlefield (WebGL, with
+automatic Canvas fallback); an HTML/CSS layer renders the interface on top of it. Game rules live in
+a render-free simulation that both layers read from.
+
+```
+           ┌──────────────── browser ────────────────┐
+ input ──▶ │ Phaser BattleScene     HTML/CSS GameUI  │ ◀── clicks on HUD / panels
+           │      │  ▲                  │  ▲        │
+           │ tap()│  │sim events   calls│  │reads   │
+           │      ▼  │                  ▼  │        │
+           │        GameController (fixed step,     │
+           │        autosave, lifecycle, audio)     │
+           │                 │                      │
+           │          GameSimulation ◀── balance.ts, formulas.ts, content/
+           │                 │                      │
+           │          SaveManager ──▶ StorageAdapter (localStorage now, Supabase later)
+           └─────────────────────────────────────────┘
+```
+
+## Layers
+
+| Folder             | Responsibility                                                                 | May import            |
+| ------------------ | ------------------------------------------------------------------------------ | --------------------- |
+| `src/core`         | `Decimal` helpers, number formatting, typed event emitter, seeded RNG          | break_eternity.js     |
+| `src/config`       | `BALANCE`: every tunable number (stage size, timers, curves, limits)           | –                     |
+| `src/content`      | Realm and monster definitions (names, palettes, features, music key)           | core                  |
+| `src/economy`      | Pure formulas: HP, gold, Guardian damage, costs, bulk-buy quotes, milestones   | core, config          |
+| `src/combat`       | Tap damage rolls, tap rate limiter                                             | core, economy         |
+| `src/simulation`   | `GameState` and `GameSimulation`: spawning, damage, kills, rewards, bosses     | all of the above      |
+| `src/persistence`  | `StorageAdapter`, versioned save envelope, validation, migration, backups     | core, simulation types|
+| `src/game`         | `GameController`: owns the simulation, fixed-step clock, autosave, lifecycle   | everything non-visual + audio |
+| `src/audio`        | Procedural Web Audio sound effects and generative music                        | –                     |
+| `src/rendering`    | Procedural textures, part-based rigs, actors, effects, layered battlefield     | Phaser, content       |
+| `src/scenes`       | Phaser scenes wiring simulation events to rendering and audio                  | everything            |
+| `src/ui`           | HTML/CSS interface (HUD, panels, settings, banners)                            | game, simulation types|
+| `src/input`        | Browser gesture guard (no scroll, zoom, selection or context menu)             | –                     |
+
+The simulation layers (`core` through `persistence`) never import Phaser or touch the DOM, which is
+what makes them unit-testable in Node and reusable for future server-side validation.
+
+## Simulation
+
+- `GameSimulation.tick(dt)` advances spawn/death phases and the boss timer. `GameController.update`
+  calls it with a fixed 1/30 s step, at most 8 steps per frame, and drops frames longer than 0.25 s,
+  so behaviour does not depend on frame rate and a backgrounded tab cannot cause a catch-up spike.
+- `tap()` is rate-limited (token bucket, 20 taps/second) and only lands on a monster in the `alive`
+  phase. A monster's `rewarded` flag guarantees its gold is paid exactly once; dying monsters ignore
+  further damage.
+- Stage flow: `monstersPerStage` (10) regular kills → boss with `bossTimerSeconds` (30). Victory →
+  next stage (new realm every 10 stages, each adding an extra HP step; after stage 60 the six
+  realms repeat as HP keeps rising).
+  Timeout or retreat → `bossFailed` farming; the player can press Fight Boss at any time, and with
+  auto-challenge on, a retry starts after `autoBossRetryKills` (5) farmed kills.
+- Events (`monsterSpawned`, `monsterDamaged`, `monsterKilled`, `monsterDespawned`, `bossStarted`,
+  `bossFailed`, `stageAdvanced`, `guardianUpgraded`, `checkpoint`) are the only way presentation
+  learns about changes.
+- `setModifiers()` accepts multipliers (tap damage, all damage, gold, crit) so that future systems —
+  equipment, relics, paths, companions — can plug into damage and rewards without changing the
+  formulas' call sites.
+
+## Economy and numbers
+
+All economy values are `Decimal` (break_eternity.js), so values far beyond `1e308` work. Formatting
+(`src/core/format.ts`) uses K, M, B, T, then `aa`…`zz`, then scientific notation, and always
+truncates (it never rounds up, so a displayed balance is never higher than the real one). Bulk
+purchases sum exact per-level costs for up to 1000 levels and use the geometric-series closed form
+beyond that; `MAX` finds the largest affordable count without overshooting.
+
+## Saves
+
+`SaveManager` writes a JSON envelope `{ game, version, savedAt, checksum, data }` through a
+`StorageAdapter` (`LocalStorageAdapter` in the browser, `MemoryStorageAdapter` in tests; a
+Supabase adapter can implement the same interface later). On load it validates every field,
+migrates older versions through the `MIGRATIONS` table, falls back to the rolling backup if the
+primary save is unreadable, and quarantines corrupt data under `tap-guardians.save.corrupt.*`
+(keeping at most three). The checksum detects accidental corruption only; local saves are not
+tamper-proof. Saves happen on purchases, stage changes, boss results and settings changes
+(debounced), every 15 seconds, and when the page is hidden or closed — never on every tap.
+
+## Rendering
+
+- **Resolution.** The logical world is 720 units wide; its height follows the device aspect ratio
+  (1280 at 9:16). The canvas is rendered at device pixel ratio (capped at 2) and the camera zoom
+  maps world units to pixels. On wide screens the game sits in a centred portrait column (max
+  aspect 0.6), so the battlefield is never stretched.
+- **Procedural art.** All characters and monsters are drawn at load time with Canvas 2D
+  (`src/rendering/art`) in a cel-shaded style at 2x texture resolution, split into parts (head,
+  torso, limbs, weapon, cape, wings, tail, orbiting shards…). Monsters are built from seven
+  archetypes (beast, golem, treant, wraith, serpent, elemental, knight) plus feature flags
+  (crystals, flames, icicles, coral, antlers, crown, wings, weapons…) and per-monster palettes.
+- **Rigs.** `Rig` assembles parts into nested Phaser containers and animates them procedurally
+  (breathing, sway, bobbing, orbiting, flicker). Actors layer attack, hit, death and entrance
+  motion on top through per-part offsets and springs, so rapid taps never accumulate drift.
+- **Effects.** Damage numbers, coins, slash arcs and rings are pooled. Sparks, debris, souls and
+  ambient realm particles use Phaser particle emitters. Reduced-effects mode lowers particle counts
+  and motion.
+- **Replacing art.** Each actor reads a `RigBlueprint` (textures + part layout). To swap in painted
+  or skeletal art later, provide a blueprint whose textures are loaded images (or replace the actor
+  with a Spine/sprite-sheet actor that implements the same methods: `enter`, `hit`, `die`, `leave`,
+  `update`, `center`, `contains`).
+
+## Interface
+
+`GameUI` builds the HUD with plain DOM elements and refreshes text at about 20 Hz, writing only
+values that changed. The health bar also updates immediately on every damage event. The UI calls
+controller methods (`buyGuardian`, `challengeBoss`, `updateSettings`…) and never mutates state
+itself. It reports its top and bottom insets to the battle scene through `UiBridge`, so the
+battlefield layout always fits the space between the panels, including safe-area insets on notched
+phones.
+
+## Testing
+
+- `tests/unit` (Vitest, Node): formatting and extreme values, formulas and bulk purchases, the
+  simulation (damage, single rewards, boss success/failure/retry, purchases), save round trips,
+  corruption, backup recovery and migration, plus a pacing check of early progression.
+- `tests/e2e` (Playwright, Chromium, mobile portrait 390x844 with touch and desktop 1440x900):
+  loading, layout aspect, immediate tap damage, HUD not attacking, single rewards, upgrade
+  affordability, boss retreat/retry/victory, reload persistence, corrupt-save recovery, locked
+  panels and settings. The page exposes a read-only `window.__tapGuardians` hook for these tests.
+
+## Future integration points
+
+- **Supabase**: implement `StorageAdapter` (or a sibling async adapter) for cloud saves; add
+  server-side validation before any competitive or multiplayer feature.
+- **Capacitor**: the build is a static site with relative paths and a web manifest, ready to wrap.
+- **Companions, Familiars**: render as additional actors on battlefield platforms; their DPS feeds
+  the simulation through `tick` and `applyDamage`.
+- **Equipment, Relics, Paths**: produce `StatModifiers` for `setModifiers`.

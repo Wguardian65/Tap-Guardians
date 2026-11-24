@@ -1,0 +1,60 @@
+# Roadmap
+
+Phases follow section 26 of [`GAME_DESIGN.md`](GAME_DESIGN.md). Each phase must be working, tested
+and approved by the user before the next one starts.
+
+## Phase 1 — Playable Core (current, awaiting user review)
+
+| Item                     | Status | Notes |
+| ------------------------ | ------ | ----- |
+| Full-screen battlefield  | Done   | Portrait 720-wide world, responsive, safe areas, desktop column |
+| Guardian character       | Done (temporary art) | Procedural cel-shaded rig, idle, 3 alternating attacks, celebrate hop, 4 sword tiers |
+| Animated monsters        | Done (temporary art) | 36 monsters (5 + boss per realm), idle, hit, death, entrance, boss entrance |
+| Manual tapping           | Done   | Touch and mouse, multi-touch, 20 taps/s limit, no taps on dead monsters |
+| Damage calculations      | Done   | Decimal-based, crits, milestones every 10 levels |
+| Health bars              | Done   | Animated fill with damage trail, boss variant |
+| Damage numbers           | Done   | Pooled, crit styling, can be turned off |
+| Gold rewards             | Done   | Paid exactly once per kill, animated coin collection |
+| Guardian upgrades        | Done   | x1, x10, x100, MAX with affordability checks |
+| Stage progression        | Done   | 10 monsters per stage, highest stage tracking, 6 realms that cycle |
+| Boss encounters          | Done   | 30 s timer, retreat, retry, auto-challenge |
+| Basic saving             | Done   | Versioned local saves, validation, backup, quarantine, migrations |
+| Settings                 | Done   | Volumes, auto boss, screen shake, reduced effects, damage numbers, notation, save, reset |
+
+Visual foundation for Phase 2 already in place: painted realm backdrops, layered fog and light
+beams, per-realm ambient particles, slash trails, impact sparks, death bursts, screen shake,
+realm transition fades and banners, procedural sound effects and per-realm generative music.
+
+Not in Phase 1 (by design): companions, equipment, abilities and mana, familiars, rebirth, relics,
+paths, offline progress, accounts, cloud saves, quests, guilds, shop. Their tabs are visible but
+locked and labelled with the phase they arrive in.
+
+## Phase 2 — Visual Polish (next)
+
+- Replace procedural placeholder characters and monsters with original production artwork
+  (painted sprites or skeletal animation), keeping the `RigBlueprint` / actor interface.
+- Richer character and monster animation (anticipation, follow-through, more attack variety).
+- Weapon effects per sword tier, more particle variety, boss-specific entrances.
+- Recorded or professionally designed sound effects and music to replace the synthesized set.
+- Interface transitions and production UI art (frames, icons, currency art).
+- Real-device performance pass on iPhone.
+
+## Phase 3 — Progression
+
+Companion recruitment and visible battlefield companions, automatic attacks and companion DPS,
+equipment inventory and boss drops, active abilities and mana, additional realms.
+
+## Phase 4 — Permanent Progression
+
+Rebirth, Ancient Shards, Ancient Relics, Guardian Paths, Familiars, offline progression.
+
+## Phase 5 — Expanded Content
+
+Achievements, quests, special monsters, more equipment sets and companions, more realms,
+collections.
+
+## Phase 6 — Multiplayer and Endgame
+
+Accounts and database-backed saves (Supabase) with server-side validation, Guilds, Realm Raids,
+Realm Trials, Void Trials, seasonal events. Real-money purchases stay disabled until explicitly
+approved.

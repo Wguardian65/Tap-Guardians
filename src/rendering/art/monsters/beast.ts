@@ -184,7 +184,7 @@ export function beastBlueprint(b: BuildCtx): RigBlueprint {
     textures,
     parts,
     height: 230,
-    width: 420,
+    width: 540,
     hover: 0,
     center: { x: 0, y: -120 },
     radius: { x: 140, y: 70 },
