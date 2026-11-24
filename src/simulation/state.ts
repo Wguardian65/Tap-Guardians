@@ -2,6 +2,8 @@ import { Decimal } from '../core/bignum';
 import type { Notation } from '../core/format';
 import type { Slot } from '../content/equipment';
 import type { StatKey } from '../content/stats';
+import type { SpecialKind } from '../content/specials';
+import type { QuestPeriodId } from '../content/quests';
 
 export interface Settings {
   screenShake: boolean;
@@ -44,6 +46,10 @@ export interface MonsterState {
   goldReward: Decimal;
   /** Set exactly once when the kill reward is paid out. */
   rewarded: boolean;
+  /** Special encounters are regular monsters in disguise. Null for ordinary monsters and bosses. */
+  special: SpecialKind | null;
+  /** Seconds a special stays alive before it flees with no reward. */
+  fleeTimer: number;
 }
 
 export interface BossState {
@@ -79,6 +85,13 @@ export interface AbilityRuntime {
   active: number;
 }
 
+export interface QuestPeriod {
+  /** Period key (UTC day or week). Progress resets when the key changes. */
+  key: string;
+  progress: Record<string, number>;
+  claimed: string[];
+}
+
 export interface Stats {
   taps: number;
   kills: number;
@@ -96,6 +109,9 @@ export interface Stats {
   eggsFound: number;
   familiarsHatched: number;
   offlineKills: number;
+  legendaryFinds: number;
+  specialsDefeated: number;
+  questsCompleted: number;
 }
 
 /** Everything the simulation owns. Rendering and UI read from this, they never write to it. */
@@ -130,6 +146,11 @@ export interface GameState {
   eggs: number;
   /** Guardian Path node id → level. */
   paths: Record<string, number>;
+  /** Special encounter kinds that have been defeated at least once. */
+  specialsSeen: SpecialKind[];
+  /** Achievement ids whose reward has been claimed. Unlocking is derived from progress. */
+  achievementsClaimed: string[];
+  quests: Record<QuestPeriodId, QuestPeriod>;
   monster: MonsterState | null;
   boss: BossState;
   stats: Stats;
@@ -155,7 +176,14 @@ export function emptyStats(): Stats {
     eggsFound: 0,
     familiarsHatched: 0,
     offlineKills: 0,
+    legendaryFinds: 0,
+    specialsDefeated: 0,
+    questsCompleted: 0,
   };
+}
+
+export function emptyQuestPeriod(): QuestPeriod {
+  return { key: '', progress: {}, claimed: [] };
 }
 
 export function createInitialState(now = Date.now()): GameState {
@@ -182,6 +210,9 @@ export function createInitialState(now = Date.now()): GameState {
     equippedFamiliar: null,
     eggs: 0,
     paths: {},
+    specialsSeen: [],
+    achievementsClaimed: [],
+    quests: { daily: emptyQuestPeriod(), weekly: emptyQuestPeriod() },
     monster: null,
     boss: { active: false, timeLeft: 0, duration: 0 },
     stats: emptyStats(),

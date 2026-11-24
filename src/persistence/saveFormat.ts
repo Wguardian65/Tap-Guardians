@@ -2,6 +2,8 @@ import { getAbilityDef } from '../content/abilities';
 import { getFamiliarDef } from '../content/familiars';
 import { getPathNode } from '../content/paths';
 import { getRelicDef } from '../content/relics';
+import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
+import { ACHIEVEMENTS } from '../content/achievements';
 import { COMPANIONS } from '../content/companions';
 import { getItemBase, RARITIES, SLOTS, type Slot } from '../content/equipment';
 import { STAT_KEYS, type StatKey } from '../content/stats';
@@ -15,13 +17,20 @@ import {
   type GameState,
   type Item,
   type ItemStat,
+  type QuestPeriod,
   type Settings,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
+
+export interface SaveQuestPeriod {
+  key: string;
+  progress: Record<string, number>;
+  claimed: string[];
+}
 
 /** Serialized, versioned shape. Large numbers are stored as strings so nothing passes through float64. */
-export interface SaveDataV3 {
+export interface SaveDataV4 {
   stage: number;
   highestStage: number;
   killsThisStage: number;
@@ -44,6 +53,9 @@ export interface SaveDataV3 {
   equippedFamiliar: string | null;
   eggs: number;
   paths: Record<string, number>;
+  specialsSeen: string[];
+  achievementsClaimed: string[];
+  quests: { daily: SaveQuestPeriod; weekly: SaveQuestPeriod };
   stats: {
     taps: number;
     kills: number;
@@ -61,6 +73,9 @@ export interface SaveDataV3 {
     eggsFound: number;
     familiarsHatched: number;
     offlineKills: number;
+    legendaryFinds: number;
+    specialsDefeated: number;
+    questsCompleted: number;
   };
   settings: Settings;
   createdAt: number;
@@ -81,7 +96,7 @@ export function checksumOf(data: unknown): string {
   return hashString(JSON.stringify(data)).toString(16);
 }
 
-export function toSaveData(state: GameState): SaveDataV3 {
+export function toSaveData(state: GameState): SaveDataV4 {
   return {
     stage: state.stage,
     highestStage: state.highestStage,
@@ -105,6 +120,12 @@ export function toSaveData(state: GameState): SaveDataV3 {
     equippedFamiliar: state.equippedFamiliar,
     eggs: state.eggs,
     paths: { ...state.paths },
+    specialsSeen: [...state.specialsSeen],
+    achievementsClaimed: [...state.achievementsClaimed],
+    quests: {
+      daily: { key: state.quests.daily.key, progress: { ...state.quests.daily.progress }, claimed: [...state.quests.daily.claimed] },
+      weekly: { key: state.quests.weekly.key, progress: { ...state.quests.weekly.progress }, claimed: [...state.quests.weekly.claimed] },
+    },
     stats: {
       taps: state.stats.taps,
       kills: state.stats.kills,
@@ -122,6 +143,9 @@ export function toSaveData(state: GameState): SaveDataV3 {
       eggsFound: state.stats.eggsFound,
       familiarsHatched: state.stats.familiarsHatched,
       offlineKills: state.stats.offlineKills,
+      legendaryFinds: state.stats.legendaryFinds,
+      specialsDefeated: state.stats.specialsDefeated,
+      questsCompleted: state.stats.questsCompleted,
     },
     settings: { ...state.settings },
     createdAt: state.createdAt,
@@ -188,6 +212,18 @@ export const MIGRATIONS: Record<number, Migration> = {
       eggsFound: 0,
       familiarsHatched: 0,
       offlineKills: 0,
+    },
+  }),
+  3: (data) => ({
+    ...data,
+    specialsSeen: [],
+    achievementsClaimed: [],
+    quests: { daily: { key: '', progress: {}, claimed: [] }, weekly: { key: '', progress: {}, claimed: [] } },
+    stats: {
+      ...(typeof data.stats === 'object' && data.stats !== null ? data.stats : {}),
+      legendaryFinds: 0,
+      specialsDefeated: 0,
+      questsCompleted: 0,
     },
   }),
 };
@@ -322,6 +358,40 @@ function decodePaths(raw: unknown): Record<string, number> {
   return out;
 }
 
+function decodeSpecialsSeen(raw: unknown): SpecialKind[] {
+  if (!Array.isArray(raw)) throw new SaveError('Invalid specialsSeen');
+  const out: SpecialKind[] = [];
+  for (const id of raw) {
+    if (typeof id !== 'string' || !(SPECIAL_KINDS as readonly string[]).includes(id)) throw new SaveError(`Unknown special ${String(id)}`);
+    if (!out.includes(id as SpecialKind)) out.push(id as SpecialKind);
+  }
+  return out;
+}
+
+function decodeAchievementsClaimed(raw: unknown): string[] {
+  if (!Array.isArray(raw)) throw new SaveError('Invalid achievementsClaimed');
+  const known = new Set(ACHIEVEMENTS.map((a) => a.id));
+  const out: string[] = [];
+  for (const id of raw) {
+    if (typeof id !== 'string' || !known.has(id)) throw new SaveError(`Unknown achievement ${String(id)}`);
+    if (!out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+function decodeQuestPeriod(raw: unknown, field: string): QuestPeriod {
+  if (!isObj(raw)) throw new SaveError(`Invalid ${field}`);
+  if (typeof raw.key !== 'string' || raw.key.length > 32) throw new SaveError(`Invalid ${field}.key`);
+  if (!isObj(raw.progress) || !Array.isArray(raw.claimed)) throw new SaveError(`Invalid ${field}`);
+  const progress: Record<string, number> = {};
+  for (const [id, value] of Object.entries(raw.progress)) progress[id] = int(value, `${field}.progress.${id}`, 0, 1_000_000_000);
+  const claimed = raw.claimed.map((id, i) => {
+    if (typeof id !== 'string') throw new SaveError(`Invalid ${field}.claimed[${i}]`);
+    return id;
+  });
+  return { key: raw.key, progress, claimed };
+}
+
 function decodeAbilities(raw: unknown): Record<string, AbilityRuntime> {
   if (!isObj(raw)) throw new SaveError('Invalid abilities');
   const out: Record<string, AbilityRuntime> = {};
@@ -398,6 +468,13 @@ export function decodeSave(
   state.equippedFamiliar = data.equippedFamiliar as string | null;
   state.eggs = int(data.eggs, 'eggs', 0, 1_000_000);
   state.paths = decodePaths(data.paths);
+  state.specialsSeen = decodeSpecialsSeen(data.specialsSeen);
+  state.achievementsClaimed = decodeAchievementsClaimed(data.achievementsClaimed);
+  if (!isObj(data.quests)) throw new SaveError('Invalid quests');
+  state.quests = {
+    daily: decodeQuestPeriod(data.quests.daily, 'quests.daily'),
+    weekly: decodeQuestPeriod(data.quests.weekly, 'quests.weekly'),
+  };
   state.stats = {
     ...emptyStats(),
     taps: int(stats.taps, 'stats.taps', 0),
@@ -416,6 +493,9 @@ export function decodeSave(
     eggsFound: int(stats.eggsFound, 'stats.eggsFound', 0),
     familiarsHatched: int(stats.familiarsHatched, 'stats.familiarsHatched', 0),
     offlineKills: int(stats.offlineKills, 'stats.offlineKills', 0),
+    legendaryFinds: int(stats.legendaryFinds, 'stats.legendaryFinds', 0),
+    specialsDefeated: int(stats.specialsDefeated, 'stats.specialsDefeated', 0),
+    questsCompleted: int(stats.questsCompleted, 'stats.questsCompleted', 0),
   };
   state.settings = sanitizeSettings(data.settings);
   state.createdAt = finite(data.createdAt, 'createdAt');

@@ -90,6 +90,12 @@ export const ITEM_BASES: ItemBase[] = [
   { id: 'azure-arc', name: 'Azure Arc Trail', slot: 'attackEffect', setId: null, lore: 'A cyan arc left hanging in the air after each swing.' },
   { id: 'storm-streak', name: 'Storm Streak', slot: 'attackEffect', setId: null, lore: 'Thunder follows the blade a heartbeat late.' },
   { id: 'void-rift', name: 'Void Rift Trail', slot: 'attackEffect', setId: null, lore: 'Each swing tears a hairline of starless dark.' },
+  { id: 'ember-brand', name: 'Emberlord Brand', slot: 'weapon', setId: 'emberlord', lore: 'The blade is always warm, even in the rain.' },
+  { id: 'ember-crown', name: 'Emberlord Crown', slot: 'helmet', setId: 'emberlord', lore: 'Three flames rest on the brow and never flicker.' },
+  { id: 'ember-cuirass', name: 'Emberlord Cuirass', slot: 'armor', setId: 'emberlord', lore: 'Scorched plates that cool only when the lord rests.' },
+  { id: 'star-edge', name: 'Starweave Edge', slot: 'weapon', setId: 'starweave', lore: 'A thin blade that hums with the sound of distant stars.' },
+  { id: 'star-halo', name: 'Starweave Halo', slot: 'aura', setId: 'starweave', lore: 'Tiny points of light circle the wearer like a slow constellation.' },
+  { id: 'star-trail', name: 'Starweave Trail', slot: 'attackEffect', setId: 'starweave', lore: 'Each swing leaves a silver thread that lingers until the next.' },
 ];
 
 const BASE_BY_ID = new Map(ITEM_BASES.map((b) => [b.id, b]));
@@ -132,6 +138,26 @@ export const SETS: SetDef[] = [
     bonuses: [
       { stat: 'critChance', value: 0.03 },
       { stat: 'critDamage', value: 0.5 },
+    ],
+  },
+  {
+    id: 'emberlord',
+    name: 'Emberlord',
+    lore: 'Forged in the ash-fields by a lord who would not let the fires go out.',
+    slots: ['weapon', 'helmet', 'armor'],
+    bonuses: [
+      { stat: 'attackSpeed', value: 0.05 },
+      { stat: 'abilityPower', value: 0.1 },
+    ],
+  },
+  {
+    id: 'starweave',
+    name: 'Starweave',
+    lore: 'Woven from the threads of a falling star and sewn onto a traveller\'s cloak.',
+    slots: ['weapon', 'aura', 'attackEffect'],
+    bonuses: [
+      { stat: 'goldGain', value: 0.1 },
+      { stat: 'shardGain', value: 0.05 },
     ],
   },
 ];

@@ -5,7 +5,10 @@ import { COMPANIONS, getCompanionDef, type CompanionDef } from '../content/compa
 import { FAMILIARS } from '../content/familiars';
 import { getPathNode } from '../content/paths';
 import { getRelicDef, type RelicDef } from '../content/relics';
-import { SLOTS, type Slot } from '../content/equipment';
+import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../content/achievements';
+import { getSpecialDef, SPECIAL_KINDS, type SpecialKind } from '../content/specials';
+import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
+import { RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
 import { getMonsterDef } from '../content/monsters';
 import { realmForStage, realmIndexForStage } from '../content/realms';
 import type { Bonuses } from '../content/stats';
@@ -43,7 +46,7 @@ import {
   manaRegenFor,
   maxManaFor,
 } from '../systems/modifiers';
-import { createInitialState, type AbilityRuntime, type GameState, type Item, type MonsterState } from './state';
+import { createInitialState, emptyQuestPeriod, type AbilityRuntime, type GameState, type Item, type MonsterState } from './state';
 
 export interface OfflineReport {
   elapsedSeconds: number;
@@ -70,7 +73,11 @@ export interface SimEvents {
   monsterDamaged: { monster: MonsterState; amount: Decimal; crit: boolean };
   monsterKilled: { monster: MonsterState; gold: Decimal };
   /** A monster removed without a kill (boss timeout, retreat, or replaced by a boss challenge). */
-  monsterDespawned: { monster: MonsterState; reason: 'bossTimeout' | 'retreat' | 'replaced' };
+  monsterDespawned: { monster: MonsterState; reason: 'bossTimeout' | 'retreat' | 'replaced' | 'fled' };
+  specialFound: { kind: SpecialKind; stage: number };
+  specialFled: { kind: SpecialKind };
+  questCompleted: { id: string; period: QuestPeriodId };
+  achievementUnlocked: { id: string };
   bossStarted: { monster: MonsterState; duration: number };
   bossFailed: { reason: 'timeout' | 'retreat' };
   stageAdvanced: { from: number; to: number; realmChanged: boolean; newHighest: boolean };
@@ -124,15 +131,23 @@ export class GameSimulation {
   private derived: Derived | null = null;
   private companionTimers: Record<string, number> = {};
   private familiarTimer = 0;
+  private questTimer = 0;
+  private achievementTimer = 0;
+  /** Seconds of doubled companion and familiar attack speed left from a Time Phantom. Not saved. */
+  private hasteSeconds = 0;
+  private readonly clock: () => number;
+  private readonly announced: Set<string>;
   /** Ally damage (companions and familiars) waiting for a living target; applied the next time one is alive. */
   private allyQueue: Decimal = ZERO;
 
-  constructor(options: { state?: GameState; cfg?: BalanceConfig; rng?: Rng } = {}) {
+  constructor(options: { state?: GameState; cfg?: BalanceConfig; rng?: Rng; now?: () => number } = {}) {
     this.cfg = options.cfg ?? BALANCE;
     this.state = options.state ?? createInitialState();
-    this.rng = options.rng ?? createRng((Date.now() ^ 0x9e3779b9) >>> 0);
+    this.clock = options.now ?? Date.now;
+    this.rng = options.rng ?? createRng((this.clock() ^ 0x9e3779b9) >>> 0);
     this.limiter = new TapLimiter(this.cfg.input.maxTapsPerSecond);
     this.nextUid = Math.max(1, this.state.nextItemUid);
+    this.announced = new Set(ACHIEVEMENTS.filter((a) => isAchievementUnlocked(a, this.state)).map((a) => a.id));
   }
 
   /** Spawns the first monster. Call once after construction or after loading a save. */
@@ -140,6 +155,7 @@ export class GameSimulation {
     this.state.monster = null;
     this.state.boss = { active: false, timeLeft: 0, duration: 0 };
     this.invalidate();
+    this.refreshPeriods();
     this.spawnNext();
   }
 
@@ -226,9 +242,12 @@ export class GameSimulation {
     this.limiter.refill(dt);
     this.tickMana(dt);
     this.tickAbilities(dt);
-    this.tickCompanions(dt);
-    this.tickFamiliar(dt);
+    const haste = this.hasteSeconds > 0 ? 2 : 1;
+    this.hasteSeconds = Math.max(0, this.hasteSeconds - dt);
+    this.tickCompanions(dt * haste);
+    this.tickFamiliar(dt * haste);
     this.flushAllyDamage();
+    this.tickBookkeeping(dt);
 
     const m = s.monster;
     if (!m) {
@@ -242,6 +261,13 @@ export class GameSimulation {
         m.phaseTimer = 0;
       }
     } else if (m.phase === 'alive') {
+      if (m.special) {
+        m.fleeTimer -= dt;
+        if (m.fleeTimer <= 0) {
+          this.fleeSpecial(m);
+          return;
+        }
+      }
       if (m.isBoss && s.boss.active) {
         s.boss.timeLeft = Math.max(0, s.boss.timeLeft - dt);
         if (s.boss.timeLeft <= 0) this.failBoss('timeout');
@@ -249,6 +275,19 @@ export class GameSimulation {
     } else if (m.phase === 'dying') {
       m.phaseTimer -= dt;
       if (m.phaseTimer <= 0) this.spawnNext();
+    }
+  }
+
+  private tickBookkeeping(dt: number): void {
+    this.questTimer += dt;
+    this.achievementTimer += dt;
+    if (this.questTimer >= 1) {
+      this.questTimer = 0;
+      this.refreshPeriods();
+    }
+    if (this.achievementTimer >= 1) {
+      this.achievementTimer = 0;
+      this.checkAchievements();
     }
   }
 
@@ -328,6 +367,7 @@ export class GameSimulation {
     const roll = rollTapDamage(this.guardianStats, this.rng);
     this.state.stats.taps++;
     if (roll.crit) this.state.stats.crits++;
+    this.recordQuest('taps', 1);
     return { ...roll, killed: this.applyDamage(roll.damage, roll.crit) };
   }
 
@@ -354,6 +394,7 @@ export class GameSimulation {
     s.gold = s.gold.add(reward);
     s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(reward);
     s.stats.kills++;
+    this.recordQuest('kills', 1);
     this.events.emit('monsterKilled', { monster: m, gold: reward });
 
     if (rollsItemDrop(this.rng, m.stage, m.isBoss, this.cfg)) this.grantItem(m.stage);
@@ -361,6 +402,7 @@ export class GameSimulation {
     if (m.isBoss) {
       s.boss = { active: false, timeLeft: 0, duration: 0 };
       s.stats.bossesDefeated++;
+      this.recordQuest('bosses', 1);
       if (this.rng() < this.cfg.familiars.bossEggChance) {
         s.eggs++;
         s.stats.eggsFound++;
@@ -373,6 +415,116 @@ export class GameSimulation {
     } else {
       s.killsThisStage = Math.min(this.cfg.stage.monstersPerStage, s.killsThisStage + 1);
     }
+    if (m.special) this.resolveSpecial(m.special, m.stage);
+  }
+
+  private resolveSpecial(kind: SpecialKind, stage: number): void {
+    const s = this.state;
+    const sp = this.cfg.specials;
+    s.stats.specialsDefeated++;
+    if (!s.specialsSeen.includes(kind)) s.specialsSeen.push(kind);
+    this.recordQuest('specials', 1);
+    switch (kind) {
+      case 'gildedMimic':
+        break;
+      case 'crystalMimic':
+        s.realmCrystals = s.realmCrystals.add(sp.crystalMimicCrystals * Math.max(1, Math.floor(stage / 10)));
+        this.grantItem(stage);
+        break;
+      case 'riftWalker':
+        for (let i = 0; i < sp.skipStages; i++) this.advanceStage();
+        break;
+      case 'manaWraith':
+        s.mana = this.derive().maxMana;
+        break;
+      case 'timePhantom':
+        this.hasteSeconds = sp.timePhantomHasteSeconds;
+        break;
+      case 'relicKeeper':
+        s.eggs += sp.relicKeeperEggs;
+        s.stats.eggsFound += sp.relicKeeperEggs;
+        s.shards = s.shards.add(1);
+        break;
+    }
+    this.events.emit('specialFound', { kind, stage });
+    this.events.emit('checkpoint', { reason: 'special' });
+  }
+
+  private fleeSpecial(m: MonsterState): void {
+    if (!m.special) return;
+    this.events.emit('monsterDespawned', { monster: m, reason: 'fled' });
+    this.events.emit('specialFled', { kind: m.special });
+    this.state.monster = null;
+    this.spawnNext();
+  }
+
+  private refreshPeriods(): void {
+    const keys = periodKeysAt(this.clock());
+    this.rollPeriod('daily', keys.daily);
+    this.rollPeriod('weekly', keys.weekly);
+  }
+
+  private rollPeriod(period: QuestPeriodId, key: string): void {
+    if (this.state.quests[period].key === key) return;
+    this.state.quests[period] = { ...emptyQuestPeriod(), key };
+  }
+
+  private recordQuest(kind: QuestKind, amount: number): void {
+    if (amount <= 0) return;
+    this.refreshPeriods();
+    const keys = periodKeysAt(this.clock());
+    for (const period of ['daily', 'weekly'] as const) {
+      const board = this.state.quests[period];
+      for (const quest of questsForPeriod(period, keys)) {
+        if (quest.kind !== kind) continue;
+        const before = board.progress[quest.id] ?? 0;
+        if (before >= quest.target) continue;
+        const after = Math.min(quest.target, before + amount);
+        board.progress[quest.id] = after;
+        if (after >= quest.target) this.events.emit('questCompleted', { id: quest.id, period });
+      }
+    }
+  }
+
+  /** Active quests for a period, with progress and claim state, for the Journal. */
+  questBoard(period: QuestPeriodId): { quest: QuestDef; progress: number; claimed: boolean }[] {
+    this.refreshPeriods();
+    const board = this.state.quests[period];
+    return questsForPeriod(period, periodKeysAt(this.clock())).map((quest) => ({
+      quest,
+      progress: Math.min(quest.target, board.progress[quest.id] ?? 0),
+      claimed: board.claimed.includes(quest.id),
+    }));
+  }
+
+  /** Pays the reward for a completed quest. Returns the crystals paid, or null if it cannot be claimed. */
+  claimQuest(period: QuestPeriodId, id: string): number | null {
+    const entry = this.questBoard(period).find((q) => q.quest.id === id);
+    if (!entry || entry.claimed || entry.progress < entry.quest.target) return null;
+    this.state.quests[period].claimed.push(id);
+    this.state.realmCrystals = this.state.realmCrystals.add(entry.quest.crystals);
+    this.state.stats.questsCompleted++;
+    this.checkAchievements();
+    this.events.emit('checkpoint', { reason: 'quest' });
+    return entry.quest.crystals;
+  }
+
+  /** Pays the reward for an unlocked achievement. Returns the crystals paid, or null if it cannot be claimed. */
+  claimAchievement(id: string): number | null {
+    const def = getAchievementDef(id);
+    if (!def || this.state.achievementsClaimed.includes(id) || !isAchievementUnlocked(def, this.state)) return null;
+    this.state.achievementsClaimed.push(id);
+    this.state.realmCrystals = this.state.realmCrystals.add(def.crystals);
+    this.events.emit('checkpoint', { reason: 'achievement' });
+    return def.crystals;
+  }
+
+  private checkAchievements(): void {
+    for (const def of ACHIEVEMENTS) {
+      if (this.announced.has(def.id) || !isAchievementUnlocked(def, this.state)) continue;
+      this.announced.add(def.id);
+      this.events.emit('achievementUnlocked', { id: def.id });
+    }
   }
 
   private grantItem(stage: number): void {
@@ -380,6 +532,7 @@ export class GameSimulation {
     const item = createItem({ uid: s.nextItemUid++, stage }, this.rng);
     s.stats.itemsFound++;
     if (item.rarity >= 2) s.stats.rareFinds++;
+    if (item.rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
     const overflow = s.inventory.length >= this.cfg.equipment.inventoryCap;
     if (!overflow) s.inventory.push(item);
     this.events.emit('itemFound', { item, overflow });
@@ -465,6 +618,7 @@ export class GameSimulation {
       cost: quote.cost,
       weaponTierChanged: this.weaponTierFor(this.state.guardianLevel) !== tierBefore,
     });
+    this.recordQuest('upgrades', 1);
     this.events.emit('checkpoint', { reason: 'purchase' });
     return quote;
   }
@@ -631,6 +785,7 @@ export class GameSimulation {
     const level = current + 1;
     s.familiars[def.id] = level;
     s.stats.familiarsHatched++;
+    this.recordQuest('hatches', 1);
     if (!s.equippedFamiliar) s.equippedFamiliar = def.id;
     this.invalidate();
     const hatch: FamiliarHatch = { familiarId: def.id, level, isNew: current === 0 };
@@ -666,6 +821,8 @@ export class GameSimulation {
       s.stats.kills += kills;
       s.stats.offlineKills += kills;
       s.killsThisStage = Math.min(this.cfg.stage.monstersPerStage, s.killsThisStage + kills);
+      this.recordQuest('kills', kills);
+      this.checkAchievements();
       this.events.emit('checkpoint', { reason: 'offline' });
     }
     return { elapsedSeconds, creditedSeconds: credited, capped, kills, gold };
@@ -797,6 +954,11 @@ export class GameSimulation {
     this.spawnRegular(this.cfg.stage.spawnSeconds);
   }
 
+  private rollSpecial(): SpecialKind | null {
+    if (this.rng() >= this.cfg.specials.spawnChance) return null;
+    return SPECIAL_KINDS[Math.floor(this.rng() * SPECIAL_KINDS.length) % SPECIAL_KINDS.length];
+  }
+
   private spawnRegular(spawnSeconds: number): void {
     const s = this.state;
     const realm = this.realm;
@@ -805,11 +967,14 @@ export class GameSimulation {
     const defId = pool[Math.floor(this.rng() * pool.length) % pool.length];
     this.lastRegularId = defId;
     const def = getMonsterDef(defId);
-    const hp = monsterHp(s.stage, this.cfg);
+    const special = this.rollSpecial();
+    const baseHp = monsterHp(s.stage, this.cfg);
+    const hp = special ? baseHp.mul(this.cfg.specials.hpMultiplier) : baseHp;
+    const goldReward = monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg);
     const monster: MonsterState = {
       uid: this.nextUid++,
       defId,
-      name: def.name,
+      name: special ? getSpecialDef(special)?.name ?? def.name : def.name,
       realmId: realm.id,
       isBoss: false,
       stage: s.stage,
@@ -817,8 +982,10 @@ export class GameSimulation {
       hp,
       phase: 'spawning',
       phaseTimer: spawnSeconds,
-      goldReward: monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg),
+      goldReward: special === 'gildedMimic' ? goldReward.mul(this.cfg.specials.gildedGoldMultiplier) : goldReward,
       rewarded: false,
+      special,
+      fleeTimer: special ? this.cfg.specials.fleeSeconds : 0,
     };
     s.monster = monster;
     this.events.emit('monsterSpawned', { monster });
@@ -842,6 +1009,8 @@ export class GameSimulation {
       phaseTimer: this.cfg.stage.bossSpawnSeconds,
       goldReward: bossGold(s.stage, this.guardianStats.goldMultiplier, this.cfg),
       rewarded: false,
+      special: null,
+      fleeTimer: 0,
     };
     s.monster = monster;
     const duration = this.cfg.stage.bossTimerSeconds;
