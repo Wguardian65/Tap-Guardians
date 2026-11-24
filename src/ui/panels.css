@@ -1006,3 +1006,8 @@
   color: #ffe0b0;
   background: rgba(255, 179, 71, 0.08);
 }
+
+.trial-card h3,
+.trail-card h3 {
+  margin: 0;
+}
