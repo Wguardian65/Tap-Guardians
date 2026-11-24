@@ -1,0 +1,141 @@
+import type { StatKey } from './stats';
+
+export const SLOTS = ['weapon', 'helmet', 'armor', 'aura', 'attackEffect'] as const;
+export type Slot = (typeof SLOTS)[number];
+
+export interface SlotInfo {
+  label: string;
+  primary: StatKey;
+  primaryBase: number;
+  icon: 'sword' | 'shield' | 'armor' | 'aura' | 'trail';
+}
+
+export const SLOT_INFO: Record<Slot, SlotInfo> = {
+  weapon: { label: 'Weapon', primary: 'tapDamage', primaryBase: 0.2, icon: 'sword' },
+  helmet: { label: 'Helmet', primary: 'critChance', primaryBase: 0.006, icon: 'shield' },
+  armor: { label: 'Armor', primary: 'companionDamage', primaryBase: 0.15, icon: 'armor' },
+  aura: { label: 'Aura', primary: 'goldGain', primaryBase: 0.1, icon: 'aura' },
+  attackEffect: { label: 'Attack effect', primary: 'familiarDamage', primaryBase: 0.12, icon: 'trail' },
+};
+
+export interface Rarity {
+  id: string;
+  label: string;
+  color: string;
+  primaryMultiplier: number;
+  secondaries: number;
+  /** Relative drop weight. */
+  weight: number;
+  /** Gold received when selling, relative to the base monster gold of the item's level. */
+  sellMultiplier: number;
+  /** Crafting fragments needed to forge an item of this rarity. */
+  craftCost: number;
+}
+
+export const RARITIES: Rarity[] = [
+  { id: 'common', label: 'Common', color: '#9aa0a6', primaryMultiplier: 1, secondaries: 0, weight: 600, sellMultiplier: 2, craftCost: 8 },
+  { id: 'uncommon', label: 'Uncommon', color: '#6fd27a', primaryMultiplier: 1.6, secondaries: 1, weight: 250, sellMultiplier: 6, craftCost: 24 },
+  { id: 'rare', label: 'Rare', color: '#5aa8ff', primaryMultiplier: 2.6, secondaries: 1, weight: 110, sellMultiplier: 20, craftCost: 72 },
+  { id: 'epic', label: 'Epic', color: '#b67cff', primaryMultiplier: 4.2, secondaries: 2, weight: 40, sellMultiplier: 70, craftCost: 216 },
+  { id: 'legendary', label: 'Legendary', color: '#ffc94a', primaryMultiplier: 7, secondaries: 2, weight: 12, sellMultiplier: 300, craftCost: 648 },
+  { id: 'mythic', label: 'Mythic', color: '#ff4f5e', primaryMultiplier: 12, secondaries: 3, weight: 3, sellMultiplier: 1400, craftCost: 1944 },
+  { id: 'divine', label: 'Divine', color: '#ff9bf0', primaryMultiplier: 25, secondaries: 3, weight: 1, sellMultiplier: 8000, craftCost: 5832 },
+];
+
+export const RARITY_INDEX = new Map(RARITIES.map((r, i) => [r.id, i]));
+
+/** Secondary bonus magnitude before rarity scaling. */
+export const SECONDARY_BASE: Partial<Record<StatKey, number>> = {
+  tapDamage: 0.04,
+  allDamage: 0.02,
+  critChance: 0.004,
+  critDamage: 0.08,
+  goldGain: 0.04,
+  companionDamage: 0.04,
+  familiarDamage: 0.05,
+  attackSpeed: 0.03,
+  manaRegen: 0.05,
+  maxMana: 0.05,
+  abilityPower: 0.05,
+  abilityDuration: 0.05,
+  shardGain: 0.03,
+  relicPower: 0.04,
+};
+
+export interface ItemBase {
+  id: string;
+  name: string;
+  slot: Slot;
+  setId: string | null;
+  lore: string;
+}
+
+export const ITEM_BASES: ItemBase[] = [
+  { id: 'greatsword', name: 'Greatsword', slot: 'weapon', setId: null, lore: 'Heavy enough to split a door and the thing behind it.' },
+  { id: 'war-glaive', name: 'War Glaive', slot: 'weapon', setId: null, lore: 'Issued to the last wardens of the Frostveil.' },
+  { id: 'shardedge', name: 'Shardedge', slot: 'weapon', setId: null, lore: 'Cut from a living crystal and never fully dulled.' },
+  { id: 'dawn-blade', name: 'Dawnforged Blade', slot: 'weapon', setId: 'dawnforged', lore: 'Hammered at first light and quenched in river water.' },
+  { id: 'moon-saber', name: 'Moonwoven Saber', slot: 'weapon', setId: 'moonwoven', lore: 'Its edge shimmers when the moon is hidden.' },
+  { id: 'iron-helm', name: 'Iron Helm', slot: 'helmet', setId: null, lore: 'Dented, dependable and warm to the touch.' },
+  { id: 'visor', name: 'Ashen Visor', slot: 'helmet', setId: null, lore: 'Eye slits that glow faintly in the dark.' },
+  { id: 'dawn-helm', name: 'Dawnforged Helm', slot: 'helmet', setId: 'dawnforged', lore: 'A crest of sunlight worn over the brow.' },
+  { id: 'moon-circlet', name: 'Moonwoven Circlet', slot: 'helmet', setId: 'moonwoven', lore: 'Silver thread that hums with a lullaby.' },
+  { id: 'ancient-plate', name: 'Ancient Plate', slot: 'armor', setId: null, lore: 'Pre-shatter steel, older than any kingdom.' },
+  { id: 'watch-mail', name: 'Mail of the Watch', slot: 'armor', setId: null, lore: 'Rings still bearing the sigils of the gatehouse.' },
+  { id: 'dawn-plate', name: 'Dawnforged Plate', slot: 'armor', setId: 'dawnforged', lore: 'Every plate was cut with a prayer.' },
+  { id: 'moon-mantle', name: 'Moonwoven Mantle', slot: 'armor', setId: 'moonwoven', lore: 'Light falls through it like water through reeds.' },
+  { id: 'ember-aura', name: 'Ember Aura', slot: 'aura', setId: null, lore: 'A halo of warm embers that never burn out.' },
+  { id: 'frost-halo', name: 'Frost Halo', slot: 'aura', setId: null, lore: 'Cold enough to make the air ring.' },
+  { id: 'gilded-nimbus', name: 'Gilded Nimbus', slot: 'aura', setId: null, lore: 'Gold dust drifts from it, though no one has found the source.' },
+  { id: 'azure-arc', name: 'Azure Arc Trail', slot: 'attackEffect', setId: null, lore: 'A cyan arc left hanging in the air after each swing.' },
+  { id: 'storm-streak', name: 'Storm Streak', slot: 'attackEffect', setId: null, lore: 'Thunder follows the blade a heartbeat late.' },
+  { id: 'void-rift', name: 'Void Rift Trail', slot: 'attackEffect', setId: null, lore: 'Each swing tears a hairline of starless dark.' },
+];
+
+const BASE_BY_ID = new Map(ITEM_BASES.map((b) => [b.id, b]));
+
+export function getItemBase(id: string): ItemBase | undefined {
+  return BASE_BY_ID.get(id);
+}
+
+export interface SetBonus {
+  stat: StatKey;
+  value: number;
+}
+
+export interface SetDef {
+  id: string;
+  name: string;
+  lore: string;
+  /** One item per slot listed here completes the set. */
+  slots: Slot[];
+  /** Active while every slot in `slots` holds an item from this set. */
+  bonuses: SetBonus[];
+}
+
+export const SETS: SetDef[] = [
+  {
+    id: 'dawnforged',
+    name: 'Dawnforged',
+    lore: 'Armour of the first light, worn by the guardians who rose at dawn.',
+    slots: ['weapon', 'helmet', 'armor'],
+    bonuses: [
+      { stat: 'tapDamage', value: 0.25 },
+      { stat: 'allDamage', value: 0.05 },
+    ],
+  },
+  {
+    id: 'moonwoven',
+    name: 'Moonwoven',
+    lore: 'Silver thread spun by a moon that has not yet fallen.',
+    slots: ['weapon', 'helmet', 'armor'],
+    bonuses: [
+      { stat: 'critChance', value: 0.03 },
+      { stat: 'critDamage', value: 0.5 },
+    ],
+  },
+];
+
+export function getSetDef(id: string): SetDef | undefined {
+  return SETS.find((s) => s.id === id);
+}

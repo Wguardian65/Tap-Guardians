@@ -1,6 +1,6 @@
 /**
  * Every tunable number that drives combat, stages and the economy lives here.
- * Formulas in src/economy and src/combat read from this object; nothing else should hardcode balance values.
+ * Formulas in src/economy and src/systems read from this object; nothing else should hardcode balance values.
  */
 export interface BalanceConfig {
   stage: {
@@ -42,6 +42,86 @@ export interface BalanceConfig {
     maxLevel: number;
     /** Guardian levels at which the weapon visibly upgrades. */
     weaponTierLevels: number[];
+  };
+  companions: {
+    /** Damage per second of a tier-0 companion at level 1, before attack speed and damage bonuses. */
+    dpsBase: number;
+    /** Each recruitment tier multiplies companion damage by this. */
+    dpsTierGrowth: number;
+    /** Damage per second grows by this factor per level. */
+    levelGrowth: number;
+    /** Seconds between companion strikes at base attack speed. */
+    strikeSeconds: number;
+    recruitBase: number;
+    /** Each recruitment tier multiplies the recruit cost by this. */
+    recruitTierGrowth: number;
+    /** Upgrade cost for level 1 → 2 as a fraction of the recruit cost. */
+    upgradeFraction: number;
+    upgradeGrowth: number;
+  };
+  abilities: {
+    manaBase: number;
+    manaPerLevel: number;
+    regenBase: number;
+    regenPerLevel: number;
+  };
+  equipment: {
+    regularDropChance: number;
+    bossDropChance: number;
+    /** A guaranteed item drops from a boss whenever the stage number is a multiple of this. */
+    milestoneEvery: number;
+    inventoryCap: number;
+    /** Crafting fragments awarded per boss defeat, plus one per this many stages. */
+    bossFragments: number;
+    fragmentsPerStages: number;
+  };
+  familiars: {
+    strikeSeconds: number;
+    /** Familiar strike damage as a fraction of tap damage at level 1. */
+    damageFraction: number;
+    /** Extra strike damage per familiar level above 1, as a fraction. */
+    levelDamage: number;
+    bossEggChance: number;
+    maxLevel: number;
+  };
+  specials: {
+    /** Chance that a regular spawn is a special encounter. */
+    spawnChance: number;
+    /** Seconds a special encounter stays before fleeing with no reward. */
+    fleeSeconds: number;
+    hpMultiplier: number;
+    gildedGoldMultiplier: number;
+    skipStages: number;
+    /** Realm Crystals dropped by a crystal mimic, per stage divided by ten. */
+    crystalMimicCrystals: number;
+    relicKeeperEggs: number;
+    timePhantomHasteSeconds: number;
+  };
+  rebirth: {
+    /** Stage that must be reached before Rebirth is offered. */
+    stage: number;
+    allDamagePerRebirth: number;
+    goldPerRebirth: number;
+    shardStageDivisor: number;
+    shardExponent: number;
+  };
+  offline: {
+    capHours: number;
+    /** Share of the live kill rate that companions keep up while the game is closed. */
+    efficiency: number;
+    minSeconds: number;
+    maxKillsPerSecond: number;
+  };
+  skillPoints: {
+    /** One skill point for each new highest stage that is a multiple of this. */
+    everyStages: number;
+    rebirthBonus: number;
+  };
+  trials: {
+    realmSeconds: number;
+    voidSeconds: number;
+    voidHpMultiplier: number;
+    voidGoldMultiplier: number;
   };
   input: {
     /** Taps per second above this are ignored, to blunt autoclickers and accidental double dispatch. */
@@ -89,6 +169,70 @@ export const BALANCE: BalanceConfig = {
     baseCritMultiplier: 2.5,
     maxLevel: 1_000_000,
     weaponTierLevels: [25, 75, 150],
+  },
+  companions: {
+    dpsBase: 0.6,
+    dpsTierGrowth: 2.4,
+    levelGrowth: 1.11,
+    strikeSeconds: 1.4,
+    recruitBase: 40,
+    recruitTierGrowth: 6,
+    upgradeFraction: 0.3,
+    upgradeGrowth: 1.1,
+  },
+  abilities: {
+    manaBase: 50,
+    manaPerLevel: 5,
+    regenBase: 2,
+    regenPerLevel: 0.02,
+  },
+  equipment: {
+    regularDropChance: 0.03,
+    bossDropChance: 0.7,
+    milestoneEvery: 10,
+    inventoryCap: 150,
+    bossFragments: 1,
+    fragmentsPerStages: 10,
+  },
+  familiars: {
+    strikeSeconds: 2.2,
+    damageFraction: 0.6,
+    levelDamage: 0.1,
+    bossEggChance: 0.25,
+    maxLevel: 100,
+  },
+  specials: {
+    spawnChance: 0.02,
+    fleeSeconds: 12,
+    hpMultiplier: 3,
+    gildedGoldMultiplier: 5,
+    skipStages: 2,
+    crystalMimicCrystals: 1,
+    relicKeeperEggs: 2,
+    timePhantomHasteSeconds: 20,
+  },
+  rebirth: {
+    stage: 60,
+    allDamagePerRebirth: 0.2,
+    goldPerRebirth: 0.15,
+    shardStageDivisor: 10,
+    shardExponent: 1.5,
+  },
+  offline: {
+    capHours: 8,
+    efficiency: 0.5,
+    minSeconds: 60,
+    maxKillsPerSecond: 0.5,
+  },
+  skillPoints: {
+    everyStages: 5,
+    rebirthBonus: 1,
+  },
+  trials: {
+    realmSeconds: 900,
+    voidSeconds: 600,
+    voidHpMultiplier: 2,
+    voidGoldMultiplier: 3,
   },
   input: {
     maxTapsPerSecond: 20,

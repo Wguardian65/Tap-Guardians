@@ -1,11 +1,24 @@
+import { getAbilityDef } from '../content/abilities';
+import { COMPANIONS } from '../content/companions';
+import { getItemBase, RARITIES, SLOTS, type Slot } from '../content/equipment';
+import { STAT_KEYS, type StatKey } from '../content/stats';
 import { parseDecimal, serializeDecimal } from '../core/bignum';
 import { hashString } from '../core/rng';
-import { createInitialState, defaultSettings, type GameState, type Settings } from '../simulation/state';
+import {
+  createInitialState,
+  defaultSettings,
+  emptyStats,
+  type AbilityRuntime,
+  type GameState,
+  type Item,
+  type ItemStat,
+  type Settings,
+} from '../simulation/state';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /** Serialized, versioned shape. Large numbers are stored as strings so nothing passes through float64. */
-export interface SaveDataV1 {
+export interface SaveDataV2 {
   stage: number;
   highestStage: number;
   killsThisStage: number;
@@ -14,6 +27,13 @@ export interface SaveDataV1 {
   gold: string;
   realmCrystals: string;
   guardianLevel: number;
+  companions: Record<string, number>;
+  mana: number;
+  inventory: Item[];
+  equipped: Partial<Record<Slot, Item>>;
+  nextItemUid: number;
+  fragments: string;
+  abilities: Record<string, AbilityRuntime>;
   stats: {
     taps: number;
     kills: number;
@@ -22,6 +42,11 @@ export interface SaveDataV1 {
     crits: number;
     totalGoldEarned: string;
     playTimeSeconds: number;
+    itemsFound: number;
+    rareFinds: number;
+    itemsCrafted: number;
+    companionStrikes: number;
+    abilitiesUsed: number;
   };
   settings: Settings;
   createdAt: number;
@@ -42,7 +67,7 @@ export function checksumOf(data: unknown): string {
   return hashString(JSON.stringify(data)).toString(16);
 }
 
-export function toSaveData(state: GameState): SaveDataV1 {
+export function toSaveData(state: GameState): SaveDataV2 {
   return {
     stage: state.stage,
     highestStage: state.highestStage,
@@ -52,6 +77,13 @@ export function toSaveData(state: GameState): SaveDataV1 {
     gold: serializeDecimal(state.gold),
     realmCrystals: serializeDecimal(state.realmCrystals),
     guardianLevel: state.guardianLevel,
+    companions: { ...state.companions },
+    mana: state.mana,
+    inventory: structuredClone(state.inventory),
+    equipped: structuredClone(state.equipped),
+    nextItemUid: state.nextItemUid,
+    fragments: serializeDecimal(state.fragments),
+    abilities: structuredClone(state.abilities),
     stats: {
       taps: state.stats.taps,
       kills: state.stats.kills,
@@ -60,6 +92,11 @@ export function toSaveData(state: GameState): SaveDataV1 {
       crits: state.stats.crits,
       totalGoldEarned: serializeDecimal(state.stats.totalGoldEarned),
       playTimeSeconds: state.stats.playTimeSeconds,
+      itemsFound: state.stats.itemsFound,
+      rareFinds: state.stats.rareFinds,
+      itemsCrafted: state.stats.itemsCrafted,
+      companionStrikes: state.stats.companionStrikes,
+      abilitiesUsed: state.stats.abilitiesUsed,
     },
     settings: { ...state.settings },
     createdAt: state.createdAt,
@@ -81,7 +118,26 @@ export function encodeSave(state: GameState, now = Date.now()): string {
 type Migration = (data: Record<string, unknown>) => Record<string, unknown>;
 
 /** migrations[n] upgrades a version-n payload to version n+1. */
-export const MIGRATIONS: Record<number, Migration> = {};
+export const MIGRATIONS: Record<number, Migration> = {
+  1: (data) => ({
+    ...data,
+    companions: {},
+    mana: 0,
+    inventory: [],
+    equipped: {},
+    nextItemUid: 1,
+    fragments: '0',
+    abilities: {},
+    stats: {
+      ...(typeof data.stats === 'object' && data.stats !== null ? data.stats : {}),
+      itemsFound: 0,
+      rareFinds: 0,
+      itemsCrafted: 0,
+      companionStrikes: 0,
+      abilitiesUsed: 0,
+    },
+  }),
+};
 
 export function migrate(
   data: Record<string, unknown>,
@@ -118,22 +174,81 @@ function dec(v: unknown, field: string) {
   return d;
 }
 
+function bool(v: unknown, field: string): boolean {
+  if (typeof v !== 'boolean') throw new SaveError(`Invalid ${field}`);
+  return v;
+}
+
+const MAX_INVENTORY = 1000;
+
+function decodeStat(raw: unknown, field: string): ItemStat {
+  if (!isObj(raw)) throw new SaveError(`Invalid ${field}`);
+  if (typeof raw.stat !== 'string' || !(STAT_KEYS as readonly string[]).includes(raw.stat)) {
+    throw new SaveError(`Invalid ${field}.stat`);
+  }
+  return { stat: raw.stat as StatKey, value: finite(raw.value, `${field}.value`) };
+}
+
+function decodeItem(raw: unknown, field: string): Item {
+  if (!isObj(raw)) throw new SaveError(`Invalid ${field}`);
+  const base = typeof raw.baseId === 'string' ? getItemBase(raw.baseId) : undefined;
+  if (!base) throw new SaveError(`Unknown item in ${field}`);
+  if (raw.slot !== base.slot) throw new SaveError(`Item slot mismatch in ${field}`);
+  if (!Array.isArray(raw.secondaries) || raw.secondaries.length > 5) throw new SaveError(`Invalid ${field}.secondaries`);
+  return {
+    uid: int(raw.uid, `${field}.uid`, 1),
+    baseId: base.id,
+    slot: base.slot,
+    rarity: int(raw.rarity, `${field}.rarity`, 0, RARITIES.length - 1),
+    level: int(raw.level, `${field}.level`, 1, 1_000_000_000),
+    primary: decodeStat(raw.primary, `${field}.primary`),
+    secondaries: raw.secondaries.map((s, i) => decodeStat(s, `${field}.secondaries[${i}]`)),
+    setId: base.setId,
+    locked: bool(raw.locked, `${field}.locked`),
+  };
+}
+
 /** Settings are user preferences: invalid or missing entries fall back to defaults instead of failing the load. */
 export function sanitizeSettings(raw: unknown): Settings {
   const d = defaultSettings();
   if (!isObj(raw)) return d;
-  const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
+  const flag = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
   const vol = (v: unknown, fallback: number) =>
     typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback;
   return {
-    screenShake: bool(raw.screenShake, d.screenShake),
-    reducedEffects: bool(raw.reducedEffects, d.reducedEffects),
-    damageNumbers: bool(raw.damageNumbers, d.damageNumbers),
+    screenShake: flag(raw.screenShake, d.screenShake),
+    reducedEffects: flag(raw.reducedEffects, d.reducedEffects),
+    damageNumbers: flag(raw.damageNumbers, d.damageNumbers),
     sfxVolume: vol(raw.sfxVolume, d.sfxVolume),
     musicVolume: vol(raw.musicVolume, d.musicVolume),
     notation: raw.notation === 'scientific' ? 'scientific' : 'letters',
-    autoBoss: bool(raw.autoBoss, d.autoBoss),
+    autoBoss: flag(raw.autoBoss, d.autoBoss),
   };
+}
+
+function decodeCompanions(raw: unknown): Record<string, number> {
+  if (!isObj(raw)) throw new SaveError('Invalid companions');
+  const known = new Set(COMPANIONS.map((c) => c.id));
+  const out: Record<string, number> = {};
+  for (const [id, level] of Object.entries(raw)) {
+    if (!known.has(id)) throw new SaveError(`Unknown companion ${id}`);
+    out[id] = int(level, `companions.${id}`, 1, 1_000_000_000);
+  }
+  return out;
+}
+
+function decodeAbilities(raw: unknown): Record<string, AbilityRuntime> {
+  if (!isObj(raw)) throw new SaveError('Invalid abilities');
+  const out: Record<string, AbilityRuntime> = {};
+  for (const [id, value] of Object.entries(raw)) {
+    if (!getAbilityDef(id)) throw new SaveError(`Unknown ability ${id}`);
+    if (!isObj(value)) throw new SaveError(`Invalid ability ${id}`);
+    out[id] = {
+      cooldown: finite(value.cooldown, `abilities.${id}.cooldown`),
+      active: finite(value.active, `abilities.${id}.active`),
+    };
+  }
+  return out;
 }
 
 export function decodeSave(raw: string, maxGuardianLevel: number, monstersPerStage: number): GameState {
@@ -159,13 +274,30 @@ export function decodeSave(raw: string, maxGuardianLevel: number, monstersPerSta
   state.highestStage = int(data.highestStage, 'highestStage', 1, 1_000_000_000);
   if (state.highestStage < state.stage) state.highestStage = state.stage;
   state.killsThisStage = int(data.killsThisStage, 'killsThisStage', 0, monstersPerStage);
-  if (typeof data.bossFailed !== 'boolean') throw new SaveError('Invalid bossFailed');
-  state.bossFailed = data.bossFailed;
+  state.bossFailed = bool(data.bossFailed, 'bossFailed');
   state.farmKillsSinceFail = int(data.farmKillsSinceFail, 'farmKillsSinceFail', 0);
   state.gold = dec(data.gold, 'gold');
   state.realmCrystals = dec(data.realmCrystals, 'realmCrystals');
   state.guardianLevel = int(data.guardianLevel, 'guardianLevel', 1, maxGuardianLevel);
+  state.companions = decodeCompanions(data.companions);
+  state.mana = finite(data.mana, 'mana');
+  if (!Array.isArray(data.inventory) || data.inventory.length > MAX_INVENTORY) throw new SaveError('Invalid inventory');
+  state.inventory = data.inventory.map((item, i) => decodeItem(item, `inventory[${i}]`));
+  if (!isObj(data.equipped)) throw new SaveError('Invalid equipped');
+  const equipped: Partial<Record<Slot, Item>> = {};
+  for (const [slot, item] of Object.entries(data.equipped)) {
+    if (!(SLOTS as readonly string[]).includes(slot)) throw new SaveError(`Unknown slot ${slot}`);
+    const decoded = decodeItem(item, `equipped.${slot}`);
+    if (decoded.slot !== slot) throw new SaveError(`Item in wrong slot ${slot}`);
+    equipped[slot as Slot] = decoded;
+  }
+  state.equipped = equipped;
+  const uids = [...state.inventory, ...Object.values(equipped)].map((i) => i?.uid ?? 0);
+  state.nextItemUid = Math.max(int(data.nextItemUid, 'nextItemUid', 1), ...uids.map((u) => u + 1));
+  state.fragments = dec(data.fragments, 'fragments');
+  state.abilities = decodeAbilities(data.abilities);
   state.stats = {
+    ...emptyStats(),
     taps: int(stats.taps, 'stats.taps', 0),
     kills: int(stats.kills, 'stats.kills', 0),
     bossesDefeated: int(stats.bossesDefeated, 'stats.bossesDefeated', 0),
@@ -173,6 +305,11 @@ export function decodeSave(raw: string, maxGuardianLevel: number, monstersPerSta
     crits: int(stats.crits, 'stats.crits', 0),
     totalGoldEarned: dec(stats.totalGoldEarned, 'stats.totalGoldEarned'),
     playTimeSeconds: finite(stats.playTimeSeconds, 'stats.playTimeSeconds'),
+    itemsFound: int(stats.itemsFound, 'stats.itemsFound', 0),
+    rareFinds: int(stats.rareFinds, 'stats.rareFinds', 0),
+    itemsCrafted: int(stats.itemsCrafted, 'stats.itemsCrafted', 0),
+    companionStrikes: int(stats.companionStrikes, 'stats.companionStrikes', 0),
+    abilitiesUsed: int(stats.abilitiesUsed, 'stats.abilitiesUsed', 0),
   };
   state.settings = sanitizeSettings(data.settings);
   state.createdAt = finite(data.createdAt, 'createdAt');

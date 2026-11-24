@@ -14,6 +14,9 @@ export type Sfx =
   | 'bossFail'
   | 'stageClear'
   | 'realm'
+  | 'ability'
+  | 'discovery'
+  | 'companion'
   | 'ui'
   | 'denied';
 
@@ -193,6 +196,17 @@ export class AudioEngine {
       }
       case 'upgrade':
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone('triangle', f, t + i * 0.045, 0.005, 0.2, 0.18, bus));
+        break;
+      case 'ability':
+        [392, 523.25, 783.99].forEach((f, i) => this.tone('sine', f, t + i * 0.05, 0.01, 0.22, 0.35, bus));
+        this.noise(t, 0.4, 0.12, 'highpass', 2400, 6000, 1);
+        break;
+      case 'discovery':
+        [659.25, 830.61, 987.77, 1318.5].forEach((f, i) => this.tone('triangle', f, t + i * 0.07, 0.008, 0.2, 0.3, bus));
+        break;
+      case 'companion':
+        this.tone('triangle', 440, t, 0.005, 0.15, 0.2, bus);
+        this.tone('triangle', 660, t + 0.08, 0.005, 0.15, 0.25, bus);
         break;
       case 'bossAppear':
         this.tone('sawtooth', 55, t, 0.08, 0.35, 1.3, bus, 41);

@@ -23,13 +23,18 @@ export function bossGold(stage: number, goldMultiplier: Decimal | number = 1, cf
   return monsterGold(stage, goldMultiplier, cfg).mul(cfg.gold.bossGoldMultiplier).ceil();
 }
 
-/** Multipliers contributed by systems outside the Guardian's level (equipment, familiars, relics, paths). */
+/** Multipliers contributed by systems outside the Guardian's level (equipment, companions, abilities, paths...). */
 export interface StatModifiers {
   tapDamageMultiplier: Decimal;
   allDamageMultiplier: Decimal;
   goldMultiplier: Decimal;
   critChanceBonus: number;
   critMultiplierBonus: number;
+  guaranteedCrits: boolean;
+  companionMultiplier: Decimal;
+  attackSpeedMultiplier: number;
+  maxManaMultiplier: number;
+  manaRegenMultiplier: number;
 }
 
 export function neutralModifiers(): StatModifiers {
@@ -39,6 +44,11 @@ export function neutralModifiers(): StatModifiers {
     goldMultiplier: new Decimal(1),
     critChanceBonus: 0,
     critMultiplierBonus: 0,
+    guaranteedCrits: false,
+    companionMultiplier: new Decimal(1),
+    attackSpeedMultiplier: 1,
+    maxManaMultiplier: 1,
+    manaRegenMultiplier: 1,
   };
 }
 
@@ -72,7 +82,7 @@ export function computeGuardianStats(
   return {
     level,
     tapDamage,
-    critChance: Math.min(1, cfg.guardian.baseCritChance + mods.critChanceBonus),
+    critChance: mods.guaranteedCrits ? 1 : Math.min(1, cfg.guardian.baseCritChance + mods.critChanceBonus),
     critMultiplier: cfg.guardian.baseCritMultiplier + mods.critMultiplierBonus,
     allDamageMultiplier: mods.allDamageMultiplier,
     goldMultiplier: mods.goldMultiplier,

@@ -1,5 +1,7 @@
 import { Decimal } from '../core/bignum';
 import type { Notation } from '../core/format';
+import type { Slot } from '../content/equipment';
+import type { StatKey } from '../content/stats';
 
 export interface Settings {
   screenShake: boolean;
@@ -50,6 +52,33 @@ export interface BossState {
   duration: number;
 }
 
+export interface ItemStat {
+  stat: StatKey;
+  value: number;
+}
+
+/** A piece of equipment. Values are fractional bonuses (0.2 means +20%) fixed when the item is created. */
+export interface Item {
+  uid: number;
+  baseId: string;
+  slot: Slot;
+  /** Index into RARITIES. */
+  rarity: number;
+  /** Stage the item was found at; scales its sell value. */
+  level: number;
+  primary: ItemStat;
+  secondaries: ItemStat[];
+  setId: string | null;
+  locked: boolean;
+}
+
+export interface AbilityRuntime {
+  /** Seconds until the ability can be used again. */
+  cooldown: number;
+  /** Seconds the ability's effect remains active. */
+  active: number;
+}
+
 export interface Stats {
   taps: number;
   kills: number;
@@ -58,6 +87,11 @@ export interface Stats {
   crits: number;
   totalGoldEarned: Decimal;
   playTimeSeconds: number;
+  itemsFound: number;
+  rareFinds: number;
+  itemsCrafted: number;
+  companionStrikes: number;
+  abilitiesUsed: number;
 }
 
 /** Everything the simulation owns. Rendering and UI read from this, they never write to it. */
@@ -72,11 +106,36 @@ export interface GameState {
   gold: Decimal;
   realmCrystals: Decimal;
   guardianLevel: number;
+  /** Companion id → level. Present means recruited. */
+  companions: Record<string, number>;
+  mana: number;
+  inventory: Item[];
+  equipped: Partial<Record<Slot, Item>>;
+  nextItemUid: number;
+  fragments: Decimal;
+  abilities: Record<string, AbilityRuntime>;
   monster: MonsterState | null;
   boss: BossState;
   stats: Stats;
   settings: Settings;
   createdAt: number;
+}
+
+export function emptyStats(): Stats {
+  return {
+    taps: 0,
+    kills: 0,
+    bossesDefeated: 0,
+    bossesFailed: 0,
+    crits: 0,
+    totalGoldEarned: new Decimal(0),
+    playTimeSeconds: 0,
+    itemsFound: 0,
+    rareFinds: 0,
+    itemsCrafted: 0,
+    companionStrikes: 0,
+    abilitiesUsed: 0,
+  };
 }
 
 export function createInitialState(now = Date.now()): GameState {
@@ -89,17 +148,16 @@ export function createInitialState(now = Date.now()): GameState {
     gold: new Decimal(0),
     realmCrystals: new Decimal(0),
     guardianLevel: 1,
+    companions: {},
+    mana: 0,
+    inventory: [],
+    equipped: {},
+    nextItemUid: 1,
+    fragments: new Decimal(0),
+    abilities: {},
     monster: null,
     boss: { active: false, timeLeft: 0, duration: 0 },
-    stats: {
-      taps: 0,
-      kills: 0,
-      bossesDefeated: 0,
-      bossesFailed: 0,
-      crits: 0,
-      totalGoldEarned: new Decimal(0),
-      playTimeSeconds: 0,
-    },
+    stats: emptyStats(),
     settings: defaultSettings(),
     createdAt: now,
   };

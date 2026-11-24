@@ -1,6 +1,7 @@
 import { AudioEngine } from '../audio/AudioEngine';
 import { BALANCE } from '../config/balance';
 import { Emitter } from '../core/events';
+import type { Slot } from '../content/equipment';
 import type { BuyMode } from '../economy/formulas';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
 import type { StorageAdapter } from '../persistence/storage';
@@ -97,6 +98,58 @@ export class GameController {
 
   retreatFromBoss(): boolean {
     return this.sim.retreatFromBoss();
+  }
+
+  recruitCompanion(id: string): boolean {
+    const ok = this.sim.recruitCompanion(id);
+    this.audio.play(ok ? 'upgrade' : 'denied');
+    return ok;
+  }
+
+  upgradeCompanion(id: string): boolean {
+    const ok = this.sim.upgradeCompanion(id);
+    this.audio.play(ok ? 'upgrade' : 'denied');
+    return ok;
+  }
+
+  useAbility(id: string): boolean {
+    const ok = this.sim.useAbility(id);
+    this.audio.play(ok ? 'ability' : 'denied');
+    return ok;
+  }
+
+  equipItem(uid: number): boolean {
+    const ok = this.sim.equipItem(uid);
+    this.audio.play(ok ? 'ui' : 'denied');
+    return ok;
+  }
+
+  unequipSlot(slot: Slot): boolean {
+    const ok = this.sim.unequipSlot(slot);
+    this.audio.play(ok ? 'ui' : 'denied');
+    return ok;
+  }
+
+  sellItem(uid: number): boolean {
+    const gold = this.sim.sellItem(uid);
+    this.audio.play(gold ? 'coin' : 'denied');
+    return gold !== null;
+  }
+
+  sellUnlocked(maxRarity: number): number {
+    const { count } = this.sim.sellUnlocked(maxRarity);
+    this.audio.play(count > 0 ? 'coin' : 'denied');
+    return count;
+  }
+
+  toggleLock(uid: number): boolean {
+    return this.sim.toggleLock(uid);
+  }
+
+  craftItem(rarity: number): boolean {
+    const ok = this.sim.craftItem(rarity);
+    this.audio.play(ok ? 'discovery' : 'denied');
+    return ok;
   }
 
   updateSettings(patch: Partial<Settings>): void {

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BALANCE } from '../config/balance';
+import { COMPANIONS, companionArtDef } from '../content/companions';
 import { getMonsterDef } from '../content/monsters';
 import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
 import type { RealmDef } from '../content/types';
@@ -38,6 +39,8 @@ export class BattleScene extends Phaser.Scene {
   private unsubscribers: (() => void)[] = [];
   private dimmer!: Phaser.GameObjects.Rectangle;
   private loadingRealms = new Set<string>();
+  private companionActors = new Map<string, MonsterActor>();
+  private lastHitSoundAt = 0;
 
   constructor() {
     super('battle');
@@ -77,6 +80,7 @@ export class BattleScene extends Phaser.Scene {
     this.scale.on('resize', () => this.layout());
     this.ui.onLayoutChange(() => this.layout());
     this.layout();
+    this.syncCompanions();
 
     this.bindSimulation();
     this.unsubscribers.push(
@@ -111,6 +115,9 @@ export class BattleScene extends Phaser.Scene {
       ev.on('monsterDamaged', ({ monster, amount, crit }) => this.onDamaged(monster, amount.toString(), crit)),
       ev.on('monsterKilled', ({ monster }) => this.onKilled(monster)),
       ev.on('monsterDespawned', ({ monster }) => this.onDespawned(monster)),
+      ev.on('companionStrike', ({ companionId }) => this.onCompanionStrike(companionId)),
+      ev.on('companionChanged', () => this.syncCompanions()),
+      ev.on('abilityUsed', () => this.onAbilityUsed()),
       ev.on('bossStarted', ({ monster }) => this.onBossStarted(monster)),
       ev.on('bossFailed', ({ reason }) => this.onBossFailed(reason)),
       ev.on('stageAdvanced', (e) => this.onStageAdvanced(e.to, e.realmChanged)),
@@ -138,6 +145,50 @@ export class BattleScene extends Phaser.Scene {
     this.bindSimulation();
     this.setRealm(realmForStage(this.controller.sim.state.stage), false);
     this.guardian.setWeaponTier(weaponTier(this.controller.sim.state.guardianLevel), false);
+    this.syncCompanions();
+  }
+
+  private syncCompanions(): void {
+    const recruited = this.controller.sim.state.companions;
+    for (const [id, actor] of this.companionActors) {
+      if (recruited[id]) continue;
+      actor.destroy();
+      this.companionActors.delete(id);
+    }
+    COMPANIONS.forEach((def, index) => {
+      if (!recruited[def.id] || this.companionActors.has(def.id)) return;
+      const actor = new MonsterActor(this, companionArtDef(def), -(index + 1), 0, this.groundY);
+      actor.setDepth(DEPTH.guardian - 1);
+      actor.enter(0.2, false);
+      this.companionActors.set(def.id, actor);
+    });
+    this.layoutCompanions();
+  }
+
+  private layoutCompanions(): void {
+    const guardianX = this.guardian.x;
+    const available = Math.max(0, this.viewW * 0.63 - guardianX - 70);
+    const ordered = COMPANIONS.map((def) => this.companionActors.get(def.id)).filter((a): a is MonsterActor => !!a);
+    const spacing = ordered.length > 0 ? Math.min(46, available / ordered.length) : 46;
+    ordered.forEach((actor, slot) => {
+      actor.setPosition(guardianX + 52 + slot * spacing, this.groundY + 6);
+      actor.fit(Math.max(120, (this.groundY - this.battleTop) * 0.4), 120);
+    });
+  }
+
+  private onCompanionStrike(companionId: string): void {
+    const actor = this.companionActors.get(companionId);
+    if (!actor) return;
+    this.tweens.killTweensOf(actor);
+    const base = actor.x;
+    this.tweens.add({ targets: actor, x: base + 22, duration: 110, yoyo: true, ease: 'Quad.easeOut' });
+  }
+
+  private onAbilityUsed(): void {
+    const c = this.guardian;
+    const color = hexToInt(this.realm?.palette.accent ?? '#ffe38a');
+    if (!this.controller.settings.reducedEffects) this.fx.ring(c.x, this.groundY - 10, color, 0.3, 2.4, 0.6);
+    this.guardian.celebrate();
   }
 
   private applySettings(): void {
@@ -210,6 +261,7 @@ export class BattleScene extends Phaser.Scene {
     this.battlefield.layout(w, h, this.groundY);
     this.guardian.setPosition(w * 0.2, this.groundY + 16);
     this.positionMonster(this.monster);
+    this.layoutCompanions();
     this.coins.setTarget(ui.goldTarget.x * k, ui.goldTarget.y * k);
   }
 
@@ -272,8 +324,14 @@ export class BattleScene extends Phaser.Scene {
     if (this.controller.settings.damageNumbers) {
       this.numbers.spawn(p.x, p.y - 30, formatNumber(amountStr, { notation: this.controller.settings.notation }), crit);
     }
-    this.controller.audio.play(crit ? 'crit' : 'hit');
-    if (crit) this.shake(110, 0.0045);
+    const now = performance.now();
+    if (crit) {
+      this.controller.audio.play('crit');
+      this.shake(110, 0.0045);
+    } else if (now - this.lastHitSoundAt > 80) {
+      this.lastHitSoundAt = now;
+      this.controller.audio.play('hit');
+    }
   }
 
   private onKilled(monster: MonsterState): void {

@@ -39,6 +39,25 @@ export const ICONS = {
   lock: svg(
     '<path fill="currentColor" d="M7.5 10V7.6a4.5 4.5 0 0 1 9 0V10h1.2c.7 0 1.3.6 1.3 1.3v8.4c0 .7-.6 1.3-1.3 1.3H6.3c-.7 0-1.3-.6-1.3-1.3v-8.4c0-.7.6-1.3 1.3-1.3Zm2 0h5V7.6a2.5 2.5 0 0 0-5 0Z"/>',
   ),
+  shield: svg('<path fill="currentColor" d="M12 2.5 20 5.5v6c0 4.6-3.3 8.3-8 10-4.7-1.7-8-5.4-8-10v-6z"/>'),
+  armor: svg(
+    '<path fill="currentColor" d="M7 3 3 5.5v4.5l3 1.5V20h12v-8.5l3-1.5V5.5L17 3l-2 2.5h-6z"/>',
+  ),
+  aura: svg(
+    '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>',
+  ),
+  trail: svg(
+    '<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 17c4-7 8-9 18-9M5 20c4-5 8-6 15-6"/>',
+  ),
+  rally: svg('<path fill="currentColor" d="M12 2 14.6 9H22l-6 4.6 2.3 7.4L12 16.6 5.7 21 8 13.6 2 9h7.4z"/>'),
+  frenzy: svg('<path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/>'),
+  keen: svg(
+    '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M12 6.5 13.5 12 12 17.5 10.5 12z"/><path fill="currentColor" d="M6.5 12 12 10.5 17.5 12 12 13.5z" opacity=".7"/>',
+  ),
+  treasure: svg(
+    '<path fill="currentColor" d="M3 10c0-2.8 4-5 9-5s9 2.2 9 5v8H3z" opacity=".85"/><path fill="#0d0912" opacity=".4" d="M3 13h18v1.5H3z"/><circle cx="12" cy="13.5" r="1.6" fill="currentColor"/>',
+  ),
+  fragment: svg('<path fill="currentColor" d="M12 2 20 9l-8 13L4 9z" opacity=".9"/><path fill="#0d0912" opacity=".35" d="M12 2 8 9h8z"/>'),
   sword: svg(
     '<path fill="currentColor" d="M19.5 2.5 21.5 4.5 11 15l-2-2z"/><path fill="currentColor" opacity=".7" d="m6.2 12.6 5.2 5.2-1.4 1.4-1.6-1.6-2.6 2.6.2 1.3-1.3.6-2.5-2.5.6-1.3 1.3.2 2.6-2.6-1.6-1.6z"/>',
   ),

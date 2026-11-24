@@ -1,11 +1,16 @@
 import { BALANCE } from '../config/balance';
+import { ABILITIES } from '../content/abilities';
 import { realmCycleForStage, realmForStage } from '../content/realms';
+import { Decimal } from '../core/bignum';
 import { formatDuration, formatNumber, formatPercent, type Notation } from '../core/format';
 import { BUY_MODES, type BuyMode } from '../economy/formulas';
 import type { GameController } from '../game/GameController';
 import { drawGuardianPortrait } from '../rendering/art/guardianArt';
 import type { Settings } from '../simulation/state';
-import { ICONS, type IconName } from './icons';
+import type { IconName } from './icons';
+import { h, icon, setClass, setText, type El } from './dom';
+import { CompanionsPanel } from './panels/CompanionsPanel';
+import { EquipmentPanel } from './panels/EquipmentPanel';
 import type { BannerKind, UiBridge, UiLayout } from './UiBridge';
 
 interface TabDef {
@@ -23,14 +28,14 @@ const TABS: TabDef[] = [
     id: 'companions',
     label: 'Companions',
     icon: 'companions',
-    lockedUntil: 'Phase 3',
+    lockedUntil: null,
     summary: 'Recruit heroes who fight beside you on the battlefield and attack automatically.',
   },
   {
     id: 'equipment',
     label: 'Equipment',
     icon: 'equipment',
-    lockedUntil: 'Phase 3',
+    lockedUntil: null,
     summary: 'Weapons, armor and trinkets dropped by bosses, with rarities and set bonuses.',
   },
   {
@@ -70,36 +75,6 @@ const TABS: TabDef[] = [
   },
 ];
 
-type El = HTMLElement;
-
-function h<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  attrs: Record<string, string> = {},
-  children: (Node | string)[] = [],
-): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'class') el.className = v;
-    else if (k === 'html') el.innerHTML = v;
-    else el.setAttribute(k, v);
-  }
-  for (const c of children) el.append(c);
-  return el;
-}
-
-function icon(name: IconName, cls = 'icon'): El {
-  return h('span', { class: cls, html: ICONS[name] });
-}
-
-/** Writes text only when it changed, to keep per-frame DOM work minimal. */
-function setText(el: El, text: string): void {
-  if (el.textContent !== text) el.textContent = text;
-}
-
-function setClass(el: El, cls: string, on: boolean): void {
-  if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on);
-}
-
 /**
  * The accessible HTML/CSS interface layered over the Phaser battlefield. It only reads simulation
  * state and calls controller actions; it never mutates game state directly.
@@ -118,10 +93,15 @@ export class GameUI implements UiBridge {
   private hpPercent = -1;
   private resetArmed = false;
   private controller: GameController;
+  private companionsPanel: CompanionsPanel;
+  private equipmentPanel: EquipmentPanel;
+  private abilityRefs: Record<string, { btn: El; sub: El; fill: El }> = {};
 
   constructor(shell: El, controller: GameController) {
     this.shell = shell;
     this.controller = controller;
+    this.companionsPanel = new CompanionsPanel(controller);
+    this.equipmentPanel = new EquipmentPanel(controller);
     this.root = h('div', { class: 'ui', id: 'ui' });
     this.shell.append(this.root);
     this.build();
@@ -247,15 +227,13 @@ export class GameUI implements UiBridge {
     // Lower HUD
     r.statTap = h('b', { 'data-testid': 'tap-damage' });
     r.statCrit = h('b');
+    r.statDps = h('b', { 'data-testid': 'companion-dps' });
     const stats = h('div', { class: 'combat-strip' }, [
       h('div', { class: 'stat' }, [icon('sword', 'icon icon--sm'), h('span', {}, ['Tap damage']), r.statTap]),
       h('div', { class: 'stat' }, [icon('crit', 'icon icon--sm'), h('span', {}, ['Critical']), r.statCrit]),
-      h('div', { class: 'stat stat--locked', title: 'Companions arrive in Phase 3' }, [
-        icon('companions', 'icon icon--sm'),
-        h('span', {}, ['Companions']),
-        h('b', {}, [icon('lock', 'icon icon--xs'), 'Phase 3']),
-      ]),
+      h('div', { class: 'stat' }, [icon('companions', 'icon icon--sm'), h('span', {}, ['Companions/s']), r.statDps]),
     ]);
+    const abilityBar = this.buildAbilityBar();
 
     r.panelTitle = h('h2', { class: 'panel-title' });
     r.panelToggle = h('button', { class: 'icon-btn icon-btn--sm panel-toggle', type: 'button', 'aria-label': 'Expand panel', 'aria-expanded': 'false' }, [
@@ -278,7 +256,7 @@ export class GameUI implements UiBridge {
       r.nav.append(btn);
     }
 
-    this.bottom = h('footer', { class: 'hud-bottom' }, [stats, r.panel, r.nav]);
+    this.bottom = h('footer', { class: 'hud-bottom' }, [stats, abilityBar, r.panel, r.nav]);
 
     this.buildGuardianPanel();
     this.buildSettings();
@@ -286,6 +264,65 @@ export class GameUI implements UiBridge {
     this.bottom.prepend(r.tapHint);
     this.root.append(this.top, r.banner, r.toasts, this.bottom, r.modal);
     this.renderTab();
+  }
+
+  private buildAbilityBar(): El {
+    const r = this.refs;
+    r.manaText = h('span', { class: 'mana-text', 'data-testid': 'mana' });
+    r.manaFill = h('div', { class: 'mana-fill' });
+    const buttons = ABILITIES.map((def) => {
+      const sub = h('span', { class: 'ability-sub' });
+      const fill = h('i', { class: 'ability-cd', 'aria-hidden': 'true' });
+      const btn = h('button', { class: 'ability-btn', type: 'button', 'data-ability': def.id, 'data-testid': `ability-${def.id}`, title: def.description }, [
+        fill,
+        icon(def.icon, 'icon ability-icon'),
+        h('span', { class: 'ability-name' }, [def.name]),
+        sub,
+      ]);
+      this.abilityRefs[def.id] = { btn, sub, fill };
+      return btn;
+    });
+    const bar = h('div', { class: 'ability-bar', role: 'group', 'aria-label': 'Abilities', 'data-testid': 'ability-bar' }, [
+      h('div', { class: 'mana' }, [r.manaText, h('div', { class: 'mana-track' }, [r.manaFill])]),
+      ...buttons,
+    ]);
+    bar.addEventListener('click', (e) => {
+      const btn = (e.target as El).closest<HTMLButtonElement>('button[data-ability]');
+      if (!btn) return;
+      if (!this.controller.useAbility(btn.dataset.ability!)) {
+        btn.classList.add('shake');
+        window.setTimeout(() => btn.classList.remove('shake'), 300);
+      }
+    });
+    return bar;
+  }
+
+  private refreshAbilities(): void {
+    const r = this.refs;
+    const c = this.controller;
+    const s = c.sim.state;
+    const max = c.sim.maxMana;
+    setText(r.manaText, `Mana ${Math.floor(s.mana)} / ${Math.floor(max)}`);
+    r.manaFill.style.transform = `scaleX(${max > 0 ? Math.min(1, s.mana / max) : 0})`;
+    for (const def of ABILITIES) {
+      const refs = this.abilityRefs[def.id];
+      if (!refs) continue;
+      const unlocked = s.guardianLevel >= def.unlockLevel;
+      const runtime = s.abilities[def.id];
+      const cooldown = runtime?.cooldown ?? 0;
+      const active = runtime?.active ?? 0;
+      const ready = unlocked && cooldown <= 0 && active <= 0 && s.mana >= def.manaCost;
+      setClass(refs.btn, 'ability-btn--locked', !unlocked);
+      setClass(refs.btn, 'ability-btn--active', active > 0);
+      setClass(refs.btn, 'ability-btn--ready', ready);
+      let label: string;
+      if (!unlocked) label = `Unlocks at level ${def.unlockLevel}`;
+      else if (active > 0) label = `Active ${Math.ceil(active)}s`;
+      else if (cooldown > 0) label = `Ready in ${Math.ceil(cooldown)}s`;
+      else label = `${def.manaCost} mana`;
+      setText(refs.sub, label);
+      refs.fill.style.transform = `scaleX(${cooldown > 0 ? cooldown / def.cooldownSeconds : 0})`;
+    }
   }
 
   private buildGuardianPanel(): void {
@@ -367,7 +404,7 @@ export class GameUI implements UiBridge {
         r.saveInfo,
         h('div', { class: 'dialog-actions' }, [r.saveNow, r.resetBtn]),
         h('p', { class: 'fineprint' }, [
-          'Phase 1 build. Characters, monsters and sound are temporary procedural assets; realm backdrops are AI-generated concept art. See ASSETS.md.',
+          'Characters, monsters and sound are temporary procedural assets; realm backdrops are AI-generated concept art. See ASSETS.md.',
         ]),
       ]),
     ]);
@@ -516,6 +553,16 @@ export class GameUI implements UiBridge {
     r.panelBody.classList.remove('tab-enter');
     void r.panelBody.offsetWidth;
     r.panelBody.classList.add('tab-enter');
+    if (tab.id === 'companions') {
+      r.panelBody.append(this.companionsPanel.el);
+      this.companionsPanel.update();
+      return;
+    }
+    if (tab.id === 'equipment') {
+      r.panelBody.append(this.equipmentPanel.el);
+      this.equipmentPanel.update();
+      return;
+    }
     if (!tab.lockedUntil) {
       r.panelBody.append(r.guardianPanel);
       this.refreshGuardian(true);
@@ -593,8 +640,11 @@ export class GameUI implements UiBridge {
     this.lastFrame = t;
     this.refreshHud();
     this.refreshMonster();
+    this.refreshAbilities();
     if (!this.refs.modal.hidden) this.refreshRunStats();
     if (this.activeTab === 'guardian') this.refreshGuardian(false);
+    if (this.activeTab === 'companions') this.companionsPanel.update();
+    if (this.activeTab === 'equipment') this.equipmentPanel.update();
   }
 
   private fmt(v: Parameters<typeof formatNumber>[0]): string {
@@ -614,6 +664,8 @@ export class GameUI implements UiBridge {
     const gs = this.controller.sim.guardianStats;
     setText(r.statTap, this.fmt(gs.tapDamage));
     setText(r.statCrit, `${formatPercent(gs.critChance, 0)} · x${gs.critMultiplier.toFixed(1)}`);
+    const companionDps = Object.keys(s.companions).reduce((sum, id) => sum.add(this.controller.sim.companionDps(id)), new Decimal(0));
+    setText(r.statDps, companionDps.gt(0) ? this.fmt(companionDps) : 'None yet');
     setText(r.crystals, this.fmt(s.realmCrystals));
 
     const boss = s.boss.active;

@@ -1,9 +1,10 @@
 # Roadmap
 
-Phases follow section 26 of [`GAME_DESIGN.md`](GAME_DESIGN.md). Each phase must be working, tested
-and approved by the user before the next one starts.
+Phases follow section 26 of [`GAME_DESIGN.md`](GAME_DESIGN.md). Each phase is built, tested and
+documented before the next one starts. Phases 3 to 6 were built in one session at the owner's
+request; their numbers are untuned and need playtesting on real devices.
 
-## Phase 1 — Playable Core (current, awaiting user review)
+## Phase 1 — Playable Core (done)
 
 | Item                     | Status | Notes |
 | ------------------------ | ------ | ----- |
@@ -39,12 +40,24 @@ locked and labelled with the phase they arrive in.
 - Interface transitions and production UI art (frames, icons, currency art).
 - Real-device performance pass on iPhone.
 
-## Phase 3 — Progression
+## Phase 3 — Progression (done)
 
-Companion recruitment and visible battlefield companions, automatic attacks and companion DPS,
-equipment inventory and boss drops, active abilities and mana, additional realms.
+| Item                           | Status | Notes |
+| ------------------------------ | ------ | ----- |
+| Companion recruitment          | Done   | 6 companions in a tier chain; recruit cost in gold, upgrades per level |
+| Companions in battle           | Done   | Visible procedural companion actors that lunge on each automatic strike |
+| Automatic companion attacks    | Done   | Per-companion strike timers; damage queued until a monster is alive |
+| Companion milestone passives   | Done   | Passive bonuses at levels 10, 25, 50, 100, 250 |
+| Equipment inventory            | Done   | 5 slots, 18 item bases, 7 rarities, primary and secondary stats, lock, sell, filter, sort |
+| Equipment drops                | Done   | Regular monsters sometimes drop; bosses drop more often; milestone bosses always |
+| Crafting                       | Done   | Boss fragments forge a random item of a chosen rarity |
+| Set bonuses                    | Done   | 2 sets (Dawnforged, Moonwoven) active when every slot holds a set piece |
+| Active abilities and mana      | Done   | Rally Cry, Keen Eye, Frenzy, Treasure Sense; mana regenerates with guardian level |
+| Additional realms              | Existing | The 6 realms from Phase 1 were kept; no new realm art was added |
 
-## Phase 4 — Permanent Progression
+Not in Phase 3: familiars, rebirth, relics and paths (Phase 4); achievements and quests (Phase 5).
+
+## Phase 4 — Permanent Progression (in progress)
 
 Rebirth, Ancient Shards, Ancient Relics, Guardian Paths, Familiars, offline progression.
 

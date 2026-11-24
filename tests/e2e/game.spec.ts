@@ -167,8 +167,14 @@ test.describe('persistence', () => {
 test.describe('interface', () => {
   test('locked future panels are labelled and settings toggles apply', async ({ page }) => {
     await openGame(page);
+    await expect(page.getByTestId('ability-bar')).toBeVisible();
+    await expect(page.getByTestId('ability-rally-cry')).toBeVisible();
     await page.locator('[data-tab="companions"]').click();
-    await expect(page.getByTestId('locked-companions')).toContainText('Phase 3');
+    await expect(page.getByTestId('companions-panel')).toBeVisible();
+    await page.locator('[data-tab="equipment"]').click();
+    await expect(page.getByTestId('equipment-panel')).toBeVisible();
+    await page.locator('[data-tab="guilds"]').click();
+    await expect(page.getByTestId('locked-guilds')).toContainText('Phase 6');
     await page.locator('[data-tab="guardian"]').click();
     await expect(page.getByTestId('guardian-panel')).toBeVisible();
 

@@ -2,6 +2,21 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.2.0] — 2026-11-24 — Phase 3: Progression
+
+### Added
+
+- Six companions with a recruitment chain, upgrades, passives at milestones and automatic
+  strikes. Companions appear beside the Guardian and lunge on each strike.
+- Equipment: five slots, 18 item bases, seven rarities, primary and secondary stats, lock, sell,
+  bulk sell, filter and sort, crafting from boss fragments, two set bonuses.
+- Active abilities (Rally Cry, Keen Eye, Frenzy, Treasure Sense) powered by mana.
+- Save format version 2 with migration from version 1.
+
+### Changed
+
+- Companion strike damage is no longer rounded to whole numbers, so upgrades always raise DPS.
+
 ## [0.1.0] — 2026-11-24 — Phase 1: Playable Core
 
 ### Added

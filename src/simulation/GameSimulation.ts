@@ -1,8 +1,12 @@
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import { rollTapDamage, TapLimiter } from '../combat/combat';
+import { getAbilityDef, type AbilityEffect } from '../content/abilities';
+import { COMPANIONS, getCompanionDef, type CompanionDef } from '../content/companions';
+import { SLOTS, type Slot } from '../content/equipment';
 import { getMonsterDef } from '../content/monsters';
 import { realmForStage, realmIndexForStage } from '../content/realms';
-import { Decimal } from '../core/bignum';
+import type { Bonuses } from '../content/stats';
+import { Decimal, ZERO } from '../core/bignum';
 import { Emitter } from '../core/events';
 import { createRng, type Rng } from '../core/rng';
 import {
@@ -11,14 +15,24 @@ import {
   computeGuardianStats,
   monsterGold,
   monsterHp,
-  neutralModifiers,
   quoteGuardianPurchase,
   type BuyMode,
   type GuardianStats,
   type PurchaseQuote,
   type StatModifiers,
 } from '../economy/formulas';
-import { createInitialState, type GameState, type MonsterState } from './state';
+import { canRecruit, companionDps, companionRecruitCost, companionUpgradeCost } from '../systems/companions';
+import { createItem, craftCost, MAX_RARITY, rollsItemDrop, sellValue } from '../systems/equipment';
+import {
+  abilityGoldMultiplier,
+  activeEffects,
+  computeBonuses,
+  computeModifiers,
+  isAbilityUnlocked,
+  manaRegenFor,
+  maxManaFor,
+} from '../systems/modifiers';
+import { createInitialState, type AbilityRuntime, type GameState, type Item, type MonsterState } from './state';
 
 export interface SimEvents {
   monsterSpawned: { monster: MonsterState };
@@ -30,6 +44,13 @@ export interface SimEvents {
   bossFailed: { reason: 'timeout' | 'retreat' };
   stageAdvanced: { from: number; to: number; realmChanged: boolean; newHighest: boolean };
   guardianUpgraded: { levels: number; level: number; cost: Decimal; weaponTierChanged: boolean };
+  companionStrike: { companionId: string; damage: Decimal };
+  companionChanged: { companionId: string; level: number; recruited: boolean };
+  abilityUsed: { abilityId: string };
+  abilityEnded: { abilityId: string };
+  itemFound: { item: Item; overflow: boolean };
+  /** Equipment, inventory or crafting changed; UI panels re-render from state. */
+  loadoutChanged: Record<string, never>;
   /** Fired after any change the save system should checkpoint (purchases, stage clears, boss results). */
   checkpoint: { reason: string };
 }
@@ -38,6 +59,18 @@ export interface TapResult {
   damage: Decimal;
   crit: boolean;
   killed: boolean;
+}
+
+interface Derived {
+  guardianLevel: number;
+  bonuses: Bonuses;
+  mods: StatModifiers;
+  guardian: GuardianStats;
+  effects: AbilityEffect[];
+  goldAbility: Decimal;
+  maxMana: number;
+  manaRegen: number;
+  companionStrikeDamage: Record<string, Decimal>;
 }
 
 /**
@@ -52,34 +85,74 @@ export class GameSimulation {
   private nextUid = 1;
   private limiter: TapLimiter;
   private lastRegularId: string | null = null;
-  private modifiers: StatModifiers = neutralModifiers();
-  private statsCache: { level: number; stats: GuardianStats } | null = null;
+  private derived: Derived | null = null;
+  private companionTimers: Record<string, number> = {};
+  /** Companion damage waiting for a living target; applied the next time one is alive. */
+  private companionQueue: Decimal = ZERO;
 
   constructor(options: { state?: GameState; cfg?: BalanceConfig; rng?: Rng } = {}) {
     this.cfg = options.cfg ?? BALANCE;
     this.state = options.state ?? createInitialState();
     this.rng = options.rng ?? createRng((Date.now() ^ 0x9e3779b9) >>> 0);
     this.limiter = new TapLimiter(this.cfg.input.maxTapsPerSecond);
+    this.nextUid = Math.max(1, this.state.nextItemUid);
   }
 
   /** Spawns the first monster. Call once after construction or after loading a save. */
   start(): void {
     this.state.monster = null;
     this.state.boss = { active: false, timeLeft: 0, duration: 0 };
+    this.invalidate();
     this.spawnNext();
   }
 
-  get guardianStats(): GuardianStats {
-    const level = this.state.guardianLevel;
-    if (!this.statsCache || this.statsCache.level !== level) {
-      this.statsCache = { level, stats: computeGuardianStats(level, this.modifiers, this.cfg) };
-    }
-    return this.statsCache.stats;
+  /** Drops cached derived values. Call after changing equipment, companions, abilities or the guardian level outside the simulation. */
+  invalidate(): void {
+    this.derived = null;
   }
 
-  setModifiers(mods: StatModifiers): void {
-    this.modifiers = mods;
-    this.statsCache = null;
+  private derive(): Derived {
+    const s = this.state;
+    if (this.derived && this.derived.guardianLevel === s.guardianLevel) return this.derived;
+    const bonuses = computeBonuses(s.equipped, s.companions);
+    const effects = activeEffects(s.abilities);
+    const mods = computeModifiers(bonuses, effects);
+    const companionStrikeDamage: Record<string, Decimal> = {};
+    for (const def of COMPANIONS) {
+      const level = s.companions[def.id];
+      if (!level) continue;
+      companionStrikeDamage[def.id] = companionDps(def, level, this.cfg)
+        .mul(this.cfg.companions.strikeSeconds)
+        .mul(mods.companionMultiplier);
+    }
+    this.derived = {
+      guardianLevel: s.guardianLevel,
+      bonuses,
+      mods,
+      guardian: computeGuardianStats(s.guardianLevel, mods, this.cfg),
+      effects,
+      goldAbility: abilityGoldMultiplier(effects),
+      maxMana: maxManaFor(s.guardianLevel, mods, this.cfg),
+      manaRegen: manaRegenFor(s.guardianLevel, mods, this.cfg),
+      companionStrikeDamage,
+    };
+    return this.derived;
+  }
+
+  get guardianStats(): GuardianStats {
+    return this.derive().guardian;
+  }
+
+  get bonuses(): Bonuses {
+    return this.derive().bonuses;
+  }
+
+  get modifiers(): StatModifiers {
+    return this.derive().mods;
+  }
+
+  get maxMana(): number {
+    return this.derive().maxMana;
   }
 
   get realm() {
@@ -100,6 +173,11 @@ export class GameSimulation {
     const s = this.state;
     s.stats.playTimeSeconds += dt;
     this.limiter.refill(dt);
+    this.tickMana(dt);
+    this.tickAbilities(dt);
+    this.tickCompanions(dt);
+    this.flushCompanionDamage();
+
     const m = s.monster;
     if (!m) {
       this.spawnNext();
@@ -120,6 +198,54 @@ export class GameSimulation {
       m.phaseTimer -= dt;
       if (m.phaseTimer <= 0) this.spawnNext();
     }
+  }
+
+  private tickMana(dt: number): void {
+    const d = this.derive();
+    this.state.mana = Math.min(d.maxMana, this.state.mana + d.manaRegen * dt);
+  }
+
+  private tickAbilities(dt: number): void {
+    let ended = false;
+    for (const [id, runtime] of Object.entries(this.state.abilities)) {
+      if (runtime.cooldown > 0) runtime.cooldown = Math.max(0, runtime.cooldown - dt);
+      if (runtime.active > 0) {
+        runtime.active = Math.max(0, runtime.active - dt);
+        if (runtime.active === 0) {
+          ended = true;
+          this.events.emit('abilityEnded', { abilityId: id });
+        }
+      }
+    }
+    if (ended) this.invalidate();
+  }
+
+  private tickCompanions(dt: number): void {
+    const d = this.derive();
+    const interval = this.cfg.companions.strikeSeconds / d.mods.attackSpeedMultiplier;
+    for (const def of COMPANIONS) {
+      if (!this.state.companions[def.id]) continue;
+      let timer = (this.companionTimers[def.id] ?? 0) + dt;
+      while (timer >= interval) {
+        timer -= interval;
+        this.companionStrike(def, d.companionStrikeDamage[def.id] ?? ZERO);
+      }
+      this.companionTimers[def.id] = timer;
+    }
+  }
+
+  private companionStrike(def: CompanionDef, damage: Decimal): void {
+    this.state.stats.companionStrikes++;
+    this.companionQueue = this.companionQueue.add(damage);
+    this.events.emit('companionStrike', { companionId: def.id, damage });
+  }
+
+  private flushCompanionDamage(): void {
+    const m = this.state.monster;
+    if (!m || m.phase !== 'alive' || this.companionQueue.lte(0)) return;
+    const amount = this.companionQueue;
+    this.companionQueue = ZERO;
+    this.applyDamage(amount, false);
   }
 
   /** A player tap on the battlefield. Returns null when the tap is not valid (no live target or rate limited). */
@@ -152,20 +278,35 @@ export class GameSimulation {
     m.phase = 'dying';
     m.phaseTimer = this.cfg.stage.deathSeconds;
     const s = this.state;
-    s.gold = s.gold.add(m.goldReward);
-    s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(m.goldReward);
+    const reward = m.goldReward.mul(this.derive().goldAbility);
+    s.gold = s.gold.add(reward);
+    s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(reward);
     s.stats.kills++;
-    this.events.emit('monsterKilled', { monster: m, gold: m.goldReward });
+    this.events.emit('monsterKilled', { monster: m, gold: reward });
+
+    if (rollsItemDrop(this.rng, m.stage, m.isBoss, this.cfg)) this.grantItem(m.stage);
 
     if (m.isBoss) {
       s.boss = { active: false, timeLeft: 0, duration: 0 };
       s.stats.bossesDefeated++;
+      s.fragments = s.fragments.add(this.cfg.equipment.bossFragments + Math.floor(m.stage / this.cfg.equipment.fragmentsPerStages));
       this.advanceStage();
     } else if (s.bossFailed) {
       s.farmKillsSinceFail++;
     } else {
       s.killsThisStage = Math.min(this.cfg.stage.monstersPerStage, s.killsThisStage + 1);
     }
+  }
+
+  private grantItem(stage: number): void {
+    const s = this.state;
+    const item = createItem({ uid: s.nextItemUid++, stage }, this.rng);
+    s.stats.itemsFound++;
+    if (item.rarity >= 2) s.stats.rareFinds++;
+    const overflow = s.inventory.length >= this.cfg.equipment.inventoryCap;
+    if (!overflow) s.inventory.push(item);
+    this.events.emit('itemFound', { item, overflow });
+    this.events.emit('loadoutChanged', {});
   }
 
   private advanceStage(): void {
@@ -240,7 +381,7 @@ export class GameSimulation {
     const tierBefore = this.weaponTierFor(before);
     this.state.gold = this.state.gold.sub(quote.cost);
     this.state.guardianLevel = before + quote.levels;
-    this.statsCache = null;
+    this.invalidate();
     this.events.emit('guardianUpgraded', {
       levels: quote.levels,
       level: this.state.guardianLevel,
@@ -253,6 +394,148 @@ export class GameSimulation {
 
   private weaponTierFor(level: number): number {
     return this.cfg.guardian.weaponTierLevels.filter((t) => level >= t).length;
+  }
+
+  /** Damage per second a recruited companion currently deals, including attack speed and damage bonuses. */
+  companionDps(id: string): Decimal {
+    const d = this.derive();
+    const strike = d.companionStrikeDamage[id];
+    if (!strike) return ZERO;
+    return strike.mul(d.mods.attackSpeedMultiplier).div(this.cfg.companions.strikeSeconds);
+  }
+
+  recruitCompanion(id: string): boolean {
+    const def = getCompanionDef(id);
+    const s = this.state;
+    if (!def || s.companions[id]) return false;
+    if (!canRecruit(def, s.companions)) return false;
+    const cost = companionRecruitCost(def, this.cfg);
+    if (s.gold.lt(cost)) return false;
+    s.gold = s.gold.sub(cost);
+    s.companions[id] = 1;
+    this.companionChanged(id, 1, true, 'recruit');
+    return true;
+  }
+
+  upgradeCompanion(id: string): boolean {
+    const def = getCompanionDef(id);
+    const s = this.state;
+    const level = s.companions[id];
+    if (!def || !level) return false;
+    const cost = companionUpgradeCost(def, level, this.cfg);
+    if (s.gold.lt(cost)) return false;
+    s.gold = s.gold.sub(cost);
+    s.companions[id] = level + 1;
+    this.companionChanged(id, level + 1, true, 'upgrade');
+    return true;
+  }
+
+  private companionChanged(id: string, level: number, recruited: boolean, reason: string): void {
+    this.invalidate();
+    this.events.emit('companionChanged', { companionId: id, level, recruited });
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason });
+  }
+
+  equipItem(uid: number): boolean {
+    const s = this.state;
+    const index = s.inventory.findIndex((i) => i.uid === uid);
+    if (index < 0) return false;
+    const [item] = s.inventory.splice(index, 1);
+    const previous = s.equipped[item.slot];
+    if (previous) s.inventory.push(previous);
+    s.equipped[item.slot] = item;
+    this.loadoutUpdated('equip');
+    return true;
+  }
+
+  unequipSlot(slot: Slot): boolean {
+    const s = this.state;
+    const item = s.equipped[slot];
+    if (!item || s.inventory.length >= this.cfg.equipment.inventoryCap) return false;
+    delete s.equipped[slot];
+    s.inventory.push(item);
+    this.loadoutUpdated('unequip');
+    return true;
+  }
+
+  toggleLock(uid: number): boolean {
+    const s = this.state;
+    const item = s.inventory.find((i) => i.uid === uid) ?? SLOTS.map((slot) => s.equipped[slot]).find((i) => i?.uid === uid);
+    if (!item) return false;
+    item.locked = !item.locked;
+    this.events.emit('loadoutChanged', {});
+    return true;
+  }
+
+  /** Sells one unlocked inventory item. Returns the gold received, or null when the sale is not allowed. */
+  sellItem(uid: number): Decimal | null {
+    const s = this.state;
+    const index = s.inventory.findIndex((i) => i.uid === uid);
+    if (index < 0 || s.inventory[index].locked) return null;
+    const [item] = s.inventory.splice(index, 1);
+    const gold = sellValue(item, this.cfg);
+    s.gold = s.gold.add(gold);
+    s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(gold);
+    this.loadoutUpdated('sell');
+    return gold;
+  }
+
+  /** Sells every unlocked inventory item up to and including `maxRarity`. */
+  sellUnlocked(maxRarity: number): { count: number; gold: Decimal } {
+    const s = this.state;
+    let gold = ZERO;
+    let count = 0;
+    s.inventory = s.inventory.filter((item) => {
+      if (item.locked || item.rarity > maxRarity) return true;
+      gold = gold.add(sellValue(item, this.cfg));
+      count++;
+      return false;
+    });
+    if (count > 0) {
+      s.gold = s.gold.add(gold);
+      s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(gold);
+      this.loadoutUpdated('sell');
+    }
+    return { count, gold };
+  }
+
+  /** Forges a random item of the chosen rarity, paid for with fragments. */
+  craftItem(rarity: number): boolean {
+    const s = this.state;
+    if (rarity < 0 || rarity > MAX_RARITY || s.inventory.length >= this.cfg.equipment.inventoryCap) return false;
+    const cost = craftCost(rarity);
+    if (s.fragments.lt(cost)) return false;
+    s.fragments = s.fragments.sub(cost);
+    const item = createItem({ uid: s.nextItemUid++, stage: s.stage, rarity }, this.rng);
+    s.inventory.push(item);
+    s.stats.itemsCrafted++;
+    this.loadoutUpdated('craft');
+    return true;
+  }
+
+  /** Starts an ability if it is unlocked, off cooldown and affordable. */
+  useAbility(id: string): boolean {
+    const def = getAbilityDef(id);
+    const s = this.state;
+    if (!def || !isAbilityUnlocked(id, s.guardianLevel)) return false;
+    const runtime: AbilityRuntime = s.abilities[id] ?? { cooldown: 0, active: 0 };
+    if (runtime.cooldown > 0 || runtime.active > 0 || s.mana < def.manaCost) return false;
+    s.mana -= def.manaCost;
+    runtime.cooldown = def.cooldownSeconds;
+    runtime.active = def.durationSeconds * (1 + this.derive().bonuses.abilityDuration);
+    s.abilities[id] = runtime;
+    s.stats.abilitiesUsed++;
+    this.invalidate();
+    this.events.emit('abilityUsed', { abilityId: id });
+    this.events.emit('loadoutChanged', {});
+    return true;
+  }
+
+  private loadoutUpdated(reason: string): void {
+    this.invalidate();
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason });
   }
 
   private spawnNext(): void {
