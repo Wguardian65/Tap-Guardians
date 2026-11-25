@@ -248,7 +248,7 @@ function armTex(key: string, dark: boolean, pauldron: boolean): TextureDef {
   };
 }
 
-interface SwordLook {
+export interface SwordLook {
   blade: string;
   edge: string;
   guard: string;
@@ -279,7 +279,7 @@ function swordTex(tier: number): TextureDef {
   };
 }
 
-function drawSword(ctx: Ctx, s: SwordLook): void {
+export function drawSword(ctx: Ctx, s: SwordLook): void {
   const cx = SWORD_TEX_W / 2;
   const gripY = SWORD_TEX_H * SWORD_GRIP_Y;
   const guardY = gripY - 26;

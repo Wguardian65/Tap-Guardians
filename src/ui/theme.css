@@ -10,14 +10,14 @@
 /* ---------------------------------------------------------------- Top HUD */
 
 .hud-top {
-  padding: calc(var(--safe-top) + 0.5em) 0.7em 1.1em;
-  gap: 0.28em;
+  padding: calc(var(--safe-top) + 0.4em) 0.7em 0.9em;
+  gap: 0.18em;
   background: linear-gradient(180deg, rgba(8, 5, 14, 0.9) 0%, rgba(8, 5, 14, 0.6) 62%, rgba(8, 5, 14, 0) 100%);
 }
 
 .stage-badge {
   min-width: 4.6em;
-  padding: 0.22em 0.85em 0.3em;
+  padding: 0.12em 0.7em 0.2em;
   border: 2px solid var(--gold);
   border-radius: 0.95em;
   background: linear-gradient(180deg, #54367c 0%, #2a1a42 60%, #1d1230 100%);
@@ -29,7 +29,7 @@
 }
 
 .stage-num {
-  font-size: 2.05em;
+  font-size: 1.7em;
   text-shadow:
     0 2px 0 #1a0e00,
     0 0 12px rgba(255, 227, 154, 0.55);
@@ -76,8 +76,9 @@
   align-items: center;
   gap: 0.7em;
   margin-top: 0.2em;
-  font-size: 0.74em;
-  letter-spacing: 0.26em;
+  font-size: 0.66em;
+  letter-spacing: 0.24em;
+  opacity: 0.9;
 }
 
 .realm-name::before,
@@ -101,7 +102,7 @@
 }
 
 .monster-name {
-  font-size: 1.4em;
+  font-size: 1.15em;
   letter-spacing: 0.05em;
   color: #fff7df;
   text-shadow:
@@ -118,8 +119,8 @@
 }
 
 .hp-bar {
-  height: 1.95em;
-  margin: 0 0.2em;
+  height: 1.5em;
+  margin: 0 0.5em;
   border: 2px solid #d9aa45;
   border-radius: 999px;
   background: #0a060f;
@@ -190,7 +191,7 @@
 /* ---------------------------------------------------------------- Battlefield overlays */
 
 .tap-hint {
-  top: 30%;
+  top: 26%;
   bottom: auto;
   padding: 0.5em 1.2em;
   border: 1.5px solid rgba(242, 182, 50, 0.7);
@@ -209,21 +210,21 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.55em;
-  padding: 0 0.6em 1.15em;
+  gap: 0.3em;
+  padding: 0 0.6em 0.95em;
   pointer-events: none;
 }
 
 .mana {
-  width: min(64%, 18em);
+  width: min(42%, 10.5em);
   font-size: 1em;
 }
 
 .mana-track {
   position: relative;
-  height: 1.25em;
+  height: 0.95em;
   border-radius: 999px;
-  border: 2px solid rgba(127, 231, 255, 0.7);
+  border: 1.5px solid rgba(127, 231, 255, 0.6);
   background: rgba(5, 9, 24, 0.82);
   box-shadow:
     var(--rim),
@@ -246,7 +247,7 @@
   display: grid;
   place-items: center;
   height: 100%;
-  font-size: 0.78em;
+  font-size: 0.6em;
   letter-spacing: 0.05em;
   color: #fff;
   text-shadow:
@@ -257,13 +258,13 @@
 .ability-row {
   display: flex;
   justify-content: center;
-  gap: 1em;
+  gap: 0.8em;
 }
 
 .ability-btn {
   pointer-events: auto;
-  width: 4.5em;
-  height: 4.5em;
+  width: 3.5em;
+  height: 3.5em;
   min-height: 0;
   padding: 0;
   gap: 0;
@@ -288,8 +289,8 @@
 }
 
 .ability-btn .ability-icon {
-  width: 2.1em;
-  height: 2.1em;
+  width: 1.7em;
+  height: 1.7em;
   color: var(--gold-hi);
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
 }
@@ -305,13 +306,13 @@
 .ability-btn .ability-sub {
   position: absolute;
   left: 50%;
-  bottom: -0.85em;
+  bottom: -0.7em;
   transform: translateX(-50%);
   padding: 0.08em 0.6em;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(8, 5, 14, 0.94);
-  font-size: 0.7em;
+  font-size: 0.6em;
   white-space: nowrap;
   color: #d9ccf0;
 }
@@ -380,18 +381,20 @@
 .combat-strip {
   display: flex;
   gap: 0.4em;
-  padding: 0.55em 0.65em 0;
+  padding: 0.5em 0.65em 0;
   border-bottom: 0;
   background: none;
 }
 
 .stat {
   flex: 1 1 0;
-  padding: 0.35em 0.6em;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
-  background: rgba(8, 5, 14, 0.55);
-  font-size: 0.72em;
+  justify-content: center;
+  padding: 0.2em 0.3em;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 0.66em;
+  opacity: 0.85;
 }
 
 .stat:last-child {

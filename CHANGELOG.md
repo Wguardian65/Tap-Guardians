@@ -2,6 +2,20 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.5.3] — 2026-11-25 — Calmer screen, new heroes
+
+### Changed
+
+- The party is now small and low on the battlefield, all turned towards the monster, which stays large
+  and centred above them (the Guardian in the middle of the party). Allies lunge and fire towards the
+  monster.
+- Every companion has hand-built hero art (outfit, headgear, weapon, shield or floating orb) instead of
+  reusing monster art: Kael's plate and kite shield, Lyra's moon staff, Thorne's tower shield and hammer,
+  Seraphina's flame hair, Vex's hooded bow, Darius's horned greatsword, Brannoc's storm axe, Sylvara's
+  antlers, Nerith's trident, Ysolde's crystals, Orin's chain axe and Morrigan's void crown.
+- Less clutter: a slim mana bar, smaller ability buttons, a thinner HP bar and nameplate, and a quieter
+  combat-stats strip.
+
 ## [0.5.2] — 2026-11-25 — Battlefield makeover
 
 ### Changed

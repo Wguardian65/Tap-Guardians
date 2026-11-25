@@ -4,6 +4,7 @@ import { FX } from '../art/fxTextures';
 import { ARCHETYPE_SCALE, monsterBlueprint } from '../art/monsters';
 import { hexToInt } from '../art/paint';
 import { Rig } from '../rig/Rig';
+import type { RigBlueprint } from '../rig/types';
 
 type ActorState = 'entering' | 'idle' | 'dying' | 'leaving' | 'gone';
 
@@ -41,6 +42,14 @@ class Spring {
 /** Monsters are drawn noticeably larger than the Guardian; bosses grow further via their def scale. */
 export const MONSTER_WORLD_SCALE = 1.4;
 
+export interface ActorOptions {
+  /** Draws this rig instead of the archetype art (used by party heroes). */
+  blueprint?: RigBlueprint;
+  /** World direction the supplied art faces. Monster art faces left (-1); hero art faces right (1). */
+  artDir?: 1 | -1;
+  baseScale?: number;
+}
+
 export class MonsterActor {
   readonly def: MonsterDef;
   readonly uid: number;
@@ -55,6 +64,7 @@ export class MonsterActor {
   private baseScale: number;
   private fitScale = 1;
   private facing: 1 | -1 = 1;
+  private artDir: 1 | -1 = -1;
   private boost = 1;
   private enterT = 0;
   private enterDuration = 0.3;
@@ -62,11 +72,12 @@ export class MonsterActor {
   private exitDuration = 0.4;
   private onGone: (() => void) | null = null;
 
-  constructor(scene: Phaser.Scene, def: MonsterDef, uid: number, x: number, y: number) {
+  constructor(scene: Phaser.Scene, def: MonsterDef, uid: number, x: number, y: number, options: ActorOptions = {}) {
     this.def = def;
     this.uid = uid;
-    const bp = monsterBlueprint(def);
-    this.baseScale = ARCHETYPE_SCALE[def.archetype] * def.scale * MONSTER_WORLD_SCALE;
+    const bp = options.blueprint ?? monsterBlueprint(def);
+    this.artDir = options.artDir ?? -1;
+    this.baseScale = options.baseScale ?? ARCHETYPE_SCALE[def.archetype] * def.scale * MONSTER_WORLD_SCALE;
     this.shadow = scene.add.image(x, y, FX.shadow);
     this.shadow.setScale((bp.width / 256) * this.baseScale * 1.1, 1.4 * this.baseScale);
     this.rig = new Rig(scene, bp);
@@ -119,9 +130,14 @@ export class MonsterActor {
     this.applyScale();
   }
 
-  /** World direction the actor looks towards: -1 for left (the art default), 1 for right. */
+  /** Turns the actor to look towards a world direction (-1 left, 1 right), whichever way its art faces. */
+  setWorldFacing(direction: 1 | -1): void {
+    this.setFacing((direction * this.artDir) as 1 | -1);
+  }
+
+  /** World direction the actor looks towards: -1 for left, 1 for right. */
   get faceDir(): 1 | -1 {
-    return this.facing === -1 ? 1 : -1;
+    return (this.facing * this.artDir) as 1 | -1;
   }
 
   /** Makes the actor larger or smaller than its art default; call fit() afterwards. */

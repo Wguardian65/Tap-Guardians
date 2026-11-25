@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BALANCE } from '../config/balance';
 import { getSlashTrail } from '../content/cosmetics';
 import { COMPANIONS, companionArtDef } from '../content/companions';
+import { HERO_LOOKS, heroBlueprint } from '../rendering/art/heroArt';
 import { familiarArtDef, getFamiliarDef } from '../content/familiars';
 import { getMonsterDef } from '../content/monsters';
 import { getSpecialDef, specialArtDef } from '../content/specials';
@@ -29,18 +30,18 @@ const DEPTH = { monster: 22, guardian: 30, fx: 40, numbers: 50 };
  * monster; near allies stand in front of it.
  */
 const COMPANION_SLOTS: ReadonlyArray<readonly [number, number]> = [
-  [0.17, 0.95],
-  [0.83, 0.95],
-  [0.08, 0.6],
-  [0.92, 0.6],
-  [0.3, 0.8],
-  [0.7, 0.8],
-  [0.2, 0.3],
-  [0.8, 0.3],
-  [0.34, 0.12],
-  [0.66, 0.12],
-  [0.09, 0.08],
-  [0.91, 0.08],
+  [0.3, 0.92],
+  [0.7, 0.92],
+  [0.14, 0.78],
+  [0.86, 0.78],
+  [0.4, 0.55],
+  [0.6, 0.55],
+  [0.24, 0.5],
+  [0.76, 0.5],
+  [0.06, 0.6],
+  [0.94, 0.6],
+  [0.34, 0.14],
+  [0.66, 0.14],
 ];
 
 export class BattleScene extends Phaser.Scene {
@@ -85,7 +86,6 @@ export class BattleScene extends Phaser.Scene {
 
     this.battlefield = new Battlefield(this);
     this.guardian = new GuardianActor(this, 150, 900);
-    this.guardian.root.setScale(0.86);
     this.guardian.setDepth(DEPTH.guardian);
     this.numbers = new DamageNumbers(this, this.renderScale * 1.25);
     this.numbers.depth = DEPTH.numbers;
@@ -192,8 +192,8 @@ export class BattleScene extends Phaser.Scene {
     }
     COMPANIONS.forEach((def, index) => {
       if (!recruited[def.id] || this.companionActors.has(def.id)) return;
-      const actor = new MonsterActor(this, companionArtDef(def), -(index + 1), 0, this.groundY);
-      actor.setFacing(-1);
+      const look = HERO_LOOKS[def.id];
+      const actor = new MonsterActor(this, companionArtDef(def), -(index + 1), 0, this.groundY, look ? { blueprint: heroBlueprint(look), artDir: 1, baseScale: 1 } : {});
       actor.setDepth(DEPTH.guardian - 1);
       actor.enter(0.35, false);
       this.companionActors.set(def.id, actor);
@@ -226,8 +226,8 @@ export class BattleScene extends Phaser.Scene {
   private layoutFamiliar(): void {
     const actor = this.familiarActor;
     if (!actor) return;
-    actor.setPosition(this.guardian.x + 118, this.groundY - 90);
-    actor.fit(Math.max(90, (this.groundY - this.battleTop) * 0.22), 90);
+    actor.setPosition(this.guardian.x + 34, this.groundY + 46 - this.heroHeight() * 1.1);
+    actor.fit(this.heroHeight() * 0.5, 70);
   }
 
   private onFamiliarStrike(): void {
@@ -255,23 +255,27 @@ export class BattleScene extends Phaser.Scene {
     this.syncCompanions();
   }
 
-  /** Allies are scattered through the environment around the monster and the Guardian, with perspective. */
+  /** The party gathers in a compact band at the foot of the battlefield, all turned towards the monster. */
   private layoutCompanions(): void {
-    const battleHeight = this.groundY - this.battleTop;
-    const farY = this.groundY - Math.min(battleHeight * 0.52, 340);
-    const nearY = this.groundY + 36;
-    const frontHeight = Math.max(130, Math.min(240, battleHeight * 0.34));
+    const farY = this.groundY - 46;
+    const nearY = this.groundY + 46;
+    const frontHeight = this.heroHeight();
     COMPANIONS.forEach((def, index) => {
       const actor = this.companionActors.get(def.id);
       if (!actor) return;
       const [fx, t] = COMPANION_SLOTS[index % COMPANION_SLOTS.length];
-      const sf = 0.55 + 0.45 * t;
-      actor.setBoost(1.6);
-      actor.setFacing(fx < 0.5 ? -1 : 1);
+      const sf = 0.72 + 0.28 * t;
+      actor.setBoost(1);
+      actor.setWorldFacing(fx < 0.5 ? 1 : -1);
       actor.setPosition(this.viewW * fx, farY + (nearY - farY) * t);
-      actor.fit(frontHeight * sf, 170 * sf);
-      actor.setDepth(10 + t * 18);
+      actor.fit(frontHeight * sf, 150 * sf);
+      actor.setDepth(24 + t * 4);
     });
+  }
+
+  /** On-screen height of a party member in the foreground: small, so the monster stays the focus. */
+  private heroHeight(): number {
+    return Math.max(84, Math.min(138, (this.groundY - this.battleTop) * 0.3));
   }
 
   private onSpecialDefeated(): void {
@@ -286,12 +290,18 @@ export class BattleScene extends Phaser.Scene {
     actor.pulse();
     const tint = actor.accentColor;
     const target = this.monster?.alive ? this.monster.randomImpactPoint() : null;
+    const aim = target ?? { x: this.monsterX(), y: this.monsterGround() - 80 };
+    const ax = aim.x - actor.x;
+    const ay = aim.y - actor.y;
+    const al = Math.hypot(ax, ay) || 1;
+    const ux = ax / al;
+    const uy = ay / al;
     if (def.attack === 'melee') {
-      this.nudgeActor(actor, actor.faceDir * 30, 0, 110);
+      this.nudgeActor(actor, ux * 26, uy * 26, 110);
       if (target) this.time.delayedCall(100, () => this.allyImpact(target.x, target.y, tint, true));
       return;
     }
-    this.nudgeActor(actor, actor.faceDir * -7, 0, 100);
+    this.nudgeActor(actor, ux * -7, uy * -7, 100);
     if (!target) return;
     const from = actor.center();
     if (this.controller.settings.reducedEffects) {
@@ -300,7 +310,7 @@ export class BattleScene extends Phaser.Scene {
     }
     const magic = def.attack === 'magic';
     if (magic) this.fx.ring(actor.x, from.y, tint, 0.15, 0.9, 0.3);
-    this.fireProjectile(actor.x + actor.faceDir * 14, from.y, target.x, target.y, tint, magic);
+    this.fireProjectile(from.x + ux * 14, from.y + uy * 10, target.x, target.y, tint, magic);
   }
 
   private allyImpact(x: number, y: number, tint: number, slash: boolean): void {
@@ -438,9 +448,8 @@ export class BattleScene extends Phaser.Scene {
     this.groundY = battleBottom - Math.min(70, (battleBottom - this.battleTop) * 0.12);
     this.dimmer.setSize(w, h);
     this.battlefield.layout(w, h, this.groundY);
-    const battleHeight = this.groundY - this.battleTop;
-    this.guardian.root.setScale(Math.max(0.6, Math.min(0.86, battleHeight / 440)));
-    this.guardian.setPosition(w * 0.5, this.groundY + Math.min(56, battleHeight * 0.12));
+    this.guardian.setSize((this.heroHeight() * 1.08) / 240);
+    this.guardian.setPosition(w * 0.5, this.groundY + 46);
     this.positionMonster(this.monster);
     this.layoutCompanions();
     this.layoutFamiliar();
@@ -459,7 +468,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Feet line of the monster: set back from the foreground so the Guardian can stand in front of it. */
   private monsterGround(): number {
-    return this.groundY - Math.max(64, Math.min(98, (this.groundY - this.battleTop) * 0.25));
+    return this.groundY - Math.max(40, Math.min(78, (this.groundY - this.battleTop) * 0.2));
   }
 
   private spawnActor(monster: MonsterState, animate: boolean): void {

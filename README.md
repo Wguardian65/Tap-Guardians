@@ -27,7 +27,7 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
   settings changes, and when the tab is hidden or closed).
 
 Companions, equipment, familiars, Guardian Paths and Ancient Relics are playable. Recruited companions
-are scattered through the realm around the monster and the Guardian (monster in the centre, Guardian bottom-centre) and attack the monster on their own: melee allies lunge and slash,
+gather in a small party at the foot of the battlefield (monster large and centred above, Guardian in the middle of the party) and attack the monster on their own: melee allies lunge and slash,
 ranged and magic allies fire projectiles. Rebirth from stage
 60 earns Ancient Shards for permanent relics and path skills. Progress continues offline for up to
 8 hours (companions and the equipped familiar only; bosses are never fought offline).

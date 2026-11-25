@@ -56,6 +56,12 @@ export class GuardianActor {
     this.setWeaponTier(0, false);
   }
 
+  /** Uniformly scales the Guardian and its ground shadow. */
+  setSize(scale: number): void {
+    this.root.setScale(scale);
+    this.shadow.setScale(0.75 * scale, 0.6 * scale);
+  }
+
   setPosition(x: number, y: number): void {
     this.root.setPosition(x, y);
     this.shadow.setPosition(x, y);
