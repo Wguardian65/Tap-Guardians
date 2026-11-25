@@ -94,7 +94,7 @@ async function start(): Promise<void> {
     height: metrics.height,
     backgroundColor: '#0b0812',
     scale: { mode: Phaser.Scale.NONE, zoom: 1 / metrics.dpr },
-    render: { antialias: true, powerPreference: 'high-performance' },
+    render: { antialias: true, antialiasGL: false, powerPreference: 'high-performance' },
     input: { activePointers: 4 },
     disableContextMenu: true,
     banner: false,
@@ -130,13 +130,13 @@ async function start(): Promise<void> {
   let slowChecks = 0;
   window.setInterval(() => {
     if (document.hidden || dprCap <= 1) return;
-    slowChecks = game.loop.actualFps < 42 ? slowChecks + 1 : 0;
-    if (slowChecks >= 3) {
+    slowChecks = game.loop.actualFps < 50 ? slowChecks + 1 : 0;
+    if (slowChecks >= 2) {
       slowChecks = 0;
       dprCap = Math.max(1, dprCap - 0.25);
       resize();
     }
-  }, 1500);
+  }, 1000);
 
   // Read-only hooks used by the browser tests. They expose state; they cannot change it.
   const battle = () => game.scene.getScene('battle') as BattleScene | null;

@@ -13,17 +13,59 @@ const AMBIENT: Record<AmbientKind, { tex: string; drift: 'up' | 'down' | 'float'
 };
 
 /**
- * Layered realm environment: painted backdrop, drifting fog, pulsing light shafts, ambient
- * particles and a vignette. All layers are rebuilt on realm change.
+ * The painted backdrop with static light shafts and a vignette baked in once per realm. Every
+ * full-screen layer costs fill rate on phones, so the things that never move are flattened here.
+ */
+function litBackdrop(scene: Phaser.Scene, realm: RealmDef): string {
+  const key = `${realm.background.key}:lit`;
+  if (scene.textures.exists(key)) return key;
+  const src = scene.textures.get(realm.background.key).getSourceImage() as HTMLImageElement;
+  const w = src.width || 720;
+  const h = src.height || 1280;
+  const tex = scene.textures.createCanvas(key, w, h);
+  if (!tex) return realm.background.key;
+  const ctx = tex.getContext();
+  ctx.drawImage(src, 0, 0, w, h);
+  const accent = realm.palette.accent;
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 3; i++) {
+    ctx.save();
+    ctx.translate(w * (0.25 + i * 0.27), -20);
+    ctx.rotate(((-12 + i * 6) * Math.PI) / 180);
+    const g = ctx.createLinearGradient(0, 0, 0, h * 0.8);
+    g.addColorStop(0, i === 1 ? 'rgba(255,255,255,0.1)' : hexAlpha(accent, 0.1));
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    const bw = w * (0.1 + i * 0.03);
+    ctx.fillRect(-bw / 2, 0, bw, h * 0.8);
+    ctx.restore();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  const v = ctx.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, h * 0.68);
+  v.addColorStop(0, 'rgba(0,0,0,0)');
+  v.addColorStop(0.6, 'rgba(0,0,0,0.22)');
+  v.addColorStop(1, 'rgba(0,0,0,0.8)');
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, w, h);
+  tex.refresh();
+  return key;
+}
+
+function hexAlpha(hex: string, alpha: number): string {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+
+/**
+ * Layered realm environment: painted backdrop, drifting fog, ambient particles and a ground glow.
+ * All layers are rebuilt on realm change.
  */
 export class Battlefield {
   private readonly scene: Phaser.Scene;
   private bg: Phaser.GameObjects.Image | null = null;
   private fogBack: Phaser.GameObjects.TileSprite | null = null;
   private fogFront: Phaser.GameObjects.TileSprite | null = null;
-  private beams: Phaser.GameObjects.Image[] = [];
   private ambient: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
-  private vignette: Phaser.GameObjects.Image | null = null;
   private groundGlow: Phaser.GameObjects.Image | null = null;
   private realm: RealmDef | null = null;
   private width = 720;
@@ -40,17 +82,11 @@ export class Battlefield {
     this.realm = realm;
     this.destroyLayers();
     const s = this.scene;
-    this.bg = s.add.image(0, 0, realm.background.key).setOrigin(0.5, 0).setDepth(0);
+    this.bg = s.add.image(0, 0, litBackdrop(s, realm)).setOrigin(0.5, 0).setDepth(0);
     const fog = hexToInt(realm.palette.fog);
     this.fogBack = s.add.tileSprite(0, 0, 1024, 256, FX.fog).setOrigin(0.5).setTint(fog).setAlpha(0.55).setDepth(1).setBlendMode(Phaser.BlendModes.SCREEN);
     this.groundGlow = s.add.image(0, 0, FX.soft).setTint(hexToInt(realm.palette.accent)).setAlpha(0.22).setBlendMode(Phaser.BlendModes.ADD).setDepth(2);
-    const accent = hexToInt(realm.palette.accent);
-    for (let i = 0; i < 3; i++) {
-      const beam = s.add.image(0, 0, FX.beam).setOrigin(0.5, 0).setBlendMode(Phaser.BlendModes.ADD).setTint(i === 1 ? 0xffffff : accent).setAlpha(0.12).setDepth(2);
-      this.beams.push(beam);
-    }
     this.fogFront = s.add.tileSprite(0, 0, 1024, 256, FX.fog).setOrigin(0.5).setTint(fog).setAlpha(0.35).setDepth(60).setBlendMode(Phaser.BlendModes.SCREEN);
-    this.vignette = s.add.image(0, 0, FX.vignette).setOrigin(0.5).setDepth(70);
     this.buildAmbient(realm);
     this.layout(this.width, this.height, this.groundY);
   }
@@ -114,10 +150,6 @@ export class Battlefield {
     this.fogBack?.setPosition(width / 2, groundY - 60).setSize(width + 200, 220).setTileScale(1.4, 1.4);
     this.fogFront?.setPosition(width / 2, groundY + 90).setSize(width + 200, 200).setTileScale(1.8, 1.4);
     this.groundGlow?.setPosition(width * 0.55, groundY).setScale(width / 64 * 0.9, 2.6);
-    this.beams.forEach((b, i) => {
-      b.setPosition(width * (0.25 + i * 0.27), -20).setScale(1.2 + i * 0.4, (groundY + 40) / 512).setAngle(-12 + i * 6);
-    });
-    this.vignette?.setPosition(width / 2, height / 2).setDisplaySize(width * 1.1, height * 1.06);
     this.updateAmbientZone();
   }
 
@@ -125,7 +157,6 @@ export class Battlefield {
     this.time += dt;
     if (this.fogBack) this.fogBack.tilePositionX += dt * 12;
     if (this.fogFront) this.fogFront.tilePositionX -= dt * 20;
-    this.beams.forEach((b, i) => b.setAlpha(0.08 + 0.06 * Math.sin(this.time * (0.5 + i * 0.2) + i * 2)));
     if (this.bg && !this.reducedEffects) {
       // Slow breathing zoom gives the painted backdrop some depth.
       const k = 1.03 + Math.sin(this.time * 0.25) * 0.008;
@@ -145,10 +176,7 @@ export class Battlefield {
     this.bg?.destroy();
     this.fogBack?.destroy();
     this.fogFront?.destroy();
-    this.beams.forEach((b) => b.destroy());
-    this.beams = [];
     this.ambient?.destroy();
-    this.vignette?.destroy();
     this.groundGlow?.destroy();
     this.bg = null;
     this.ambient = null;

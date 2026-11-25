@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.6.1] — 2026-11-25 — Performance
+
+### Fixed
+
+- Less lag: the light shafts and vignette are now baked into each realm backdrop once instead of being
+  drawn as four extra full-screen layers every frame (roughly 1.5x the frame rate in software rendering).
+- Turned off canvas multisampling, which costs a lot on phone GPUs for little visual gain.
+- The automatic resolution step-down now reacts faster (below 50 fps for two seconds).
+
 ## [0.6.0] — 2026-11-25 — Responsive taps, quieter popups, new play screen
 
 ### Fixed
