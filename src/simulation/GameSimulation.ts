@@ -23,6 +23,7 @@ import { createRng, type Rng } from '../core/rng';
 import {
   bossGold,
   bossHp,
+  isRealmGuardianStage,
   computeGuardianStats,
   monsterGold,
   monsterHp,
@@ -493,6 +494,15 @@ export class GameSimulation {
         this.events.emit('eggFound', { total: s.eggs });
       }
       s.fragments = s.fragments.add(this.cfg.equipment.bossFragments + Math.floor(m.stage / this.cfg.equipment.fragmentsPerStages));
+      if (isRealmGuardianStage(m.stage, this.cfg) && !s.trial) {
+        const rg = this.cfg.realmGuardian;
+        s.eggs++;
+        s.stats.eggsFound++;
+        this.events.emit('eggFound', { total: s.eggs });
+        s.fragments = s.fragments.add(rg.fragments);
+        s.realmCrystals = s.realmCrystals.add(rg.crystals);
+        this.grantItem(m.stage);
+      }
       this.advanceStage();
     } else if (s.bossFailed) {
       s.farmKillsSinceFail++;
@@ -1215,12 +1225,13 @@ export class GameSimulation {
     const s = this.state;
     const realm = this.realm;
     const def = getMonsterDef(this.bossDefId(realm));
+    const guardian = isRealmGuardianStage(s.stage, this.cfg);
     const trialMul = this.trialMultipliers();
     const hp = bossHp(s.stage, this.cfg).mul(trialMul.hp);
     const monster: MonsterState = {
       uid: this.nextUid++,
       defId: def.id,
-      name: def.isBoss ? def.name : `Elder ${def.name}`,
+      name: guardian ? `${def.name} Ascendant` : def.isBoss ? def.name : `Elder ${def.name}`,
       realmId: realm.id,
       isBoss: true,
       stage: s.stage,
@@ -1234,7 +1245,7 @@ export class GameSimulation {
       fleeTimer: 0,
     };
     s.monster = monster;
-    const duration = this.cfg.stage.bossTimerSeconds;
+    const duration = guardian ? this.cfg.realmGuardian.timerSeconds : this.cfg.stage.bossTimerSeconds;
     s.boss = { active: true, timeLeft: duration, duration };
     this.events.emit('monsterSpawned', { monster });
     this.events.emit('bossStarted', { monster, duration });

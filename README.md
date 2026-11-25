@@ -22,7 +22,9 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
 - Travel through six realms (Hollowwood, Crystal Expanse, Frostveil, Ashen Wastes, Drowned Kingdom,
   Endless Void), each with its own backdrop, particles, music key, five monsters and a boss. Every
   realm lasts 100 stages (600 in all) and every stage within it has its own look and monster lineup, with
-  an Elder boss every 10 stages. After stage 600 the realms repeat at higher difficulty.
+  an Elder boss every 10 stages. The last stage of each realm (100, 200, 300 and so on) is a Realm Guardian: a
+  larger, tougher "Ascendant" boss with 45 seconds on the clock that guarantees an egg and crystals. Beating
+  it opens the next realm. After stage 600 the realms repeat at higher difficulty.
 - Settings: music and effects volume, auto boss challenge, screen shake, reduced effects, damage
   numbers, number format (letters `1.5aa` or scientific `1.5e33`), manual save and a full account reset
   (Danger zone, with a confirmation) that wipes everything and starts a new Guardian.

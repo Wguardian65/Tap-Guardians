@@ -1,3 +1,4 @@
+import { isRealmGuardianStage } from '../../src/economy/formulas';
 import { describe, expect, it } from 'vitest';
 import { Decimal } from '../../src/core/bignum';
 import { guardianCostForLevels, monsterGold } from '../../src/economy/formulas';
@@ -193,5 +194,54 @@ describe('guardian upgrades', () => {
     expect(sim.state.guardianLevel).toBe(12);
     sim.buyGuardianLevels(100);
     expect(sim.state.guardianLevel).toBe(112);
+  });
+});
+
+describe('realm guardian', () => {
+  const easy = () =>
+    cloneConfig((c) => {
+      c.monster.hpGrowthPerStage = 1;
+      c.monster.hpRealmStep = 1;
+      c.monster.bossHpMultiplier = 1;
+    });
+
+  function guardianSim(stage: number) {
+    const sim = makeSim({ cfg: easy() });
+    sim.state.stage = stage;
+    sim.state.highestStage = stage;
+    reachBoss(sim);
+    return sim;
+  }
+
+  it('the stage 100 boss is a tougher, longer fight than an ordinary boss', () => {
+    const normal = guardianSim(90);
+    const guardian = guardianSim(100);
+    expect(guardian.state.monster!.maxHp.div(normal.state.monster!.maxHp).toNumber()).toBeCloseTo(guardian.cfg.realmGuardian.hpMultiplier, 0);
+    expect(guardian.state.monster!.name).toContain('Ascendant');
+    expect(guardian.state.boss.duration).toBe(guardian.cfg.realmGuardian.timerSeconds);
+    expect(normal.state.boss.duration).toBe(normal.cfg.stage.bossTimerSeconds);
+    expect(isRealmGuardianStage(100)).toBe(true);
+    expect(isRealmGuardianStage(200)).toBe(true);
+    expect(isRealmGuardianStage(150)).toBe(false);
+  });
+
+  it('beating it pays an egg and crystals, and opens the next realm', () => {
+    const sim = guardianSim(100);
+    const eggs = sim.state.eggs;
+    const crystals = sim.state.realmCrystals;
+    let realmChanged = false;
+    sim.events.on('stageAdvanced', (e) => (realmChanged = e.realmChanged));
+    killCurrent(sim);
+    expect(sim.state.stage).toBe(101);
+    expect(realmChanged).toBe(true);
+    expect(sim.state.eggs).toBe(eggs + 1);
+    expect(sim.state.realmCrystals.sub(crystals).toNumber()).toBe(sim.cfg.realmGuardian.crystals);
+  });
+
+  it('ordinary bosses pay no guaranteed crystals', () => {
+    const sim = guardianSim(90);
+    const crystals = sim.state.realmCrystals;
+    killCurrent(sim);
+    expect(sim.state.realmCrystals.eq(crystals)).toBe(true);
   });
 });

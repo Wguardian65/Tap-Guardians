@@ -11,8 +11,13 @@ export function monsterHp(stage: number, cfg: BalanceConfig = BALANCE): Decimal 
     .ceil();
 }
 
+export function isRealmGuardianStage(stage: number, cfg: BalanceConfig = BALANCE): boolean {
+  return stage > 0 && stage % cfg.realmGuardian.every === 0;
+}
+
 export function bossHp(stage: number, cfg: BalanceConfig = BALANCE): Decimal {
-  return monsterHp(stage, cfg).mul(cfg.monster.bossHpMultiplier).ceil();
+  const guardian = isRealmGuardianStage(stage, cfg) ? cfg.realmGuardian.hpMultiplier : 1;
+  return monsterHp(stage, cfg).mul(cfg.monster.bossHpMultiplier).mul(guardian).ceil();
 }
 
 export function monsterGold(stage: number, goldMultiplier: Decimal | number = 1, cfg: BalanceConfig = BALANCE): Decimal {
@@ -20,7 +25,8 @@ export function monsterGold(stage: number, goldMultiplier: Decimal | number = 1,
 }
 
 export function bossGold(stage: number, goldMultiplier: Decimal | number = 1, cfg: BalanceConfig = BALANCE): Decimal {
-  return monsterGold(stage, goldMultiplier, cfg).mul(cfg.gold.bossGoldMultiplier).ceil();
+  const guardian = isRealmGuardianStage(stage, cfg) ? cfg.realmGuardian.goldMultiplier : 1;
+  return monsterGold(stage, goldMultiplier, cfg).mul(cfg.gold.bossGoldMultiplier).mul(guardian).ceil();
 }
 
 /** Multipliers contributed by systems outside the Guardian's level (equipment, companions, abilities, paths...). */

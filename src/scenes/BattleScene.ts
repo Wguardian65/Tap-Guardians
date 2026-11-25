@@ -4,12 +4,12 @@ import { getSlashTrail } from '../content/cosmetics';
 import { COMPANIONS, companionArtDef } from '../content/companions';
 import { HERO_LOOKS, heroBlueprint } from '../rendering/art/heroArt';
 import { familiarArtDef, getFamiliarDef } from '../content/familiars';
-import { championArtDef, getMonsterDef } from '../content/monsters';
+import { championArtDef, getMonsterDef, guardianArtDef } from '../content/monsters';
 import { getSpecialDef, specialArtDef } from '../content/specials';
 import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
 import type { RealmDef } from '../content/types';
 import { formatNumber } from '../core/format';
-import { weaponTier } from '../economy/formulas';
+import { isRealmGuardianStage, weaponTier } from '../economy/formulas';
 import type { GameController } from '../game/GameController';
 import { GuardianActor } from '../rendering/actors/GuardianActor';
 import { MonsterActor } from '../rendering/actors/MonsterActor';
@@ -504,7 +504,9 @@ export class BattleScene extends Phaser.Scene {
   private positionMonster(actor: MonsterActor | null): void {
     if (!actor) return;
     actor.setPosition(this.monsterX(), this.monsterGround());
-    actor.fit(Math.max(200, this.monsterGround() - this.battleTop - 36), Math.max(300, this.viewW * 0.82));
+    const room = Math.max(200, this.monsterGround() - this.battleTop - 36);
+    const guardian = actor.def.id.startsWith('guardian:');
+    actor.fit(guardian ? room * 1.12 : room, Math.max(300, this.viewW * (guardian ? 0.95 : 0.82)));
   }
 
   private monsterX(): number {
@@ -525,7 +527,14 @@ export class BattleScene extends Phaser.Scene {
     }
     const base = getMonsterDef(monster.defId);
     const special = monster.special ? getSpecialDef(monster.special) : undefined;
-    const def = special ? specialArtDef(base, special) : monster.isBoss && !base.isBoss ? championArtDef(base) : base;
+    const guardian = monster.isBoss && !special && isRealmGuardianStage(monster.stage);
+    const def = special
+      ? specialArtDef(base, special)
+      : guardian
+        ? guardianArtDef(base, BALANCE.realmGuardian.scale)
+        : monster.isBoss && !base.isBoss
+          ? championArtDef(base)
+          : base;
     const actor = new MonsterActor(this, def, monster.uid, this.monsterX(), this.monsterGround());
     actor.setDepth(DEPTH.monster);
     this.positionMonster(actor);
@@ -619,6 +628,12 @@ export class BattleScene extends Phaser.Scene {
       this.controller.audio.setBossMode(false);
       this.controller.audio.play('stageClear');
       this.cameras.main.flash(180, 255, 240, 200, false);
+      if (isRealmGuardianStage(monster.stage)) {
+        this.shake(900, 0.02);
+        this.cameras.main.flash(420, 255, 225, 150, false);
+        this.coins.burst(c.x, c.y, this.monsterGround() + 30, 30);
+        this.ui.banner('Realm Guardian defeated', 'The battlefield shifts. A new realm opens.', 'stage');
+      }
     }
   }
 
@@ -633,8 +648,14 @@ export class BattleScene extends Phaser.Scene {
   private onBossStarted(monster: MonsterState): void {
     this.controller.audio.setBossMode(true);
     this.controller.audio.play('bossAppear');
-    this.ui.banner(monster.name, `Boss of Stage ${monster.stage} — defeat it in ${BALANCE.stage.bossTimerSeconds}s`, 'boss');
-    this.shake(500, 0.007);
+    const guardian = isRealmGuardianStage(monster.stage);
+    const seconds = Math.round(this.controller.sim.state.boss.duration);
+    this.ui.banner(
+      monster.name,
+      guardian ? `Realm Guardian of Stage ${monster.stage} — defeat it in ${seconds}s` : `Boss of Stage ${monster.stage} — defeat it in ${seconds}s`,
+      'boss',
+    );
+    this.shake(guardian ? 900 : 500, guardian ? 0.012 : 0.007);
     if (!this.controller.settings.reducedEffects) {
       this.tweens.add({ targets: this.dimmer, alpha: { from: 0.55, to: 0 }, duration: 900, ease: 'Quad.easeOut' });
     }
@@ -650,7 +671,7 @@ export class BattleScene extends Phaser.Scene {
 
   private onStageAdvanced(to: number, realmChanged: boolean): void {
     if (realmChanged) {
-      this.time.delayedCall(320, () => this.setRealm(realmForStage(to), true));
+      this.time.delayedCall(isRealmGuardianStage(to - 1) ? 1700 : 320, () => this.setRealm(realmForStage(to), true));
     } else {
       this.ui.banner(`Stage ${to}`, realmForStage(to).name, 'stage');
     }

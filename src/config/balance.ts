@@ -3,6 +3,19 @@
  * Formulas in src/economy and src/systems read from this object; nothing else should hardcode balance values.
  */
 export interface BalanceConfig {
+  /** The mega boss that closes every realm: tougher, with a longer timer and a guaranteed egg and crystals. */
+  realmGuardian: {
+    /** Fights on every stage that is a multiple of this. */
+    every: number;
+    /** Applied on top of the normal boss health. */
+    hpMultiplier: number;
+    timerSeconds: number;
+    goldMultiplier: number;
+    crystals: number;
+    fragments: number;
+    /** Extra size over the realm's normal boss. */
+    scale: number;
+  };
   stage: {
     /** Regular monsters that must be defeated before the stage boss appears. */
     monstersPerStage: number;
@@ -169,6 +182,7 @@ export interface BalanceConfig {
 }
 
 export const BALANCE: BalanceConfig = {
+  realmGuardian: { every: 100, hpMultiplier: 3, timerSeconds: 45, goldMultiplier: 4, crystals: 10, fragments: 25, scale: 1.3 },
   stage: {
     monstersPerStage: 10,
     bossTimerSeconds: 30,

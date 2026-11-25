@@ -211,3 +211,8 @@ export function getMonsterDef(id: string): MonsterDef {
 export function championArtDef(base: MonsterDef): MonsterDef {
   return { ...base, id: `champion:${base.id}`, isBoss: true, scale: base.scale * 1.3 };
 }
+
+/** The Realm Guardian: the realm's boss at a much larger size, drawn with the boss trim. */
+export function guardianArtDef(base: MonsterDef, scale: number): MonsterDef {
+  return { ...base, id: `guardian:${base.id}`, isBoss: true, scale: base.scale * scale };
+}

@@ -2,6 +2,16 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.8.1] — 2026-11-25 — Realm Guardians
+
+### Added
+
+- A Realm Guardian closes every realm: the boss on stages 100, 200, 300 and so on is an "Ascendant" version
+  of the realm's boss. It is drawn larger, has 3x the health of a normal boss and a 45 second timer.
+- Beating one pays a guaranteed Familiar egg, 10 Realm Crystals, bonus Fragments and an item, with 4x the
+  gold of a normal boss. Then the battlefield changes to the next realm.
+- The HUD shows a gold "REALM GUARDIAN" tag, and the progress label reads "until Realm Guardian" on those stages.
+
 ## [0.8.0] — 2026-11-25 — 100-stage realms, Rebirth skill tree, Arcade
 
 ### Added

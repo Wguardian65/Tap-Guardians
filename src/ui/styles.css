@@ -372,6 +372,13 @@ input:focus-visible {
   letter-spacing: 0.08em;
 }
 
+.boss-tag--guardian {
+  background: linear-gradient(180deg, #ffd45c, #b9770f);
+  border-color: #fff2b0;
+  color: #2a1700;
+  box-shadow: 0 0 10px rgba(242, 182, 50, 0.7);
+}
+
 .hp-bar {
   position: relative;
   height: 1.55em;

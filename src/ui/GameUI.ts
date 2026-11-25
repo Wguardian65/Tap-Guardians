@@ -4,7 +4,7 @@ import { FAMILIARS } from '../content/familiars';
 import { realmCycleForStage, realmForStage } from '../content/realms';
 import { Decimal } from '../core/bignum';
 import { formatDuration, formatNumber, formatPercent, type Notation } from '../core/format';
-import { BUY_MODES, type BuyMode } from '../economy/formulas';
+import { BUY_MODES, isRealmGuardianStage, type BuyMode } from '../economy/formulas';
 import type { GameController } from '../game/GameController';
 import type { OfflineReport } from '../simulation/GameSimulation';
 import { drawGuardianPortrait } from '../rendering/art/guardianArt';
@@ -251,7 +251,8 @@ export class GameUI implements UiBridge {
     ]);
 
     r.monsterName = h('span', { class: 'monster-name', 'data-testid': 'monster-name' });
-    r.bossTag = h('span', { class: 'boss-tag' }, [icon('skull', 'icon icon--xs'), 'BOSS']);
+    r.bossLabel = h('span', {}, ['BOSS']);
+    r.bossTag = h('span', { class: 'boss-tag' }, [icon('skull', 'icon icon--xs'), r.bossLabel]);
     r.hpFill = h('div', { class: 'hp-fill' });
     r.hpTrail = h('div', { class: 'hp-trail' });
     r.hpText = h('span', { class: 'hp-text', 'data-testid': 'monster-hp' });
@@ -972,7 +973,7 @@ export class GameUI implements UiBridge {
       const left = Math.max(0, BALANCE.stage.autoBossRetryKills - s.farmKillsSinceFail);
       setText(r.progressLabel, s.settings.autoBoss ? `Auto retry in ${left}` : 'Boss ready');
     } else {
-      setText(r.progressLabel, `${Math.min(s.killsThisStage, need)}/${need} until boss`);
+      setText(r.progressLabel, `${Math.min(s.killsThisStage, need)}/${need} until ${isRealmGuardianStage(s.stage) ? 'Realm Guardian' : 'boss'}`);
     }
 
     let label = '';
@@ -999,6 +1000,8 @@ export class GameUI implements UiBridge {
     }
     setText(r.monsterName, m.name);
     setClass(r.bossTag, 'hidden', !m.isBoss);
+    setClass(r.bossTag, 'boss-tag--guardian', m.isBoss && isRealmGuardianStage(m.stage));
+    setText(r.bossLabel, m.isBoss && isRealmGuardianStage(m.stage) ? 'REALM GUARDIAN' : 'BOSS');
     setClass(r.hpBar, 'hp-bar--boss', m.isBoss);
     const pct = m.maxHp.gt(0) ? Math.max(0, Math.min(1, m.hp.div(m.maxHp).toNumber())) : 0;
     if (pct !== this.hpPercent) {
