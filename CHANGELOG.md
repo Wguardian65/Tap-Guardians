@@ -2,6 +2,23 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.5.1] — 2026-11-25 — Companions on the battlefield
+
+### Fixed
+
+- The game froze after a companion's first strike. Companion and familiar strike animations tweened
+  read-only actor positions, which threw inside Phaser's render loop and stopped it.
+- Recruited companions and the equipped familiar were never drawn: their actors were not updated each
+  frame, so they stayed fully transparent.
+
+### Changed
+
+- Recruited companions stand beside the Guardian in a party formation (up to four per rank, later
+  recruits stepping back and up), mirrored to face the monster and drawn larger.
+- Melee companions lunge and slash the monster; ranged and magic companions fire a projectile that
+  bursts on impact. Companion damage no longer plays the Guardian's slash, sound or screen shake.
+- Added a browser regression test that recruits a companion and keeps fighting.
+
 ## [0.5.0] — 2026-11-24 — Phase 6: Trials, Events and Shop
 
 ### Added

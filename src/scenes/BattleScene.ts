@@ -12,6 +12,7 @@ import { weaponTier } from '../economy/formulas';
 import type { GameController } from '../game/GameController';
 import { GuardianActor } from '../rendering/actors/GuardianActor';
 import { MonsterActor } from '../rendering/actors/MonsterActor';
+import { FX } from '../rendering/art/fxTextures';
 import { hexToInt } from '../rendering/art/paint';
 import { Battlefield } from '../rendering/Battlefield';
 import { CoinShower } from '../rendering/effects/CoinShower';
@@ -118,7 +119,7 @@ export class BattleScene extends Phaser.Scene {
     const ev = this.controller.sim.events;
     this.unsubscribers.push(
       ev.on('monsterSpawned', ({ monster }) => this.spawnActor(monster, true)),
-      ev.on('monsterDamaged', ({ monster, amount, crit }) => this.onDamaged(monster, amount.toString(), crit)),
+      ev.on('monsterDamaged', ({ monster, amount, crit, ally }) => this.onDamaged(monster, amount.toString(), crit, ally)),
       ev.on('monsterKilled', ({ monster }) => this.onKilled(monster)),
       ev.on('monsterDespawned', ({ monster }) => this.onDespawned(monster)),
       ev.on('companionStrike', ({ companionId }) => this.onCompanionStrike(companionId)),
@@ -171,8 +172,9 @@ export class BattleScene extends Phaser.Scene {
     COMPANIONS.forEach((def, index) => {
       if (!recruited[def.id] || this.companionActors.has(def.id)) return;
       const actor = new MonsterActor(this, companionArtDef(def), -(index + 1), 0, this.groundY);
+      actor.setFacing(-1);
       actor.setDepth(DEPTH.guardian - 1);
-      actor.enter(0.2, false);
+      actor.enter(0.35, false);
       this.companionActors.set(def.id, actor);
     });
     this.syncFamiliar();
@@ -193,6 +195,7 @@ export class BattleScene extends Phaser.Scene {
     const def = id ? getFamiliarDef(id) : undefined;
     if (!def) return;
     const actor = new MonsterActor(this, familiarArtDef(def), -100, 0, this.groundY);
+    actor.setFacing(-1);
     actor.setDepth(DEPTH.guardian - 1);
     actor.enter(0.2, false);
     this.familiarActor = actor;
@@ -231,14 +234,26 @@ export class BattleScene extends Phaser.Scene {
     this.syncCompanions();
   }
 
+  /** Allies stand in ranks beside the Guardian: first recruits in front, later ones stepping back and up. */
   private layoutCompanions(): void {
-    const guardianX = this.guardian.x;
-    const available = Math.max(0, this.viewW * 0.63 - guardianX - 70);
+    const perRank = 4;
     const ordered = COMPANIONS.map((def) => this.companionActors.get(def.id)).filter((a): a is MonsterActor => !!a);
-    const spacing = ordered.length > 0 ? Math.max(12, Math.min(46, available / ordered.length)) : 46;
-    ordered.forEach((actor, slot) => {
-      actor.setPosition(guardianX + 52 + slot * spacing, this.groundY + 6);
-      actor.fit(Math.max(120, (this.groundY - this.battleTop) * 0.4), 120);
+    const guardianX = this.guardian.x;
+    const battleHeight = this.groundY - this.battleTop;
+    const frontHeight = Math.max(130, Math.min(240, battleHeight * 0.34));
+    const reach = this.viewW * 0.66 - guardianX - 70;
+    ordered.forEach((actor, i) => {
+      const rank = Math.floor(i / perRank);
+      const col = i % perRank;
+      const inRank = Math.min(perRank, ordered.length - rank * perRank);
+      const spacing = inRank > 1 ? Math.max(34, Math.min(74, reach / (inRank - 1))) : 0;
+      const rankScale = 1 - rank * 0.08;
+      const x = guardianX + 62 + col * spacing + (rank % 2) * spacing * 0.5;
+      const y = this.groundY + 14 - rank * 38;
+      actor.setBoost(1.6);
+      actor.setPosition(x, y);
+      actor.fit(frontHeight * rankScale, 170 * rankScale);
+      actor.setDepth(DEPTH.guardian - 1 - rank * 2 - col * 0.1);
     });
   }
 
@@ -249,8 +264,53 @@ export class BattleScene extends Phaser.Scene {
 
   private onCompanionStrike(companionId: string): void {
     const actor = this.companionActors.get(companionId);
-    if (!actor) return;
-    this.nudgeActor(actor, 22, 0, 110);
+    const def = COMPANIONS.find((c) => c.id === companionId);
+    if (!actor || !def) return;
+    actor.pulse();
+    const tint = actor.accentColor;
+    const target = this.monster?.alive ? this.monster.randomImpactPoint() : null;
+    if (def.attack === 'melee') {
+      this.nudgeActor(actor, 30, 0, 110);
+      if (target) this.time.delayedCall(100, () => this.allyImpact(target.x, target.y, tint, true));
+      return;
+    }
+    this.nudgeActor(actor, -7, 0, 100);
+    if (!target) return;
+    const from = actor.center();
+    if (this.controller.settings.reducedEffects) {
+      this.allyImpact(target.x, target.y, tint, false);
+      return;
+    }
+    const magic = def.attack === 'magic';
+    if (magic) this.fx.ring(actor.x, from.y, tint, 0.15, 0.9, 0.3);
+    this.fireProjectile(actor.x + 14, from.y, target.x, target.y, tint, magic);
+  }
+
+  private allyImpact(x: number, y: number, tint: number, slash: boolean): void {
+    if (slash) this.fx.slash(x, y, -50 + Math.random() * 100, false, tint);
+    this.fx.impact(x, y, false, tint);
+  }
+
+  private fireProjectile(x0: number, y0: number, x1: number, y1: number, tint: number, magic: boolean): void {
+    const orb = this.add.image(x0, y0, FX.soft).setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.fx);
+    orb.setScale(magic ? 0.55 : 0.34, magic ? 0.55 : 0.34);
+    const dist = Math.hypot(x1 - x0, y1 - y0);
+    const arc = magic ? -50 : -14;
+    const proxy = { t: 0 };
+    this.tweens.add({
+      targets: proxy,
+      t: 1,
+      duration: Math.max(120, Math.min(300, dist * 1.1)),
+      ease: 'Sine.easeIn',
+      onUpdate: () => {
+        orb.setPosition(x0 + (x1 - x0) * proxy.t, y0 + (y1 - y0) * proxy.t + Math.sin(proxy.t * Math.PI) * arc);
+        orb.setRotation(Math.atan2(y1 - y0, x1 - x0));
+      },
+      onComplete: () => {
+        orb.destroy();
+        this.allyImpact(x1, y1, tint, false);
+      },
+    });
   }
 
   private stopNudge(actor: MonsterActor): void {
@@ -417,18 +477,21 @@ export class BattleScene extends Phaser.Scene {
     this.controller.audio.play('swing');
   }
 
-  private onDamaged(monster: MonsterState, amountStr: string, crit: boolean): void {
+  private onDamaged(monster: MonsterState, amountStr: string, crit: boolean, ally: boolean): void {
     const actor = this.monster;
     if (!actor || actor.uid !== monster.uid) return;
     const p = this.pendingImpact ?? actor.randomImpactPoint();
     const tint = hexToInt(this.realm?.palette.accent ?? '#ffffff');
-    actor.hit(crit);
-    const angle = -35 + Math.random() * 70 + (Math.random() < 0.5 ? 0 : 180);
-    this.fx.slash(p.x, p.y, angle, crit, this.slashColor());
-    this.fx.impact(p.x, p.y, crit, tint);
+    actor.hit(crit, ally ? 0.45 : 1);
+    if (!ally) {
+      const angle = -35 + Math.random() * 70 + (Math.random() < 0.5 ? 0 : 180);
+      this.fx.slash(p.x, p.y, angle, crit, this.slashColor());
+      this.fx.impact(p.x, p.y, crit, tint);
+    }
     if (this.controller.settings.damageNumbers) {
       this.numbers.spawn(p.x, p.y - 30, formatNumber(amountStr, { notation: this.controller.settings.notation }), crit);
     }
+    if (ally) return;
     const now = performance.now();
     if (crit) {
       this.controller.audio.play('crit');
@@ -505,6 +568,8 @@ export class BattleScene extends Phaser.Scene {
     this.battlefield.update(dt);
     this.guardian.update(dt);
     this.monster?.update(dt);
+    for (const a of this.companionActors.values()) a.update(dt);
+    this.familiarActor?.update(dt);
     for (const a of this.leaving) a.update(dt);
     this.numbers.update(dt);
     this.coins.update(dt);

@@ -82,7 +82,7 @@ export interface RebirthPreview {
 
 export interface SimEvents {
   monsterSpawned: { monster: MonsterState };
-  monsterDamaged: { monster: MonsterState; amount: Decimal; crit: boolean };
+  monsterDamaged: { monster: MonsterState; amount: Decimal; crit: boolean; ally: boolean };
   monsterKilled: { monster: MonsterState; gold: Decimal };
   /** A monster removed without a kill (boss timeout, retreat, or replaced by a boss challenge). */
   monsterDespawned: { monster: MonsterState; reason: 'bossTimeout' | 'retreat' | 'replaced' | 'fled' };
@@ -371,7 +371,7 @@ export class GameSimulation {
     if (!m || m.phase !== 'alive' || this.allyQueue.lte(0)) return;
     const amount = this.allyQueue;
     this.allyQueue = ZERO;
-    this.applyDamage(amount, false);
+    this.applyDamage(amount, false, true);
   }
 
   /** A player tap on the battlefield. Returns null when the tap is not valid (no live target or rate limited). */
@@ -387,11 +387,11 @@ export class GameSimulation {
   }
 
   /** Applies damage from any source. Returns true if this damage killed the monster. */
-  applyDamage(amount: Decimal, crit = false): boolean {
+  applyDamage(amount: Decimal, crit = false, ally = false): boolean {
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return false;
     m.hp = Decimal.max(0, m.hp.sub(amount));
-    this.events.emit('monsterDamaged', { monster: m, amount, crit });
+    this.events.emit('monsterDamaged', { monster: m, amount, crit, ally });
     if (m.hp.lte(0)) {
       this.killMonster(m);
       return true;

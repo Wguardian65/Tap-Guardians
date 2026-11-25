@@ -54,6 +54,8 @@ export class MonsterActor {
   private time = Math.random() * 10;
   private baseScale: number;
   private fitScale = 1;
+  private facing: 1 | -1 = 1;
+  private boost = 1;
   private enterT = 0;
   private enterDuration = 0.3;
   private exitT = 0;
@@ -90,7 +92,7 @@ export class MonsterActor {
   }
 
   get scale(): number {
-    return this.baseScale * this.fitScale;
+    return this.baseScale * this.boost * this.fitScale;
   }
 
   setDepth(depth: number): void {
@@ -100,8 +102,8 @@ export class MonsterActor {
 
   /** Shrinks the monster if the battlefield is too short or narrow to show it fully. */
   fit(availableHeight: number, availableWidth: number): void {
-    const h = this.blueprint.height * this.baseScale + this.blueprint.hover;
-    const w = this.blueprint.width * this.baseScale;
+    const h = (this.blueprint.height * this.baseScale + this.blueprint.hover) * this.boost;
+    const w = this.blueprint.width * this.baseScale * this.boost;
     this.fitScale = Math.min(1, availableHeight / h, availableWidth / w);
     this.applyScale();
   }
@@ -111,8 +113,25 @@ export class MonsterActor {
     this.shadow.setPosition(x, y);
   }
 
+  /** Monster art faces left. Allies are mirrored so they face the monster on the right. */
+  setFacing(direction: 1 | -1): void {
+    this.facing = direction;
+    this.applyScale();
+  }
+
+  /** Makes the actor larger or smaller than its art default; call fit() afterwards. */
+  setBoost(boost: number): void {
+    this.boost = boost;
+  }
+
+  /** A short stretch used when an ally attacks. */
+  pulse(strength = 1): void {
+    if (!this.alive) return;
+    this.squash.kick(-3.4 * strength);
+  }
+
   private applyScale(): void {
-    this.holder.setScale(this.scale);
+    this.holder.setScale(this.scale * this.facing, this.scale);
     this.shadow.setScale((this.blueprint.width / 256) * this.scale * 1.05, 1.4 * this.scale);
   }
 
