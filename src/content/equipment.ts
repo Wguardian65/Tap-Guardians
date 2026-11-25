@@ -58,8 +58,6 @@ export const SECONDARY_BASE: Partial<Record<StatKey, number>> = {
   maxMana: 0.05,
   abilityPower: 0.05,
   abilityDuration: 0.05,
-  shardGain: 0.03,
-  relicPower: 0.04,
 };
 
 export interface ItemBase {
@@ -157,7 +155,7 @@ export const SETS: SetDef[] = [
     slots: ['weapon', 'aura', 'attackEffect'],
     bonuses: [
       { stat: 'goldGain', value: 0.1 },
-      { stat: 'shardGain', value: 0.05 },
+      { stat: 'abilityDuration', value: 0.08 },
     ],
   },
 ];

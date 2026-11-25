@@ -1,3 +1,5 @@
+> Note (0.9.0): Ancient Relics and Ancient Shards were removed from the build; the Rebirth skill tree replaces them. See CHANGELOG.md.
+
 # TAP GUARDIANS — Full Game Development Brief
 
 ## 1. Project Overview

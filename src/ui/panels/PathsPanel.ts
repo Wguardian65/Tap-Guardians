@@ -1,6 +1,7 @@
 import { BALANCE } from '../../config/balance';
 import { nodesForPath, pathNodeCost, PATHS, PATH_NODES, type PathNodeDef } from '../../content/paths';
 import { formatBonus, STAT_INFO } from '../../content/stats';
+import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import { h, setClass, setText, type El } from '../dom';
 
@@ -10,17 +11,29 @@ interface NodeRefs {
   hint: El;
 }
 
-/** The Rebirth skill tree: permanent bonuses bought with skill points that Rebirths grant. Nodes are built once; state changes only toggle classes and text. */
+/** Rebirth and its skill tree: permanent bonuses bought with skill points that Rebirths grant. Nodes are built once; state changes only toggle classes and text. */
 export class PathsPanel {
   readonly el: El;
   private nodes = new Map<string, NodeRefs>();
   private summary: El;
   private lockedCard: El;
   private tree: El;
+  private rebirthSummary: El;
+  private rebirthCount: El;
+  private rebirthBtn: HTMLButtonElement;
   private controller: GameController;
 
-  constructor(controller: GameController) {
+  constructor(controller: GameController, onRebirth: () => void) {
     this.controller = controller;
+    this.rebirthSummary = h('p', { class: 'rebirth-summary', 'data-testid': 'rebirth-summary' });
+    this.rebirthCount = h('span', { class: 'shard-count', 'data-testid': 'rebirth-count' });
+    this.rebirthBtn = h('button', { class: 'buy-btn rebirth-btn', type: 'button', 'data-testid': 'rebirth-button' }, ['Rebirth']);
+    this.rebirthBtn.addEventListener('click', onRebirth);
+    const rebirthCard = h('section', { class: 'rebirth-card', 'data-testid': 'rebirth-card' }, [
+      h('div', { class: 'rebirth-head' }, [h('h3', {}, ['Rebirth']), h('span', { class: 'shard-pill' }, [this.rebirthCount])]),
+      this.rebirthSummary,
+      h('div', { class: 'rebirth-actions' }, [this.rebirthBtn]),
+    ]);
     this.summary = h('p', { class: 'panel-intro', 'data-testid': 'skill-summary' });
     this.lockedCard = h('section', { class: 'tree-locked', 'data-testid': 'tree-locked' });
     this.tree = h('div', { class: 'tree-body', 'data-testid': 'tree-body' });
@@ -40,7 +53,7 @@ export class PathsPanel {
     });
 
     this.tree.append(h('div', { class: 'skill-head' }, [this.summary]), ...sections);
-    this.el = h('div', { class: 'paths-panel', 'data-testid': 'paths-panel' }, [this.lockedCard, this.tree]);
+    this.el = h('div', { class: 'paths-panel', 'data-testid': 'paths-panel' }, [rebirthCard, this.lockedCard, this.tree]);
     this.el.addEventListener('click', (e) => {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-node]');
       if (!btn || btn.disabled) return;
@@ -64,11 +77,25 @@ export class PathsPanel {
     const c = this.controller;
     const s = c.sim.state;
     const sp = c.sim.cfg.skillPoints;
+    const preview = c.sim.rebirthPreview();
+    const notation = c.settings.notation;
+    setText(this.rebirthCount, `${formatNumber(s.rebirths, { notation })} ${s.rebirths === 1 ? 'Rebirth' : 'Rebirths'}`);
+    if (preview.allowed) {
+      const extra = preview.startStage > 1 ? ` You restart on stage ${preview.startStage}.` : '';
+      setText(
+        this.rebirthSummary,
+        `Reset stage, gold, Guardian level and companions to earn ${preview.skillPoints} skill points. Push to a higher stage first for more. Familiars, the skill tree and equipment are kept.${extra}`,
+      );
+    } else {
+      setText(this.rebirthSummary, `Reach stage ${BALANCE.rebirth.stage} to Rebirth for skill points. You are on stage ${s.stage}.`);
+    }
+    this.rebirthBtn.disabled = !preview.allowed;
+    setClass(this.rebirthBtn, 'buy-btn--ready', preview.allowed);
+
     const treeOpen = s.rebirths > 0;
     this.lockedCard.hidden = treeOpen;
     this.tree.hidden = !treeOpen;
     if (!treeOpen) {
-      const preview = c.sim.rebirthPreview();
       this.lockedCard.replaceChildren(
         h('h3', {}, ['Rebirth Skill Tree']),
         h('p', {}, [`Your first Rebirth unlocks a skill tree of permanent bonuses that you keep through every Rebirth. Reach stage ${BALANCE.rebirth.stage} to Rebirth. You are on stage ${s.stage}.`]),
@@ -79,12 +106,11 @@ export class PathsPanel {
     }
 
     const available = c.sim.skillPointsAvailable;
-    const next = c.sim.rebirthPreview();
     setText(
       this.summary,
       `${available} skill point${available === 1 ? '' : 's'} available. Bonuses are permanent. ` +
-        (next.allowed
-          ? `Rebirth now for +${next.skillPoints} points, or push deeper for more.`
+        (preview.allowed
+          ? `Rebirth now for +${preview.skillPoints} points, or push deeper for more.`
           : `Rebirth at stage ${BALANCE.rebirth.stage} or later: ${sp.rebirthBase} points at stage ${BALANCE.rebirth.stage}, more for every stage past it.`),
     );
 

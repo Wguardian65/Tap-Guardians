@@ -2,6 +2,30 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.9.0] — 2026-11-25 — Ten realms, relics retired
+
+### Added
+
+- Four new realms: the Gilded Dunes, the Stormspire, the Venom Marsh and the Celestial Citadel, each with a
+  new AI-generated backdrop, ambient particles, music key, five monsters and a boss (24 new monsters). There
+  are now ten realms of 100 stages, so the realms repeat only after stage 1000.
+- The Rebirth card (with its Rebirth button and confirmation) now sits at the top of the Skills tab and works
+  before and after the tree unlocks.
+
+### Removed
+
+- The Relics tab, Ancient Relics and Ancient Shards, now that the skill tree covers permanent progression.
+  The HUD shard counter and the "Relic Hoarder" achievements are gone. Gear and familiars that gave shard or
+  relic bonuses now give gold or damage instead, and the "starting stage" bonus lives in the Vanguard tree
+  ("Forward March", which replaces "Unbreakable"). The Relic Keeper special is now the Vault Keeper and pays
+  eggs and 5 Realm Crystals.
+
+### Changed
+
+- Save format version 7. Older saves migrate: each relic level you owned becomes one skill point, spare
+  shards pay back one point per five (up to 500), and gear with a retired stat keeps its value on gold or
+  damage.
+
 ## [0.8.1] — 2026-11-25 — Realm Guardians
 
 ### Added

@@ -2,10 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/config/balance';
 import { FAMILIARS } from '../../src/content/familiars';
 import { PATH_NODES, getPathNode, pathNodeCost, pathNodeSpent } from '../../src/content/paths';
-import { RELICS, getRelicDef } from '../../src/content/relics';
 import { Decimal } from '../../src/core/bignum';
 import { decodeSave, encodeSave, checksumOf, SAVE_VERSION, savedAtOf, SaveError } from '../../src/persistence/saveFormat';
-import { rebirthShardReward, relicUpgradeCost, skillPointsForRebirth, skillPointsSpent, effectiveLevel } from '../../src/systems/progression';
+import { skillPointsForRebirth, skillPointsSpent, effectiveLevel } from '../../src/systems/progression';
 import { createInitialState } from '../../src/simulation/state';
 import { cloneConfig, makeSim } from './helpers';
 
@@ -25,10 +24,9 @@ describe('rebirth', () => {
     expect(sim.state.rebirths).toBe(0);
   });
 
-  it('grants shards and resets the run while keeping meta progress', () => {
+  it('grants skill points and resets the run while keeping meta progress', () => {
     const sim = atRebirthStage({
       companions: { 'kael-bladeborn': 3 },
-      relics: { 'blade-of-forgotten-souls': 2 },
       paths: { 'vanguard-0': 1 },
       familiars: { emberfang: 2 },
       equippedFamiliar: 'emberfang',
@@ -37,13 +35,12 @@ describe('rebirth', () => {
     expect(sim.rebirth()).toBe(true);
 
     expect(sim.state.rebirths).toBe(1);
-    expect(sim.state.shards.eq(preview.shards)).toBe(true);
+    expect(sim.state.skillPointsEarned).toBe(preview.skillPoints);
     expect(sim.state.stage).toBe(preview.startStage);
     expect(sim.state.gold.eq(0)).toBe(true);
     expect(sim.state.guardianLevel).toBe(1);
     expect(sim.state.companions).toEqual({});
 
-    expect(sim.state.relics).toEqual({ 'blade-of-forgotten-souls': 2 });
     expect(sim.state.paths).toEqual({ 'vanguard-0': 1 });
     expect(sim.state.familiars).toEqual({ emberfang: 2 });
     expect(sim.state.equippedFamiliar).toBe('emberfang');
@@ -57,69 +54,12 @@ describe('rebirth', () => {
     expect(sim.bonuses.goldGain).toBeCloseTo(BALANCE.rebirth.goldPerRebirth);
   });
 
-  it('shard reward grows with stage and shard gain', () => {
-    expect(rebirthShardReward(100, 0).toNumber()).toBe(31);
-    expect(rebirthShardReward(150, 0).gt(rebirthShardReward(100, 0))).toBe(true);
-    expect(rebirthShardReward(100, 1).toNumber()).toBe(63);
-  });
-
   it('emits a rebirthed event with the stage and count', () => {
     const sim = atRebirthStage();
     let seen: { rebirths: number } | null = null;
     sim.events.on('rebirthed', (e) => (seen = e));
     sim.rebirth();
     expect(seen).toEqual(expect.objectContaining({ rebirths: 1 }));
-  });
-});
-
-describe('relics', () => {
-  it('unlock at base cost and scale by the configured growth', () => {
-    const relic = getRelicDef('blade-of-forgotten-souls')!;
-    const sim = makeSim();
-    sim.state.shards = new Decimal(1000);
-    expect(sim.upgradeRelic(relic.id)).toBe(true);
-    expect(sim.relicLevel(relic.id)).toBe(1);
-    expect(sim.state.shards.toNumber()).toBe(1000 - relic.baseCost);
-
-    const nextCost = relicUpgradeCost(relic, 1).toNumber();
-    expect(nextCost).toBe(Math.ceil(relic.baseCost * BALANCE.relics.costGrowth));
-    expect(sim.upgradeRelic(relic.id)).toBe(true);
-    expect(sim.state.shards.toNumber()).toBe(1000 - relic.baseCost - nextCost);
-  });
-
-  it('refuses purchases without enough shards and beyond max level', () => {
-    const relic = getRelicDef('orb-of-the-first-guardian')!;
-    const sim = makeSim();
-    expect(sim.upgradeRelic(relic.id)).toBe(false);
-    sim.state.shards = new Decimal(1e9);
-    sim.state.relics[relic.id] = relic.maxLevel;
-    expect(sim.upgradeRelic(relic.id)).toBe(false);
-  });
-
-  it('relic bonuses are applied to their stat', () => {
-    const sim = makeSim();
-    sim.state.relics = { 'blade-of-forgotten-souls': 4 };
-    sim.invalidate();
-    const relic = getRelicDef('blade-of-forgotten-souls')!;
-    expect(sim.bonuses.tapDamage).toBeCloseTo(relic.perLevel * 4);
-  });
-
-  it('relic power scales relic bonuses', () => {
-    const sim = makeSim();
-    const relic = getRelicDef('blade-of-forgotten-souls')!;
-    const power = getPathNode('beastwarden-6')!;
-    expect(power.stat).toBe('relicPower');
-    sim.state.relics = { [relic.id]: 1 };
-    sim.state.paths = { [power.id]: 1 };
-    sim.invalidate();
-    expect(sim.bonuses.tapDamage).toBeCloseTo(relic.perLevel * (1 + power.perLevel));
-  });
-
-  it('every relic points at a real stat with a positive value', () => {
-    for (const r of RELICS) {
-      expect(r.perLevel).toBeGreaterThan(0);
-      expect(r.maxLevel).toBeGreaterThan(0);
-    }
   });
 });
 
@@ -318,18 +258,14 @@ describe('offline progress', () => {
 describe('save format v3', () => {
   it('round-trips the new fields', () => {
     const s = createInitialState();
-    s.shards = new Decimal(42);
     s.rebirths = 3;
-    s.relics = { 'crystal-of-eternity': 2 };
     s.familiars = { emberfang: 4 };
     s.equippedFamiliar = 'emberfang';
     s.eggs = 2;
     s.paths = { 'vanguard-0': 2 };
     s.skillPointsEarned = 40;
     const restored = decodeSave(encodeSave(s), 1_000_000, 10, 100);
-    expect(restored.shards.eq(42)).toBe(true);
     expect(restored.rebirths).toBe(3);
-    expect(restored.relics).toEqual(s.relics);
     expect(restored.familiars).toEqual(s.familiars);
     expect(restored.equippedFamiliar).toBe('emberfang');
     expect(restored.eggs).toBe(2);
@@ -373,16 +309,45 @@ describe('save format v3', () => {
     };
     const env = { game: 'tap-guardians', version: 2, savedAt: 1, checksum: checksumOf(v2Data), data: v2Data };
     const restored = decodeSave(JSON.stringify(env), 1_000_000, 10, 100);
-    expect(restored.shards.eq(0)).toBe(true);
     expect(restored.rebirths).toBe(0);
     expect(restored.paths).toEqual({});
     expect(restored.stats.offlineKills).toBe(0);
-    expect(SAVE_VERSION).toBe(6);
+    expect(SAVE_VERSION).toBe(7);
   });
 
-  it('rejects unknown relics, familiars and path nodes', () => {
+  it('migrates a v6 save: relics and shards become skill points and retired gear stats are kept on live stats', () => {
+    const v7 = JSON.parse(encodeSave(createInitialState()));
+    const item = {
+      uid: 1,
+      baseId: 'greatsword',
+      slot: 'weapon',
+      rarity: 2,
+      level: 1,
+      primary: { stat: 'tapDamage', value: 0.2 },
+      secondaries: [{ stat: 'shardGain', value: 0.07 }, { stat: 'relicPower', value: 0.05 }],
+      setId: null,
+      locked: false,
+    };
+    const data = {
+      ...v7.data,
+      shards: '26',
+      relics: { 'blade-of-forgotten-souls': 3, 'eye-of-the-void': 2 },
+      skillPointsEarned: 10,
+      achievementsClaimed: ['relics-1', 'kills-1'],
+      inventory: [item],
+    };
+    const env = { game: 'tap-guardians', version: 6, savedAt: 1, checksum: checksumOf(data), data };
+    const restored = decodeSave(JSON.stringify(env), 1_000_000, 10, 100);
+    expect(restored.skillPointsEarned).toBe(10 + 5 + 5);
+    expect(restored.achievementsClaimed).toEqual(['kills-1']);
+    expect(restored.inventory[0].secondaries.map((x) => x.stat)).toEqual(['goldGain', 'allDamage']);
+    expect(restored).not.toHaveProperty('relics');
+    expect(restored).not.toHaveProperty('shards');
+  });
+
+  it('rejects unknown familiars and path nodes', () => {
     const base = JSON.parse(encodeSave(createInitialState()));
-    for (const patch of [{ relics: { nope: 1 } }, { familiars: { nope: 1 } }, { paths: { nope: 1 } }]) {
+    for (const patch of [{ familiars: { nope: 1 } }, { paths: { nope: 1 } }]) {
       const data = { ...base.data, ...patch };
       const env = { ...base, checksum: checksumOf(data), data };
       expect(() => decodeSave(JSON.stringify(env), 1e6, 10, 100)).toThrow(SaveError);

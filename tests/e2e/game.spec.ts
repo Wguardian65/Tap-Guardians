@@ -260,9 +260,10 @@ test.describe('interface', () => {
     await expect(page.locator('.modal:not([hidden])')).toHaveCount(0);
   });
 
-  test('familiars, paths and relics are unlocked and rebirth waits for stage 100 and the skill tree is locked', async ({ page }) => {
+  test('familiars and skills are unlocked, rebirth waits for stage 100 and the skill tree is locked', async ({ page }) => {
     await openGame(page);
-    await expect(page.getByTestId('shards')).toHaveText('0');
+    await expect(page.locator('[data-tab="relics"]')).toHaveCount(0);
+    await expect(page.getByTestId('shards')).toHaveCount(0);
     await expect(page.getByTestId('welcome-modal')).toBeHidden();
 
     await page.locator('[data-tab="familiars"]').click();
@@ -274,13 +275,30 @@ test.describe('interface', () => {
     await expect(page.getByTestId('tree-locked')).toBeVisible();
     await expect(page.getByTestId('node-vanguard-0')).toBeHidden();
 
-    await page.locator('[data-tab="relics"]').click();
-    await expect(page.getByTestId('relics-panel')).toBeVisible();
-    await expect(page.getByTestId('shard-count')).toHaveText('0');
+    await expect(page.getByTestId('rebirth-card')).toBeVisible();
     await expect(page.getByTestId('rebirth-button')).toBeDisabled();
     await expect(page.getByTestId('rebirth-modal')).toBeHidden();
     expect((await snapshot(page)).rebirths).toBe(0);
   });
+  test('rebirth lives in the Skills tab, grants skill points and opens the tree', async ({ page }) => {
+    const seeded = createInitialState(Date.now());
+    seeded.stage = 100;
+    seeded.highestStage = 100;
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
+    await openGame(page);
+    await page.locator('[data-tab="paths"]').click();
+    await expect(page.getByTestId('rebirth-button')).toBeEnabled();
+    await page.getByTestId('rebirth-button').click();
+    await expect(page.getByTestId('rebirth-modal')).toBeVisible();
+    await page.getByTestId('confirm-rebirth').click();
+    await expect(page.getByTestId('rebirth-modal')).toBeHidden();
+    await expect(page.getByTestId('tree-body')).toBeVisible();
+    await expect(page.getByTestId('rebirth-count')).toHaveText('1 Rebirth');
+    expect((await snapshot(page)).rebirths).toBe(1);
+  });
+
   test('the arcade spends energy and pays out for a mini-game', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));

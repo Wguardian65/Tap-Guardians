@@ -10,14 +10,14 @@ request; their numbers are untuned and need playtesting on real devices.
 | ------------------------ | ------ | ----- |
 | Full-screen battlefield  | Done   | Portrait 720-wide world, responsive, safe areas, desktop column |
 | Guardian character       | Done (temporary art) | Procedural cel-shaded rig, idle, 3 alternating attacks, celebrate hop, 4 sword tiers |
-| Animated monsters        | Done (temporary art) | 36 monsters (5 + boss per realm), idle, hit, death, entrance, boss entrance |
+| Animated monsters        | Done (temporary art) | 60 monsters (5 + boss per realm, 10 realms), idle, hit, death, entrance, boss entrance |
 | Manual tapping           | Done   | Touch and mouse, multi-touch, 20 taps/s limit, no taps on dead monsters |
 | Damage calculations      | Done   | Decimal-based, crits, milestones every 10 levels |
 | Health bars              | Done   | Animated fill with damage trail, boss variant |
 | Damage numbers           | Done   | Pooled, crit styling, can be turned off |
 | Gold rewards             | Done   | Paid exactly once per kill, animated coin collection |
 | Guardian upgrades        | Done   | x1, x10, x100, MAX with affordability checks |
-| Stage progression        | Done   | 10 monsters per stage, highest stage tracking, 6 realms that cycle |
+| Stage progression        | Done   | 10 monsters per stage, highest stage tracking, 10 realms that cycle after stage 1000 |
 | Boss encounters          | Done   | 30 s timer, retreat, retry, auto-challenge |
 | Basic saving             | Done   | Versioned local saves, validation, backup, quarantine, migrations |
 | Settings                 | Done   | Volumes, auto boss, screen shake, reduced effects, damage numbers, notation, save, reset |
@@ -62,8 +62,8 @@ Not in Phase 3: familiars, rebirth, relics and paths (Phase 4); achievements and
 | Item                    | Status | Notes |
 | ----------------------- | ------ | ----- |
 | Rebirth                 | Done   | Offered from stage 60. Resets stage, gold, Guardian level and companions; keeps equipment, familiars, relics, paths, shards and records |
-| Ancient Shards          | Done   | Earned per Rebirth from the stage reached; each Rebirth adds +20% all damage and +15% gold permanently |
-| Ancient Relics          | Done   | 10 relics bought with shards; each level raises one stat and costs more (cost growth 1.25) |
+| Ancient Shards          | Removed in 0.9.0 | Replaced by skill points from the Rebirth skill tree. Was: Earned per Rebirth from the stage reached; each Rebirth adds +20% all damage and +15% gold permanently |
+| Ancient Relics          | Removed in 0.9.0 | Replaced by the Rebirth skill tree. Was: 10 relics bought with shards; each level raises one stat and costs more (cost growth 1.25) |
 | Guardian Paths          | Done   | 6 paths, 48 nodes with prerequisites and Rebirth gates; skill points come from new highest stages (every 5) and each Rebirth |
 | Familiars               | Done   | 10 familiars from boss eggs (25% per boss, always on milestone bosses); equip one for an active strike and a passive bonus |
 | Offline progress        | Done   | Companion and familiar kills only, never bosses; capped at 8 hours plus relic and path bonuses; welcome-back summary; saved immediately so it cannot be credited twice |

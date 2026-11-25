@@ -56,8 +56,8 @@ export const SPECIALS: SpecialDef[] = [
   },
   {
     id: 'relicKeeper',
-    name: 'Relic Keeper',
-    reward: 'Boss eggs and an Ancient Shard',
+    name: 'Vault Keeper',
+    reward: 'Boss eggs and Realm Crystals',
     lore: 'The last guardian of the vault. It guards nothing now except the rewards it still carries.',
     palette: { primary: '#5a2a18', secondary: '#e0b070', dark: '#2a120a', accent: '#ffdf7a', eye: '#fff5d6' },
     scale: 1.12,

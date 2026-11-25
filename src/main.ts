@@ -160,7 +160,6 @@ async function start(): Promise<void> {
         taps: s.stats.taps,
         kills: s.stats.kills,
         rebirths: s.rebirths,
-        shards: s.shards.toString(),
         settings: { ...s.settings },
       };
     },

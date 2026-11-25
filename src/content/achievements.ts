@@ -31,7 +31,6 @@ const FAMILIES: Family[] = [
   { key: 'companions', name: 'Gathered Guard', describe: (t) => `Recruit ${t} companion${t === 1 ? '' : 's'}`, targets: [1, 5, 12], crystals: [5, 15, 60], metric: (s) => countKeys(s.companions) },
   { key: 'legendary', name: 'Legend Seeker', describe: (t) => `Discover ${t} Legendary or better item${t === 1 ? '' : 's'}`, targets: [1, 10, 50], crystals: [10, 40, 200], metric: (s) => s.stats.legendaryFinds },
   { key: 'rebirth', name: 'Born Again', describe: (t) => `Complete ${t} Rebirth${t === 1 ? '' : 's'}`, targets: [1, 5, 20], crystals: [10, 40, 200], metric: (s) => s.rebirths },
-  { key: 'relics', name: 'Relic Hoarder', describe: (t) => `Unlock ${t} Ancient Relic${t === 1 ? '' : 's'}`, targets: [1, 5, 10], crystals: [10, 30, 100], metric: (s) => countKeys(s.relics) },
   { key: 'familiars', name: 'Beastfriend', describe: (t) => `Collect ${t} familiar${t === 1 ? '' : 's'}`, targets: [1, 5, 10], crystals: [10, 30, 100], metric: (s) => countKeys(s.familiars) },
   { key: 'specials', name: 'Rare Sight', describe: (t) => `Defeat ${t} special monster${t === 1 ? '' : 's'}`, targets: [1, 10, 50], crystals: [5, 25, 120], metric: (s) => s.stats.specialsDefeated },
   { key: 'paths', name: 'Skill Seeker', describe: (t) => `Buy ${t} Rebirth skill level${t === 1 ? '' : 's'}`, targets: [1, 40, 150], crystals: [5, 25, 120], metric: (s) => sumValues(s.paths) },

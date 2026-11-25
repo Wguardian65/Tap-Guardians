@@ -1,5 +1,5 @@
 /**
- * Every bonus the game can grant. Sources (equipment, companions, abilities, paths, relics...) add
+ * Every bonus the game can grant. Sources (equipment, companions, abilities, paths...) add
  * numbers into a `Bonuses` record; `src/systems/modifiers.ts` turns the totals into multipliers.
  */
 export const STAT_KEYS = [
@@ -15,8 +15,6 @@ export const STAT_KEYS = [
   'maxMana',
   'abilityPower',
   'abilityDuration',
-  'shardGain',
-  'relicPower',
   'offlineHours',
   'startStage',
 ] as const;
@@ -43,8 +41,6 @@ export const STAT_INFO: Record<StatKey, StatInfo> = {
   maxMana: { label: 'Maximum mana', unit: 'percent' },
   abilityPower: { label: 'Ability power', unit: 'percent' },
   abilityDuration: { label: 'Ability duration', unit: 'percent' },
-  shardGain: { label: 'Ancient Shard gain', unit: 'percent' },
-  relicPower: { label: 'Relic power', unit: 'percent' },
   offlineHours: { label: 'Offline cap', unit: 'hours' },
   startStage: { label: 'Starting stage', unit: 'stages' },
 };

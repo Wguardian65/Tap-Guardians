@@ -15,7 +15,6 @@ import { CompanionsPanel } from './panels/CompanionsPanel';
 import { EquipmentPanel } from './panels/EquipmentPanel';
 import { FamiliarsPanel } from './panels/FamiliarsPanel';
 import { PathsPanel } from './panels/PathsPanel';
-import { RelicsPanel } from './panels/RelicsPanel';
 import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
 import { ArcadePanel } from './panels/ArcadePanel';
@@ -65,13 +64,6 @@ const TABS: TabDef[] = [
     icon: 'paths',
     lockedUntil: null,
     summary: 'The Rebirth skill tree: permanent bonuses bought with skill points that every Rebirth grants.',
-  },
-  {
-    id: 'relics',
-    label: 'Relics',
-    icon: 'relics',
-    lockedUntil: null,
-    summary: 'Ancient Relics bought with Ancient Shards. Rebirth resets your run and earns more shards.',
   },
   {
     id: 'journal',
@@ -134,7 +126,6 @@ export class GameUI implements UiBridge {
   private equipmentPanel: EquipmentPanel;
   private familiarsPanel: FamiliarsPanel;
   private pathsPanel: PathsPanel;
-  private relicsPanel: RelicsPanel;
   private journalPanel: JournalPanel;
   private trialsPanel: TrialsPanel;
   private arcadePanel: ArcadePanel;
@@ -148,8 +139,7 @@ export class GameUI implements UiBridge {
     this.companionsPanel = new CompanionsPanel(controller);
     this.equipmentPanel = new EquipmentPanel(controller);
     this.familiarsPanel = new FamiliarsPanel(controller);
-    this.pathsPanel = new PathsPanel(controller);
-    this.relicsPanel = new RelicsPanel(controller, () => this.openRebirth());
+    this.pathsPanel = new PathsPanel(controller, () => this.openRebirth());
     this.journalPanel = new JournalPanel(controller);
     this.trialsPanel = new TrialsPanel(controller);
     this.arcadeOverlay = new ArcadeOverlay(controller);
@@ -239,8 +229,6 @@ export class GameUI implements UiBridge {
     r.gold = h('span', { class: 'pill-value', 'data-testid': 'gold' });
     r.goldIcon = icon('gold', 'icon icon--currency');
     r.goldPill = h('div', { class: 'pill pill--gold', title: 'Gold' }, [r.goldIcon, r.gold]);
-    r.shards = h('span', { class: 'pill-value', 'data-testid': 'shards' });
-    const shardPill = h('div', { class: 'pill pill--shard', title: 'Ancient Shards — earned by Rebirth' }, [icon('shard', 'icon icon--currency'), r.shards]);
     r.crystals = h('span', { class: 'pill-value', 'data-testid': 'crystals' });
     const crystalPill = h('div', { class: 'pill pill--crystal', title: 'Realm Crystals — earned in a later phase' }, [
       icon('crystal', 'icon icon--currency'),
@@ -274,7 +262,7 @@ export class GameUI implements UiBridge {
     this.top = h('header', { class: 'hud-top' }, [
       h('div', { class: 'hud-row' }, [
         h('div', { class: 'stage-badge' }, [h('span', { class: 'stage-label' }, ['STAGE']), r.stage, r.highest]),
-        h('div', { class: 'currencies' }, [r.goldPill, shardPill, crystalPill]),
+        h('div', { class: 'currencies' }, [r.goldPill, crystalPill]),
         r.settingsBtn,
       ]),
       r.realm,
@@ -475,7 +463,7 @@ export class GameUI implements UiBridge {
         h('div', { class: 'dialog-actions' }, [r.saveNow]),
         h('h3', {}, ['Danger zone']),
         h('section', { class: 'danger-zone' }, [
-          h('p', {}, ['Start over from the very beginning. This permanently erases your stage, gold, companions, equipment, relics, familiars, Rebirths, the skill tree, shards, crystals, achievements and records. Your sound and display settings are kept.']),
+          h('p', {}, ['Start over from the very beginning. This permanently erases your stage, gold, companions, equipment, familiars, Rebirths, the skill tree, crystals, achievements and records. Your sound and display settings are kept.']),
           h('div', { class: 'dialog-actions' }, [r.resetBtn]),
         ]),
         h('p', { class: 'fineprint' }, [
@@ -500,13 +488,12 @@ export class GameUI implements UiBridge {
     r.rebirthConfirm.addEventListener('click', () => {
       const before = this.controller.sim.state.rebirths;
       const gained = this.controller.rebirthPreview();
-      const shards = gained.shards;
       this.closeRebirth();
       if (!this.controller.rebirth()) {
         this.toast('You need to reach the Rebirth stage first.', 'warn');
         return;
       }
-      this.banner('Rebirth', `+${this.fmt(shards)} Ancient Shards · +${gained.skillPoints} skill points · Rebirth ${before + 1}`, 'realm');
+      this.banner('Rebirth', `+${gained.skillPoints} skill points · Rebirth ${before + 1}`, 'realm');
       this.toast(before === 0 ? 'The Rebirth skill tree is unlocked. Open the Skills tab to spend your points.' : 'Your Guardian begins anew, stronger than before.', 'good');
     });
     r.rebirthCancel.addEventListener('click', () => this.closeRebirth());
@@ -566,10 +553,9 @@ export class GameUI implements UiBridge {
       this.toast(`Reach stage ${BALANCE.rebirth.stage} to Rebirth.`, 'info');
       return;
     }
-    const kept = ['Relics and their levels', 'Familiars, boss eggs and the equipped familiar', 'The Rebirth skill tree and your skill points', 'Equipment, inventory and fragments', 'Best stage and Ancient Shards'];
+    const kept = ['Familiars, boss eggs and the equipped familiar', 'The Rebirth skill tree and your skill points', 'Equipment, inventory and fragments', 'Realm Crystals, cosmetics and your best stage'];
     const reset = ['Stage returns to ' + preview.startStage, 'Gold', 'Guardian level and companions', 'Mana and active abilities'];
     const gains = [
-      `+${this.fmt(preview.shards)} Ancient Shards`,
       `+${preview.skillPoints} skill points for the Rebirth skill tree (more the higher your stage)`,
       `+${Math.round(BALANCE.rebirth.allDamagePerRebirth * 100)}% all damage (permanent)`,
       `+${Math.round(BALANCE.rebirth.goldPerRebirth * 100)}% gold gain (permanent)`,
@@ -608,7 +594,7 @@ export class GameUI implements UiBridge {
     const n = (v: Parameters<typeof formatNumber>[0]) => this.fmt(v);
     const lines: string[] = [];
     lines.push(`You were away for ${formatDuration(report.elapsedSeconds)}.`);
-    if (report.capped) lines.push(`Only the first ${formatDuration(report.creditedSeconds)} counts toward your offline earnings. Raise the offline cap through relics and the skill tree.`);
+    if (report.capped) lines.push(`Only the first ${formatDuration(report.creditedSeconds)} counts toward your offline earnings. Raise the offline cap through the skill tree.`);
     if (report.kills > 0) {
       lines.push(`Your companions and familiar defeated ${n(report.kills)} monsters and earned ${n(report.gold)} gold.`);
     } else {
@@ -787,7 +773,7 @@ export class GameUI implements UiBridge {
       if (active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     }
-    setText(r.panelTitle, tab.label === 'Skills' ? 'Rebirth Skills' : tab.label === 'Relics' ? 'Ancient Relics' : tab.label);
+    setText(r.panelTitle, tab.label === 'Skills' ? 'Rebirth & Skills' : tab.label);
     r.panelBody.replaceChildren();
     r.panelBody.classList.remove('tab-enter');
     void r.panelBody.offsetWidth;
@@ -810,11 +796,6 @@ export class GameUI implements UiBridge {
     if (tab.id === 'paths') {
       r.panelBody.append(this.pathsPanel.el);
       this.pathsPanel.update();
-      return;
-    }
-    if (tab.id === 'relics') {
-      r.panelBody.append(this.relicsPanel.el);
-      this.relicsPanel.update();
       return;
     }
     if (tab.id === 'arcade') {
@@ -925,7 +906,6 @@ export class GameUI implements UiBridge {
     if (this.activeTab === 'equipment') this.equipmentPanel.update();
     if (this.activeTab === 'familiars') this.familiarsPanel.update();
     if (this.activeTab === 'paths') this.pathsPanel.update();
-    if (this.activeTab === 'relics') this.relicsPanel.update();
     if (this.activeTab === 'journal') this.journalPanel.update();
     if (this.activeTab === 'trials') this.trialsPanel.update();
     if (this.activeTab === 'arcade') this.arcadePanel.update();
@@ -952,7 +932,6 @@ export class GameUI implements UiBridge {
     const companionDps = Object.keys(s.companions).reduce((sum, id) => sum.add(this.controller.sim.companionDps(id)), new Decimal(0));
     setText(r.statDps, companionDps.gt(0) ? this.fmt(companionDps) : 'None yet');
     setText(r.crystals, this.fmt(s.realmCrystals));
-    setText(r.shards, this.fmt(s.shards));
     const trial = s.trial;
     setClass(r.trialPill, 'hidden', !trial);
     if (trial) setText(r.trialPill, `${getTrialDef(trial.kind)?.name ?? 'Trial'} · ${formatDuration(trial.timeLeft)} left · stage ${s.stage}`);

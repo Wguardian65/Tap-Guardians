@@ -112,19 +112,14 @@ export interface BalanceConfig {
     /** Realm Crystals dropped by a crystal mimic, per stage divided by ten. */
     crystalMimicCrystals: number;
     relicKeeperEggs: number;
+    relicKeeperCrystals: number;
     timePhantomHasteSeconds: number;
-  };
-  relics: {
-    /** Shard cost of the next relic level is base cost × this growth^level. */
-    costGrowth: number;
   };
   rebirth: {
     /** Stage that must be reached before Rebirth is offered. */
     stage: number;
     allDamagePerRebirth: number;
     goldPerRebirth: number;
-    shardStageDivisor: number;
-    shardExponent: number;
   };
   offline: {
     capHours: number;
@@ -255,17 +250,13 @@ export const BALANCE: BalanceConfig = {
     skipStages: 2,
     crystalMimicCrystals: 1,
     relicKeeperEggs: 2,
+    relicKeeperCrystals: 5,
     timePhantomHasteSeconds: 20,
-  },
-  relics: {
-    costGrowth: 1.25,
   },
   rebirth: {
     stage: 100,
     allDamagePerRebirth: 0.2,
     goldPerRebirth: 0.15,
-    shardStageDivisor: 10,
-    shardExponent: 1.5,
   },
   offline: {
     capHours: 8,

@@ -4,7 +4,6 @@ import { ARCADE_KINDS, type ArcadeKind } from '../content/arcade';
 import { getAbilityDef } from '../content/abilities';
 import { getFamiliarDef } from '../content/familiars';
 import { getPathNode } from '../content/paths';
-import { getRelicDef } from '../content/relics';
 import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { DEFAULT_SLASH_TRAIL, getSlashTrail } from '../content/cosmetics';
 import { TRIAL_KINDS, type TrialKind } from '../content/trials';
@@ -32,7 +31,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -65,13 +64,11 @@ export interface SaveTrial {
 }
 
 /** Serialized, versioned shape. Large numbers are stored as strings so nothing passes through float64. */
-export interface SaveDataV6 extends SaveRunFields {
+export interface SaveDataV7 extends SaveRunFields {
   nextItemUid: number;
   realmCrystals: string;
   fragments: string;
-  shards: string;
   rebirths: number;
-  relics: Record<string, number>;
   familiars: Record<string, number>;
   equippedFamiliar: string | null;
   eggs: number;
@@ -142,7 +139,7 @@ function toSaveRun(run: RunFields): SaveRunFields {
   };
 }
 
-export function toSaveData(state: GameState): SaveDataV6 {
+export function toSaveData(state: GameState): SaveDataV7 {
   return {
     ...toSaveRun(state),
     nextItemUid: state.nextItemUid,
@@ -163,9 +160,7 @@ export function toSaveData(state: GameState): SaveDataV6 {
     },
     lastTrial: state.lastTrial ? { ...state.lastTrial } : null,
     cosmetics: { owned: [...state.cosmetics.owned], equippedTrail: state.cosmetics.equippedTrail },
-    shards: serializeDecimal(state.shards),
     rebirths: state.rebirths,
-    relics: { ...state.relics },
     familiars: { ...state.familiars },
     equippedFamiliar: state.equippedFamiliar,
     eggs: state.eggs,
@@ -295,7 +290,44 @@ export const MIGRATIONS: Record<number, Migration> = {
       arcade: { energy: BALANCE.arcade.maxEnergy, best: { orbs: 0, runes: 0, strike: 0 }, plays: 0 },
     };
   },
+  /** Relics and Ancient Shards were replaced by the skill tree: relic levels and spare shards are paid back as skill points. */
+  6: (data) => {
+    const levels = isObj(data.relics) ? Object.values(data.relics).reduce<number>((n, v) => n + (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0), 0) : 0;
+    const shards = Number(data.shards);
+    const refund = levels + (Number.isFinite(shards) ? Math.min(500, Math.floor(Math.max(0, shards) / 5)) : 0);
+    const earned = typeof data.skillPointsEarned === 'number' && Number.isInteger(data.skillPointsEarned) ? data.skillPointsEarned : 0;
+    const { shards: _shards, relics: _relics, ...rest } = data;
+    void _shards;
+    void _relics;
+    const out: Record<string, unknown> = { ...rest, skillPointsEarned: earned + refund };
+    if (Array.isArray(out.achievementsClaimed)) out.achievementsClaimed = out.achievementsClaimed.filter((id) => !(typeof id === 'string' && id.startsWith('relics-')));
+    out.inventory = retireItemStats(out.inventory);
+    out.equipped = retireItemStats(out.equipped);
+    if (isObj(out.trial) && isObj(out.trial.main)) {
+      out.trial = { ...out.trial, main: { ...out.trial.main, inventory: retireItemStats(out.trial.main.inventory), equipped: retireItemStats(out.trial.main.equipped) } };
+    }
+    return out;
+  },
 };
+
+const RETIRED_STATS: Record<string, string> = { shardGain: 'goldGain', relicPower: 'allDamage' };
+
+/** Gear that rolled a retired stat keeps its value on a stat that still exists. */
+function retireItemStats(raw: unknown): unknown {
+  if (Array.isArray(raw)) return raw.map(retireItemStats);
+  if (!isObj(raw)) return raw;
+  if (Array.isArray(raw.secondaries)) {
+    return {
+      ...raw,
+      secondaries: raw.secondaries.map((sec) =>
+        isObj(sec) && typeof sec.stat === 'string' && sec.stat in RETIRED_STATS ? { ...sec, stat: RETIRED_STATS[sec.stat] } : sec,
+      ),
+    };
+  }
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw)) out[k] = retireItemStats(v);
+  return out;
+}
 
 export function migrate(
   data: Record<string, unknown>,
@@ -391,17 +423,6 @@ function decodeCompanions(raw: unknown): Record<string, number> {
   for (const [id, level] of Object.entries(raw)) {
     if (!known.has(id)) throw new SaveError(`Unknown companion ${id}`);
     out[id] = int(level, `companions.${id}`, 1, 1_000_000_000);
-  }
-  return out;
-}
-
-function decodeRelics(raw: unknown): Record<string, number> {
-  if (!isObj(raw)) throw new SaveError('Invalid relics');
-  const out: Record<string, number> = {};
-  for (const [id, level] of Object.entries(raw)) {
-    const def = getRelicDef(id);
-    if (!def) throw new SaveError(`Unknown relic ${id}`);
-    out[id] = int(level, `relics.${id}`, 1, def.maxLevel);
   }
   return out;
 }
@@ -597,9 +618,7 @@ export function decodeSave(
   Object.assign(state, decodeRunFields(data, limits));
   state.realmCrystals = dec(data.realmCrystals, 'realmCrystals');
   state.fragments = dec(data.fragments, 'fragments');
-  state.shards = dec(data.shards, 'shards');
   state.rebirths = int(data.rebirths, 'rebirths', 0, 1_000_000);
-  state.relics = decodeRelics(data.relics);
   state.familiars = decodeFamiliars(data.familiars, maxFamiliarLevel);
   if (data.equippedFamiliar !== null) {
     if (typeof data.equippedFamiliar !== 'string' || !(state.familiars[data.equippedFamiliar] > 0)) {

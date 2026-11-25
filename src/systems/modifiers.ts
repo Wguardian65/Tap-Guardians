@@ -3,7 +3,6 @@ import { getAbilityDef, type AbilityEffect } from '../content/abilities';
 import { COMPANIONS } from '../content/companions';
 import { getFamiliarDef } from '../content/familiars';
 import { PATH_NODES } from '../content/paths';
-import { RELICS } from '../content/relics';
 import { getSetDef, type Slot } from '../content/equipment';
 import { emptyBonuses, type Bonuses } from '../content/stats';
 import { Decimal } from '../core/bignum';
@@ -21,7 +20,6 @@ export interface BonusSources {
   companions: Record<string, number>;
   familiars: Record<string, number>;
   equippedFamiliar: string | null;
-  relics: Record<string, number>;
   paths: Record<string, number>;
   rebirths: number;
 }
@@ -69,12 +67,6 @@ export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE):
 
   add('allDamage', cfg.rebirth.allDamagePerRebirth * src.rebirths);
   add('goldGain', cfg.rebirth.goldPerRebirth * src.rebirths);
-
-  const relicPower = out.relicPower;
-  for (const def of RELICS) {
-    const level = src.relics[def.id] ?? 0;
-    if (level > 0) add(def.stat, def.perLevel * level * (1 + relicPower));
-  }
 
   return out;
 }

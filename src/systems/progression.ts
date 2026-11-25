@@ -1,7 +1,5 @@
 import { BALANCE, type BalanceConfig } from '../config/balance';
-import type { RelicDef } from '../content/relics';
 import { PATH_NODES, pathNodeSpent } from '../content/paths';
-import { Decimal } from '../core/bignum';
 
 /** Level plus one bonus level for every full `every` levels, so milestones quietly add to the same stat. */
 export function effectiveLevel(level: number, every: number): number {
@@ -11,17 +9,6 @@ export function effectiveLevel(level: number, every: number): number {
 
 export function familiarLevelFactor(level: number, cfg: BalanceConfig = BALANCE): number {
   return 1 + cfg.familiars.levelDamage * effectiveLevel(level, cfg.familiars.milestoneEvery);
-}
-
-/** Shards for the next level of a relic. The first level unlocks it at the base cost. */
-export function relicUpgradeCost(def: RelicDef, level: number, cfg: BalanceConfig = BALANCE): Decimal {
-  return new Decimal(def.baseCost).mul(Decimal.pow(cfg.relics.costGrowth, Math.max(0, level))).ceil();
-}
-
-/** Ancient Shards gained by one Rebirth at `stage`. Scales with stage and the shard gain bonus. */
-export function rebirthShardReward(stage: number, shardGain: number, cfg: BalanceConfig = BALANCE): Decimal {
-  const base = Math.pow(stage / cfg.rebirth.shardStageDivisor, cfg.rebirth.shardExponent);
-  return new Decimal(Math.max(0, base) * (1 + shardGain)).floor().max(1);
 }
 
 /** Skill points one Rebirth grants at `stage`: a flat amount plus more the further past the Rebirth stage you got. */

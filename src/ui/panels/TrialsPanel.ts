@@ -56,7 +56,7 @@ export class TrialsPanel {
       list,
       h('section', { class: 'journal-section' }, [h('h3', {}, ['Last trial']), this.lastResult]),
       h('p', { class: 'panel-intro' }, [
-        'Kept through a trial: shards, relics, paths, familiars, crystals, quests, achievements and stats. Set aside and restored: stage, gold, Guardian level, companions, equipment, inventory and abilities.',
+        'Kept through a trial: skill tree, familiars, crystals, quests, achievements and stats. Set aside and restored: stage, gold, Guardian level, companions, equipment, inventory and abilities.',
       ]),
     ]);
   }

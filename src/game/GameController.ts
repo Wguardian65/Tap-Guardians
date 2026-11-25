@@ -128,12 +128,6 @@ export class GameController {
     return ok;
   }
 
-  upgradeRelic(id: string): boolean {
-    const ok = this.sim.upgradeRelic(id);
-    this.audio.play(ok ? 'upgrade' : 'denied');
-    return ok;
-  }
-
   upgradePathNode(id: string): boolean {
     const ok = this.sim.upgradePathNode(id);
     this.audio.play(ok ? 'upgrade' : 'denied');

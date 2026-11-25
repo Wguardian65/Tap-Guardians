@@ -562,11 +562,7 @@
   }
 }
 
-/* Phase 4: familiars, paths, relics and ascension */
-.pill--shard {
-  border-color: rgba(127, 255, 212, 0.4);
-}
-
+/* Phase 4: familiars, paths and rebirth */
 .egg-row {
   display: flex;
   align-items: center;
@@ -724,79 +720,6 @@
   font-size: 0.7em;
   color: var(--muted);
   min-height: 1em;
-}
-
-.relic-list {
-  display: grid;
-  gap: 0.5em;
-}
-
-.relic-card {
-  display: flex;
-  gap: 0.6em;
-  align-items: center;
-  padding: 0.5em;
-  border-radius: 0.7em;
-  background: rgba(36, 22, 52, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.relic-card--owned {
-  border-color: color-mix(in srgb, var(--badge) 55%, transparent);
-}
-
-.relic-card--maxed {
-  border-color: var(--gold-hi);
-}
-
-.relic-gem {
-  width: 2.2em;
-  height: 2.2em;
-  flex: none;
-  transform: rotate(45deg);
-  border-radius: 0.3em;
-  background: linear-gradient(135deg, #ffffff55, transparent 60%), var(--badge);
-  box-shadow: 0 0 0.6em color-mix(in srgb, var(--badge) 60%, transparent);
-}
-
-.relic-body {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 0.15em;
-}
-
-.relic-body .companion-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.4em;
-}
-
-.relic-body h3 {
-  margin: 0;
-  font-family: var(--font-title);
-  font-size: 0.9em;
-}
-
-.relic-action {
-  flex: none;
-  display: grid;
-  gap: 0.2em;
-  justify-items: center;
-  padding: 0.4em 0.55em;
-  border-radius: 0.6em;
-  color: var(--text);
-  background: rgba(11, 8, 18, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font: inherit;
-  font-size: 0.75em;
-  cursor: pointer;
-}
-
-.relic-action:disabled {
-  opacity: 0.55;
-  cursor: default;
 }
 
 .rebirth-card {

@@ -18,9 +18,6 @@ export const ICONS = {
   paths: svg(
     '<path stroke="currentColor" stroke-width="2" fill="none" d="M12 20v-6m0 0-5-5m5 5 5-5M7 9V5m10 4V5"/><circle cx="12" cy="20" r="2" fill="currentColor"/><circle cx="7" cy="5" r="2" fill="currentColor"/><circle cx="17" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="13.5" r="2" fill="currentColor"/>',
   ),
-  relics: svg(
-    '<path fill="none" stroke="currentColor" stroke-width="1.8" d="M8 3.5c0 2.4 1.8 3.8 4 3.8s4-1.4 4-3.8"/><circle cx="12" cy="14" r="6.2" fill="currentColor" opacity=".3"/><path fill="currentColor" d="m12 8.6 1.7 3.6 3.9.4-2.9 2.6.8 3.8-3.5-2-3.5 2 .8-3.8-2.9-2.6 3.9-.4z"/>',
-  ),
   journal: svg(
     '<path fill="currentColor" d="M5 3h11a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5z" opacity=".85"/><path fill="#0d0912" opacity=".45" d="M8 7.5h7v1.6H8zM8 11.2h7v1.6H8z"/>',
   ),
@@ -76,7 +73,6 @@ export const ICONS = {
   chevronUp: svg('<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m6 15 6-6 6 6"/>'),
   close: svg('<path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/>'),
   flag: svg('<path fill="currentColor" d="M5 2.5h1.6v19H5z"/><path fill="currentColor" d="M7.4 3.5H19l-2.6 4.1L19 11.7H7.4z"/>'),
-  shard: svg('<path fill="currentColor" d="M12 2.5 19.5 9 12 21.5 4.5 9z" opacity=".9"/><path fill="#0d0912" opacity=".35" d="M4.5 9h15L12 21.5z"/>'),
   arcade: svg(
     '<path fill="currentColor" d="M7 8h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.5 1.2L15 16H9l-1.8 2.2a2.6 2.6 0 0 1-4.5-1.2l-.6-3A5 5 0 0 1 7 8z"/><path fill="#0d0912" d="M7.2 10.4h1.4v1.5H10v1.4H8.6v1.5H7.2v-1.5H5.8v-1.4h1.4z"/><circle cx="15.6" cy="11.2" r="1.1" fill="#0d0912"/><circle cx="18" cy="13" r="1.1" fill="#0d0912"/>',
   ),

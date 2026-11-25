@@ -13,7 +13,6 @@ export interface Snapshot {
   taps: number;
   kills: number;
   rebirths: number;
-  shards: string;
   settings: Record<string, unknown>;
 }
 

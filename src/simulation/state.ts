@@ -197,12 +197,8 @@ export interface GameState {
   nextItemUid: number;
   fragments: Decimal;
   abilities: Record<string, AbilityRuntime>;
-  /** Ancient Shards: permanent currency earned by Rebirth. */
-  shards: Decimal;
   /** Completed Rebirths. Each one adds permanent bonuses and skill points. */
   rebirths: number;
-  /** Relic id → level. Present means discovered. */
-  relics: Record<string, number>;
   /** Familiar id → level. Present means owned; duplicates raise the level. */
   familiars: Record<string, number>;
   equippedFamiliar: string | null;
@@ -274,9 +270,7 @@ export function createInitialState(now = Date.now()): GameState {
     nextItemUid: 1,
     fragments: new Decimal(0),
     abilities: {},
-    shards: new Decimal(0),
     rebirths: 0,
-    relics: {},
     familiars: {},
     equippedFamiliar: null,
     eggs: 0,

@@ -45,9 +45,9 @@ interface PathSpec {
 const SPECS: PathSpec[] = [
   {
     path: 'vanguard',
-    names: ['Steady Grip', 'Keen Edge', 'Heavy Blows', 'Battle Rhythm', 'Iron Resolve', "Warlord's Cry", 'Unbreakable', 'Vanguard Sovereign'],
-    stats: ['tapDamage', 'critChance', 'critDamage', 'attackSpeed', 'allDamage', 'tapDamage', 'critChance', 'allDamage'],
-    values: [0.1, 0.004, 0.1, 0.03, 0.05, 0.25, 0.006, 0.4],
+    names: ['Steady Grip', 'Keen Edge', 'Heavy Blows', 'Battle Rhythm', 'Iron Resolve', "Warlord's Cry", 'Forward March', 'Vanguard Sovereign'],
+    stats: ['tapDamage', 'critChance', 'critDamage', 'attackSpeed', 'allDamage', 'tapDamage', 'startStage', 'allDamage'],
+    values: [0.1, 0.004, 0.1, 0.03, 0.05, 0.25, 2, 0.4],
   },
   {
     path: 'soulbinder',
@@ -64,7 +64,7 @@ const SPECS: PathSpec[] = [
   {
     path: 'beastwarden',
     names: ['Kinship', 'Bond of Claw', 'Wild Pulse', 'Shared Hunt', 'Den Keeper', 'Pack Leader', 'Wyrd Sight', 'Beast Sovereign'],
-    stats: ['familiarDamage', 'familiarDamage', 'critChance', 'familiarDamage', 'relicPower', 'familiarDamage', 'relicPower', 'familiarDamage'],
+    stats: ['familiarDamage', 'familiarDamage', 'critChance', 'familiarDamage', 'allDamage', 'familiarDamage', 'allDamage', 'familiarDamage'],
     values: [0.1, 0.08, 0.003, 0.12, 0.05, 0.2, 0.08, 0.5],
   },
   {
@@ -76,7 +76,7 @@ const SPECS: PathSpec[] = [
   {
     path: 'artificer',
     names: ['Clockwork Gears', 'Sparkwork', "Tinker's Luck", 'Auto-Forge', 'Gilded Gears', 'Engine Heart', 'Overclock', 'Artificer Sovereign'],
-    stats: ['companionDamage', 'goldGain', 'shardGain', 'companionDamage', 'goldGain', 'allDamage', 'attackSpeed', 'shardGain'],
+    stats: ['companionDamage', 'goldGain', 'goldGain', 'companionDamage', 'goldGain', 'allDamage', 'attackSpeed', 'goldGain'],
     values: [0.08, 0.08, 0.06, 0.1, 0.1, 0.1, 0.05, 0.3],
   },
 ];

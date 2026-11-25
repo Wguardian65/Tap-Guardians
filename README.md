@@ -1,7 +1,7 @@
 # Tap Guardians
 
 A 2D fantasy idle action RPG set in **the Shattered Realm**. Tap to strike monsters, collect gold,
-level up your Guardian, defeat a boss every ten monsters and push through six realms.
+level up your Guardian, defeat a boss every ten monsters and push through ten realms.
 
 The current build includes **Phases 1 to 6** of the master brief, except the parts that need a server:
 the playable core, progression, permanent progression, expanded content, timed trials, a seasonal
@@ -19,22 +19,22 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
   press **Fight Boss**, or until auto-challenge retries for you after 5 more defeats.
 - Spend gold on Guardian levels with **x1 / x10 / x100 / MAX**. Every 10 levels multiplies damage,
   and levels 25, 75 and 150 upgrade the sword's look.
-- Travel through six realms (Hollowwood, Crystal Expanse, Frostveil, Ashen Wastes, Drowned Kingdom,
-  Endless Void), each with its own backdrop, particles, music key, five monsters and a boss. Every
-  realm lasts 100 stages (600 in all) and every stage within it has its own look and monster lineup, with
+- Travel through ten realms (Hollowwood, Crystal Expanse, Frostveil, Ashen Wastes, Drowned Kingdom,
+  Endless Void, Gilded Dunes, Stormspire, Venom Marsh, Celestial Citadel), each with its own backdrop, particles, music key, five monsters and a boss. Every
+  realm lasts 100 stages (1000 in all) and every stage within it has its own look and monster lineup, with
   an Elder boss every 10 stages. The last stage of each realm (100, 200, 300 and so on) is a Realm Guardian: a
   larger, tougher "Ascendant" boss with 45 seconds on the clock that guarantees an egg and crystals. Beating
-  it opens the next realm. After stage 600 the realms repeat at higher difficulty.
+  it opens the next realm. After stage 1000 the realms repeat at higher difficulty.
 - Settings: music and effects volume, auto boss challenge, screen shake, reduced effects, damage
   numbers, number format (letters `1.5aa` or scientific `1.5e33`), manual save and a full account reset
   (Danger zone, with a confirmation) that wipes everything and starts a new Guardian.
 - Progress saves automatically on this device (every 15 seconds, after purchases, stage changes and
   settings changes, and when the tab is hidden or closed).
 
-Companions, equipment, familiars, Guardian Paths and Ancient Relics are playable. Recruited companions
+Companions, equipment, familiars and the Rebirth skill tree are playable. Recruited companions
 gather in a small party (up to the six highest-tier recruits are drawn; all of them still fight) at the foot of the battlefield (monster large and centred above, Guardian in the middle of the party) and attack the monster on their own: melee allies lunge and slash,
 ranged and magic allies fire projectiles. Rebirth from stage
-100 earns Ancient Shards for permanent relics and skill points for the Rebirth skill tree (5 points plus
+100 is done from the Skills tab and earns skill points for the Rebirth skill tree (5 points plus
 more for every stage past 100). The tree is locked until your first Rebirth, its upgrades are expensive
 and permanent, and the strongest nodes need several Rebirths. Progress continues offline for up to
 8 hours (companions and the equipped familiar only; bosses are never fought offline).

@@ -5,7 +5,6 @@ import { COMPANIONS, getCompanionDef, type CompanionDef } from '../content/compa
 import { FAMILIARS } from '../content/familiars';
 import { getArcadeDef, type ArcadeKind } from '../content/arcade';
 import { getPathNode, pathNodeCost } from '../content/paths';
-import { getRelicDef, type RelicDef } from '../content/relics';
 import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../content/achievements';
 import { getSpecialDef, SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
@@ -37,8 +36,6 @@ import { canRecruit, companionDps, companionRecruitCost, companionUpgradeCost } 
 import {
   familiarLevelFactor,
   offlineCapSeconds,
-  rebirthShardReward,
-  relicUpgradeCost,
   skillPointsForRebirth,
   skillPointsSpent,
 } from '../systems/progression';
@@ -87,7 +84,6 @@ export interface ArcadeReward {
 
 export interface RebirthPreview {
   allowed: boolean;
-  shards: Decimal;
   skillPoints: number;
   startStage: number;
 }
@@ -113,7 +109,7 @@ export interface SimEvents {
   familiarStrike: { familiarId: string; damage: Decimal };
   familiarHatched: { familiarId: string; level: number; isNew: boolean };
   eggFound: { total: number };
-  rebirthed: { shards: Decimal; skillPoints: number; rebirths: number; stage: number };
+  rebirthed: { skillPoints: number; rebirths: number; stage: number };
   arcadeFinished: ArcadeReward;
   abilityUsed: { abilityId: string };
   abilityEnded: { abilityId: string };
@@ -199,7 +195,6 @@ export class GameSimulation {
       companions: s.companions,
       familiars: s.familiars,
       equippedFamiliar: s.equippedFamiliar,
-      relics: s.relics,
       paths: s.paths,
       rebirths: s.rebirths,
     }, this.cfg);
@@ -537,7 +532,7 @@ export class GameSimulation {
       case 'relicKeeper':
         s.eggs += sp.relicKeeperEggs;
         s.stats.eggsFound += sp.relicKeeperEggs;
-        s.shards = s.shards.add(1);
+        s.realmCrystals = s.realmCrystals.add(sp.relicKeeperCrystals);
         break;
     }
     this.events.emit('specialFound', { kind, stage });
@@ -775,17 +770,15 @@ export class GameSimulation {
   rebirthPreview(): RebirthPreview {
     const s = this.state;
     const allowed = s.stage >= this.cfg.rebirth.stage && !s.trial;
-    const shards = rebirthShardReward(s.stage, this.derive().bonuses.shardGain, this.cfg);
     const startStage = Math.min(1 + Math.floor(this.derive().bonuses.startStage), s.highestStage);
-    return { allowed, shards, skillPoints: skillPointsForRebirth(s.stage, this.cfg), startStage };
+    return { allowed, skillPoints: skillPointsForRebirth(s.stage, this.cfg), startStage };
   }
 
-  /** Resets the run for permanent Ancient Shards. Equipment, relics, familiars, the skill tree, eggs and records are kept. */
+  /** Resets the run for skill points. Equipment, familiars, the skill tree, eggs and records are kept. */
   rebirth(): boolean {
     const preview = this.rebirthPreview();
     if (!preview.allowed) return false;
     const s = this.state;
-    s.shards = s.shards.add(preview.shards);
     s.skillPointsEarned += preview.skillPoints;
     s.rebirths++;
     s.gold = ZERO;
@@ -804,32 +797,10 @@ export class GameSimulation {
     this.allyQueue = ZERO;
     this.invalidate();
     this.spawnNext();
-    this.events.emit('rebirthed', { shards: preview.shards, skillPoints: preview.skillPoints, rebirths: s.rebirths, stage: s.stage });
+    this.events.emit('rebirthed', { skillPoints: preview.skillPoints, rebirths: s.rebirths, stage: s.stage });
     this.events.emit('loadoutChanged', {});
     this.events.emit('checkpoint', { reason: 'rebirth' });
     return true;
-  }
-
-  relicLevel(id: string): number {
-    return this.state.relics[id] ?? 0;
-  }
-
-  upgradeRelic(id: string): boolean {
-    const def = getRelicDef(id);
-    const s = this.state;
-    if (!def) return false;
-    const level = this.relicLevel(id);
-    if (level >= def.maxLevel) return false;
-    const cost = relicUpgradeCost(def, level, this.cfg);
-    if (s.shards.lt(cost)) return false;
-    s.shards = s.shards.sub(cost);
-    s.relics[id] = level + 1;
-    this.loadoutUpdated('relic');
-    return true;
-  }
-
-  relicCost(def: RelicDef): Decimal {
-    return relicUpgradeCost(def, this.relicLevel(def.id), this.cfg);
   }
 
   pathNodeAvailable(id: string): boolean {

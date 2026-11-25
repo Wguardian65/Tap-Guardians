@@ -2,7 +2,6 @@ import { ACHIEVEMENTS, achievementProgress, isAchievementUnlocked } from '../../
 import { COMPANIONS } from '../../content/companions';
 import { FAMILIARS } from '../../content/familiars';
 import { secondsUntilReset, type QuestPeriodId } from '../../content/quests';
-import { RELICS } from '../../content/relics';
 import { SPECIALS } from '../../content/specials';
 import type { GameController } from '../../game/GameController';
 import { h, setClass, setText, type El } from '../dom';
@@ -37,7 +36,7 @@ export class JournalPanel {
   private boards: Record<QuestPeriodId, { list: El; countdown: El; signature: string; rows: Map<string, TaskRefs> }>;
   private achievementRows = new Map<string, TaskRefs>();
   private achievementSummary: El;
-  private collection: Record<'companions' | 'familiars' | 'relics' | 'specials', { count: El; total: number }>;
+  private collection: Record<'companions' | 'familiars' | 'specials', { count: El; total: number }>;
   private specialRows = new Map<string, { root: El; name: El; lore: El }>();
 
   constructor(controller: GameController) {
@@ -63,7 +62,6 @@ export class JournalPanel {
     this.collection = {
       companions: this.makeCount('Companions', COMPANIONS.length, 'collection-companions'),
       familiars: this.makeCount('Familiars', FAMILIARS.length, 'collection-familiars'),
-      relics: this.makeCount('Ancient Relics', RELICS.length, 'collection-relics'),
       specials: this.makeCount('Special monsters', SPECIALS.length, 'collection-specials'),
     };
     const specialList = h('ul', { class: 'special-list', 'data-testid': 'special-list' });
@@ -192,11 +190,10 @@ export class JournalPanel {
     const counts = {
       companions: Object.keys(state.companions).length,
       familiars: Object.keys(state.familiars).length,
-      relics: Object.keys(state.relics).length,
       specials: state.specialsSeen.length,
     };
     for (const key of Object.keys(this.collection) as (keyof typeof this.collection)[]) {
-      const label = { companions: 'Companions', familiars: 'Familiars', relics: 'Ancient Relics', specials: 'Special monsters' }[key];
+      const label = { companions: 'Companions', familiars: 'Familiars', specials: 'Special monsters' }[key];
       setText(this.collection[key].count, `${label}: ${counts[key]} / ${this.collection[key].total}`);
     }
     for (const special of SPECIALS) {
