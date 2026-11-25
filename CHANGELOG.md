@@ -2,6 +2,19 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.5.2] — 2026-11-25 — Battlefield makeover
+
+### Changed
+
+- The battlefield is composed like a classic tap-RPG: the monster stands centre stage, the Guardian is
+  bottom-centre in front of it, and recruited companions are scattered through the realm's scenery with
+  perspective (far allies are smaller and drawn behind the monster, near allies in front of it).
+- New `theme.css` layer: gilded stage badge, currency pills and HP bar, realm title flourish, glossy HP
+  fill, gold-trimmed bottom panel and a glowing active tab.
+- Abilities are round buttons floating over the bottom of the battlefield with a radial cooldown sweep,
+  a ready glow and a mana bar above them, instead of a bar between the battlefield and the panel.
+- The Guardian scales with the battlefield height so it never swallows the monster on short screens.
+
 ## [0.5.1] — 2026-11-25 — Companions on the battlefield
 
 ### Fixed

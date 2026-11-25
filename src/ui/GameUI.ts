@@ -158,12 +158,13 @@ export class GameUI implements UiBridge {
     const shellRect = this.shell.getBoundingClientRect();
     const topRect = this.top.getBoundingClientRect();
     const bottomRect = this.bottom.getBoundingClientRect();
+    const abilityTop = this.refs.abilityBar ? this.refs.abilityBar.getBoundingClientRect().top : bottomRect.top;
     const goldRect = this.refs.goldIcon.getBoundingClientRect();
     return {
       shellWidth: shellRect.width,
       shellHeight: shellRect.height,
       battleTop: topRect.bottom - shellRect.top,
-      battleBottom: bottomRect.top - shellRect.top,
+      battleBottom: Math.min(bottomRect.top, abilityTop) - shellRect.top,
       goldTarget: {
         x: goldRect.left + goldRect.width / 2 - shellRect.left,
         y: goldRect.top + goldRect.height / 2 - shellRect.top,
@@ -304,10 +305,9 @@ export class GameUI implements UiBridge {
     this.buildGuardianPanel();
     this.buildSettings();
 
-    this.bottom.prepend(r.tapHint);
     this.buildRebirthDialog();
     this.buildWelcomeDialog();
-    this.root.append(this.top, r.banner, r.toasts, this.bottom, r.modal, r.rebirthModal, r.welcomeModal);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.welcomeModal);
     this.renderTab();
   }
 
@@ -328,9 +328,10 @@ export class GameUI implements UiBridge {
       return btn;
     });
     const bar = h('div', { class: 'ability-bar', role: 'group', 'aria-label': 'Abilities', 'data-testid': 'ability-bar' }, [
-      h('div', { class: 'mana' }, [r.manaText, h('div', { class: 'mana-track' }, [r.manaFill])]),
-      ...buttons,
+      h('div', { class: 'mana' }, [h('div', { class: 'mana-track' }, [r.manaFill, r.manaText])]),
+      h('div', { class: 'ability-row' }, buttons),
     ]);
+    r.abilityBar = bar;
     bar.addEventListener('click', (e) => {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-ability]');
       if (!btn) return;
@@ -361,12 +362,12 @@ export class GameUI implements UiBridge {
       setClass(refs.btn, 'ability-btn--active', active > 0);
       setClass(refs.btn, 'ability-btn--ready', ready);
       let label: string;
-      if (!unlocked) label = `Unlocks at level ${def.unlockLevel}`;
-      else if (active > 0) label = `Active ${Math.ceil(active)}s`;
-      else if (cooldown > 0) label = `Ready in ${Math.ceil(cooldown)}s`;
+      if (!unlocked) label = `Lv ${def.unlockLevel}`;
+      else if (active > 0) label = `${Math.ceil(active)}s`;
+      else if (cooldown > 0) label = `${Math.ceil(cooldown)}s`;
       else label = `${def.manaCost} mana`;
       setText(refs.sub, label);
-      refs.fill.style.transform = `scaleX(${cooldown > 0 ? cooldown / def.cooldownSeconds : 0})`;
+      refs.fill.style.setProperty('--cd', String(cooldown > 0 ? cooldown / def.cooldownSeconds : 0));
     }
   }
 

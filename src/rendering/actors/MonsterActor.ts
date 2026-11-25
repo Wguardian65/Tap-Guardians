@@ -119,6 +119,11 @@ export class MonsterActor {
     this.applyScale();
   }
 
+  /** World direction the actor looks towards: -1 for left (the art default), 1 for right. */
+  get faceDir(): 1 | -1 {
+    return this.facing === -1 ? 1 : -1;
+  }
+
   /** Makes the actor larger or smaller than its art default; call fit() afterwards. */
   setBoost(boost: number): void {
     this.boost = boost;

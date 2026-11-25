@@ -23,6 +23,26 @@ import type { UiBridge } from '../ui/UiBridge';
 
 const DEPTH = { monster: 22, guardian: 30, fx: 40, numbers: 50 };
 
+/**
+ * Where each companion stands in the environment: horizontal fraction of the view and depth in the
+ * ground band (0 is the far horizon, 1 is the foreground). Far allies are smaller and drawn behind the
+ * monster; near allies stand in front of it.
+ */
+const COMPANION_SLOTS: ReadonlyArray<readonly [number, number]> = [
+  [0.17, 0.95],
+  [0.83, 0.95],
+  [0.08, 0.6],
+  [0.92, 0.6],
+  [0.3, 0.8],
+  [0.7, 0.8],
+  [0.2, 0.3],
+  [0.8, 0.3],
+  [0.34, 0.12],
+  [0.66, 0.12],
+  [0.09, 0.08],
+  [0.91, 0.08],
+];
+
 export class BattleScene extends Phaser.Scene {
   private controller!: GameController;
   private ui!: UiBridge;
@@ -65,6 +85,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.battlefield = new Battlefield(this);
     this.guardian = new GuardianActor(this, 150, 900);
+    this.guardian.root.setScale(0.86);
     this.guardian.setDepth(DEPTH.guardian);
     this.numbers = new DamageNumbers(this, this.renderScale * 1.25);
     this.numbers.depth = DEPTH.numbers;
@@ -205,7 +226,7 @@ export class BattleScene extends Phaser.Scene {
   private layoutFamiliar(): void {
     const actor = this.familiarActor;
     if (!actor) return;
-    actor.setPosition(this.guardian.x + 46, this.groundY - 140);
+    actor.setPosition(this.guardian.x + 118, this.groundY - 90);
     actor.fit(Math.max(90, (this.groundY - this.battleTop) * 0.22), 90);
   }
 
@@ -234,32 +255,28 @@ export class BattleScene extends Phaser.Scene {
     this.syncCompanions();
   }
 
-  /** Allies stand in ranks beside the Guardian: first recruits in front, later ones stepping back and up. */
+  /** Allies are scattered through the environment around the monster and the Guardian, with perspective. */
   private layoutCompanions(): void {
-    const perRank = 4;
-    const ordered = COMPANIONS.map((def) => this.companionActors.get(def.id)).filter((a): a is MonsterActor => !!a);
-    const guardianX = this.guardian.x;
     const battleHeight = this.groundY - this.battleTop;
+    const farY = this.groundY - Math.min(battleHeight * 0.52, 340);
+    const nearY = this.groundY + 36;
     const frontHeight = Math.max(130, Math.min(240, battleHeight * 0.34));
-    const reach = this.viewW * 0.66 - guardianX - 70;
-    ordered.forEach((actor, i) => {
-      const rank = Math.floor(i / perRank);
-      const col = i % perRank;
-      const inRank = Math.min(perRank, ordered.length - rank * perRank);
-      const spacing = inRank > 1 ? Math.max(34, Math.min(74, reach / (inRank - 1))) : 0;
-      const rankScale = 1 - rank * 0.08;
-      const x = guardianX + 62 + col * spacing + (rank % 2) * spacing * 0.5;
-      const y = this.groundY + 14 - rank * 38;
+    COMPANIONS.forEach((def, index) => {
+      const actor = this.companionActors.get(def.id);
+      if (!actor) return;
+      const [fx, t] = COMPANION_SLOTS[index % COMPANION_SLOTS.length];
+      const sf = 0.55 + 0.45 * t;
       actor.setBoost(1.6);
-      actor.setPosition(x, y);
-      actor.fit(frontHeight * rankScale, 170 * rankScale);
-      actor.setDepth(DEPTH.guardian - 1 - rank * 2 - col * 0.1);
+      actor.setFacing(fx < 0.5 ? -1 : 1);
+      actor.setPosition(this.viewW * fx, farY + (nearY - farY) * t);
+      actor.fit(frontHeight * sf, 170 * sf);
+      actor.setDepth(10 + t * 18);
     });
   }
 
   private onSpecialDefeated(): void {
     if (this.controller.settings.reducedEffects) return;
-    this.fx.ring(this.viewW * 0.63, this.groundY - 10, 0xffd76a, 0.35, 3, 0.6);
+    this.fx.ring(this.monsterX(), this.monsterGround() - 10, 0xffd76a, 0.35, 3, 0.6);
   }
 
   private onCompanionStrike(companionId: string): void {
@@ -270,11 +287,11 @@ export class BattleScene extends Phaser.Scene {
     const tint = actor.accentColor;
     const target = this.monster?.alive ? this.monster.randomImpactPoint() : null;
     if (def.attack === 'melee') {
-      this.nudgeActor(actor, 30, 0, 110);
+      this.nudgeActor(actor, actor.faceDir * 30, 0, 110);
       if (target) this.time.delayedCall(100, () => this.allyImpact(target.x, target.y, tint, true));
       return;
     }
-    this.nudgeActor(actor, -7, 0, 100);
+    this.nudgeActor(actor, actor.faceDir * -7, 0, 100);
     if (!target) return;
     const from = actor.center();
     if (this.controller.settings.reducedEffects) {
@@ -283,7 +300,7 @@ export class BattleScene extends Phaser.Scene {
     }
     const magic = def.attack === 'magic';
     if (magic) this.fx.ring(actor.x, from.y, tint, 0.15, 0.9, 0.3);
-    this.fireProjectile(actor.x + 14, from.y, target.x, target.y, tint, magic);
+    this.fireProjectile(actor.x + actor.faceDir * 14, from.y, target.x, target.y, tint, magic);
   }
 
   private allyImpact(x: number, y: number, tint: number, slash: boolean): void {
@@ -421,7 +438,9 @@ export class BattleScene extends Phaser.Scene {
     this.groundY = battleBottom - Math.min(70, (battleBottom - this.battleTop) * 0.12);
     this.dimmer.setSize(w, h);
     this.battlefield.layout(w, h, this.groundY);
-    this.guardian.setPosition(w * 0.2, this.groundY + 16);
+    const battleHeight = this.groundY - this.battleTop;
+    this.guardian.root.setScale(Math.max(0.6, Math.min(0.86, battleHeight / 440)));
+    this.guardian.setPosition(w * 0.5, this.groundY + Math.min(56, battleHeight * 0.12));
     this.positionMonster(this.monster);
     this.layoutCompanions();
     this.layoutFamiliar();
@@ -430,9 +449,17 @@ export class BattleScene extends Phaser.Scene {
 
   private positionMonster(actor: MonsterActor | null): void {
     if (!actor) return;
-    const x = this.viewW * 0.63;
-    actor.setPosition(x, this.groundY);
-    actor.fit(Math.max(200, this.groundY - this.battleTop - 24), Math.max(300, (this.viewW - x) * 2 + 60));
+    actor.setPosition(this.monsterX(), this.monsterGround());
+    actor.fit(Math.max(200, this.monsterGround() - this.battleTop - 36), Math.max(300, this.viewW * 0.82));
+  }
+
+  private monsterX(): number {
+    return this.viewW * 0.5;
+  }
+
+  /** Feet line of the monster: set back from the foreground so the Guardian can stand in front of it. */
+  private monsterGround(): number {
+    return this.groundY - Math.max(64, Math.min(98, (this.groundY - this.battleTop) * 0.25));
   }
 
   private spawnActor(monster: MonsterState, animate: boolean): void {
@@ -445,7 +472,7 @@ export class BattleScene extends Phaser.Scene {
     const base = getMonsterDef(monster.defId);
     const special = monster.special ? getSpecialDef(monster.special) : undefined;
     const def = special ? specialArtDef(base, special) : base;
-    const actor = new MonsterActor(this, def, monster.uid, this.viewW * 0.63, this.groundY);
+    const actor = new MonsterActor(this, def, monster.uid, this.monsterX(), this.monsterGround());
     actor.setDepth(DEPTH.monster);
     this.positionMonster(actor);
     const seconds = monster.isBoss ? BALANCE.stage.bossSpawnSeconds : BALANCE.stage.spawnSeconds;
@@ -453,7 +480,7 @@ export class BattleScene extends Phaser.Scene {
     this.monster = actor;
     if (animate && !this.controller.settings.reducedEffects) {
       const c = actor.center();
-      this.fx.ring(c.x, this.groundY - 10, actor.accentColor, 0.2, monster.isBoss ? 3 : 1.6, 0.45);
+      this.fx.ring(c.x, this.monsterGround() - 10, actor.accentColor, 0.2, monster.isBoss ? 3 : 1.6, 0.45);
     }
   }
 
@@ -508,7 +535,7 @@ export class BattleScene extends Phaser.Scene {
     const c = actor.center();
     this.fx.death(c.x, c.y, actor.primaryColor, actor.accentColor, monster.isBoss);
     const coinCount = monster.isBoss ? 18 : this.controller.settings.reducedEffects ? 3 : 6;
-    this.coins.burst(c.x, c.y, this.groundY, coinCount);
+    this.coins.burst(c.x, c.y, this.monsterGround() + 30, coinCount);
     this.controller.audio.play('death');
     actor.die(BALANCE.stage.deathSeconds + (monster.isBoss ? 0.25 : 0), () => {
       if (this.monster === actor) this.monster = null;
