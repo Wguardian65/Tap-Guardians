@@ -29,19 +29,16 @@ const DEPTH = { monster: 22, guardian: 30, fx: 40, numbers: 50 };
  * ground band (0 is the far horizon, 1 is the foreground). Far allies are smaller and drawn behind the
  * monster; near allies stand in front of it.
  */
+/** Only the strongest recruits are drawn so the party never crowds the monster; all of them still fight. */
+const MAX_VISIBLE_COMPANIONS = 6;
+
 const COMPANION_SLOTS: ReadonlyArray<readonly [number, number]> = [
-  [0.3, 0.92],
-  [0.7, 0.92],
-  [0.14, 0.78],
-  [0.86, 0.78],
-  [0.4, 0.55],
-  [0.6, 0.55],
-  [0.24, 0.5],
-  [0.76, 0.5],
-  [0.06, 0.6],
-  [0.94, 0.6],
-  [0.34, 0.14],
-  [0.66, 0.14],
+  [0.27, 0.92],
+  [0.73, 0.92],
+  [0.1, 0.62],
+  [0.9, 0.62],
+  [0.35, 0.28],
+  [0.65, 0.28],
 ];
 
 export class BattleScene extends Phaser.Scene {
@@ -182,16 +179,25 @@ export class BattleScene extends Phaser.Scene {
     this.syncCompanions();
   }
 
-  private syncCompanions(): void {
+  private visibleCompanions(): typeof COMPANIONS {
     const recruited = this.controller.sim.state.companions;
+    return COMPANIONS.filter((c) => recruited[c.id])
+      .sort((x, y) => y.tier - x.tier)
+      .slice(0, MAX_VISIBLE_COMPANIONS);
+  }
+
+  private syncCompanions(): void {
+    const visible = this.visibleCompanions();
+    const visibleIds = new Set(visible.map((c) => c.id));
     for (const [id, actor] of this.companionActors) {
-      if (recruited[id]) continue;
+      if (visibleIds.has(id)) continue;
       this.stopNudge(actor);
       actor.destroy();
       this.companionActors.delete(id);
     }
-    COMPANIONS.forEach((def, index) => {
-      if (!recruited[def.id] || this.companionActors.has(def.id)) return;
+    visible.forEach((def) => {
+      if (this.companionActors.has(def.id)) return;
+      const index = COMPANIONS.indexOf(def);
       const look = HERO_LOOKS[def.id];
       const actor = new MonsterActor(this, companionArtDef(def), -(index + 1), 0, this.groundY, look ? { blueprint: heroBlueprint(look), artDir: 1, baseScale: 1 } : {});
       actor.setDepth(DEPTH.guardian - 1);
@@ -260,10 +266,10 @@ export class BattleScene extends Phaser.Scene {
     const farY = this.groundY - 46;
     const nearY = this.groundY + 46;
     const frontHeight = this.heroHeight();
-    COMPANIONS.forEach((def, index) => {
+    this.visibleCompanions().forEach((def, index) => {
       const actor = this.companionActors.get(def.id);
       if (!actor) return;
-      const [fx, t] = COMPANION_SLOTS[index % COMPANION_SLOTS.length];
+      const [fx, t] = COMPANION_SLOTS[index];
       const sf = 0.72 + 0.28 * t;
       actor.setBoost(1);
       actor.setWorldFacing(fx < 0.5 ? 1 : -1);

@@ -1,3 +1,4 @@
+import { buildExtras, type ExtraSpec } from './heroExtras';
 import type { PartSpec, RigBlueprint, TextureDef } from '../rig/types';
 import { drawSword, SWORD_GRIP_Y, SWORD_TEX_H, SWORD_TEX_W, type SwordLook } from './guardianArt';
 import { OUTLINE, angryEye, cel, crystal, flame, glow, glowStroke, horn, limbPath, rgba, shade, type Ctx } from './paint';
@@ -40,6 +41,7 @@ export interface HeroLook {
   trim: string;
   leather: string;
   glow: string;
+  extras?: ExtraSpec[];
 }
 
 const key = (look: HeroLook, part: string) => `hero-${look.id}-${part}`;
@@ -343,7 +345,8 @@ function drawRobe(ctx: Ctx, look: HeroLook): void {
 
 // ---------------------------------------------------------------------------------------------- head
 
-function eye(ctx: Ctx, x: number, y: number, look: HeroLook, s = 1): void {
+function eye(ctx: Ctx, x: number, y: number, look: HeroLook, scale = 1): void {
+  const s = scale * 1.2;
   ctx.beginPath();
   ctx.ellipse(x, y, 10 * s, 12 * s, 0, 0, Math.PI * 2);
   ctx.fillStyle = '#ffffff';
@@ -821,7 +824,7 @@ const WEAPONS: Record<WeaponStyle, WeaponSpec> = {
       glow(ctx, 50, 40, 46, look.glow, 0.6);
       cel(ctx, () => {
         ctx.arc(50, 40, 28, 0, Math.PI * 2);
-        ctx.moveTo(66, 30);
+        ctx.moveTo(84, 34);
         ctx.arc(62, 34, 22, 0, Math.PI * 2, true);
       }, '#eef4ff', { off: 4, lw: 3, lightAlpha: 0.2 });
     },
@@ -1117,9 +1120,12 @@ export function heroBlueprint(look: HeroLook): RigBlueprint {
   if (look.cape) textures.unshift(capeTex(look));
   if (look.shield) textures.push(shieldTex(look));
   if (look.orb) textures.push(orbTex(look));
+  for (const t of textures) t.polish = { color: rgba(look.glow, 0.7), blur: 12 };
+  const extras = buildExtras(look);
+  textures.push(...extras.textures);
 
   const torsoH = robe ? ROBE_H : 210;
-  const parts: PartSpec[] = [];
+  const parts: PartSpec[] = [...extras.back];
   if (look.cape) parts.push({ name: 'cape', tex: key(look, 'cape'), x: -6, y: -166, ox: 0.66, oy: 0.04, idle: { rot: 0.05, rotSpeed: 1.7, sx: 0.04, scaleSpeed: 1.7 } });
   parts.push(
     { name: 'armBack', tex: key(look, 'arm-back'), x: -22, y: -150, ox: 0.5, oy: 0.12, rotation: 0.35, idle: { rot: 0.05, rotSpeed: 2.2, phase: 1 } },
@@ -1136,11 +1142,13 @@ export function heroBlueprint(look: HeroLook): RigBlueprint {
   if (look.orb) {
     parts.push({ name: 'orb', tex: key(look, 'orb'), x: -34, y: -176, ox: 0.5, oy: 0.5, blend: 'add', noFlash: true, idle: { orbitRx: 12, orbitRy: 9, orbitSpeed: 1.6, alpha: 0.12, alphaSpeed: 3 } });
   }
+  parts.push(...extras.front);
+  const wide = (look.extras ?? []).some((e) => e.kind === 'wings' || e.kind === 'banner' || e.kind === 'orbiters');
   return {
     textures,
     parts,
     height: robe ? 250 : 240,
-    width: heavy ? 160 : 140,
+    width: (heavy ? 160 : 140) + (wide ? 60 : 0),
     hover: 0,
     center: { x: 0, y: -120 },
     radius: { x: 40, y: 80 },
@@ -1153,49 +1161,61 @@ export const HERO_LOOKS: Record<string, HeroLook> = {
   'kael-bladeborn': {
     id: 'kael', outfit: 'plate', head: 'openHelm', weapon: 'sword', shield: 'kite', cape: true,
     skin: '#f2cba0', hair: '#7a4a24', eye: '#2f6fe0', armor: '#8ea4cc', cloth: '#2f5fb0', trim: '#f2c040', leather: '#5a3b2a', glow: '#8fd0ff',
+    extras: [{ kind: 'sunburst', color: '#ffd56a' }, { kind: 'aura', color: '#8fd0ff' }],
   },
   'lyra-moonweaver': {
-    id: 'lyra', outfit: 'robe', head: 'wizard', weapon: 'moonStaff', orb: true,
+    id: 'lyra', outfit: 'robe', head: 'wizard', weapon: 'moonStaff',
     skin: '#f6dcc8', hair: '#e4eaff', eye: '#4fd0ff', armor: '#c8d4ff', cloth: '#3a4aa0', trim: '#d8e4ff', leather: '#5a4a6a', glow: '#9ff3ff',
+    extras: [{ kind: 'moon', color: '#9ff3ff' }, { kind: 'orbiters', style: 'spark', color: '#bff8ff' }, { kind: 'aura', color: '#7fb4ff' }],
   },
   'thorne-iron-sentinel': {
     id: 'thorne', outfit: 'heavy', head: 'greatHelm', weapon: 'hammer', shield: 'tower',
     skin: '#d8b090', hair: '#444', eye: '#ffd98a', armor: '#7a8292', cloth: '#3a3e48', trim: '#d9a43c', leather: '#4a3a2a', glow: '#ffb347',
+    extras: [{ kind: 'banner', color: '#ffb347' }, { kind: 'orbiters', style: 'ember', color: '#ff9a3c' }, { kind: 'aura', color: '#ff9a3c' }],
   },
   'seraphina-flamecaller': {
-    id: 'seraphina', outfit: 'robe', head: 'flame', weapon: 'emberStaff', orb: true,
+    id: 'seraphina', outfit: 'robe', head: 'flame', weapon: 'emberStaff',
     skin: '#f0bc90', hair: '#ff7a1c', eye: '#ff5a1c', armor: '#e0a030', cloth: '#b02a18', trim: '#f2b632', leather: '#4a2a22', glow: '#ffb347',
+    extras: [{ kind: 'wings', style: 'fire', color: '#ff9a3c' }, { kind: 'orbiters', style: 'ember', color: '#ffb347' }, { kind: 'aura', color: '#ff6a2a' }],
   },
   'vex-shadow-archer': {
     id: 'vex', outfit: 'leather', head: 'hood', weapon: 'bow', cape: true,
     skin: '#d8b090', hair: '#1a2a20', eye: '#7dffa8', armor: '#2c4a38', cloth: '#1f4a34', trim: '#8dffb0', leather: '#4a3622', glow: '#8dffb0',
+    extras: [{ kind: 'scarf', color: '#3dd68c' }, { kind: 'quiver', color: '#8dffb0' }, { kind: 'aura', color: '#3dd68c' }],
   },
   'darius-soul-knight': {
     id: 'darius', outfit: 'plate', head: 'horned', weapon: 'greatsword', cape: true,
     skin: '#b0a0d0', hair: '#222', eye: '#d6baff', armor: '#3c3a6c', cloth: '#2a1a50', trim: '#9a7ae0', leather: '#1c1630', glow: '#c7a8ff',
+    extras: [{ kind: 'wings', style: 'ghost', color: '#8a5cf0' }, { kind: 'orbiters', style: 'soul', color: '#c7a8ff' }, { kind: 'aura', color: '#8a5cf0' }],
   },
   'brannoc-stormhound': {
     id: 'brannoc', outfit: 'leather', head: 'wolf', weapon: 'stormAxe',
     skin: '#9a7a58', hair: '#d6c3a0', eye: '#8fd8ff', armor: '#6a6a74', cloth: '#4a5a7a', trim: '#8fd8ff', leather: '#6a4a30', glow: '#8fd8ff',
+    extras: [{ kind: 'tail' }, { kind: 'storm', color: '#8fd8ff' }, { kind: 'aura', color: '#5ab0ff' }],
   },
   'sylvara-thornwarden': {
-    id: 'sylvara', outfit: 'robe', head: 'antlers', weapon: 'seedStaff', orb: true,
+    id: 'sylvara', outfit: 'robe', head: 'antlers', weapon: 'seedStaff',
     skin: '#e0ecc0', hair: '#4a8a3a', eye: '#a8ff7a', armor: '#8aca5a', cloth: '#3a6a2a', trim: '#c8e87a', leather: '#5a3a1a', glow: '#c8ff7a',
+    extras: [{ kind: 'wings', style: 'leaf', color: '#7acb4a' }, { kind: 'orbiters', style: 'leaf', color: '#a8e86a' }, { kind: 'aura', color: '#8fe85a' }],
   },
   'nerith-tidecaller': {
-    id: 'nerith', outfit: 'robe', head: 'sea', weapon: 'trident', orb: true,
+    id: 'nerith', outfit: 'robe', head: 'sea', weapon: 'trident',
     skin: '#bfe8e0', hair: '#2a9aa8', eye: '#ffe38a', armor: '#5ac0c8', cloth: '#1d6a80', trim: '#ffd66b', leather: '#3a3a4a', glow: '#7fe8ff',
+    extras: [{ kind: 'wings', style: 'fin', color: '#43c8d8' }, { kind: 'orbiters', style: 'bubble', color: '#9ff3ff' }, { kind: 'aura', color: '#3fd0e8' }],
   },
   'ysolde-glassmaiden': {
-    id: 'ysolde', outfit: 'robe', head: 'crystal', weapon: 'crystalStaff', orb: true,
+    id: 'ysolde', outfit: 'robe', head: 'crystal', weapon: 'crystalStaff',
     skin: '#e6f4ff', hair: '#bfeaff', eye: '#2a8ae0', armor: '#ffffff', cloth: '#4a82c0', trim: '#e8f6ff', leather: '#5a6a8a', glow: '#9fdcff',
+    extras: [{ kind: 'wings', style: 'crystal', color: '#9fdcff' }, { kind: 'orbiters', style: 'shard', color: '#d8f7ff' }, { kind: 'aura', color: '#9fdcff' }],
   },
   'orin-the-unbroken': {
     id: 'orin', outfit: 'heavy', head: 'brute', weapon: 'chainAxe', cape: true,
     skin: '#9a9aa4', hair: '#3a3a42', eye: '#ff7a5a', armor: '#585862', cloth: '#2a2a32', trim: '#a0a0ac', leather: '#3a2a22', glow: '#ff6a4a',
+    extras: [{ kind: 'chainRing', color: '#ff6a4a' }, { kind: 'aura', color: '#ff4a2a' }],
   },
   'morrigan-void-regent': {
-    id: 'morrigan', outfit: 'robe', head: 'crown', weapon: 'voidStaff', orb: true, cape: true,
+    id: 'morrigan', outfit: 'robe', head: 'crown', weapon: 'voidStaff', cape: true,
     skin: '#d8c8f0', hair: '#14081f', eye: '#ff7bff', armor: '#2a1a45', cloth: '#32195a', trim: '#b86bff', leather: '#1a1028', glow: '#ff7bff',
+    extras: [{ kind: 'rift', color: '#c24bff' }, { kind: 'orbiters', style: 'shard', color: '#ff7bff' }, { kind: 'aura', color: '#9a3bff' }],
   },
 };

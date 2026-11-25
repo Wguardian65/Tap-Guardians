@@ -6,6 +6,8 @@ export interface TextureDef {
   w: number;
   h: number;
   draw: (ctx: Ctx) => void;
+  /** Adds a soft coloured rim glow and top-down lighting so flat cel art pops against busy backgrounds. */
+  polish?: { color: string; blur?: number; alpha?: number };
 }
 
 export interface IdleSpec {

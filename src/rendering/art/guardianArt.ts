@@ -357,6 +357,29 @@ export function drawGuardianPortrait(ctx: Ctx, size: number): void {
   ctx.restore();
 }
 
+function haloTex(): TextureDef {
+  return {
+    key: 'guardian-halo', w: 340, h: 340,
+    draw: (ctx) => {
+      glow(ctx, 170, 170, 166, C.rune, 0.5);
+      glowStroke(ctx, () => ctx.arc(170, 170, 128, 0, Math.PI * 2), C.rune, 4);
+      glowStroke(ctx, () => ctx.arc(170, 170, 104, 0.2, Math.PI * 2 - 0.2), C.rune, 2.5);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        glowStroke(ctx, () => {
+          const x = 170 + Math.cos(a) * 128;
+          const y = 170 + Math.sin(a) * 128;
+          ctx.moveTo(x, y - 14);
+          ctx.lineTo(x + 8, y);
+          ctx.lineTo(x, y + 14);
+          ctx.lineTo(x - 8, y);
+          ctx.closePath();
+        }, C.rune, 3);
+      }
+    },
+  };
+}
+
 export function guardianBlueprint(): RigBlueprint {
   return {
     textures: [
@@ -368,8 +391,10 @@ export function guardianBlueprint(): RigBlueprint {
       armTex('guardian-arm-back', true, false),
       armTex('guardian-arm-front', false, true),
       ...guardianSwordTextures(),
-    ],
+      haloTex(),
+    ].map((tx) => (tx.key === 'guardian-halo' ? tx : { ...tx, polish: { color: rgba(C.rune, 0.65), blur: 12 } })),
     parts: [
+      { name: 'halo', tex: 'guardian-halo', x: 0, y: -126, scale: 0.8, blend: 'add', alpha: 0.75, noFlash: true, idle: { spin: 0.3, alpha: 0.15, alphaSpeed: 1.8 } },
       { name: 'cape', tex: 'guardian-cape', x: -6, y: -166, ox: 0.66, oy: 0.04, idle: { rot: 0.05, rotSpeed: 1.7, sx: 0.04, scaleSpeed: 1.7 } },
       { name: 'armBack', tex: 'guardian-arm-back', x: -22, y: -150, ox: 0.5, oy: 0.12, rotation: 0.35, idle: { rot: 0.05, rotSpeed: 2.2, phase: 1 } },
       { name: 'legBack', tex: 'guardian-leg-back', x: -10, y: -90, ox: 0.5, oy: 0.08, rotation: 0.22 },

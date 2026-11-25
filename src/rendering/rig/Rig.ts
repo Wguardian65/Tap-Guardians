@@ -9,8 +9,37 @@ export function ensureTexture(scene: Phaser.Scene, def: TextureDef): void {
   const ctx = tex.getContext();
   ctx.clearRect(0, 0, def.w, def.h);
   def.draw(ctx);
+  if (def.polish) polish(ctx, def);
   featherEdges(ctx, def.w, def.h);
   tex.refresh();
+}
+
+/** Soft top-down lighting plus a coloured outer glow, applied to the finished sprite. */
+function polish(ctx: CanvasRenderingContext2D, def: TextureDef): void {
+  const { w, h } = def;
+  const p = def.polish;
+  if (!p) return;
+  const copy = document.createElement('canvas');
+  copy.width = w;
+  copy.height = h;
+  const cctx = copy.getContext('2d');
+  if (!cctx) return;
+  cctx.drawImage(ctx.canvas, 0, 0);
+  cctx.globalCompositeOperation = 'source-atop';
+  const g = cctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, 'rgba(255,255,255,0.20)');
+  g.addColorStop(0.45, 'rgba(255,255,255,0)');
+  g.addColorStop(1, 'rgba(0,0,12,0.24)');
+  cctx.fillStyle = g;
+  cctx.fillRect(0, 0, w, h);
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.shadowColor = p.color;
+  ctx.shadowBlur = p.blur ?? 14;
+  ctx.globalAlpha = p.alpha ?? 0.9;
+  ctx.drawImage(copy, 0, 0);
+  ctx.restore();
+  ctx.drawImage(copy, 0, 0);
 }
 
 /** Fades the outer margin to transparent so glows that overflow the canvas never show a hard box. */

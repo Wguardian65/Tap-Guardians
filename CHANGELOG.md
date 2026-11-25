@@ -2,6 +2,19 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.5.4] — 2026-11-25 — Smaller party, bolder looks
+
+### Changed
+
+- At most six companions are drawn on the battlefield (your highest-tier recruits) so it never gets
+  crowded. Every recruited companion still fights and earns damage.
+- Each companion now has a signature effect that sets them apart: feathered, flame, crystal, leaf, fin or
+  ghost wings, a sunburst, crescent moon, void rift, spinning chains, storm ring, tail, scarf, quiver,
+  banner, orbiting sparks or souls, plus a coloured aura.
+- Larger, clearer eyes on every hero.
+- Guardian gets a spinning rune halo and a soft rim glow; monsters get an accent-coloured outer glow and
+  top-down shading so they read better against the backdrop.
+
 ## [0.5.3] — 2026-11-25 — Calmer screen, new heroes
 
 ### Changed
