@@ -1,4 +1,5 @@
-import { nodesForPath, PATHS, PATH_NODES, type PathNodeDef } from '../../content/paths';
+import { BALANCE } from '../../config/balance';
+import { nodesForPath, pathNodeCost, PATHS, PATH_NODES, type PathNodeDef } from '../../content/paths';
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import type { GameController } from '../../game/GameController';
 import { h, setClass, setText, type El } from '../dom';
@@ -9,18 +10,20 @@ interface NodeRefs {
   hint: El;
 }
 
-/** Guardian Paths skill trees. Nodes are built once; state changes only toggle classes and text. */
+/** The Rebirth skill tree: permanent bonuses bought with skill points that Rebirths grant. Nodes are built once; state changes only toggle classes and text. */
 export class PathsPanel {
   readonly el: El;
   private nodes = new Map<string, NodeRefs>();
   private summary: El;
+  private lockedCard: El;
+  private tree: El;
   private controller: GameController;
 
   constructor(controller: GameController) {
     this.controller = controller;
     this.summary = h('p', { class: 'panel-intro', 'data-testid': 'skill-summary' });
-    const reset = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'reset-paths' }, ['Reset paths']);
-    reset.addEventListener('click', () => this.controller.resetPaths());
+    this.lockedCard = h('section', { class: 'tree-locked', 'data-testid': 'tree-locked' });
+    this.tree = h('div', { class: 'tree-body', 'data-testid': 'tree-body' });
 
     const sections = PATHS.map((path) => {
       const grid = h('div', { class: 'path-grid' });
@@ -36,10 +39,8 @@ export class PathsPanel {
       ]);
     });
 
-    this.el = h('div', { class: 'paths-panel', 'data-testid': 'paths-panel' }, [
-      h('div', { class: 'skill-head' }, [this.summary, reset]),
-      ...sections,
-    ]);
+    this.tree.append(h('div', { class: 'skill-head' }, [this.summary]), ...sections);
+    this.el = h('div', { class: 'paths-panel', 'data-testid': 'paths-panel' }, [this.lockedCard, this.tree]);
     this.el.addEventListener('click', (e) => {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-node]');
       if (!btn || btn.disabled) return;
@@ -52,7 +53,7 @@ export class PathsPanel {
     const hint = h('span', { class: 'node-hint' });
     const btn = h('button', { class: 'path-node', type: 'button', 'data-node': node.id, 'data-testid': `node-${node.id}` }, [
       h('span', { class: 'node-name' }, [node.name]),
-      h('span', { class: 'node-effect' }, [`${formatBonus(node.stat, node.perLevel)} ${STAT_INFO[node.stat].label}`]),
+      h('span', { class: 'node-effect' }, [`${formatBonus(node.stat, node.perLevel)} ${STAT_INFO[node.stat].label} per level`]),
       level,
       hint,
     ]);
@@ -62,10 +63,29 @@ export class PathsPanel {
   update(): void {
     const c = this.controller;
     const s = c.sim.state;
+    const sp = c.sim.cfg.skillPoints;
+    const treeOpen = s.rebirths > 0;
+    this.lockedCard.hidden = treeOpen;
+    this.tree.hidden = !treeOpen;
+    if (!treeOpen) {
+      const preview = c.sim.rebirthPreview();
+      this.lockedCard.replaceChildren(
+        h('h3', {}, ['Rebirth Skill Tree']),
+        h('p', {}, [`Your first Rebirth unlocks a skill tree of permanent bonuses that you keep through every Rebirth. Reach stage ${BALANCE.rebirth.stage} to Rebirth. You are on stage ${s.stage}.`]),
+        h('p', {}, [`A Rebirth grants ${sp.rebirthBase} skill points, plus more for every stage you push past stage ${BALANCE.rebirth.stage}. Upgrades are expensive, so every run goes further than the last.`]),
+        h('p', { class: 'tree-locked-now' }, [preview.allowed ? `Rebirth now for ${preview.skillPoints} skill points.` : 'Keep climbing.']),
+      );
+      return;
+    }
+
     const available = c.sim.skillPointsAvailable;
+    const next = c.sim.rebirthPreview();
     setText(
       this.summary,
-      `${available} skill point${available === 1 ? '' : 's'} available. Earn one every ${c.sim.cfg.skillPoints.everyStages} stages and ${c.sim.cfg.skillPoints.rebirthBonus} per Rebirth.`,
+      `${available} skill point${available === 1 ? '' : 's'} available. Bonuses are permanent. ` +
+        (next.allowed
+          ? `Rebirth now for +${next.skillPoints} points, or push deeper for more.`
+          : `Rebirth at stage ${BALANCE.rebirth.stage} or later: ${sp.rebirthBase} points at stage ${BALANCE.rebirth.stage}, more for every stage past it.`),
     );
 
     for (const node of PATH_NODES) {
@@ -73,10 +93,11 @@ export class PathsPanel {
       if (!refs) continue;
       const level = s.paths[node.id] ?? 0;
       const maxed = level >= node.maxLevel;
+      const cost = maxed ? 0 : pathNodeCost(node, level);
       const rebirthLocked = s.rebirths < node.rebirths;
       const missing = node.requires.filter((r) => (s.paths[r] ?? 0) <= 0).map((r) => PATH_NODES.find((n) => n.id === r)?.name ?? r);
       const prereqsMet = missing.length === 0;
-      const affordable = available >= node.cost;
+      const affordable = available >= cost;
       const unlocked = !maxed && !rebirthLocked && prereqsMet;
 
       setClass(refs.btn, 'path-node--owned', level > 0);
@@ -84,13 +105,14 @@ export class PathsPanel {
       setClass(refs.btn, 'path-node--locked', !unlocked);
       setClass(refs.btn, 'path-node--ready', unlocked && affordable);
       refs.btn.disabled = !unlocked || !affordable;
-      setText(refs.level, `Lv ${level} / ${node.maxLevel} · ${node.cost} SP`);
+      setText(refs.level, maxed ? `Lv ${level} / ${node.maxLevel}` : `Lv ${level} / ${node.maxLevel} · ${cost} SP`);
 
       let hint = '';
       if (maxed) hint = 'Mastered';
-      else if (rebirthLocked) hint = `Requires ${node.rebirths} Rebirth${node.rebirths === 1 ? '' : 's'}`;
+      else if (rebirthLocked) hint = `Requires ${node.rebirths} Rebirths`;
       else if (!prereqsMet) hint = `Requires ${missing.join(', ')}`;
-      else if (!affordable) hint = 'Not enough skill points';
+      else if (!affordable) hint = `Need ${cost - available} more`;
+      else if (level > 0) hint = `Now ${formatBonus(node.stat, node.perLevel * level)}`;
       setText(refs.hint, hint);
     }
   }

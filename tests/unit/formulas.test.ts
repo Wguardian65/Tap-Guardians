@@ -24,8 +24,9 @@ describe('monster scaling', () => {
   });
 
   it('applies the realm step at realm boundaries', () => {
-    const before = monsterHp(10);
-    const after = monsterHp(11);
+    const edge = BALANCE.stage.stagesPerRealm;
+    const before = monsterHp(edge);
+    const after = monsterHp(edge + 1);
     const ratio = after.div(before).toNumber();
     expect(ratio).toBeCloseTo(BALANCE.monster.hpGrowthPerStage * BALANCE.monster.hpRealmStep, 1);
   });

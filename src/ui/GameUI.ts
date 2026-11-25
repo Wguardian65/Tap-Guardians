@@ -18,6 +18,8 @@ import { PathsPanel } from './panels/PathsPanel';
 import { RelicsPanel } from './panels/RelicsPanel';
 import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
+import { ArcadePanel } from './panels/ArcadePanel';
+import { ArcadeOverlay } from './ArcadeOverlay';
 import { TrialsPanel } from './panels/TrialsPanel';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { DAILY_QUESTS, WEEKLY_QUESTS } from '../content/quests';
@@ -59,10 +61,10 @@ const TABS: TabDef[] = [
   },
   {
     id: 'paths',
-    label: 'Paths',
+    label: 'Skills',
     icon: 'paths',
     lockedUntil: null,
-    summary: 'Guardian Paths skill trees: Vanguard, Soulbinder, Arcanist, Beastwarden, Nightblade and Artificer.',
+    summary: 'The Rebirth skill tree: permanent bonuses bought with skill points that every Rebirth grants.',
   },
   {
     id: 'relics',
@@ -82,6 +84,13 @@ const TABS: TabDef[] = [
     id: 'trials',
     label: 'Trials',
     icon: 'trials',
+    lockedUntil: null,
+    summary: '',
+  },
+  {
+    id: 'arcade',
+    label: 'Arcade',
+    icon: 'arcade',
     lockedUntil: null,
     summary: '',
   },
@@ -120,7 +129,6 @@ export class GameUI implements UiBridge {
   private bannerTimer: number | null = null;
   private lastFrame = 0;
   private hpPercent = -1;
-  private resetArmed = false;
   private controller: GameController;
   private companionsPanel: CompanionsPanel;
   private equipmentPanel: EquipmentPanel;
@@ -129,6 +137,8 @@ export class GameUI implements UiBridge {
   private relicsPanel: RelicsPanel;
   private journalPanel: JournalPanel;
   private trialsPanel: TrialsPanel;
+  private arcadePanel: ArcadePanel;
+  private arcadeOverlay: ArcadeOverlay;
   private shopPanel: ShopPanel;
   private abilityRefs: Record<string, { btn: El; sub: El; fill: El }> = {};
 
@@ -142,6 +152,8 @@ export class GameUI implements UiBridge {
     this.relicsPanel = new RelicsPanel(controller, () => this.openRebirth());
     this.journalPanel = new JournalPanel(controller);
     this.trialsPanel = new TrialsPanel(controller);
+    this.arcadeOverlay = new ArcadeOverlay(controller);
+    this.arcadePanel = new ArcadePanel(controller, (kind) => this.arcadeOverlay.open(kind));
     this.shopPanel = new ShopPanel(controller);
     this.root = h('div', { class: 'ui', id: 'ui' });
     this.shell.append(this.root);
@@ -316,8 +328,9 @@ export class GameUI implements UiBridge {
     this.buildSettings();
 
     this.buildRebirthDialog();
+    this.buildResetDialog();
     this.buildWelcomeDialog();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.welcomeModal);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, this.arcadeOverlay.el);
     this.renderTab();
   }
 
@@ -437,7 +450,7 @@ export class GameUI implements UiBridge {
     ]);
     r.saveInfo = h('p', { class: 'save-info', 'data-testid': 'save-info' });
     r.saveNow = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'save-now' }, ['Save now']);
-    r.resetBtn = h('button', { class: 'text-btn text-btn--danger', type: 'button', 'data-testid': 'reset-progress' }, ['Reset progress']);
+    r.resetBtn = h('button', { class: 'text-btn text-btn--danger', type: 'button', 'data-testid': 'reset-progress' }, ['Reset account']);
     r.statsList = h('dl', { class: 'run-stats' });
     r.closeSettings = h('button', { class: 'icon-btn icon-btn--sm', type: 'button', 'aria-label': 'Close settings', 'data-testid': 'close-settings' }, [
       icon('close'),
@@ -458,7 +471,12 @@ export class GameUI implements UiBridge {
         h('h3', {}, ['Progress']),
         r.statsList,
         r.saveInfo,
-        h('div', { class: 'dialog-actions' }, [r.saveNow, r.resetBtn]),
+        h('div', { class: 'dialog-actions' }, [r.saveNow]),
+        h('h3', {}, ['Danger zone']),
+        h('section', { class: 'danger-zone' }, [
+          h('p', {}, ['Start over from the very beginning. This permanently erases your stage, gold, companions, equipment, relics, familiars, Rebirths, the skill tree, shards, crystals, achievements and records. Your sound and display settings are kept.']),
+          h('div', { class: 'dialog-actions' }, [r.resetBtn]),
+        ]),
         h('p', { class: 'fineprint' }, [
           'Characters, monsters and sound are temporary procedural assets; realm backdrops are AI-generated concept art. See ASSETS.md.',
         ]),
@@ -480,19 +498,60 @@ export class GameUI implements UiBridge {
     r.rebirthModal = h('div', { class: 'modal', hidden: '', 'data-testid': 'rebirth-modal' }, [dialog]);
     r.rebirthConfirm.addEventListener('click', () => {
       const before = this.controller.sim.state.rebirths;
-      const shards = this.controller.rebirthPreview().shards;
+      const gained = this.controller.rebirthPreview();
+      const shards = gained.shards;
       this.closeRebirth();
       if (!this.controller.rebirth()) {
         this.toast('You need to reach the Rebirth stage first.', 'warn');
         return;
       }
-      this.banner('Rebirth', `+${this.fmt(shards)} Ancient Shards · Rebirth ${before + 1}`, 'realm');
-      this.toast('Your Guardian begins anew, stronger than before.', 'good');
+      this.banner('Rebirth', `+${this.fmt(shards)} Ancient Shards · +${gained.skillPoints} skill points · Rebirth ${before + 1}`, 'realm');
+      this.toast(before === 0 ? 'The Rebirth skill tree is unlocked. Open the Skills tab to spend your points.' : 'Your Guardian begins anew, stronger than before.', 'good');
     });
     r.rebirthCancel.addEventListener('click', () => this.closeRebirth());
     r.rebirthModal.addEventListener('click', (e) => {
       if (e.target === r.rebirthModal) this.closeRebirth();
     });
+  }
+
+  private buildResetDialog(): void {
+    const r = this.refs;
+    r.resetConfirm = h('button', { class: 'buy-btn buy-btn--danger', type: 'button', 'data-testid': 'confirm-reset' }, ['Erase everything']);
+    r.resetCancel = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'cancel-reset' }, ['Keep my progress']);
+    r.resetSummary = h('p', { 'data-testid': 'reset-summary' });
+    const dialog = h('div', { class: 'dialog', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'reset-title' }, [
+      h('div', { class: 'dialog-head' }, [h('h2', { id: 'reset-title' }, ['Reset your account?']), h('span')]),
+      h('div', { class: 'dialog-body', 'data-scroll': '' }, [
+        r.resetSummary,
+        h('p', {}, ['Everything is erased and a brand new Guardian begins on stage 1. This cannot be undone.']),
+      ]),
+      h('div', { class: 'dialog-actions' }, [r.resetCancel, r.resetConfirm]),
+    ]);
+    r.resetModal = h('div', { class: 'modal', hidden: '', 'data-testid': 'reset-modal' }, [dialog]);
+    r.resetConfirm.addEventListener('click', () => {
+      this.closeReset();
+      this.controller.resetProgress();
+      this.closeSettings();
+      this.toast('Account reset. A new journey begins.', 'info');
+    });
+    r.resetCancel.addEventListener('click', () => this.closeReset());
+    r.resetModal.addEventListener('click', (e) => {
+      if (e.target === r.resetModal) this.closeReset();
+    });
+  }
+
+  private openReset(): void {
+    const s = this.controller.sim.state;
+    setText(
+      this.refs.resetSummary,
+      `You are about to lose: best stage ${s.highestStage}, ${s.rebirths} Rebirth${s.rebirths === 1 ? '' : 's'}, ${s.skillPointsEarned} skill points earned and ${Object.keys(s.companions).length} recruited companions, along with all gold, gear and records.`,
+    );
+    this.refs.resetModal.hidden = false;
+    this.refs.resetCancel.focus();
+  }
+
+  private closeReset(): void {
+    this.refs.resetModal.hidden = true;
   }
 
   private openRebirth(): void {
@@ -506,10 +565,11 @@ export class GameUI implements UiBridge {
       this.toast(`Reach stage ${BALANCE.rebirth.stage} to Rebirth.`, 'info');
       return;
     }
-    const kept = ['Relics and their levels', 'Familiars, boss eggs and the equipped familiar', 'Guardian Paths and skill points', 'Equipment, inventory and fragments', 'Best stage and Ancient Shards'];
+    const kept = ['Relics and their levels', 'Familiars, boss eggs and the equipped familiar', 'The Rebirth skill tree and your skill points', 'Equipment, inventory and fragments', 'Best stage and Ancient Shards'];
     const reset = ['Stage returns to ' + preview.startStage, 'Gold', 'Guardian level and companions', 'Mana and active abilities'];
     const gains = [
       `+${this.fmt(preview.shards)} Ancient Shards`,
+      `+${preview.skillPoints} skill points for the Rebirth skill tree (more the higher your stage)`,
       `+${Math.round(BALANCE.rebirth.allDamagePerRebirth * 100)}% all damage (permanent)`,
       `+${Math.round(BALANCE.rebirth.goldPerRebirth * 100)}% gold gain (permanent)`,
     ];
@@ -547,7 +607,7 @@ export class GameUI implements UiBridge {
     const n = (v: Parameters<typeof formatNumber>[0]) => this.fmt(v);
     const lines: string[] = [];
     lines.push(`You were away for ${formatDuration(report.elapsedSeconds)}.`);
-    if (report.capped) lines.push(`Only the first ${formatDuration(report.creditedSeconds)} counts toward your offline earnings. Raise the offline cap through relics and paths.`);
+    if (report.capped) lines.push(`Only the first ${formatDuration(report.creditedSeconds)} counts toward your offline earnings. Raise the offline cap through relics and the skill tree.`);
     if (report.kills > 0) {
       lines.push(`Your companions and familiar defeated ${n(report.kills)} monsters and earned ${n(report.gold)} gold.`);
     } else {
@@ -571,7 +631,7 @@ export class GameUI implements UiBridge {
     const r = this.refs;
     const c = this.controller;
     const stop = (e: Event) => e.stopPropagation();
-    for (const el of [this.top, this.bottom, r.modal, r.rebirthModal, r.welcomeModal]) {
+    for (const el of [this.top, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal]) {
       el.addEventListener('pointerdown', stop);
       el.addEventListener('pointerdown', () => c.audio.unlock(), { once: false });
     }
@@ -613,7 +673,8 @@ export class GameUI implements UiBridge {
     });
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (!r.modal.hidden) this.closeSettings();
+      if (!r.resetModal.hidden) this.closeReset();
+      else if (!r.modal.hidden) this.closeSettings();
       else if (!r.rebirthModal.hidden) this.closeRebirth();
     });
     r.modal.addEventListener('change', (e) => {
@@ -639,22 +700,7 @@ export class GameUI implements UiBridge {
     r.saveNow.addEventListener('click', () => {
       if (c.saveNow()) this.toast('Progress saved on this device.', 'good');
     });
-    r.resetBtn.addEventListener('click', () => {
-      if (!this.resetArmed) {
-        this.resetArmed = true;
-        setText(r.resetBtn, 'Tap again to erase all progress');
-        window.setTimeout(() => {
-          this.resetArmed = false;
-          setText(r.resetBtn, 'Reset progress');
-        }, 3500);
-        return;
-      }
-      this.resetArmed = false;
-      setText(r.resetBtn, 'Reset progress');
-      c.resetProgress();
-      this.closeSettings();
-      this.toast('Progress reset. A new journey begins.', 'info');
-    });
+    r.resetBtn.addEventListener('click', () => this.openReset());
 
     c.events.on('toast', ({ message, tone }) => this.toast(message, tone));
     c.events.on('settingsChanged', () => this.syncSettings());
@@ -740,7 +786,7 @@ export class GameUI implements UiBridge {
       if (active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     }
-    setText(r.panelTitle, tab.label === 'Paths' ? 'Guardian Paths' : tab.label === 'Relics' ? 'Ancient Relics' : tab.label);
+    setText(r.panelTitle, tab.label === 'Skills' ? 'Rebirth Skills' : tab.label === 'Relics' ? 'Ancient Relics' : tab.label);
     r.panelBody.replaceChildren();
     r.panelBody.classList.remove('tab-enter');
     void r.panelBody.offsetWidth;
@@ -768,6 +814,11 @@ export class GameUI implements UiBridge {
     if (tab.id === 'relics') {
       r.panelBody.append(this.relicsPanel.el);
       this.relicsPanel.update();
+      return;
+    }
+    if (tab.id === 'arcade') {
+      r.panelBody.append(this.arcadePanel.el);
+      this.arcadePanel.update();
       return;
     }
     if (tab.id === 'journal') {
@@ -876,6 +927,7 @@ export class GameUI implements UiBridge {
     if (this.activeTab === 'relics') this.relicsPanel.update();
     if (this.activeTab === 'journal') this.journalPanel.update();
     if (this.activeTab === 'trials') this.trialsPanel.update();
+    if (this.activeTab === 'arcade') this.arcadePanel.update();
     if (this.activeTab === 'shop') this.shopPanel.update();
   }
 

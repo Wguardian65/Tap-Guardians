@@ -1,6 +1,6 @@
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import type { RelicDef } from '../content/relics';
-import { PATH_NODES } from '../content/paths';
+import { PATH_NODES, pathNodeSpent } from '../content/paths';
 import { Decimal } from '../core/bignum';
 
 /** Level plus one bonus level for every full `every` levels, so milestones quietly add to the same stat. */
@@ -24,17 +24,16 @@ export function rebirthShardReward(stage: number, shardGain: number, cfg: Balanc
   return new Decimal(Math.max(0, base) * (1 + shardGain)).floor().max(1);
 }
 
-export function skillPointsEarned(highestStage: number, rebirths: number, cfg: BalanceConfig = BALANCE): number {
-  const fromStages = Math.floor(highestStage / Math.max(1, cfg.skillPoints.everyStages));
-  return fromStages + rebirths * cfg.skillPoints.rebirthBonus;
+/** Skill points one Rebirth grants at `stage`: a flat amount plus more the further past the Rebirth stage you got. */
+export function skillPointsForRebirth(stage: number, cfg: BalanceConfig = BALANCE): number {
+  const past = Math.max(0, Math.floor(stage) - cfg.rebirth.stage);
+  const sp = cfg.skillPoints;
+  return Math.max(0, Math.floor(sp.rebirthBase + past * sp.perStagePast + past * past * sp.curve));
 }
 
 export function skillPointsSpent(paths: Record<string, number>): number {
   let spent = 0;
-  for (const node of PATH_NODES) {
-    const level = paths[node.id] ?? 0;
-    spent += level * node.cost;
-  }
+  for (const node of PATH_NODES) spent += pathNodeSpent(node, paths[node.id] ?? 0);
   return spent;
 }
 

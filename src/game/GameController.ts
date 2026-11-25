@@ -5,9 +5,10 @@ import type { Slot } from '../content/equipment';
 import type { BuyMode } from '../economy/formulas';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
 import type { QuestPeriodId } from '../content/quests';
+import type { ArcadeKind } from '../content/arcade';
 import type { TrialKind } from '../content/trials';
 import type { StorageAdapter } from '../persistence/storage';
-import { GameSimulation, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
+import { GameSimulation, type ArcadeReward, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
 import { createInitialState, type Settings } from '../simulation/state';
 
 export interface ControllerEvents {
@@ -139,12 +140,6 @@ export class GameController {
     return ok;
   }
 
-  resetPaths(): boolean {
-    const ok = this.sim.resetPaths();
-    this.audio.play(ok ? 'ui' : 'denied');
-    return ok;
-  }
-
   equipFamiliar(id: string | null): boolean {
     const ok = this.sim.equipFamiliar(id);
     this.audio.play(ok ? 'ui' : 'denied');
@@ -161,6 +156,18 @@ export class GameController {
     const crystals = this.sim.claimAchievement(id);
     this.audio.play(crystals !== null ? 'discovery' : 'denied');
     return crystals !== null;
+  }
+
+  startArcade(kind: ArcadeKind): boolean {
+    const started = this.sim.startArcade(kind);
+    this.audio.play(started ? 'ui' : 'denied');
+    return started;
+  }
+
+  finishArcade(kind: ArcadeKind, perf: number): ArcadeReward {
+    const reward = this.sim.finishArcade(kind, perf);
+    this.audio.play(reward.crystals > 0 ? 'discovery' : 'coin');
+    return reward;
   }
 
   startTrial(kind: TrialKind): boolean {

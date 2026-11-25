@@ -260,7 +260,7 @@ test.describe('interface', () => {
     await expect(page.locator('.modal:not([hidden])')).toHaveCount(0);
   });
 
-  test('familiars, paths and relics are unlocked and rebirth waits for stage 60', async ({ page }) => {
+  test('familiars, paths and relics are unlocked and rebirth waits for stage 100 and the skill tree is locked', async ({ page }) => {
     await openGame(page);
     await expect(page.getByTestId('shards')).toHaveText('0');
     await expect(page.getByTestId('welcome-modal')).toBeHidden();
@@ -271,7 +271,8 @@ test.describe('interface', () => {
 
     await page.locator('[data-tab="paths"]').click();
     await expect(page.getByTestId('paths-panel')).toBeVisible();
-    await expect(page.getByTestId('node-vanguard-0')).toBeVisible();
+    await expect(page.getByTestId('tree-locked')).toBeVisible();
+    await expect(page.getByTestId('node-vanguard-0')).toBeHidden();
 
     await page.locator('[data-tab="relics"]').click();
     await expect(page.getByTestId('relics-panel')).toBeVisible();
@@ -280,6 +281,64 @@ test.describe('interface', () => {
     await expect(page.getByTestId('rebirth-modal')).toBeHidden();
     expect((await snapshot(page)).rebirths).toBe(0);
   });
+  test('the arcade spends energy and pays out for a mini-game', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await openGame(page);
+    await page.locator('[data-tab="arcade"]').click();
+    await expect(page.getByTestId('arcade-panel')).toBeVisible();
+    await expect(page.getByTestId('arcade-energy').locator('.energy-pip--full')).toHaveCount(5);
+    const goldBefore = (await snapshot(page)).gold;
+
+    await page.getByTestId('play-strike').click();
+    await expect(page.getByTestId('arcade-modal')).toBeVisible();
+    await page.getByTestId('strike-btn').dispatchEvent('pointerdown');
+    await page.getByTestId('arcade-finish').click();
+    await expect(page.getByTestId('arcade-result')).toBeVisible();
+    await page.getByTestId('arcade-close').click();
+    await expect(page.getByTestId('arcade-modal')).toBeHidden();
+
+    await expect(page.getByTestId('arcade-energy').locator('.energy-pip--full')).toHaveCount(4);
+    expect(Number((await snapshot(page)).gold)).toBeGreaterThanOrEqual(Number(goldBefore));
+
+    await page.getByTestId('play-orbs').click();
+    await expect(page.getByTestId('orb-field')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('arcade-modal')).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test('settings can erase the whole account after a confirmation', async ({ page }) => {
+    const seeded = createInitialState(Date.now());
+    seeded.guardianLevel = 40;
+    seeded.stage = 12;
+    seeded.highestStage = 12;
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
+    await openGame(page);
+    expect((await snapshot(page)).stage).toBe(12);
+
+    await page.getByTestId('open-settings').click();
+    await page.getByTestId('reset-progress').click();
+    await expect(page.getByTestId('reset-modal')).toBeVisible();
+    await page.getByTestId('cancel-reset').click();
+    await expect(page.getByTestId('reset-modal')).toBeHidden();
+    expect((await snapshot(page)).stage).toBe(12);
+
+    await page.getByTestId('reset-progress').click();
+    await page.getByTestId('confirm-reset').click();
+    await expect(page.locator('.modal:not([hidden])')).toHaveCount(0);
+    const after = await snapshot(page);
+    expect(after.stage).toBe(1);
+    expect(after.guardianLevel).toBe(1);
+    expect(after.gold).toBe('0');
+
+    await page.reload();
+    await page.waitForFunction(() => window.__tapGuardians?.ready() === true);
+    expect((await snapshot(page)).stage).toBe(1);
+  });
+
   test('the journal lists quests, achievements and the collection with claims locked', async ({ page }) => {
     await openGame(page);
     await page.locator('[data-tab="journal"]').click();

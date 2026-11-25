@@ -13,12 +13,13 @@ export interface PathNodeDef {
   id: string;
   path: PathId;
   name: string;
-  /** Skill points spent for each level. */
-  cost: number;
+  /** Skill points for the first level. Each further level costs `costGrowth` times the one before. */
+  baseCost: number;
+  costGrowth: number;
   maxLevel: number;
   /** Nodes that must have at least one level before this one can be bought. */
   requires: string[];
-  /** Rebirths required before the node unlocks (advanced and capstone nodes). */
+  /** Rebirths completed before the node unlocks (advanced and capstone nodes). */
   rebirths: number;
   stat: StatKey;
   /** Bonus per node level, in the stat's units. */
@@ -46,53 +47,54 @@ const SPECS: PathSpec[] = [
     path: 'vanguard',
     names: ['Steady Grip', 'Keen Edge', 'Heavy Blows', 'Battle Rhythm', 'Iron Resolve', "Warlord's Cry", 'Unbreakable', 'Vanguard Sovereign'],
     stats: ['tapDamage', 'critChance', 'critDamage', 'attackSpeed', 'allDamage', 'tapDamage', 'critChance', 'allDamage'],
-    values: [0.04, 0.004, 0.05, 0.03, 0.02, 0.06, 0.01, 0.1],
+    values: [0.1, 0.004, 0.1, 0.03, 0.05, 0.25, 0.006, 0.4],
   },
   {
     path: 'soulbinder',
     names: ['Spirit Bond', 'Restless Dead', 'Soul Tithe', 'Spectral Ranks', 'Idle Ward', 'Choir of Shades', 'Veil Walker', 'Soulbinder Sovereign'],
     stats: ['companionDamage', 'attackSpeed', 'goldGain', 'companionDamage', 'offlineHours', 'companionDamage', 'attackSpeed', 'companionDamage'],
-    values: [0.05, 0.03, 0.04, 0.06, 0.5, 0.08, 0.02, 0.2],
+    values: [0.12, 0.03, 0.05, 0.15, 0.5, 0.3, 0.02, 0.6],
   },
   {
     path: 'arcanist',
     names: ['Mana Well', 'Arcane Focus', 'Quickening', 'Resonance', 'Spell Weaving', 'Ley Surge', 'Astral Pact', 'Archmage'],
     stats: ['maxMana', 'abilityPower', 'manaRegen', 'abilityDuration', 'abilityPower', 'manaRegen', 'abilityPower', 'maxMana'],
-    values: [0.05, 0.04, 0.05, 0.05, 0.05, 0.1, 0.1, 0.3],
+    values: [0.06, 0.05, 0.06, 0.05, 0.06, 0.12, 0.1, 0.4],
   },
   {
     path: 'beastwarden',
     names: ['Kinship', 'Bond of Claw', 'Wild Pulse', 'Shared Hunt', 'Den Keeper', 'Pack Leader', 'Wyrd Sight', 'Beast Sovereign'],
     stats: ['familiarDamage', 'familiarDamage', 'critChance', 'familiarDamage', 'relicPower', 'familiarDamage', 'relicPower', 'familiarDamage'],
-    values: [0.05, 0.04, 0.003, 0.08, 0.04, 0.12, 0.1, 0.3],
+    values: [0.1, 0.08, 0.003, 0.12, 0.05, 0.2, 0.08, 0.5],
   },
   {
     path: 'nightblade',
     names: ['Swift Steel', 'Shadow Strike', 'Lethal Mark', 'Phantom Edge', 'Blade Storm', "Night's Embrace", 'Void Dance', 'Nightblade Sovereign'],
     stats: ['attackSpeed', 'critChance', 'critDamage', 'attackSpeed', 'companionDamage', 'critChance', 'critDamage', 'attackSpeed'],
-    values: [0.04, 0.005, 0.06, 0.05, 0.05, 0.01, 0.2, 0.2],
+    values: [0.04, 0.005, 0.1, 0.05, 0.08, 0.008, 0.4, 0.25],
   },
   {
     path: 'artificer',
     names: ['Clockwork Gears', 'Sparkwork', "Tinker's Luck", 'Auto-Forge', 'Gilded Gears', 'Engine Heart', 'Overclock', 'Artificer Sovereign'],
     stats: ['companionDamage', 'goldGain', 'shardGain', 'companionDamage', 'goldGain', 'allDamage', 'attackSpeed', 'shardGain'],
-    values: [0.04, 0.05, 0.05, 0.06, 0.08, 0.03, 0.1, 0.25],
+    values: [0.08, 0.08, 0.06, 0.1, 0.1, 0.1, 0.05, 0.3],
   },
 ];
 
 /**
  * Node layout shared by every path: two roots, a branching middle, a keystone that needs both
  * middle branches, then two rebirth-gated advanced nodes. `requires` holds indices into this list.
+ * Costs rise steeply with every level, and the late nodes cost far more, so a full tree takes many Rebirths.
  */
-const LAYOUT: Array<{ cost: number; maxLevel: number; requires: number[]; rebirths: number }> = [
-  { cost: 1, maxLevel: 3, requires: [], rebirths: 0 },
-  { cost: 1, maxLevel: 3, requires: [0], rebirths: 0 },
-  { cost: 1, maxLevel: 3, requires: [0], rebirths: 0 },
-  { cost: 2, maxLevel: 3, requires: [1], rebirths: 0 },
-  { cost: 2, maxLevel: 3, requires: [2], rebirths: 0 },
-  { cost: 3, maxLevel: 2, requires: [3, 4], rebirths: 0 },
-  { cost: 4, maxLevel: 1, requires: [5], rebirths: 1 },
-  { cost: 5, maxLevel: 1, requires: [6], rebirths: 2 },
+const LAYOUT: Array<{ baseCost: number; costGrowth: number; maxLevel: number; requires: number[]; rebirths: number }> = [
+  { baseCost: 4, costGrowth: 1.3, maxLevel: 10, requires: [], rebirths: 1 },
+  { baseCost: 5, costGrowth: 1.3, maxLevel: 10, requires: [0], rebirths: 1 },
+  { baseCost: 5, costGrowth: 1.3, maxLevel: 10, requires: [0], rebirths: 1 },
+  { baseCost: 16, costGrowth: 1.34, maxLevel: 8, requires: [1], rebirths: 1 },
+  { baseCost: 16, costGrowth: 1.34, maxLevel: 8, requires: [2], rebirths: 1 },
+  { baseCost: 45, costGrowth: 1.38, maxLevel: 6, requires: [3, 4], rebirths: 2 },
+  { baseCost: 130, costGrowth: 1.45, maxLevel: 5, requires: [5], rebirths: 4 },
+  { baseCost: 350, costGrowth: 1.55, maxLevel: 3, requires: [6], rebirths: 7 },
 ];
 
 export const PATH_NODES: PathNodeDef[] = SPECS.flatMap((spec) =>
@@ -100,7 +102,8 @@ export const PATH_NODES: PathNodeDef[] = SPECS.flatMap((spec) =>
     id: `${spec.path}-${i}`,
     path: spec.path,
     name: spec.names[i],
-    cost: layout.cost,
+    baseCost: layout.baseCost,
+    costGrowth: layout.costGrowth,
     maxLevel: layout.maxLevel,
     requires: layout.requires.map((r) => `${spec.path}-${r}`),
     rebirths: layout.rebirths,
@@ -108,6 +111,18 @@ export const PATH_NODES: PathNodeDef[] = SPECS.flatMap((spec) =>
     perLevel: spec.values[i],
   })),
 );
+
+/** Skill points to raise a node from `level` to `level + 1`. */
+export function pathNodeCost(node: Pick<PathNodeDef, 'baseCost' | 'costGrowth'>, level: number): number {
+  return Math.ceil(node.baseCost * Math.pow(node.costGrowth, Math.max(0, level)));
+}
+
+/** Total skill points sunk into a node that stands at `level`. */
+export function pathNodeSpent(node: Pick<PathNodeDef, 'baseCost' | 'costGrowth'>, level: number): number {
+  let total = 0;
+  for (let i = 0; i < level; i++) total += pathNodeCost(node, i);
+  return total;
+}
 
 const NODE_BY_ID = new Map(PATH_NODES.map((n) => [n.id, n]));
 

@@ -544,7 +544,7 @@ Different builds should support both active and idle playstyles.
 
 Rebirth is the game's primary permanent progression mechanic.
 
-Initially unlock Rebirth at Stage 60, with the requirement configurable.
+Rebirth unlocks at Stage 100 (configurable). Realms last 100 stages each. A Rebirth grants skill points for the permanent Rebirth skill tree: 5, plus more for every stage past the unlock. The tree is locked until the first Rebirth, has no respec and uses expensive multi-level upgrades. The Arcade tab adds energy-gated mini-games, and Settings offers a confirmed full account reset.
 
 When a player performs Rebirth, reset:
 

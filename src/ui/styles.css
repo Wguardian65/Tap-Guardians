@@ -1274,6 +1274,28 @@ input:focus-visible {
   color: #ffb0b3;
 }
 
+.danger-zone {
+  display: grid;
+  gap: 0.6em;
+  padding: 0.8em;
+  border-radius: 0.8em;
+  border: 1px solid rgba(255, 90, 95, 0.4);
+  background: rgba(255, 90, 95, 0.07);
+}
+
+.danger-zone p {
+  margin: 0;
+  font-size: 0.82em;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.buy-btn--danger {
+  background: linear-gradient(180deg, #ff6b70, #c2323a);
+  border-color: #ffb0b3;
+  color: #fff;
+}
+
 .fineprint {
   margin: 1em 0 0;
   font-size: 0.7em;

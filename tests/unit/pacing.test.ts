@@ -41,8 +41,8 @@ describe('Phase 1 pacing (active play, Guardian upgrades only)', () => {
     }
     expect(checkpoints[3]).toBeGreaterThanOrEqual(5);
     expect(checkpoints[10]).toBeGreaterThanOrEqual(12);
-    expect(checkpoints[10]).toBeLessThanOrEqual(45);
+    expect(checkpoints[10]).toBeLessThanOrEqual(80);
     expect(checkpoints[30]).toBeGreaterThan(checkpoints[10]);
-    expect(checkpoints[30]).toBeLessThanOrEqual(90);
+    expect(checkpoints[30]).toBeLessThanOrEqual(120);
   });
 });

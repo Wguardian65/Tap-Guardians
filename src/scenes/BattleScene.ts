@@ -4,7 +4,7 @@ import { getSlashTrail } from '../content/cosmetics';
 import { COMPANIONS, companionArtDef } from '../content/companions';
 import { HERO_LOOKS, heroBlueprint } from '../rendering/art/heroArt';
 import { familiarArtDef, getFamiliarDef } from '../content/familiars';
-import { getMonsterDef } from '../content/monsters';
+import { championArtDef, getMonsterDef } from '../content/monsters';
 import { getSpecialDef, specialArtDef } from '../content/specials';
 import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
 import type { RealmDef } from '../content/types';
@@ -525,7 +525,7 @@ export class BattleScene extends Phaser.Scene {
     }
     const base = getMonsterDef(monster.defId);
     const special = monster.special ? getSpecialDef(monster.special) : undefined;
-    const def = special ? specialArtDef(base, special) : base;
+    const def = special ? specialArtDef(base, special) : monster.isBoss && !base.isBoss ? championArtDef(base) : base;
     const actor = new MonsterActor(this, def, monster.uid, this.monsterX(), this.monsterGround());
     actor.setDepth(DEPTH.monster);
     this.positionMonster(actor);

@@ -2,6 +2,26 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.8.0] — 2026-11-25 — 100-stage realms, Rebirth skill tree, Arcade
+
+### Added
+
+- Each of the six realms now lasts 100 stages (600 in total), with a new look and monster lineup per
+  stage and an Elder boss every 10 stages.
+- A Rebirth skill tree. Rebirth now unlocks at stage 100 and grants skill points (5, plus more for every
+  stage past 100). The tree is permanent, locked until your first Rebirth, with expensive multi-level
+  upgrades and late nodes that need two to seven Rebirths. It replaces Guardian Paths and has no respec.
+- An Arcade tab with three mini-games (Orb Rush, Rune Echo, Perfect Strike). Plays cost energy that
+  regenerates over time and while offline. They pay stage-scaled gold and Realm Crystals.
+- Settings now has a Danger zone with a confirmed full account reset.
+
+### Changed
+
+- Guardian upgrades and boss milestones give less damage, and monster health grows faster, so fights stay
+  challenging for longer.
+- Save format version 6. Older saves migrate; spent path points convert into the new system by restarting
+  the tree with 5 skill points per Rebirth already taken.
+
 ## [0.7.0] — 2026-11-25 — Ability showpieces
 
 ### Added

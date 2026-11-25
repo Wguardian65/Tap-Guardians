@@ -1,3 +1,4 @@
+import { BALANCE } from '../config/balance';
 import { Decimal } from '../core/bignum';
 import type { Notation } from '../core/format';
 import type { Slot } from '../content/equipment';
@@ -5,6 +6,7 @@ import type { StatKey } from '../content/stats';
 import type { SpecialKind } from '../content/specials';
 import type { QuestPeriodId } from '../content/quests';
 import type { TrialKind } from '../content/trials';
+import type { ArcadeKind } from '../content/arcade';
 import { DEFAULT_SLASH_TRAIL } from '../content/cosmetics';
 
 export interface Settings {
@@ -29,6 +31,18 @@ export function defaultSettings(): Settings {
     notation: 'letters',
     autoBoss: true,
   };
+}
+
+export interface ArcadeState {
+  /** Plays banked. Fractional while the next one is still coming back. */
+  energy: number;
+  /** Best result per game, in whole percent. */
+  best: Record<ArcadeKind, number>;
+  plays: number;
+}
+
+export function emptyArcade(maxEnergy: number): ArcadeState {
+  return { energy: maxEnergy, best: { orbs: 0, runes: 0, strike: 0 }, plays: 0 };
 }
 
 export type MonsterPhase = 'spawning' | 'alive' | 'dying';
@@ -193,8 +207,11 @@ export interface GameState {
   familiars: Record<string, number>;
   equippedFamiliar: string | null;
   eggs: number;
-  /** Guardian Path node id → level. */
+  /** Rebirth skill tree node id → level. Kept through every Rebirth. */
   paths: Record<string, number>;
+  /** Skill points earned by Rebirths so far. Unspent points are this minus what the tree has cost. */
+  skillPointsEarned: number;
+  arcade: ArcadeState;
   /** Special encounter kinds that have been defeated at least once. */
   specialsSeen: SpecialKind[];
   /** Achievement ids whose reward has been claimed. Unlocking is derived from progress. */
@@ -264,6 +281,8 @@ export function createInitialState(now = Date.now()): GameState {
     equippedFamiliar: null,
     eggs: 0,
     paths: {},
+    skillPointsEarned: 0,
+    arcade: emptyArcade(BALANCE.arcade.maxEnergy),
     specialsSeen: [],
     achievementsClaimed: [],
     quests: { daily: emptyQuestPeriod(), weekly: emptyQuestPeriod() },

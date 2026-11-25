@@ -83,10 +83,10 @@ export class RelicsPanel {
     if (preview.allowed) {
       setText(
         this.rebirthSummary,
-        `Reset stage, gold, Guardian level and companions to earn ${formatNumber(preview.shards, { notation })} Ancient Shards. Relics, familiars, paths and equipment are kept.`,
+        `Reset stage, gold, Guardian level and companions to earn ${formatNumber(preview.shards, { notation })} Ancient Shards and ${preview.skillPoints} skill points. Push to a higher stage first for more of both. Relics, familiars, the skill tree and equipment are kept.`,
       );
     } else {
-      setText(this.rebirthSummary, `Reach stage ${BALANCE.rebirth.stage} to Rebirth. You are on stage ${s.stage}. Rebirths so far: ${s.rebirths}.`);
+      setText(this.rebirthSummary, `Reach stage ${BALANCE.rebirth.stage} to Rebirth for Ancient Shards and skill points. You are on stage ${s.stage}. Rebirths so far: ${s.rebirths}.`);
     }
     this.rebirthBtn.disabled = !preview.allowed;
     setClass(this.rebirthBtn, 'buy-btn--ready', preview.allowed);

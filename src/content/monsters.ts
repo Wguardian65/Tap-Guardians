@@ -206,3 +206,8 @@ export function getMonsterDef(id: string): MonsterDef {
   if (!def) throw new Error(`Unknown monster: ${id}`);
   return def;
 }
+
+/** A regular realm monster promoted to boss: the same silhouette, larger and drawn with the boss trim. */
+export function championArtDef(base: MonsterDef): MonsterDef {
+  return { ...base, id: `champion:${base.id}`, isBoss: true, scale: base.scale * 1.3 };
+}

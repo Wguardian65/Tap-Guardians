@@ -599,6 +599,39 @@
   box-shadow: 0 0 0 1px rgba(127, 231, 255, 0.15) inset;
 }
 
+.paths-panel,
+.tree-body {
+  display: grid;
+  gap: 0.6em;
+}
+
+.paths-panel [hidden] {
+  display: none;
+}
+
+.tree-locked {
+  display: grid;
+  gap: 0.4em;
+  padding: 0.8em;
+  border-radius: 0.8em;
+  background: linear-gradient(160deg, rgba(155, 140, 255, 0.16), rgba(36, 22, 52, 0.7));
+  border: 1px solid rgba(155, 140, 255, 0.35);
+}
+
+.tree-locked h3,
+.tree-locked p {
+  margin: 0;
+}
+
+.tree-locked p {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.tree-locked .tree-locked-now {
+  color: var(--gold-hi);
+}
+
 .skill-head {
   display: flex;
   align-items: center;
@@ -1010,4 +1043,314 @@
 .trial-card h3,
 .trail-card h3 {
   margin: 0;
+}
+
+.arcade-panel,
+.arcade-list {
+  display: grid;
+  gap: 0.7em;
+}
+
+.energy-card,
+.arcade-card {
+  padding: 0.7em 0.8em;
+  border-radius: 0.8em;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.arcade-card h3 {
+  margin: 0;
+}
+
+.arcade-how {
+  margin: 0.3em 0 0.5em;
+  font-size: 0.8em;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.arcade-best {
+  font-size: 0.78em;
+  color: var(--gold-hi);
+}
+
+.energy-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.energy-label {
+  font-weight: 700;
+}
+
+.energy-pips {
+  display: flex;
+  gap: 0.35em;
+}
+
+.energy-pip {
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.energy-pip--filling {
+  background: conic-gradient(var(--cyan) var(--fill, 0%), rgba(255, 255, 255, 0.05) 0);
+}
+
+.energy-pip--full {
+  background: radial-gradient(circle at 35% 30%, #d8f8ff, var(--cyan) 55%, #2c8da8);
+  border-color: #d8f8ff;
+  box-shadow: 0 0 10px rgba(127, 231, 255, 0.6);
+}
+
+.energy-status {
+  margin: 0.4em 0 0;
+  font-size: 0.8em;
+  color: var(--muted);
+}
+
+.arcade-dialog {
+  width: min(94vw, 26em);
+}
+
+.arcade-score {
+  font-family: var(--font-num);
+  color: var(--gold-hi);
+}
+
+.arcade-hint {
+  margin: 0 0 0.6em;
+  font-size: 0.82em;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.arcade-stage {
+  display: grid;
+  gap: 0.7em;
+  justify-items: center;
+}
+
+.orb-timer {
+  width: 100%;
+  height: 0.5em;
+  border-radius: 1em;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.orb-timer span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--gold));
+}
+
+.orb-field {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 1em;
+  overflow: hidden;
+  touch-action: none;
+  background: radial-gradient(circle at 50% 40%, #2d1c47, #120b1e);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.orb {
+  position: absolute;
+  width: 4.2em;
+  height: 4.2em;
+  padding: 0;
+  margin: -2.1em 0 0 -2.1em;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  transform: scale(calc(0.45 + 0.55 * var(--life, 1)));
+  opacity: calc(0.35 + 0.65 * var(--life, 1));
+  background: radial-gradient(circle at 35% 30%, #e9fdff, var(--cyan) 50%, #1c6f8a);
+  box-shadow: 0 0 14px rgba(127, 231, 255, 0.7);
+}
+
+.orb--gold {
+  background: radial-gradient(circle at 35% 30%, #fff6cf, var(--gold) 55%, #8a5a08);
+  box-shadow: 0 0 16px rgba(242, 182, 50, 0.85);
+}
+
+.orb--bomb {
+  background: radial-gradient(circle at 35% 30%, #6a5a7c, #1a1224 60%, #000);
+  border-color: var(--danger);
+  box-shadow: 0 0 12px rgba(255, 90, 95, 0.7);
+}
+
+.orb-pop {
+  position: absolute;
+  pointer-events: none;
+  font-family: var(--font-num);
+  color: var(--gold-hi);
+  transform: translate(-50%, -50%);
+  animation: orb-pop 0.5s ease-out forwards;
+}
+
+.orb-pop--bad {
+  color: var(--danger);
+}
+
+@keyframes orb-pop {
+  to {
+    transform: translate(-50%, -190%);
+    opacity: 0;
+  }
+}
+
+.rune-status,
+.strike-grade,
+.strike-attempts {
+  margin: 0;
+  text-align: center;
+}
+
+.rune-status,
+.strike-grade {
+  font-family: var(--font-num);
+  font-size: 1.1em;
+  min-height: 1.4em;
+}
+
+.strike-attempts {
+  font-size: 0.8em;
+  color: var(--muted);
+}
+
+.rune-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7em;
+  width: min(100%, 17em);
+}
+
+.rune-grid--locked .rune:not(.rune--lit) {
+  filter: saturate(0.6) brightness(0.8);
+}
+
+.rune {
+  aspect-ratio: 1 / 1;
+  border-radius: 1em;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  font-size: 2em;
+  color: #fff;
+  touch-action: none;
+  background: var(--rune-color, #444);
+  opacity: 0.55;
+  transition: opacity 0.08s, transform 0.08s;
+}
+
+.rune--0 {
+  --rune-color: #c2323a;
+}
+
+.rune--1 {
+  --rune-color: #2b8a52;
+}
+
+.rune--2 {
+  --rune-color: #2c5fc2;
+}
+
+.rune--3 {
+  --rune-color: #b8860b;
+}
+
+.rune--lit,
+.rune--pressed {
+  opacity: 1;
+  transform: scale(1.06);
+  box-shadow: 0 0 22px var(--rune-color);
+  border-color: #fff;
+}
+
+.strike-track {
+  position: relative;
+  width: 100%;
+  height: 2.6em;
+  border-radius: 0.8em;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+
+.strike-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(126, 224, 138, 0.28);
+  border-inline: 2px solid var(--good);
+}
+
+.strike-core {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 35%;
+  width: 30%;
+  background: rgba(255, 227, 154, 0.45);
+}
+
+.strike-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.4em;
+  margin-left: -0.2em;
+  border-radius: 1em;
+  background: #fff;
+  box-shadow: 0 0 10px #fff;
+}
+
+.strike-btn {
+  width: 100%;
+  padding: 1em;
+  border-radius: 1em;
+  border: 2px solid #ffe39a;
+  font-family: var(--font-num);
+  font-size: 1.3em;
+  letter-spacing: 0.08em;
+  color: #2a1700;
+  background: var(--gold-grad);
+  touch-action: none;
+}
+
+.strike-btn:active {
+  transform: scale(0.97);
+}
+
+.arcade-result {
+  display: grid;
+  gap: 0.4em;
+  justify-items: center;
+  text-align: center;
+  padding: 1em 0;
+}
+
+.arcade-result p {
+  margin: 0;
+}
+
+.arcade-grade {
+  font-family: var(--font-num);
+  font-size: 2.6em;
+  color: var(--gold-hi);
+}
+
+.arcade-pay {
+  color: var(--good);
+  font-weight: 700;
+}
+
+.arcade-newbest {
+  color: var(--cyan);
 }

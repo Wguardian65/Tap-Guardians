@@ -221,7 +221,7 @@ describe('slash trail shop', () => {
 
 describe('save format v5', () => {
   it('bumps the save version', () => {
-    expect(SAVE_VERSION).toBe(5);
+    expect(SAVE_VERSION).toBe(6);
   });
 
   it('round-trips an active trial, records, and cosmetics', () => {

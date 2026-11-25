@@ -1,3 +1,6 @@
+import { BALANCE } from '../config/balance';
+import { skillPointsSpent } from '../systems/progression';
+import { ARCADE_KINDS, type ArcadeKind } from '../content/arcade';
 import { getAbilityDef } from '../content/abilities';
 import { getFamiliarDef } from '../content/familiars';
 import { getPathNode } from '../content/paths';
@@ -26,9 +29,10 @@ import {
   type Settings,
   type TrialRecord,
   type TrialResult,
+  type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -61,7 +65,7 @@ export interface SaveTrial {
 }
 
 /** Serialized, versioned shape. Large numbers are stored as strings so nothing passes through float64. */
-export interface SaveDataV5 extends SaveRunFields {
+export interface SaveDataV6 extends SaveRunFields {
   nextItemUid: number;
   realmCrystals: string;
   fragments: string;
@@ -72,6 +76,8 @@ export interface SaveDataV5 extends SaveRunFields {
   equippedFamiliar: string | null;
   eggs: number;
   paths: Record<string, number>;
+  skillPointsEarned: number;
+  arcade: { energy: number; best: Record<ArcadeKind, number>; plays: number };
   specialsSeen: string[];
   achievementsClaimed: string[];
   quests: { daily: SaveQuestPeriod; weekly: SaveQuestPeriod };
@@ -136,7 +142,7 @@ function toSaveRun(run: RunFields): SaveRunFields {
   };
 }
 
-export function toSaveData(state: GameState): SaveDataV5 {
+export function toSaveData(state: GameState): SaveDataV6 {
   return {
     ...toSaveRun(state),
     nextItemUid: state.nextItemUid,
@@ -164,6 +170,8 @@ export function toSaveData(state: GameState): SaveDataV5 {
     equippedFamiliar: state.equippedFamiliar,
     eggs: state.eggs,
     paths: { ...state.paths },
+    skillPointsEarned: state.skillPointsEarned,
+    arcade: { energy: state.arcade.energy, best: { ...state.arcade.best }, plays: state.arcade.plays },
     specialsSeen: [...state.specialsSeen],
     achievementsClaimed: [...state.achievementsClaimed],
     quests: {
@@ -277,6 +285,16 @@ export const MIGRATIONS: Record<number, Migration> = {
     lastTrial: null,
     cosmetics: { owned: [DEFAULT_SLASH_TRAIL], equippedTrail: DEFAULT_SLASH_TRAIL },
   }),
+  /** The skill tree became a Rebirth tree with new costs: old spending is cleared and refunded as points. */
+  5: (data) => {
+    const rebirths = typeof data.rebirths === 'number' && Number.isInteger(data.rebirths) ? Math.max(0, data.rebirths) : 0;
+    return {
+      ...data,
+      paths: {},
+      skillPointsEarned: rebirths * BALANCE.skillPoints.rebirthBase,
+      arcade: { energy: BALANCE.arcade.maxEnergy, best: { orbs: 0, runes: 0, strike: 0 }, plays: 0 },
+    };
+  },
 };
 
 export function migrate(
@@ -396,6 +414,15 @@ function decodeFamiliars(raw: unknown, maxLevel: number): Record<string, number>
     out[id] = int(level, `familiars.${id}`, 1, maxLevel);
   }
   return out;
+}
+
+function decodeArcade(raw: unknown): ArcadeState {
+  if (!isObj(raw) || !isObj(raw.best)) throw new SaveError('Invalid arcade');
+  const energy = raw.energy;
+  if (typeof energy !== 'number' || !Number.isFinite(energy) || energy < 0 || energy > BALANCE.arcade.maxEnergy) throw new SaveError('Invalid arcade.energy');
+  const best = { orbs: 0, runes: 0, strike: 0 } as Record<ArcadeKind, number>;
+  for (const kind of ARCADE_KINDS) best[kind] = int(raw.best[kind], `arcade.best.${kind}`, 0, 100);
+  return { energy, best, plays: int(raw.plays, 'arcade.plays', 0, 1_000_000_000) };
 }
 
 function decodePaths(raw: unknown): Record<string, number> {
@@ -582,6 +609,9 @@ export function decodeSave(
   state.equippedFamiliar = data.equippedFamiliar as string | null;
   state.eggs = int(data.eggs, 'eggs', 0, 1_000_000);
   state.paths = decodePaths(data.paths);
+  state.arcade = decodeArcade(data.arcade);
+  state.skillPointsEarned = int(data.skillPointsEarned, 'skillPointsEarned', 0, 1_000_000_000);
+  if (skillPointsSpent(state.paths) > state.skillPointsEarned) throw new SaveError('Skill tree costs more than the points earned');
   state.specialsSeen = decodeSpecialsSeen(data.specialsSeen);
   state.achievementsClaimed = decodeAchievementsClaimed(data.achievementsClaimed);
   if (!isObj(data.quests)) throw new SaveError('Invalid quests');

@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/config/balance';
 import { FAMILIARS } from '../../src/content/familiars';
-import { PATH_NODES, getPathNode } from '../../src/content/paths';
+import { PATH_NODES, getPathNode, pathNodeCost, pathNodeSpent } from '../../src/content/paths';
 import { RELICS, getRelicDef } from '../../src/content/relics';
 import { Decimal } from '../../src/core/bignum';
 import { decodeSave, encodeSave, checksumOf, SAVE_VERSION, savedAtOf, SaveError } from '../../src/persistence/saveFormat';
-import { rebirthShardReward, relicUpgradeCost, skillPointsEarned, effectiveLevel } from '../../src/systems/progression';
+import { rebirthShardReward, relicUpgradeCost, skillPointsForRebirth, skillPointsSpent, effectiveLevel } from '../../src/systems/progression';
 import { createInitialState } from '../../src/simulation/state';
 import { cloneConfig, makeSim } from './helpers';
 
 function atRebirthStage(overrides: Partial<ReturnType<typeof createInitialState>> = {}) {
   const sim = makeSim();
-  Object.assign(sim.state, { stage: 60, highestStage: 60, gold: new Decimal(5e6), guardianLevel: 40 }, overrides);
+  Object.assign(sim.state, { stage: BALANCE.rebirth.stage, highestStage: BALANCE.rebirth.stage, gold: new Decimal(5e6), guardianLevel: 40 }, overrides);
   sim.invalidate();
   return sim;
 }
@@ -47,7 +47,7 @@ describe('rebirth', () => {
     expect(sim.state.paths).toEqual({ 'vanguard-0': 1 });
     expect(sim.state.familiars).toEqual({ emberfang: 2 });
     expect(sim.state.equippedFamiliar).toBe('emberfang');
-    expect(sim.state.highestStage).toBe(60);
+    expect(sim.state.highestStage).toBe(BALANCE.rebirth.stage);
   });
 
   it('adds permanent all-damage and gold bonuses per rebirth', () => {
@@ -58,9 +58,9 @@ describe('rebirth', () => {
   });
 
   it('shard reward grows with stage and shard gain', () => {
-    expect(rebirthShardReward(60, 0).toNumber()).toBe(14);
-    expect(rebirthShardReward(120, 0).gt(rebirthShardReward(60, 0))).toBe(true);
-    expect(rebirthShardReward(60, 1).toNumber()).toBe(29);
+    expect(rebirthShardReward(100, 0).toNumber()).toBe(31);
+    expect(rebirthShardReward(150, 0).gt(rebirthShardReward(100, 0))).toBe(true);
+    expect(rebirthShardReward(100, 1).toNumber()).toBe(63);
   });
 
   it('emits a rebirthed event with the stage and count', () => {
@@ -123,47 +123,97 @@ describe('relics', () => {
   });
 });
 
-describe('guardian paths', () => {
-  it('skill points come from highest stage and rebirths', () => {
-    expect(skillPointsEarned(10, 0)).toBe(2);
-    expect(skillPointsEarned(10, 2, BALANCE)).toBe(2 + 2 * BALANCE.skillPoints.rebirthBonus);
+describe('rebirth skill tree', () => {
+  it('a rebirth grants a base amount of skill points at the rebirth stage', () => {
+    expect(skillPointsForRebirth(BALANCE.rebirth.stage)).toBe(BALANCE.skillPoints.rebirthBase);
+    expect(skillPointsForRebirth(BALANCE.rebirth.stage - 20)).toBe(BALANCE.skillPoints.rebirthBase);
   });
 
-  it('nodes need their prerequisites and skill points', () => {
+  it('skill points grow faster the further past the rebirth stage you rebirth', () => {
+    const at = (past: number) => skillPointsForRebirth(BALANCE.rebirth.stage + past);
+    expect(at(10)).toBeGreaterThan(at(0));
+    expect(at(30)).toBeGreaterThan(at(10));
+    expect(at(40) - at(30)).toBeGreaterThan(at(10) - at(0));
+  });
+
+  it('rebirth credits the skill points for the stage it happened at', () => {
+    const sim = atRebirthStage({ stage: BALANCE.rebirth.stage + 20, highestStage: BALANCE.rebirth.stage + 20 });
+    const expected = skillPointsForRebirth(BALANCE.rebirth.stage + 20);
+    expect(sim.rebirthPreview().skillPoints).toBe(expected);
+    expect(sim.skillPointsAvailable).toBe(0);
+    sim.rebirth();
+    expect(sim.skillPointsAvailable).toBe(expected);
+    expect(sim.state.skillPointsEarned).toBe(expected);
+  });
+
+  it('points keep accumulating across rebirths and the tree is kept', () => {
+    const sim = atRebirthStage();
+    sim.rebirth();
+    expect(sim.upgradePathNode('vanguard-0')).toBe(true);
+    Object.assign(sim.state, { stage: BALANCE.rebirth.stage, highestStage: BALANCE.rebirth.stage });
+    sim.rebirth();
+    expect(sim.state.skillPointsEarned).toBe(2 * BALANCE.skillPoints.rebirthBase);
+    expect(sim.state.paths).toEqual({ 'vanguard-0': 1 });
+    expect(sim.skillPointsAvailable).toBe(2 * BALANCE.skillPoints.rebirthBase - pathNodeCost(getPathNode('vanguard-0')!, 0));
+  });
+
+  it('the tree is locked until the first rebirth', () => {
     const sim = makeSim();
+    sim.state.skillPointsEarned = 500;
+    expect(sim.pathNodeAvailable('vanguard-0')).toBe(false);
+    expect(sim.upgradePathNode('vanguard-0')).toBe(false);
+    sim.state.rebirths = 1;
+    expect(sim.upgradePathNode('vanguard-0')).toBe(true);
+  });
+
+  it('each level costs more than the one before', () => {
+    for (const node of PATH_NODES) {
+      expect(pathNodeCost(node, 1)).toBeGreaterThan(pathNodeCost(node, 0));
+      expect(pathNodeCost(node, node.maxLevel - 1)).toBeGreaterThan(pathNodeCost(node, 0) * 2);
+    }
+    const node = getPathNode('vanguard-0')!;
+    expect(pathNodeSpent(node, 3)).toBe(pathNodeCost(node, 0) + pathNodeCost(node, 1) + pathNodeCost(node, 2));
+  });
+
+  it('the whole tree costs far more than a long stretch of rebirths pays out', () => {
+    const total = PATH_NODES.reduce((sum, node) => sum + pathNodeSpent(node, node.maxLevel), 0);
+    const rebirthAtTwentyPast = skillPointsForRebirth(BALANCE.rebirth.stage + 20);
+    expect(total / rebirthAtTwentyPast).toBeGreaterThan(300);
+  });
+
+  it('nodes need their prerequisites and enough skill points', () => {
+    const sim = makeSim();
+    sim.state.rebirths = 1;
     expect(sim.upgradePathNode('vanguard-1')).toBe(false);
-    sim.state.highestStage = 50;
+    sim.state.skillPointsEarned = 10;
     expect(sim.skillPointsAvailable).toBe(10);
     expect(sim.upgradePathNode('vanguard-0')).toBe(true);
     expect(sim.upgradePathNode('vanguard-1')).toBe(true);
-    expect(sim.skillPointsAvailable).toBe(10 - 1 - 1);
+    const spent = pathNodeCost(getPathNode('vanguard-0')!, 0) + pathNodeCost(getPathNode('vanguard-1')!, 0);
+    expect(sim.skillPointsAvailable).toBe(10 - spent);
+    expect(skillPointsSpent(sim.state.paths)).toBe(spent);
+    sim.state.skillPointsEarned = spent;
+    expect(sim.upgradePathNode('vanguard-0')).toBe(false);
   });
 
   it('advanced nodes are rebirth gated', () => {
     const sim = makeSim();
-    sim.state.highestStage = 500;
+    sim.state.skillPointsEarned = 100_000;
     sim.state.paths = { 'nightblade-0': 1, 'nightblade-1': 1, 'nightblade-2': 1, 'nightblade-3': 1, 'nightblade-4': 1, 'nightblade-5': 1, 'nightblade-6': 1 };
     sim.invalidate();
+    sim.state.rebirths = getPathNode('nightblade-7')!.rebirths - 1;
     expect(sim.pathNodeAvailable('nightblade-7')).toBe(false);
-    sim.state.rebirths = 2;
+    sim.state.rebirths = getPathNode('nightblade-7')!.rebirths;
     expect(sim.pathNodeAvailable('nightblade-7')).toBe(true);
   });
 
   it('respects per-node max levels', () => {
     const sim = makeSim();
-    sim.state.highestStage = 1000;
+    sim.state.rebirths = 1;
+    sim.state.skillPointsEarned = 100_000;
     sim.state.paths = { 'soulbinder-0': getPathNode('soulbinder-0')!.maxLevel };
     sim.invalidate();
     expect(sim.upgradePathNode('soulbinder-0')).toBe(false);
-  });
-
-  it('reset refunds all skill points', () => {
-    const sim = makeSim();
-    sim.state.highestStage = 50;
-    sim.upgradePathNode('vanguard-0');
-    expect(sim.skillPointsAvailable).toBeLessThan(10);
-    expect(sim.resetPaths()).toBe(true);
-    expect(sim.skillPointsAvailable).toBe(10);
   });
 
   it('every node references a valid prerequisite inside its own path', () => {
@@ -275,6 +325,7 @@ describe('save format v3', () => {
     s.equippedFamiliar = 'emberfang';
     s.eggs = 2;
     s.paths = { 'vanguard-0': 2 };
+    s.skillPointsEarned = 40;
     const restored = decodeSave(encodeSave(s), 1_000_000, 10, 100);
     expect(restored.shards.eq(42)).toBe(true);
     expect(restored.rebirths).toBe(3);
@@ -283,6 +334,7 @@ describe('save format v3', () => {
     expect(restored.equippedFamiliar).toBe('emberfang');
     expect(restored.eggs).toBe(2);
     expect(restored.paths).toEqual(s.paths);
+    expect(restored.skillPointsEarned).toBe(40);
   });
 
   it('migrates a v2 save with empty meta progress', () => {
@@ -325,7 +377,7 @@ describe('save format v3', () => {
     expect(restored.rebirths).toBe(0);
     expect(restored.paths).toEqual({});
     expect(restored.stats.offlineKills).toBe(0);
-    expect(SAVE_VERSION).toBe(5);
+    expect(SAVE_VERSION).toBe(6);
   });
 
   it('rejects unknown relics, familiars and path nodes', () => {

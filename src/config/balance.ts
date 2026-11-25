@@ -8,6 +8,8 @@ export interface BalanceConfig {
     monstersPerStage: number;
     bossTimerSeconds: number;
     stagesPerRealm: number;
+    /** The realm's own boss fights on stages that are a multiple of this; other stages face a realm champion. */
+    realmBossEvery: number;
     /** Seconds the entrance animation blocks input for regular monsters. */
     spawnSeconds: number;
     bossSpawnSeconds: number;
@@ -119,9 +121,12 @@ export interface BalanceConfig {
     maxKillsPerSecond: number;
   };
   skillPoints: {
-    /** One skill point for each new highest stage that is a multiple of this. */
-    everyStages: number;
-    rebirthBonus: number;
+    /** Skill points every Rebirth grants, even right at the Rebirth stage. */
+    rebirthBase: number;
+    /** Extra points for each stage reached beyond the Rebirth stage. */
+    perStagePast: number;
+    /** Extra points for the square of the stages past the Rebirth stage, so deep pushes pay off sharply. */
+    curve: number;
   };
   trials: {
     realmSeconds: number;
@@ -134,6 +139,19 @@ export interface BalanceConfig {
     /** Realm Crystals paid for every ten stages reached in a trial. */
     realmCrystalsPerTenStages: number;
     voidCrystalsPerTenStages: number;
+  };
+  arcade: {
+    /** Plays banked at once. Each mini-game costs one. */
+    maxEnergy: number;
+    /** Seconds for one play to come back. */
+    energySeconds: number;
+    /** A flawless play pays this many regular monster kills' worth of gold at the current stage. */
+    goldKills: number;
+    /** A play never pays less than this fraction of the flawless gold. */
+    minGoldShare: number;
+    /** Performance needed for one Realm Crystal, and for two. */
+    crystalPerf: number;
+    twoCrystalPerf: number;
   };
   input: {
     /** Taps per second above this are ignored, to blunt autoclickers and accidental double dispatch. */
@@ -154,7 +172,8 @@ export const BALANCE: BalanceConfig = {
   stage: {
     monstersPerStage: 10,
     bossTimerSeconds: 30,
-    stagesPerRealm: 10,
+    stagesPerRealm: 100,
+    realmBossEvery: 10,
     spawnSeconds: 0.2,
     bossSpawnSeconds: 1.0,
     deathSeconds: 0.3,
@@ -162,7 +181,7 @@ export const BALANCE: BalanceConfig = {
   },
   monster: {
     baseHp: 10,
-    hpGrowthPerStage: 1.36,
+    hpGrowthPerStage: 1.195,
     hpRealmStep: 1.5,
     bossHpMultiplier: 7,
   },
@@ -176,7 +195,7 @@ export const BALANCE: BalanceConfig = {
     baseUpgradeCost: 5,
     upgradeCostGrowth: 1.075,
     milestoneEvery: 10,
-    milestoneMultiplier: 1.55,
+    milestoneMultiplier: 1.45,
     baseCritChance: 0.06,
     baseCritMultiplier: 2.5,
     maxLevel: 1_000_000,
@@ -190,7 +209,7 @@ export const BALANCE: BalanceConfig = {
     recruitBase: 40,
     recruitTierGrowth: 6,
     upgradeFraction: 0.3,
-    upgradeGrowth: 1.1,
+    upgradeGrowth: 1.12,
   },
   abilities: {
     manaBase: 50,
@@ -228,7 +247,7 @@ export const BALANCE: BalanceConfig = {
     costGrowth: 1.25,
   },
   rebirth: {
-    stage: 60,
+    stage: 100,
     allDamagePerRebirth: 0.2,
     goldPerRebirth: 0.15,
     shardStageDivisor: 10,
@@ -241,8 +260,9 @@ export const BALANCE: BalanceConfig = {
     maxKillsPerSecond: 0.5,
   },
   skillPoints: {
-    everyStages: 5,
-    rebirthBonus: 1,
+    rebirthBase: 5,
+    perStagePast: 1,
+    curve: 0.02,
   },
   trials: {
     realmSeconds: 900,
@@ -253,6 +273,14 @@ export const BALANCE: BalanceConfig = {
     voidUnlockStage: 40,
     realmCrystalsPerTenStages: 3,
     voidCrystalsPerTenStages: 6,
+  },
+  arcade: {
+    maxEnergy: 5,
+    energySeconds: 150,
+    goldKills: 90,
+    minGoldShare: 0.1,
+    crystalPerf: 0.7,
+    twoCrystalPerf: 0.95,
   },
   input: {
     maxTapsPerSecond: 20,

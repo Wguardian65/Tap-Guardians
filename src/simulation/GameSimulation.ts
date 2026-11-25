@@ -3,7 +3,8 @@ import { rollTapDamage, TapLimiter } from '../combat/combat';
 import { getAbilityDef, type AbilityEffect } from '../content/abilities';
 import { COMPANIONS, getCompanionDef, type CompanionDef } from '../content/companions';
 import { FAMILIARS } from '../content/familiars';
-import { getPathNode } from '../content/paths';
+import { getArcadeDef, type ArcadeKind } from '../content/arcade';
+import { getPathNode, pathNodeCost } from '../content/paths';
 import { getRelicDef, type RelicDef } from '../content/relics';
 import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../content/achievements';
 import { getSpecialDef, SPECIAL_KINDS, type SpecialKind } from '../content/specials';
@@ -14,6 +15,7 @@ import { activeSeason } from '../content/seasons';
 import type { TrialKind } from '../content/trials';
 import { getMonsterDef } from '../content/monsters';
 import { realmForStage, realmIndexForStage } from '../content/realms';
+import type { RealmDef } from '../content/types';
 import type { Bonuses } from '../content/stats';
 import { Decimal, ZERO } from '../core/bignum';
 import { Emitter } from '../core/events';
@@ -36,7 +38,7 @@ import {
   offlineCapSeconds,
   rebirthShardReward,
   relicUpgradeCost,
-  skillPointsEarned,
+  skillPointsForRebirth,
   skillPointsSpent,
 } from '../systems/progression';
 import { createItem, craftCost, MAX_RARITY, rollsItemDrop, sellValue } from '../systems/equipment';
@@ -74,9 +76,18 @@ export interface FamiliarHatch {
   isNew: boolean;
 }
 
+export interface ArcadeReward {
+  kind: ArcadeKind;
+  perf: number;
+  gold: Decimal;
+  crystals: number;
+  newBest: boolean;
+}
+
 export interface RebirthPreview {
   allowed: boolean;
   shards: Decimal;
+  skillPoints: number;
   startStage: number;
 }
 
@@ -101,7 +112,8 @@ export interface SimEvents {
   familiarStrike: { familiarId: string; damage: Decimal };
   familiarHatched: { familiarId: string; level: number; isNew: boolean };
   eggFound: { total: number };
-  rebirthed: { shards: Decimal; rebirths: number; stage: number };
+  rebirthed: { shards: Decimal; skillPoints: number; rebirths: number; stage: number };
+  arcadeFinished: ArcadeReward;
   abilityUsed: { abilityId: string };
   abilityEnded: { abilityId: string };
   itemFound: { item: Item; overflow: boolean };
@@ -254,6 +266,7 @@ export class GameSimulation {
     const s = this.state;
     s.stats.playTimeSeconds += dt;
     this.tickTrial(dt);
+    this.tickArcade(dt);
     this.limiter.refill(dt);
     this.tickMana(dt);
     this.tickAbilities(dt);
@@ -291,6 +304,62 @@ export class GameSimulation {
       m.phaseTimer -= dt;
       if (m.phaseTimer <= 0) this.spawnNext();
     }
+  }
+
+  private tickArcade(dt: number): void {
+    const a = this.state.arcade;
+    if (a.energy >= this.cfg.arcade.maxEnergy) return;
+    a.energy = Math.min(this.cfg.arcade.maxEnergy, a.energy + dt / this.cfg.arcade.energySeconds);
+  }
+
+  get arcadeEnergy(): number {
+    return this.state.arcade.energy;
+  }
+
+  /** Seconds until the next play comes back, or 0 when the bank is full. */
+  get arcadeSecondsToNext(): number {
+    const a = this.state.arcade;
+    if (a.energy >= this.cfg.arcade.maxEnergy) return 0;
+    return (1 - (a.energy - Math.floor(a.energy))) * this.cfg.arcade.energySeconds;
+  }
+
+  canStartArcade(): boolean {
+    return !this.state.trial && this.state.arcade.energy >= 1;
+  }
+
+  /** Spends one play. The caller then runs the mini-game and reports the result with finishArcade. */
+  startArcade(kind: ArcadeKind): boolean {
+    if (!getArcadeDef(kind) || !this.canStartArcade()) return false;
+    this.state.arcade.energy -= 1;
+    this.state.arcade.plays++;
+    this.events.emit('checkpoint', { reason: 'arcade' });
+    return true;
+  }
+
+  /** Gold a result of `perf` (0 to 1) would pay on the current stage. */
+  arcadeGold(perf: number): Decimal {
+    const cfg = this.cfg.arcade;
+    const share = cfg.minGoldShare + (1 - cfg.minGoldShare) * Math.max(0, Math.min(1, perf));
+    return monsterGold(this.state.stage, this.guardianStats.goldMultiplier, this.cfg).mul(cfg.goldKills * share).ceil();
+  }
+
+  /** Pays out a finished mini-game. `perf` runs from 0 to 1; gold scales with the stage you are on. */
+  finishArcade(kind: ArcadeKind, perf: number): ArcadeReward {
+    const s = this.state;
+    const p = Math.max(0, Math.min(1, Number.isFinite(perf) ? perf : 0));
+    const cfg = this.cfg.arcade;
+    const gold = this.arcadeGold(p);
+    const crystals = p >= cfg.twoCrystalPerf ? 2 : p >= cfg.crystalPerf ? 1 : 0;
+    const percent = Math.round(p * 100);
+    const newBest = percent > s.arcade.best[kind];
+    if (newBest) s.arcade.best[kind] = percent;
+    s.gold = s.gold.add(gold);
+    s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(gold);
+    if (crystals > 0) s.realmCrystals = s.realmCrystals.add(crystals);
+    const reward: ArcadeReward = { kind, perf: p, gold, crystals, newBest };
+    this.events.emit('arcadeFinished', reward);
+    this.events.emit('checkpoint', { reason: 'arcade' });
+    return reward;
   }
 
   private tickBookkeeping(dt: number): void {
@@ -690,7 +759,7 @@ export class GameSimulation {
   }
 
   get skillPointsAvailable(): number {
-    return skillPointsEarned(this.state.highestStage, this.state.rebirths, this.cfg) - skillPointsSpent(this.state.paths);
+    return this.state.skillPointsEarned - skillPointsSpent(this.state.paths);
   }
 
   rebirthPreview(): RebirthPreview {
@@ -698,15 +767,16 @@ export class GameSimulation {
     const allowed = s.stage >= this.cfg.rebirth.stage && !s.trial;
     const shards = rebirthShardReward(s.stage, this.derive().bonuses.shardGain, this.cfg);
     const startStage = Math.min(1 + Math.floor(this.derive().bonuses.startStage), s.highestStage);
-    return { allowed, shards, startStage };
+    return { allowed, shards, skillPoints: skillPointsForRebirth(s.stage, this.cfg), startStage };
   }
 
-  /** Resets the run for permanent Ancient Shards. Equipment, relics, familiars, paths, eggs and records are kept. */
+  /** Resets the run for permanent Ancient Shards. Equipment, relics, familiars, the skill tree, eggs and records are kept. */
   rebirth(): boolean {
     const preview = this.rebirthPreview();
     if (!preview.allowed) return false;
     const s = this.state;
     s.shards = s.shards.add(preview.shards);
+    s.skillPointsEarned += preview.skillPoints;
     s.rebirths++;
     s.gold = ZERO;
     s.stage = preview.startStage;
@@ -724,7 +794,7 @@ export class GameSimulation {
     this.allyQueue = ZERO;
     this.invalidate();
     this.spawnNext();
-    this.events.emit('rebirthed', { shards: preview.shards, rebirths: s.rebirths, stage: s.stage });
+    this.events.emit('rebirthed', { shards: preview.shards, skillPoints: preview.skillPoints, rebirths: s.rebirths, stage: s.stage });
     this.events.emit('loadoutChanged', {});
     this.events.emit('checkpoint', { reason: 'rebirth' });
     return true;
@@ -764,18 +834,10 @@ export class GameSimulation {
   upgradePathNode(id: string): boolean {
     const node = getPathNode(id);
     if (!node || !this.pathNodeAvailable(id)) return false;
-    if (this.skillPointsAvailable < node.cost) return false;
     const s = this.state;
+    if (this.skillPointsAvailable < pathNodeCost(node, s.paths[id] ?? 0)) return false;
     s.paths[id] = (s.paths[id] ?? 0) + 1;
     this.loadoutUpdated('path');
-    return true;
-  }
-
-  resetPaths(): boolean {
-    const s = this.state;
-    if (Object.keys(s.paths).length === 0) return false;
-    s.paths = {};
-    this.loadoutUpdated('pathReset');
     return true;
   }
 
@@ -821,6 +883,7 @@ export class GameSimulation {
     const d = this.derive();
     const cap = offlineCapSeconds(d.bonuses.offlineHours, this.cfg);
     const credited = Math.min(elapsedSeconds, cap);
+    s.arcade.energy = Math.min(this.cfg.arcade.maxEnergy, s.arcade.energy + elapsedSeconds / this.cfg.arcade.energySeconds);
     const capped = elapsedSeconds > cap;
 
     const available = this.bossReady || s.bossFailed ? 0 : this.cfg.stage.monstersPerStage - s.killsThisStage;
@@ -1141,16 +1204,23 @@ export class GameSimulation {
     this.events.emit('monsterSpawned', { monster });
   }
 
+  /** Every tenth stage is the realm's own boss; the stages between are fought against a rotating realm champion. */
+  private bossDefId(realm: RealmDef): string {
+    const stage = this.state.stage;
+    if (stage % this.cfg.stage.realmBossEvery === 0) return realm.boss;
+    return realm.monsters[(stage + Math.floor(stage / 10)) % realm.monsters.length];
+  }
+
   private spawnBoss(): void {
     const s = this.state;
     const realm = this.realm;
-    const def = getMonsterDef(realm.boss);
+    const def = getMonsterDef(this.bossDefId(realm));
     const trialMul = this.trialMultipliers();
     const hp = bossHp(s.stage, this.cfg).mul(trialMul.hp);
     const monster: MonsterState = {
       uid: this.nextUid++,
       defId: def.id,
-      name: def.name,
+      name: def.isBoss ? def.name : `Elder ${def.name}`,
       realmId: realm.id,
       isBoss: true,
       stage: s.stage,
