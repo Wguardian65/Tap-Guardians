@@ -43,6 +43,7 @@ export class BattleScene extends Phaser.Scene {
   private dimmer!: Phaser.GameObjects.Rectangle;
   private loadingRealms = new Set<string>();
   private companionActors = new Map<string, MonsterActor>();
+  private nudges = new Map<MonsterActor, { t: number; tween: Phaser.Tweens.Tween }>();
   private familiarActor: MonsterActor | null = null;
   private familiarId: string | null = null;
   private lastHitSoundAt = 0;
@@ -163,6 +164,7 @@ export class BattleScene extends Phaser.Scene {
     const recruited = this.controller.sim.state.companions;
     for (const [id, actor] of this.companionActors) {
       if (recruited[id]) continue;
+      this.stopNudge(actor);
       actor.destroy();
       this.companionActors.delete(id);
     }
@@ -184,6 +186,7 @@ export class BattleScene extends Phaser.Scene {
       this.layoutFamiliar();
       return;
     }
+    if (this.familiarActor) this.stopNudge(this.familiarActor);
     this.familiarActor?.destroy();
     this.familiarActor = null;
     this.familiarId = id;
@@ -206,9 +209,7 @@ export class BattleScene extends Phaser.Scene {
   private onFamiliarStrike(): void {
     const actor = this.familiarActor;
     if (!actor) return;
-    this.tweens.killTweensOf(actor);
-    const base = actor.y;
-    this.tweens.add({ targets: actor, y: base - 14, duration: 120, yoyo: true, ease: 'Quad.easeOut' });
+    this.nudgeActor(actor, 0, -14, 120);
   }
 
   /** A trial swaps the whole run in or out, so the battlefield is rebuilt to match the current state. */
@@ -249,9 +250,40 @@ export class BattleScene extends Phaser.Scene {
   private onCompanionStrike(companionId: string): void {
     const actor = this.companionActors.get(companionId);
     if (!actor) return;
-    this.tweens.killTweensOf(actor);
-    const base = actor.x;
-    this.tweens.add({ targets: actor, x: base + 22, duration: 110, yoyo: true, ease: 'Quad.easeOut' });
+    this.nudgeActor(actor, 22, 0, 110);
+  }
+
+  private stopNudge(actor: MonsterActor): void {
+    this.nudges.get(actor)?.tween.stop();
+    this.nudges.delete(actor);
+  }
+
+  /** Moves an actor out and back. Actors expose read-only x/y, so a plain proxy value is tweened instead. */
+  private nudgeActor(actor: MonsterActor, dx: number, dy: number, duration: number): void {
+    const running = this.nudges.get(actor);
+    if (running) {
+      running.tween.stop();
+      actor.setPosition(actor.x - dx * running.t, actor.y - dy * running.t);
+    }
+    const state = { t: 0, tween: null as unknown as Phaser.Tweens.Tween };
+    const apply = (next: number) => {
+      actor.setPosition(actor.x + dx * (next - state.t), actor.y + dy * (next - state.t));
+      state.t = next;
+    };
+    const proxy = { v: 0 };
+    state.tween = this.tweens.add({
+      targets: proxy,
+      v: 1,
+      duration,
+      yoyo: true,
+      ease: 'Quad.easeOut',
+      onUpdate: () => apply(proxy.v),
+      onComplete: () => {
+        apply(0);
+        if (this.nudges.get(actor) === state) this.nudges.delete(actor);
+      },
+    });
+    this.nudges.set(actor, state);
   }
 
   private onAbilityUsed(): void {

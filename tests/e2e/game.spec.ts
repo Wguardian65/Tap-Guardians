@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { ACHIEVEMENTS } from '../../src/content/achievements';
+import { Decimal } from '../../src/core/bignum';
+import { encodeSave } from '../../src/persistence/saveFormat';
+import { createInitialState } from '../../src/simulation/state';
 import { monsterPoint, openGame, snapshot, tapAt, tapMonster, tapUntil } from './helpers';
 
 test.describe('battlefield', () => {
@@ -162,6 +165,27 @@ test.describe('persistence', () => {
     expect(keys.some((k) => k.startsWith('tap-guardians.save.corrupt.'))).toBe(true);
     await tapMonster(page);
     expect((await snapshot(page)).taps).toBe(1);
+  });
+});
+
+test.describe('companions', () => {
+  test('recruiting a companion does not stall the battle when it strikes', async ({ page }) => {
+    const seeded = createInitialState(Date.now());
+    seeded.gold = new Decimal(1000);
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await openGame(page);
+    await page.locator('[data-tab="companions"]').click();
+    const action = page.locator('[data-testid^="companion-action-"]').first();
+    await expect(action).toBeEnabled();
+    await action.click();
+    const s = await tapUntil(page, (x) => x.kills >= 3, 30_000);
+    expect(s.kills).toBeGreaterThanOrEqual(3);
+    await page.waitForTimeout(2500);
+    expect(errors).toEqual([]);
   });
 });
 
