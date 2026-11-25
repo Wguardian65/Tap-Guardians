@@ -52,6 +52,32 @@ test.describe('combat', () => {
     await expect(page.getByTestId('monster-hp')).toContainText(`${after.monster!.hp} /`);
   });
 
+  test('taps made while a monster is dying or spawning are not lost', async ({ page }) => {
+    await openGame(page);
+    const p = await monsterPoint(page);
+    let s = await snapshot(page);
+    while (s.kills < 1) {
+      await tapAt(page, p.x, p.y);
+      await page.waitForTimeout(60);
+      s = await snapshot(page);
+    }
+    const afterKill = s.taps;
+    for (let i = 0; i < 3; i++) {
+      await tapAt(page, p.x, p.y);
+      await page.waitForTimeout(40);
+    }
+    // Taps landing in the dying/spawning gap are replayed on the next monster rather than dropped.
+    await expect.poll(async () => (await snapshot(page)).taps, { timeout: 8000 }).toBeGreaterThan(afterKill);
+  });
+
+  test('popups and the HUD frame never intercept battlefield taps', async ({ page }) => {
+    await openGame(page);
+    for (const sel of ['.banner', '.toasts', '.tap-hint', '.hud-top .hp-bar', '.hud-top .monster-row']) {
+      const pe = await page.locator(sel).first().evaluate((el) => getComputedStyle(el).pointerEvents);
+      expect(pe, sel).toBe('none');
+    }
+  });
+
   test('tapping interface panels does not attack', async ({ page }) => {
     await openGame(page);
     await monsterPoint(page);

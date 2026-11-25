@@ -31,6 +31,8 @@ const DEPTH = { monster: 22, guardian: 30, fx: 40, numbers: 50 };
  */
 /** Only the strongest recruits are drawn so the party never crowds the monster; all of them still fight. */
 const MAX_VISIBLE_COMPANIONS = 6;
+const MAX_BUFFERED_TAPS = 3;
+const BUFFERED_TAP_TTL_SECONDS = 1.6;
 
 const COMPANION_SLOTS: ReadonlyArray<readonly [number, number]> = [
   [0.27, 0.92],
@@ -57,6 +59,9 @@ export class BattleScene extends Phaser.Scene {
   private viewH = 1280;
   private groundY = 900;
   private battleTop = 200;
+  /** Simulation-paced seconds, so buffered taps expire with the game rather than with a slow frame rate. */
+  private tapClock = 0;
+  private bufferedTaps: { x: number; y: number; at: number }[] = [];
   private pendingImpact: { x: number; y: number } | null = null;
   private unsubscribers: (() => void)[] = [];
   private dimmer!: Phaser.GameObjects.Rectangle;
@@ -509,14 +514,33 @@ export class BattleScene extends Phaser.Scene {
     const wx = pointer.worldX;
     const wy = pointer.worldY;
     if (wy < this.battleTop * 0.6) return;
+    if (!this.strike(wx, wy)) {
+      // Between monsters: swing right away so the tap feels heard, and replay it on the next target.
+      this.guardian.attack(false);
+      this.controller.audio.play('swing');
+      if (this.bufferedTaps.length < MAX_BUFFERED_TAPS) this.bufferedTaps.push({ x: wx, y: wy, at: this.tapClock });
+    }
+  }
+
+  /** Applies one tap to the live monster. Returns false when there is nothing to hit yet. */
+  private strike(wx: number, wy: number): boolean {
     const actor = this.monster;
-    if (!actor || !actor.alive) return;
+    const live = this.controller.sim.state.monster;
+    if (!actor || !actor.alive || !live || live.phase !== 'alive' || live.uid !== actor.uid) return false;
     this.pendingImpact = actor.contains(wx, wy) ? { x: wx, y: wy } : actor.randomImpactPoint();
     const result = this.controller.tap();
     this.pendingImpact = null;
-    if (!result) return;
+    if (!result) return true;
     this.guardian.attack(result.crit);
     this.controller.audio.play('swing');
+    return true;
+  }
+
+  private flushBufferedTaps(): void {
+    while (this.bufferedTaps.length > 0 && this.tapClock - this.bufferedTaps[0].at > BUFFERED_TAP_TTL_SECONDS) this.bufferedTaps.shift();
+    const next = this.bufferedTaps[0];
+    if (!next) return;
+    if (this.strike(next.x, next.y)) this.bufferedTaps.shift();
   }
 
   private onDamaged(monster: MonsterState, amountStr: string, crit: boolean, ally: boolean): void {
@@ -616,5 +640,7 @@ export class BattleScene extends Phaser.Scene {
     this.numbers.update(dt);
     this.coins.update(dt);
     this.fx.update(dt);
+    this.tapClock += dt;
+    this.flushBufferedTaps();
   }
 }

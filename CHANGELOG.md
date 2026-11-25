@@ -2,6 +2,28 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.6.0] — 2026-11-25 — Responsive taps, quieter popups, new play screen
+
+### Fixed
+
+- Taps made while a monster is dying or spawning were silently dropped, which felt like missed hits.
+  They now swing the Guardian immediately and are replayed on the next monster (up to three, for
+  about 1.6 seconds of game time). The dead time between monsters is also shorter (spawn 0.32s to 0.2s, death 0.42s to
+  0.3s, boss intro 1.35s to 1.0s).
+- The transparent HUD frame no longer captures taps; only its buttons and chips do.
+- The game now renders at up to 1.5x density instead of 2x and steps down automatically (to 1x) if the
+  frame rate stays low, so taps are not delayed by slow frames.
+
+### Changed
+
+- Redesigned play screen: round stage medallion, compact currency chips, a slimmer monster nameplate
+  and health bar, a shorter bottom panel, slimmer ability buttons, and lighter HUD effects (ready
+  indicators now animate a ring instead of repainting a glow).
+- Popups are slim and sit just under the monster nameplate instead of the middle of the screen: banners
+  show for about 1.5s, at most two toasts stack (2.6s each), duplicates are merged, and none of them can
+  be tapped, so taps pass through to the battlefield. The tap hint disappears after the first hit.
+- Dialogs open as bottom sheets so the battle stays visible behind them.
+
 ## [0.5.4] — 2026-11-25 — Smaller party, bolder looks
 
 ### Changed

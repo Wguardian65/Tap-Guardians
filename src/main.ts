@@ -23,9 +23,12 @@ interface Metrics {
   renderScale: number;
 }
 
+/** Highest render density; lowered at runtime if the device cannot hold a steady frame rate. */
+let dprCap = 1.5;
+
 function measure(parent: HTMLElement): Metrics {
   const rect = parent.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
   const width = Math.max(1, Math.round(rect.width * dpr));
   const height = Math.max(1, Math.round(rect.height * dpr));
   // The logical world is always 720 units wide; its height follows the screen's aspect ratio.
@@ -122,6 +125,18 @@ async function start(): Promise<void> {
   window.addEventListener('resize', resize);
   window.visualViewport?.addEventListener('resize', resize);
   new ResizeObserver(resize).observe(parent);
+
+  // Slow frames make taps feel late, so trade sharpness for responsiveness when the frame rate sags.
+  let slowChecks = 0;
+  window.setInterval(() => {
+    if (document.hidden || dprCap <= 1) return;
+    slowChecks = game.loop.actualFps < 42 ? slowChecks + 1 : 0;
+    if (slowChecks >= 3) {
+      slowChecks = 0;
+      dprCap = Math.max(1, dprCap - 0.25);
+      resize();
+    }
+  }, 1500);
 
   // Read-only hooks used by the browser tests. They expose state; they cannot change it.
   const battle = () => game.scene.getScene('battle') as BattleScene | null;

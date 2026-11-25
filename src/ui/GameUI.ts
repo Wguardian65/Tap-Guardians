@@ -101,6 +101,9 @@ const TABS: TabDef[] = [
   },
 ];
 
+const MAX_TOASTS = 2;
+const TOAST_VISIBLE_MS = 2600;
+
 /**
  * The accessible HTML/CSS interface layered over the Phaser battlefield. It only reads simulation
  * state and calls controller actions; it never mutates game state directly.
@@ -184,7 +187,7 @@ export class GameUI implements UiBridge {
     void b.offsetWidth;
     b.classList.add('banner--show');
     if (this.bannerTimer !== null) window.clearTimeout(this.bannerTimer);
-    this.bannerTimer = window.setTimeout(() => b.classList.remove('banner--show'), kind === 'realm' ? 2600 : 1900);
+    this.bannerTimer = window.setTimeout(() => b.classList.remove('banner--show'), kind === 'realm' || kind === 'boss' ? 2200 : 1500);
   }
 
   pulseGold(): void {
@@ -195,13 +198,20 @@ export class GameUI implements UiBridge {
   }
 
   toast(message: string, tone: 'info' | 'warn' | 'good' = 'info'): void {
+    const list = this.refs.toasts;
+    for (const old of Array.from(list.children)) {
+      if (old.textContent === message) old.remove();
+    }
+    while (list.children.length >= MAX_TOASTS) list.firstElementChild?.remove();
     const t = h('div', { class: `toast toast--${tone}`, role: 'status' }, [message]);
-    this.refs.toasts.append(t);
-    window.setTimeout(() => t.classList.add('toast--out'), 3800);
-    window.setTimeout(() => t.remove(), 4300);
+    list.append(t);
+    window.setTimeout(() => t.classList.add('toast--out'), TOAST_VISIBLE_MS);
+    window.setTimeout(() => t.remove(), TOAST_VISIBLE_MS + 400);
   }
 
   private notifyLayout(): void {
+    const shellRect = this.shell.getBoundingClientRect();
+    this.root.style.setProperty('--battle-top', `${Math.round(this.top.getBoundingClientRect().bottom - shellRect.top)}px`);
     for (const cb of this.layoutListeners) cb();
   }
 
@@ -658,7 +668,10 @@ export class GameUI implements UiBridge {
 
   private bindSimulation(): void {
     const ev = this.controller.sim.events;
-    ev.on('monsterDamaged', () => this.refreshMonster());
+    ev.on('monsterDamaged', ({ ally }) => {
+      this.refreshMonster();
+      if (!ally) this.refs.tapHint.classList.add('tap-hint--gone');
+    });
     ev.on('monsterKilled', ({ gold }) => {
       this.refreshMonster();
       this.refs.tapHint.classList.add('tap-hint--gone');

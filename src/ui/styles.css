@@ -524,9 +524,6 @@ input:focus-visible {
     0 0 16px rgba(255, 80, 60, 0.45);
 }
 
-.boss-btn[data-mode='fight'] {
-  animation: boss-ready 1.4s ease-in-out infinite;
-}
 
 .boss-btn[data-mode='retreat'] {
   background: linear-gradient(180deg, #4b3d63, #2a2038);
@@ -537,14 +534,6 @@ input:focus-visible {
 .boss-btn:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 #5d0915;
-}
-
-@keyframes boss-ready {
-  50% {
-    box-shadow:
-      0 3px 0 #5d0915,
-      0 0 26px rgba(255, 110, 60, 0.85);
-  }
 }
 
 /* ---------------------------------------------------------------- Battle overlays */

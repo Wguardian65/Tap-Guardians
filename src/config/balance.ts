@@ -155,9 +155,9 @@ export const BALANCE: BalanceConfig = {
     monstersPerStage: 10,
     bossTimerSeconds: 30,
     stagesPerRealm: 10,
-    spawnSeconds: 0.32,
-    bossSpawnSeconds: 1.35,
-    deathSeconds: 0.42,
+    spawnSeconds: 0.2,
+    bossSpawnSeconds: 1.0,
+    deathSeconds: 0.3,
     autoBossRetryKills: 5,
   },
   monster: {
