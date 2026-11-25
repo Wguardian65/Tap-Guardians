@@ -16,6 +16,7 @@ import { MonsterActor } from '../rendering/actors/MonsterActor';
 import { FX } from '../rendering/art/fxTextures';
 import { hexToInt } from '../rendering/art/paint';
 import { Battlefield } from '../rendering/Battlefield';
+import { AbilityFx } from '../rendering/effects/AbilityFx';
 import { CoinShower } from '../rendering/effects/CoinShower';
 import { DamageNumbers } from '../rendering/effects/DamageNumbers';
 import { HitEffects } from '../rendering/effects/HitEffects';
@@ -65,6 +66,8 @@ export class BattleScene extends Phaser.Scene {
   private pendingImpact: { x: number; y: number } | null = null;
   private unsubscribers: (() => void)[] = [];
   private dimmer!: Phaser.GameObjects.Rectangle;
+  private abilityFx!: AbilityFx;
+  private activeAbilityKey = '';
   private loadingRealms = new Set<string>();
   private companionActors = new Map<string, MonsterActor>();
   private nudges = new Map<MonsterActor, { t: number; tween: Phaser.Tweens.Tween }>();
@@ -98,6 +101,8 @@ export class BattleScene extends Phaser.Scene {
       this.ui.pulseGold();
     };
     this.fx = new HitEffects(this, DEPTH.fx);
+    this.abilityFx = new AbilityFx(this, DEPTH.fx + 4);
+    this.abilityFx.textResolution = this.renderScale * 1.25;
     this.dimmer = this.add.rectangle(0, 0, 10, 10, 0x000000, 1).setOrigin(0).setDepth(65).setAlpha(0);
 
     this.applySettings();
@@ -153,7 +158,7 @@ export class BattleScene extends Phaser.Scene {
       ev.on('trialStarted', () => this.onRunSwapped()),
       ev.on('trialEnded', () => this.onRunSwapped()),
       ev.on('rebirthed', ({ stage }) => this.onRebirthed(stage)),
-      ev.on('abilityUsed', () => this.onAbilityUsed()),
+      ev.on('abilityUsed', ({ abilityId }) => this.onAbilityUsed(abilityId)),
       ev.on('bossStarted', ({ monster }) => this.onBossStarted(monster)),
       ev.on('bossFailed', ({ reason }) => this.onBossFailed(reason)),
       ev.on('stageAdvanced', (e) => this.onStageAdvanced(e.to, e.realmChanged)),
@@ -384,16 +389,44 @@ export class BattleScene extends Phaser.Scene {
     this.nudges.set(actor, state);
   }
 
-  private onAbilityUsed(): void {
-    const c = this.guardian;
-    const color = hexToInt(this.realm?.palette.accent ?? '#ffe38a');
-    if (!this.controller.settings.reducedEffects) this.fx.ring(c.x, this.groundY - 10, color, 0.3, 2.4, 0.6);
+  private onAbilityUsed(abilityId: string): void {
+    const g = this.guardian;
+    const center = this.monster?.alive ? this.monster.center() : { x: this.monsterX(), y: this.monsterGround() - 120 };
+    const party = this.visibleCompanions()
+      .map((def) => this.companionActors.get(def.id))
+      .filter((a): a is MonsterActor => Boolean(a));
+    this.abilityFx.cast(abilityId, {
+      viewW: this.viewW,
+      viewH: this.viewH,
+      groundY: this.groundY,
+      guardian: { x: g.x, y: g.y, height: this.heroHeight() * 1.08 },
+      monster: center,
+      companions: party.map((a) => ({ x: a.x, y: a.y })),
+    });
+    if (abilityId === 'rally-cry' || abilityId === 'frenzy') {
+      party.forEach((a, i) => this.time.delayedCall(80 + i * 70, () => a.pulse()));
+    }
     this.guardian.celebrate();
+    this.syncAbilityAuras();
+  }
+
+  private syncAbilityAuras(): void {
+    const abilities = this.controller.sim.state.abilities;
+    const ids = Object.keys(abilities).filter((id) => abilities[id].active > 0);
+    const key = ids.join(',');
+    if (key === this.activeAbilityKey) return;
+    this.activeAbilityKey = key;
+    this.abilityFx.setActive(ids);
   }
 
   private applySettings(): void {
     const s = this.controller.settings;
     if (this.fx) this.fx.reducedEffects = s.reducedEffects;
+    if (this.abilityFx) {
+      this.abilityFx.reducedEffects = s.reducedEffects;
+      this.activeAbilityKey = '';
+      this.syncAbilityAuras();
+    }
     if (this.guardian) this.guardian.reducedEffects = s.reducedEffects;
     this.battlefield?.setReducedEffects(s.reducedEffects);
   }
@@ -458,6 +491,7 @@ export class BattleScene extends Phaser.Scene {
     const battleBottom = Math.max(this.battleTop + 300, ui.battleBottom * k);
     this.groundY = battleBottom - Math.min(70, (battleBottom - this.battleTop) * 0.12);
     this.dimmer.setSize(w, h);
+    this.abilityFx.layout(w, h);
     this.battlefield.layout(w, h, this.groundY);
     this.guardian.setSize((this.heroHeight() * 1.08) / 240);
     this.guardian.setPosition(w * 0.5, this.groundY + 46);
@@ -640,6 +674,8 @@ export class BattleScene extends Phaser.Scene {
     this.numbers.update(dt);
     this.coins.update(dt);
     this.fx.update(dt);
+    this.syncAbilityAuras();
+    this.abilityFx.update(dt, { x: this.guardian.x, y: this.guardian.y, height: this.heroHeight() * 1.08 });
     this.tapClock += dt;
     this.flushBufferedTaps();
   }

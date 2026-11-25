@@ -215,6 +215,29 @@ test.describe('companions', () => {
   });
 });
 
+test.describe('abilities', () => {
+  test('every ability plays its cast animation without errors', async ({ page }) => {
+    const seeded = createInitialState(Date.now());
+    seeded.guardianLevel = 80;
+    seeded.mana = 900;
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await openGame(page);
+    for (const id of ['rally-cry', 'keen-eye', 'frenzy', 'treasure-sense']) {
+      const button = page.getByTestId(`ability-${id}`);
+      await expect(button).toBeEnabled();
+      await button.click({ force: true });
+      await expect(button).toHaveClass(/ability-btn--active/);
+      await page.waitForTimeout(400);
+    }
+    await page.waitForTimeout(1800);
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('interface', () => {
   test('locked future panels are labelled and settings toggles apply', async ({ page }) => {
     await openGame(page);

@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.7.0] — 2026-11-25 — Ability showpieces
+
+### Added
+
+- Every ability now plays its own cast animation with a big title card:
+  - **Rally Cry**: golden shockwaves across the ground, a fan of light rays, a pillar of light and rising embers. The party pulses.
+  - **Keen Eye**: the screen dims, a glint flashes on the Guardian's helm, a beam locks onto the monster and a reticle closes in before a bright flash.
+  - **Frenzy**: a wave of fire washes across the battlefield and flame pillars erupt under every companion.
+  - **Treasure Sense**: a golden sheen sweeps the screen, a shower of spinning coins rains down and sparkles burst around the Guardian.
+- While an ability is active, a coloured aura and ground ring follow the Guardian (embers for Rally Cry and Frenzy, sparkles for Keen Eye and Treasure Sense).
+- With reduced effects enabled the casts are shortened and the auras are hidden.
+
 ## [0.6.1] — 2026-11-25 — Performance
 
 ### Fixed
