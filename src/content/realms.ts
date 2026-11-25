@@ -4,6 +4,7 @@ import type { RealmDef } from './types';
 const MINOR = [0, 2, 3, 5, 7, 8, 10];
 const DORIAN = [0, 2, 3, 5, 7, 9, 10];
 const PHRYGIAN = [0, 1, 3, 5, 7, 8, 10];
+const HARMONIC = [0, 2, 3, 5, 7, 8, 11];
 const LYDIAN = [0, 2, 4, 6, 7, 9, 11];
 
 /** Ordered realm cycle. Add a realm by appending an entry and its monsters in monsters.ts. */
@@ -61,6 +62,42 @@ export const REALMS: RealmDef[] = [
     music: { rootMidi: 44, scale: PHRYGIAN, tempo: 72 },
     monsters: ['void-stalker', 'nightmare-beast', 'rift-demon', 'shadow-colossus', 'astral-horror'],
     boss: 'void-god',
+  },
+  {
+    id: 'gilded-dunes', index: 6, name: 'The Gilded Dunes', tagline: 'A desert that swallowed a golden empire',
+    background: { key: 'bg-gilded-dunes', path: 'assets/backgrounds/gilded-dunes.jpg', groundAt: 0.7 },
+    palette: { accent: '#ffc24a', fog: '#7a4a2a', shade: '#1a0e08' },
+    ambient: { kind: 'motes', color: '#ffd88a', secondary: '#ff9a4a', density: 1.1 },
+    music: { rootMidi: 46, scale: HARMONIC, tempo: 84 },
+    monsters: ['dune-stalker', 'sand-serpent', 'sandstone-sentinel', 'tomb-knight', 'scarab-swarm'],
+    boss: 'sun-pharaoh',
+  },
+  {
+    id: 'stormspire', index: 7, name: 'The Stormspire', tagline: 'Towers in the eye of an endless storm',
+    background: { key: 'bg-stormspire', path: 'assets/backgrounds/stormspire.jpg', groundAt: 0.7 },
+    palette: { accent: '#5ab4ff', fog: '#1a2a4a', shade: '#060a16' },
+    ambient: { kind: 'wisps', color: '#9fd8ff', secondary: '#ffffff', density: 1.2 },
+    music: { rootMidi: 48, scale: MINOR, tempo: 98 },
+    monsters: ['storm-wraith', 'thunder-hawk', 'tempest-elemental', 'spire-golem', 'storm-knight'],
+    boss: 'thunder-wyrm',
+  },
+  {
+    id: 'venom-marsh', index: 8, name: 'The Venom Marsh', tagline: 'A drowned cathedral rotting in green fog',
+    background: { key: 'bg-venom-marsh', path: 'assets/backgrounds/venom-marsh.jpg', groundAt: 0.7 },
+    palette: { accent: '#9aff3a', fog: '#1c4a1a', shade: '#050f06' },
+    ambient: { kind: 'bubbles', color: '#b6ff7a', secondary: '#7aff9a', density: 1 },
+    music: { rootMidi: 43, scale: DORIAN, tempo: 62 },
+    monsters: ['bog-treant', 'fen-stalker', 'marsh-wraith', 'plague-knight', 'mire-serpent'],
+    boss: 'blight-queen',
+  },
+  {
+    id: 'celestial-citadel', index: 9, name: 'The Celestial Citadel', tagline: 'The last light at the edge of the heavens',
+    background: { key: 'bg-celestial-citadel', path: 'assets/backgrounds/celestial-citadel.jpg', groundAt: 0.7 },
+    palette: { accent: '#ffe08a', fog: '#8a6a3a', shade: '#1a1408' },
+    ambient: { kind: 'snow', color: '#fff3c0', secondary: '#ffd36a', density: 0.9 },
+    music: { rootMidi: 53, scale: LYDIAN, tempo: 74 },
+    monsters: ['seraph-guard', 'halo-wraith', 'gilded-golem', 'star-hound', 'radiant-elemental'],
+    boss: 'fallen-archon',
   },
 ];
 

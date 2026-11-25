@@ -197,6 +197,134 @@ export const MONSTERS: MonsterDef[] = [
     palette: { primary: '#140c26', secondary: '#4a1e8a', dark: '#05030c', accent: '#ff3ad0', eye: '#ffffff' },
     features: ['crown', 'rings', 'tentacles', 'void'], scale: 1.45, lore: 'The corruption, wearing a face.',
   }),
+
+  // The Gilded Dunes
+  regular({
+    id: 'dune-stalker', name: 'Dune Stalker', realmId: 'gilded-dunes', archetype: 'beast',
+    palette: { primary: '#8a6a3a', secondary: '#c49a52', dark: '#2a1c0e', accent: '#4affd8', eye: '#c8fff0' },
+    features: ['horns', 'mane'], lore: 'It swims beneath the sand and surfaces only to feed.',
+  }),
+  regular({
+    id: 'sand-serpent', name: 'Sand Serpent', realmId: 'gilded-dunes', archetype: 'serpent',
+    palette: { primary: '#a8782e', secondary: '#e0b45a', dark: '#2e1e08', accent: '#4affd8', eye: '#fff6a0' },
+    features: ['fins', 'crown'], lore: 'Its scales are gilded with tomb dust.',
+  }),
+  regular({
+    id: 'sandstone-sentinel', name: 'Sandstone Sentinel', realmId: 'gilded-dunes', archetype: 'golem',
+    palette: { primary: '#9a7a52', secondary: '#c9a36a', dark: '#2a1e12', accent: '#4affd8', eye: '#d8fff6' },
+    features: ['shield', 'crystals'], lore: 'It has guarded an empty door for ten thousand years.',
+  }),
+  regular({
+    id: 'tomb-knight', name: 'Tomb Knight', realmId: 'gilded-dunes', archetype: 'knight',
+    palette: { primary: '#7a6a3a', secondary: '#d6b25a', dark: '#241c0c', accent: '#4affd8', eye: '#e0fff8' },
+    features: ['shield', 'cape', 'axe'], lore: 'Sworn to a king who no longer has a kingdom.',
+  }),
+  regular({
+    id: 'scarab-swarm', name: 'Scarab Swarm', realmId: 'gilded-dunes', archetype: 'elemental',
+    palette: { primary: '#5a4a1e', secondary: '#c9a030', dark: '#1a1406', accent: '#4affd8', eye: '#ffffff' },
+    features: ['rings'], scale: 0.95, lore: 'Ten thousand beetles moving as one hungry mind.',
+  }),
+  boss({
+    id: 'sun-pharaoh', name: 'The Sun Pharaoh', realmId: 'gilded-dunes', archetype: 'knight',
+    palette: { primary: '#6a4a14', secondary: '#f0c24a', dark: '#1c1204', accent: '#4affd8', eye: '#ffffff' },
+    features: ['crown', 'cape', 'staff'], scale: 1.3, lore: 'The desert is his tomb, and he is not finished ruling it.',
+  }),
+
+  // The Stormspire
+  regular({
+    id: 'storm-wraith', name: 'Storm Wraith', realmId: 'stormspire', archetype: 'wraith',
+    palette: { primary: '#2a3a5a', secondary: '#5a7aa8', dark: '#080e1a', accent: '#7ad0ff', eye: '#ffffff' },
+    features: ['rings'], lore: 'A scream of thunder that remembered it once had a body.',
+  }),
+  regular({
+    id: 'thunder-hawk', name: 'Thunder Hawk', realmId: 'stormspire', archetype: 'beast',
+    palette: { primary: '#3a4a6a', secondary: '#8aa8d8', dark: '#0e1426', accent: '#8ae0ff', eye: '#fff6a0' },
+    features: ['wings', 'horns'], lore: 'It hunts along the lightning and never lands.',
+  }),
+  regular({
+    id: 'tempest-elemental', name: 'Tempest Elemental', realmId: 'stormspire', archetype: 'elemental',
+    palette: { primary: '#3a5a9a', secondary: '#7ab0ff', dark: '#0c1630', accent: '#c8f0ff', eye: '#ffffff' },
+    features: ['rings'], lore: 'A knot of wind and static, tightening.',
+  }),
+  regular({
+    id: 'spire-golem', name: 'Spire Golem', realmId: 'stormspire', archetype: 'golem',
+    palette: { primary: '#3a4258', secondary: '#5a6a8a', dark: '#0c101a', accent: '#6ac8ff', eye: '#e0f6ff' },
+    features: ['crystals', 'chains'], lore: 'A broken tower that insists on standing.',
+  }),
+  regular({
+    id: 'storm-knight', name: 'Storm Knight', realmId: 'stormspire', archetype: 'knight',
+    palette: { primary: '#2a3a5e', secondary: '#6a8ac8', dark: '#080e1c', accent: '#8ae0ff', eye: '#ffffff' },
+    features: ['wings', 'shield', 'axe'], lore: 'He rides the gale and is sparked by every strike.',
+  }),
+  boss({
+    id: 'thunder-wyrm', name: 'The Thunder Wyrm', realmId: 'stormspire', archetype: 'serpent',
+    palette: { primary: '#1c2a4a', secondary: '#4a7ad8', dark: '#050a18', accent: '#a8e8ff', eye: '#ffffff' },
+    features: ['crown', 'fins', 'horns'], scale: 1.35, lore: 'Every storm in the world is its breath.',
+  }),
+
+  // The Venom Marsh
+  regular({
+    id: 'bog-treant', name: 'Bog Treant', realmId: 'venom-marsh', archetype: 'treant',
+    palette: { primary: '#3a3a22', secondary: '#6a8a2a', dark: '#12140a', accent: '#a6ff3a', eye: '#e0ff9a' },
+    features: ['moss', 'thorns'], lore: 'Its roots drink from the poison and ask for more.',
+  }),
+  regular({
+    id: 'fen-stalker', name: 'Fen Stalker', realmId: 'venom-marsh', archetype: 'beast',
+    palette: { primary: '#2e4a2a', secondary: '#5a8a3a', dark: '#0e180c', accent: '#b6ff4a', eye: '#f6ff8a' },
+    features: ['thorns', 'horns'], lore: 'It wears the swamp like a second skin.',
+  }),
+  regular({
+    id: 'marsh-wraith', name: 'Marsh Wraith', realmId: 'venom-marsh', archetype: 'wraith',
+    palette: { primary: '#2a4a32', secondary: '#4a8a5a', dark: '#0a160e', accent: '#9aff5a', eye: '#e0ffd0' },
+    features: ['chains', 'tentacles'], lore: 'A will-o-wisp that learned to drag people under.',
+  }),
+  regular({
+    id: 'plague-knight', name: 'Plague Knight', realmId: 'venom-marsh', archetype: 'knight',
+    palette: { primary: '#3a4a2a', secondary: '#7a9a3a', dark: '#10160a', accent: '#a6ff3a', eye: '#f0ff9a' },
+    features: ['shield', 'cape', 'axe'], lore: 'Every wound he deals festers by morning.',
+  }),
+  regular({
+    id: 'mire-serpent', name: 'Mire Serpent', realmId: 'venom-marsh', archetype: 'serpent',
+    palette: { primary: '#2a4a1e', secondary: '#68a02e', dark: '#0c1608', accent: '#c6ff3a', eye: '#fff6a0' },
+    features: ['fins', 'barnacles'], lore: 'Its fangs drip the green that glows in the water.',
+  }),
+  boss({
+    id: 'blight-queen', name: 'The Blight Queen', realmId: 'venom-marsh', archetype: 'treant',
+    palette: { primary: '#26301a', secondary: '#5a9a1e', dark: '#080e05', accent: '#b6ff3a', eye: '#f6ffb0' },
+    features: ['crown', 'moss', 'thorns', 'crystals'], scale: 1.3, lore: 'The marsh grows wherever she walks.',
+  }),
+
+  // The Celestial Citadel
+  regular({
+    id: 'seraph-guard', name: 'Seraph Guard', realmId: 'celestial-citadel', archetype: 'knight',
+    palette: { primary: '#c8b890', secondary: '#f0e0a8', dark: '#4a3e22', accent: '#fff2a8', eye: '#ffffff' },
+    features: ['wings', 'shield', 'cape'], lore: 'It still stands watch, though heaven has no one left to guard.',
+  }),
+  regular({
+    id: 'halo-wraith', name: 'Halo Wraith', realmId: 'celestial-citadel', archetype: 'wraith',
+    palette: { primary: '#d8d0b8', secondary: '#fff2c8', dark: '#5a4e30', accent: '#ffe27a', eye: '#ffffff' },
+    features: ['rings'], lore: 'A choir that sang itself into a ghost.',
+  }),
+  regular({
+    id: 'gilded-golem', name: 'Gilded Golem', realmId: 'celestial-citadel', archetype: 'golem',
+    palette: { primary: '#b8a878', secondary: '#f0d070', dark: '#3e3418', accent: '#fff2a8', eye: '#ffffff' },
+    features: ['rings', 'crystals'], lore: 'Cast in gold to be worshipped, awake to be feared.',
+  }),
+  regular({
+    id: 'star-hound', name: 'Star Hound', realmId: 'celestial-citadel', archetype: 'beast',
+    palette: { primary: '#d0c8b0', secondary: '#f6e8b8', dark: '#4a4228', accent: '#ffe27a', eye: '#ffffff' },
+    features: ['mane', 'fur'], lore: 'It was born in the light and cannot be outrun.',
+  }),
+  regular({
+    id: 'radiant-elemental', name: 'Radiant Elemental', realmId: 'celestial-citadel', archetype: 'elemental',
+    palette: { primary: '#e8d890', secondary: '#fff6c8', dark: '#5a4a1e', accent: '#ffffff', eye: '#ffffff' },
+    features: ['rings', 'crystals'], lore: 'A piece of the sun, still burning mad.',
+  }),
+  boss({
+    id: 'fallen-archon', name: 'The Fallen Archon', realmId: 'celestial-citadel', archetype: 'knight',
+    palette: { primary: '#d8c890', secondary: '#fff0b0', dark: '#4a3c18', accent: '#ffd45a', eye: '#ffffff' },
+    features: ['crown', 'wings', 'cape', 'staff'], scale: 1.4, lore: 'The last guardian of the heavens, and the first to fall.',
+  }),
 ];
 
 const BY_ID = new Map(MONSTERS.map((m) => [m.id, m]));
