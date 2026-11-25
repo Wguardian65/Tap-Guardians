@@ -9,6 +9,7 @@ import {
   type Rarity,
   type Slot,
 } from '../content/equipment';
+import { CHEST_TIERS, type ChestTierDef } from '../content/chests';
 import type { StatKey } from '../content/stats';
 import { Decimal } from '../core/bignum';
 import type { Rng } from '../core/rng';
@@ -29,6 +30,26 @@ export function rollRarity(rng: Rng, rarities: readonly Rarity[] = RARITIES): nu
     if (roll < 0) return i;
   }
   return rarities.length - 1;
+}
+
+export function rollWeightedIndex(rng: Rng, weights: readonly number[]): number {
+  const total = weights.reduce((sum, w) => sum + Math.max(0, w), 0);
+  if (total <= 0) return 0;
+  let roll = rng() * total;
+  for (let i = 0; i < weights.length; i++) {
+    roll -= Math.max(0, weights[i]);
+    if (roll < 0) return i;
+  }
+  return weights.length - 1;
+}
+
+export function rollChestRarity(rng: Rng, tier: ChestTierDef): number {
+  return rollWeightedIndex(rng, tier.rarityWeights);
+}
+
+export function rollKeyTier(rng: Rng, minTier = 0): number {
+  const weights = CHEST_TIERS.map((t, i) => (i >= minTier ? t.keyWeight : 0));
+  return rollWeightedIndex(rng, weights);
 }
 
 export interface ItemRequest {
@@ -69,12 +90,6 @@ export function createItem(req: ItemRequest, rng: Rng): Item {
     setId: base.setId,
     locked: false,
   };
-}
-
-export function rollsItemDrop(rng: Rng, stage: number, isBoss: boolean, cfg: BalanceConfig = BALANCE): boolean {
-  if (!isBoss) return rng() < cfg.equipment.regularDropChance;
-  if (stage % cfg.equipment.milestoneEvery === 0) return true;
-  return rng() < cfg.equipment.bossDropChance;
 }
 
 export function sellValue(item: Item, cfg: BalanceConfig = BALANCE): Decimal {

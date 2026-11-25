@@ -299,6 +299,26 @@ test.describe('interface', () => {
     expect((await snapshot(page)).rebirths).toBe(1);
   });
 
+  test('keys open loot chests from the Gear tab and reveal the gear found', async ({ page }) => {
+    const seeded = createInitialState(Date.now());
+    seeded.keys = [7, 0, 0, 0, 0];
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
+    await openGame(page);
+    await expect(page.getByTestId('keys')).toHaveText('7');
+    await page.locator('[data-tab="equipment"]').click();
+    await expect(page.getByTestId('chest-keys-wooden')).toContainText('7/3');
+    await expect(page.getByTestId('chest-open-bronze')).toBeDisabled();
+    await page.getByTestId('chest-open-all-wooden').click();
+    await expect(page.getByTestId('chest-modal')).toBeVisible();
+    await expect(page.getByTestId('chest-result')).toHaveCount(2);
+    await page.getByTestId('chest-close').click();
+    await expect(page.getByTestId('chest-modal')).toBeHidden();
+    await expect(page.getByTestId('keys')).toHaveText('1');
+    await expect(page.getByTestId('inventory-count')).toContainText('2 of');
+  });
+
   test('the arcade spends energy and pays out for a mini-game', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -365,7 +385,7 @@ test.describe('interface', () => {
     await expect(page.getByTestId('weekly-quests').locator('.task-card')).toHaveCount(3);
     await expect(page.getByTestId('achievement-list').locator('.task-card')).toHaveCount(ACHIEVEMENTS.length);
     await expect(page.getByTestId('collection-companions')).toContainText('/ 12');
-    await expect(page.getByTestId('collection-specials')).toContainText('0 / 6');
+    await expect(page.getByTestId('collection-specials')).toContainText('0 / 7');
     await expect(page.getByTestId('special-list').locator('.special-row').first()).toContainText('Unknown special');
     const firstQuestAction = page.getByTestId('daily-quests').locator('button').first();
     await expect(firstQuestAction).toHaveText('In progress');

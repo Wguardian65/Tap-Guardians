@@ -1329,3 +1329,11 @@ input:focus-visible {
 .gallery .ui {
   display: none;
 }
+
+.pill--keys {
+  border-color: rgba(255, 201, 74, 0.4);
+}
+
+.dialog > .dialog-actions {
+  padding: 0 1.1em 1.1em;
+}

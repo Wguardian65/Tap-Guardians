@@ -23,6 +23,11 @@ import { TrialsPanel } from './panels/TrialsPanel';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { DAILY_QUESTS, WEEKLY_QUESTS } from '../content/quests';
 import { getSpecialDef } from '../content/specials';
+import { CHEST_TIERS } from '../content/chests';
+import { RARITIES } from '../content/equipment';
+import { formatBonus, STAT_INFO } from '../content/stats';
+import { itemName } from '../systems/equipment';
+import type { Item } from '../simulation/state';
 import { getTrialDef } from '../content/trials';
 import type { BannerKind, UiBridge, UiLayout } from './UiBridge';
 
@@ -49,7 +54,7 @@ const TABS: TabDef[] = [
     label: 'Equipment',
     icon: 'equipment',
     lockedUntil: null,
-    summary: 'Weapons, armor and trinkets dropped by bosses, with rarities and set bonuses.',
+    summary: 'Open loot chests with keys dropped by monsters to find weapons, armor and trinkets, with rarities and set bonuses.',
   },
   {
     id: 'familiars',
@@ -234,6 +239,8 @@ export class GameUI implements UiBridge {
       icon('crystal', 'icon icon--currency'),
       r.crystals,
     ]);
+    r.keys = h('span', { class: 'pill-value', 'data-testid': 'keys' });
+    const keyPill = h('div', { class: 'pill pill--keys', title: 'Chest keys held. Open chests in the Gear tab.' }, [icon('key', 'icon icon--currency'), r.keys]);
     r.settingsBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Settings', 'data-testid': 'open-settings' }, [
       icon('settings'),
     ]);
@@ -262,7 +269,7 @@ export class GameUI implements UiBridge {
     this.top = h('header', { class: 'hud-top' }, [
       h('div', { class: 'hud-row' }, [
         h('div', { class: 'stage-badge' }, [h('span', { class: 'stage-label' }, ['STAGE']), r.stage, r.highest]),
-        h('div', { class: 'currencies' }, [r.goldPill, crystalPill]),
+        h('div', { class: 'currencies' }, [r.goldPill, crystalPill, keyPill]),
         r.settingsBtn,
       ]),
       r.realm,
@@ -319,7 +326,8 @@ export class GameUI implements UiBridge {
     this.buildRebirthDialog();
     this.buildResetDialog();
     this.buildWelcomeDialog();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, this.arcadeOverlay.el);
+    this.buildChestDialog();
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.arcadeOverlay.el);
     this.renderTab();
   }
 
@@ -606,6 +614,45 @@ export class GameUI implements UiBridge {
     r.welcomeDismiss.focus();
   }
 
+  private buildChestDialog(): void {
+    const r = this.refs;
+    r.chestTitle = h('h2', { id: 'chest-title' }, ['Chest opened']);
+    r.chestBody = h('div', { class: 'chest-reveal', 'data-testid': 'chest-results' });
+    r.chestClose = h('button', { class: 'buy-btn buy-btn--ready', type: 'button', 'data-testid': 'chest-close' }, ['Collect']);
+    const dialog = h('div', { class: 'dialog dialog--chest', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'chest-title' }, [
+      h('div', { class: 'dialog-head' }, [r.chestTitle, h('span')]),
+      h('div', { class: 'dialog-body', 'data-scroll': '' }, [r.chestBody]),
+      h('div', { class: 'dialog-actions' }, [r.chestClose]),
+    ]);
+    r.chestModal = h('div', { class: 'modal', hidden: '', 'data-testid': 'chest-modal' }, [dialog]);
+    r.chestClose.addEventListener('click', () => {
+      r.chestModal.hidden = true;
+      this.controller.audio.play('ui');
+    });
+  }
+
+  private openChestReveal(tier: number, items: Item[]): void {
+    const r = this.refs;
+    const def = CHEST_TIERS[tier];
+    if (!def) return;
+    setText(r.chestTitle, items.length === 1 ? def.name : `${items.length} ${def.name}s`);
+    const best = items.reduce((m, i) => Math.max(m, i.rarity), 0);
+    r.chestBody.style.setProperty('--chest', def.color);
+    r.chestBody.replaceChildren(
+      ...[...items]
+        .sort((a, b) => b.rarity - a.rarity)
+        .map((item, idx) =>
+          h('div', { class: `reveal-item ${item.rarity === best ? 'reveal-item--best' : ''}`, 'data-testid': 'chest-result', style: `--rarity: ${RARITIES[item.rarity].color}; --delay: ${Math.min(idx, 12) * 70}ms` }, [
+            h('span', { class: 'reveal-rarity' }, [RARITIES[item.rarity].label]),
+            h('span', { class: 'reveal-name' }, [itemName(item)]),
+            h('span', { class: 'reveal-stat' }, [`${formatBonus(item.primary.stat, item.primary.value)} ${STAT_INFO[item.primary.stat].label}`]),
+          ]),
+        ),
+    );
+    r.chestModal.hidden = false;
+    r.chestClose.focus();
+  }
+
   private closeWelcome(): void {
     this.refs.welcomeModal.hidden = true;
     this.controller.dismissOfflineReport();
@@ -618,7 +665,7 @@ export class GameUI implements UiBridge {
     const r = this.refs;
     const c = this.controller;
     const stop = (e: Event) => e.stopPropagation();
-    for (const el of [this.top, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal]) {
+    for (const el of [this.top, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal]) {
       el.addEventListener('pointerdown', stop);
       el.addEventListener('pointerdown', () => c.audio.unlock(), { once: false });
     }
@@ -660,7 +707,8 @@ export class GameUI implements UiBridge {
     });
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (!r.resetModal.hidden) this.closeReset();
+      if (!r.chestModal.hidden) r.chestClose.click();
+      else if (!r.resetModal.hidden) this.closeReset();
       else if (!r.modal.hidden) this.closeSettings();
       else if (!r.rebirthModal.hidden) this.closeRebirth();
     });
@@ -713,6 +761,10 @@ export class GameUI implements UiBridge {
     ev.on('familiarHatched', ({ familiarId, level, isNew }) => {
       const name = FAMILIARS.find((f) => f.id === familiarId)?.name ?? 'A familiar';
       this.toast(isNew ? `${name} has hatched and joined you.` : `${name} grew to level ${level}.`, 'good');
+    });
+    ev.on('chestOpened', ({ tier, items }) => this.openChestReveal(tier, items));
+    ev.on('keyFound', ({ tier }) => {
+      if (tier >= 1) this.toast(`${CHEST_TIERS[tier].keyName} found. Open chests in the Gear tab.`, 'good');
     });
     ev.on('eggFound', () => this.toast('A boss dropped an egg. Hatch it in the Familiars tab.', 'good'));
     ev.on('monsterSpawned', ({ monster }) => {
@@ -932,6 +984,7 @@ export class GameUI implements UiBridge {
     const companionDps = Object.keys(s.companions).reduce((sum, id) => sum.add(this.controller.sim.companionDps(id)), new Decimal(0));
     setText(r.statDps, companionDps.gt(0) ? this.fmt(companionDps) : 'None yet');
     setText(r.crystals, this.fmt(s.realmCrystals));
+    setText(r.keys, String(s.keys.reduce((a, b) => a + b, 0)));
     const trial = s.trial;
     setClass(r.trialPill, 'hidden', !trial);
     if (trial) setText(r.trialPill, `${getTrialDef(trial.kind)?.name ?? 'Trial'} · ${formatDuration(trial.timeLeft)} left · stage ${s.stage}`);

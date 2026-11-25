@@ -1,6 +1,7 @@
 import type { Archetype, MonsterDef } from '../../../content/types';
 import type { RigBlueprint } from '../../rig/types';
 import { beastBlueprint } from './beast';
+import { chestBlueprint } from './chest';
 import { elementalBlueprint } from './elemental';
 import { rgba } from '../paint';
 import { makeBuildCtx, type BuildCtx } from './features';
@@ -17,6 +18,7 @@ const BUILDERS: Record<Archetype, (b: BuildCtx) => RigBlueprint> = {
   serpent: serpentBlueprint,
   elemental: elementalBlueprint,
   knight: knightBlueprint,
+  chest: chestBlueprint,
 };
 
 /** Base on-screen scale per archetype so every monster reads as clearly larger than the Guardian. */
@@ -28,6 +30,7 @@ export const ARCHETYPE_SCALE: Record<Archetype, number> = {
   serpent: 1.02,
   elemental: 1.05,
   knight: 1.05,
+  chest: 0.8,
 };
 
 const cache = new Map<string, RigBlueprint>();

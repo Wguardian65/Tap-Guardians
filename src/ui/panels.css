@@ -1277,3 +1277,171 @@
 .arcade-newbest {
   color: var(--cyan);
 }
+
+/* Loot chests */
+.chest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11em, 1fr));
+  gap: 0.5em;
+}
+
+.chest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  padding: 0.55em 0.6em;
+  border-radius: 0.7em;
+  border: 1px solid color-mix(in srgb, var(--chest) 45%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--chest) 14%, #17101f), #120c1a);
+}
+
+.chest-card--ready {
+  border-color: var(--chest);
+  box-shadow: 0 0 0.9em color-mix(in srgb, var(--chest) 40%, transparent);
+}
+
+.chest-head {
+  display: flex;
+  gap: 0.5em;
+  align-items: flex-start;
+}
+
+.chest-icon {
+  flex: none;
+  width: 2em;
+  height: 1.6em;
+  margin-top: 0.15em;
+  border-radius: 0.3em 0.3em 0.2em 0.2em;
+  background:
+    linear-gradient(90deg, transparent 42%, var(--chest) 42%, var(--chest) 58%, transparent 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--chest) 55%, #2a1408) 0 38%, color-mix(in srgb, var(--chest) 35%, #2a1408) 38%);
+  border: 2px solid color-mix(in srgb, var(--chest) 70%, #000);
+}
+
+.chest-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  min-width: 0;
+}
+
+.chest-name {
+  font-size: 0.82em;
+  font-weight: 800;
+  color: var(--chest);
+}
+
+.chest-blurb {
+  font-size: 0.62em;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.chest-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+
+.chest-key-count {
+  font-size: 0.7em;
+  font-weight: 700;
+}
+
+.chest-meter {
+  height: 0.4em;
+  border-radius: 1em;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.chest-meter i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--chest);
+  transition: width 0.25s ease-out;
+}
+
+.chest-odds {
+  font-size: 0.62em;
+  color: var(--muted);
+}
+
+.chest-actions {
+  display: flex;
+  gap: 0.35em;
+}
+
+.chest-actions .mini-btn {
+  flex: 1;
+  padding: 0.4em 0.5em;
+}
+
+.mini-btn--primary:not(:disabled) {
+  background: linear-gradient(180deg, #f2b632, #c9861a);
+  color: #1a1024;
+  border-color: #ffd36b;
+  font-weight: 800;
+}
+
+.dialog--chest {
+  max-width: 26em;
+}
+
+.chest-reveal {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9em, 1fr));
+  gap: 0.5em;
+}
+
+.reveal-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  padding: 0.6em 0.65em;
+  border-radius: 0.7em;
+  border: 1px solid var(--rarity);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rarity) 20%, #17101f), #120c1a);
+  animation: reveal-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.reveal-item--best {
+  box-shadow: 0 0 1.1em color-mix(in srgb, var(--rarity) 55%, transparent);
+}
+
+.reveal-rarity {
+  font-size: 0.62em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rarity);
+}
+
+.reveal-name {
+  font-size: 0.82em;
+  font-weight: 700;
+}
+
+.reveal-stat {
+  font-size: 0.68em;
+  color: var(--muted);
+}
+
+@keyframes reveal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(0.6em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-item {
+    animation: none;
+  }
+}

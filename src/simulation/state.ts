@@ -7,6 +7,7 @@ import type { SpecialKind } from '../content/specials';
 import type { QuestPeriodId } from '../content/quests';
 import type { TrialKind } from '../content/trials';
 import type { ArcadeKind } from '../content/arcade';
+import { CHEST_TIERS } from '../content/chests';
 import { DEFAULT_SLASH_TRAIL } from '../content/cosmetics';
 
 export interface Settings {
@@ -138,6 +139,7 @@ export interface Stats {
   itemsFound: number;
   rareFinds: number;
   itemsCrafted: number;
+  chestsOpened: number;
   companionStrikes: number;
   abilitiesUsed: number;
   familiarStrikes: number;
@@ -203,6 +205,8 @@ export interface GameState {
   familiars: Record<string, number>;
   equippedFamiliar: string | null;
   eggs: number;
+  /** Chest keys held, indexed by chest tier. Kept through Rebirth and trials. */
+  keys: number[];
   /** Rebirth skill tree node id → level. Kept through every Rebirth. */
   paths: Record<string, number>;
   /** Skill points earned by Rebirths so far. Unspent points are this minus what the tree has cost. */
@@ -237,6 +241,7 @@ export function emptyStats(): Stats {
     itemsFound: 0,
     rareFinds: 0,
     itemsCrafted: 0,
+    chestsOpened: 0,
     companionStrikes: 0,
     abilitiesUsed: 0,
     familiarStrikes: 0,
@@ -274,6 +279,7 @@ export function createInitialState(now = Date.now()): GameState {
     familiars: {},
     equippedFamiliar: null,
     eggs: 0,
+    keys: CHEST_TIERS.map(() => 0),
     paths: {},
     skillPointsEarned: 0,
     arcade: emptyArcade(BALANCE.arcade.maxEnergy),

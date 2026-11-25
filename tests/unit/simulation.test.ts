@@ -46,7 +46,12 @@ describe('tap combat', () => {
 
 describe('kill rewards', () => {
   it('grants gold exactly once per kill and advances the monster counter', () => {
-    const sim = makeSim();
+    const sim = makeSim({
+      cfg: cloneConfig((c) => {
+        c.specials.spawnChance = 0;
+        c.specials.mimicChestChance = 0;
+      }),
+    });
     let paid = 0;
     sim.events.on('monsterKilled', () => paid++);
     killCurrent(sim);

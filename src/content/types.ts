@@ -1,4 +1,4 @@
-export type Archetype = 'beast' | 'golem' | 'treant' | 'wraith' | 'serpent' | 'elemental' | 'knight';
+export type Archetype = 'beast' | 'golem' | 'treant' | 'wraith' | 'serpent' | 'elemental' | 'knight' | 'chest';
 
 export type MonsterFeature =
   | 'thorns'

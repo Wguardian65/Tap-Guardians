@@ -2,6 +2,29 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.10.0] — 2026-11-25 — Loot chests and the Mimic Chest
+
+### Added
+
+- Five tiers of chest keys (Wooden, Bronze, Silver, Golden, Celestial). Regular monsters sometimes drop a key,
+  bosses drop them more reliably, every tenth stage boss drops a Bronze Key or better and a Realm Guardian
+  drops a Silver Key or better. Higher key tiers are far rarer: a Celestial Key is about 1 in 1000 of all keys.
+- Loot chests in the Gear tab. Each tier needs a set number of keys (3, 5, 8, 12 and 20) and has its own
+  rarity table, so better chests mostly roll better gear. The lowest chests cannot roll the top rarities, the
+  top chests never roll the lowest, and Divine gear is a very small chance from the Golden and Celestial
+  chests. Chests are opened by hand, singly or all at once, with a reveal screen. Every chest also adds
+  crafting fragments.
+- A key counter in the top bar.
+- The Mimic Chest, a chest with teeth that can appear in every realm on about 0.6% of regular spawns. It has
+  extra health, runs away if you are slow, and pays 30 times the normal gold. Each realm tints it differently.
+  It has its own journal entry, and the dev gallery shows all ten at `?gallery=mimic`.
+
+### Changed
+
+- Monsters and bosses no longer drop equipment directly. The Crystal Mimic and the Realm Guardian pay a key
+  instead of an item. The Gear tab, tooltips and empty-pack text describe the new flow.
+- Save format version 8 adds the key ring and the chests-opened counter. Older saves migrate with no keys.
+
 ## [0.9.0] — 2026-11-25 — Ten realms, relics retired
 
 ### Added

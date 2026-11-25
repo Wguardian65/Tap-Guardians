@@ -1,3 +1,4 @@
+import { CHEST_TIERS } from '../../content/chests';
 import { RARITIES, SETS, SLOT_INFO, SLOTS, getItemBase, type Slot } from '../../content/equipment';
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
@@ -30,6 +31,7 @@ export class EquipmentPanel {
   private inventoryHead: El;
   private inventory: El;
   private craft: El;
+  private chests: El;
   private fragments: El;
   private lastKey = '';
   private controller: GameController;
@@ -49,6 +51,34 @@ export class EquipmentPanel {
     this.inventory = h('ul', { class: 'item-list', 'data-testid': 'inventory' });
     this.fragments = h('span', { class: 'fragments', 'data-testid': 'fragments' });
     this.craft = h('div', { class: 'craft-grid' });
+    this.chests = h('div', { class: 'chest-grid', 'data-testid': 'chests' });
+    for (let i = 0; i < CHEST_TIERS.length; i++) {
+      const t = CHEST_TIERS[i];
+      this.chests.append(
+        h('div', { class: 'chest-card', 'data-chest-card': String(i), 'data-testid': `chest-${t.id}`, style: `--chest: ${t.color}` }, [
+          h('div', { class: 'chest-head' }, [
+            h('span', { class: 'chest-icon', 'aria-hidden': 'true' }),
+            h('div', { class: 'chest-title' }, [h('span', { class: 'chest-name' }, [t.name]), h('span', { class: 'chest-blurb' }, [t.blurb])]),
+          ]),
+          h('div', { class: 'chest-keys' }, [
+            h('span', { class: 'chest-key-count', 'data-chest-keys': String(i), 'data-testid': `chest-keys-${t.id}` }),
+            h('div', { class: 'chest-meter' }, [h('i', { 'data-chest-meter': String(i) })]),
+          ]),
+          h('div', { class: 'chest-odds', 'data-chest-odds': String(i) }),
+          h('div', { class: 'chest-actions' }, [
+            h('button', { type: 'button', class: 'mini-btn mini-btn--primary', 'data-chest-open': String(i), 'data-testid': `chest-open-${t.id}` }, ['Open']),
+            h('button', { type: 'button', class: 'mini-btn', 'data-chest-all': String(i), 'data-testid': `chest-open-all-${t.id}` }, ['Open all']),
+          ]),
+        ]),
+      );
+    }
+    for (let i = 0; i < CHEST_TIERS.length; i++) {
+      const t = CHEST_TIERS[i];
+      const odds = t.rarityWeights.reduce((a, b) => a + b, 0);
+      const best = t.rarityWeights.map((w, r) => ({ w, r })).filter((x) => x.w > 0).pop();
+      const top = best ? `${RARITIES[best.r].label} ${((best.w / odds) * 100).toFixed(best.w / odds < 0.01 ? 1 : 0)}%` : '';
+      this.chests.querySelector(`[data-chest-odds="${i}"]`)!.textContent = `Rarest: ${top}`;
+    }
 
     for (let i = 0; i < RARITIES.length; i++) {
       const r = RARITIES[i];
@@ -61,12 +91,15 @@ export class EquipmentPanel {
     }
 
     this.el = h('div', { class: 'equipment-panel', 'data-testid': 'equipment-panel' }, [
+      h('h3', { class: 'sub-head' }, ['Loot chests']),
+      h('p', { class: 'panel-intro' }, ['Monsters drop keys, and bosses drop better ones. Spend keys to open a chest of that tier. Higher chests cost more keys and roll better gear.']),
+      this.chests,
       h('h3', { class: 'sub-head' }, ['Worn']),
       this.loadout,
       h('h3', { class: 'sub-head' }, ['Set bonuses']),
       this.sets,
       h('h3', { class: 'sub-head' }, ['Crafting']),
-      h('p', { class: 'panel-intro' }, [h('span', {}, ['Fragments: ']), this.fragments, h('span', {}, [' · Bosses drop fragments, and crafting forges a random item of the chosen rarity.'])]),
+      h('p', { class: 'panel-intro' }, [h('span', {}, ['Fragments: ']), this.fragments, h('span', {}, [' · Bosses and opened chests give fragments, and crafting forges a random item of the chosen rarity.'])]),
       this.craft,
       h('h3', { class: 'sub-head' }, ['Inventory']),
       h('div', { class: 'inventory-tools' }, [
@@ -90,6 +123,14 @@ export class EquipmentPanel {
 
   private onClick(e: Event): void {
     const target = e.target as El;
+    const openOne = target.closest<HTMLButtonElement>('button[data-chest-open]');
+    const openAll = target.closest<HTMLButtonElement>('button[data-chest-all]');
+    if (openOne || openAll) {
+      const tier = Number((openOne ?? openAll)!.dataset[openOne ? 'chestOpen' : 'chestAll']);
+      const items = this.controller.openChest(tier, openOne ? 1 : 1000);
+      if (items.length === 0) this.controller.events.emit('toast', { message: 'Not enough keys, or your pack is full.', tone: 'warn' });
+      return;
+    }
     const craft = target.closest<HTMLButtonElement>('button[data-craft]');
     if (craft) {
       this.controller.craftItem(Number(craft.dataset.craft));
@@ -120,6 +161,21 @@ export class EquipmentPanel {
     const notation = c.settings.notation;
     const fmt = (v: Parameters<typeof formatNumber>[0]) => formatNumber(v, { notation });
     setText(this.fragments, fmt(s.fragments));
+    const room = c.sim.cfg.equipment.inventoryCap - s.inventory.length;
+    for (let i = 0; i < CHEST_TIERS.length; i++) {
+      const t = CHEST_TIERS[i];
+      const have = s.keys[i] ?? 0;
+      const openable = Math.min(Math.floor(have / t.keysRequired), room);
+      const card = this.chests.querySelector<HTMLElement>(`[data-chest-card="${i}"]`)!;
+      setText(card.querySelector<HTMLElement>(`[data-chest-keys="${i}"]`)!, `${t.keyName}s ${have}/${t.keysRequired}`);
+      card.querySelector<HTMLElement>(`[data-chest-meter="${i}"]`)!.style.width = `${Math.min(100, (have / t.keysRequired) * 100)}%`;
+      card.classList.toggle('chest-card--ready', openable > 0);
+      const one = card.querySelector<HTMLButtonElement>(`[data-chest-open="${i}"]`)!;
+      const all = card.querySelector<HTMLButtonElement>(`[data-chest-all="${i}"]`)!;
+      one.disabled = openable < 1 || !!s.trial;
+      all.disabled = openable < 2 || !!s.trial;
+      setText(all, openable >= 2 ? `Open ${openable}` : 'Open all');
+    }
 
     const filterValue = this.filter.value;
     const sortValue = this.sort.value as SortKey;
@@ -196,7 +252,7 @@ export class EquipmentPanel {
       return b.uid - a.uid;
     });
     if (rows.length === 0) {
-      this.inventory.replaceChildren(h('li', { class: 'empty-note' }, [inventory.length === 0 ? 'Nothing in your pack yet. Bosses drop equipment; regular monsters sometimes do too.' : 'No items match this filter.']));
+      this.inventory.replaceChildren(h('li', { class: 'empty-note' }, [inventory.length === 0 ? 'Nothing in your pack yet. Collect keys from monsters and open chests to find equipment.' : 'No items match this filter.']));
       return;
     }
     this.inventory.replaceChildren(

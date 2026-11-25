@@ -136,7 +136,7 @@ The last light at the edge of the heavens
 
 ## Special encounters (appear in any zone)
 
-These rare monsters borrow the silhouette of a regular monster in the zone and are recoloured and enlarged.
+Most of these rare monsters borrow the silhouette of a regular monster in the zone and are recoloured and enlarged. The Mimic Chest has its own chest shape.
 
 | Name | What it does | Colours (main / accent) | Lore |
 | --- | --- | --- | --- |
@@ -145,5 +145,6 @@ These rare monsters borrow the silhouette of a regular monster in the zone and a
 | Rift Walker | Skips ahead several stages | #3b1a5c / #ff6bff | It steps through a tear in the world and drags the battlefield along with it. |
 | Mana Wraith | Restores all mana | #1c4f6b / #6ef0ff | A thin figure of blue flame that feeds on the magic in the air and gives some back. |
 | Time Phantom | Companions and familiars strike faster for a while | #4a4f66 / #ffd36b | Clocks stop around it, and everything near it seems to move twice as fast. |
+| Mimic Chest | A huge pile of extra gold (30x). Very rare, can appear in every zone, and is drawn as a toothy treasure chest tinted to the zone | #7a4a24 / #ffd45a | A treasure chest that bites. It hoards every coin it has ever swallowed, so make it cough them up before it runs off. |
 | Vault Keeper | Boss eggs and Realm Crystals | #5a2a18 / #ffdf7a | The last guardian of the vault. It guards nothing now except the rewards it still carries. |
 

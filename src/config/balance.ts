@@ -81,10 +81,6 @@ export interface BalanceConfig {
     regenPerLevel: number;
   };
   equipment: {
-    regularDropChance: number;
-    bossDropChance: number;
-    /** A guaranteed item drops from a boss whenever the stage number is a multiple of this. */
-    milestoneEvery: number;
     inventoryCap: number;
     /** Crafting fragments awarded per boss defeat, plus one per this many stages. */
     bossFragments: number;
@@ -101,9 +97,24 @@ export interface BalanceConfig {
     milestoneEvery: number;
     maxLevel: number;
   };
+  keys: {
+    /** Chance that a regular monster drops a key. */
+    regularChance: number;
+    /** Chance that a boss drops a key. */
+    bossChance: number;
+    /** A boss on a stage that is a multiple of this always drops a key of at least `milestoneMinTier`. */
+    milestoneEvery: number;
+    milestoneMinTier: number;
+    /** Lowest key tier dropped by a Realm Guardian and by a crystal mimic. */
+    guardianMinTier: number;
+    crystalMimicMinTier: number;
+  };
   specials: {
     /** Chance that a regular spawn is a special encounter. */
     spawnChance: number;
+    /** Separate, much lower chance that a regular spawn is a Mimic Chest. */
+    mimicChestChance: number;
+    mimicChestGoldMultiplier: number;
     /** Seconds a special encounter stays before fleeing with no reward. */
     fleeSeconds: number;
     hpMultiplier: number;
@@ -227,9 +238,6 @@ export const BALANCE: BalanceConfig = {
     regenPerLevel: 0.02,
   },
   equipment: {
-    regularDropChance: 0.03,
-    bossDropChance: 0.7,
-    milestoneEvery: 10,
     inventoryCap: 150,
     bossFragments: 1,
     fragmentsPerStages: 10,
@@ -242,8 +250,18 @@ export const BALANCE: BalanceConfig = {
     milestoneEvery: 10,
     maxLevel: 100,
   },
+  keys: {
+    regularChance: 0.07,
+    bossChance: 0.5,
+    milestoneEvery: 10,
+    milestoneMinTier: 1,
+    guardianMinTier: 2,
+    crystalMimicMinTier: 1,
+  },
   specials: {
     spawnChance: 0.02,
+    mimicChestChance: 0.006,
+    mimicChestGoldMultiplier: 30,
     fleeSeconds: 12,
     hpMultiplier: 3,
     gildedGoldMultiplier: 5,

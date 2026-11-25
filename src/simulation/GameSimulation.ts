@@ -6,7 +6,7 @@ import { FAMILIARS } from '../content/familiars';
 import { getArcadeDef, type ArcadeKind } from '../content/arcade';
 import { getPathNode, pathNodeCost } from '../content/paths';
 import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../content/achievements';
-import { getSpecialDef, SPECIAL_KINDS, type SpecialKind } from '../content/specials';
+import { getSpecialDef, RANDOM_SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
 import { RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
 import { getSlashTrail } from '../content/cosmetics';
@@ -39,7 +39,8 @@ import {
   skillPointsForRebirth,
   skillPointsSpent,
 } from '../systems/progression';
-import { createItem, craftCost, MAX_RARITY, rollsItemDrop, sellValue } from '../systems/equipment';
+import { createItem, craftCost, MAX_RARITY, rollChestRarity, rollKeyTier, sellValue } from '../systems/equipment';
+import { CHEST_TIERS } from '../content/chests';
 import {
   abilityGoldMultiplier,
   activeEffects,
@@ -114,6 +115,8 @@ export interface SimEvents {
   abilityUsed: { abilityId: string };
   abilityEnded: { abilityId: string };
   itemFound: { item: Item; overflow: boolean };
+  keyFound: { tier: number; total: number };
+  chestOpened: { tier: number; items: Item[] };
   /** Equipment, inventory or crafting changed; UI panels re-render from state. */
   loadoutChanged: Record<string, never>;
   /** Fired after any change the save system should checkpoint (purchases, stage clears, boss results). */
@@ -477,7 +480,7 @@ export class GameSimulation {
     this.recordQuest('kills', 1);
     this.events.emit('monsterKilled', { monster: m, gold: reward });
 
-    if (rollsItemDrop(this.rng, m.stage, m.isBoss, this.cfg)) this.grantItem(m.stage);
+    this.rollKeyDrop(m);
 
     if (m.isBoss) {
       s.boss = { active: false, timeLeft: 0, duration: 0 };
@@ -496,7 +499,7 @@ export class GameSimulation {
         this.events.emit('eggFound', { total: s.eggs });
         s.fragments = s.fragments.add(rg.fragments);
         s.realmCrystals = s.realmCrystals.add(rg.crystals);
-        this.grantItem(m.stage);
+        this.grantKey(this.cfg.keys.guardianMinTier);
       }
       this.advanceStage();
     } else if (s.bossFailed) {
@@ -515,10 +518,11 @@ export class GameSimulation {
     this.recordQuest('specials', 1);
     switch (kind) {
       case 'gildedMimic':
+      case 'mimicChest':
         break;
       case 'crystalMimic':
         s.realmCrystals = s.realmCrystals.add(sp.crystalMimicCrystals * Math.max(1, Math.floor(stage / 10)));
-        this.grantItem(stage);
+        this.grantKey(this.cfg.keys.crystalMimicMinTier);
         break;
       case 'riftWalker':
         for (let i = 0; i < sp.skipStages; i++) this.advanceStage();
@@ -616,16 +620,52 @@ export class GameSimulation {
     }
   }
 
-  private grantItem(stage: number): void {
+  /** Keys never drop during trials, which would otherwise be a way to farm them. */
+  private rollKeyDrop(m: MonsterState): void {
     const s = this.state;
-    const item = createItem({ uid: s.nextItemUid++, stage }, this.rng);
-    s.stats.itemsFound++;
-    if (item.rarity >= 2) s.stats.rareFinds++;
-    if (item.rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
-    const overflow = s.inventory.length >= this.cfg.equipment.inventoryCap;
-    if (!overflow) s.inventory.push(item);
-    this.events.emit('itemFound', { item, overflow });
+    if (s.trial) return;
+    const k = this.cfg.keys;
+    if (!m.isBoss) {
+      if (this.rng() < k.regularChance) this.grantKey(0);
+      return;
+    }
+    if (m.stage % k.milestoneEvery === 0) this.grantKey(k.milestoneMinTier);
+    else if (this.rng() < k.bossChance) this.grantKey(0);
+  }
+
+  private grantKey(minTier: number): void {
+    const s = this.state;
+    const tier = rollKeyTier(this.rng, minTier);
+    s.keys[tier] = (s.keys[tier] ?? 0) + 1;
+    this.events.emit('keyFound', { tier, total: s.keys[tier] });
+  }
+
+  /** Spends keys to open up to `count` chests of one tier. Stops early when keys or inventory room run out. */
+  openChest(tier: number, count = 1): Item[] {
+    const def = CHEST_TIERS[tier];
+    const s = this.state;
+    if (!def || !Number.isInteger(count) || count < 1 || s.trial) return [];
+    const room = this.cfg.equipment.inventoryCap - s.inventory.length;
+    const opens = Math.min(count, Math.floor((s.keys[tier] ?? 0) / def.keysRequired), room);
+    if (opens < 1) return [];
+    const items: Item[] = [];
+    const itemStage = Math.max(1, s.highestStage);
+    for (let i = 0; i < opens; i++) {
+      s.keys[tier] -= def.keysRequired;
+      const item = createItem({ uid: s.nextItemUid++, stage: itemStage, rarity: rollChestRarity(this.rng, def) }, this.rng);
+      s.inventory.push(item);
+      items.push(item);
+      s.stats.itemsFound++;
+      s.stats.chestsOpened++;
+      if (item.rarity >= 2) s.stats.rareFinds++;
+      if (item.rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
+      s.fragments = s.fragments.add(def.fragments);
+      this.events.emit('itemFound', { item, overflow: false });
+    }
+    this.events.emit('chestOpened', { tier, items });
     this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'chest' });
+    return items;
   }
 
   private advanceStage(): void {
@@ -1148,8 +1188,9 @@ export class GameSimulation {
 
   private rollSpecial(): SpecialKind | null {
     const multiplier = activeSeason(this.clock())?.specialChanceMultiplier ?? 1;
+    if (this.rng() < this.cfg.specials.mimicChestChance * multiplier) return 'mimicChest';
     if (this.rng() >= this.cfg.specials.spawnChance * multiplier) return null;
-    return SPECIAL_KINDS[Math.floor(this.rng() * SPECIAL_KINDS.length) % SPECIAL_KINDS.length];
+    return RANDOM_SPECIAL_KINDS[Math.floor(this.rng() * RANDOM_SPECIAL_KINDS.length) % RANDOM_SPECIAL_KINDS.length];
   }
 
   private spawnRegular(spawnSeconds: number): void {
@@ -1176,7 +1217,7 @@ export class GameSimulation {
       hp,
       phase: 'spawning',
       phaseTimer: spawnSeconds,
-      goldReward: special === 'gildedMimic' ? goldReward.mul(this.cfg.specials.gildedGoldMultiplier) : goldReward,
+      goldReward: special === 'gildedMimic' ? goldReward.mul(this.cfg.specials.gildedGoldMultiplier) : special === 'mimicChest' ? goldReward.mul(this.cfg.specials.mimicChestGoldMultiplier) : goldReward,
       rewarded: false,
       special,
       fleeTimer: special ? this.cfg.specials.fleeSeconds : 0,

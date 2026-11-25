@@ -36,6 +36,9 @@ export const ICONS = {
   crystal: svg(
     '<path fill="#6ff3ff" d="m12 2 6 6.5L12 22 6 8.5z"/><path fill="#c6fbff" d="M12 2 6 8.5h12z" opacity=".8"/><path fill="#2a8fb0" d="M12 22 18 8.5h-6z" opacity=".6"/><path fill="none" stroke="#0b3a4a" stroke-width="1.1" d="m12 2 6 6.5L12 22 6 8.5z"/>',
   ),
+  key: svg(
+    '<circle cx="8" cy="8.5" r="4.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path fill="currentColor" d="M11.2 11.6 20.5 21l-1.7 1.7-1.7-1.7-1.3 1.3-1.6-1.6 1.3-1.3-1.2-1.2-1.3 1.3L9.6 13.2z" opacity=".95"/>',
+  ),
   settings: svg(
     '<path fill="currentColor" d="m13.8 2 .5 2.4c.7.2 1.3.6 1.9 1l2.3-.8 1.8 3.1-1.8 1.6a7 7 0 0 1 0 2.2l1.8 1.6-1.8 3.1-2.3-.8c-.6.4-1.2.8-1.9 1l-.5 2.6h-3.6l-.5-2.6c-.7-.2-1.3-.6-1.9-1l-2.3.8-1.8-3.1 1.8-1.6a7 7 0 0 1 0-2.2L3.7 7.7l1.8-3.1 2.3.8c.6-.4 1.2-.8 1.9-1L10.2 2Zm-1.8 6.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z"/>',
   ),

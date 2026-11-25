@@ -49,7 +49,7 @@ locked and labelled with the phase they arrive in.
 | Automatic companion attacks    | Done   | Per-companion strike timers; damage queued until a monster is alive |
 | Companion milestone passives   | Done   | Passive bonuses at levels 10, 25, 50, 100, 250 |
 | Equipment inventory            | Done   | 5 slots, 18 item bases, 7 rarities, primary and secondary stats, lock, sell, filter, sort |
-| Equipment drops                | Done   | Regular monsters sometimes drop; bosses drop more often; milestone bosses always |
+| Loot chests                    | Done   | Monsters drop tiered keys (Wooden to Celestial); each tier opens a chest with its own rarity table, opened by hand in the Gear tab. Monsters no longer drop gear directly |
 | Crafting                       | Done   | Boss fragments forge a random item of a chosen rarity |
 | Set bonuses                    | Done   | 2 sets (Dawnforged, Moonwoven) active when every slot holds a set piece |
 | Active abilities and mana      | Done   | Rally Cry, Keen Eye, Frenzy, Treasure Sense; mana regenerates with guardian level |

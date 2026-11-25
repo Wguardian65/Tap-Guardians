@@ -2,6 +2,7 @@ import { BALANCE } from '../config/balance';
 import { skillPointsSpent } from '../systems/progression';
 import { ARCADE_KINDS, type ArcadeKind } from '../content/arcade';
 import { getAbilityDef } from '../content/abilities';
+import { CHEST_TIERS } from '../content/chests';
 import { getFamiliarDef } from '../content/familiars';
 import { getPathNode } from '../content/paths';
 import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
@@ -31,7 +32,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -64,7 +65,7 @@ export interface SaveTrial {
 }
 
 /** Serialized, versioned shape. Large numbers are stored as strings so nothing passes through float64. */
-export interface SaveDataV7 extends SaveRunFields {
+export interface SaveDataV8 extends SaveRunFields {
   nextItemUid: number;
   realmCrystals: string;
   fragments: string;
@@ -72,6 +73,7 @@ export interface SaveDataV7 extends SaveRunFields {
   familiars: Record<string, number>;
   equippedFamiliar: string | null;
   eggs: number;
+  keys: number[];
   paths: Record<string, number>;
   skillPointsEarned: number;
   arcade: { energy: number; best: Record<ArcadeKind, number>; plays: number };
@@ -93,6 +95,7 @@ export interface SaveDataV7 extends SaveRunFields {
     itemsFound: number;
     rareFinds: number;
     itemsCrafted: number;
+    chestsOpened: number;
     companionStrikes: number;
     abilitiesUsed: number;
     familiarStrikes: number;
@@ -139,7 +142,7 @@ function toSaveRun(run: RunFields): SaveRunFields {
   };
 }
 
-export function toSaveData(state: GameState): SaveDataV7 {
+export function toSaveData(state: GameState): SaveDataV8 {
   return {
     ...toSaveRun(state),
     nextItemUid: state.nextItemUid,
@@ -164,6 +167,7 @@ export function toSaveData(state: GameState): SaveDataV7 {
     familiars: { ...state.familiars },
     equippedFamiliar: state.equippedFamiliar,
     eggs: state.eggs,
+    keys: [...state.keys],
     paths: { ...state.paths },
     skillPointsEarned: state.skillPointsEarned,
     arcade: { energy: state.arcade.energy, best: { ...state.arcade.best }, plays: state.arcade.plays },
@@ -184,6 +188,7 @@ export function toSaveData(state: GameState): SaveDataV7 {
       itemsFound: state.stats.itemsFound,
       rareFinds: state.stats.rareFinds,
       itemsCrafted: state.stats.itemsCrafted,
+      chestsOpened: state.stats.chestsOpened,
       companionStrikes: state.stats.companionStrikes,
       abilitiesUsed: state.stats.abilitiesUsed,
       familiarStrikes: state.stats.familiarStrikes,
@@ -308,7 +313,18 @@ export const MIGRATIONS: Record<number, Migration> = {
     }
     return out;
   },
+  /** Equipment now comes from chests opened with keys, so older saves start with an empty key ring. */
+  7: (data) => ({
+    ...data,
+    keys: CHEST_TIERS.map(() => 0),
+    stats: { ...(isObj(data.stats) ? data.stats : {}), chestsOpened: 0 },
+  }),
 };
+
+function decodeKeys(raw: unknown): number[] {
+  if (!Array.isArray(raw) || raw.length !== CHEST_TIERS.length) throw new SaveError('Invalid keys');
+  return raw.map((v, i) => int(v, `keys.${i}`, 0, 1_000_000_000));
+}
 
 const RETIRED_STATS: Record<string, string> = { shardGain: 'goldGain', relicPower: 'allDamage' };
 
@@ -627,6 +643,7 @@ export function decodeSave(
   }
   state.equippedFamiliar = data.equippedFamiliar as string | null;
   state.eggs = int(data.eggs, 'eggs', 0, 1_000_000);
+  state.keys = decodeKeys(data.keys);
   state.paths = decodePaths(data.paths);
   state.arcade = decodeArcade(data.arcade);
   state.skillPointsEarned = int(data.skillPointsEarned, 'skillPointsEarned', 0, 1_000_000_000);
@@ -654,6 +671,7 @@ export function decodeSave(
     itemsFound: int(stats.itemsFound, 'stats.itemsFound', 0),
     rareFinds: int(stats.rareFinds, 'stats.rareFinds', 0),
     itemsCrafted: int(stats.itemsCrafted, 'stats.itemsCrafted', 0),
+    chestsOpened: int(stats.chestsOpened, 'stats.chestsOpened', 0),
     companionStrikes: int(stats.companionStrikes, 'stats.companionStrikes', 0),
     abilitiesUsed: int(stats.abilitiesUsed, 'stats.abilitiesUsed', 0),
     familiarStrikes: int(stats.familiarStrikes, 'stats.familiarStrikes', 0),

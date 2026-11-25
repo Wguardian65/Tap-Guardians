@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { getMonsterDef } from '../../content/monsters';
+import { getSpecialDef, specialArtDef } from '../../content/specials';
+import type { MonsterDef } from '../../content/types';
 import { REALMS } from '../../content/realms';
 import { GuardianActor } from '../../rendering/actors/GuardianActor';
 import { MonsterActor } from '../../rendering/actors/MonsterActor';
@@ -25,17 +27,21 @@ export class GalleryScene extends Phaser.Scene {
     const rs = this.registry.get('renderScale') as number;
     this.cameras.main.setOrigin(0, 0).setZoom(rs).setBackgroundColor('#1a1426');
     const params = new URLSearchParams(location.search);
+    const mimic = params.get('gallery') === 'mimic';
     const realm = REALMS[Math.max(0, Math.min(REALMS.length - 1, Number(params.get('gallery')) || 0))];
-    const ids = [...realm.monsters, realm.boss];
+    const mimicDef = getSpecialDef('mimicChest');
+    const defs: MonsterDef[] =
+      mimic && mimicDef
+        ? REALMS.map((r) => ({ ...specialArtDef(getMonsterDef(r.monsters[0]), mimicDef), name: `${r.name} Mimic` }))
+        : [...realm.monsters, realm.boss].map((id) => getMonsterDef(id));
     const w = 720;
     const h = this.scale.height / rs;
-    this.add.text(20, 16, `${realm.name} — temporary procedural art`, { fontFamily: 'Cinzel', fontSize: '26px', color: '#ffe39a' }).setResolution(rs);
+    this.add.text(20, 16, `${mimic ? 'Mimic Chests' : realm.name} — temporary procedural art`, { fontFamily: 'Cinzel', fontSize: '26px', color: '#ffe39a' }).setResolution(rs);
     const cols = 2;
-    const rows = 3;
+    const rows = Math.ceil(defs.length / cols);
     const cellW = w / cols;
     const cellH = (h - 70) / rows;
-    ids.forEach((id, i) => {
-      const def = getMonsterDef(id);
+    defs.forEach((def, i) => {
       const cx = cellW * (i % cols) + cellW / 2;
       const ground = 70 + cellH * (Math.floor(i / cols) + 1) - 30;
       const a = new MonsterActor(this, def, i, cx, ground);

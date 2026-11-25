@@ -1,7 +1,10 @@
 import type { MonsterDef, MonsterPalette } from './types';
 
-export const SPECIAL_KINDS = ['gildedMimic', 'crystalMimic', 'riftWalker', 'manaWraith', 'timePhantom', 'relicKeeper'] as const;
+export const SPECIAL_KINDS = ['gildedMimic', 'crystalMimic', 'riftWalker', 'manaWraith', 'timePhantom', 'relicKeeper', 'mimicChest'] as const;
 export type SpecialKind = (typeof SPECIAL_KINDS)[number];
+
+/** Specials that can appear from the ordinary special roll. The Mimic Chest has its own, much rarer, roll. */
+export const RANDOM_SPECIAL_KINDS = SPECIAL_KINDS.filter((k) => k !== 'mimicChest');
 
 export interface SpecialDef {
   id: SpecialKind;
@@ -62,6 +65,14 @@ export const SPECIALS: SpecialDef[] = [
     palette: { primary: '#5a2a18', secondary: '#e0b070', dark: '#2a120a', accent: '#ffdf7a', eye: '#fff5d6' },
     scale: 1.12,
   },
+  {
+    id: 'mimicChest',
+    name: 'Mimic Chest',
+    reward: 'A huge pile of extra gold',
+    lore: 'A treasure chest that bites. It hoards every coin it has ever swallowed, so make it cough them up before it runs off.',
+    palette: { primary: '#7a4a24', secondary: '#e6b85c', dark: '#2a1408', accent: '#ffd45a', eye: '#ffffff' },
+    scale: 1,
+  },
 ];
 
 export function getSpecialDef(id: string): SpecialDef | undefined {
@@ -70,6 +81,16 @@ export function getSpecialDef(id: string): SpecialDef | undefined {
 
 /** The realm monster's silhouette, recoloured and enlarged so the special stands out. */
 export function specialArtDef(base: MonsterDef, special: SpecialDef): MonsterDef {
+  if (special.id === 'mimicChest') {
+    return {
+      ...base,
+      id: `special:${special.id}:${base.realmId}`,
+      archetype: 'chest',
+      features: [],
+      palette: { ...special.palette, primary: base.palette.primary, accent: base.palette.accent },
+      scale: special.scale,
+    };
+  }
   return {
     ...base,
     id: `special:${special.id}:${base.id}`,

@@ -65,7 +65,7 @@ describe('special monsters', () => {
     const arts = SPECIALS.map((s) => specialArtDef(base, s));
     expect(new Set(arts.map((a) => a.id)).size).toBe(SPECIALS.length);
     for (const [i, art] of arts.entries()) {
-      expect(art.palette.primary).toBe(SPECIALS[i].palette.primary);
+      if (SPECIALS[i].id !== 'mimicChest') expect(art.palette.primary).toBe(SPECIALS[i].palette.primary);
       expect(getSpecialDef(SPECIALS[i].id)?.name).toBe(SPECIALS[i].name);
     }
   });
@@ -163,7 +163,7 @@ describe('save format v4', () => {
     expect(restored.stats.legendaryFinds).toBe(2);
     expect(restored.stats.specialsDefeated).toBe(3);
     expect(restored.stats.questsCompleted).toBe(4);
-    expect(SAVE_VERSION).toBe(7);
+    expect(SAVE_VERSION).toBe(8);
   });
 
   it('migrates a v3 save with empty Journal progress', () => {

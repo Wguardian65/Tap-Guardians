@@ -9,7 +9,7 @@ import type { ArcadeKind } from '../content/arcade';
 import type { TrialKind } from '../content/trials';
 import type { StorageAdapter } from '../persistence/storage';
 import { GameSimulation, type ArcadeReward, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
-import { createInitialState, type Settings } from '../simulation/state';
+import { createInitialState, type Item, type Settings } from '../simulation/state';
 
 export interface ControllerEvents {
   settingsChanged: { settings: Settings };
@@ -236,6 +236,16 @@ export class GameController {
     const ok = this.sim.craftItem(rarity);
     this.audio.play(ok ? 'discovery' : 'denied');
     return ok;
+  }
+
+  openChest(tier: number, count = 1): Item[] {
+    const items = this.sim.openChest(tier, count);
+    if (items.length === 0) {
+      this.audio.play('denied');
+      return items;
+    }
+    this.audio.play(items.some((i) => i.rarity >= 4) ? 'discovery' : 'coin');
+    return items;
   }
 
   updateSettings(patch: Partial<Settings>): void {
