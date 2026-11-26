@@ -1387,3 +1387,19 @@ input:focus-visible {
 .music-styles {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+
+.track-select {
+  width: 100%;
+  min-height: 2.6em;
+  padding: 0.3em 0.6em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.5em;
+  background: rgba(0, 0, 0, 0.45);
+  font-family: var(--font-ui);
+  font-size: 0.95em;
+  color: #fff;
+}
+
+.track-select:disabled {
+  opacity: 0.5;
+}

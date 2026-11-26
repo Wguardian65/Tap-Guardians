@@ -18,7 +18,7 @@ from Tap Titans or any other commercial game.
 | Slash trails (6) | `src/content/cosmetics.ts` | Tinted slash effect with a colour per trail; no separate art | Original, project code. **Temporary placeholder art** |
 | Interface icons | `src/ui/icons.ts` | Hand-written inline SVG | Original, project code. **Temporary**, to be replaced by production UI art |
 | App icons | `public/favicon-v2.png`, `apple-touch-icon-v2.png`, `icon-192-v2.png`, `icon-512-v2.png` | Supplied by the project owner (Tap Guardians logo) | Project-owned |
-| Sound effects, tap sounds and music styles | `src/audio/AudioEngine.ts`, `src/audio/musicStyles.ts`, `src/audio/tapSounds.ts` | Synthesized at runtime with Web Audio; no recordings or samples | Original, project code. No third-party audio, so no copyright or attribution obligations. **Temporary placeholder audio** |
+| Sound effects, tap sounds, music styles and the 16 songs (`src/audio/songs.ts`) | `src/audio/AudioEngine.ts`, `src/audio/musicStyles.ts`, `src/audio/tapSounds.ts` | Synthesized at runtime with Web Audio; no recordings or samples | Original, project code. No third-party audio, so no copyright or attribution obligations. **Temporary placeholder audio** |
 | Cinzel font | `@fontsource/cinzel` | Google Fonts via Fontsource, self-hosted | SIL Open Font License 1.1 |
 | Lilita One font | `@fontsource/lilita-one` | Google Fonts via Fontsource, self-hosted | SIL Open Font License 1.1 |
 

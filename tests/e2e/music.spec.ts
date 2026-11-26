@@ -35,7 +35,7 @@ test.describe('music', () => {
     });
   });
 
-  for (const style of ['realm', 'chiptune', 'calm', 'musicbox']) {
+  for (const style of ['realm', 'chiptune', 'calm', 'musicbox', 'orchestra', 'synthwave', 'lofi', 'organ']) {
     test(`${style} is audible and never clips`, async ({ page }) => {
       await openGame(page);
       await page.getByTestId('open-settings').click();
@@ -58,4 +58,39 @@ test.describe('music', () => {
       expect(rmsSum / n).toBeGreaterThan(0.002);
     });
   }
+
+  for (const [style, track] of [['orchestra', 'anthem'], ['synthwave', 'chase'], ['lofi', 'twilight'], ['organ', 'abyss'], ['realm', 'forge']]) {
+    test(`track ${track} on ${style} is audible, never clips and is saved`, async ({ page }) => {
+      await openGame(page);
+      await page.getByTestId('open-settings').click();
+      await page.getByTestId(`music-style-${style}`).click();
+      await page.getByTestId('music-track').selectOption(track);
+      expect(await page.getByTestId('music-track').inputValue()).toBe(track);
+      await page.keyboard.press('Escape');
+      await page.mouse.click(10, 10);
+      await page.waitForFunction(() => !!window.__level);
+      let peak = 0;
+      let rmsSum = 0;
+      let n = 0;
+      for (let i = 0; i < 60; i++) {
+        await page.waitForTimeout(150);
+        const l = await page.evaluate(() => window.__level!.read());
+        peak = Math.max(peak, l.peak);
+        rmsSum += l.rms;
+        n++;
+      }
+      console.log(`LEVEL ${style}/${track} peak=${peak.toFixed(3)} avgRms=${(rmsSum / n).toFixed(4)}`);
+      expect(peak).toBeLessThan(1);
+      expect(rmsSum / n).toBeGreaterThan(0.002);
+    });
+  }
+
+  test('the track picker is disabled for styles that play generated notes', async ({ page }) => {
+    await openGame(page);
+    await page.getByTestId('open-settings').click();
+    await page.getByTestId('music-style-calm').click();
+    await expect(page.getByTestId('music-track')).toBeDisabled();
+    await page.getByTestId('music-style-organ').click();
+    await expect(page.getByTestId('music-track')).toBeEnabled();
+  });
 });

@@ -78,8 +78,15 @@ describe('composed songs', () => {
     }
   });
 
+  it('gives every song a unique name and a hint', () => {
+    const names = Object.values(SONGS).map((x) => x.name);
+    expect(new Set(names).size).toBe(names.length);
+    for (const song of Object.values(SONGS)) expect(song.hint.length, song.id).toBeGreaterThan(10);
+  });
+
   it('assigns a real song to every realm', () => {
     for (const realm of REALMS) expect(isSongId(realm.music.song), realm.id).toBe(true);
-    expect(new Set(REALMS.map((r) => r.music.song)).size).toBe(SONG_IDS.length);
+    expect(new Set(REALMS.map((r) => r.music.song)).size).toBe(6);
+    expect(SONG_IDS.length).toBeGreaterThanOrEqual(16);
   });
 });

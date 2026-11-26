@@ -8,7 +8,23 @@
  *   'a', 'b', 'c' the degrees just below the key note (-1, -2, -3).
  * Bass notation: '0' chord root, '5' chord fifth, '8' chord root an octave up. Drums: 'x' hit, '.' rest.
  */
-export type SongId = 'march' | 'lullaby' | 'drive' | 'shimmer' | 'dirge' | 'bounce';
+export type SongId =
+  | 'march'
+  | 'lullaby'
+  | 'drive'
+  | 'shimmer'
+  | 'dirge'
+  | 'bounce'
+  | 'anthem'
+  | 'ballad'
+  | 'chase'
+  | 'dawn'
+  | 'forge'
+  | 'voyage'
+  | 'twilight'
+  | 'siege'
+  | 'jubilee'
+  | 'abyss';
 
 export const SONG_BARS = 16;
 export const STEPS_PER_BAR = 16;
@@ -16,6 +32,8 @@ export const STEPS_PER_BAR = 16;
 export interface Song {
   id: SongId;
   name: string;
+  /** One line shown in Settings under the track picker. */
+  hint: string;
   /** Multiplies the realm's tempo so slow realms can still carry an energetic song. */
   tempoScale: number;
   /** Chord roots as scale degrees: four bars for the first phrase, four for the second. */
@@ -36,6 +54,7 @@ export const SONGS: Record<SongId, Song> = {
   march: {
     id: 'march',
     name: 'Banner March',
+    hint: 'Marching drums and a bold horn-like theme',
     tempoScale: 1.45,
     chords: [0, 5, 3, 4, 0, 3, 5, 4],
     phrases: [
@@ -52,6 +71,7 @@ export const SONGS: Record<SongId, Song> = {
   lullaby: {
     id: 'lullaby',
     name: 'Moonlit Drift',
+    hint: 'Slow and dreamy, with no drums at first',
     tempoScale: 1,
     chords: [0, 2, 3, 0, 5, 3, 4, 0],
     phrases: [
@@ -68,6 +88,7 @@ export const SONGS: Record<SongId, Song> = {
   drive: {
     id: 'drive',
     name: 'Stormrunner',
+    hint: 'Fast and driving, built for racing through monsters',
     tempoScale: 1.4,
     chords: [0, 0, 5, 6, 0, 3, 5, 4],
     phrases: [
@@ -84,6 +105,7 @@ export const SONGS: Record<SongId, Song> = {
   shimmer: {
     id: 'shimmer',
     name: 'Crystal Tide',
+    hint: 'Light, flowing arpeggios like moving water',
     tempoScale: 1.3,
     chords: [0, 5, 3, 4, 0, 2, 3, 4],
     phrases: [
@@ -100,6 +122,7 @@ export const SONGS: Record<SongId, Song> = {
   dirge: {
     id: 'dirge',
     name: 'Hollow Crown',
+    hint: 'Slow and heavy, a funeral march for a fallen crown',
     tempoScale: 1.15,
     chords: [0, 5, 0, 6, 3, 5, 6, 0],
     phrases: [
@@ -116,6 +139,7 @@ export const SONGS: Record<SongId, Song> = {
   bounce: {
     id: 'bounce',
     name: 'Sunward Road',
+    hint: 'Cheerful and bouncy, made for walking a long road',
     tempoScale: 1.35,
     chords: [0, 3, 4, 0, 5, 3, 4, 0],
     phrases: [
@@ -128,6 +152,176 @@ export const SONGS: Record<SongId, Song> = {
     snare: '....x.......x...',
     hat: 'x.x.x.x.x.x.x.xx',
     ring: 2,
+  },
+  anthem: {
+    id: 'anthem',
+    name: 'Rising Heroes',
+    hint: 'Heroic and rising, the big moment before a boss',
+    tempoScale: 1.3,
+    chords: [0, 4, 5, 3, 3, 4, 0, 4],
+    phrases: [
+      ['0--4--7-7--9--7-', '6--4--6-4--6--8-', '5--7--9-7--5--7-', '5--3--5-3-----2-'],
+      ['3--5--7-5--7--9-', '4--6--8-6--4--6-', '7--9--7-4--2--4-', '6-------4-----6-'],
+    ],
+    endings: ['5--7--9-7-9-7-5-', '6--8--9-8--6--4-'],
+    bass: '0.0.8.0.0.0.8.5.',
+    kick: 'x.....x.x.....x.',
+    snare: '....x.......x...',
+    hat: 'x.x.x.x.x.x.x.x.',
+    ring: 2,
+  },
+  ballad: {
+    id: 'ballad',
+    name: 'Ember Hearth',
+    hint: 'Warm and slow, like a campfire after the fight',
+    tempoScale: 0.95,
+    chords: [0, 5, 3, 4, 3, 1, 4, 0],
+    phrases: [
+      ['4-----2-0-------', '5-----7-5-----2-', '5-----3-5-----7-', '6-------4-------'],
+      ['3-----5-7-----5-', '5-----3-1-----3-', '4-----6-8-----6-', '7---------------'],
+    ],
+    endings: ['6---4---1---4---', '4---2---0-------'],
+    bass: '0.....5.0.....5.',
+    kick: 'x.....x.........',
+    snare: '................',
+    hat: '..x...x...x...x.',
+    ring: 4,
+  },
+  chase: {
+    id: 'chase',
+    name: 'Night Chase',
+    hint: 'Fast minor-key runs over a pounding beat',
+    tempoScale: 1.5,
+    chords: [0, 6, 5, 6, 0, 3, 4, 4],
+    phrases: [
+      ['0.2.4.2.0.2.4.7.', '6.1.3.1.6.1.3.1.', '5.7.9.7.5.7.9.7.', '6.8.6.1.3.1.6.8.'],
+      ['4.7.9.7.4.2.0.2.', '5.7.5.3.5.7.9.7.', '6.8.6.4.6.8.6.4.', '4.6.8.9.8.6.4.6.'],
+    ],
+    endings: ['6.8.9.8.6.4.3.1.', '8.6.4.6.8.9.8.9.'],
+    bass: '0.0.8.0.0.0.8.0.',
+    kick: 'x...x...x...x...',
+    snare: '....x.......x..x',
+    hat: 'x.x.x.x.x.x.x.xx',
+    ring: 2,
+  },
+  dawn: {
+    id: 'dawn',
+    name: 'Dawnlight',
+    hint: 'Calm and hopeful, the sun coming up over the realm',
+    tempoScale: 1.1,
+    chords: [0, 3, 4, 0, 5, 3, 4, 0],
+    phrases: [
+      ['0---2---4---7---', '5---3---5---7---', '6---4---6---8---', '7---4-2-0-------'],
+      ['5---7---9---7---', '5---3---0---3---', '6---8---6---4---', '7-------4-------'],
+    ],
+    endings: ['7---9---7---4---', '9---7---4---2---'],
+    bass: '0.......0...5...',
+    kick: 'x.......x.......',
+    snare: '........x.......',
+    hat: '..x...x...x...x.',
+    ring: 4,
+  },
+  forge: {
+    id: 'forge',
+    name: 'Anvil Chorus',
+    hint: 'Heavy, hammering rhythm with a stubborn melody',
+    tempoScale: 1.2,
+    chords: [0, 0, 6, 5, 0, 3, 6, 5],
+    phrases: [
+      ['0..0..0.2..4..2.', '0..0..0.4..2..0.', '6..6..6.1..3..1.', '5..5..5.0..2..0.'],
+      ['4..4..4.2..0..2.', '3..3..3.5..7..5.', '6..6..6.8..6..3.', '5..7..9.7..5..2.'],
+    ],
+    endings: ['5..7..9.7..5..0.', '9..7..5.7..9..7.'],
+    bass: '0..0..0.0.0.0.5.',
+    kick: 'x..x..x.x..x..x.',
+    snare: '....x.......x...',
+    hat: 'x...x...x...x...',
+    ring: 2,
+  },
+  voyage: {
+    id: 'voyage',
+    name: 'Open Sea',
+    hint: 'A rolling, lilting tune for long journeys',
+    tempoScale: 1.25,
+    chords: [0, 4, 5, 3, 3, 1, 4, 0],
+    phrases: [
+      ['4..2..0..2..4..7', '6..4..6..8..6..4', '5..7..9..7..5..0', '5..3..5..7..5..3'],
+      ['3..5..7..5..3..5', '1..3..5..3..1..3', '4..6..8..6..4..6', '7..4..2..4..0..2'],
+    ],
+    endings: ['5..7..9..7..5..3', '7..9..7..4..2..0'],
+    bass: '0..0..5..0..5...',
+    kick: 'x.....x..x..x...',
+    snare: '........x.......',
+    hat: '..x..x..x..x..x.',
+    ring: 5,
+  },
+  twilight: {
+    id: 'twilight',
+    name: 'Twilight Garden',
+    hint: 'Relaxed and sleepy, easy to leave on for hours',
+    tempoScale: 0.9,
+    chords: [0, 2, 5, 3, 1, 4, 0, 0],
+    phrases: [
+      ['4-------2-0-----', '4-----6-4-----2-', '5-----7---5---2-', '5---3---0-------'],
+      ['3-----5-3-----1-', '6-----4-6-----8-', '7---4---2-------', '4---2---0-------'],
+    ],
+    endings: ['5---3-5-7-------', '4-----7-9-----7-'],
+    bass: '0......0..5.....',
+    kick: 'x.......x.x.....',
+    snare: '....x.......x...',
+    hat: 'x.x.x.x.x.x.x.x.',
+    ring: 4,
+  },
+  siege: {
+    id: 'siege',
+    name: 'Iron Siege',
+    hint: 'Slow, stomping and grim, a wall of drums',
+    tempoScale: 1.1,
+    chords: [0, 6, 5, 4, 0, 5, 6, 0],
+    phrases: [
+      ['0-----0-2-----4-', '6-----6-1-----3-', '5-----5-0-----2-', '4---6---4-------'],
+      ['7-----4-2-----4-', '5-----7-9-----7-', '6-----8-6-----3-', '7-------4---2---'],
+    ],
+    endings: ['4---6---8---6---', '7-----9-7-----4-'],
+    bass: '0...0...0...5...',
+    kick: 'x...x...x...x...',
+    snare: '........x.......',
+    hat: '................',
+    ring: 3,
+  },
+  jubilee: {
+    id: 'jubilee',
+    name: 'Festival Lights',
+    hint: 'Bright and playful, with a lot of notes',
+    tempoScale: 1.4,
+    chords: [0, 3, 0, 4, 5, 3, 4, 0],
+    phrases: [
+      ['4.2.4.7.9.7.4.2.', '5.3.5.7.5.3.5.0.', '7.4.7.9.7.4.2.4.', '6.4.6.8.6.4.6.1.'],
+      ['5.7.9.7.5.7.5.2.', '3.5.7.5.3.5.7.5.', '4.6.8.6.4.6.8.9.', '7.9.7.4.2.4.7.4.'],
+    ],
+    endings: ['6.8.9.8.6.4.6.8.', '9.7.9.7.4.2.0...'],
+    bass: '0.0...0.0.0...5.',
+    kick: 'x...x...x...x...',
+    snare: '....x.......x...',
+    hat: 'x.x.x.x.x.x.x.xx',
+    ring: 2,
+  },
+  abyss: {
+    id: 'abyss',
+    name: 'Abyssal Hymn',
+    hint: 'Deep and still, long notes that echo',
+    tempoScale: 0.85,
+    chords: [0, 5, 6, 3, 0, 4, 5, 0],
+    phrases: [
+      ['0-------4-------', '5-------2-------', '6-------3-------', '5-------0-------'],
+      ['4-------2-------', '6-------4-------', '7-------5-------', '4-------0-------'],
+    ],
+    endings: ['5-----3-0---2-0-', '4-----2-0-------'],
+    bass: '0.......5.......',
+    kick: 'x...............',
+    snare: '................',
+    hat: '................',
+    ring: 6,
   },
 };
 

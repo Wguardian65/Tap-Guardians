@@ -8,7 +8,8 @@ import { BUY_MODES, isRealmGuardianStage, type BuyMode } from '../economy/formul
 import type { GameController } from '../game/GameController';
 import type { OfflineReport } from '../simulation/GameSimulation';
 import type { Settings } from '../simulation/state';
-import { MUSIC_STYLES, isMusicStyleId } from '../audio/musicStyles';
+import { MUSIC_STYLES, VOICINGS, isMusicStyleId, isMusicTrackId } from '../audio/musicStyles';
+import { SONGS, SONG_IDS } from '../audio/songs';
 import { TAP_SOUNDS, isTapSound } from '../audio/tapSounds';
 import { ScreenOverlay } from './ScreenOverlay';
 import type { IconName } from './icons';
@@ -475,6 +476,15 @@ export class GameUI implements UiBridge {
       ),
     );
     r.musicStyleHint = h('p', { class: 'setting-hint tap-sound-hint', id: 'music-style-hint', 'aria-live': 'polite' });
+    r.musicTrack = h(
+      'select',
+      { class: 'track-select', 'aria-label': 'Music track', 'aria-describedby': 'music-track-hint', 'data-testid': 'music-track' },
+      [
+        h('option', { value: 'auto' }, ['Follow the realm (default)']),
+        ...SONG_IDS.map((id) => h('option', { value: id }, [SONGS[id].name])),
+      ],
+    );
+    r.musicTrackHint = h('p', { class: 'setting-hint tap-sound-hint', id: 'music-track-hint', 'aria-live': 'polite' });
     r.tapSounds = h(
       'div',
       { class: 'tap-sounds', role: 'radiogroup', 'aria-label': 'Tap sound', 'aria-describedby': 'tap-sound-hint' },
@@ -497,6 +507,7 @@ export class GameUI implements UiBridge {
         h('h3', {}, ['Sound']),
         slider('musicVolume', 'Music'),
         h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Music style']), r.musicStyles, r.musicStyleHint]),
+        h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Music track']), r.musicTrack, r.musicTrackHint]),
         slider('sfxVolume', 'Sound effects'),
         toggle('coinSound', 'Coin collect sound', 'The chime as coins are collected'),
         h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Tap sound']), r.tapSounds, r.tapSoundHint]),
@@ -790,6 +801,13 @@ export class GameUI implements UiBridge {
       this.syncSettings();
       c.audio.unlock();
     });
+    r.musicTrack.addEventListener('change', () => {
+      const id = (r.musicTrack as HTMLSelectElement).value;
+      if (!isMusicTrackId(id)) return;
+      c.updateSettings({ musicTrack: id });
+      this.syncSettings();
+      c.audio.unlock();
+    });
     r.tapSounds.addEventListener('click', (e) => {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-tap-sound]');
       const id = btn?.dataset.tapSound;
@@ -974,6 +992,18 @@ export class GameUI implements UiBridge {
       btn.setAttribute('aria-checked', String(btn.dataset.musicStyle === s.musicStyle));
     }
     setText(this.refs.musicStyleHint, MUSIC_STYLES.find((m) => m.id === s.musicStyle)?.hint ?? '');
+    const track = this.refs.musicTrack as HTMLSelectElement;
+    track.value = s.musicTrack;
+    const plays = Boolean(VOICINGS[s.musicStyle].composed);
+    track.disabled = !plays;
+    setText(
+      this.refs.musicTrackHint,
+      !plays
+        ? 'This style plays generated notes instead of songs. Choose another style to pick a track.'
+        : s.musicTrack === 'auto'
+          ? 'Each realm plays its own song. Pick one to hear it in every realm.'
+          : SONGS[s.musicTrack].hint,
+    );
     for (const btn of this.refs.tapSounds.querySelectorAll<HTMLButtonElement>('button')) {
       btn.setAttribute('aria-checked', String(btn.dataset.tapSound === s.tapSound));
     }

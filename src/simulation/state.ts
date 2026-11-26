@@ -9,7 +9,7 @@ import type { TrialKind } from '../content/trials';
 import type { ArcadeKind } from '../content/arcade';
 import { CHEST_TIERS } from '../content/chests';
 import { DEFAULT_SLASH_TRAIL } from '../content/cosmetics';
-import { DEFAULT_MUSIC_STYLE, type MusicStyleId } from '../audio/musicStyles';
+import { DEFAULT_MUSIC_STYLE, DEFAULT_MUSIC_TRACK, type MusicStyleId, type MusicTrackId } from '../audio/musicStyles';
 import { DEFAULT_TAP_SOUND, type TapSound } from '../audio/tapSounds';
 
 export interface Settings {
@@ -25,6 +25,8 @@ export interface Settings {
   notation: Notation;
   /** Style of the background music. */
   musicStyle: MusicStyleId;
+  /** Which song plays: 'auto' follows the realm, or one song everywhere. */
+  musicTrack: MusicTrackId;
   /** Sound played on each tap or hit. */
   tapSound: TapSound;
   autoBoss: boolean;
@@ -43,6 +45,7 @@ export function defaultSettings(): Settings {
     musicVolume: 0.45,
     notation: 'letters',
     musicStyle: DEFAULT_MUSIC_STYLE,
+    musicTrack: DEFAULT_MUSIC_TRACK,
     tapSound: DEFAULT_TAP_SOUND,
     autoBoss: true,
   };

@@ -2,6 +2,20 @@
  * Music styles. All of them are played by the same original Web Audio synthesizer, so none of them
  * uses a recording, a sample or a third-party tune: there is nothing to license or attribute.
  */
+import { isSongId, type SongId } from './songs';
+
+/** 'auto' follows the realm; any song id plays that song everywhere. */
+export type MusicTrackId = 'auto' | SongId;
+
+export const DEFAULT_MUSIC_TRACK: MusicTrackId = 'auto';
+
+export function isMusicTrackId(v: unknown): v is MusicTrackId {
+  return v === 'auto' || isSongId(v);
+}
+
+/** How the composed songs are voiced: the instrument set that plays the lead, bass and drums. */
+export type SongTimbre = 'soft' | 'chip' | 'orchestra' | 'synth' | 'lofi' | 'organ';
+
 export interface MusicVoicing {
   padWave: OscillatorType;
   /** Pad volume at rest and during boss fights. */
@@ -26,7 +40,7 @@ export interface MusicVoicing {
   /** Fixed scale to use instead of the realm's own. */
   scale?: number[];
   /** Plays the composed songs from songs.ts (melody, bass and drums) instead of random plucks. */
-  composed?: { timbre: 'soft' | 'chip'; tempo: [number, number] };
+  composed?: { timbre: SongTimbre; tempo: [number, number]; swing?: number };
 }
 
 export const MUSIC_STYLES = [
@@ -34,6 +48,10 @@ export const MUSIC_STYLES = [
   { id: 'calm', label: 'Calm drift', hint: 'Slow, soft pads with the occasional note' },
   { id: 'musicbox', label: 'Music box', hint: 'Gentle bell-like plucks over a faint pad' },
   { id: 'chiptune', label: 'Retro chiptune', hint: 'The same themes as retro square-wave chiptune' },
+  { id: 'orchestra', label: 'Orchestral', hint: 'Strings and brass with timpani, playing the composed songs' },
+  { id: 'synthwave', label: 'Synthwave', hint: 'Bright saw leads, pulsing bass and punchy drums' },
+  { id: 'lofi', label: 'Lo-fi chill', hint: 'Soft electric piano, a laid-back swing and mellow drums' },
+  { id: 'organ', label: 'Cathedral', hint: 'A pipe organ with a deep pedal bass and slow drums' },
 ] as const;
 
 export type MusicStyleId = (typeof MUSIC_STYLES)[number]['id'];
@@ -109,5 +127,69 @@ export const VOICINGS: Record<MusicStyleId, MusicVoicing> = {
     drums: true,
     scale: MAJOR_PENTATONIC_PLUS,
     composed: { timbre: 'chip', tempo: [1.06, 1.2] },
+  },
+  orchestra: {
+    padWave: 'sawtooth',
+    padGain: [0.05, 0.065],
+    padCutoff: [800, 1300],
+    arpWave: 'triangle',
+    arpGain: 0.09,
+    density: [0.45, 0.85],
+    arpOctave: 1,
+    arpDegrees: [0, 2, 4, 7, 9],
+    arpDecay: 3,
+    bell: false,
+    tempoScale: 1,
+    bossTempoScale: 1.4,
+    drums: true,
+    composed: { timbre: 'orchestra', tempo: [0.95, 1.12] },
+  },
+  synthwave: {
+    padWave: 'sawtooth',
+    padGain: [0.045, 0.06],
+    padCutoff: [1100, 1700],
+    arpWave: 'sawtooth',
+    arpGain: 0.07,
+    density: [0.6, 0.9],
+    arpOctave: 1,
+    arpDegrees: [0, 2, 4, 7, 9],
+    arpDecay: 1.6,
+    bell: false,
+    tempoScale: 1.1,
+    bossTempoScale: 1.4,
+    drums: true,
+    composed: { timbre: 'synth', tempo: [1.05, 1.22] },
+  },
+  lofi: {
+    padWave: 'triangle',
+    padGain: [0.06, 0.07],
+    padCutoff: [650, 900],
+    arpWave: 'sine',
+    arpGain: 0.08,
+    density: [0.3, 0.5],
+    arpOctave: 1,
+    arpDegrees: [0, 2, 4, 7],
+    arpDecay: 3,
+    bell: false,
+    tempoScale: 0.85,
+    bossTempoScale: 1.1,
+    drums: true,
+    composed: { timbre: 'lofi', tempo: [0.82, 0.98], swing: 0.3 },
+  },
+  organ: {
+    padWave: 'triangle',
+    padGain: [0.08, 0.095],
+    padCutoff: [900, 1400],
+    arpWave: 'sine',
+    arpGain: 0.07,
+    density: [0.2, 0.5],
+    arpOctave: 0,
+    arpDegrees: [0, 2, 4],
+    arpDecay: 4,
+    bell: false,
+    tempoScale: 0.9,
+    bossTempoScale: 1.2,
+    drums: true,
+    composed: { timbre: 'organ', tempo: [0.88, 1.05] },
   },
 };

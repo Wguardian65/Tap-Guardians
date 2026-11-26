@@ -2,6 +2,22 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.25.0] — 2026-11-26 — Music overhaul
+
+### Added
+
+- A **Music track** picker in Settings. Leave it on "Follow the realm" or choose any single song to hear in every
+  realm. The choice is saved and the song changes at the next bar.
+- 10 new songs (16 in total): Rising Heroes, Ember Hearth, Night Chase, Dawnlight, Anvil Chorus, Open Sea, Twilight
+  Garden, Iron Siege, Festival Lights and Abyssal Hymn. Every song has a short description and a harder boss remix.
+- 4 new music styles: Orchestral (strings, brass, timpani), Synthwave (saw leads, pulsing bass, punchy drums),
+  Lo-fi chill (electric piano with swing) and Cathedral (pipe organ with a pedal bass).
+
+### Notes
+
+- All music is still synthesized live in the browser with Web Audio. There are no recordings, samples or licensed
+  tracks. The Calm drift and Music box styles play generated notes, so the track picker is disabled for them.
+
 ## [0.24.4] — 2026-11-26 — New companion looks
 
 ### Changed

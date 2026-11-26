@@ -3,7 +3,7 @@
  * so there are no third-party audio assets to license. Frequently repeated sounds get small random
  * pitch variations to avoid fatigue.
  */
-import { DEFAULT_MUSIC_STYLE, VOICINGS, type MusicStyleId } from './musicStyles';
+import { DEFAULT_MUSIC_STYLE, DEFAULT_MUSIC_TRACK, VOICINGS, type MusicStyleId, type MusicTrackId, type SongTimbre } from './musicStyles';
 import { DEFAULT_TAP_SOUND, type TapSound } from './tapSounds';
 import { SONGS, STEPS_PER_BAR, barChord, isSongId, songStep, type Song, type SongEvent } from './songs';
 
@@ -49,6 +49,8 @@ export class AudioEngine {
   private schedulerId: number | null = null;
   private nextBeatTime = 0;
   private beat = 0;
+  private musicTrack: MusicTrackId = DEFAULT_MUSIC_TRACK;
+  private realmSong: Song = SONGS.march;
   private song: Song = SONGS.march;
   private bar = 0;
   private stepInBar = 0;
@@ -159,10 +161,27 @@ export class AudioEngine {
     this.chordIndex = 0;
   }
 
+  /** Picks the song that plays everywhere, or 'auto' to let each realm choose its own. */
+  setMusicTrack(id: MusicTrackId): void {
+    if (id === this.musicTrack) return;
+    this.musicTrack = id;
+    this.applySong();
+  }
+
+  /** The song that is playing now. */
+  get currentSong(): Song {
+    return this.song;
+  }
+
   setStyle(style: MusicStyle): void {
     this.style = style;
     this.chordIndex = 0;
-    const next = isSongId(style.song) ? SONGS[style.song] : SONGS.march;
+    this.realmSong = isSongId(style.song) ? SONGS[style.song] : SONGS.march;
+    this.applySong();
+  }
+
+  private applySong(): void {
+    const next = this.musicTrack !== 'auto' ? SONGS[this.musicTrack] : this.realmSong;
     if (next !== this.song) {
       this.song = next;
       this.restartAtBar = true;
@@ -337,9 +356,10 @@ export class AudioEngine {
       this.restartAtBar = false;
     }
     if (this.musicVolume > 0) {
-      const chip = v.composed.timbre === 'chip';
+      const timbre = v.composed.timbre;
       if (this.stepInBar === 0) this.playPad(barChord(this.song, this.bar), t, stepLen * STEPS_PER_BAR, 0);
-      for (const e of songStep(this.song, this.bar, this.stepInBar, this.boss)) this.playSongEvent(e, t, stepLen, chip);
+      const at = this.stepInBar % 2 === 1 ? t + stepLen * (v.composed.swing ?? 0) : t;
+      for (const e of songStep(this.song, this.bar, this.stepInBar, this.boss)) this.playSongEvent(e, at, stepLen, timbre);
     }
     this.stepInBar++;
     if (this.stepInBar >= STEPS_PER_BAR) {
@@ -348,96 +368,246 @@ export class AudioEngine {
     }
   }
 
-  private playSongEvent(e: SongEvent, t: number, stepLen: number, chip: boolean): void {
+  private playSongEvent(e: SongEvent, t: number, stepLen: number, timbre: SongTimbre): void {
     const bus = this.musicBus;
     if (!bus) return;
     const dur = e.steps * stepLen;
     switch (e.voice) {
       case 'lead':
-        this.leadNote(midiToHz(this.scaleNote(e.degree, chip ? 2 : 1)), t, dur, e.accent, chip);
+        this.leadNote(midiToHz(this.scaleNote(e.degree, timbre === 'chip' ? 2 : timbre === 'organ' ? 0 : 1)), t, dur, e.accent, timbre);
         break;
       case 'bass':
-        this.bassNote(midiToHz(this.scaleNote(e.degree, -1)), t, dur, e.accent, chip);
+        this.bassNote(midiToHz(this.scaleNote(e.degree, -1)), t, dur, e.accent, timbre);
         break;
       case 'kick':
-        this.tone('sine', chip ? 120 : 140, t, 0.002, 0.55 * e.accent, 0.16, bus, 42);
+        this.kickHit(t, e.accent, timbre);
         break;
       case 'snare':
-        this.noise(t, 0.13, 0.2 * e.accent, chip ? 'highpass' : 'bandpass', 2400, 1000, 0.9, bus);
-        if (!chip) this.tone('triangle', 200, t, 0.002, 0.16 * e.accent, 0.09, bus, 120);
+        this.snareHit(t, e.accent, timbre);
         break;
       case 'hat':
-        this.noise(t, 0.04, 0.05 * e.accent, 'highpass', 7000, 9000, 0.7, bus);
+        this.hatHit(t, e.accent, timbre);
         break;
     }
   }
 
-  private leadNote(f: number, t: number, dur: number, accent: number, chip: boolean): void {
+  private kickHit(t: number, accent: number, timbre: SongTimbre): void {
+    const bus = this.musicBus;
+    if (!bus) return;
+    switch (timbre) {
+      case 'chip':
+        this.tone('sine', 120, t, 0.002, 0.55 * accent, 0.16, bus, 42);
+        break;
+      case 'orchestra':
+        this.tone('sine', 110, t, 0.004, 0.6 * accent, 0.5, bus, 52);
+        this.noise(t, 0.08, 0.05 * accent, 'lowpass', 400, 150, 0.7, bus);
+        break;
+      case 'synth':
+        this.tone('sine', 160, t, 0.001, 0.7 * accent, 0.2, bus, 40);
+        this.noise(t, 0.015, 0.1 * accent, 'highpass', 3000, 2500, 0.7, bus);
+        break;
+      case 'lofi':
+        this.tone('sine', 110, t, 0.004, 0.45 * accent, 0.22, bus, 48);
+        break;
+      case 'organ':
+        this.tone('sine', 90, t, 0.006, 0.5 * accent, 0.6, bus, 40);
+        break;
+      default:
+        this.tone('sine', 140, t, 0.002, 0.55 * accent, 0.16, bus, 42);
+    }
+  }
+
+  private snareHit(t: number, accent: number, timbre: SongTimbre): void {
+    const bus = this.musicBus;
+    if (!bus) return;
+    switch (timbre) {
+      case 'chip':
+        this.noise(t, 0.13, 0.2 * accent, 'highpass', 2400, 1000, 0.9, bus);
+        break;
+      case 'orchestra':
+        this.noise(t, 0.22, 0.16 * accent, 'bandpass', 1800, 900, 0.8, bus);
+        this.tone('triangle', 170, t, 0.002, 0.12 * accent, 0.12, bus, 110);
+        break;
+      case 'synth':
+        this.noise(t, 0.2, 0.24 * accent, 'bandpass', 2600, 1200, 0.9, bus);
+        this.tone('triangle', 220, t, 0.001, 0.2 * accent, 0.1, bus, 130);
+        break;
+      case 'lofi':
+        this.noise(t, 0.12, 0.12 * accent, 'lowpass', 2200, 900, 0.7, bus);
+        break;
+      case 'organ':
+        this.noise(t, 0.3, 0.07 * accent, 'bandpass', 1200, 500, 0.6, bus);
+        break;
+      default:
+        this.noise(t, 0.13, 0.2 * accent, 'bandpass', 2400, 1000, 0.9, bus);
+        this.tone('triangle', 200, t, 0.002, 0.16 * accent, 0.09, bus, 120);
+    }
+  }
+
+  private hatHit(t: number, accent: number, timbre: SongTimbre): void {
+    const bus = this.musicBus;
+    if (!bus) return;
+    switch (timbre) {
+      case 'orchestra':
+        this.noise(t, 0.12, 0.025 * accent, 'highpass', 6000, 8000, 0.6, bus);
+        break;
+      case 'synth':
+        this.noise(t, 0.05, 0.07 * accent, 'highpass', 8000, 10000, 0.7, bus);
+        break;
+      case 'lofi':
+        this.noise(t, 0.05, 0.035 * accent, 'bandpass', 6000, 5000, 0.8, bus);
+        break;
+      case 'organ':
+        break;
+      default:
+        this.noise(t, 0.04, 0.05 * accent, 'highpass', 7000, 9000, 0.7, bus);
+    }
+  }
+
+  private leadNote(f: number, t: number, dur: number, accent: number, timbre: SongTimbre): void {
     const ctx = this.ctx;
     const bus = this.musicBus;
     if (!ctx || !bus) return;
+    const chip = timbre === 'chip';
     const g = ctx.createGain();
-    const peak = (chip ? 0.07 : 0.14) * accent;
-    const hold = Math.max(0.12, dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
-    g.gain.exponentialRampToValueAtTime(peak * 0.55, t + Math.min(0.25, hold * 0.4));
-    g.gain.exponentialRampToValueAtTime(0.0001, t + hold);
-    const voices: OscillatorNode[] = [];
+    const hold = Math.max(0.12, timbre === 'organ' ? dur * 1.05 : dur);
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = chip ? 5000 : this.boss ? 3800 : 2600;
-    if (chip) {
+    const voices: OscillatorNode[] = [];
+    const add = (type: OscillatorType, mult: number, detune: number, level: number, vibrato = 0) => {
       const o = ctx.createOscillator();
-      o.type = 'square';
-      o.frequency.value = f;
-      o.connect(filter);
+      o.type = type;
+      o.frequency.value = f * mult;
+      o.detune.value = detune;
+      const lg = ctx.createGain();
+      lg.gain.value = level;
+      o.connect(lg).connect(filter);
       voices.push(o);
-    } else {
-      for (const [type, detune, level] of [['triangle', 0, 1], [this.boss ? 'sawtooth' : 'sine', 6, 0.5]] as const) {
-        const o = ctx.createOscillator();
-        o.type = type;
-        o.frequency.value = f;
-        o.detune.value = detune;
-        const lg = ctx.createGain();
-        lg.gain.value = level;
-        o.connect(lg).connect(filter);
-        voices.push(o);
-        if (hold > 0.5) {
-          const lfo = ctx.createOscillator();
-          const depth = ctx.createGain();
-          lfo.frequency.value = 5.2;
-          depth.gain.value = 5;
-          lfo.connect(depth).connect(o.detune);
-          lfo.start(t + 0.18);
-          lfo.stop(t + hold + 0.05);
-        }
+      if (vibrato > 0 && hold > 0.5) {
+        const lfo = ctx.createOscillator();
+        const depth = ctx.createGain();
+        lfo.frequency.value = 5.2;
+        depth.gain.value = vibrato;
+        lfo.connect(depth).connect(o.detune);
+        lfo.start(t + 0.18);
+        lfo.stop(t + hold + 0.05);
+      }
+    };
+    let peak: number;
+    switch (timbre) {
+      case 'orchestra': {
+        peak = 0.1 * accent;
+        filter.frequency.value = this.boss ? 3000 : 2000;
+        const attack = this.boss ? 0.03 : 0.07;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + attack);
+        g.gain.exponentialRampToValueAtTime(peak * 0.7, t + Math.max(attack + 0.01, hold * 0.6));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + hold + 0.1);
+        add('sawtooth', 1, -9, 0.6, 7);
+        add('sawtooth', 1, 9, 0.6, 7);
+        add('triangle', 2, 0, 0.25);
+        break;
+      }
+      case 'synth': {
+        peak = 0.1 * accent;
+        filter.frequency.setValueAtTime(this.boss ? 4200 : 3200, t);
+        filter.frequency.exponentialRampToValueAtTime(1200, t + Math.min(0.4, hold));
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(peak * 0.6, t + Math.min(0.2, hold * 0.4));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + hold);
+        add('sawtooth', 1, -8, 0.6);
+        add('sawtooth', 1, 8, 0.6);
+        add('square', 0.5, 0, 0.3);
+        break;
+      }
+      case 'lofi': {
+        peak = 0.13 * accent;
+        filter.frequency.value = 1900;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.35, Math.min(hold, 1.6)));
+        add('sine', 1, 0, 1, 12);
+        add('sine', 2, 4, 0.22);
+        add('triangle', 4, 0, 0.05);
+        break;
+      }
+      case 'organ': {
+        peak = 0.09 * accent;
+        filter.frequency.value = 2600;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + 0.05);
+        g.gain.setValueAtTime(peak, t + Math.max(0.06, hold - 0.18));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + hold + 0.2);
+        add('sine', 1, 0, 1);
+        add('sine', 2, 0, 0.6);
+        add('sine', 3, 0, 0.35);
+        add('sine', 4, 0, 0.2);
+        break;
+      }
+      case 'chip': {
+        peak = 0.07 * accent;
+        filter.frequency.value = 5000;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(peak * 0.55, t + Math.min(0.25, hold * 0.4));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + hold);
+        add('square', 1, 0, 1);
+        break;
+      }
+      default: {
+        peak = 0.14 * accent;
+        filter.frequency.value = this.boss ? 3800 : 2600;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(peak * 0.55, t + Math.min(0.25, hold * 0.4));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + hold);
+        add('triangle', 1, 0, 1, 5);
+        add(this.boss ? 'sawtooth' : 'sine', 1, 6, 0.5, 5);
       }
     }
     filter.connect(g);
     g.connect(bus);
-    if (this.delay && !chip) g.connect(this.delay);
+    if (this.delay && !chip && timbre !== 'organ') g.connect(this.delay);
+    const tail = timbre === 'orchestra' || timbre === 'organ' ? 0.3 : 0.05;
     for (const o of voices) {
       o.start(t);
-      o.stop(t + hold + 0.05);
+      o.stop(t + hold + tail);
     }
   }
 
-  private bassNote(f: number, t: number, dur: number, accent: number, chip: boolean): void {
+  private bassNote(f: number, t: number, dur: number, accent: number, timbre: SongTimbre): void {
     const ctx = this.ctx;
     const bus = this.musicBus;
     if (!ctx || !bus) return;
-    const hold = Math.max(0.1, dur * 0.9);
+    const chip = timbre === 'chip';
+    const hold = Math.max(0.1, dur * (timbre === 'organ' ? 1.4 : 0.9));
     const g = ctx.createGain();
-    const peak = (chip ? 0.16 : 0.13) * accent;
+    const peak = (chip ? 0.16 : timbre === 'organ' ? 0.15 : 0.13) * accent;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(peak, t + (timbre === 'orchestra' || timbre === 'organ' ? 0.03 : 0.008));
     g.gain.exponentialRampToValueAtTime(0.0001, t + hold);
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = this.boss ? 900 : 650;
+    switch (timbre) {
+      case 'synth':
+        filter.frequency.setValueAtTime(this.boss ? 1400 : 1000, t);
+        filter.frequency.exponentialRampToValueAtTime(260, t + Math.min(0.25, hold));
+        break;
+      case 'orchestra':
+        filter.frequency.value = this.boss ? 800 : 550;
+        break;
+      case 'lofi':
+        filter.frequency.value = 420;
+        break;
+      case 'organ':
+        filter.frequency.value = 500;
+        break;
+      default:
+        filter.frequency.value = this.boss ? 900 : 650;
+    }
     const o = ctx.createOscillator();
-    o.type = chip ? 'triangle' : 'sawtooth';
+    o.type = timbre === 'lofi' ? 'sine' : chip || timbre === 'organ' ? 'triangle' : 'sawtooth';
     o.frequency.value = f;
     o.connect(filter).connect(g).connect(bus);
     o.start(t);
