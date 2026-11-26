@@ -287,7 +287,10 @@ test.describe('interface', () => {
     await page.locator('[data-tab="companions"]').click();
     await expect(page.getByTestId('companions-panel')).toBeVisible();
     await page.locator('[data-tab="equipment"]').click();
+    await expect(page.getByTestId('screen-equipment')).toBeVisible();
     await expect(page.getByTestId('equipment-panel')).toBeVisible();
+    await page.getByTestId('screen-close-equipment').click();
+    await expect(page.getByTestId('screen-equipment')).toBeHidden();
     await page.locator('[data-tab="guilds"]').click();
     await expect(page.getByTestId('locked-guilds')).toContainText('Needs online accounts');
     await page.locator('[data-tab="guardian"]').click();
@@ -322,7 +325,7 @@ test.describe('interface', () => {
     await expect(page.locator('.modal:not([hidden])')).toHaveCount(0);
   });
 
-  test('familiars and skills are unlocked, rebirth waits for stage 100 and the skill tree is locked', async ({ page }) => {
+  test('familiars are unlocked and Rebirth is not offered before stage 100', async ({ page }) => {
     await openGame(page);
     await expect(page.locator('[data-tab="relics"]')).toHaveCount(0);
     await expect(page.getByTestId('shards')).toHaveCount(0);
@@ -332,16 +335,15 @@ test.describe('interface', () => {
     await expect(page.getByTestId('familiars-panel')).toBeVisible();
     await expect(page.getByTestId('egg-count')).toHaveText('0');
 
-    await page.locator('[data-tab="paths"]').click();
-    await expect(page.getByTestId('paths-panel')).toBeVisible();
-    await expect(page.getByTestId('tree-locked')).toBeVisible();
-    await expect(page.getByTestId('node-vanguard-0')).toBeHidden();
-
-    await expect(page.getByTestId('rebirth-card')).toBeVisible();
-    await expect(page.getByTestId('rebirth-button')).toBeDisabled();
-    await expect(page.getByTestId('rebirth-modal')).toBeHidden();
     expect((await snapshot(page)).rebirths).toBe(0);
   });
+
+  test('the Skills tab stays hidden until the Rebirth stage is reached', async ({ page }) => {
+    await openGame(page);
+    await expect(page.locator('[data-tab="paths"]')).toBeHidden();
+    await expect(page.locator('[data-tab="equipment"]')).toBeVisible();
+  });
+
   test('rebirth lives in the Skills tab, grants skill points and opens the tree', async ({ page }) => {
     const seeded = createInitialState(Date.now());
     seeded.stage = 100;
@@ -350,13 +352,21 @@ test.describe('interface', () => {
       if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
     }, encodeSave(seeded));
     await openGame(page);
+    await expect(page.locator('[data-tab="paths"]')).toBeVisible();
     await page.locator('[data-tab="paths"]').click();
+    await expect(page.getByTestId('screen-paths')).toBeVisible();
+    await expect(page.getByTestId('tree-locked')).toBeVisible();
+    await expect(page.getByTestId('node-vanguard-0')).toBeHidden();
     await expect(page.getByTestId('rebirth-button')).toBeEnabled();
     await page.getByTestId('rebirth-button').click();
     await expect(page.getByTestId('rebirth-modal')).toBeVisible();
     await page.getByTestId('confirm-rebirth').click();
     await expect(page.getByTestId('rebirth-modal')).toBeHidden();
     await expect(page.getByTestId('tree-body')).toBeVisible();
+    await expect(page.getByTestId('node-vanguard-0')).toBeVisible();
+    await page.getByTestId('path-tab-soulbinder').click();
+    await expect(page.getByTestId('node-vanguard-0')).toBeHidden();
+    await expect(page.getByTestId('node-soulbinder-0')).toBeVisible();
     await expect(page.getByTestId('rebirth-count')).toHaveText('1 Rebirth');
     expect((await snapshot(page)).rebirths).toBe(1);
   });
@@ -370,6 +380,7 @@ test.describe('interface', () => {
     await openGame(page);
     await expect(page.getByTestId('keys')).toHaveText('7');
     await page.locator('[data-tab="equipment"]').click();
+    await page.getByTestId('equip-tab-chests').click();
     await expect(page.getByTestId('chest-keys-wooden')).toContainText('7/3');
     await expect(page.getByTestId('chest-open-bronze')).toBeDisabled();
     await page.getByTestId('chest-open-all-wooden').click();

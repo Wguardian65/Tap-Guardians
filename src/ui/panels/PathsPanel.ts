@@ -21,6 +21,8 @@ export class PathsPanel {
   private rebirthSummary: El;
   private rebirthCount: El;
   private rebirthBtn: HTMLButtonElement;
+  private pathTabs = new Map<string, HTMLButtonElement>();
+  private pathSections = new Map<string, El>();
   private controller: GameController;
 
   constructor(controller: GameController, onRebirth: () => void) {
@@ -45,20 +47,52 @@ export class PathsPanel {
         this.nodes.set(node.id, refs);
         grid.append(refs.btn);
       }
-      return h('section', { class: 'path-section', style: `--path: ${path.color}`, 'data-path': path.id }, [
+      const section = h('section', { class: 'path-section', style: `--path: ${path.color}`, 'data-path': path.id }, [
         h('h3', {}, [path.name]),
         h('p', { class: 'path-focus' }, [path.focus]),
         grid,
       ]);
+      this.pathSections.set(path.id, section);
+      return section;
     });
 
-    this.tree.append(h('div', { class: 'skill-head' }, [this.summary]), ...sections);
+    const chips = h('div', { class: 'path-tabs', role: 'tablist', 'aria-label': 'Skill paths' });
+    for (const path of PATHS) {
+      const chip = h('button', { class: 'path-tab', type: 'button', role: 'tab', 'data-path-tab': path.id, 'data-testid': `path-tab-${path.id}`, style: `--path: ${path.color}` }, [
+        path.name.replace(/^The /, ''),
+      ]) as HTMLButtonElement;
+      this.pathTabs.set(path.id, chip);
+      chips.append(chip);
+    }
+    this.showPath(PATHS[0].id);
+
+    this.tree.append(h('div', { class: 'skill-head' }, [this.summary]), chips, ...sections);
     this.el = h('div', { class: 'paths-panel', 'data-testid': 'paths-panel' }, [rebirthCard, this.lockedCard, this.tree]);
     this.el.addEventListener('click', (e) => {
+      const chip = (e.target as El).closest<HTMLButtonElement>('button[data-path-tab]');
+      if (chip) {
+        this.showPath(chip.dataset.pathTab!);
+        return;
+      }
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-node]');
       if (!btn || btn.disabled) return;
       this.controller.upgradePathNode(btn.dataset.node!);
     });
+  }
+
+  private showPath(id: string): void {
+    for (const [pathId, section] of this.pathSections) section.hidden = pathId !== id;
+    for (const [pathId, chip] of this.pathTabs) {
+      chip.setAttribute('aria-selected', String(pathId === id));
+      setClass(chip, 'path-tab--active', pathId === id);
+    }
+  }
+
+  /** The short line shown in the screen header. */
+  headline(): string {
+    const s = this.controller.sim.state;
+    if (s.rebirths === 0) return this.controller.sim.rebirthPreview().allowed ? 'Rebirth ready' : '';
+    return `${this.controller.sim.skillPointsAvailable} skill points`;
   }
 
   private buildNode(node: PathNodeDef): NodeRefs {
@@ -114,6 +148,7 @@ export class PathsPanel {
           : `Rebirth at stage ${BALANCE.rebirth.stage} or later: ${sp.rebirthBase} points at stage ${BALANCE.rebirth.stage}, more for every stage past it.`),
     );
 
+    const readyPaths = new Set<string>();
     for (const node of PATH_NODES) {
       const refs = this.nodes.get(node.id);
       if (!refs) continue;
@@ -131,6 +166,7 @@ export class PathsPanel {
       setClass(refs.btn, 'path-node--locked', !unlocked);
       setClass(refs.btn, 'path-node--ready', unlocked && affordable);
       refs.btn.disabled = !unlocked || !affordable;
+      if (unlocked && affordable) readyPaths.add(node.path);
       setText(refs.level, maxed ? `Lv ${level} / ${node.maxLevel}` : `Lv ${level} / ${node.maxLevel} · ${cost} SP`);
 
       let hint = '';
@@ -141,5 +177,6 @@ export class PathsPanel {
       else if (level > 0) hint = `Now ${formatBonus(node.stat, node.perLevel * level)}`;
       setText(refs.hint, hint);
     }
+    for (const [id, chip] of this.pathTabs) setClass(chip, 'path-tab--ready', readyPaths.has(id));
   }
 }

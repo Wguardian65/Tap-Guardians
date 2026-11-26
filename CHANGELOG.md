@@ -2,6 +2,19 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.21.0] — 2026-11-26 — Full screens for Equipment and Skills
+
+### Changed
+
+- Equipment is a full-screen page with Gear, Chests and Forge sections instead of one long scrolling panel.
+  Worn gear and the pack share the first page, set bonuses fold away, and the Chests tab shows a dot when a
+  chest can be opened.
+- Rebirth and Skills is its own full-screen page, with a chip for each skill path (a dot marks paths with
+  something you can afford) and your skill points shown in the header.
+- The Skills tab is hidden until you reach the Rebirth stage, then shows a toast and a glowing dot while a
+  Rebirth is available.
+- The Realm Crystal tooltip now says what crystals are for.
+
 ## [0.20.0] — 2026-11-26 — Grind, then fly
 
 ### Changed

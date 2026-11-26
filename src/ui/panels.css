@@ -1641,3 +1641,229 @@
     height: 6em;
   }
 }
+
+/* ---------------------------------------------------------------- Full-screen pages (Equipment, Rebirth skills) */
+
+.banner,
+.toasts {
+  z-index: 35;
+}
+
+.nav-btn[hidden] {
+  display: none;
+}
+
+.nav-btn--ready::before {
+  content: '';
+  position: absolute;
+  top: 0.35em;
+  right: 28%;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: #7fffd4;
+  box-shadow: 0 0 8px rgba(127, 255, 212, 0.9);
+  animation: ready-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes ready-pulse {
+  50% {
+    transform: scale(1.35);
+    opacity: 0.7;
+  }
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  background: radial-gradient(ellipse at 50% -10%, #2c1a44 0%, #150d21 55%, #0b0712 100%);
+  animation: screen-in 0.18s ease-out;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.2em);
+  }
+}
+
+.screen-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: calc(var(--safe-top) + 0.6em) 0.8em 0.6em;
+  border-bottom: 1px solid rgba(242, 182, 50, 0.22);
+  background: rgba(8, 5, 14, 0.7);
+}
+
+.screen-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.5em 0.8em 0.5em 0.6em;
+  border-radius: 0.7em;
+  border: 1px solid rgba(242, 182, 50, 0.35);
+  background: linear-gradient(180deg, var(--plum-2), var(--plum));
+  color: var(--gold-hi);
+  font: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+}
+
+.screen-title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-title);
+  font-size: 1.15em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.screen-meta {
+  font-family: var(--font-num);
+  font-size: 0.8em;
+  color: #7fffd4;
+  text-align: right;
+}
+
+.screen-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.7em 0.8em calc(var(--safe-bottom) + 1em);
+  width: 100%;
+  max-width: 64em;
+  margin: 0 auto;
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+}
+
+.equipment-panel {
+  display: grid;
+  gap: 0.7em;
+  align-content: start;
+}
+
+.equip-section {
+  display: grid;
+  gap: 0.6em;
+  align-content: start;
+}
+
+.equip-section[hidden] {
+  display: none;
+}
+
+.equip-tabs,
+.path-tabs {
+  display: flex;
+  gap: 0.4em;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.equip-tabs {
+  position: sticky;
+  top: -0.7em;
+  z-index: 2;
+  margin: -0.7em -0.8em 0;
+  padding: 0.6em 0.8em 0.5em;
+  background: #150d21;
+}
+
+.equip-tab,
+.path-tab {
+  position: relative;
+  flex: 1 0 auto;
+  padding: 0.6em 1em;
+  border-radius: 0.7em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.equip-tab--active {
+  color: var(--gold-hi);
+  border-color: rgba(242, 182, 50, 0.6);
+  background: radial-gradient(ellipse at 50% 0%, rgba(242, 182, 50, 0.25), rgba(242, 182, 50, 0.04) 80%);
+}
+
+.path-tab {
+  border-color: color-mix(in srgb, var(--path) 35%, transparent);
+}
+
+.path-tab--active {
+  color: var(--text);
+  border-color: var(--path);
+  background: color-mix(in srgb, var(--path) 22%, #150d21);
+}
+
+.equip-tab--ready::after,
+.path-tab--ready::after {
+  content: '';
+  position: absolute;
+  top: 0.3em;
+  right: 0.3em;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: #7fffd4;
+  box-shadow: 0 0 6px rgba(127, 255, 212, 0.9);
+}
+
+.sets-fold {
+  border-radius: 0.7em;
+  background: rgba(36, 22, 52, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sets-summary {
+  padding: 0.6em 0.8em;
+  font-size: 0.85em;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.sets-fold[open] .sets-summary {
+  color: var(--text);
+}
+
+.sets-fold .set-list {
+  padding: 0 0.6em 0.6em;
+}
+
+.screen .item-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19em), 1fr));
+  gap: 0.45em;
+}
+
+.screen .loadout {
+  grid-template-columns: repeat(auto-fill, minmax(10em, 1fr));
+}
+
+.screen .chest-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14em), 1fr));
+}
+
+.screen .craft-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10em), 1fr));
+}
+
+.screen .path-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14em), 1fr));
+}

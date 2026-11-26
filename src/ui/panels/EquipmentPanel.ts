@@ -8,6 +8,13 @@ import type { Item, ItemStat } from '../../simulation/state';
 import { h, setText, type El } from '../dom';
 
 type SortKey = 'newest' | 'rarity' | 'power';
+type Section = 'gear' | 'chests' | 'forge';
+
+const SECTIONS: { id: Section; label: string }[] = [
+  { id: 'gear', label: 'Gear' },
+  { id: 'chests', label: 'Chests' },
+  { id: 'forge', label: 'Forge' },
+];
 
 const SORTS: Record<SortKey, string> = { newest: 'Newest', rarity: 'Rarity', power: 'Power' };
 
@@ -20,7 +27,10 @@ function describeStat(stat: ItemStat): string {
   return `${formatBonus(stat.stat, stat.value)} ${STAT_INFO[stat.stat].label}`;
 }
 
-/** Inventory, loadout, set progress and crafting. Renders from state and dispatches controller commands through delegated clicks. */
+/**
+ * The full equipment screen: worn gear and the pack on one page, with chests and the forge a tap away.
+ * Renders from state and dispatches controller commands through delegated clicks.
+ */
 export class EquipmentPanel {
   readonly el: El;
   private loadout: El;
@@ -34,6 +44,10 @@ export class EquipmentPanel {
   private chests: El;
   private fragments: El;
   private lastKey = '';
+  private sectionTabs = new Map<Section, HTMLButtonElement>();
+  private sectionBodies = new Map<Section, El>();
+  private setsFold: El;
+  private setsSummary: El;
   private controller: GameController;
 
   constructor(controller: GameController) {
@@ -90,18 +104,14 @@ export class EquipmentPanel {
       );
     }
 
-    this.el = h('div', { class: 'equipment-panel', 'data-testid': 'equipment-panel' }, [
-      h('h3', { class: 'sub-head' }, ['Loot chests']),
-      h('p', { class: 'panel-intro' }, ['Monsters drop keys, and bosses drop better ones. Spend keys to open a chest of that tier. Higher chests cost more keys and roll better gear.']),
-      this.chests,
+    this.setsSummary = h('summary', { class: 'sets-summary' });
+    this.setsFold = h('details', { class: 'sets-fold', 'data-testid': 'sets-fold' }, [this.setsSummary, this.sets]);
+
+    const gear = h('section', { class: 'equip-section', 'data-equip-section': 'gear' }, [
       h('h3', { class: 'sub-head' }, ['Worn']),
       this.loadout,
-      h('h3', { class: 'sub-head' }, ['Set bonuses']),
-      this.sets,
-      h('h3', { class: 'sub-head' }, ['Crafting']),
-      h('p', { class: 'panel-intro' }, [h('span', {}, ['Fragments: ']), this.fragments, h('span', {}, [' · Bosses and opened chests give fragments, and crafting forges a random item of the chosen rarity.'])]),
-      this.craft,
-      h('h3', { class: 'sub-head' }, ['Inventory']),
+      this.setsFold,
+      h('h3', { class: 'sub-head' }, ['Pack']),
       h('div', { class: 'inventory-tools' }, [
         this.filter,
         this.sort,
@@ -110,6 +120,27 @@ export class EquipmentPanel {
       this.inventoryHead,
       this.inventory,
     ]);
+    const chests = h('section', { class: 'equip-section', 'data-equip-section': 'chests' }, [
+      h('p', { class: 'panel-intro' }, ['Monsters drop keys, and bosses drop better ones. Spend keys to open a chest of that tier. Higher chests cost more keys and roll better gear.']),
+      this.chests,
+    ]);
+    const forge = h('section', { class: 'equip-section', 'data-equip-section': 'forge' }, [
+      h('p', { class: 'panel-intro' }, [h('span', {}, ['Fragments: ']), this.fragments, h('span', {}, [' · Bosses and opened chests give fragments, and crafting forges a random item of the chosen rarity.'])]),
+      this.craft,
+    ]);
+    this.sectionBodies.set('gear', gear);
+    this.sectionBodies.set('chests', chests);
+    this.sectionBodies.set('forge', forge);
+
+    const tabs = h('div', { class: 'equip-tabs', role: 'tablist', 'aria-label': 'Equipment sections' });
+    for (const def of SECTIONS) {
+      const tab = h('button', { class: 'equip-tab', type: 'button', role: 'tab', 'data-equip-tab': def.id, 'data-testid': `equip-tab-${def.id}` }, [def.label]) as HTMLButtonElement;
+      this.sectionTabs.set(def.id, tab);
+      tabs.append(tab);
+    }
+
+    this.el = h('div', { class: 'equipment-panel', 'data-testid': 'equipment-panel' }, [tabs, gear, chests, forge]);
+    this.showSection('gear');
 
     this.el.addEventListener('click', (e) => this.onClick(e));
     this.filter.addEventListener('change', () => this.invalidate());
@@ -121,8 +152,29 @@ export class EquipmentPanel {
     this.lastKey = '';
   }
 
+  showSection(section: Section): void {
+    for (const [id, tab] of this.sectionTabs) {
+      tab.setAttribute('aria-selected', String(id === section));
+      tab.classList.toggle('equip-tab--active', id === section);
+    }
+    for (const [id, body] of this.sectionBodies) body.hidden = id !== section;
+  }
+
+  /** A short line for the screen header: how full the pack is, and the gold selling would add to. */
+  headline(): string {
+    const c = this.controller;
+    const s = c.sim.state;
+    return `Pack ${s.inventory.length}/${c.sim.cfg.equipment.inventoryCap} · ${formatNumber(s.gold, { notation: c.settings.notation })} gold`;
+  }
+
   private onClick(e: Event): void {
     const target = e.target as El;
+    const tab = target.closest<HTMLButtonElement>('button[data-equip-tab]');
+    if (tab) {
+      this.showSection(tab.dataset.equipTab as Section);
+      this.update();
+      return;
+    }
     const openOne = target.closest<HTMLButtonElement>('button[data-chest-open]');
     const openAll = target.closest<HTMLButtonElement>('button[data-chest-all]');
     if (openOne || openAll) {
@@ -162,6 +214,7 @@ export class EquipmentPanel {
     const fmt = (v: Parameters<typeof formatNumber>[0]) => formatNumber(v, { notation });
     setText(this.fragments, fmt(s.fragments));
     const room = c.sim.cfg.equipment.inventoryCap - s.inventory.length;
+    let anyOpenable = false;
     for (let i = 0; i < CHEST_TIERS.length; i++) {
       const t = CHEST_TIERS[i];
       const have = s.keys[i] ?? 0;
@@ -170,12 +223,14 @@ export class EquipmentPanel {
       setText(card.querySelector<HTMLElement>(`[data-chest-keys="${i}"]`)!, `${t.keyName}s ${have}/${t.keysRequired}`);
       card.querySelector<HTMLElement>(`[data-chest-meter="${i}"]`)!.style.width = `${Math.min(100, (have / t.keysRequired) * 100)}%`;
       card.classList.toggle('chest-card--ready', openable > 0);
+      if (openable > 0) anyOpenable = true;
       const one = card.querySelector<HTMLButtonElement>(`[data-chest-open="${i}"]`)!;
       const all = card.querySelector<HTMLButtonElement>(`[data-chest-all="${i}"]`)!;
       one.disabled = openable < 1 || !!s.trial;
       all.disabled = openable < 2 || !!s.trial;
       setText(all, openable >= 2 ? `Open ${openable}` : 'Open all');
     }
+    this.sectionTabs.get('chests')?.classList.toggle('equip-tab--ready', anyOpenable && !s.trial);
 
     const filterValue = this.filter.value;
     const sortValue = this.sort.value as SortKey;
@@ -223,6 +278,8 @@ export class EquipmentPanel {
   }
 
   private renderSets(equipped: Partial<Record<Slot, Item>>): void {
+    const complete = SETS.filter((set) => set.slots.every((slot) => equipped[slot]?.setId === set.id)).length;
+    setText(this.setsSummary, `Set bonuses · ${complete} of ${SETS.length} complete`);
     this.sets.replaceChildren(
       ...SETS.map((set) => {
         const worn = set.slots.filter((slot) => equipped[slot]?.setId === set.id).length;

@@ -10,6 +10,7 @@ import type { OfflineReport } from '../simulation/GameSimulation';
 import type { Settings } from '../simulation/state';
 import { MUSIC_STYLES, isMusicStyleId } from '../audio/musicStyles';
 import { TAP_SOUNDS, isTapSound } from '../audio/tapSounds';
+import { ScreenOverlay } from './ScreenOverlay';
 import type { IconName } from './icons';
 import { h, icon, setClass, setText, type El } from './dom';
 import { CompanionsPanel } from './panels/CompanionsPanel';
@@ -140,6 +141,9 @@ export class GameUI implements UiBridge {
   private trialsPanel: TrialsPanel;
   private arcadePanel: ArcadePanel;
   private arcadeOverlay: ArcadeOverlay;
+  private equipmentScreen: ScreenOverlay;
+  private pathsScreen: ScreenOverlay;
+  private skillsUnlocked: boolean | null = null;
   private shopPanel: ShopPanel;
   private abilityRefs: Record<string, { btn: El; sub: El; fill: El }> = {};
 
@@ -150,6 +154,8 @@ export class GameUI implements UiBridge {
     this.equipmentPanel = new EquipmentPanel(controller);
     this.familiarsPanel = new FamiliarsPanel(controller);
     this.pathsPanel = new PathsPanel(controller, () => this.openRebirth());
+    this.equipmentScreen = new ScreenOverlay({ id: 'equipment', title: 'Equipment' }, this.equipmentPanel.el, { onOpen: () => this.equipmentPanel.update() });
+    this.pathsScreen = new ScreenOverlay({ id: 'paths', title: 'Rebirth & Skills' }, this.pathsPanel.el, { onOpen: () => this.pathsPanel.update() });
     this.journalPanel = new JournalPanel(controller);
     this.trialsPanel = new TrialsPanel(controller);
     this.arcadeOverlay = new ArcadeOverlay(controller);
@@ -240,7 +246,7 @@ export class GameUI implements UiBridge {
     r.goldIcon = icon('gold', 'icon icon--currency');
     r.goldPill = h('div', { class: 'pill pill--gold', title: 'Gold' }, [r.goldIcon, r.gold]);
     r.crystals = h('span', { class: 'pill-value', 'data-testid': 'crystals' });
-    const crystalPill = h('div', { class: 'pill pill--crystal', title: 'Realm Crystals — earned in a later phase' }, [
+    const crystalPill = h('div', { class: 'pill pill--crystal', title: 'Realm Crystals: earned from quests, achievements, trials, arcade runs and Realm Guardians. Spend them on slash trails in the Shop.' }, [
       icon('crystal', 'icon icon--currency'),
       r.crystals,
     ]);
@@ -333,8 +339,9 @@ export class GameUI implements UiBridge {
     this.buildWelcomeDialog();
     this.buildChestDialog();
     this.heroSelect = new CharacterSelect(this.controller);
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.arcadeOverlay.el, this.heroSelect.el);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.arcadeOverlay.el, this.heroSelect.el);
     this.renderTab();
+    this.refreshSkillsNav();
   }
 
   private buildAbilityBar(): El {
@@ -536,7 +543,7 @@ export class GameUI implements UiBridge {
         return;
       }
       this.banner('Rebirth', `+${gained.skillPoints} skill points · Rebirth ${before + 1}`, 'realm');
-      this.toast(before === 0 ? 'The Rebirth skill tree is unlocked. Open the Skills tab to spend your points.' : 'Your Guardian begins anew, stronger than before.', 'good');
+      this.toast(before === 0 ? 'The Rebirth skill tree is unlocked. Spend your skill points in the Skills screen.' : 'Your Guardian begins anew, stronger than before.', 'good');
     });
     r.rebirthCancel.addEventListener('click', () => this.closeRebirth());
     r.rebirthModal.addEventListener('click', (e) => {
@@ -724,6 +731,11 @@ export class GameUI implements UiBridge {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-tab]');
       if (!btn) return;
       const id = btn.dataset.tab!;
+      if (id === 'equipment' || id === 'paths') {
+        (id === 'equipment' ? this.equipmentScreen : this.pathsScreen).open();
+        c.audio.play('ui');
+        return;
+      }
       if (this.activeTab === id) {
         this.setExpanded(!this.panelExpanded);
       } else {
@@ -746,6 +758,8 @@ export class GameUI implements UiBridge {
       else if (!r.resetModal.hidden) this.closeReset();
       else if (!r.modal.hidden) this.closeSettings();
       else if (!r.rebirthModal.hidden) this.closeRebirth();
+      else if (this.pathsScreen.isOpen) this.pathsScreen.close();
+      else if (this.equipmentScreen.isOpen) this.equipmentScreen.close();
     });
     r.modal.addEventListener('change', (e) => {
       const input = e.target as HTMLInputElement;
@@ -793,6 +807,9 @@ export class GameUI implements UiBridge {
     c.events.on('settingsChanged', () => this.syncSettings());
     c.events.on('saved', () => this.updateSaveInfo());
     c.events.on('reset', () => {
+      this.equipmentScreen.close();
+      this.pathsScreen.close();
+      this.skillsUnlocked = null;
       this.hpPercent = -1;
       this.bindSimulation();
     });
@@ -877,7 +894,7 @@ export class GameUI implements UiBridge {
       if (active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     }
-    setText(r.panelTitle, tab.label === 'Skills' ? 'Rebirth & Skills' : tab.label);
+    setText(r.panelTitle, tab.label);
     r.panelBody.replaceChildren();
     r.panelBody.classList.remove('tab-enter');
     void r.panelBody.offsetWidth;
@@ -887,19 +904,9 @@ export class GameUI implements UiBridge {
       this.companionsPanel.update();
       return;
     }
-    if (tab.id === 'equipment') {
-      r.panelBody.append(this.equipmentPanel.el);
-      this.equipmentPanel.update();
-      return;
-    }
     if (tab.id === 'familiars') {
       r.panelBody.append(this.familiarsPanel.el);
       this.familiarsPanel.update();
-      return;
-    }
-    if (tab.id === 'paths') {
-      r.panelBody.append(this.pathsPanel.el);
-      this.pathsPanel.update();
       return;
     }
     if (tab.id === 'arcade') {
@@ -1015,13 +1022,35 @@ export class GameUI implements UiBridge {
     if (!this.refs.modal.hidden) this.refreshRunStats();
     if (this.activeTab === 'guardian') this.refreshGuardian(false);
     if (this.activeTab === 'companions') this.companionsPanel.update();
-    if (this.activeTab === 'equipment') this.equipmentPanel.update();
+    if (this.equipmentScreen.isOpen) {
+      this.equipmentPanel.update();
+      this.equipmentScreen.setMeta(this.equipmentPanel.headline());
+    }
     if (this.activeTab === 'familiars') this.familiarsPanel.update();
-    if (this.activeTab === 'paths') this.pathsPanel.update();
+    if (this.pathsScreen.isOpen) {
+      this.pathsPanel.update();
+      this.pathsScreen.setMeta(this.pathsPanel.headline());
+    }
+    this.refreshSkillsNav();
     if (this.activeTab === 'journal') this.journalPanel.update();
     if (this.activeTab === 'trials') this.trialsPanel.update();
     if (this.activeTab === 'arcade') this.arcadePanel.update();
     if (this.activeTab === 'shop') this.shopPanel.update();
+  }
+
+  /** The Skills tab only appears once the Rebirth stage has been reached (or a Rebirth has already happened). */
+  private refreshSkillsNav(): void {
+    const s = this.controller.sim.state;
+    const unlocked = s.rebirths > 0 || s.highestStage >= BALANCE.rebirth.stage;
+    const btn = this.refs.nav.querySelector<HTMLButtonElement>('button[data-tab="paths"]');
+    if (btn) {
+      if (btn.hidden === unlocked) btn.hidden = !unlocked;
+      setClass(btn, 'nav-btn--ready', unlocked && this.controller.sim.rebirthPreview().allowed);
+    }
+    if (unlocked && this.skillsUnlocked === false) {
+      this.toast('Rebirth is unlocked. Open the Skills tab to start over stronger.', 'good');
+    }
+    this.skillsUnlocked = unlocked;
   }
 
   private fmt(v: Parameters<typeof formatNumber>[0]): string {
