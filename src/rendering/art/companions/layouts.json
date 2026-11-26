@@ -2116,13 +2116,7 @@
     "x": -27.04,
     "y": -183.58,
     "ox": 0.5,
-    "oy": 0.06,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.755,
-     "sx": 0.020800000000000003,
-     "scaleSpeed": 2.025
-    }
+    "oy": 0.06
    },
    {
     "name": "legBack",
@@ -2132,11 +2126,7 @@
     "ox": 0.5,
     "oy": 0.05,
     "rotation": 0.03,
-    "scale": 1.2,
-    "idle": {
-     "rot": 0.017,
-     "rotSpeed": 1.89
-    }
+    "scale": 1.2
    },
    {
     "name": "legFront",
@@ -2146,12 +2136,7 @@
     "ox": 0.5,
     "oy": 0.05,
     "rotation": -0.03,
-    "scale": 1.2,
-    "idle": {
-     "rot": 0.017,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
+    "scale": 1.2
    },
    {
     "name": "torso",
@@ -2159,14 +2144,7 @@
     "x": -24.96,
     "y": -99.42,
     "ox": 0.5,
-    "oy": 0.8,
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.485,
-     "x": 2.662,
-     "moveSpeed": 1.485,
-     "phase": 0.4
-    }
+    "oy": 0.8
    },
    {
     "name": "armBack",
@@ -2175,12 +2153,7 @@
     "y": -164.53,
     "ox": 0.5,
     "oy": 0.15,
-    "rotation": 0.2,
-    "idle": {
-     "rot": 0.034,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
+    "rotation": 0.2
    },
    {
     "name": "shield",
@@ -2189,12 +2162,7 @@
     "y": 14.56,
     "ox": 0.5,
     "oy": 0.2,
-    "parent": "armBack",
-    "idle": {
-     "rot": 0.0204,
-     "rotSpeed": 2.025,
-     "phase": 1.2
-    }
+    "parent": "armBack"
    },
    {
     "name": "head",
@@ -2202,14 +2170,7 @@
     "x": -24.96,
     "y": -185.95,
     "ox": 0.5,
-    "oy": 0.9,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.62,
-     "y": 0.998,
-     "moveSpeed": 2.025,
-     "phase": 0.5
-    }
+    "oy": 0.9
    },
    {
     "name": "helm",
@@ -2227,12 +2188,7 @@
     "y": -164.53,
     "ox": 0.5,
     "oy": 0.15,
-    "rotation": -0.45,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.16,
-     "phase": 2.0
-    }
+    "rotation": -0.45
    },
    {
     "name": "weapon",

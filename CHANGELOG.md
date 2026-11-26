@@ -2,6 +2,12 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.15.1] — 2026-11-26
+
+### Fixed
+
+- The Guardian now stands still while idle. Only the glow and orbiters pulse; the body moves when he swings, celebrates or casts.
+
 ## [0.15.0] — 2026-11-26 — Painted Guardian
 
 ### Changed
