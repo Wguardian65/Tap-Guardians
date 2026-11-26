@@ -32,3 +32,6 @@ blob-report
 test-results
 playwright-report
 blob-report
+
+# Python bytecode from the art pipeline
+__pycache__/

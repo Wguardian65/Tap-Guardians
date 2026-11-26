@@ -53,10 +53,23 @@ export function registerLoadedMonsterSprites(scene: Phaser.Scene): void {
   for (const id of SPRITE_MONSTER_IDS) if (scene.textures.exists(atlasKey(id))) loaded.add(id);
 }
 
-/** Realm monsters keep their art when promoted to champion or guardian; specials keep the procedural recolour. */
+/** One painted sheet per special kind; every realm's version of that special shares it. */
+const SPECIAL_ART: Record<string, string> = {
+  gildedMimic: 'gilded-mimic',
+  crystalMimic: 'crystal-mimic',
+  riftWalker: 'rift-walker',
+  manaWraith: 'mana-wraith',
+  timePhantom: 'time-phantom',
+  relicKeeper: 'vault-keeper',
+  mimicChest: 'mimic-chest',
+};
+
+/** Realm monsters keep their art when promoted to champion or guardian. */
 export function spriteMonsterId(defId: string): string | null {
   const id = defId.replace(/^(champion|guardian):/, '');
-  return loaded.has(id) ? id : null;
+  const special = /^special:([^:]+):/.exec(id);
+  const artId = special ? SPECIAL_ART[special[1]] : id;
+  return artId && loaded.has(artId) ? artId : null;
 }
 
 export function spriteBlueprint(id: string): RigBlueprint | null {

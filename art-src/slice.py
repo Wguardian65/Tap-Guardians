@@ -50,6 +50,8 @@ EXTRA_CLEAR['geode-beast'] = [
 ]
 
 # part name -> component numbers (see segment()). A "n@x0,y0,x1,y1" entry keeps only that window of component n.
+BACKGROUND = {}
+
 PARTS = {
     'corrupted-treant': {
         'head': ['0'], 'torso': ['2'], 'upper_arm_l': ['3'], 'upper_arm_r': ['4'], 'forearm_l': ['5'], 'forearm_r': ['8'],
@@ -215,8 +217,35 @@ def segment(arr):
     return lab, comps
 
 
+def key_background(arr, ref=None, tol=None, large=None):
+    """Makes the page around a sheet transparent. The page colour is sampled from the border, and it may be light
+    (white sheets) or dark (banner sheets). Page-coloured regions that touch the edge or are large are removed;
+    small highlights or shading inside a part survive. A sheet can override the colour, tolerance and size."""
+    rgb = arr[:, :, :3].astype(int)
+    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+    if ref is None:
+        if np.concatenate([arr[0], arr[-1], arr[:, 0], arr[:, -1]])[:, 3].min() < 250:
+            return arr
+        ref = np.median(border, axis=0)
+        if ref.min() >= 170:
+            tol, large = 20, 400
+        elif ref.max() <= 110:
+            tol, large = 30, 1500
+        else:
+            return arr
+    page = np.abs(rgb - np.array(ref)).max(axis=2) <= tol
+    lab, n = ndi.label(page)
+    sizes = ndi.sum(page, lab, index=np.arange(1, n + 1))
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])).tolist()) - {0}
+    drop = [i + 1 for i, size in enumerate(sizes) if size >= large or (i + 1) in edge]
+    out = arr.copy()
+    out[np.isin(lab, drop), 3] = 0
+    return out
+
+
 def load(name):
     arr = np.array(Image.open(SHEETS / f'{name}.png').convert('RGBA'))
+    arr = key_background(arr, **BACKGROUND.get(name, {}))
     arr = erase_plates(name, arr)
     lab, comps = segment(arr)
     return arr, lab, comps
@@ -305,6 +334,25 @@ def build(name):
     meta = {'frames': frames, 'meta': {'image': f'{name}.png', 'size': {'w': atlas.width, 'h': atlas.height}, 'scale': '1'}}
     (OUT / f'{name}.json').write_text(json.dumps(meta, separators=(',', ':')))
     print(name, len(images), 'parts', atlas.size)
+
+
+def _load_specs():
+    """Each file in art-src/specs/ describes one monster: MONSTER, PARTS and optional EXTRA_CLEAR, NO_PLATE, PLATE_FILL, BACKGROUND (dict of ref, tol, large for key_background)."""
+    import importlib.util
+
+    for path in sorted((ROOT / 'art-src' / 'specs').glob('*.py')):
+        mod_spec = importlib.util.spec_from_file_location(path.stem, path)
+        mod = importlib.util.module_from_spec(mod_spec)
+        mod_spec.loader.exec_module(mod)
+        PARTS[mod.MONSTER] = mod.PARTS
+        if hasattr(mod, 'BACKGROUND'):
+            BACKGROUND[mod.MONSTER] = mod.BACKGROUND
+        for attr in ('EXTRA_CLEAR', 'NO_PLATE', 'PLATE_FILL'):
+            if hasattr(mod, attr):
+                globals()[attr][mod.MONSTER] = getattr(mod, attr)
+
+
+_load_specs()
 
 
 if __name__ == '__main__':

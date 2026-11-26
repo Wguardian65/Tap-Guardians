@@ -7,12 +7,20 @@ src/rendering/art/monsters/sprites/layouts.json and renders a rest-pose preview 
 
 Usage: python3 art-src/layouts.py [monster-id ...] [--preview-dir DIR]
 """
+import importlib.util
 import json
 import sys
 from pathlib import Path
 
 from layout_core import LAYOUTS, OUT, measure, render
-import layout_defs  # noqa: F401  (registers every monster layout)
+
+ROOT_LAYOUTS = Path(__file__).resolve().parent / 'layout_specs'
+import layout_defs  # noqa: F401,E402  (shared helpers and the original layouts)
+
+for _path in sorted(ROOT_LAYOUTS.glob('*.py')):
+    _spec = importlib.util.spec_from_file_location(_path.stem, _path)
+    _mod = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
 
 if __name__ == '__main__':
     args = sys.argv[1:]
@@ -21,6 +29,8 @@ if __name__ == '__main__':
         i = args.index('--preview-dir')
         preview = Path(args[i + 1])
         del args[i : i + 2]
+    write = '--no-write' not in args
+    args = [a for a in args if a != '--no-write']
     preview.mkdir(parents=True, exist_ok=True)
     docs = json.loads(OUT.read_text()) if OUT.exists() else {}
     for mid, fn in LAYOUTS.items():
@@ -46,5 +56,6 @@ if __name__ == '__main__':
         k = min(2.5, 720 / max(im.size))
         im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS).save(path)
         print('built', mid, len(doc['parts']), 'parts')
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(docs, indent=1))
+    if write:
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.write_text(json.dumps(docs, indent=1))
