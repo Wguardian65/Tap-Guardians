@@ -596,11 +596,12 @@ export class GameUI implements UiBridge {
       return;
     }
     const kept = ['Familiars, boss eggs and the equipped familiar', 'The Rebirth skill tree and your skill points', 'Equipment, inventory and fragments', 'Realm Crystals, cosmetics and your best stage'];
-    const reset = ['Stage returns to ' + preview.startStage, 'Gold', 'Guardian level and companions', 'Mana and active abilities'];
+    const reset = ['Your stage, gold, Guardian level and companions', 'Mana and active abilities'];
     const gains = [
       `+${preview.skillPoints} skill points for the Rebirth skill tree (more the higher your stage)`,
       `+${Math.round(BALANCE.rebirth.allDamagePerRebirth * 100)}% all damage (permanent)`,
       `+${Math.round(BALANCE.rebirth.goldPerRebirth * 100)}% gold gain (permanent)`,
+      `A head start: your next run begins on stage ${preview.startStage}${preview.startGold.gt(0) ? ` with ${this.fmt(preview.startGold)} gold` : ''}`,
     ];
     const list = (title: string, items: string[]) => [h('h3', {}, [title]), h('ul', { class: 'rebirth-list' }, items.map((i) => h('li', {}, [i])))];
     r.rebirthBody.replaceChildren(

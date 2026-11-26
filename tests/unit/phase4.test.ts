@@ -3,6 +3,7 @@ import { BALANCE } from '../../src/config/balance';
 import { FAMILIARS } from '../../src/content/familiars';
 import { PATH_NODES, getPathNode, pathNodeCost, pathNodeSpent } from '../../src/content/paths';
 import { Decimal } from '../../src/core/bignum';
+import { monsterGold } from '../../src/economy/formulas';
 import { decodeSave, encodeSave, checksumOf, SAVE_VERSION, savedAtOf, SaveError } from '../../src/persistence/saveFormat';
 import { skillPointsForRebirth, skillPointsSpent, effectiveLevel } from '../../src/systems/progression';
 import { createInitialState } from '../../src/simulation/state';
@@ -37,7 +38,7 @@ describe('rebirth', () => {
     expect(sim.state.rebirths).toBe(1);
     expect(sim.state.skillPointsEarned).toBe(preview.skillPoints);
     expect(sim.state.stage).toBe(preview.startStage);
-    expect(sim.state.gold.eq(0)).toBe(true);
+    expect(sim.state.gold.eq(preview.startGold)).toBe(true);
     expect(sim.state.guardianLevel).toBe(1);
     expect(sim.state.companions).toEqual({});
 
@@ -45,6 +46,25 @@ describe('rebirth', () => {
     expect(sim.state.familiars).toEqual({ emberfang: 2 });
     expect(sim.state.equippedFamiliar).toBe('emberfang');
     expect(sim.state.highestStage).toBe(BALANCE.rebirth.stage);
+  });
+
+  it('gives each rebirth a head start: a later starting stage and a purse of gold', () => {
+    const sim = atRebirthStage();
+    const rb = BALANCE.rebirth;
+    const preview = sim.rebirthPreview();
+    expect(preview.startStage).toBe(1 + rb.startStagePerRebirth);
+    expect(preview.startGold.eq(monsterGold(preview.startStage).mul(rb.startGoldKills))).toBe(true);
+    sim.rebirth();
+    Object.assign(sim.state, { stage: BALANCE.rebirth.stage });
+    expect(sim.rebirthPreview().startStage).toBe(1 + 2 * rb.startStagePerRebirth);
+  });
+
+  it('never starts a run beyond the share of the best stage allowed', () => {
+    const sim = atRebirthStage();
+    sim.state.rebirths = 1000;
+    const preview = sim.rebirthPreview();
+    expect(preview.startStage).toBeLessThanOrEqual(1 + Math.floor(sim.state.highestStage * BALANCE.rebirth.startStageMaxShare));
+    expect(preview.startStage).toBeLessThanOrEqual(sim.state.highestStage);
   });
 
   it('adds permanent all-damage and gold bonuses per rebirth', () => {

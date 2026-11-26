@@ -2,6 +2,23 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.20.0] — 2026-11-26 — Grind, then fly
+
+### Changed
+
+- The whole climb is a grind now. Monsters are tougher at the start, level-ups cost more, and enemy health
+  climbs more steadily, so there is no sudden wall around stage 40 any more. Reaching stage 100 for the first
+  Rebirth takes a good couple of hours of active play.
+- Rebirth pays off much more. Every Rebirth now gives 10 skill points (was 5), +25% all damage (was +20%)
+  and +20% gold (was +15%).
+
+### Added
+
+- A Rebirth head start. Each Rebirth moves your starting stage up by 3 (never past half of your best stage),
+  and you begin the new run with a purse of gold worth 20 kills at that stage. Together with the skill tree
+  this skips the early game, so each run to stage 100 gets quicker than the last. The Rebirth screen shows
+  where you will start.
+
 ## [0.19.1] — 2026-11-26 — A harder climb
 
 ### Changed

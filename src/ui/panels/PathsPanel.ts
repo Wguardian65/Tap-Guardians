@@ -81,7 +81,7 @@ export class PathsPanel {
     const notation = c.settings.notation;
     setText(this.rebirthCount, `${formatNumber(s.rebirths, { notation })} ${s.rebirths === 1 ? 'Rebirth' : 'Rebirths'}`);
     if (preview.allowed) {
-      const extra = preview.startStage > 1 ? ` You restart on stage ${preview.startStage}.` : '';
+      const extra = preview.startStage > 1 ? ` You restart on stage ${preview.startStage} with a head start of gold.` : '';
       setText(
         this.rebirthSummary,
         `Reset stage, gold, Guardian level and companions to earn ${preview.skillPoints} skill points. Push to a higher stage first for more. Familiars, the skill tree and equipment are kept.${extra}`,

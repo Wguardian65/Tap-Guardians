@@ -34,8 +34,10 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
 Companions, equipment, familiars and the Rebirth skill tree are playable. Recruited companions
 gather in a small party (up to the six highest-tier recruits are drawn; all of them still fight) at the foot of the battlefield (monster large and centred above, Guardian in the middle of the party) and attack the monster on their own: melee allies lunge and slash,
 ranged and magic allies fire projectiles. Rebirth from stage
-100 is done from the Skills tab and earns skill points for the Rebirth skill tree (5 points plus
-more for every stage past 100). The tree is locked until your first Rebirth, its upgrades are expensive
+100 is done from the Skills tab and earns skill points for the Rebirth skill tree (10 points plus
+more for every stage past 100). The first climb to stage 100 is meant to be a long grind. Every Rebirth
+makes the next run faster: permanent damage and gold bonuses, a later starting stage and a purse of
+starting gold, plus the skill tree. The tree is locked until your first Rebirth, its upgrades are expensive
 and permanent, and the strongest nodes need several Rebirths. Progress continues offline for up to
 8 hours (companions and the equipped familiar only; bosses are never fought offline).
 

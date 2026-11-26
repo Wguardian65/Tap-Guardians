@@ -88,6 +88,7 @@ export interface RebirthPreview {
   allowed: boolean;
   skillPoints: number;
   startStage: number;
+  startGold: Decimal;
 }
 
 export interface SimEvents {
@@ -830,8 +831,11 @@ export class GameSimulation {
   rebirthPreview(): RebirthPreview {
     const s = this.state;
     const allowed = s.stage >= this.cfg.rebirth.stage && !s.trial;
-    const startStage = Math.min(1 + Math.floor(this.derive().bonuses.startStage), s.highestStage);
-    return { allowed, skillPoints: skillPointsForRebirth(s.stage, this.cfg), startStage };
+    const rb = this.cfg.rebirth;
+    const headStart = Math.min((s.rebirths + 1) * rb.startStagePerRebirth, Math.floor(s.highestStage * rb.startStageMaxShare));
+    const startStage = Math.max(1, Math.min(1 + Math.floor(this.derive().bonuses.startStage + headStart), s.highestStage));
+    const startGold = rb.startGoldKills > 0 ? monsterGold(startStage, 1, this.cfg).mul(rb.startGoldKills) : ZERO;
+    return { allowed, skillPoints: skillPointsForRebirth(s.stage, this.cfg), startStage, startGold };
   }
 
   /** Resets the run for skill points. Equipment, familiars, the skill tree, eggs and records are kept. */
@@ -841,7 +845,7 @@ export class GameSimulation {
     const s = this.state;
     s.skillPointsEarned += preview.skillPoints;
     s.rebirths++;
-    s.gold = ZERO;
+    s.gold = preview.startGold;
     s.stage = preview.startStage;
     s.killsThisStage = 0;
     s.bossFailed = false;

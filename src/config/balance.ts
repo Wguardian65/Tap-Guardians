@@ -131,6 +131,12 @@ export interface BalanceConfig {
     stage: number;
     allDamagePerRebirth: number;
     goldPerRebirth: number;
+    /** Stages every completed Rebirth adds to the stage a new run starts on, before skill tree bonuses. */
+    startStagePerRebirth: number;
+    /** A new run never starts beyond this share of your best stage, so the climb always has somewhere to go. */
+    startStageMaxShare: number;
+    /** A new run after a Rebirth starts with this many regular kills' worth of gold for its starting stage. */
+    startGoldKills: number;
   };
   offline: {
     capHours: number;
@@ -200,8 +206,8 @@ export const BALANCE: BalanceConfig = {
     autoBossRetryKills: 5,
   },
   monster: {
-    baseHp: 12,
-    hpGrowthPerStage: 1.2,
+    baseHp: 14,
+    hpGrowthPerStage: 1.14,
     hpRealmStep: 1.5,
     bossHpMultiplier: 16,
   },
@@ -212,7 +218,7 @@ export const BALANCE: BalanceConfig = {
   },
   guardian: {
     baseTapDamage: 1,
-    baseUpgradeCost: 15,
+    baseUpgradeCost: 20,
     upgradeCostGrowth: 1.075,
     milestoneEvery: 10,
     milestoneMultiplier: 1.3,
@@ -273,8 +279,11 @@ export const BALANCE: BalanceConfig = {
   },
   rebirth: {
     stage: 100,
-    allDamagePerRebirth: 0.2,
-    goldPerRebirth: 0.15,
+    allDamagePerRebirth: 0.25,
+    goldPerRebirth: 0.2,
+    startStagePerRebirth: 3,
+    startStageMaxShare: 0.5,
+    startGoldKills: 20,
   },
   offline: {
     capHours: 8,
@@ -283,7 +292,7 @@ export const BALANCE: BalanceConfig = {
     maxKillsPerSecond: 0.5,
   },
   skillPoints: {
-    rebirthBase: 5,
+    rebirthBase: 10,
     perStagePast: 1,
     curve: 0.02,
   },
