@@ -75,6 +75,26 @@ export const SPECIALS: SpecialDef[] = [
   },
 ];
 
+/**
+ * On-screen height in world units. Specials are disguised ordinary monsters, so they are sized by their own entry here
+ * instead of inheriting the (often towering) realm monster's size.
+ */
+export const SPECIAL_DISPLAY_HEIGHT: Record<SpecialKind, number> = {
+  gildedMimic: 240,
+  crystalMimic: 240,
+  riftWalker: 290,
+  manaWraith: 290,
+  timePhantom: 290,
+  relicKeeper: 290,
+  mimicChest: 222,
+};
+
+/** The special kind an art id like `special:gildedMimic:forest-wraith` belongs to, if any. */
+export function specialKindFromArtId(id: string): SpecialKind | null {
+  const kind = /^special:([^:]+):/.exec(id)?.[1];
+  return kind && kind in SPECIAL_DISPLAY_HEIGHT ? (kind as SpecialKind) : null;
+}
+
 export function getSpecialDef(id: string): SpecialDef | undefined {
   return SPECIALS.find((s) => s.id === id);
 }

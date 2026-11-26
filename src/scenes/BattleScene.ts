@@ -295,7 +295,8 @@ export class BattleScene extends Phaser.Scene {
         actor.setPosition(perch.x + perch.ox, perch.y + perch.oy);
         this.perchOffsets.set(def.id, { x: perch.ox, y: perch.oy });
         actor.fit(frontHeight * sf, 150 * sf);
-        actor.setDepth(24 + Phaser.Math.Clamp((sf - 0.72) / 0.28, 0, 1) * 4);
+        const behindMonster = perch.y + perch.oy < this.monsterGround() - 24;
+        actor.setDepth(behindMonster ? DEPTH.monster - 2 : 24 + Phaser.Math.Clamp((sf - 0.72) / 0.28, 0, 1) * 4);
         return;
       }
       const [fx, t] = COMPANION_SLOTS[index];

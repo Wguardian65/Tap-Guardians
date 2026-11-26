@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.15.2] — 2026-11-26
+
+### Changed
+
+- Special encounters (Gilded and Crystal Mimic, Rift Walker, Mana Wraith, Time Phantom, Vault Keeper) now have their
+  own on-screen size instead of inheriting the size of the realm monster they disguise, so the mimics are far smaller.
+
+### Fixed
+
+- A companion standing on a scenery perch behind the monster is now drawn behind it instead of looking like it is
+  sitting on the monster's back.
+
 ## [0.15.1] — 2026-11-26
 
 ### Fixed

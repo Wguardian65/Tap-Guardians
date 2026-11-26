@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { SPECIAL_DISPLAY_HEIGHT, specialKindFromArtId } from '../../content/specials';
 import type { MonsterDef } from '../../content/types';
 import { FX } from '../art/fxTextures';
 import { ARCHETYPE_SCALE, monsterBlueprint } from '../art/monsters';
@@ -79,7 +80,10 @@ export class MonsterActor {
     this.uid = uid;
     const bp = options.blueprint ?? monsterBlueprint(def);
     this.artDir = options.artDir ?? -1;
-    this.baseScale = options.baseScale ?? ARCHETYPE_SCALE[def.archetype] * def.scale * MONSTER_WORLD_SCALE;
+    const specialKind = specialKindFromArtId(def.id);
+    this.baseScale =
+      options.baseScale ??
+      (specialKind ? SPECIAL_DISPLAY_HEIGHT[specialKind] / Math.max(1, bp.height) : ARCHETYPE_SCALE[def.archetype] * def.scale * MONSTER_WORLD_SCALE);
     this.shadow = scene.add.image(x, y, FX.shadow);
     this.shadow.setScale((bp.width / 256) * this.baseScale * 1.1, 1.4 * this.baseScale);
     this.rig = new Rig(scene, bp);
