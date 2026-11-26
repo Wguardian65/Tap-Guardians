@@ -8,6 +8,7 @@ import { makeBuildCtx, type BuildCtx } from './features';
 import { golemBlueprint, treantBlueprint } from './golem';
 import { knightBlueprint } from './knight';
 import { serpentBlueprint } from './serpent';
+import { spriteBlueprint, spriteMonsterId } from './sprites';
 import { wraithBlueprint } from './wraith';
 
 const BUILDERS: Record<Archetype, (b: BuildCtx) => RigBlueprint> = {
@@ -38,6 +39,12 @@ const cache = new Map<string, RigBlueprint>();
 export function monsterBlueprint(def: MonsterDef): RigBlueprint {
   let bp = cache.get(def.id);
   if (!bp) {
+    const sprite = spriteMonsterId(def.id);
+    const painted = sprite ? spriteBlueprint(sprite) : null;
+    if (painted) {
+      cache.set(def.id, painted);
+      return painted;
+    }
     bp = BUILDERS[def.archetype](makeBuildCtx(def));
     const additive = new Set(bp.parts.filter((p) => p.blend === 'add' || p.noFlash).map((p) => p.tex));
     for (const t of bp.textures) {

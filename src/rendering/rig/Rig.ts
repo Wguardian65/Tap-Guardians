@@ -99,9 +99,9 @@ export class Rig {
       const container = scene.add.container(spec.x, spec.y);
       let image: Phaser.GameObjects.Image | null = null;
       if (spec.tex) {
-        image = scene.add.image(0, 0, spec.tex);
+        image = scene.add.image(0, 0, spec.tex, spec.frame);
         image.setOrigin(spec.ox ?? 0.5, spec.oy ?? 0.5);
-        image.setScale(1 / ART_SCALE);
+        image.setScale(spec.imgScale ?? 1 / ART_SCALE);
         if (spec.blend === 'add') image.setBlendMode(Phaser.BlendModes.ADD);
         if (spec.alpha !== undefined) image.setAlpha(spec.alpha);
         if (spec.flipX) image.setFlipX(true);

@@ -35,6 +35,10 @@ export interface PartSpec {
   name: string;
   /** Texture key, or null for an empty pivot container (orbits, sockets). */
   tex: string | null;
+  /** Frame inside an atlas texture (sprite monsters). */
+  frame?: string;
+  /** World units per texture pixel; defaults to 1 / ART_SCALE. Sprite art is authored at its own scale. */
+  imgScale?: number;
   /** Pivot position in world units relative to the parent pivot. */
   x: number;
   y: number;

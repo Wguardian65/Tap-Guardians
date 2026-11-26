@@ -7,6 +7,7 @@ import { GuardianActor } from '../../rendering/actors/GuardianActor';
 import { MonsterActor } from '../../rendering/actors/MonsterActor';
 import { fxTextures } from '../../rendering/art/fxTextures';
 import { guardianBlueprint } from '../../rendering/art/guardianArt';
+import { preloadMonsterSprites, registerLoadedMonsterSprites } from '../../rendering/art/monsters/sprites';
 import { ensureTexture } from '../../rendering/rig/Rig';
 
 /**
@@ -21,7 +22,12 @@ export class GalleryScene extends Phaser.Scene {
     super('gallery');
   }
 
+  preload(): void {
+    preloadMonsterSprites(this);
+  }
+
   create(): void {
+    registerLoadedMonsterSprites(this);
     for (const t of fxTextures()) ensureTexture(this, t);
     for (const t of guardianBlueprint().textures) ensureTexture(this, t);
     const rs = this.registry.get('renderScale') as number;
@@ -36,7 +42,7 @@ export class GalleryScene extends Phaser.Scene {
         : [...realm.monsters, realm.boss].map((id) => getMonsterDef(id));
     const w = 720;
     const h = this.scale.height / rs;
-    this.add.text(20, 16, `${mimic ? 'Mimic Chests' : realm.name} — temporary procedural art`, { fontFamily: 'Cinzel', fontSize: '26px', color: '#ffe39a' }).setResolution(rs);
+    this.add.text(20, 16, `${mimic ? 'Mimic Chests' : realm.name} — monster art gallery`, { fontFamily: 'Cinzel', fontSize: '26px', color: '#ffe39a' }).setResolution(rs);
     const cols = 2;
     const rows = Math.ceil(defs.length / cols);
     const cellW = w / cols;

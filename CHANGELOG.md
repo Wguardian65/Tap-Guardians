@@ -2,6 +2,20 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.11.0] — 2026-11-25 — Painted Hollowwood monsters
+
+### Changed
+
+- The six Hollowwood monsters (Corrupted Treant, Hollow Wolf, Thorn Beast, Forest Wraith, Moss Golem and
+  The Hollow King) now use the supplied painted art. Each sheet is cut into parts and rebuilt as an animated rig,
+  so they still breathe, sway, flash when hit and animate in and out as before. Elder, Realm Guardian and
+  Ascendant versions reuse the same art at their usual size. Specials keep the procedural look for now.
+- A monster whose art fails to load falls back to its procedural art.
+
+### Added
+
+- `art-src/`: the sheet slicer, layout definitions and preview tool used to build monster atlases.
+
 ## [0.10.0] — 2026-11-25 — Loot chests and the Mimic Chest
 
 ### Added
