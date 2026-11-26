@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.22.2] — 2026-11-26 — Home-screen icons
+
+### Added
+
+- PNG app icons (iPhone home screen, Android and a maskable variant) and a web app manifest that opens the game
+  as a standalone app when added to the home screen.
+
 ## [0.22.1] — 2026-11-26 — Forging removed
 
 ### Removed
