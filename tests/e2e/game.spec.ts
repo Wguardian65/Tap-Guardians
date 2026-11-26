@@ -313,6 +313,12 @@ test.describe('interface', () => {
     await expect(page.getByTestId('music-style-musicbox')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByTestId('music-style-realm')).toHaveAttribute('aria-checked', 'false');
 
+    expect((await snapshot(page)).settings.coinSound).toBe(true);
+    await page.locator('label:has([data-testid="setting-coinSound"])').click();
+    expect((await snapshot(page)).settings.coinSound).toBe(false);
+    await page.locator('label:has([data-testid="setting-coinSound"])').click();
+    expect((await snapshot(page)).settings.coinSound).toBe(true);
+
     expect((await snapshot(page)).settings.tapSound).toBe('soft');
     await expect(page.getByTestId('tap-sound-soft')).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('tap-sound-wood').click();

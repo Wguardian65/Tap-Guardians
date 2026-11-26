@@ -68,6 +68,18 @@ describe('save format', () => {
     expect(s.settings.sfxVolume).toBe(1);
     expect(s.settings.notation).toBe('letters');
     expect(s.settings.screenShake).toBe(true);
+    expect(s.settings.coinSound).toBe(true);
+  });
+
+  it('keeps the coin sound choice and defaults it on for older saves', async () => {
+    const { checksumOf } = await import('../../src/persistence/saveFormat');
+    const env = JSON.parse(encodeSave(sampleState()));
+    delete env.data.settings.coinSound;
+    env.checksum = checksumOf(env.data);
+    expect(decodeSave(JSON.stringify(env), 1e6, 10).settings.coinSound).toBe(true);
+    env.data.settings.coinSound = false;
+    env.checksum = checksumOf(env.data);
+    expect(decodeSave(JSON.stringify(env), 1e6, 10).settings.coinSound).toBe(false);
   });
 
   it('refuses saves from a newer build', () => {

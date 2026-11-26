@@ -1,3 +1,4 @@
+import type { SongId } from '../audio/songs';
 export type Archetype = 'beast' | 'golem' | 'treant' | 'wraith' | 'serpent' | 'elemental' | 'knight' | 'chest';
 
 export type MonsterFeature =
@@ -65,7 +66,7 @@ export interface RealmDef {
     shade: string;
   };
   ambient: { kind: AmbientKind; color: string; secondary: string; density: number };
-  music: { rootMidi: number; scale: number[]; tempo: number };
+  music: { rootMidi: number; scale: number[]; tempo: number; song: SongId };
   monsters: string[];
   boss: string;
 }

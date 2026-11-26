@@ -498,6 +498,7 @@ export class GameUI implements UiBridge {
         slider('musicVolume', 'Music'),
         h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Music style']), r.musicStyles, r.musicStyleHint]),
         slider('sfxVolume', 'Sound effects'),
+        toggle('coinSound', 'Coin collect sound', 'The chime as coins are collected'),
         h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Tap sound']), r.tapSounds, r.tapSoundHint]),
         h('h3', {}, ['Gameplay & effects']),
         toggle('autoBoss', 'Auto boss challenge', 'Challenge the boss automatically when ready'),

@@ -99,7 +99,7 @@ export class BattleScene extends Phaser.Scene {
     this.coins = new CoinShower(this);
     this.coins.depth = DEPTH.fx;
     this.coins.onCollect = () => {
-      this.controller.audio.play('coin');
+      if (this.controller.settings.coinSound) this.controller.audio.play('coin');
       this.ui.pulseGold();
     };
     this.fx = new HitEffects(this, DEPTH.fx);

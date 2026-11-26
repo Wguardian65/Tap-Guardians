@@ -432,6 +432,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback;
   return {
     screenShake: flag(raw.screenShake, d.screenShake),
+    coinSound: flag(raw.coinSound, d.coinSound),
     reducedEffects: flag(raw.reducedEffects, d.reducedEffects),
     animatedBackgrounds: flag(raw.animatedBackgrounds, d.animatedBackgrounds),
     damageNumbers: flag(raw.damageNumbers, d.damageNumbers),

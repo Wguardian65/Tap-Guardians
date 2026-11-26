@@ -28,11 +28,14 @@ export interface Settings {
   /** Sound played on each tap or hit. */
   tapSound: TapSound;
   autoBoss: boolean;
+  /** The chime that plays as each coin is collected. */
+  coinSound: boolean;
 }
 
 export function defaultSettings(): Settings {
   return {
     screenShake: true,
+    coinSound: true,
     reducedEffects: false,
     animatedBackgrounds: true,
     damageNumbers: true,

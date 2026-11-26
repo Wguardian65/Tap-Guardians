@@ -5,6 +5,7 @@
  */
 import { DEFAULT_MUSIC_STYLE, VOICINGS, type MusicStyleId } from './musicStyles';
 import { DEFAULT_TAP_SOUND, type TapSound } from './tapSounds';
+import { SONGS, STEPS_PER_BAR, barChord, isSongId, songStep, type Song, type SongEvent } from './songs';
 
 export type Sfx =
   | 'swing'
@@ -27,6 +28,7 @@ interface MusicStyle {
   rootMidi: number;
   scale: number[];
   tempo: number;
+  song?: string;
 }
 
 const midiToHz = (m: number) => 440 * 2 ** ((m - 69) / 12);
@@ -47,6 +49,11 @@ export class AudioEngine {
   private schedulerId: number | null = null;
   private nextBeatTime = 0;
   private beat = 0;
+  private song: Song = SONGS.march;
+  private bar = 0;
+  private stepInBar = 0;
+  private nextStepTime = 0;
+  private restartAtBar = false;
   private lastCoin = 0;
   private lastHit = 0;
   private padVoices: { osc: OscillatorNode[]; gain: GainNode } | null = null;
@@ -155,6 +162,11 @@ export class AudioEngine {
   setStyle(style: MusicStyle): void {
     this.style = style;
     this.chordIndex = 0;
+    const next = isSongId(style.song) ? SONGS[style.song] : SONGS.march;
+    if (next !== this.song) {
+      this.song = next;
+      this.restartAtBar = true;
+    }
   }
 
   setBossMode(on: boolean): void {
@@ -239,11 +251,11 @@ export class AudioEngine {
         this.tone('sawtooth', 220 * v, t, 0.01, 0.12, 0.35, bus, 60);
         break;
       case 'coin': {
-        if (t - this.lastCoin < 0.045) return;
+        if (t - this.lastCoin < 0.09) return;
         this.lastCoin = t;
         const base = 1568 * this.vary(0.04);
-        this.tone('sine', base, t, 0.002, 0.16, 0.08, bus);
-        this.tone('sine', base * 1.335, t + 0.05, 0.002, 0.13, 0.14, bus);
+        this.tone('sine', base, t, 0.002, 0.09, 0.07, bus);
+        this.tone('sine', base * 1.335, t + 0.05, 0.002, 0.07, 0.12, bus);
         break;
       }
       case 'upgrade':
@@ -296,6 +308,17 @@ export class AudioEngine {
     const ctx = this.ctx;
     if (!ctx || !this.musicBus || ctx.state !== 'running') return;
     const v = VOICINGS[this.musicStyle];
+    if (v.composed) {
+      if (this.nextStepTime < ctx.currentTime) this.nextStepTime = ctx.currentTime + 0.05;
+      const tempo = this.style.tempo * this.song.tempoScale * v.composed.tempo[this.boss ? 1 : 0];
+      const stepLen = 60 / tempo / 4;
+      while (this.nextStepTime < ctx.currentTime + 0.35) {
+        this.playSongStep(this.nextStepTime, stepLen);
+        this.nextStepTime += stepLen;
+      }
+      return;
+    }
+    if (this.nextBeatTime < ctx.currentTime) this.nextBeatTime = ctx.currentTime + 0.05;
     const tempo = this.style.tempo * (this.boss ? v.bossTempoScale : v.tempoScale);
     const beatLen = 60 / tempo / 2;
     while (this.nextBeatTime < ctx.currentTime + 0.35) {
@@ -303,6 +326,122 @@ export class AudioEngine {
       this.nextBeatTime += beatLen;
       this.beat++;
     }
+  }
+
+  private playSongStep(t: number, stepLen: number): void {
+    const bus = this.musicBus;
+    const v = VOICINGS[this.musicStyle];
+    if (!bus || !v.composed) return;
+    if (this.stepInBar === 0 && this.restartAtBar) {
+      this.bar = 0;
+      this.restartAtBar = false;
+    }
+    if (this.musicVolume > 0) {
+      const chip = v.composed.timbre === 'chip';
+      if (this.stepInBar === 0) this.playPad(barChord(this.song, this.bar), t, stepLen * STEPS_PER_BAR, 0);
+      for (const e of songStep(this.song, this.bar, this.stepInBar, this.boss)) this.playSongEvent(e, t, stepLen, chip);
+    }
+    this.stepInBar++;
+    if (this.stepInBar >= STEPS_PER_BAR) {
+      this.stepInBar = 0;
+      this.bar++;
+    }
+  }
+
+  private playSongEvent(e: SongEvent, t: number, stepLen: number, chip: boolean): void {
+    const bus = this.musicBus;
+    if (!bus) return;
+    const dur = e.steps * stepLen;
+    switch (e.voice) {
+      case 'lead':
+        this.leadNote(midiToHz(this.scaleNote(e.degree, chip ? 2 : 1)), t, dur, e.accent, chip);
+        break;
+      case 'bass':
+        this.bassNote(midiToHz(this.scaleNote(e.degree, -1)), t, dur, e.accent, chip);
+        break;
+      case 'kick':
+        this.tone('sine', chip ? 120 : 140, t, 0.002, 0.55 * e.accent, 0.16, bus, 42);
+        break;
+      case 'snare':
+        this.noise(t, 0.13, 0.2 * e.accent, chip ? 'highpass' : 'bandpass', 2400, 1000, 0.9, bus);
+        if (!chip) this.tone('triangle', 200, t, 0.002, 0.16 * e.accent, 0.09, bus, 120);
+        break;
+      case 'hat':
+        this.noise(t, 0.04, 0.05 * e.accent, 'highpass', 7000, 9000, 0.7, bus);
+        break;
+    }
+  }
+
+  private leadNote(f: number, t: number, dur: number, accent: number, chip: boolean): void {
+    const ctx = this.ctx;
+    const bus = this.musicBus;
+    if (!ctx || !bus) return;
+    const g = ctx.createGain();
+    const peak = (chip ? 0.07 : 0.14) * accent;
+    const hold = Math.max(0.12, dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(peak * 0.55, t + Math.min(0.25, hold * 0.4));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + hold);
+    const voices: OscillatorNode[] = [];
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = chip ? 5000 : this.boss ? 3800 : 2600;
+    if (chip) {
+      const o = ctx.createOscillator();
+      o.type = 'square';
+      o.frequency.value = f;
+      o.connect(filter);
+      voices.push(o);
+    } else {
+      for (const [type, detune, level] of [['triangle', 0, 1], [this.boss ? 'sawtooth' : 'sine', 6, 0.5]] as const) {
+        const o = ctx.createOscillator();
+        o.type = type;
+        o.frequency.value = f;
+        o.detune.value = detune;
+        const lg = ctx.createGain();
+        lg.gain.value = level;
+        o.connect(lg).connect(filter);
+        voices.push(o);
+        if (hold > 0.5) {
+          const lfo = ctx.createOscillator();
+          const depth = ctx.createGain();
+          lfo.frequency.value = 5.2;
+          depth.gain.value = 5;
+          lfo.connect(depth).connect(o.detune);
+          lfo.start(t + 0.18);
+          lfo.stop(t + hold + 0.05);
+        }
+      }
+    }
+    filter.connect(g);
+    g.connect(bus);
+    if (this.delay && !chip) g.connect(this.delay);
+    for (const o of voices) {
+      o.start(t);
+      o.stop(t + hold + 0.05);
+    }
+  }
+
+  private bassNote(f: number, t: number, dur: number, accent: number, chip: boolean): void {
+    const ctx = this.ctx;
+    const bus = this.musicBus;
+    if (!ctx || !bus) return;
+    const hold = Math.max(0.1, dur * 0.9);
+    const g = ctx.createGain();
+    const peak = (chip ? 0.16 : 0.13) * accent;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + hold);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = this.boss ? 900 : 650;
+    const o = ctx.createOscillator();
+    o.type = chip ? 'triangle' : 'sawtooth';
+    o.frequency.value = f;
+    o.connect(filter).connect(g).connect(bus);
+    o.start(t);
+    o.stop(t + hold + 0.05);
   }
 
   private scaleNote(degree: number, octave: number): number {
@@ -356,7 +495,7 @@ export class AudioEngine {
     osc.stop(t + decay + 0.1);
   }
 
-  private playPad(degree: number, t: number, duration: number): void {
+  private playPad(degree: number, t: number, duration: number, octave = -1, chord: number[] = [0, 2, 4]): void {
     const ctx = this.ctx;
     const bus = this.musicBus;
     if (!ctx || !bus) return;
@@ -374,7 +513,7 @@ export class AudioEngine {
     filter.frequency.value = v.padCutoff[this.boss ? 1 : 0];
     filter.Q.value = 0.8;
     gain.connect(filter).connect(bus);
-    const notes = [this.scaleNote(degree, -1), this.scaleNote(degree + 2, -1), this.scaleNote(degree + 4, -1), this.scaleNote(degree, -2)];
+    const notes = octave === -1 ? [this.scaleNote(degree, -1), this.scaleNote(degree + 2, -1), this.scaleNote(degree + 4, -1), this.scaleNote(degree, -2)] : chord.map((c) => this.scaleNote(degree + c, octave));
     const osc = notes.flatMap((n) =>
       [-6, 6].map((detune) => {
         const o = ctx.createOscillator();

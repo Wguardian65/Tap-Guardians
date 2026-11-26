@@ -2,6 +2,21 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.24.0] — 2026-11-26 — Composed music and a coin sound toggle
+
+### Added
+
+- Six composed themes (Banner March, Moonlit Drift, Stormrunner, Crystal Tide, Hollow Crown, Sunward Road), each a
+  16-bar piece with a melody, bass line, drums and chords, assigned to the ten realms. Each realm keeps its own key
+  and tempo. Bosses get a faster, harder version of the same theme.
+- Music style "Chiptune" now plays the same themes in retro square-wave sound. "Calm" and "Music box" are unchanged.
+- Settings, Sound: "Coin collect sound" switch to turn the coin chime off.
+
+### Changed
+
+- The coin chime is quieter and plays less often when many coins are collected at once.
+- Saves are untouched. Existing players keep their music style, and the coin sound starts on.
+
 ## [0.23.0] — 2026-11-26 — New logo icons
 
 ### Changed

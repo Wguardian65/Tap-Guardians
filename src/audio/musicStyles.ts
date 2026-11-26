@@ -25,13 +25,15 @@ export interface MusicVoicing {
   drums: boolean;
   /** Fixed scale to use instead of the realm's own. */
   scale?: number[];
+  /** Plays the composed songs from songs.ts (melody, bass and drums) instead of random plucks. */
+  composed?: { timbre: 'soft' | 'chip'; tempo: [number, number] };
 }
 
 export const MUSIC_STYLES = [
-  { id: 'realm', label: 'Realm themes', hint: 'Warm synth pads and plucks that change with each realm' },
+  { id: 'realm', label: 'Realm themes', hint: 'A composed theme for every realm, with a harder remix during boss fights' },
   { id: 'calm', label: 'Calm drift', hint: 'Slow, soft pads with the occasional note' },
   { id: 'musicbox', label: 'Music box', hint: 'Gentle bell-like plucks over a faint pad' },
-  { id: 'chiptune', label: 'Retro chiptune', hint: 'Bright, bouncy square-wave melodies' },
+  { id: 'chiptune', label: 'Retro chiptune', hint: 'The same themes as retro square-wave chiptune' },
 ] as const;
 
 export type MusicStyleId = (typeof MUSIC_STYLES)[number]['id'];
@@ -59,6 +61,7 @@ export const VOICINGS: Record<MusicStyleId, MusicVoicing> = {
     tempoScale: 1,
     bossTempoScale: 1.45,
     drums: true,
+    composed: { timbre: 'soft', tempo: [1, 1.18] },
   },
   calm: {
     padWave: 'sine',
@@ -105,5 +108,6 @@ export const VOICINGS: Record<MusicStyleId, MusicVoicing> = {
     bossTempoScale: 1.4,
     drums: true,
     scale: MAJOR_PENTATONIC_PLUS,
+    composed: { timbre: 'chip', tempo: [1.06, 1.2] },
   },
 };
