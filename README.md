@@ -92,6 +92,9 @@ production builds.
   link. To turn it on: *Settings → Pages → Source: GitHub Actions*, then add the repository variable
   `PAGES_ENABLED` = `true`. The build uses relative asset paths, so it works under
   `https://<user>.github.io/Tap-Guardians/`.
+- **Vercel**: import the GitHub repository at vercel.com/new. `vercel.json` already sets the Vite preset,
+  `npm run build` and the `dist` output, so no other settings are needed. Add your own domain under the
+  project's *Settings → Domains*.
 - Alternative without Pages: download the `dist` artifact from any CI run and serve it with
   `npx vite preview`, or run `npm run dev` in a Cursor Cloud agent.
 
