@@ -10,8 +10,6 @@ PARTS = {
     'cape': dict(box=(10, 466, 245, 682)),
     'shield': dict(box=(262, 470, 408, 682)),
     'sword': dict(box=(436, 440, 545, 683)),
-    'glow': dict(box=(555, 466, 775, 683), soft=True, fill=True),
-    'orbiters': dict(box=(776, 455, 995, 655), soft=True),
 }
 
 
@@ -46,10 +44,6 @@ def at_pivot(L, img, target, pivot, scale=1.0):
 
 def layout(Layout):
     L = Layout(ID, unit=0.52)
-    L.add('halo', 'glow', at=(0, -105), behind=True, add=True, alpha=0.5, scale=1.25, flash=False,
-          idle={'alpha': 0.12, 'alphaSpeed': 1.4, 'sx': 0.03, 'sy': 0.03, 'scaleSpeed': 1.4})
-    L.add('orbiters', 'orbiters', at=(0, -250), add=True, alpha=0.8, scale=1.8, flash=False,
-          idle={'rot': 0.03, 'rotSpeed': 0.8, 'alpha': 0.15, 'alphaSpeed': 1.8})
     L.add('cape', 'cape', at=(-4, -258), pivot=(0.5, 0.06))
     L.add('legBack', 'leg_r', at=(-36, -86), pivot=(0.5, 0.05), scale=1.2, rot=0.03)
     L.add('legFront', 'leg_l', at=(36, -86), pivot=(0.5, 0.05), scale=1.2, rot=-0.03)

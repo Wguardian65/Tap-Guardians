@@ -2073,44 +2073,6 @@
   },
   "parts": [
    {
-    "name": "halo",
-    "img": "glow",
-    "x": -24.96,
-    "y": -54.6,
-    "ox": 0.5,
-    "oy": 0.5,
-    "behind": true,
-    "scale": 1.25,
-    "alpha": 0.5,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "alpha": 0.12,
-     "alphaSpeed": 1.4,
-     "sx": 0.078,
-     "sy": 0.078,
-     "scaleSpeed": 1.89
-    }
-   },
-   {
-    "name": "orbiters",
-    "img": "orbiters",
-    "x": -24.96,
-    "y": -130.0,
-    "ox": 0.5,
-    "oy": 0.5,
-    "scale": 1.8,
-    "alpha": 0.8,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "rot": 0.102,
-     "rotSpeed": 1.08,
-     "alpha": 0.15,
-     "alphaSpeed": 1.8
-    }
-   },
-   {
     "name": "cape",
     "img": "cape",
     "x": -27.04,

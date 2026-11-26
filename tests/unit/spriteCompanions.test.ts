@@ -27,7 +27,7 @@ describe('painted companion layouts', () => {
   it('gives the Guardian every part the actor animates, and the four sword tiers', () => {
     const layout = (layouts as unknown as Record<string, Layout>).guardian;
     const names = layout.parts.map((p) => p.name);
-    for (const name of ['halo', 'cape', 'armBack', 'legBack', 'legFront', 'torso', 'head', 'armFront', 'weapon']) {
+    for (const name of ['cape', 'armBack', 'legBack', 'legFront', 'torso', 'head', 'armFront', 'weapon']) {
       expect(names).toContain(name);
     }
     expect(layout.parts.find((p) => p.name === 'weapon')?.parent).toBe('armFront');

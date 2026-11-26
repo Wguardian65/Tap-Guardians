@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.17.1] — 2026-11-26
+
+### Fixed
+
+- The Guardian no longer has a pulsing light burst and spinning sparkles behind him that kept moving while he stood
+  still. Only the character himself animates now.
+
 ## [0.17.0] — 2026-11-26 — Music style setting
 
 ### Added
