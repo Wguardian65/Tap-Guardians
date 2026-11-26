@@ -2,6 +2,22 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.12.0] — 2026-11-26 — Painted monsters for every zone
+
+### Changed
+
+- All 48 monsters and bosses of zones 3 to 10 (Frostveil, Ashen Wastes, Drowned Kingdom, Endless Void, Gilded
+  Dunes, Stormspire, Venom Marsh and Celestial Citadel) use the supplied painted art, rebuilt as animated rigs with
+  idle, hit-flash, enter and death animations. Elder, Realm Guardian and Ascendant versions reuse the same art.
+- The seven special encounters (Crystal Mimic, Gilded Mimic, Mimic Chest, Mana Wraith, Rift Walker, Time Phantom
+  and Vault Keeper) use supplied art as well, shared by every realm's version of that special.
+- The zone 9, zone 10 and special sheets are small, so those monsters look softer than the rest.
+
+### Added
+
+- The art pipeline reads a per-monster spec (`art-src/specs/`, `art-src/layout_specs/`) and removes white or dark
+  sheet backgrounds automatically.
+
 ## [0.11.0] — 2026-11-25 — Painted Hollowwood monsters
 
 ### Changed

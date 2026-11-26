@@ -10,21 +10,42 @@ interface Part {
   parent?: string;
 }
 
+const SPECIAL_IDS = [
+  'crystal-mimic',
+  'gilded-mimic',
+  'mana-wraith',
+  'mimic-chest',
+  'rift-walker',
+  'time-phantom',
+  'vault-keeper',
+];
+
 describe('painted monster layouts', () => {
   const entries = Object.entries(layouts as unknown as Record<string, { parts: Part[] }>);
 
-  it('covers the painted Hollowwood and Crystal Expanse monsters', () => {
+  it('covers every painted zone monster and special encounter', () => {
     expect(entries.map(([id]) => id).sort()).toEqual(
       [
-        'corrupted-treant', 'crystal-elemental', 'crystal-golem', 'forest-wraith', 'geode-beast', 'hollow-king',
-        'hollow-wolf', 'moss-golem', 'prism-serpent', 'shard-colossus', 'shardling', 'thorn-beast',
-      ],
+        'abyssal-emperor', 'abyssal-serpent', 'ash-demon', 'astral-horror', 'blight-queen', 'bog-treant',
+        'coral-golem', 'corrupted-treant', 'crystal-elemental', 'crystal-golem', 'deep-wraith', 'drowned-knight',
+        'dune-stalker', 'fallen-archon', 'fen-stalker', 'flame-drake', 'forest-wraith', 'frost-wraith',
+        'frozen-knight', 'frozen-sovereign', 'geode-beast', 'gilded-golem', 'glacial-wolf', 'halo-wraith',
+        'hollow-king', 'hollow-wolf', 'ice-golem', 'infernal-hound', 'infernal-monarch', 'lava-golem',
+        'leviathan-spawn', 'magma-elemental', 'marsh-wraith', 'mire-serpent', 'moss-golem', 'nightmare-beast',
+        'plague-knight', 'prism-serpent', 'radiant-elemental', 'rift-demon', 'sand-serpent', 'sandstone-sentinel',
+        'scarab-swarm', 'seraph-guard', 'shadow-colossus', 'shard-colossus', 'shardling', 'snow-beast',
+        'spire-golem', 'star-hound', 'storm-knight', 'storm-wraith', 'sun-pharaoh', 'tempest-elemental',
+        'thorn-beast', 'thunder-hawk', 'thunder-wyrm', 'tomb-knight', 'void-god', 'void-stalker',
+        ...SPECIAL_IDS,
+      ].sort(),
     );
   });
 
   for (const [id, layout] of entries) {
     it(`${id} references real monsters, frames and parents`, () => {
-      expect(MONSTERS.some((m) => m.id === id)).toBe(true);
+      if (!SPECIAL_IDS.includes(id)) {
+        expect(MONSTERS.some((m) => m.id === id)).toBe(true);
+      }
       const atlas = JSON.parse(readFileSync(resolve(`public/assets/monsters/${id}.json`), 'utf8')) as {
         frames: Record<string, unknown>;
       };

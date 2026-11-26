@@ -218,15 +218,20 @@ def segment(arr):
 
 
 def key_background(arr, ref=None, tol=None, large=None):
-    """Makes the page around a sheet transparent. The page colour is sampled from the border, and it may be light
-    (white sheets) or dark (banner sheets). Page-coloured regions that touch the edge or are large are removed;
-    small highlights or shading inside a part survive. A sheet can override the colour, tolerance and size."""
-    rgb = arr[:, :, :3].astype(int)
-    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+    """Makes the page around a sheet transparent. Semi-transparent pages are composited onto white first, so the
+    colour the artist saw is the one keyed. The page colour is the most common colour on the sheet, unless a sheet
+    overrides it. Page-coloured regions that touch the edge or are large are removed; small highlights or shading
+    inside a part survive. Sheets whose edge is already transparent are left alone."""
+    border_alpha = np.concatenate([arr[0], arr[-1], arr[:, 0], arr[:, -1]])[:, 3]
+    if border_alpha.mean() < 8:
+        return arr
+    alpha = arr[:, :, 3:4] / 255.0
+    rgb = (arr[:, :, :3] * alpha + 255 * (1 - alpha)).astype(int)
     if ref is None:
-        if np.concatenate([arr[0], arr[-1], arr[:, 0], arr[:, -1]])[:, 3].min() < 250:
-            return arr
-        ref = np.median(border, axis=0)
+        flat = rgb.reshape(-1, 3)
+        bins, counts = np.unique(flat // 8, axis=0, return_counts=True)
+        mode = bins[counts.argmax()]
+        ref = np.median(flat[(flat // 8 == mode).all(axis=1)], axis=0)
         if ref.min() >= 170:
             tol, large = 20, 400
         elif ref.max() <= 110:
