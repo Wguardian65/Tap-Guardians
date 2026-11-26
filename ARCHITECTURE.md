@@ -85,6 +85,12 @@ tamper-proof. Saves happen on purchases, stage changes, boss results and setting
   (1280 at 9:16). The canvas is rendered at device pixel ratio (capped at 2) and the camera zoom
   maps world units to pixels. On wide screens the game sits in a centred portrait column (max
   aspect 0.6), so the battlefield is never stretched.
+- **Realm scenes.** Each realm is a stack of layers (sky, scenery, platforms, effects) described in
+  `src/rendering/art/backgrounds/scenes.json` and drawn by `SceneBackdrop`. Animated, every layer is its own
+  object and moves (bob, sway, pulse, breathe, drift, flow). With the "Animated backgrounds" setting off,
+  the non-moving layers are baked once into a single canvas texture and nothing updates. The scene also lists
+  six companion perches in design space; a perch on a bobbing layer reports that layer's current offset and
+  `BattleScene` applies it to the companion as a delta each frame. Realms without a scene use the flat image.
 - **Procedural art.** All characters and monsters are drawn at load time with Canvas 2D
   (`src/rendering/art`) in a cel-shaded style at 2x texture resolution, split into parts (head,
   torso, limbs, weapon, cape, wings, tail, orbiting shards…). Monsters are built from seven

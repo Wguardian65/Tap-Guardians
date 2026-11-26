@@ -2,6 +2,27 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.13.0] — 2026-11-26 — Animated realm scenes
+
+### Added
+
+- Every realm has a layered scene built from the supplied environment sheets: sky, distant scenery, ruins, floating
+  platforms, banners, glows, mist and more. In animated mode the clouds drift, platforms bob, banners sway, crystals
+  and torches pulse, and mist, rain, embers and sparkles move.
+- Companions stand on different parts of each realm (floating isles, stairs, towers, ledges, rocks and the ground),
+  facing the monster, and ride along when their platform bobs.
+- A new **Animated backgrounds** switch in Settings. Turning it off flattens each scene into one still picture and
+  stops all scenery motion and ambient particles, which is much lighter on slow phones. Companions keep the same
+  spots either way.
+- `art-src/bgscene.py` and `art-src/bg_specs/` build the scenes (crop boxes, layer order, motion and perches per
+  realm), with a preview renderer that shows where the monster, Guardian and each companion stand.
+
+### Changed
+
+- The flat painted backdrops remain only as a fallback while a scene loads or if it cannot be loaded. Only the
+  neighbouring realms are downloaded ahead of time.
+- The environment sheets are small, so skies and far scenery look soft.
+
 ## [0.12.0] — 2026-11-26 — Painted monsters for every zone
 
 ### Changed

@@ -256,6 +256,11 @@ test.describe('interface', () => {
     await page.locator('label:has([data-testid="setting-reducedEffects"])').click();
     expect((await snapshot(page)).settings.reducedEffects).toBe(true);
     await expect(page.locator('html')).toHaveClass(/reduced-effects/);
+    expect((await snapshot(page)).settings.animatedBackgrounds).toBe(true);
+    await page.locator('label:has([data-testid="setting-animatedBackgrounds"])').click();
+    expect((await snapshot(page)).settings.animatedBackgrounds).toBe(false);
+    await page.locator('label:has([data-testid="setting-animatedBackgrounds"])').click();
+    expect((await snapshot(page)).settings.animatedBackgrounds).toBe(true);
     await page.keyboard.press('Escape');
     await expect(page.locator('.modal:not([hidden])')).toHaveCount(0);
   });
