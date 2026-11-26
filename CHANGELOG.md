@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.18.2] — 2026-11-26 — Feet on the ground
+
+### Changed
+
+- Heroes no longer look like they float. Their legs stay planted while the body breathes and sways, stretching
+  and bending with it, and each foot lifts in turn as the hero shuffles their weight (bouncier for the Verdant
+  Shade, steadier for the Reaver). Attacks now dip the body into a crouch on the wind-up and the front leg steps
+  into the blow.
+
 ## [0.18.1] — 2026-11-26 — Heroes breathe
 
 ### Changed

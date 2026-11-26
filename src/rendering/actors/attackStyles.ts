@@ -175,14 +175,16 @@ export interface IdleProfile {
   cape: number;
   fidget: number;
   shift: number;
+  /** How high each foot lifts while the hero shuffles their weight, in rig units. */
+  step: number;
 }
 
 export const IDLE_PROFILES: Record<AttackStyle, IdleProfile> = {
-  axe: { speed: 0.8, bob: 2.6, sway: 0.012, head: 0.03, arm: 0.03, weapon: 0.025, cape: 0.05, fidget: 0, shift: 1.2 },
-  staff: { speed: 0.9, bob: 2.2, sway: 0.01, head: 0.025, arm: 0.02, weapon: 0.03, cape: 0.07, fidget: 0.01, shift: 0.8 },
-  daggers: { speed: 1.6, bob: 2.4, sway: 0.02, head: 0.05, arm: 0.07, weapon: 0.07, cape: 0.06, fidget: 0.05, shift: 1.8 },
-  bow: { speed: 1.0, bob: 2, sway: 0.01, head: 0.06, arm: 0.025, weapon: 0.02, cape: 0.05, fidget: 0, shift: 1 },
-  spear: { speed: 0.85, bob: 2.2, sway: 0.008, head: 0.025, arm: 0.02, weapon: 0.02, cape: 0.06, fidget: 0, shift: 0.8 },
+  axe: { speed: 0.8, bob: 2.6, sway: 0.012, head: 0.03, arm: 0.03, weapon: 0.025, cape: 0.05, fidget: 0, shift: 1.2, step: 3.5 },
+  staff: { speed: 0.9, bob: 2.2, sway: 0.01, head: 0.025, arm: 0.02, weapon: 0.03, cape: 0.07, fidget: 0.01, shift: 0.8, step: 3 },
+  daggers: { speed: 1.6, bob: 2.4, sway: 0.02, head: 0.05, arm: 0.07, weapon: 0.07, cape: 0.06, fidget: 0.05, shift: 1.8, step: 7 },
+  bow: { speed: 1.0, bob: 2, sway: 0.01, head: 0.06, arm: 0.025, weapon: 0.02, cape: 0.05, fidget: 0, shift: 1, step: 4.5 },
+  spear: { speed: 0.85, bob: 2.2, sway: 0.008, head: 0.025, arm: 0.02, weapon: 0.02, cape: 0.06, fidget: 0, shift: 0.8, step: 3 },
 };
 
 export interface IdleOffsets {
@@ -198,6 +200,8 @@ export interface IdleOffsets {
   wpn: number;
   wpn2: number;
   cape: number;
+  liftF: number;
+  liftB: number;
 }
 
 const TAU = Math.PI * 2;
@@ -221,6 +225,8 @@ export function idleAt(p: IdleProfile, time: number, amount: number): IdleOffset
     armB: (Math.sin(time * w + 0.5) * p.arm * 0.9 + organic(time, w * 0.7 + 2) * p.arm * 0.4) * k,
     wpn: (organic(time, w * 0.6 + 1) * p.weapon * 0.7 + Math.sin(time * w * 3.1) * p.fidget) * k,
     wpn2: (organic(time, w * 0.6 + 4) * p.weapon * 0.7 + Math.sin(time * w * 2.7 + 2) * p.fidget) * k,
+    liftF: Math.max(0, Math.sin(time * w * 0.55)) ** 2 * p.step * k,
+    liftB: Math.max(0, Math.sin(time * w * 0.55 + Math.PI)) ** 2 * p.step * k,
     cape: (organic(time, w * 1.1) * p.cape * 0.6 + Math.sin(time * w * 2.6) * p.cape * 0.25) * k,
   };
 }

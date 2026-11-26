@@ -332,6 +332,19 @@ export class GuardianActor {
     }
   }
 
+  /**
+   * Keeps a foot planted while the hips move: the leg follows the body's rise and fall by stretching, leans back
+   * under a sideways shift, and lifts off the ground for a moment when it is its turn to shuffle.
+   */
+  private moveLeg(leg: RigPart | undefined, lunge: number, shift: number, drop: number, lift: number, stride: number): void {
+    if (!leg) return;
+    const len = Math.max(40, (leg.image?.displayHeight ?? 100) * leg.baseScale);
+    leg.offset.x = lunge * 0.8 + shift;
+    leg.offset.y = drop;
+    leg.offset.sy = Math.max(0.6, (len - drop - lift) / len);
+    leg.offset.rot = stride + shift / len - lift * 0.02;
+  }
+
   private applyPose(pose: Pose): void {
     const armF = this.rig.part('armFront');
     const armB = this.rig.part('armBack');
@@ -345,40 +358,36 @@ export class GuardianActor {
     const weapon2 = this.rig.part('weapon2');
     const idle: IdleOffsets = idleAt(IDLE_PROFILES[this.character.style], this.idleTime, this.idleAmount);
     const lunge = pose.lunge + idle.shiftX;
+    const dip = Math.min(14, Math.abs(pose.lean) * 70);
+    const bodyY = idle.torsoY + dip;
     if (armF) {
       armF.offset.rot = pose.armF + idle.armF - armF.baseRot;
-      armF.offset.y = idle.armY;
+      armF.offset.y = idle.armY + dip;
     }
     if (armB) {
       armB.offset.rot = pose.armB + idle.armB - armB.baseRot;
-      armB.offset.y = idle.armY;
+      armB.offset.y = idle.armY + dip;
     }
     if (weapon) weapon.offset.rot = pose.wpn + idle.wpn;
     if (weapon2) weapon2.offset.rot = pose.wpn2 + idle.wpn2;
     for (const p of [armF, armB, torso, head, cape, quiver]) if (p) p.offset.x = lunge;
-    if (legFront) {
-      legFront.offset.x = lunge * 0.8;
-      legFront.offset.rot = -lunge * 0.012;
-    }
-    if (legBack) {
-      legBack.offset.x = lunge * 0.8;
-      legBack.offset.rot = lunge * 0.008;
-    }
+    this.moveLeg(legFront, pose.lunge, idle.shiftX, bodyY, idle.liftF, -pose.lunge * 0.012);
+    this.moveLeg(legBack, pose.lunge, idle.shiftX, bodyY, idle.liftB, pose.lunge * 0.008);
     if (torso) {
       torso.offset.rot = pose.lean + idle.torsoRot;
-      torso.offset.y = idle.torsoY;
+      torso.offset.y = bodyY;
     }
     if (quiver) {
       quiver.offset.rot = pose.lean + idle.torsoRot;
-      quiver.offset.y = idle.torsoY;
+      quiver.offset.y = bodyY;
     }
     if (head) {
       head.offset.rot = pose.lean * 0.6 + idle.headRot;
-      head.offset.y = idle.headY;
+      head.offset.y = idle.headY + dip;
     }
     if (cape) {
       cape.offset.rot = -pose.lean * 1.5 - pose.lunge * 0.004 + idle.cape;
-      cape.offset.y = idle.capeY;
+      cape.offset.y = idle.capeY + dip;
     }
     const eyes = this.rig.part('eyes')?.image;
     if (eyes) eyes.setAlpha(0.65 + 0.35 * Math.sin(this.idleTime * 2.1));
