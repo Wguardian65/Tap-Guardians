@@ -29,10 +29,20 @@ declare global {
   }
 }
 
-export async function openGame(page: Page): Promise<void> {
+/** Opens the game and, unless told otherwise, picks the first hero so the selection screen is out of the way. */
+export async function openGame(page: Page, options: { pickHero?: boolean } = {}): Promise<void> {
   await page.goto('/');
   await page.waitForFunction(() => window.__tapGuardians?.ready() === true);
   await expect(page.locator('#boot')).toHaveCount(0, { timeout: 5000 });
+  if (options.pickHero !== false) await pickHero(page);
+}
+
+export async function pickHero(page: Page, id?: string): Promise<void> {
+  const modal = page.getByTestId('hero-modal');
+  await expect(modal).toBeVisible();
+  if (id) await page.getByTestId(`hero-${id}`).click();
+  await page.getByTestId('confirm-hero').click();
+  await expect(modal).toBeHidden();
 }
 
 export function snapshot(page: Page): Promise<Snapshot> {

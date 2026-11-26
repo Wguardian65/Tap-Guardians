@@ -1445,3 +1445,159 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- Hero selection */
+
+.portrait-btn {
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
+.portrait-btn .portrait {
+  display: block;
+  object-fit: cover;
+}
+
+.portrait-swap {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1.35em;
+  height: 1.35em;
+  display: grid;
+  place-items: center;
+  border-top-left-radius: 0.55em;
+  background: rgba(10, 6, 18, 0.82);
+  color: var(--gold-hi);
+  font-size: 0.8em;
+  line-height: 1;
+}
+
+.g-hero-name {
+  color: var(--gold-hi);
+}
+
+.modal--center {
+  place-items: center;
+  padding-bottom: calc(var(--safe-bottom) + 1em);
+  background: rgba(5, 3, 8, 0.78);
+  backdrop-filter: blur(3px);
+  z-index: 40;
+}
+
+.dialog--heroes {
+  max-width: 44em;
+  max-height: 94%;
+}
+
+.hero-intro {
+  margin: 0.5em 0 0.8em;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.hero-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5em;
+}
+
+.hero-card {
+  flex: 0 0 calc((100% - 1em) / 3);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2em;
+  padding: 0.35em 0.3em 0.45em;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.7em;
+  background: rgba(0, 0, 0, 0.4);
+  color: var(--muted);
+  font-family: var(--font-ui);
+  cursor: pointer;
+}
+
+.hero-card[aria-checked='true'] {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(120, 80, 190, 0.5), rgba(40, 24, 66, 0.7));
+  color: #fff;
+  box-shadow: 0 0 14px rgba(242, 182, 50, 0.3);
+}
+
+.hero-card-frame {
+  position: relative;
+  width: 100%;
+  height: 8em;
+  overflow: hidden;
+}
+
+.hero-card-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+}
+
+.hero-card-name {
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 0.8em;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.hero-card-weapon {
+  font-size: 0.7em;
+  opacity: 0.75;
+}
+
+.hero-detail {
+  margin-top: 0.8em;
+  padding: 0.7em 0.8em;
+  border-radius: 0.7em;
+  background: rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.hero-name {
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 1.15em;
+  color: var(--gold-hi);
+}
+
+.hero-title {
+  font-style: italic;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+.hero-weapon {
+  margin-top: 0.3em;
+  font-size: 0.78em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--violet-hi, #c8a8ff);
+}
+
+.hero-blurb {
+  margin: 0.45em 0 0;
+  font-size: 0.88em;
+}
+
+.hero-confirm {
+  min-width: 10em;
+}
+
+@media (max-height: 780px) {
+  .hero-card-frame {
+    height: 6em;
+  }
+}

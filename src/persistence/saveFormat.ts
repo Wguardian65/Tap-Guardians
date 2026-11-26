@@ -6,6 +6,7 @@ import { CHEST_TIERS } from '../content/chests';
 import { getFamiliarDef } from '../content/familiars';
 import { getPathNode } from '../content/paths';
 import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
+import { isCharacterId } from '../content/characters';
 import { DEFAULT_SLASH_TRAIL, getSlashTrail } from '../content/cosmetics';
 import { TRIAL_KINDS, type TrialKind } from '../content/trials';
 import { ACHIEVEMENTS } from '../content/achievements';
@@ -164,7 +165,11 @@ export function toSaveData(state: GameState): SaveDataV8 {
       void: { ...state.trials.void },
     },
     lastTrial: state.lastTrial ? { ...state.lastTrial } : null,
-    cosmetics: { owned: [...state.cosmetics.owned], equippedTrail: state.cosmetics.equippedTrail },
+    cosmetics: {
+      owned: [...state.cosmetics.owned],
+      equippedTrail: state.cosmetics.equippedTrail,
+      ...(state.cosmetics.character ? { character: state.cosmetics.character } : {}),
+    },
     rebirths: state.rebirths,
     familiars: { ...state.familiars },
     equippedFamiliar: state.equippedFamiliar,
@@ -608,7 +613,8 @@ function decodeCosmetics(raw: unknown): Cosmetics {
   if (typeof raw.equippedTrail !== 'string' || !owned.includes(raw.equippedTrail)) {
     throw new SaveError('Equipped slash trail is not owned');
   }
-  return { owned, equippedTrail: raw.equippedTrail };
+  const character = isCharacterId(raw.character) ? raw.character : undefined;
+  return { owned, equippedTrail: raw.equippedTrail, ...(character ? { character } : {}) };
 }
 
 export function decodeSave(

@@ -5,6 +5,7 @@ import layouts from './layouts.json';
 
 const LAYOUTS = layouts as unknown as Record<string, SpriteLayout>;
 const loaded = new Set<string>();
+const frames = new Map<string, Set<string>>();
 const cache = new Map<string, RigBlueprint>();
 
 /** Companions drawn from hand-painted part sheets; any other companion uses the procedural hero art. */
@@ -22,7 +23,11 @@ export function preloadCompanionSprites(scene: Phaser.Scene): void {
 
 /** Records which atlases finished loading so a missing file falls back to the procedural art. */
 export function registerLoadedCompanionSprites(scene: Phaser.Scene): void {
-  for (const id of SPRITE_COMPANION_IDS) if (scene.textures.exists(atlasKey(id))) loaded.add(id);
+  for (const id of SPRITE_COMPANION_IDS) {
+    if (!scene.textures.exists(atlasKey(id))) continue;
+    loaded.add(id);
+    frames.set(id, new Set(scene.textures.get(atlasKey(id)).getFrameNames()));
+  }
 }
 
 export function companionBlueprint(id: string): RigBlueprint | null {
@@ -34,4 +39,13 @@ export function companionBlueprint(id: string): RigBlueprint | null {
     cache.set(id, bp);
   }
   return bp;
+}
+
+export function companionAtlasKey(id: string): string {
+  return atlasKey(id);
+}
+
+/** True when the character's atlas carries an extra frame such as a projectile (`proj`). */
+export function companionHasFrame(id: string, frame: string): boolean {
+  return frames.get(id)?.has(frame) ?? false;
 }

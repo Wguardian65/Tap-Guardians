@@ -7,7 +7,6 @@ import { formatDuration, formatNumber, formatPercent, type Notation } from '../c
 import { BUY_MODES, isRealmGuardianStage, type BuyMode } from '../economy/formulas';
 import type { GameController } from '../game/GameController';
 import type { OfflineReport } from '../simulation/GameSimulation';
-import { drawGuardianPortrait } from '../rendering/art/guardianArt';
 import type { Settings } from '../simulation/state';
 import { MUSIC_STYLES, isMusicStyleId } from '../audio/musicStyles';
 import { TAP_SOUNDS, isTapSound } from '../audio/tapSounds';
@@ -21,6 +20,8 @@ import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
 import { ArcadePanel } from './panels/ArcadePanel';
 import { ArcadeOverlay } from './ArcadeOverlay';
+import { CharacterSelect } from './CharacterSelect';
+import { characterPortraitUrl, getCharacter, DEFAULT_CHARACTER } from '../content/characters';
 import { TrialsPanel } from './panels/TrialsPanel';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { DAILY_QUESTS, WEEKLY_QUESTS } from '../content/quests';
@@ -123,6 +124,8 @@ export class GameUI implements UiBridge {
   private bottom!: El;
   private layoutListeners: (() => void)[] = [];
   private refs: Record<string, El> = {};
+  private heroSelect!: CharacterSelect;
+  private portraitFor = '';
   private activeTab = 'guardian';
   private panelExpanded = false;
   private bannerTimer: number | null = null;
@@ -329,7 +332,8 @@ export class GameUI implements UiBridge {
     this.buildResetDialog();
     this.buildWelcomeDialog();
     this.buildChestDialog();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.arcadeOverlay.el);
+    this.heroSelect = new CharacterSelect(this.controller);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.arcadeOverlay.el, this.heroSelect.el);
     this.renderTab();
   }
 
@@ -395,17 +399,18 @@ export class GameUI implements UiBridge {
 
   private buildGuardianPanel(): void {
     const r = this.refs;
-    const portrait = h('canvas', { class: 'portrait', width: '112', height: '112', 'aria-hidden': 'true' });
-    const ctx = portrait.getContext('2d');
-    if (ctx) {
-      drawGuardianPortrait(ctx, 112);
-      const painted = new Image();
-      painted.onload = () => {
-        ctx.clearRect(0, 0, 112, 112);
-        ctx.drawImage(painted, 0, 0, 112, 112);
-      };
-      painted.src = `${import.meta.env.BASE_URL}assets/guardian-portrait.png`;
-    }
+    const portrait = h('img', { class: 'portrait', alt: '', draggable: 'false' });
+    r.portrait = portrait;
+    r.changeHero = h(
+      'button',
+      { class: 'portrait-frame portrait-btn', type: 'button', 'aria-label': 'Change hero', title: 'Change hero', 'data-testid': 'change-hero' },
+      [portrait, h('span', { class: 'portrait-swap', 'aria-hidden': 'true' }, ['\u21c4'])],
+    );
+    r.changeHero.addEventListener('click', () => {
+      this.controller.audio.play('ui');
+      this.heroSelect.open();
+    });
+    r.gName = h('span', { class: 'g-hero-name', 'data-testid': 'hero-label' });
     r.gLevel = h('span', { class: 'g-level', 'data-testid': 'guardian-level' });
     r.gDamage = h('span', { class: 'g-detail' });
     r.gMilestone = h('span', { class: 'g-detail g-detail--dim' });
@@ -427,8 +432,8 @@ export class GameUI implements UiBridge {
     r.gStats = h('dl', { class: 'g-stats' });
     r.guardianPanel = h('div', { class: 'guardian-panel', 'data-testid': 'guardian-panel' }, [
       h('div', { class: 'g-row' }, [
-        h('div', { class: 'portrait-frame' }, [portrait]),
-        h('div', { class: 'g-info' }, [h('div', { class: 'g-name' }, ['Guardian ', r.gLevel]), r.gDamage, r.gMilestone]),
+        r.changeHero,
+        h('div', { class: 'g-info' }, [h('div', { class: 'g-name' }, [r.gName, ' ', r.gLevel]), r.gDamage, r.gMilestone]),
         h('div', { class: 'g-buy' }, [r.buyModes, r.buyBtn]),
       ]),
       r.gStats,
@@ -1107,6 +1112,12 @@ export class GameUI implements UiBridge {
     const s = c.sim.state;
     const stats = c.sim.guardianStats;
     const quote = c.sim.quoteGuardian(c.buyMode);
+    const hero = getCharacter(c.character) ?? getCharacter(DEFAULT_CHARACTER)!;
+    setText(r.gName, hero.name);
+    if (this.portraitFor !== hero.id) {
+      this.portraitFor = hero.id;
+      (r.portrait as HTMLImageElement).src = characterPortraitUrl(hero.id);
+    }
     setText(r.gLevel, `Lv ${s.guardianLevel}`);
     setText(r.gDamage, `${this.fmt(stats.tapDamage)} damage per tap`);
     setText(r.gMilestone, `Lv ${stats.nextMilestone}: damage x${BALANCE.guardian.milestoneMultiplier}`);

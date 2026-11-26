@@ -137,6 +137,8 @@ export interface TrialResult {
 export interface Cosmetics {
   owned: string[];
   equippedTrail: string;
+  /** The hero the player picked. Unset until they choose one. */
+  character?: string;
 }
 
 export interface Stats {

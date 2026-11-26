@@ -3,7 +3,7 @@ import { ACHIEVEMENTS } from '../../src/content/achievements';
 import { Decimal } from '../../src/core/bignum';
 import { encodeSave } from '../../src/persistence/saveFormat';
 import { createInitialState } from '../../src/simulation/state';
-import { monsterPoint, openGame, snapshot, tapAt, tapMonster, tapUntil } from './helpers';
+import { monsterPoint, openGame, pickHero, snapshot, tapAt, tapMonster, tapUntil } from './helpers';
 
 test.describe('battlefield', () => {
   test('loads a portrait battlefield with HUD bound to simulation state', async ({ page }) => {
@@ -183,8 +183,11 @@ test.describe('persistence', () => {
         localStorage.setItem('tap-guardians.save', '{"game":"tap-guardians","version":1,"checksum":"bad","data":{');
       }
     });
-    await openGame(page);
-    await expect(page.locator('.toast--warn')).toBeVisible();
+    await page.goto('/');
+    await expect(page.locator('.toast--warn')).toBeVisible({ timeout: 15_000 });
+    await page.waitForFunction(() => window.__tapGuardians?.ready() === true);
+    await expect(page.locator('#boot')).toHaveCount(0, { timeout: 5000 });
+    await pickHero(page);
     const s = await snapshot(page);
     expect(s.stage).toBe(1);
     const keys = await page.evaluate(() => Object.keys(localStorage));
@@ -387,6 +390,8 @@ test.describe('interface', () => {
 
     await page.getByTestId('reset-progress').click();
     await page.getByTestId('confirm-reset').click();
+    await expect(page.locator('.modal:not([hidden])')).toHaveCount(1);
+    await pickHero(page);
     await expect(page.locator('.modal:not([hidden])')).toHaveCount(0);
     const after = await snapshot(page);
     expect(after.stage).toBe(1);

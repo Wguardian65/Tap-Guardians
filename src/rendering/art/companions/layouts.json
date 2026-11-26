@@ -2165,5 +2165,493 @@
    }
   ],
   "imgScale": 1.04
+ },
+ "crimson-reaver": {
+  "monster": "crimson-reaver",
+  "unit": 0.58,
+  "hover": 0,
+  "height": 241,
+  "width": 222,
+  "center": {
+   "x": 0,
+   "y": -120.6
+  },
+  "radius": {
+   "x": 67,
+   "y": 72
+  },
+  "parts": [
+   {
+    "name": "cape",
+    "img": "cape",
+    "x": -51.04,
+    "y": -176.51,
+    "ox": 0.5,
+    "oy": 0.06,
+    "scale": 1.45
+   },
+   {
+    "name": "legBack",
+    "img": "leg_l",
+    "x": -49.88,
+    "y": -100.92,
+    "ox": 0.5,
+    "oy": 0.05,
+    "rotation": 0.02
+   },
+   {
+    "name": "legFront",
+    "img": "leg_r",
+    "x": -14.5,
+    "y": -100.92,
+    "ox": 0.5,
+    "oy": 0.05,
+    "rotation": -0.02
+   },
+   {
+    "name": "torso",
+    "img": "torso",
+    "x": -31.32,
+    "y": -106.02,
+    "ox": 0.5,
+    "oy": 0.8
+   },
+   {
+    "name": "armBack",
+    "img": "arm_l",
+    "x": -80.04,
+    "y": -167.55,
+    "ox": 0.5,
+    "oy": 0.12,
+    "rotation": 0.2
+   },
+   {
+    "name": "head",
+    "img": "head",
+    "x": -31.32,
+    "y": -172.26,
+    "ox": 0.5,
+    "oy": 0.85
+   },
+   {
+    "name": "armFront",
+    "img": "arm_r",
+    "x": 17.4,
+    "y": -168.87,
+    "ox": 0.5,
+    "oy": 0.12,
+    "rotation": -0.5
+   },
+   {
+    "name": "weapon",
+    "img": "axe",
+    "x": -8.12,
+    "y": 66.47,
+    "ox": 0.455,
+    "oy": 0.59,
+    "parent": "armFront",
+    "rotation": 0.8,
+    "scale": 1.35
+   }
+  ],
+  "imgScale": 1.16
+ },
+ "frostward": {
+  "monster": "frostward",
+  "unit": 0.59,
+  "hover": 0,
+  "height": 244,
+  "width": 209,
+  "center": {
+   "x": 0,
+   "y": -122.1
+  },
+  "radius": {
+   "x": 63,
+   "y": 73
+  },
+  "parts": [
+   {
+    "name": "cape",
+    "img": "cape",
+    "x": 4.13,
+    "y": -167.56,
+    "ox": 0.85,
+    "oy": 0.06,
+    "scale": 1.2
+   },
+   {
+    "name": "legBack",
+    "img": "leg_back",
+    "x": -11.8,
+    "y": -85.2,
+    "ox": 0.5,
+    "oy": 0.05,
+    "rotation": 0.03
+   },
+   {
+    "name": "legFront",
+    "img": "leg_front",
+    "x": 24.78,
+    "y": -85.2,
+    "ox": 0.5,
+    "oy": 0.05,
+    "rotation": -0.03
+   },
+   {
+    "name": "torso",
+    "img": "torso",
+    "x": 6.49,
+    "y": -99.12,
+    "ox": 0.5,
+    "oy": 0.8
+   },
+   {
+    "name": "armBack",
+    "img": "arm_l",
+    "x": -41.89,
+    "y": -165.2,
+    "ox": 0.5,
+    "oy": 0.12,
+    "rotation": 0.2
+   },
+   {
+    "name": "head",
+    "img": "head",
+    "x": 6.49,
+    "y": -171.81,
+    "ox": 0.5,
+    "oy": 0.9
+   },
+   {
+    "name": "eyes",
+    "img": "eyes",
+    "x": 9.73,
+    "y": -20.36,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "head",
+    "blend": "add",
+    "noFlash": true
+   },
+   {
+    "name": "armFront",
+    "img": "arm_r",
+    "x": 54.87,
+    "y": -165.2,
+    "ox": 0.5,
+    "oy": 0.12,
+    "rotation": -0.3
+   },
+   {
+    "name": "weapon",
+    "img": "spear",
+    "x": 0.0,
+    "y": 66.08,
+    "ox": 0.5,
+    "oy": 0.6,
+    "parent": "armFront",
+    "rotation": 0.3,
+    "scale": 1.5
+   }
+  ],
+  "imgScale": 1.18
+ },
+ "nightbow-ranger": {
+  "monster": "nightbow-ranger",
+  "unit": 0.4,
+  "hover": 0,
+  "height": 248,
+  "width": 124,
+  "center": {
+   "x": 0,
+   "y": -123.8
+  },
+  "radius": {
+   "x": 37,
+   "y": 74
+  },
+  "parts": [
+   {
+    "name": "cape",
+    "img": "cape",
+    "x": -10.8,
+    "y": -188.0,
+    "ox": 0.5,
+    "oy": 0.08,
+    "scale": 1.5
+   },
+   {
+    "name": "legBack",
+    "img": "leg_b",
+    "x": -14.32,
+    "y": -121.82,
+    "ox": 0.4615116279069768,
+    "oy": 0.06,
+    "rotation": 0.02
+   },
+   {
+    "name": "legFront",
+    "img": "leg_f",
+    "x": 3.9,
+    "y": -121.82,
+    "ox": 0.22615384615384612,
+    "oy": 0.06,
+    "rotation": -0.02
+   },
+   {
+    "name": "quiver",
+    "img": "quiver",
+    "x": -37.6,
+    "y": -188.0,
+    "ox": 0.5,
+    "oy": 0.5,
+    "rotation": -0.4
+   },
+   {
+    "name": "torso",
+    "img": "torso",
+    "x": -0.8,
+    "y": -137.28,
+    "ox": 0.5,
+    "oy": 0.8
+   },
+   {
+    "name": "armBack",
+    "img": "arm_b",
+    "x": -30.4,
+    "y": -180.16,
+    "ox": 0.5,
+    "oy": 0.1,
+    "rotation": 0.2
+   },
+   {
+    "name": "head",
+    "img": "head",
+    "x": -0.8,
+    "y": -194.32,
+    "ox": 0.5,
+    "oy": 0.9
+   },
+   {
+    "name": "armFront",
+    "img": "arm_f",
+    "x": 28.0,
+    "y": -179.52,
+    "ox": 0.5,
+    "oy": 0.1,
+    "rotation": -0.3
+   },
+   {
+    "name": "weapon",
+    "img": "bow",
+    "x": -3.2,
+    "y": 61.44,
+    "ox": 0.42,
+    "oy": 0.49,
+    "parent": "armFront",
+    "rotation": 0.3
+   }
+  ],
+  "imgScale": 0.8
+ },
+ "verdant-shade": {
+  "monster": "verdant-shade",
+  "unit": 0.52,
+  "hover": 0,
+  "height": 250,
+  "width": 128,
+  "center": {
+   "x": 0,
+   "y": -125.1
+  },
+  "radius": {
+   "x": 38,
+   "y": 75
+  },
+  "parts": [
+   {
+    "name": "cape",
+    "img": "cape",
+    "x": -11.7,
+    "y": -175.43,
+    "ox": 0.5,
+    "oy": 0.06,
+    "scale": 1.15
+   },
+   {
+    "name": "legBack",
+    "img": "leg_r",
+    "x": -25.74,
+    "y": -109.39,
+    "ox": 0.5,
+    "oy": 0.05,
+    "scale": 1.2
+   },
+   {
+    "name": "legFront",
+    "img": "leg_l",
+    "x": 2.34,
+    "y": -109.39,
+    "ox": 0.5,
+    "oy": 0.05,
+    "scale": 1.2
+   },
+   {
+    "name": "torso",
+    "img": "torso",
+    "x": -11.7,
+    "y": -111.07,
+    "ox": 0.5,
+    "oy": 0.8
+   },
+   {
+    "name": "armBack",
+    "img": "arm_l",
+    "x": -40.82,
+    "y": -164.38,
+    "ox": 0.5,
+    "oy": 0.12,
+    "rotation": 0.2
+   },
+   {
+    "name": "weapon2",
+    "img": "dagger2",
+    "x": 0.0,
+    "y": 62.46,
+    "ox": 0.5,
+    "oy": 0.2,
+    "parent": "armBack",
+    "rotation": -0.2,
+    "scale": 0.9
+   },
+   {
+    "name": "head",
+    "img": "head",
+    "x": -11.7,
+    "y": -171.39,
+    "ox": 0.5,
+    "oy": 0.9
+   },
+   {
+    "name": "hood",
+    "img": "hood",
+    "x": -20.8,
+    "y": -62.61,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "head"
+   },
+   {
+    "name": "armFront",
+    "img": "arm_r",
+    "x": 17.42,
+    "y": -164.38,
+    "ox": 0.5,
+    "oy": 0.12,
+    "rotation": -0.3
+   },
+   {
+    "name": "weapon",
+    "img": "dagger",
+    "x": 0.0,
+    "y": 62.46,
+    "ox": 0.5,
+    "oy": 0.2,
+    "parent": "armFront",
+    "rotation": 0.05,
+    "scale": 0.9
+   }
+  ],
+  "imgScale": 1.04
+ },
+ "voidcaller": {
+  "monster": "voidcaller",
+  "unit": 0.45,
+  "hover": 0,
+  "height": 249,
+  "width": 155,
+  "center": {
+   "x": 0,
+   "y": -124.4
+  },
+  "radius": {
+   "x": 46,
+   "y": 75
+  },
+  "parts": [
+   {
+    "name": "cape",
+    "img": "cape",
+    "x": -14.4,
+    "y": -164.55,
+    "ox": 0.5,
+    "oy": 0.06,
+    "scale": 1.1
+   },
+   {
+    "name": "legBack",
+    "img": "leg_r",
+    "x": -30.15,
+    "y": -90.27,
+    "ox": 0.5,
+    "oy": 0.05,
+    "rotation": 0.02
+   },
+   {
+    "name": "legFront",
+    "img": "leg_l",
+    "x": 4.95,
+    "y": -90.27,
+    "ox": 0.5,
+    "oy": 0.05,
+    "rotation": -0.02
+   },
+   {
+    "name": "torso",
+    "img": "torso",
+    "x": -12.6,
+    "y": -88.2,
+    "ox": 0.5,
+    "oy": 0.8
+   },
+   {
+    "name": "armBack",
+    "img": "arm_r",
+    "x": -50.4,
+    "y": -153.0,
+    "ox": 0.5,
+    "oy": 0.12,
+    "rotation": 0.2
+   },
+   {
+    "name": "head",
+    "img": "head",
+    "x": -12.6,
+    "y": -159.66,
+    "ox": 0.5,
+    "oy": 0.9
+   },
+   {
+    "name": "armFront",
+    "img": "arm_l",
+    "x": 25.2,
+    "y": -153.0,
+    "ox": 0.5,
+    "oy": 0.12,
+    "rotation": -0.3
+   },
+   {
+    "name": "weapon",
+    "img": "staff",
+    "x": -5.36,
+    "y": 49.28,
+    "ox": 0.446,
+    "oy": 0.67,
+    "parent": "armFront",
+    "rotation": 0.3
+   }
+  ],
+  "imgScale": 0.9
  }
 }

@@ -5,6 +5,7 @@ import type { Slot } from '../content/equipment';
 import type { BuyMode } from '../economy/formulas';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
 import type { QuestPeriodId } from '../content/quests';
+import { getCharacter } from '../content/characters';
 import type { ArcadeKind } from '../content/arcade';
 import type { TrialKind } from '../content/trials';
 import type { StorageAdapter } from '../persistence/storage';
@@ -17,6 +18,7 @@ export interface ControllerEvents {
   saved: { at: number; ok: boolean };
   buyModeChanged: { mode: BuyMode };
   reset: Record<string, never>;
+  characterChanged: { id: string };
 }
 
 /**
@@ -85,6 +87,20 @@ export class GameController {
 
   tap(): TapResult | null {
     return this.sim.tap();
+  }
+
+  get character(): string | null {
+    return getCharacter(this.sim.state.cosmetics.character)?.id ?? null;
+  }
+
+  chooseCharacter(id: string): boolean {
+    const ok = this.sim.chooseCharacter(id);
+    if (ok) {
+      this.audio.play('ui');
+      this.events.emit('characterChanged', { id });
+      this.saveNow();
+    }
+    return ok;
   }
 
   setBuyMode(mode: BuyMode): void {

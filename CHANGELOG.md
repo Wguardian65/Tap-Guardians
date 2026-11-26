@@ -2,6 +2,24 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.18.0] — 2026-11-26 — Choose your hero
+
+### Added
+
+- A new game opens on a hero picker with five free heroes: Crimson Reaver (war axe), Voidcaller (void staff),
+  Verdant Shade (twin daggers), Nightbow Ranger (longbow) and Frostward (crystal spear). The picker also appears
+  after an account reset, and the portrait in the hero panel opens it again so you can switch any time.
+- Each hero attacks the way their weapon would: the axe chops overhead and sweeps, the staff winds up and hurls a
+  bolt of magic, the daggers flurry with alternating and crossed slashes, the bow nocks, draws and looses an
+  arrow, and the spear pulls back and thrusts. Weapon trails follow the real weapon tip.
+- The choice is purely cosmetic. Damage, upgrades and every other number are identical for all heroes, and the
+  choice is stored in the save.
+
+### Changed
+
+- The old Guardian character is retired from play for now; the five heroes replace him. The name and portrait in
+  the hero panel show the chosen hero.
+
 ## [0.17.1] — 2026-11-26
 
 ### Fixed

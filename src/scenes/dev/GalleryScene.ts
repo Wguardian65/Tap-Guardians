@@ -3,6 +3,7 @@ import { getMonsterDef } from '../../content/monsters';
 import { getSpecialDef, specialArtDef } from '../../content/specials';
 import type { MonsterDef } from '../../content/types';
 import { REALMS } from '../../content/realms';
+import { CHARACTERS, getCharacter } from '../../content/characters';
 import { GuardianActor } from '../../rendering/actors/GuardianActor';
 import { MonsterActor } from '../../rendering/actors/MonsterActor';
 import { fxTextures } from '../../rendering/art/fxTextures';
@@ -59,7 +60,7 @@ export class GalleryScene extends Phaser.Scene {
         .setOrigin(0.5, 0)
         .setResolution(rs);
     });
-    this.guardian = new GuardianActor(this, cellW * 0.22, 70 + cellH - 30);
+    this.guardian = new GuardianActor(this, cellW * 0.22, 70 + cellH - 30, getCharacter(new URLSearchParams(location.search).get('hero')) ?? CHARACTERS[0]);
     this.guardian.setDepth(40);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       for (const a of this.actors) if (a.contains(p.worldX, p.worldY)) a.hit(Math.random() < 0.3);

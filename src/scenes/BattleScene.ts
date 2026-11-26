@@ -12,6 +12,7 @@ import type { RealmDef } from '../content/types';
 import { formatNumber } from '../core/format';
 import { isRealmGuardianStage, weaponTier } from '../economy/formulas';
 import type { GameController } from '../game/GameController';
+import { CHARACTERS, getCharacter } from '../content/characters';
 import { GuardianActor } from '../rendering/actors/GuardianActor';
 import { MonsterActor } from '../rendering/actors/MonsterActor';
 import { getScene, queueFlatBackdrop, queueRealmBackdrop, realmBackdropReady } from '../rendering/art/backgrounds';
@@ -95,8 +96,7 @@ export class BattleScene extends Phaser.Scene {
     cam.setBackgroundColor('#0b0812');
 
     this.battlefield = new Battlefield(this);
-    this.guardian = new GuardianActor(this, 150, 900);
-    this.guardian.setDepth(DEPTH.guardian);
+    this.buildHero();
     this.numbers = new DamageNumbers(this, this.renderScale * 1.25);
     this.numbers.depth = DEPTH.numbers;
     this.coins = new CoinShower(this);
@@ -126,6 +126,7 @@ export class BattleScene extends Phaser.Scene {
     this.unsubscribers.push(
       this.controller.events.on('settingsChanged', () => this.applySettings()),
       this.controller.events.on('reset', () => this.handleReset()),
+      this.controller.events.on('characterChanged', () => this.buildHero()),
     );
     this.events.once('shutdown', () => this.unsubscribers.forEach((u) => u()));
 
@@ -182,7 +183,9 @@ export class BattleScene extends Phaser.Scene {
     this.unsubscribers = [
       this.controller.events.on('settingsChanged', () => this.applySettings()),
       this.controller.events.on('reset', () => this.handleReset()),
+      this.controller.events.on('characterChanged', () => this.buildHero()),
     ];
+    this.buildHero();
     this.monster?.destroy();
     this.monster = null;
     this.numbers.clear();
@@ -335,6 +338,21 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** On-screen height of a party member in the foreground: small, so the monster stays the focus. */
+  /** Creates the hero the player picked, replacing the previous one when they change their mind. */
+  private buildHero(): void {
+    const character = getCharacter(this.controller.character) ?? CHARACTERS[0];
+    if (this.guardian && this.guardian.character.id === character.id) return;
+    this.guardian?.destroy();
+    this.guardian = new GuardianActor(this, 150, 900, character);
+    this.guardian.setDepth(DEPTH.guardian);
+    this.guardian.reducedEffects = this.controller.settings.reducedEffects;
+    this.guardian.setWeaponTier(weaponTier(this.controller.sim.state.guardianLevel), false);
+    if (this.viewW > 0) {
+      this.guardian.setSize((this.heroHeight() * 1.08) / 240);
+      this.guardian.setPosition(this.viewW * 0.5, this.groundY + 46);
+    }
+  }
+
   private heroHeight(): number {
     return Math.max(84, Math.min(138, (this.groundY - this.battleTop) * 0.3));
   }
@@ -645,11 +663,12 @@ export class BattleScene extends Phaser.Scene {
     const actor = this.monster;
     const live = this.controller.sim.state.monster;
     if (!actor || !actor.alive || !live || live.phase !== 'alive' || live.uid !== actor.uid) return false;
-    this.pendingImpact = actor.contains(wx, wy) ? { x: wx, y: wy } : actor.randomImpactPoint();
+    const impact = actor.contains(wx, wy) ? { x: wx, y: wy } : actor.randomImpactPoint();
+    this.pendingImpact = impact;
     const result = this.controller.tap();
     this.pendingImpact = null;
     if (!result) return true;
-    this.guardian.attack(result.crit);
+    this.guardian.attack(result.crit, impact);
     this.controller.audio.play('swing');
     return true;
   }

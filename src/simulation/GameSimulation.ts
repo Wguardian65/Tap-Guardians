@@ -9,6 +9,7 @@ import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../conte
 import { getSpecialDef, RANDOM_SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
 import { RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
+import { availableCharacters, getCharacter } from '../content/characters';
 import { getSlashTrail } from '../content/cosmetics';
 import { activeSeason } from '../content/seasons';
 import type { TrialKind } from '../content/trials';
@@ -1174,6 +1175,15 @@ export class GameSimulation {
     if (s.realmCrystals.lt(def.cost)) return false;
     s.realmCrystals = s.realmCrystals.sub(def.cost);
     s.cosmetics.owned.push(id);
+    this.events.emit('checkpoint', { reason: 'cosmetic' });
+    return true;
+  }
+
+  chooseCharacter(id: string): boolean {
+    const s = this.state;
+    const def = getCharacter(id);
+    if (!def || !availableCharacters().some((c) => c.id === id)) return false;
+    s.cosmetics.character = id;
     this.events.emit('checkpoint', { reason: 'cosmetic' });
     return true;
   }
