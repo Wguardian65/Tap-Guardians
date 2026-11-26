@@ -59,6 +59,8 @@ export class MonsterActor {
   private state: ActorState = 'entering';
   private readonly knock = new Spring(260, 18);
   private readonly squash = new Spring(320, 14);
+  private readonly swing = new Spring(190, 11);
+  private readonly swingPart: ReturnType<Rig['part']>;
   private flashTimer = 0;
   private time = Math.random() * 10;
   private baseScale: number;
@@ -81,6 +83,8 @@ export class MonsterActor {
     this.shadow = scene.add.image(x, y, FX.shadow);
     this.shadow.setScale((bp.width / 256) * this.baseScale * 1.1, 1.4 * this.baseScale);
     this.rig = new Rig(scene, bp);
+    const weapon = this.rig.part('weapon')?.spec.parent;
+    this.swingPart = weapon ? this.rig.part(weapon) : undefined;
     this.holder = scene.add.container(x, y, [this.rig.root]);
     this.rig.root.y = -bp.hover;
     this.applyScale();
@@ -151,6 +155,13 @@ export class MonsterActor {
     this.squash.kick(-3.4 * strength);
   }
 
+  /** An ally attack: the stretch of pulse() plus a swing of the arm that holds the weapon, when the rig has one. */
+  strike(strength = 1): void {
+    if (!this.alive) return;
+    this.pulse(strength);
+    this.swing.kick(-24 * strength);
+  }
+
   private applyScale(): void {
     this.holder.setScale(this.scale * this.facing, this.scale);
     this.shadow.setScale((this.blueprint.width / 256) * this.scale * 1.05, 1.4 * this.scale);
@@ -218,6 +229,8 @@ export class MonsterActor {
   update(dt: number): void {
     if (this.state === 'gone') return;
     this.time += dt;
+    this.swing.update(dt);
+    if (this.swingPart) this.swingPart.offset.rot = this.swing.value;
     this.rig.update(dt);
     this.knock.update(dt);
     this.squash.update(dt);

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BALANCE } from '../config/balance';
 import { getSlashTrail } from '../content/cosmetics';
 import { COMPANIONS, companionArtDef } from '../content/companions';
+import { companionBlueprint } from '../rendering/art/companions/sprites';
 import { HERO_LOOKS, heroBlueprint } from '../rendering/art/heroArt';
 import { familiarArtDef, getFamiliarDef } from '../content/familiars';
 import { championArtDef, getMonsterDef, guardianArtDef } from '../content/monsters';
@@ -211,8 +212,10 @@ export class BattleScene extends Phaser.Scene {
     visible.forEach((def) => {
       if (this.companionActors.has(def.id)) return;
       const index = COMPANIONS.indexOf(def);
+      const painted = companionBlueprint(def.id);
       const look = HERO_LOOKS[def.id];
-      const actor = new MonsterActor(this, companionArtDef(def), -(index + 1), 0, this.groundY, look ? { blueprint: heroBlueprint(look), artDir: 1, baseScale: 1 } : {});
+      const options = painted ? { blueprint: painted, artDir: 1 as const, baseScale: 1 } : look ? { blueprint: heroBlueprint(look), artDir: 1 as const, baseScale: 1 } : {};
+      const actor = new MonsterActor(this, companionArtDef(def), -(index + 1), 0, this.groundY, options);
       actor.setDepth(DEPTH.guardian - 1);
       actor.enter(0.35, false);
       this.companionActors.set(def.id, actor);
@@ -335,7 +338,7 @@ export class BattleScene extends Phaser.Scene {
     const actor = this.companionActors.get(companionId);
     const def = COMPANIONS.find((c) => c.id === companionId);
     if (!actor || !def) return;
-    actor.pulse();
+    actor.strike(def.attack === 'melee' ? 1 : 0.6);
     const tint = actor.accentColor;
     const target = this.monster?.alive ? this.monster.randomImpactPoint() : null;
     const aim = target ?? { x: this.monsterX(), y: this.monsterGround() - 80 };

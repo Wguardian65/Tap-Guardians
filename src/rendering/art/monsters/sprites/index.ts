@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { PartSpec, RigBlueprint } from '../../../rig/types';
 import layouts from './layouts.json';
 
-interface LayoutPart {
+export interface LayoutPart {
   name: string;
   img: string | null;
   x: number;
@@ -20,9 +20,11 @@ interface LayoutPart {
   idle?: PartSpec['idle'];
 }
 
-interface Layout {
+export interface SpriteLayout {
   monster: string;
   unit: number;
+  /** World units per atlas pixel when the atlas is stored smaller than the design art. */
+  imgScale?: number;
   hover: number;
   height: number;
   width: number;
@@ -31,7 +33,7 @@ interface Layout {
   parts: LayoutPart[];
 }
 
-const LAYOUTS = layouts as unknown as Record<string, Layout>;
+const LAYOUTS = layouts as unknown as Record<string, SpriteLayout>;
 const loaded = new Set<string>();
 const cache = new Map<string, RigBlueprint>();
 
@@ -72,45 +74,49 @@ export function spriteMonsterId(defId: string): string | null {
   return artId && loaded.has(artId) ? artId : null;
 }
 
+/** Turns an exported layout into a rig blueprint whose parts are frames of one atlas texture. */
+export function layoutBlueprint(layout: SpriteLayout, key: string): RigBlueprint {
+  const parts: PartSpec[] = layout.parts.map((p) => {
+    const spec: PartSpec = {
+      name: p.name,
+      tex: p.img ? key : null,
+      x: p.x,
+      y: p.y,
+      ox: p.ox,
+      oy: p.oy,
+    };
+    if (p.img) {
+      spec.frame = p.img;
+      spec.imgScale = layout.imgScale ?? layout.unit;
+    }
+    if (p.parent) spec.parent = p.parent;
+    if (p.behind) spec.behind = true;
+    if (p.rotation) spec.rotation = p.rotation;
+    if (p.scale !== undefined) spec.scale = p.scale;
+    if (p.flipX) spec.flipX = true;
+    if (p.alpha !== undefined) spec.alpha = p.alpha;
+    if (p.blend) spec.blend = p.blend;
+    if (p.noFlash) spec.noFlash = true;
+    if (p.idle) spec.idle = p.idle;
+    return spec;
+  });
+  return {
+    textures: [],
+    parts,
+    height: layout.height,
+    width: layout.width,
+    hover: layout.hover,
+    center: layout.center,
+    radius: layout.radius,
+  };
+}
+
 export function spriteBlueprint(id: string): RigBlueprint | null {
   const layout = LAYOUTS[id];
   if (!layout || !loaded.has(id)) return null;
   let bp = cache.get(id);
   if (!bp) {
-    const key = atlasKey(id);
-    const parts: PartSpec[] = layout.parts.map((p) => {
-      const spec: PartSpec = {
-        name: p.name,
-        tex: p.img ? key : null,
-        x: p.x,
-        y: p.y,
-        ox: p.ox,
-        oy: p.oy,
-      };
-      if (p.img) {
-        spec.frame = p.img;
-        spec.imgScale = layout.unit;
-      }
-      if (p.parent) spec.parent = p.parent;
-      if (p.behind) spec.behind = true;
-      if (p.rotation) spec.rotation = p.rotation;
-      if (p.scale !== undefined) spec.scale = p.scale;
-      if (p.flipX) spec.flipX = true;
-      if (p.alpha !== undefined) spec.alpha = p.alpha;
-      if (p.blend) spec.blend = p.blend;
-      if (p.noFlash) spec.noFlash = true;
-      if (p.idle) spec.idle = p.idle;
-      return spec;
-    });
-    bp = {
-      textures: [],
-      parts,
-      height: layout.height,
-      width: layout.width,
-      hover: layout.hover,
-      center: layout.center,
-      radius: layout.radius,
-    };
+    bp = layoutBlueprint(layout, atlasKey(id));
     cache.set(id, bp);
   }
   return bp;

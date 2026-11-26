@@ -2,6 +2,29 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.14.0] — 2026-11-26 — Painted companions
+
+### Changed
+
+- All 12 companions are now drawn from the supplied part sheets: Kael, Lyra, Thorne, Seraphina, Vex, Darius,
+  Brannoc, Sylvara, Nerith, Ysolde, Orin and Morrigan. Each is a rig of separate parts (head, torso, arms, legs,
+  capes, wings, staffs and weapons, glows) that breathes, sways and bobs while idle.
+- Companions swing their weapon arm every time they strike, harder for melee fighters and lighter for archers and
+  casters.
+- Glows, wings, orbs and shard rings pulse with an additive blend.
+- The Guardian is still the original drawn character. The old drawn companion art remains only as a fallback if a
+  companion's atlas cannot be loaded.
+
+### Added
+
+- `art-src/companions.py` and `art-src/companion_specs/` cut each sheet part by part (keying the cream page from
+  each part's edge so pale robes survive) and assemble the rigs, with a preview renderer.
+
+### Known limits
+
+- The sheets are small, so companion parts are stored at half size and look soft when enlarged.
+- The sheets have no thighs, so legs are stretched shin pieces hidden under skirts and hems.
+
 ## [0.13.0] — 2026-11-26 — Animated realm scenes
 
 ### Added

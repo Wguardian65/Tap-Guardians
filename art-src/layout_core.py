@@ -20,12 +20,14 @@ OUT = ROOT / 'src' / 'rendering' / 'art' / 'monsters' / 'sprites' / 'layouts.jso
 
 
 class Layout:
-    def __init__(self, monster, unit=1.0, hover=0):
+    def __init__(self, monster, unit=1.0, hover=0, atlas=None):
         self.monster = monster
+        self.atlas_dir = Path(atlas) if atlas else ATLAS
         self.unit = unit
         self.hover = hover
-        atlas = json.loads((ATLAS / f'{monster}.json').read_text())
-        self.size = {k: (v['frame']['w'] - 6, v['frame']['h'] - 6) for k, v in atlas['frames'].items()}
+        atlas = json.loads((self.atlas_dir / f'{monster}.json').read_text())
+        self.part_scale = atlas.get('meta', {}).get('partScale', 1)
+        self.size = {k: ((v['frame']['w'] - 6) / self.part_scale, (v['frame']['h'] - 6) / self.part_scale) for k, v in atlas['frames'].items()}
         self.parts = []
         self.abs = {}
         self.meta = {}
@@ -111,8 +113,10 @@ class Layout:
 
 
 def render(layout, doc, path, bounds=(-340, -680, 340, 60), bg=(58, 52, 70, 255)):
-    atlas = Image.open(ATLAS / f"{layout.monster}.png").convert('RGBA')
-    frames = json.loads((ATLAS / f"{layout.monster}.json").read_text())['frames']
+    atlas = Image.open(layout.atlas_dir / f"{layout.monster}.png").convert('RGBA')
+    meta = json.loads((layout.atlas_dir / f"{layout.monster}.json").read_text())
+    frames = meta['frames']
+    part_scale = meta.get('meta', {}).get('partScale', 1)
     u = layout.unit
     sx0, sy0, sx1, sy1 = bounds
     canvas = Image.new('RGBA', (int((sx1 - sx0)), int((sy1 - sy0))), bg)
@@ -147,6 +151,8 @@ def render(layout, doc, path, bounds=(-340, -680, 340, 60), bg=(58, 52, 70, 255)
     def blit(p, m):
         fr = frames[p['img']]['frame']
         img = atlas.crop((fr['x'] + 3, fr['y'] + 3, fr['x'] + fr['w'] - 3, fr['y'] + fr['h'] - 3))
+        if part_scale != 1:
+            img = img.resize((round(img.width / part_scale), round(img.height / part_scale)), Image.BICUBIC)
         if p.get('flipX'):
             img = img.transpose(Image.FLIP_LEFT_RIGHT)
         w, h = img.size

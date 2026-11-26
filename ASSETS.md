@@ -12,7 +12,8 @@ from Tap Titans or any other commercial game.
 | Monsters with no supplied sheet | `src/rendering/art/monsters/` | Drawn in code from archetypes + per-monster features and palettes | Original, project code. **Temporary placeholder art**; a monster whose atlas fails to load falls back to it |
 | Effect textures (sparks, slash, coin, ring, fog…) | `src/rendering/art/fxTextures.ts` | Drawn in code | Original, project code |
 | Familiars (10) | `src/content/familiars.ts` | Drawn in code with the monster rig (`familiarArtDef`) | Original, project code. **Temporary placeholder art** |
-| Companions (12) | `src/content/companions.ts` | Drawn in code with the monster rig (`companionArtDef`) | Original, project code. **Temporary placeholder art** |
+| Painted companions (12: Kael, Lyra, Thorne, Seraphina, Vex, Darius, Brannoc, Sylvara, Nerith, Ysolde, Orin, Morrigan) | `public/assets/companions/<id>.png` + `.json`, rigs in `src/rendering/art/companions/layouts.json` | Layered part sheets supplied by the project owner (`art-src/companion-sheets/`), cut into half-size atlases by `art-src/companions.py` and posed as animated rigs (per-companion specs in `art-src/companion_specs/`) | Supplied by the project owner; only art they made or have rights to may be added. The sheets are small (about 650 to 820 px wide), so the parts are soft when enlarged, and the sheets have no thighs, so legs are stretched shin pieces |
+| Companion fallback | `src/rendering/art/heroArt.ts`, `src/content/companions.ts` | Drawn in code with the monster rig (`heroBlueprint`, `companionArtDef`) | Original, project code. **Temporary placeholder art**, used only if a companion atlas fails to load |
 | Slash trails (6) | `src/content/cosmetics.ts` | Tinted slash effect with a colour per trail; no separate art | Original, project code. **Temporary placeholder art** |
 | Interface icons | `src/ui/icons.ts` | Hand-written inline SVG | Original, project code. **Temporary**, to be replaced by production UI art |
 | App icon | `public/icon.svg` | Hand-written SVG | Original, project code |
@@ -22,10 +23,10 @@ from Tap Titans or any other commercial game.
 
 ## Source sheets
 
-The supplied part sheets (`art-src/sheets/` for monsters, `art-src/bg-sheets/` for realm scenes, about 40 MB) are
+The supplied part sheets (`art-src/sheets/` for monsters, `art-src/bg-sheets/` for realm scenes, `art-src/companion-sheets/` for companions) are
 not tracked on the main branch so the app stays small to publish and download. They are kept on the branch
 `cursor/art-sources-26d7` and in earlier commits. To rebuild atlases, restore them with
-`git checkout cursor/art-sources-26d7 -- art-src/sheets art-src/bg-sheets && git reset -q art-src/sheets art-src/bg-sheets`.
+`git checkout cursor/art-sources-26d7 -- art-src/sheets art-src/bg-sheets art-src/companion-sheets && git reset -q art-src/sheets art-src/bg-sheets art-src/companion-sheets`.
 
 ## Replacing placeholders
 
@@ -34,6 +35,12 @@ not tracked on the main branch so the app stays small to publish and download. T
   (`python3 art-src/layouts.py <id>` writes a preview to `/tmp/layout-previews`). A monster without a layout
   keeps its procedural art.
 
+- Painted companions: put the part sheet in `art-src/companion-sheets/<id>.png`, write `art-src/companion_specs/<name>.py`
+  (crop boxes per part, then the rest-pose rig; see the docstring in `art-src/companions.py` and `kael_bladeborn.py`
+  as the reference) and run `python3 art-src/companions.py <id>`; previews go to `/tmp/companion-previews`.
+  `--parts <id>` shows the cut parts and `--grid <id> x0 y0 x1 y1` a zoomed grid for finding boxes. A part named
+  `weapon` is swung by the game on every attack through its parent arm.
+- The Guardian (player character) is still drawn in code; replace `guardianArt.ts` when art is supplied.
 - Backdrops: replace the JPEG with the same file name (portrait, ground line at about 70% of the
   height, set by `background.groundAt` in `src/content/realms.ts`).
 - Characters and monsters: provide a new `RigBlueprint` (textures + part layout) or a new actor with
