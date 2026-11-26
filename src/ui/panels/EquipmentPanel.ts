@@ -3,17 +3,16 @@ import { RARITIES, SETS, SLOT_INFO, SLOTS, getItemBase, type Slot } from '../../
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
-import { craftCost, itemName, itemScore, sellValue } from '../../systems/equipment';
+import { itemName, itemScore, sellValue } from '../../systems/equipment';
 import type { Item, ItemStat } from '../../simulation/state';
 import { h, setText, type El } from '../dom';
 
 type SortKey = 'newest' | 'rarity' | 'power';
-type Section = 'gear' | 'chests' | 'forge';
+type Section = 'gear' | 'chests';
 
 const SECTIONS: { id: Section; label: string }[] = [
   { id: 'gear', label: 'Gear' },
   { id: 'chests', label: 'Chests' },
-  { id: 'forge', label: 'Forge' },
 ];
 
 const SORTS: Record<SortKey, string> = { newest: 'Newest', rarity: 'Rarity', power: 'Power' };
@@ -28,7 +27,7 @@ function describeStat(stat: ItemStat): string {
 }
 
 /**
- * The full equipment screen: worn gear and the pack on one page, with chests and the forge a tap away.
+ * The full equipment screen: worn gear and the pack on one page, with chests a tap away.
  * Renders from state and dispatches controller commands through delegated clicks.
  */
 export class EquipmentPanel {
@@ -40,9 +39,7 @@ export class EquipmentPanel {
   private sellBelow: HTMLSelectElement;
   private inventoryHead: El;
   private inventory: El;
-  private craft: El;
   private chests: El;
-  private fragments: El;
   private lastKey = '';
   private sectionTabs = new Map<Section, HTMLButtonElement>();
   private sectionBodies = new Map<Section, El>();
@@ -63,8 +60,6 @@ export class EquipmentPanel {
     this.sellBelow.value = '1';
     this.inventoryHead = h('p', { class: 'inventory-head', 'data-testid': 'inventory-count' });
     this.inventory = h('ul', { class: 'item-list', 'data-testid': 'inventory' });
-    this.fragments = h('span', { class: 'fragments', 'data-testid': 'fragments' });
-    this.craft = h('div', { class: 'craft-grid' });
     this.chests = h('div', { class: 'chest-grid', 'data-testid': 'chests' });
     for (let i = 0; i < CHEST_TIERS.length; i++) {
       const t = CHEST_TIERS[i];
@@ -94,16 +89,6 @@ export class EquipmentPanel {
       this.chests.querySelector(`[data-chest-odds="${i}"]`)!.textContent = `Rarest: ${top}`;
     }
 
-    for (let i = 0; i < RARITIES.length; i++) {
-      const r = RARITIES[i];
-      this.craft.append(
-        h('button', { type: 'button', class: 'craft-btn', 'data-craft': String(i), 'data-testid': `craft-${r.id}`, style: `--rarity: ${r.color}` }, [
-          h('span', { class: 'craft-name' }, [`Forge ${r.label}`]),
-          h('span', { class: 'craft-cost' }, [`${r.craftCost} fragments`]),
-        ]),
-      );
-    }
-
     this.setsSummary = h('summary', { class: 'sets-summary' });
     this.setsFold = h('details', { class: 'sets-fold', 'data-testid': 'sets-fold' }, [this.setsSummary, this.sets]);
 
@@ -124,13 +109,8 @@ export class EquipmentPanel {
       h('p', { class: 'panel-intro' }, ['Monsters drop keys, and bosses drop better ones. Spend keys to open a chest of that tier. Higher chests cost more keys and roll better gear.']),
       this.chests,
     ]);
-    const forge = h('section', { class: 'equip-section', 'data-equip-section': 'forge' }, [
-      h('p', { class: 'panel-intro' }, [h('span', {}, ['Fragments: ']), this.fragments, h('span', {}, [' · Bosses and opened chests give fragments, and crafting forges a random item of the chosen rarity.'])]),
-      this.craft,
-    ]);
     this.sectionBodies.set('gear', gear);
     this.sectionBodies.set('chests', chests);
-    this.sectionBodies.set('forge', forge);
 
     const tabs = h('div', { class: 'equip-tabs', role: 'tablist', 'aria-label': 'Equipment sections' });
     for (const def of SECTIONS) {
@@ -139,7 +119,7 @@ export class EquipmentPanel {
       tabs.append(tab);
     }
 
-    this.el = h('div', { class: 'equipment-panel', 'data-testid': 'equipment-panel' }, [tabs, gear, chests, forge]);
+    this.el = h('div', { class: 'equipment-panel', 'data-testid': 'equipment-panel' }, [tabs, gear, chests]);
     this.showSection('gear');
 
     this.el.addEventListener('click', (e) => this.onClick(e));
@@ -183,11 +163,6 @@ export class EquipmentPanel {
       if (items.length === 0) this.controller.events.emit('toast', { message: 'Not enough keys, or your pack is full.', tone: 'warn' });
       return;
     }
-    const craft = target.closest<HTMLButtonElement>('button[data-craft]');
-    if (craft) {
-      this.controller.craftItem(Number(craft.dataset.craft));
-      return;
-    }
     const action = target.closest<HTMLElement>('[data-action]');
     if (!action) return;
     const kind = action.dataset.action;
@@ -212,7 +187,6 @@ export class EquipmentPanel {
     const s = c.sim.state;
     const notation = c.settings.notation;
     const fmt = (v: Parameters<typeof formatNumber>[0]) => formatNumber(v, { notation });
-    setText(this.fragments, fmt(s.fragments));
     const room = c.sim.cfg.equipment.inventoryCap - s.inventory.length;
     let anyOpenable = false;
     for (let i = 0; i < CHEST_TIERS.length; i++) {
@@ -248,11 +222,6 @@ export class EquipmentPanel {
       this.renderLoadout(s.equipped, fmt);
       this.renderSets(s.equipped);
       this.renderInventory(s.inventory, s.equipped, filterValue, sortValue, fmt);
-    }
-
-    const canAfford = (i: number) => s.fragments.gte(craftCost(i));
-    for (const btn of this.craft.querySelectorAll<HTMLButtonElement>('button[data-craft]')) {
-      btn.disabled = !canAfford(Number(btn.dataset.craft)) || s.inventory.length >= c.sim.cfg.equipment.inventoryCap;
     }
   }
 

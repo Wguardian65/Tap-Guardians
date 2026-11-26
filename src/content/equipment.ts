@@ -28,18 +28,16 @@ export interface Rarity {
   weight: number;
   /** Gold received when selling, relative to the base monster gold of the item's level. */
   sellMultiplier: number;
-  /** Crafting fragments needed to forge an item of this rarity. */
-  craftCost: number;
 }
 
 export const RARITIES: Rarity[] = [
-  { id: 'common', label: 'Common', color: '#9aa0a6', primaryMultiplier: 1, secondaries: 0, weight: 600, sellMultiplier: 2, craftCost: 8 },
-  { id: 'uncommon', label: 'Uncommon', color: '#6fd27a', primaryMultiplier: 1.6, secondaries: 1, weight: 250, sellMultiplier: 6, craftCost: 24 },
-  { id: 'rare', label: 'Rare', color: '#5aa8ff', primaryMultiplier: 2.6, secondaries: 1, weight: 110, sellMultiplier: 20, craftCost: 72 },
-  { id: 'epic', label: 'Epic', color: '#b67cff', primaryMultiplier: 4.2, secondaries: 2, weight: 40, sellMultiplier: 70, craftCost: 216 },
-  { id: 'legendary', label: 'Legendary', color: '#ffc94a', primaryMultiplier: 7, secondaries: 2, weight: 12, sellMultiplier: 300, craftCost: 648 },
-  { id: 'mythic', label: 'Mythic', color: '#ff4f5e', primaryMultiplier: 12, secondaries: 3, weight: 3, sellMultiplier: 1400, craftCost: 1944 },
-  { id: 'divine', label: 'Divine', color: '#ff9bf0', primaryMultiplier: 25, secondaries: 3, weight: 1, sellMultiplier: 8000, craftCost: 5832 },
+  { id: 'common', label: 'Common', color: '#9aa0a6', primaryMultiplier: 1, secondaries: 0, weight: 600, sellMultiplier: 2 },
+  { id: 'uncommon', label: 'Uncommon', color: '#6fd27a', primaryMultiplier: 1.6, secondaries: 1, weight: 250, sellMultiplier: 6 },
+  { id: 'rare', label: 'Rare', color: '#5aa8ff', primaryMultiplier: 2.6, secondaries: 1, weight: 110, sellMultiplier: 20 },
+  { id: 'epic', label: 'Epic', color: '#b67cff', primaryMultiplier: 4.2, secondaries: 2, weight: 40, sellMultiplier: 70 },
+  { id: 'legendary', label: 'Legendary', color: '#ffc94a', primaryMultiplier: 7, secondaries: 2, weight: 12, sellMultiplier: 300 },
+  { id: 'mythic', label: 'Mythic', color: '#ff4f5e', primaryMultiplier: 12, secondaries: 3, weight: 3, sellMultiplier: 1400 },
+  { id: 'divine', label: 'Divine', color: '#ff9bf0', primaryMultiplier: 25, secondaries: 3, weight: 1, sellMultiplier: 8000 },
 ];
 
 export const RARITY_INDEX = new Map(RARITIES.map((r, i) => [r.id, i]));

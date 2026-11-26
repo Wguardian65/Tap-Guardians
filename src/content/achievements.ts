@@ -34,7 +34,6 @@ const FAMILIES: Family[] = [
   { key: 'familiars', name: 'Beastfriend', describe: (t) => `Collect ${t} familiar${t === 1 ? '' : 's'}`, targets: [1, 5, 10], crystals: [10, 30, 100], metric: (s) => countKeys(s.familiars) },
   { key: 'specials', name: 'Rare Sight', describe: (t) => `Defeat ${t} special monster${t === 1 ? '' : 's'}`, targets: [1, 10, 50], crystals: [5, 25, 120], metric: (s) => s.stats.specialsDefeated },
   { key: 'paths', name: 'Skill Seeker', describe: (t) => `Buy ${t} Rebirth skill level${t === 1 ? '' : 's'}`, targets: [1, 40, 150], crystals: [5, 25, 120], metric: (s) => sumValues(s.paths) },
-  { key: 'crafting', name: 'Forgemaster', describe: (t) => `Craft ${t} item${t === 1 ? '' : 's'}`, targets: [1, 25, 100], crystals: [5, 20, 80], metric: (s) => s.stats.itemsCrafted },
   { key: 'quests', name: 'Dutiful Guardian', describe: (t) => `Complete ${t} quest${t === 1 ? '' : 's'}`, targets: [10, 50, 200], crystals: [10, 40, 150], metric: (s) => s.stats.questsCompleted },
 ];
 

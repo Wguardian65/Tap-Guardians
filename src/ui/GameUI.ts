@@ -602,7 +602,7 @@ export class GameUI implements UiBridge {
       this.toast(`Reach stage ${BALANCE.rebirth.stage} to Rebirth.`, 'info');
       return;
     }
-    const kept = ['Familiars, boss eggs and the equipped familiar', 'The Rebirth skill tree and your skill points', 'Equipment, inventory and fragments', 'Realm Crystals, cosmetics and your best stage'];
+    const kept = ['Familiars, boss eggs and the equipped familiar', 'The Rebirth skill tree and your skill points', 'Equipment and inventory', 'Realm Crystals, cosmetics and your best stage'];
     const reset = ['Your stage, gold, Guardian level and companions', 'Mana and active abilities'];
     const gains = [
       `+${preview.skillPoints} skill points for the Rebirth skill tree (more the higher your stage)`,

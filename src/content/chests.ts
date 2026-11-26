@@ -9,8 +9,6 @@ export interface ChestTierDef {
   keyWeight: number;
   /** Relative chance of each equipment rarity (index = rarity index) when this chest is opened. */
   rarityWeights: number[];
-  /** Crafting fragments added to the pack for every chest opened. */
-  fragments: number;
   blurb: string;
 }
 
@@ -28,7 +26,6 @@ export const CHEST_TIERS: ChestTierDef[] = [
     keysRequired: 3,
     keyWeight: 78,
     rarityWeights: [620, 280, 85, 14, 1, 0, 0],
-    fragments: 1,
     blurb: 'Mostly common gear. A lucky key can turn up something rare.',
   },
   {
@@ -39,7 +36,6 @@ export const CHEST_TIERS: ChestTierDef[] = [
     keysRequired: 5,
     keyWeight: 16,
     rarityWeights: [300, 400, 220, 70, 9, 1, 0],
-    fragments: 2,
     blurb: 'Uncommon gear is the norm and epics are within reach.',
   },
   {
@@ -50,7 +46,6 @@ export const CHEST_TIERS: ChestTierDef[] = [
     keysRequired: 8,
     keyWeight: 4.8,
     rarityWeights: [0, 300, 450, 200, 45, 5, 0],
-    fragments: 4,
     blurb: 'Always rare or better, with a real chance at legendary.',
   },
   {
@@ -61,7 +56,6 @@ export const CHEST_TIERS: ChestTierDef[] = [
     keysRequired: 12,
     keyWeight: 1.1,
     rarityWeights: [0, 0, 350, 450, 170, 28, 2],
-    fragments: 8,
     blurb: 'Epic gear is likely, legendary and mythic are on the table.',
   },
   {
@@ -72,7 +66,6 @@ export const CHEST_TIERS: ChestTierDef[] = [
     keysRequired: 20,
     keyWeight: 0.1,
     rarityWeights: [0, 0, 0, 400, 450, 135, 15],
-    fragments: 16,
     blurb: 'The rarest vault. Legendary or better is the usual find and divine gear is possible.',
   },
 ];

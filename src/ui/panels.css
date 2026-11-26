@@ -431,47 +431,6 @@
   color: var(--good);
 }
 
-.craft-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr));
-  gap: 0.35em;
-}
-
-.craft-btn {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1em;
-  padding: 0.4em 0.5em;
-  border-radius: 0.5em;
-  border: 1px solid var(--rarity);
-  background: rgba(15, 11, 22, 0.8);
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.craft-btn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.craft-name {
-  font-size: 0.75em;
-  font-weight: 700;
-  color: var(--rarity);
-}
-
-.craft-cost {
-  font-size: 0.66em;
-  color: var(--muted);
-}
-
-.fragments {
-  font-family: var(--font-num);
-  color: var(--gold-hi);
-}
-
 .inventory-head,
 .empty-note {
   margin: 0;
@@ -1600,10 +1559,6 @@
 
 .screen .chest-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14em), 1fr));
-}
-
-.screen .craft-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10em), 1fr));
 }
 
 .screen .path-grid {

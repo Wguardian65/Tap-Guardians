@@ -257,12 +257,6 @@ export class GameController {
     return this.sim.toggleLock(uid);
   }
 
-  craftItem(rarity: number): boolean {
-    const ok = this.sim.craftItem(rarity);
-    this.audio.play(ok ? 'discovery' : 'denied');
-    return ok;
-  }
-
   openChest(tier: number, count = 1): Item[] {
     const items = this.sim.openChest(tier, count);
     if (items.length === 0) {

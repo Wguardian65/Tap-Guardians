@@ -12,7 +12,6 @@ export interface BalanceConfig {
     timerSeconds: number;
     goldMultiplier: number;
     crystals: number;
-    fragments: number;
     /** Extra size over the realm's normal boss. */
     scale: number;
   };
@@ -82,9 +81,6 @@ export interface BalanceConfig {
   };
   equipment: {
     inventoryCap: number;
-    /** Crafting fragments awarded per boss defeat, plus one per this many stages. */
-    bossFragments: number;
-    fragmentsPerStages: number;
   };
   familiars: {
     strikeSeconds: number;
@@ -194,7 +190,7 @@ export interface BalanceConfig {
 }
 
 export const BALANCE: BalanceConfig = {
-  realmGuardian: { every: 100, hpMultiplier: 3, timerSeconds: 45, goldMultiplier: 4, crystals: 10, fragments: 25, scale: 1.3 },
+  realmGuardian: { every: 100, hpMultiplier: 3, timerSeconds: 45, goldMultiplier: 4, crystals: 10, scale: 1.3 },
   stage: {
     monstersPerStage: 10,
     bossTimerSeconds: 30,
@@ -245,8 +241,6 @@ export const BALANCE: BalanceConfig = {
   },
   equipment: {
     inventoryCap: 150,
-    bossFragments: 1,
-    fragmentsPerStages: 10,
   },
   familiars: {
     strikeSeconds: 2.2,

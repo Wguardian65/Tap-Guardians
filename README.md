@@ -45,7 +45,7 @@ The Arcade tab holds four full-screen mini-games for the moments between taps: G
 Each play costs one of five energy (one comes back every 2.5 minutes, also while you are away). Results pay
 gold that scales with your stage, and strong runs pay Realm Crystals.
 
-The Journal tab holds daily and weekly quests, 39 achievements and your collection. Special monsters
+The Journal tab holds daily and weekly quests, 36 achievements and your collection. Special monsters
 (two in a hundred regular spawns) are rare, have their own rewards, and flee if you do not defeat them
 in time. Companions now number 12 and there are four equipment sets.
 

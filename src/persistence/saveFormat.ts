@@ -500,6 +500,7 @@ function decodeAchievementsClaimed(raw: unknown): string[] {
   const known = new Set(ACHIEVEMENTS.map((a) => a.id));
   const out: string[] = [];
   for (const id of raw) {
+    if (typeof id === 'string' && id.startsWith('crafting-')) continue;
     if (typeof id !== 'string' || !known.has(id)) throw new SaveError(`Unknown achievement ${String(id)}`);
     if (!out.includes(id)) out.push(id);
   }

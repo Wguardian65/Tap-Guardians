@@ -49,7 +49,6 @@ describe('opening chests', () => {
     expect(sim.state.keys[0]).toBe(1);
     expect(sim.state.inventory).toHaveLength(2);
     expect(sim.state.stats.chestsOpened).toBe(2);
-    expect(sim.state.fragments.toNumber()).toBe(def.fragments * 2);
   });
 
   it('does nothing without enough keys', () => {

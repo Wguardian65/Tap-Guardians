@@ -7,7 +7,6 @@ import { computeBonuses, computeModifiers, isAbilityUnlocked, type BonusSources 
 
 import { companionRecruitCost, companionUpgradeCost, canRecruit } from '../../src/systems/companions';
 import { createItem } from '../../src/systems/equipment';
-import { craftCost } from '../../src/systems/equipment';
 import { emptyBonuses } from '../../src/content/stats';
 import { decodeSave, encodeSave, checksumOf, SAVE_VERSION } from '../../src/persistence/saveFormat';
 import { createInitialState, type GameState, type Item } from '../../src/simulation/state';
@@ -128,16 +127,6 @@ describe('equipment', () => {
     const result = sim.sellUnlocked(0);
     expect(result.count).toBe(1);
     expect(sim.state.inventory.some((i) => i.uid === keep.uid)).toBe(true);
-  });
-
-  it('crafting spends fragments and adds a new item of that rarity', () => {
-    const sim = makeSim();
-    expect(sim.craftItem(1)).toBe(false);
-    sim.state.fragments = craftCost(1);
-    expect(sim.craftItem(1)).toBe(true);
-    expect(sim.state.fragments.eq(0)).toBe(true);
-    expect(sim.state.inventory.at(-1)?.rarity).toBe(1);
-    expect(sim.state.stats.itemsCrafted).toBe(1);
   });
 
   it('a complete set adds its bonuses', () => {

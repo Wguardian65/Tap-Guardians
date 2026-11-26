@@ -40,7 +40,7 @@ import {
   skillPointsForRebirth,
   skillPointsSpent,
 } from '../systems/progression';
-import { createItem, craftCost, MAX_RARITY, rollChestRarity, rollKeyTier, sellValue } from '../systems/equipment';
+import { createItem, rollChestRarity, rollKeyTier, sellValue } from '../systems/equipment';
 import { CHEST_TIERS } from '../content/chests';
 import {
   abilityGoldMultiplier,
@@ -119,7 +119,7 @@ export interface SimEvents {
   itemFound: { item: Item; overflow: boolean };
   keyFound: { tier: number; total: number };
   chestOpened: { tier: number; items: Item[] };
-  /** Equipment, inventory or crafting changed; UI panels re-render from state. */
+  /** Equipment or inventory changed; UI panels re-render from state. */
   loadoutChanged: Record<string, never>;
   /** Fired after any change the save system should checkpoint (purchases, stage clears, boss results). */
   checkpoint: { reason: string };
@@ -493,13 +493,11 @@ export class GameSimulation {
         s.stats.eggsFound++;
         this.events.emit('eggFound', { total: s.eggs });
       }
-      s.fragments = s.fragments.add(this.cfg.equipment.bossFragments + Math.floor(m.stage / this.cfg.equipment.fragmentsPerStages));
       if (isRealmGuardianStage(m.stage, this.cfg) && !s.trial) {
         const rg = this.cfg.realmGuardian;
         s.eggs++;
         s.stats.eggsFound++;
         this.events.emit('eggFound', { total: s.eggs });
-        s.fragments = s.fragments.add(rg.fragments);
         s.realmCrystals = s.realmCrystals.add(rg.crystals);
         this.grantKey(this.cfg.keys.guardianMinTier);
       }
@@ -661,7 +659,6 @@ export class GameSimulation {
       s.stats.chestsOpened++;
       if (item.rarity >= 2) s.stats.rareFinds++;
       if (item.rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
-      s.fragments = s.fragments.add(def.fragments);
       this.events.emit('itemFound', { item, overflow: false });
     }
     this.events.emit('chestOpened', { tier, items });
@@ -1022,20 +1019,6 @@ export class GameSimulation {
       this.loadoutUpdated('sell');
     }
     return { count, gold };
-  }
-
-  /** Forges a random item of the chosen rarity, paid for with fragments. */
-  craftItem(rarity: number): boolean {
-    const s = this.state;
-    if (rarity < 0 || rarity > MAX_RARITY || s.inventory.length >= this.cfg.equipment.inventoryCap) return false;
-    const cost = craftCost(rarity);
-    if (s.fragments.lt(cost)) return false;
-    s.fragments = s.fragments.sub(cost);
-    const item = createItem({ uid: s.nextItemUid++, stage: s.stage, rarity }, this.rng);
-    s.inventory.push(item);
-    s.stats.itemsCrafted++;
-    this.loadoutUpdated('craft');
-    return true;
   }
 
   /** Starts an ability if it is unlocked, off cooldown and affordable. */

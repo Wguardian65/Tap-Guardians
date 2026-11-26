@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.22.1] — 2026-11-26 — Forging removed
+
+### Removed
+
+- Item forging is gone: the Forge section on the Equipment screen, fragments from bosses and chests, and the
+  Forgemaster achievement. Gear now comes only from chests.
+- Older saves still load. A claimed Forgemaster achievement is dropped, and any leftover fragments are kept in
+  the save but unused.
+
 ## [0.22.0] — 2026-11-26 — Arcade revamp
 
 ### Changed

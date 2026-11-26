@@ -96,10 +96,6 @@ export function sellValue(item: Item, cfg: BalanceConfig = BALANCE): Decimal {
   return monsterGold(item.level, 1, cfg).mul(RARITIES[item.rarity].sellMultiplier).ceil();
 }
 
-export function craftCost(rarityIndex: number): Decimal {
-  return new Decimal(RARITIES[rarityIndex].craftCost);
-}
-
 export function itemScore(item: Item): number {
   return item.primary.value + item.secondaries.reduce((sum, s) => sum + s.value, 0);
 }

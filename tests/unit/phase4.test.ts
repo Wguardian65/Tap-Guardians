@@ -353,7 +353,7 @@ describe('save format v3', () => {
       shards: '26',
       relics: { 'blade-of-forgotten-souls': 3, 'eye-of-the-void': 2 },
       skillPointsEarned: 10,
-      achievementsClaimed: ['relics-1', 'kills-1'],
+      achievementsClaimed: ['relics-1', 'kills-1', 'crafting-1'],
       inventory: [item],
     };
     const env = { game: 'tap-guardians', version: 6, savedAt: 1, checksum: checksumOf(data), data };
