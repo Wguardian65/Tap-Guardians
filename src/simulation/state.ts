@@ -139,6 +139,8 @@ export interface Cosmetics {
   equippedTrail: string;
   /** The hero the player picked. Unset until they choose one. */
   character?: string;
+  /** Companions the player chose to see on the battlefield. Unset means the strongest five. */
+  shownCompanions?: string[];
 }
 
 export interface Stats {

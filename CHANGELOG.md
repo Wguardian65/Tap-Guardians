@@ -2,6 +2,20 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.19.0] — 2026-11-26 — Pick your party
+
+### Added
+
+- Only five companions stand on the battlefield at a time. Each recruited companion card has an On the field
+  toggle to choose who is shown; until you choose, the five strongest are shown. Hidden companions still fight
+  and still count for every bonus. Your picks are saved.
+
+### Changed
+
+- The party now stands in two rows at the foot of the battlefield, level with your hero and just behind it, instead
+  of on scenery perches around the monster. Nobody stands inside or behind an enemy any more, including the large
+  bosses.
+
 ## [0.18.2] — 2026-11-26 — Feet on the ground
 
 ### Changed

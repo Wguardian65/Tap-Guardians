@@ -11,6 +11,7 @@ import { DEFAULT_SLASH_TRAIL, getSlashTrail } from '../content/cosmetics';
 import { TRIAL_KINDS, type TrialKind } from '../content/trials';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { COMPANIONS } from '../content/companions';
+import { MAX_SHOWN_COMPANIONS } from '../systems/companions';
 import { getItemBase, RARITIES, SLOTS, type Slot } from '../content/equipment';
 import { STAT_KEYS, type StatKey } from '../content/stats';
 import { parseDecimal, serializeDecimal } from '../core/bignum';
@@ -169,6 +170,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
       owned: [...state.cosmetics.owned],
       equippedTrail: state.cosmetics.equippedTrail,
       ...(state.cosmetics.character ? { character: state.cosmetics.character } : {}),
+      ...(state.cosmetics.shownCompanions ? { shownCompanions: [...state.cosmetics.shownCompanions] } : {}),
     },
     rebirths: state.rebirths,
     familiars: { ...state.familiars },
@@ -614,7 +616,15 @@ function decodeCosmetics(raw: unknown): Cosmetics {
     throw new SaveError('Equipped slash trail is not owned');
   }
   const character = isCharacterId(raw.character) ? raw.character : undefined;
-  return { owned, equippedTrail: raw.equippedTrail, ...(character ? { character } : {}) };
+  const shownCompanions = Array.isArray(raw.shownCompanions)
+    ? [...new Set(raw.shownCompanions.filter((id): id is string => typeof id === 'string' && COMPANIONS.some((c) => c.id === id)))].slice(0, MAX_SHOWN_COMPANIONS)
+    : undefined;
+  return {
+    owned,
+    equippedTrail: raw.equippedTrail,
+    ...(character ? { character } : {}),
+    ...(shownCompanions ? { shownCompanions } : {}),
+  };
 }
 
 export function decodeSave(

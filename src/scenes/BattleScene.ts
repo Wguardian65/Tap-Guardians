@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BALANCE } from '../config/balance';
 import { getSlashTrail } from '../content/cosmetics';
 import { COMPANIONS, companionArtDef } from '../content/companions';
+import { shownCompanions } from '../systems/companions';
 import { companionBlueprint } from '../rendering/art/companions/sprites';
 import { HERO_LOOKS, heroBlueprint } from '../rendering/art/heroArt';
 import { familiarArtDef, getFamiliarDef } from '../content/familiars';
@@ -28,23 +29,20 @@ import type { UiBridge } from '../ui/UiBridge';
 
 const DEPTH = { monster: 22, guardian: 30, fx: 40, numbers: 50 };
 
-/**
- * Where each companion stands in the environment: horizontal fraction of the view and depth in the
- * ground band (0 is the far horizon, 1 is the foreground). Far allies are smaller and drawn behind the
- * monster; near allies stand in front of it.
- */
-/** Only the strongest recruits are drawn so the party never crowds the monster; all of them still fight. */
-const MAX_VISIBLE_COMPANIONS = 6;
 const MAX_BUFFERED_TAPS = 3;
 const BUFFERED_TAP_TTL_SECONDS = 1.6;
 
-const COMPANION_SLOTS: ReadonlyArray<readonly [number, number]> = [
-  [0.27, 0.92],
-  [0.73, 0.92],
-  [0.1, 0.62],
-  [0.9, 0.62],
-  [0.35, 0.28],
-  [0.65, 0.28],
+/**
+ * Where the party stands, as a fraction of the view width, in a front row level with the hero and a back row
+ * just behind it. The rows sit at the foot of the battlefield, below the monster's feet, so nobody stands inside
+ * an enemy; the picks fill the front row outwards first.
+ */
+const PARTY_SLOTS: ReadonlyArray<{ x: number; row: 'front' | 'back' }> = [
+  { x: 0.27, row: 'front' },
+  { x: 0.73, row: 'front' },
+  { x: 0.1, row: 'front' },
+  { x: 0.9, row: 'front' },
+  { x: 0.37, row: 'back' },
 ];
 
 export class BattleScene extends Phaser.Scene {
@@ -73,9 +71,6 @@ export class BattleScene extends Phaser.Scene {
   private activeAbilityKey = '';
   private loadingRealms = new Set<string>();
   private companionActors = new Map<string, MonsterActor>();
-  /** Companion ids in the order they take their perches, and how far each perch has already carried them. */
-  private partyOrder: string[] = [];
-  private perchOffsets = new Map<string, { x: number; y: number }>();
   private nudges = new Map<MonsterActor, { t: number; tween: Phaser.Tweens.Tween }>();
   private familiarActor: MonsterActor | null = null;
   private familiarId: string | null = null;
@@ -197,10 +192,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private visibleCompanions(): typeof COMPANIONS {
-    const recruited = this.controller.sim.state.companions;
-    return COMPANIONS.filter((c) => recruited[c.id])
-      .sort((x, y) => y.tier - x.tier)
-      .slice(0, MAX_VISIBLE_COMPANIONS);
+    const state = this.controller.sim.state;
+    return shownCompanions(state.companions, state.cosmetics.shownCompanions);
   }
 
   private syncCompanions(): void {
@@ -280,60 +273,22 @@ export class BattleScene extends Phaser.Scene {
     this.syncCompanions();
   }
 
-  /** The party gathers in a compact band at the foot of the battlefield, all turned towards the monster. */
+  /** The party stands in two rows at the foot of the battlefield, all turned towards the monster. */
   private layoutCompanions(): void {
-    const farY = this.groundY - 46;
-    const nearY = this.groundY + 46;
-    const frontHeight = this.heroHeight();
-    const party = this.visibleCompanions();
-    this.partyOrder = party.map((c) => c.id);
-    party.forEach((def, index) => {
+    const frontY = this.groundY + 46;
+    const backY = this.groundY + 14;
+    const height = this.heroHeight();
+    this.visibleCompanions().forEach((def, index) => {
       const actor = this.companionActors.get(def.id);
-      if (!actor) return;
-      const perch = this.battlefield.perch(index);
-      if (perch && !this.perchBlockedByMonster(perch)) {
-        const sf = perch.size;
-        actor.setBoost(1);
-        actor.setWorldFacing(perch.face);
-        actor.setPosition(perch.x + perch.ox, perch.y + perch.oy);
-        this.perchOffsets.set(def.id, { x: perch.ox, y: perch.oy });
-        actor.fit(frontHeight * sf, 150 * sf);
-        actor.setDepth(24 + Phaser.Math.Clamp((sf - 0.72) / 0.28, 0, 1) * 4);
-        return;
-      }
-      this.perchOffsets.delete(def.id);
-      const [fx, t] = COMPANION_SLOTS[index];
-      const sf = 0.72 + 0.28 * t;
+      const slot = PARTY_SLOTS[index];
+      if (!actor || !slot) return;
+      const front = slot.row === 'front';
+      const sf = front ? 0.95 : 0.8;
       actor.setBoost(1);
-      actor.setWorldFacing(fx < 0.5 ? 1 : -1);
-      actor.setPosition(this.viewW * fx, farY + (nearY - farY) * t);
-      actor.fit(frontHeight * sf, 150 * sf);
-      actor.setDepth(24 + t * 4);
-    });
-  }
-
-  /** A perch behind the monster's feet that sits within its body would make the companion look like it rides the monster. */
-  private perchBlockedByMonster(perch: { x: number; y: number; ox: number; oy: number }): boolean {
-    const m = this.monster;
-    if (!m) return false;
-    const behindFeet = perch.y + perch.oy < this.monsterGround() - 24;
-    const halfWidth = (m.blueprint.width * m.scale) / 2;
-    return behindFeet && Math.abs(perch.x + perch.ox - m.x) < halfWidth * 0.85;
-  }
-
-  /** Carries each companion along with the moving part of the scene it stands on. */
-  private followPerches(): void {
-    if (!this.battlefield.animatedBackgrounds) return;
-    this.partyOrder.forEach((id, index) => {
-      const actor = this.companionActors.get(id);
-      const perch = this.battlefield.perch(index);
-      const prev = this.perchOffsets.get(id);
-      if (!actor || !perch || !prev) return;
-      const dx = perch.ox - prev.x;
-      const dy = perch.oy - prev.y;
-      if (dx === 0 && dy === 0) return;
-      actor.setPosition(actor.x + dx, actor.y + dy);
-      this.perchOffsets.set(id, { x: perch.ox, y: perch.oy });
+      actor.setWorldFacing(slot.x < 0.5 ? 1 : -1);
+      actor.setPosition(this.viewW * slot.x, front ? frontY : backY);
+      actor.fit(height * sf, 150 * sf);
+      actor.setDepth(front ? DEPTH.guardian - 1 : DEPTH.guardian - 3);
     });
   }
 
@@ -783,7 +738,6 @@ export class BattleScene extends Phaser.Scene {
     this.battlefield.update(dt);
     this.guardian.update(dt);
     this.monster?.update(dt);
-    this.followPerches();
     for (const a of this.companionActors.values()) a.update(dt);
     this.familiarActor?.update(dt);
     for (const a of this.leaving) a.update(dt);

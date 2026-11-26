@@ -296,6 +296,46 @@
   cursor: pointer;
 }
 
+.companion-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  align-self: flex-start;
+  align-items: stretch;
+}
+
+.companion-buttons .companion-action {
+  margin-top: 0.3em;
+  justify-content: center;
+}
+
+.companion-show {
+  padding: 0.3em 0.6em;
+  border-radius: 0.5em;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.68em;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.companion-show[hidden] {
+  display: none;
+}
+
+.companion-show--on {
+  border-color: rgba(120, 220, 255, 0.7);
+  background: rgba(70, 170, 220, 0.2);
+  color: #d6f5ff;
+}
+
+.companion-show:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .companion-action:disabled {
   background: #2d2340;
   border-color: rgba(255, 255, 255, 0.1);

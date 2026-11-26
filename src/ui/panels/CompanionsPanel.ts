@@ -1,8 +1,8 @@
-import { COMPANIONS, COMPANION_MILESTONES, type CompanionDef } from '../../content/companions';
+import { COMPANIONS, type CompanionDef } from '../../content/companions';
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
-import { canRecruit, companionPassive, companionRecruitCost, companionUpgradeCost, milestonesReached } from '../../systems/companions';
+import { canRecruit, companionPassive, companionRecruitCost, companionUpgradeCost, MAX_SHOWN_COMPANIONS, milestonesReached, shownCompanions } from '../../systems/companions';
 import { h, setClass, setText, type El } from '../dom';
 
 interface CardRefs {
@@ -15,6 +15,7 @@ interface CardRefs {
   action: HTMLButtonElement;
   actionLabel: El;
   cost: El;
+  show: HTMLButtonElement;
 }
 
 const ATTACK_LABEL = { melee: 'Melee', ranged: 'Ranged', magic: 'Magic' } as const;
@@ -36,6 +37,11 @@ export class CompanionsPanel {
       list.append(card.root);
     }
     list.addEventListener('click', (e) => {
+      const toggle = (e.target as El).closest<HTMLButtonElement>('button[data-companion-show]');
+      if (toggle) {
+        if (!toggle.disabled) this.controller.toggleCompanionShown(toggle.dataset.companionShow!);
+        return;
+      }
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-companion]');
       if (!btn || btn.disabled) return;
       const id = btn.dataset.companion!;
@@ -61,6 +67,7 @@ export class CompanionsPanel {
       actionLabel,
       h('span', { class: 'companion-cost' }, [cost]),
     ]);
+    const show = h('button', { class: 'companion-show', type: 'button', 'data-companion-show': def.id, 'data-testid': `companion-show-${def.id}`, 'aria-pressed': 'false' }, ['On the field']);
     const root = h('article', { class: 'companion-card', 'data-companion-card': def.id }, [
       h('div', { class: 'companion-badge', style: `--badge: ${def.art.palette.accent}`, 'aria-hidden': 'true' }, [def.name.charAt(0)]),
       h('div', { class: 'companion-body' }, [
@@ -82,16 +89,21 @@ export class CompanionsPanel {
         ]),
         lock,
       ]),
-      action,
+      h('div', { class: 'companion-buttons' }, [action, show]),
     ]);
-    return { root, level, dps, passive, next, lock, action, actionLabel, cost };
+    return { root, level, dps, passive, next, lock, action, actionLabel, cost, show };
   }
 
   update(): void {
     const c = this.controller;
     const s = c.sim.state;
     const recruitedCount = Object.keys(s.companions).length;
-    setText(this.summary, `${recruitedCount} of ${COMPANIONS.length} recruited. Each companion strikes on its own; ${COMPANION_MILESTONES.length} passive milestones per companion.`);
+    const shown = shownCompanions(s.companions, s.cosmetics.shownCompanions);
+    const shownIds = new Set(shown.map((d) => d.id));
+    setText(
+      this.summary,
+      `${recruitedCount} of ${COMPANIONS.length} recruited. Each companion strikes on its own, seen or not. ${shown.length} of ${MAX_SHOWN_COMPANIONS} are on the battlefield; use On the field to pick who.`,
+    );
 
     for (const def of COMPANIONS) {
       const refs = this.cards.get(def.id);
@@ -117,6 +129,13 @@ export class CompanionsPanel {
       } else {
         setText(refs.lock, '');
       }
+
+      const onField = shownIds.has(def.id);
+      refs.show.hidden = !recruited;
+      refs.show.setAttribute('aria-pressed', String(onField));
+      refs.show.disabled = !onField && shown.length >= MAX_SHOWN_COMPANIONS;
+      refs.show.title = refs.show.disabled ? `Hide one of the ${MAX_SHOWN_COMPANIONS} shown companions first.` : onField ? 'Hide from the battlefield' : 'Show on the battlefield';
+      setClass(refs.show, 'companion-show--on', onField);
 
       const cost = recruited ? companionUpgradeCost(def, level, c.sim.cfg) : companionRecruitCost(def, c.sim.cfg);
       const affordable = s.gold.gte(cost);

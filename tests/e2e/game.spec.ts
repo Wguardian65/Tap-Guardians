@@ -218,6 +218,43 @@ test.describe('companions', () => {
   });
 });
 
+test.describe('companions on the battlefield', () => {
+  test('at most five can be shown and the player picks which', async ({ page }) => {
+    const seeded = createInitialState(Date.now());
+    for (const id of ['kael-bladeborn', 'lyra-moonweaver', 'thorne-iron-sentinel', 'seraphina-flamecaller', 'vex-shadow-archer', 'darius-soul-knight']) {
+      seeded.companions[id] = 1;
+    }
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await openGame(page);
+    await page.locator('[data-tab="companions"]').click();
+    await expect(page.getByTestId('companion-summary')).toContainText('5 of 5 are on the battlefield');
+    const kael = page.getByTestId('companion-show-kael-bladeborn');
+    const darius = page.getByTestId('companion-show-darius-soul-knight');
+    await expect(kael).toBeDisabled();
+    await expect(darius).toHaveAttribute('aria-pressed', 'true');
+
+    await darius.click();
+    await expect(darius).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByTestId('companion-summary')).toContainText('4 of 5');
+    await expect(kael).toBeEnabled();
+    await kael.click();
+    await expect(kael).toHaveAttribute('aria-pressed', 'true');
+    await expect(darius).toBeDisabled();
+
+    await page.reload();
+    await page.waitForFunction(() => window.__tapGuardians?.ready() === true);
+    await page.locator('[data-tab="companions"]').click();
+    await expect(page.getByTestId('companion-show-kael-bladeborn')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('companion-show-darius-soul-knight')).toHaveAttribute('aria-pressed', 'false');
+    await page.waitForTimeout(800);
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('abilities', () => {
   test('every ability plays its cast animation without errors', async ({ page }) => {
     const seeded = createInitialState(Date.now());

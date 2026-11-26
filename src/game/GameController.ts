@@ -130,6 +130,13 @@ export class GameController {
     return ok;
   }
 
+  toggleCompanionShown(id: string): boolean {
+    const ok = this.sim.toggleCompanionShown(id);
+    this.audio.play(ok ? 'ui' : 'denied');
+    if (ok) this.saveNow();
+    return ok;
+  }
+
   upgradeCompanion(id: string): boolean {
     const ok = this.sim.upgradeCompanion(id);
     this.audio.play(ok ? 'upgrade' : 'denied');

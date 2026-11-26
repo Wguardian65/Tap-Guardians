@@ -33,7 +33,7 @@ import {
   type PurchaseQuote,
   type StatModifiers,
 } from '../economy/formulas';
-import { canRecruit, companionDps, companionRecruitCost, companionUpgradeCost } from '../systems/companions';
+import { canRecruit, companionDps, companionRecruitCost, companionUpgradeCost, MAX_SHOWN_COMPANIONS, shownCompanions } from '../systems/companions';
 import {
   familiarLevelFactor,
   offlineCapSeconds,
@@ -774,7 +774,26 @@ export class GameSimulation {
     if (s.gold.lt(cost)) return false;
     s.gold = s.gold.sub(cost);
     s.companions[id] = 1;
+    const chosen = s.cosmetics.shownCompanions;
+    if (chosen && chosen.length < MAX_SHOWN_COMPANIONS) chosen.push(id);
     this.companionChanged(id, 1, true, 'recruit');
+    return true;
+  }
+
+  /** Shows or hides a recruit on the battlefield. Hiding never stops it fighting; at most five can be shown. */
+  toggleCompanionShown(id: string): boolean {
+    const s = this.state;
+    if (!getCompanionDef(id) || !s.companions[id]) return false;
+    const shown = shownCompanions(s.companions, s.cosmetics.shownCompanions).map((c) => c.id);
+    if (shown.includes(id)) {
+      s.cosmetics.shownCompanions = shown.filter((x) => x !== id);
+    } else if (shown.length < MAX_SHOWN_COMPANIONS) {
+      s.cosmetics.shownCompanions = [...shown, id];
+    } else {
+      return false;
+    }
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'cosmetic' });
     return true;
   }
 
