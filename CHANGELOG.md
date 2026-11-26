@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.16.1] — 2026-11-26
+
+### Fixed
+
+- The settings dialog could be taller than the screen, so scrolling to the bottom still left the Reset account button
+  off-screen. Dialogs now fit inside the viewport and scroll internally, so every setting is reachable.
+
 ## [0.16.0] — 2026-11-26 — Tap sound setting
 
 ### Added
