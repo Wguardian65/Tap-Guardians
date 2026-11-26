@@ -9,6 +9,7 @@ import type { GameController } from '../game/GameController';
 import type { OfflineReport } from '../simulation/GameSimulation';
 import { drawGuardianPortrait } from '../rendering/art/guardianArt';
 import type { Settings } from '../simulation/state';
+import { MUSIC_STYLES, isMusicStyleId } from '../audio/musicStyles';
 import { TAP_SOUNDS, isTapSound } from '../audio/tapSounds';
 import type { IconName } from './icons';
 import { h, icon, setClass, setText, type El } from './dom';
@@ -454,6 +455,14 @@ export class GameUI implements UiBridge {
       h('button', { type: 'button', role: 'radio', 'data-notation': 'letters' }, ['1.5aa']),
       h('button', { type: 'button', role: 'radio', 'data-notation': 'scientific' }, ['1.5e33']),
     ]);
+    r.musicStyles = h(
+      'div',
+      { class: 'tap-sounds music-styles', role: 'radiogroup', 'aria-label': 'Music style', 'aria-describedby': 'music-style-hint' },
+      MUSIC_STYLES.map((m) =>
+        h('button', { type: 'button', role: 'radio', 'data-music-style': m.id, 'data-testid': `music-style-${m.id}`, title: m.hint }, [m.label]),
+      ),
+    );
+    r.musicStyleHint = h('p', { class: 'setting-hint tap-sound-hint', id: 'music-style-hint', 'aria-live': 'polite' });
     r.tapSounds = h(
       'div',
       { class: 'tap-sounds', role: 'radiogroup', 'aria-label': 'Tap sound', 'aria-describedby': 'tap-sound-hint' },
@@ -475,6 +484,7 @@ export class GameUI implements UiBridge {
       h('div', { class: 'dialog-body', 'data-scroll': '' }, [
         h('h3', {}, ['Sound']),
         slider('musicVolume', 'Music'),
+        h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Music style']), r.musicStyles, r.musicStyleHint]),
         slider('sfxVolume', 'Sound effects'),
         h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Tap sound']), r.tapSounds, r.tapSoundHint]),
         h('h3', {}, ['Gameplay & effects']),
@@ -751,6 +761,14 @@ export class GameUI implements UiBridge {
       c.updateSettings({ notation: btn.dataset.notation as Notation });
       this.syncSettings();
     });
+    r.musicStyles.addEventListener('click', (e) => {
+      const btn = (e.target as El).closest<HTMLButtonElement>('button[data-music-style]');
+      const id = btn?.dataset.musicStyle;
+      if (!id || !isMusicStyleId(id)) return;
+      c.updateSettings({ musicStyle: id });
+      this.syncSettings();
+      c.audio.unlock();
+    });
     r.tapSounds.addEventListener('click', (e) => {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-tap-sound]');
       const id = btn?.dataset.tapSound;
@@ -938,6 +956,10 @@ export class GameUI implements UiBridge {
     for (const btn of this.refs.notation.querySelectorAll<HTMLButtonElement>('button')) {
       btn.setAttribute('aria-checked', String(btn.dataset.notation === s.notation));
     }
+    for (const btn of this.refs.musicStyles.querySelectorAll<HTMLButtonElement>('button')) {
+      btn.setAttribute('aria-checked', String(btn.dataset.musicStyle === s.musicStyle));
+    }
+    setText(this.refs.musicStyleHint, MUSIC_STYLES.find((m) => m.id === s.musicStyle)?.hint ?? '');
     for (const btn of this.refs.tapSounds.querySelectorAll<HTMLButtonElement>('button')) {
       btn.setAttribute('aria-checked', String(btn.dataset.tapSound === s.tapSound));
     }

@@ -9,6 +9,7 @@ import type { TrialKind } from '../content/trials';
 import type { ArcadeKind } from '../content/arcade';
 import { CHEST_TIERS } from '../content/chests';
 import { DEFAULT_SLASH_TRAIL } from '../content/cosmetics';
+import { DEFAULT_MUSIC_STYLE, type MusicStyleId } from '../audio/musicStyles';
 import { DEFAULT_TAP_SOUND, type TapSound } from '../audio/tapSounds';
 
 export interface Settings {
@@ -22,6 +23,8 @@ export interface Settings {
   /** 0..1 */
   musicVolume: number;
   notation: Notation;
+  /** Style of the background music. */
+  musicStyle: MusicStyleId;
   /** Sound played on each tap or hit. */
   tapSound: TapSound;
   autoBoss: boolean;
@@ -36,6 +39,7 @@ export function defaultSettings(): Settings {
     sfxVolume: 0.7,
     musicVolume: 0.45,
     notation: 'letters',
+    musicStyle: DEFAULT_MUSIC_STYLE,
     tapSound: DEFAULT_TAP_SOUND,
     autoBoss: true,
   };

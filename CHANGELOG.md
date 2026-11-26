@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.17.0] — 2026-11-26 — Music style setting
+
+### Added
+
+- Settings > Sound > Music style lets you choose Realm themes (the original, which changes with each realm), Calm
+  drift, Music box or Retro chiptune. The change is heard at once.
+- All music is still generated live by the game's own synthesizer: no recordings, samples or third-party tunes, so
+  there is nothing to license or credit.
+
 ## [0.16.1] — 2026-11-26
 
 ### Fixed

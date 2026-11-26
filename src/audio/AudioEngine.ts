@@ -3,6 +3,7 @@
  * so there are no third-party audio assets to license. Frequently repeated sounds get small random
  * pitch variations to avoid fatigue.
  */
+import { DEFAULT_MUSIC_STYLE, VOICINGS, type MusicStyleId } from './musicStyles';
 import { DEFAULT_TAP_SOUND, type TapSound } from './tapSounds';
 
 export type Sfx =
@@ -40,6 +41,7 @@ export class AudioEngine {
   private sfxVolume = 0.7;
   private musicVolume = 0.45;
   private tapSound: TapSound = DEFAULT_TAP_SOUND;
+  private musicStyle: MusicStyleId = DEFAULT_MUSIC_STYLE;
   private style: MusicStyle = { rootMidi: 50, scale: [0, 2, 3, 5, 7, 9, 10], tempo: 76 };
   private boss = false;
   private schedulerId: number | null = null;
@@ -141,6 +143,13 @@ export class AudioEngine {
         this.tone('sine', 150 * v, t, 0.003, 0.55, 0.09, bus, 55);
         this.noise(t, 0.05, 0.3, 'highpass', 3000, 1200, 0.7);
     }
+  }
+
+  setMusicStyle(id: MusicStyleId): void {
+    if (id === this.musicStyle) return;
+    this.musicStyle = id;
+    this.beat = Math.ceil(this.beat / 16) * 16;
+    this.chordIndex = 0;
   }
 
   setStyle(style: MusicStyle): void {
@@ -286,7 +295,8 @@ export class AudioEngine {
   private schedule(): void {
     const ctx = this.ctx;
     if (!ctx || !this.musicBus || ctx.state !== 'running') return;
-    const tempo = this.boss ? this.style.tempo * 1.45 : this.style.tempo;
+    const v = VOICINGS[this.musicStyle];
+    const tempo = this.style.tempo * (this.boss ? v.bossTempoScale : v.tempoScale);
     const beatLen = 60 / tempo / 2;
     while (this.nextBeatTime < ctx.currentTime + 0.35) {
       this.playBeat(this.beat, this.nextBeatTime, beatLen);
@@ -296,7 +306,7 @@ export class AudioEngine {
   }
 
   private scaleNote(degree: number, octave: number): number {
-    const s = this.style.scale;
+    const s = VOICINGS[this.musicStyle].scale ?? this.style.scale;
     const idx = ((degree % s.length) + s.length) % s.length;
     const oct = Math.floor(degree / s.length);
     return this.style.rootMidi + s[idx] + 12 * (oct + octave);
@@ -306,6 +316,7 @@ export class AudioEngine {
     const ctx = this.ctx;
     const bus = this.musicBus;
     if (!ctx || !bus || this.musicVolume <= 0) return;
+    const v = VOICINGS[this.musicStyle];
     const progression = [0, 5, 3, 4];
     const barBeats = 16;
     if (beat % barBeats === 0) {
@@ -313,28 +324,36 @@ export class AudioEngine {
       this.playPad(progression[this.chordIndex], t, beatLen * barBeats);
     }
     const chordRoot = progression[this.chordIndex];
-    // Sparse plucked arpeggio, denser during bosses.
-    const density = this.boss ? 0.85 : 0.45;
+    const density = v.density[this.boss ? 1 : 0];
     if (Math.random() < density && beat % (this.boss ? 1 : 2) === 0) {
-      const deg = chordRoot + [0, 2, 4, 7, 9][Math.floor(Math.random() * 5)];
-      const f = midiToHz(this.scaleNote(deg, 1));
-      const osc = ctx.createOscillator();
-      osc.type = 'triangle';
-      osc.frequency.value = f;
-      const g = ctx.createGain();
-      this.env(g, t, 0.005, 0.09, beatLen * 3);
-      osc.connect(g);
-      g.connect(bus);
-      if (this.delay) g.connect(this.delay);
-      osc.start(t);
-      osc.stop(t + beatLen * 3 + 0.1);
+      const deg = chordRoot + v.arpDegrees[Math.floor(Math.random() * v.arpDegrees.length)];
+      const f = midiToHz(this.scaleNote(deg, v.arpOctave));
+      const decay = beatLen * v.arpDecay;
+      this.pluck(v.arpWave, f, t, v.arpGain, decay, bus);
+      if (v.bell) this.pluck('sine', f * 2.01, t, v.arpGain * 0.3, decay * 0.5, bus);
     }
+    if (!v.drums) return;
     if (this.boss) {
       if (beat % 4 === 0) this.tone('sine', 90, t, 0.003, 0.5, 0.22, bus, 38);
       if (beat % 4 === 2) this.noise(t, 0.06, 0.12, 'highpass', 6000, 3000, 0.7, bus);
     } else if (beat % 16 === 8) {
       this.tone('sine', 70, t, 0.01, 0.18, 0.5, bus, 45);
     }
+  }
+
+  private pluck(type: OscillatorType, f: number, t: number, gain: number, decay: number, bus: AudioNode): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.value = f;
+    const g = ctx.createGain();
+    this.env(g, t, 0.005, gain, decay);
+    osc.connect(g);
+    g.connect(bus);
+    if (this.delay) g.connect(this.delay);
+    osc.start(t);
+    osc.stop(t + decay + 0.1);
   }
 
   private playPad(degree: number, t: number, duration: number): void {
@@ -348,17 +367,18 @@ export class AudioEngine {
     }
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(this.boss ? 0.07 : 0.06, t + 1.2);
+    const v = VOICINGS[this.musicStyle];
+    gain.gain.exponentialRampToValueAtTime(v.padGain[this.boss ? 1 : 0], t + 1.2);
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = this.boss ? 1400 : 900;
+    filter.frequency.value = v.padCutoff[this.boss ? 1 : 0];
     filter.Q.value = 0.8;
     gain.connect(filter).connect(bus);
     const notes = [this.scaleNote(degree, -1), this.scaleNote(degree + 2, -1), this.scaleNote(degree + 4, -1), this.scaleNote(degree, -2)];
     const osc = notes.flatMap((n) =>
       [-6, 6].map((detune) => {
         const o = ctx.createOscillator();
-        o.type = 'sawtooth';
+        o.type = v.padWave;
         o.frequency.value = midiToHz(n);
         o.detune.value = detune;
         o.connect(gain);

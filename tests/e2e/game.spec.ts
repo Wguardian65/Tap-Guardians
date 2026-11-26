@@ -262,6 +262,13 @@ test.describe('interface', () => {
     await page.locator('label:has([data-testid="setting-animatedBackgrounds"])').click();
     expect((await snapshot(page)).settings.animatedBackgrounds).toBe(true);
 
+    expect((await snapshot(page)).settings.musicStyle).toBe('realm');
+    await expect(page.getByTestId('music-style-realm')).toHaveAttribute('aria-checked', 'true');
+    await page.getByTestId('music-style-musicbox').click();
+    expect((await snapshot(page)).settings.musicStyle).toBe('musicbox');
+    await expect(page.getByTestId('music-style-musicbox')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByTestId('music-style-realm')).toHaveAttribute('aria-checked', 'false');
+
     expect((await snapshot(page)).settings.tapSound).toBe('soft');
     await expect(page.getByTestId('tap-sound-soft')).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('tap-sound-wood').click();

@@ -14,6 +14,7 @@ import { getItemBase, RARITIES, SLOTS, type Slot } from '../content/equipment';
 import { STAT_KEYS, type StatKey } from '../content/stats';
 import { parseDecimal, serializeDecimal } from '../core/bignum';
 import { hashString } from '../core/rng';
+import { isMusicStyleId } from '../audio/musicStyles';
 import { isTapSound } from '../audio/tapSounds';
 import {
   createInitialState,
@@ -430,6 +431,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     sfxVolume: vol(raw.sfxVolume, d.sfxVolume),
     musicVolume: vol(raw.musicVolume, d.musicVolume),
     notation: raw.notation === 'scientific' ? 'scientific' : 'letters',
+    musicStyle: isMusicStyleId(raw.musicStyle) ? raw.musicStyle : d.musicStyle,
     tapSound: isTapSound(raw.tapSound) ? raw.tapSound : d.tapSound,
     autoBoss: flag(raw.autoBoss, d.autoBoss),
   };

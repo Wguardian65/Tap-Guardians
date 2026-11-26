@@ -50,6 +50,7 @@ export class GameController {
     this.sim.start();
     this.audio.setVolumes(result.state.settings.sfxVolume, result.state.settings.musicVolume);
     this.audio.setTapSound(result.state.settings.tapSound);
+    this.audio.setMusicStyle(result.state.settings.musicStyle);
     this.offlineReport = result.savedAt !== null ? this.sim.applyOffline((Date.now() - result.savedAt) / 1000) : null;
     if (result.source !== 'primary' || this.offlineReport) this.saveNow();
     return result;
@@ -254,6 +255,7 @@ export class GameController {
     const s = this.sim.state.settings;
     this.audio.setVolumes(s.sfxVolume, s.musicVolume);
     this.audio.setTapSound(s.tapSound);
+    this.audio.setMusicStyle(s.musicStyle);
     this.events.emit('settingsChanged', { settings: s });
     this.scheduleSave();
   }
