@@ -399,13 +399,16 @@ export class GameSimulation {
   private tickCompanions(dt: number): void {
     const d = this.derive();
     const interval = this.cfg.companions.strikeSeconds / d.mods.attackSpeedMultiplier;
+    if (!(interval > 0) || !Number.isFinite(interval)) return;
     for (const def of COMPANIONS) {
       if (!this.state.companions[def.id]) continue;
       let timer = (this.companionTimers[def.id] ?? 0) + dt;
-      while (timer >= interval) {
+      if (!Number.isFinite(timer)) timer = 0;
+      for (let strikes = 0; timer >= interval && strikes < 20; strikes++) {
         timer -= interval;
         this.companionStrike(def, d.companionStrikeDamage[def.id] ?? ZERO);
       }
+      if (timer >= interval) timer = 0;
       this.companionTimers[def.id] = timer;
     }
   }
@@ -426,14 +429,16 @@ export class GameSimulation {
     if (!id || !(this.state.familiars[id] > 0)) return;
     const d = this.derive();
     const interval = this.cfg.familiars.strikeSeconds / d.mods.attackSpeedMultiplier;
+    if (!(interval > 0) || !Number.isFinite(interval)) return;
     let timer = this.familiarTimer + dt;
-    while (timer >= interval) {
+    if (!Number.isFinite(timer)) timer = 0;
+    for (let strikes = 0; timer >= interval && strikes < 20; strikes++) {
       timer -= interval;
       this.state.stats.familiarStrikes++;
       this.allyQueue = this.allyQueue.add(d.familiarStrikeDamage);
       this.events.emit('familiarStrike', { familiarId: id, damage: d.familiarStrikeDamage });
     }
-    this.familiarTimer = timer;
+    this.familiarTimer = timer >= interval ? 0 : timer;
   }
 
   private flushAllyDamage(): void {
@@ -1158,6 +1163,11 @@ export class GameSimulation {
     this.restartRun();
     this.events.emit('trialEnded', result);
     this.events.emit('checkpoint', { reason: 'trialEnd' });
+  }
+
+  /** Last resort after an unexpected error: drops the live fight and starts a fresh monster for the same stage. */
+  recoverCombat(): void {
+    this.restartRun();
   }
 
   /** Clears live combat state after a trial starts or ends; the run fields are already in place. */

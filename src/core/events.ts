@@ -21,7 +21,14 @@ export class Emitter<Events extends object> {
   emit<K extends keyof Events>(event: K, payload: Events[K]): void {
     const set = this.handlers[event];
     if (!set) return;
-    for (const handler of [...set]) handler(payload);
+    for (const handler of [...set]) {
+      // One misbehaving listener must not abort the rest, or leave the simulation half-way through a change.
+      try {
+        handler(payload);
+      } catch (error) {
+        console.error(`Event handler for "${String(event)}" failed`, error);
+      }
+    }
   }
 
   clear(): void {

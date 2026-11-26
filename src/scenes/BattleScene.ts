@@ -68,6 +68,8 @@ export class BattleScene extends Phaser.Scene {
   private dimmer!: Phaser.GameObjects.Rectangle;
   private abilityFx!: AbilityFx;
   private activeAbilityKey = '';
+  private realmToken = 0;
+  private realmTimer: Phaser.Time.TimerEvent | null = null;
   private loadingRealms = new Set<string>();
   private companionActors = new Map<string, MonsterActor>();
   /** Companion ids in the order they take their perches, and how far each perch has already carried them. */
@@ -259,6 +261,16 @@ export class BattleScene extends Phaser.Scene {
   /** A trial swaps the whole run in or out, so the battlefield is rebuilt to match the current state. */
   private onRunSwapped(): void {
     const s = this.controller.sim.state;
+    this.realmTimer?.remove(false);
+    this.realmTimer = null;
+    this.tweens.killTweensOf(this.dimmer);
+    this.dimmer.setAlpha(0);
+    this.bufferedTaps = [];
+    this.pendingImpact = null;
+    this.activeAbilityKey = '';
+    this.syncAbilityAuras();
+    this.controller.audio.setBossMode(s.boss.active);
+    this.ensureMonsterActor();
     this.guardian.setWeaponTier(weaponTier(s.guardianLevel), false);
     this.setRealm(realmForStage(s.stage), false);
     this.syncCompanions();
@@ -271,7 +283,7 @@ export class BattleScene extends Phaser.Scene {
   private onRebirthed(stage: number): void {
     this.guardian.setWeaponTier(weaponTier(this.controller.sim.state.guardianLevel), false);
     const realm = realmForStage(stage);
-    if (realm.id !== this.realm?.id) this.time.delayedCall(320, () => this.setRealm(realm, true));
+    if (realm.id !== this.realm?.id) this.realmTimer = this.time.delayedCall(320, () => this.setRealm(realm, true));
     this.syncCompanions();
   }
 
@@ -499,7 +511,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private setRealm(realm: RealmDef, animate: boolean): void {
+    const token = ++this.realmToken;
     const apply = () => {
+      if (token !== this.realmToken) return;
       this.realm = realm;
       this.battlefield.setRealm(realm);
       this.battlefield.layout(this.viewW, this.viewH, this.groundY);
@@ -507,7 +521,21 @@ export class BattleScene extends Phaser.Scene {
       this.layoutCompanions();
       this.preloadOtherRealms();
     };
-    const ensureLoaded = (cb: () => void) => {
+    const ensureLoaded = (callback: () => void) => {
+      let settled = false;
+      const cb = () => {
+        if (settled) return;
+        settled = true;
+        timeout.remove(false);
+        callback();
+      };
+      // A backdrop that never finishes loading must not leave the screen dark or the realm stuck.
+      const timeout = this.time.delayedCall(6000, () => {
+        if (!settled) {
+          settled = true;
+          callback();
+        }
+      });
       if (realmBackdropReady(this.textures, realm)) {
         cb();
         return;
@@ -553,10 +581,13 @@ export class BattleScene extends Phaser.Scene {
       ease: 'Quad.easeIn',
       onComplete: () => {
         ensureLoaded(() => {
-          apply();
-          this.controller.audio.play('realm');
-          const cycle = realmCycleForStage(this.controller.sim.state.stage);
-          this.ui.banner(realm.name, cycle > 1 ? `${realm.tagline} · Cycle ${cycle}` : realm.tagline, 'realm');
+          if (token === this.realmToken) {
+            apply();
+            this.controller.audio.play('realm');
+            const cycle = realmCycleForStage(this.controller.sim.state.stage);
+            this.ui.banner(realm.name, cycle > 1 ? `${realm.tagline} · Cycle ${cycle}` : realm.tagline, 'realm');
+          }
+          this.tweens.killTweensOf(this.dimmer);
           this.tweens.add({ targets: this.dimmer, alpha: 0, duration: 520, ease: 'Quad.easeOut' });
         });
       },
@@ -645,8 +676,17 @@ export class BattleScene extends Phaser.Scene {
     this.time.delayedCall(0, () => actor.destroy());
   }
 
+  /** Rebuilds the monster actor when the scene and the simulation disagree about which monster is on the field. */
+  private ensureMonsterActor(): void {
+    const live = this.controller.sim.state.monster;
+    if (!live || live.phase === 'dying') return;
+    if (this.monster && this.monster.uid === live.uid) return;
+    this.spawnActor(live, false);
+  }
+
   private handleTap(pointer: Phaser.Input.Pointer): void {
     this.controller.audio.unlock();
+    this.ensureMonsterActor();
     const wx = pointer.worldX;
     const wy = pointer.worldY;
     if (wy < this.battleTop * 0.6) return;
@@ -765,7 +805,8 @@ export class BattleScene extends Phaser.Scene {
 
   private onStageAdvanced(to: number, realmChanged: boolean): void {
     if (realmChanged) {
-      this.time.delayedCall(isRealmGuardianStage(to - 1) ? 1700 : 320, () => this.setRealm(realmForStage(to), true));
+      this.realmTimer?.remove(false);
+      this.realmTimer = this.time.delayedCall(isRealmGuardianStage(to - 1) ? 1700 : 320, () => this.setRealm(realmForStage(to), true));
     } else {
       this.ui.banner(`Stage ${to}`, realmForStage(to).name, 'stage');
     }
@@ -780,6 +821,7 @@ export class BattleScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     const dt = Math.min(0.1, delta / 1000);
     this.controller.update(delta / 1000);
+    this.ensureMonsterActor();
     this.battlefield.update(dt);
     this.guardian.update(dt);
     this.monster?.update(dt);

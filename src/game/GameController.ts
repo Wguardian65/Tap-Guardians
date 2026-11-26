@@ -73,7 +73,12 @@ export class GameController {
     this.accumulator += dt;
     let steps = 0;
     while (this.accumulator >= cfg.fixedStepSeconds && steps < cfg.maxStepsPerFrame) {
-      this.sim.tick(cfg.fixedStepSeconds);
+      try {
+        this.sim.tick(cfg.fixedStepSeconds);
+      } catch (error) {
+        console.error('Simulation step failed; resetting the battlefield', error);
+        this.sim.recoverCombat();
+      }
       this.accumulator -= cfg.fixedStepSeconds;
       steps++;
     }
