@@ -110,7 +110,7 @@ test.describe('progression', () => {
     await buy.click({ force: true });
     expect((await snapshot(page)).guardianLevel).toBe(1);
 
-    await tapUntil(page, (s) => Number(s.gold) >= 5);
+    await tapUntil(page, (s) => Number(s.gold) >= 15);
     await expect(buy).toHaveAttribute('aria-disabled', 'false');
     const before = await snapshot(page);
     const cost = Number(await page.getByTestId('upgrade-cost').innerText());

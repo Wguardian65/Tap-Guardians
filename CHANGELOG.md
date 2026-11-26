@@ -2,6 +2,16 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.19.1] — 2026-11-26 — A harder climb
+
+### Changed
+
+- The early game no longer falls over in one tap. Monsters start tougher and grow faster each stage, bosses
+  have more than twice the health they had, and guardian levels cost more and add less damage at every tenth
+  level. Early bosses now take a few dozen taps and ordinary monsters take a couple, while kills pay a little
+  less gold. Tapping alone slows down around stage 40; companions, familiars, gear and rebirth carry you
+  further.
+
 ## [0.19.0] — 2026-11-26 — Pick your party
 
 ### Added

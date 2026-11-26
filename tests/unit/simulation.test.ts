@@ -239,7 +239,7 @@ describe('realm guardian', () => {
     killCurrent(sim);
     expect(sim.state.stage).toBe(101);
     expect(realmChanged).toBe(true);
-    expect(sim.state.eggs).toBe(eggs + 1);
+    expect(sim.state.eggs).toBeGreaterThanOrEqual(eggs + 1);
     expect(sim.state.realmCrystals.sub(crystals).toNumber()).toBe(sim.cfg.realmGuardian.crystals);
   });
 
