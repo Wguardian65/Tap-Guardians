@@ -3,7 +3,7 @@ import { skillPointsSpent } from '../systems/progression';
 import { ARCADE_KINDS, type ArcadeKind } from '../content/arcade';
 import { getAbilityDef } from '../content/abilities';
 import { CHEST_TIERS } from '../content/chests';
-import { getFamiliarDef } from '../content/familiars';
+import { getFamiliarDef, LEGACY_FAMILIAR_IDS } from '../content/familiars';
 import { getPathNode } from '../content/paths';
 import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { isCharacterId } from '../content/characters';
@@ -36,7 +36,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -328,6 +328,13 @@ export const MIGRATIONS: Record<number, Migration> = {
     keys: CHEST_TIERS.map(() => 0),
     stats: { ...(isObj(data.stats) ? data.stats : {}), chestsOpened: 0 },
   }),
+  /** Familiars were redrawn as the painted cast, so each old familiar's level and equipped slot move to its new counterpart. */
+  8: (data) => {
+    const renamed = (id: unknown): unknown => (typeof id === 'string' ? LEGACY_FAMILIAR_IDS[id] ?? id : id);
+    const familiars: Record<string, unknown> = {};
+    if (isObj(data.familiars)) for (const [id, level] of Object.entries(data.familiars)) familiars[renamed(id) as string] = level;
+    return { ...data, familiars, equippedFamiliar: renamed(data.equippedFamiliar) };
+  },
 };
 
 function decodeKeys(raw: unknown): number[] {

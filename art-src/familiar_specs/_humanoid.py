@@ -1,4 +1,4 @@
-"""Shared rest-pose rig for the painted companions that come from the modular-parts template sheets.
+"""Shared rest-pose rig for the painted familiars that come from the modular-parts template sheets.
 
 A humanoid stacks legs, torso and head, hangs both arms from the shoulders and puts the weapon in the right arm's
 hand. Everything else (wings, capes, effects) is listed as extras and placed against named anchors:

@@ -1,32 +1,33 @@
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent))
-from _humanoid import build, dark_parts  # noqa: E402
-
-PART_SCALE = 2
 ID = 'brannoc-stormhound'
-PARTS = dark_parts(
-    'a',
-    wolf=dict(box=(96, 418, 172, 487), main=0.3, tol=26),
-    tail=dict(box=(174, 420, 238, 484), main=0.3, tol=26),
-    banner=dict(box=(240, 420, 306, 487), main=0.3, tol=26),
-    bolt=dict(box=(308, 420, 380, 487), soft=True),
-    ring=dict(box=(380, 424, 472, 486), soft=True),
-)
-PARTS['weapon'] = PARTS.pop('weapon_src')
+PARTS = {
+    'head': dict(box=(315, 62, 418, 173)),
+    'torso': dict(box=(446, 62, 560, 172)),
+    'arm_l': dict(box=(584, 60, 676, 173)),
+    'arm_r': dict(box=(698, 62, 778, 173)),
+    'leg_l': dict(box=(334, 200, 412, 326)),
+    'leg_r': dict(box=(476, 200, 544, 326)),
+    'tail': dict(box=(600, 205, 780, 326), tol=22),
+    'axe': dict(box=(304, 352, 556, 467)),
+    'storm': dict(box=(572, 358, 776, 462), soft=True),
+}
+
+
+def at_pivot(L, img, target, pivot, scale=1.0):
+    w, h = L.size[img]
+    return (target[0] - (pivot[0] - 0.5) * w * scale, target[1] - (pivot[1] - 0.5) * h * scale)
 
 
 def layout(Layout):
-    return build(Layout, ID, 1.5, weapon='weapon', weapon_grip=(0.42, 0.78), weapon_rot=0.2, weapon_scale=0.8, arm_in=16, torso_over=18, extras=[
-        dict(img='bolt', at=('torso', 0, -10), layer='back', add=True, alpha=0.6, scale=1.7,
-             idle={'alpha': 0.2, 'alphaSpeed': 2.2, 'sx': 0.05, 'sy': 0.05, 'scaleSpeed': 2.2}),
-        dict(img='ring', at=('feet', 0, -2), layer='back', add=True, alpha=0.7, scale=1.2,
-             idle={'alpha': 0.2, 'alphaSpeed': 1.8, 'sx': 0.05, 'sy': 0.05, 'scaleSpeed': 1.8}),
-        dict(img='tail', at=('legs', 38, -6), pivot=(0.15, 0.7), layer='back', scale=0.9,
-             idle={'rot': 0.06, 'rotSpeed': 1.4, 'sx': 0.03, 'scaleSpeed': 1.4}),
-        dict(img='banner', at=('legs', 0, -14), pivot=(0.5, 0.05), layer='mid', scale=0.55,
-             idle={'rot': 0.015, 'rotSpeed': 1.3, 'sy': 0.01, 'scaleSpeed': 1.4}),
-        dict(img='wolf', at=('shoulder_l', 0, -4), layer='front', scale=0.5,
-             idle={'rot': 0.02, 'rotSpeed': 1.2, 'y': 0.6, 'moveSpeed': 1.4}),
-    ])
+    L = Layout(ID, unit=0.8)
+    L.add('storm', 'storm', at=(-68, -170), behind=True, add=True, alpha=0.3, scale=1.0, flash=False,
+          idle={'alpha': 0.14, 'alphaSpeed': 1.8, 'sx': 0.05, 'sy': 0.05, 'scaleSpeed': 1.8})
+    L.add('tail', 'tail', at=(52, -78), behind=True, flip=True, scale=1.0,
+          idle={'rot': 0.03, 'rotSpeed': 1.4})
+    L.add('leg_l', 'leg_l', at=(-28, -70), pivot=(0.5, 0.05), scale=1.15, idle={'rot': 0.008, 'rotSpeed': 1.4})
+    L.add('leg_r', 'leg_r', at=(28, -70), pivot=(0.5, 0.05), scale=1.15, idle={'rot': 0.008, 'rotSpeed': 1.4, 'phase': 3.1})
+    L.add('torso', 'torso', at=(0, -180), pivot=(0.5, 0.92))
+    L.add('arm_r', 'arm_r', at=at_pivot(L, 'arm_r', (50, -205), (0.65, 0.1)), pivot=(0.65, 0.1), parent='torso', rot=-0.3, idle={'rot': 0.012, 'rotSpeed': 1.5, 'phase': 1.0})
+    L.add('head', 'head', at=(0, -262), pivot=(0.5, 0.95), parent='torso', idle={'rot': 0.02, 'rotSpeed': 1.2, 'y': 0.8, 'moveSpeed': 1.5, 'phase': 0.5})
+    L.add('arm_l', 'arm_l', at=(-52, -192), pivot=(0.5, 0.1), parent='torso', behind=True, rot=0.05, idle={'rot': 0.012, 'rotSpeed': 1.5, 'phase': 2.0})
+    L.add('weapon', 'axe', at=at_pivot(L, 'axe', (-72, -122), (0.42, 0.5), 0.75), pivot=(0.42, 0.5), parent='arm_l', rot=-1.45, scale=0.75)
+    return L, L.finish(height=0, width=0, center=(0, 0), radius=(0, 0))

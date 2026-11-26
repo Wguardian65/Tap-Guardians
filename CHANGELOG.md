@@ -2,6 +2,21 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.27.0] — 2026-11-26 — Painted familiars
+
+### Changed
+
+- The 12 new modular-parts character sheets (Kael, Lyra, Thorne, Seraphina, Vex, Darius, Brannoc, Sylvara, Nerith,
+  Ysolde, Orin, Morrigan) are now the **familiars**. There are 12 of them instead of 10, each drawn as an animated rig
+  that stands beside the Guardian, with a painted portrait on its Familiars tab card.
+- The 12 **companions** are back to the art they had before the new sheets (the 0.24.4 look and the 0.26.1 card
+  portraits are removed).
+- Saves from before this version keep their familiars: each old familiar's level and equipped slot move to the new
+  familiar that took its bonuses (Emberfang to Kael, Frostling to Ysolde, Void Wisp to Morrigan, Soul Dragon to
+  Darius, Gilded Mimic to Nerith, Crystal Fox to Thorne, Shadow Raven to Vex, Arcane Serpent to Lyra, Thunder Cub to
+  Brannoc, Celestial Owl to Sylvara). Seraphina and Orin are new to hatch.
+- The development-only art gallery has a `?gallery=familiars` view.
+
 ## [0.26.0] — 2026-11-26 — Real recordings
 
 ### Added

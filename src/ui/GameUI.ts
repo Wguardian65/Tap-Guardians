@@ -67,7 +67,7 @@ const TABS: TabDef[] = [
     label: 'Familiars',
     icon: 'familiars',
     lockedUntil: null,
-    summary: 'Magical creatures that follow your Guardian and join the fight. Hatch them from boss eggs.',
+    summary: 'Bonded allies that stand beside your Guardian and join the fight. Hatch them from boss eggs.',
   },
   {
     id: 'paths',
