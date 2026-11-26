@@ -6,10 +6,10 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 ### Fixed
 
-- Starting, leaving or finishing a Trial could leave the battlefield unresponsive until the game was reopened.
-  The battlefield now rebuilds itself cleanly when a Trial swaps your run, clears any half-finished realm fade,
-  taps that were waiting, and the music's boss state, and repairs itself if the monster on screen ever stops
-  matching the one in the game.
+- Hardening against a reported Trial freeze where taps stopped damaging monsters until the game was reopened.
+  The battlefield now rebuilds itself when a Trial swaps your run, clears any half-finished realm fade,
+  taps that were waiting, and the music's boss state, and re-creates the on-screen monster whenever it is out of
+  step with the game's monster. The exact trigger has not been reproduced yet.
 - A backdrop that is slow to load can no longer leave the screen dark or the realm change stuck.
 - One failing part of the game can no longer stop the rest from running, and an unexpected error during a
   frame resets the fight instead of freezing the game.

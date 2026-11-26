@@ -680,7 +680,11 @@ export class BattleScene extends Phaser.Scene {
   private ensureMonsterActor(): void {
     const live = this.controller.sim.state.monster;
     if (!live || live.phase === 'dying') return;
-    if (this.monster && this.monster.uid === live.uid) return;
+    if (this.monster && this.monster.uid === live.uid && this.monster.alive) return;
+    if (this.monster && this.monster.uid === live.uid) {
+      this.monster.destroy();
+      this.monster = null;
+    }
     this.spawnActor(live, false);
   }
 
