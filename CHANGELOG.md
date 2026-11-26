@@ -2,6 +2,17 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.15.0] — 2026-11-26 — Painted Guardian
+
+### Changed
+
+- The Guardian is now drawn from the supplied modular sheet: crowned head, armour, both arms, legs, cape, shield
+  and sword, as an animated rig. The sword arm still swings on every tap, and the cape, shield and crown sway.
+- The four weapon tiers are the painted sword in steel, rune blue, violet and the original gold.
+- The golden ring and light pillar from the sheet sit behind the Guardian, and its star orbiters circle slowly.
+- The Guardian portrait in the HUD is cut from the painted head.
+- The old code-drawn Guardian stays as a fallback if the artwork fails to load.
+
 ## [0.14.1] — 2026-11-26
 
 ### Changed

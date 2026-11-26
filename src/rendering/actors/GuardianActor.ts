@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { FX } from '../art/fxTextures';
 import { guardianBlueprint, guardianSwordGlow, guardianSwordKey } from '../art/guardianArt';
+import { companionBlueprint } from '../art/companions/sprites';
 import { hexToInt } from '../art/paint';
 import { Rig } from '../rig/Rig';
 
@@ -13,8 +14,8 @@ interface Swing {
 
 const ARM_BASE = -0.45;
 const SWORD_REL = 1.15;
-const ARM_LEN = 36;
-const SWORD_REACH = 150;
+const PROCEDURAL_GEOMETRY = { armLen: 36, swordReach: 150 };
+const PAINTED_GEOMETRY = { armLen: 63, swordReach: 118 };
 const SWINGS: Swing[] = [
   { from: 2.5, to: -1.25, lunge: 26, lean: 0.14 },
   { from: 1.3, to: -2.05, lunge: 20, lean: 0.08 },
@@ -42,12 +43,20 @@ export class GuardianActor {
   private hopVel = 0;
   private tier = -1;
   private glowColor = 0xffffff;
+  private readonly painted: boolean;
+  private readonly armLen: number;
+  private readonly swordReach: number;
   reducedEffects = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     this.scene = scene;
     this.shadow = scene.add.image(x, y, FX.shadow).setScale(0.75, 0.6).setAlpha(0.85);
-    this.rig = new Rig(scene, guardianBlueprint());
+    const painted = companionBlueprint('guardian');
+    this.painted = painted !== null;
+    const geometry = painted ? PAINTED_GEOMETRY : PROCEDURAL_GEOMETRY;
+    this.armLen = geometry.armLen;
+    this.swordReach = geometry.swordReach;
+    this.rig = new Rig(scene, painted ?? guardianBlueprint());
     this.root = this.rig.root;
     this.root.setPosition(x, y);
     const weapon = this.rig.part('weapon');
@@ -84,11 +93,12 @@ export class GuardianActor {
     if (tier === this.tier) return;
     this.tier = tier;
     const weapon = this.rig.part('weapon');
-    weapon?.image?.setTexture(guardianSwordKey(tier));
+    if (this.painted) weapon?.image?.setFrame(`sword_${Math.max(0, Math.min(3, tier))}`);
+    else weapon?.image?.setTexture(guardianSwordKey(tier));
     const glowHex = guardianSwordGlow(tier);
     this.glowColor = glowHex ? hexToInt(glowHex) : 0xffffff;
     this.weaponGlow.setTint(this.glowColor);
-    this.weaponGlow.setAlpha(glowHex ? 0.5 : tier > 0 ? 0.18 : 0);
+    this.weaponGlow.setAlpha(this.painted ? 0 : glowHex ? 0.5 : tier > 0 ? 0.18 : 0);
     if (celebrate) this.celebrate();
   }
 
@@ -110,11 +120,11 @@ export class GuardianActor {
   }
 
   private tipAngle(armAbs: number): number {
-    const hx = -Math.sin(armAbs) * ARM_LEN;
-    const hy = Math.cos(armAbs) * ARM_LEN;
+    const hx = -Math.sin(armAbs) * this.armLen;
+    const hy = Math.cos(armAbs) * this.armLen;
     const s = armAbs + SWORD_REL;
-    const tx = hx + Math.sin(s) * SWORD_REACH;
-    const ty = hy - Math.cos(s) * SWORD_REACH;
+    const tx = hx + Math.sin(s) * this.swordReach;
+    const ty = hy - Math.cos(s) * this.swordReach;
     return Math.atan2(ty, tx);
   }
 
@@ -137,7 +147,7 @@ export class GuardianActor {
     if (!clockwise && a1 > a0) a1 -= Math.PI * 2;
     const trail = this.scene.add.image(s.x + swing.lunge * 0.6, s.y, FX.trail).setBlendMode(Phaser.BlendModes.ADD);
     trail.setDepth(this.root.depth + 1);
-    const size = (SWORD_REACH + ARM_LEN) / 186;
+    const size = (this.swordReach + this.armLen) / 186;
     trail.setScale(size * 0.5);
     const tint = crit ? 0xffc04a : TIER_TRAIL[Math.max(0, Math.min(TIER_TRAIL.length - 1, this.tier))];
     trail.setTint(tint);
@@ -198,7 +208,7 @@ export class GuardianActor {
     }
     const root = this.rig.root;
     root.y = this.shadow.y + this.hop;
-    if (this.weaponGlow.alpha > 0 && this.tier >= 2) {
+    if (!this.painted && this.weaponGlow.alpha > 0 && this.tier >= 2) {
       this.weaponGlow.setAlpha(0.4 + Math.sin(this.scene.time.now / 300) * 0.15);
     }
   }

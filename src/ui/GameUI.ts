@@ -395,7 +395,15 @@ export class GameUI implements UiBridge {
     const r = this.refs;
     const portrait = h('canvas', { class: 'portrait', width: '112', height: '112', 'aria-hidden': 'true' });
     const ctx = portrait.getContext('2d');
-    if (ctx) drawGuardianPortrait(ctx, 112);
+    if (ctx) {
+      drawGuardianPortrait(ctx, 112);
+      const painted = new Image();
+      painted.onload = () => {
+        ctx.clearRect(0, 0, 112, 112);
+        ctx.drawImage(painted, 0, 0, 112, 112);
+      };
+      painted.src = `${import.meta.env.BASE_URL}assets/guardian-portrait.png`;
+    }
     r.gLevel = h('span', { class: 'g-level', 'data-testid': 'guardian-level' });
     r.gDamage = h('span', { class: 'g-detail' });
     r.gMilestone = h('span', { class: 'g-detail g-detail--dim' });

@@ -149,7 +149,10 @@ def shrink(img):
 
 def build_atlas(mod, slicer):
     _, flat = load_sheet(mod.ID)
-    images = {name: shrink(cut_part(flat, opts)) for name, opts in mod.PARTS.items()}
+    cut = {name: cut_part(flat, opts) for name, opts in mod.PARTS.items()}
+    if hasattr(mod, 'post'):
+        cut = mod.post(cut)
+    images = {name: shrink(img) for name, img in cut.items()}
     atlas, frames = slicer.pack(images)
     ATLAS_DIR.mkdir(parents=True, exist_ok=True)
     atlas.save(ATLAS_DIR / f'{mod.ID}.png', optimize=True)

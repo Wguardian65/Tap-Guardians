@@ -20,13 +20,24 @@ interface Layout {
 describe('painted companion layouts', () => {
   const entries = Object.entries(layouts as unknown as Record<string, Layout>);
 
-  it('covers every companion', () => {
-    expect(entries.map(([id]) => id).sort()).toEqual(COMPANIONS.map((c) => c.id).sort());
+  it('covers every companion, and the Guardian', () => {
+    expect(entries.map(([id]) => id).sort()).toEqual([...COMPANIONS.map((c) => c.id), 'guardian'].sort());
+  });
+
+  it('gives the Guardian every part the actor animates, and the four sword tiers', () => {
+    const layout = (layouts as unknown as Record<string, Layout>).guardian;
+    const names = layout.parts.map((p) => p.name);
+    for (const name of ['halo', 'cape', 'armBack', 'legBack', 'legFront', 'torso', 'head', 'armFront', 'weapon']) {
+      expect(names).toContain(name);
+    }
+    expect(layout.parts.find((p) => p.name === 'weapon')?.parent).toBe('armFront');
+    const atlas = JSON.parse(readFileSync(resolve('public/assets/companions/guardian.json'), 'utf8')) as { frames: Record<string, unknown> };
+    for (let tier = 0; tier < 4; tier++) expect(atlas.frames[`sword_${tier}`]).toBeDefined();
   });
 
   for (const [id, layout] of entries) {
     it(`${id} has real frames, valid parents, a torso and a sensible size`, () => {
-      expect(COMPANIONS.some((c) => c.id === id)).toBe(true);
+      expect(id === 'guardian' || COMPANIONS.some((c) => c.id === id)).toBe(true);
       const atlas = JSON.parse(readFileSync(resolve(`public/assets/companions/${id}.json`), 'utf8')) as {
         frames: Record<string, unknown>;
       };
