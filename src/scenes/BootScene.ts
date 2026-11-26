@@ -3,6 +3,7 @@ import { realmForStage } from '../content/realms';
 import type { GameController } from '../game/GameController';
 import { fxTextures } from '../rendering/art/fxTextures';
 import { guardianBlueprint } from '../rendering/art/guardianArt';
+import { queueRealmBackdrop } from '../rendering/art/backgrounds';
 import { preloadMonsterSprites, registerLoadedMonsterSprites } from '../rendering/art/monsters/sprites';
 import { ensureTexture } from '../rendering/rig/Rig';
 
@@ -15,8 +16,7 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     const controller = this.registry.get('controller') as GameController;
     const realm = realmForStage(controller.sim.state.stage);
-    const base = import.meta.env.BASE_URL;
-    this.load.image(realm.background.key, `${base}${realm.background.path}`);
+    queueRealmBackdrop(this, realm);
     preloadMonsterSprites(this);
     this.load.on('loaderror', (file: Phaser.Loader.File) => {
       console.warn('Failed to load', file.key);

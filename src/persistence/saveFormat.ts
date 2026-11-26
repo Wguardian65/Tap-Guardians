@@ -424,6 +424,7 @@ export function sanitizeSettings(raw: unknown): Settings {
   return {
     screenShake: flag(raw.screenShake, d.screenShake),
     reducedEffects: flag(raw.reducedEffects, d.reducedEffects),
+    animatedBackgrounds: flag(raw.animatedBackgrounds, d.animatedBackgrounds),
     damageNumbers: flag(raw.damageNumbers, d.damageNumbers),
     sfxVolume: vol(raw.sfxVolume, d.sfxVolume),
     musicVolume: vol(raw.musicVolume, d.musicVolume),

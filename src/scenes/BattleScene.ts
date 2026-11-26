@@ -13,6 +13,7 @@ import { isRealmGuardianStage, weaponTier } from '../economy/formulas';
 import type { GameController } from '../game/GameController';
 import { GuardianActor } from '../rendering/actors/GuardianActor';
 import { MonsterActor } from '../rendering/actors/MonsterActor';
+import { getScene, queueFlatBackdrop, queueRealmBackdrop, realmBackdropReady } from '../rendering/art/backgrounds';
 import { FX } from '../rendering/art/fxTextures';
 import { hexToInt } from '../rendering/art/paint';
 import { Battlefield } from '../rendering/Battlefield';
@@ -70,6 +71,9 @@ export class BattleScene extends Phaser.Scene {
   private activeAbilityKey = '';
   private loadingRealms = new Set<string>();
   private companionActors = new Map<string, MonsterActor>();
+  /** Companion ids in the order they take their perches, and how far each perch has already carried them. */
+  private partyOrder: string[] = [];
+  private perchOffsets = new Map<string, { x: number; y: number }>();
   private nudges = new Map<MonsterActor, { t: number; tween: Phaser.Tweens.Tween }>();
   private familiarActor: MonsterActor | null = null;
   private familiarId: string | null = null;
@@ -131,16 +135,15 @@ export class BattleScene extends Phaser.Scene {
     this.preloadOtherRealms();
   }
 
+  /** Fetches the realms the player can reach next (the one after, the one before, and the first after a Rebirth). */
   private preloadOtherRealms(): void {
-    const base = import.meta.env.BASE_URL;
+    const at = REALMS.findIndex((r) => r.id === this.realm?.id);
+    const wanted = new Set([at + 1, at - 1, 0].map((i) => REALMS[((i % REALMS.length) + REALMS.length) % REALMS.length]));
     let queued = false;
-    for (const r of REALMS) {
-      if (!this.textures.exists(r.background.key)) {
-        this.load.image(r.background.key, `${base}${r.background.path}`);
-        queued = true;
-      }
+    for (const r of wanted) {
+      if (r.id !== this.realm?.id && !this.loadingRealms.has(r.id) && queueRealmBackdrop(this, r)) queued = true;
     }
-    if (queued) this.load.start();
+    if (queued && !this.load.isLoading()) this.load.start();
   }
 
   private bindSimulation(): void {
@@ -276,9 +279,22 @@ export class BattleScene extends Phaser.Scene {
     const farY = this.groundY - 46;
     const nearY = this.groundY + 46;
     const frontHeight = this.heroHeight();
-    this.visibleCompanions().forEach((def, index) => {
+    const party = this.visibleCompanions();
+    this.partyOrder = party.map((c) => c.id);
+    party.forEach((def, index) => {
       const actor = this.companionActors.get(def.id);
       if (!actor) return;
+      const perch = this.battlefield.perch(index);
+      if (perch) {
+        const sf = perch.size;
+        actor.setBoost(1);
+        actor.setWorldFacing(perch.face);
+        actor.setPosition(perch.x + perch.ox, perch.y + perch.oy);
+        this.perchOffsets.set(def.id, { x: perch.ox, y: perch.oy });
+        actor.fit(frontHeight * sf, 150 * sf);
+        actor.setDepth(24 + Phaser.Math.Clamp((sf - 0.72) / 0.28, 0, 1) * 4);
+        return;
+      }
       const [fx, t] = COMPANION_SLOTS[index];
       const sf = 0.72 + 0.28 * t;
       actor.setBoost(1);
@@ -286,6 +302,22 @@ export class BattleScene extends Phaser.Scene {
       actor.setPosition(this.viewW * fx, farY + (nearY - farY) * t);
       actor.fit(frontHeight * sf, 150 * sf);
       actor.setDepth(24 + t * 4);
+    });
+  }
+
+  /** Carries each companion along with the moving part of the scene it stands on. */
+  private followPerches(): void {
+    if (!this.battlefield.animatedBackgrounds) return;
+    this.partyOrder.forEach((id, index) => {
+      const actor = this.companionActors.get(id);
+      const perch = this.battlefield.perch(index);
+      if (!actor || !perch) return;
+      const prev = this.perchOffsets.get(id) ?? { x: 0, y: 0 };
+      const dx = perch.ox - prev.x;
+      const dy = perch.oy - prev.y;
+      if (dx === 0 && dy === 0) return;
+      actor.setPosition(actor.x + dx, actor.y + dy);
+      this.perchOffsets.set(id, { x: perch.ox, y: perch.oy });
     });
   }
 
@@ -429,6 +461,10 @@ export class BattleScene extends Phaser.Scene {
     }
     if (this.guardian) this.guardian.reducedEffects = s.reducedEffects;
     this.battlefield?.setReducedEffects(s.reducedEffects);
+    if (this.battlefield?.animatedBackgrounds !== s.animatedBackgrounds) {
+      this.battlefield?.setAnimatedBackgrounds(s.animatedBackgrounds);
+      this.layoutCompanions();
+    }
   }
 
   private setRealm(realm: RealmDef, animate: boolean): void {
@@ -437,17 +473,42 @@ export class BattleScene extends Phaser.Scene {
       this.battlefield.setRealm(realm);
       this.battlefield.layout(this.viewW, this.viewH, this.groundY);
       this.controller.audio.setStyle(realm.music);
+      this.layoutCompanions();
+      this.preloadOtherRealms();
     };
     const ensureLoaded = (cb: () => void) => {
-      if (this.textures.exists(realm.background.key)) {
+      if (realmBackdropReady(this.textures, realm)) {
         cb();
         return;
       }
+      const scene = getScene(realm.id);
+      const flat = () => {
+        if (queueFlatBackdrop(this, realm)) {
+          this.load.once(`filecomplete-image-${realm.background.key}`, cb);
+          if (!this.load.isLoading()) this.load.start();
+        } else cb();
+      };
+      if (!scene) {
+        flat();
+        return;
+      }
+      const done = `filecomplete-atlas-${scene.atlas}`;
+      const failed = (file: Phaser.Loader.File) => {
+        if (file.key !== scene.atlas) return;
+        this.load.off('loaderror', failed);
+        this.load.off(done, onLoaded);
+        flat();
+      };
+      const onLoaded = () => {
+        this.load.off('loaderror', failed);
+        cb();
+      };
+      this.load.once(done, onLoaded);
+      this.load.on('loaderror', failed);
       if (!this.loadingRealms.has(realm.id)) {
         this.loadingRealms.add(realm.id);
-        this.load.image(realm.background.key, `${import.meta.env.BASE_URL}${realm.background.path}`);
+        queueRealmBackdrop(this, realm);
       }
-      this.load.once(`filecomplete-image-${realm.background.key}`, cb);
       if (!this.load.isLoading()) this.load.start();
     };
     if (!animate) {
@@ -689,6 +750,7 @@ export class BattleScene extends Phaser.Scene {
     this.battlefield.update(dt);
     this.guardian.update(dt);
     this.monster?.update(dt);
+    this.followPerches();
     for (const a of this.companionActors.values()) a.update(dt);
     this.familiarActor?.update(dt);
     for (const a of this.leaving) a.update(dt);

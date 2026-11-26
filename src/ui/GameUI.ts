@@ -463,6 +463,7 @@ export class GameUI implements UiBridge {
         toggle('autoBoss', 'Auto boss challenge', 'Challenge the boss automatically when ready'),
         toggle('screenShake', 'Screen shake', 'Shake on critical hits and boss events'),
         toggle('reducedEffects', 'Reduce effects', 'Fewer particles and calmer motion'),
+        toggle('animatedBackgrounds', 'Animated backgrounds', 'Moving scenery. Turn off if the game runs slowly'),
         toggle('damageNumbers', 'Damage numbers', 'Show floating damage values'),
         h('div', { class: 'setting' }, [h('span', { class: 'setting-label' }, ['Number format']), r.notation]),
         h('h3', {}, ['Progress']),

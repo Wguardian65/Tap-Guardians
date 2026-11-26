@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import type { AmbientKind, RealmDef } from '../content/types';
 import { FX } from './art/fxTextures';
+import { getScene } from './art/backgrounds';
 import { hexToInt } from './art/paint';
+import { SceneBackdrop, type PerchPlacement } from './SceneBackdrop';
 
 const AMBIENT: Record<AmbientKind, { tex: string; drift: 'up' | 'down' | 'float'; scale: [number, number]; speed: [number, number]; count: number; add: boolean }> = {
   wisps: { tex: FX.soft, drift: 'float', scale: [0.12, 0.4], speed: [10, 30], count: 26, add: true },
@@ -63,6 +65,7 @@ function hexAlpha(hex: string, alpha: number): string {
 export class Battlefield {
   private readonly scene: Phaser.Scene;
   private bg: Phaser.GameObjects.Image | null = null;
+  private backdrop: SceneBackdrop | null = null;
   private fogBack: Phaser.GameObjects.TileSprite | null = null;
   private fogFront: Phaser.GameObjects.TileSprite | null = null;
   private ambient: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
@@ -73,6 +76,7 @@ export class Battlefield {
   private groundY = 900;
   private time = 0;
   reducedEffects = false;
+  animatedBackgrounds = true;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -82,6 +86,13 @@ export class Battlefield {
     this.realm = realm;
     this.destroyLayers();
     const s = this.scene;
+    const def = getScene(realm.id);
+    if (def && s.textures.exists(def.atlas)) {
+      this.backdrop = new SceneBackdrop(s, def, this.animatedBackgrounds);
+      if (this.animatedBackgrounds) this.buildAmbient(realm);
+      this.layout(this.width, this.height, this.groundY);
+      return;
+    }
     this.bg = s.add.image(0, 0, litBackdrop(s, realm)).setOrigin(0.5, 0).setDepth(0);
     const fog = hexToInt(realm.palette.fog);
     this.fogBack = s.add.tileSprite(0, 0, 1024, 256, FX.fog).setOrigin(0.5).setTint(fog).setAlpha(0.55).setDepth(1).setBlendMode(Phaser.BlendModes.SCREEN);
@@ -133,6 +144,11 @@ export class Battlefield {
     this.width = width;
     this.height = height;
     this.groundY = groundY;
+    if (this.realm && this.backdrop) {
+      this.backdrop.layout(width, height, groundY, this.realm.background.groundAt);
+      this.updateAmbientZone();
+      return;
+    }
     if (!this.realm || !this.bg) return;
     const tex = this.bg.texture.getSourceImage() as HTMLImageElement;
     const iw = tex.width || 720;
@@ -155,6 +171,7 @@ export class Battlefield {
 
   update(dt: number): void {
     this.time += dt;
+    this.backdrop?.update(dt);
     if (this.fogBack) this.fogBack.tilePositionX += dt * 12;
     if (this.fogFront) this.fogFront.tilePositionX -= dt * 20;
     if (this.bg && !this.reducedEffects) {
@@ -172,13 +189,29 @@ export class Battlefield {
     if (this.realm) this.setRealm(this.realm);
   }
 
+  setAnimatedBackgrounds(on: boolean): void {
+    if (this.animatedBackgrounds === on) return;
+    this.animatedBackgrounds = on;
+    if (this.realm) this.setRealm(this.realm);
+  }
+
+  /** Where the companion in slot `index` stands in the current scene, or null when the realm has no scene art. */
+  perch(index: number): PerchPlacement | null {
+    return this.backdrop?.perch(index) ?? null;
+  }
+
   private destroyLayers(): void {
+    this.backdrop?.destroy();
+    this.backdrop = null;
     this.bg?.destroy();
     this.fogBack?.destroy();
     this.fogFront?.destroy();
     this.ambient?.destroy();
     this.groundGlow?.destroy();
     this.bg = null;
+    this.fogBack = null;
+    this.fogFront = null;
+    this.groundGlow = null;
     this.ambient = null;
   }
 }

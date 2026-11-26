@@ -13,6 +13,8 @@ import { DEFAULT_SLASH_TRAIL } from '../content/cosmetics';
 export interface Settings {
   screenShake: boolean;
   reducedEffects: boolean;
+  /** Realm backdrops move and companions follow their perches. Off draws one still image per realm. */
+  animatedBackgrounds: boolean;
   damageNumbers: boolean;
   /** 0..1 */
   sfxVolume: number;
@@ -26,6 +28,7 @@ export function defaultSettings(): Settings {
   return {
     screenShake: true,
     reducedEffects: false,
+    animatedBackgrounds: true,
     damageNumbers: true,
     sfxVolume: 0.7,
     musicVolume: 0.45,
