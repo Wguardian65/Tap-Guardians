@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.18.1] — 2026-11-26 — Heroes breathe
+
+### Changed
+
+- Heroes no longer stand stiff between blows. Each one idles with a slow breath, a weight shift, a drifting head,
+  loose arms and a swaying cape, tuned to their weapon: the Reaver is heavy and slow, the Voidcaller and Frostward
+  are calm, the Nightbow Ranger scans around, and the Verdant Shade is restless with twitching daggers. Frostward's
+  eyes pulse. The idle eases off during an attack and returns afterwards.
+
 ## [0.18.0] — 2026-11-26 — Choose your hero
 
 ### Added

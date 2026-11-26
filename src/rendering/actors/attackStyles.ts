@@ -159,3 +159,68 @@ export function attackAnims(style: AttackStyle, rest: Rest): Anim[] {
       ];
   }
 }
+
+/**
+ * How a hero idles between blows. Every number is a small amplitude layered on top of the current pose:
+ * `bob` is the breathing rise in rig units, the rest are radians. `speed` scales the whole rhythm and
+ * `fidget` adds a faster, irregular twitch to the weapon.
+ */
+export interface IdleProfile {
+  speed: number;
+  bob: number;
+  sway: number;
+  head: number;
+  arm: number;
+  weapon: number;
+  cape: number;
+  fidget: number;
+  shift: number;
+}
+
+export const IDLE_PROFILES: Record<AttackStyle, IdleProfile> = {
+  axe: { speed: 0.8, bob: 2.6, sway: 0.012, head: 0.03, arm: 0.03, weapon: 0.025, cape: 0.05, fidget: 0, shift: 1.2 },
+  staff: { speed: 0.9, bob: 2.2, sway: 0.01, head: 0.025, arm: 0.02, weapon: 0.03, cape: 0.07, fidget: 0.01, shift: 0.8 },
+  daggers: { speed: 1.6, bob: 2.4, sway: 0.02, head: 0.05, arm: 0.07, weapon: 0.07, cape: 0.06, fidget: 0.05, shift: 1.8 },
+  bow: { speed: 1.0, bob: 2, sway: 0.01, head: 0.06, arm: 0.025, weapon: 0.02, cape: 0.05, fidget: 0, shift: 1 },
+  spear: { speed: 0.85, bob: 2.2, sway: 0.008, head: 0.025, arm: 0.02, weapon: 0.02, cape: 0.06, fidget: 0, shift: 0.8 },
+};
+
+export interface IdleOffsets {
+  torsoY: number;
+  headY: number;
+  armY: number;
+  capeY: number;
+  shiftX: number;
+  torsoRot: number;
+  headRot: number;
+  armF: number;
+  armB: number;
+  wpn: number;
+  wpn2: number;
+  cape: number;
+}
+
+const TAU = Math.PI * 2;
+
+/** Layered sines with unrelated periods so the loop never visibly repeats. */
+const organic = (t: number, a: number) => Math.sin(t * a) + 0.5 * Math.sin(t * a * 1.7 + 1.3);
+
+export function idleAt(p: IdleProfile, time: number, amount: number): IdleOffsets {
+  const w = TAU * 0.42 * p.speed;
+  const breath = Math.sin(time * w);
+  const k = amount;
+  return {
+    torsoY: breath * p.bob * k,
+    headY: Math.sin(time * w - 0.5) * p.bob * 1.15 * k,
+    armY: Math.sin(time * w - 0.25) * p.bob * 0.9 * k,
+    capeY: Math.sin(time * w - 0.9) * p.bob * 0.8 * k,
+    shiftX: organic(time, w * 0.3) * p.shift * k * 0.6,
+    torsoRot: organic(time, w * 0.45) * p.sway * k * 0.7,
+    headRot: organic(time, w * 0.33 + 0.4) * p.head * k * 0.7,
+    armF: (Math.sin(time * w - 0.6) * p.arm + organic(time, w * 0.8) * p.arm * 0.4) * k,
+    armB: (Math.sin(time * w + 0.5) * p.arm * 0.9 + organic(time, w * 0.7 + 2) * p.arm * 0.4) * k,
+    wpn: (organic(time, w * 0.6 + 1) * p.weapon * 0.7 + Math.sin(time * w * 3.1) * p.fidget) * k,
+    wpn2: (organic(time, w * 0.6 + 4) * p.weapon * 0.7 + Math.sin(time * w * 2.7 + 2) * p.fidget) * k,
+    cape: (organic(time, w * 1.1) * p.cape * 0.6 + Math.sin(time * w * 2.6) * p.cape * 0.25) * k,
+  };
+}

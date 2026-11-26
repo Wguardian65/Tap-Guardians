@@ -4,7 +4,7 @@ import { FX } from '../art/fxTextures';
 import { guardianBlueprint } from '../art/guardianArt';
 import { companionAtlasKey, companionBlueprint, companionHasFrame } from '../art/companions/sprites';
 import { Rig, type RigPart } from '../rig/Rig';
-import { attackAnims, REST_POSE, type Anim, type Pose } from './attackStyles';
+import { attackAnims, idleAt, IDLE_PROFILES, REST_POSE, type Anim, type IdleOffsets, type Pose } from './attackStyles';
 
 const TRAIL_LIFE_MS = 190;
 const CRIT_COLOR = 0xffc04a;
@@ -44,6 +44,9 @@ export class GuardianActor {
   private anim: Anim | null = null;
   private animT = 0;
   private from: Pose;
+  private pose: Pose;
+  private idleTime = Math.random() * 20;
+  private idleAmount = 1;
   private fired = false;
   private crit = false;
   private target: Point | null = null;
@@ -64,6 +67,8 @@ export class GuardianActor {
     this.anims = attackAnims(character.style, { armF: this.restArmF, armB: this.restArmB });
     this.trail = scene.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
     this.from = { ...REST_POSE, armF: this.restArmF, armB: this.restArmB };
+    this.pose = { ...this.from };
+    this.applyPose(this.pose);
   }
 
   /** Uniformly scales the hero and its ground shadow. */
@@ -120,17 +125,7 @@ export class GuardianActor {
   }
 
   private currentPose(): Pose {
-    const armF = this.rig.part('armFront');
-    const armB = this.rig.part('armBack');
-    const torso = this.rig.part('torso');
-    return {
-      armF: (armF?.baseRot ?? 0) + (armF?.offset.rot ?? 0),
-      armB: (armB?.baseRot ?? 0) + (armB?.offset.rot ?? 0),
-      wpn: this.rig.part('weapon')?.offset.rot ?? 0,
-      wpn2: this.rig.part('weapon2')?.offset.rot ?? 0,
-      lunge: torso?.offset.x ?? 0,
-      lean: torso?.offset.rot ?? 0,
-    };
+    return { ...this.pose };
   }
 
   private poseAt(anim: Anim, t: number): Pose {
@@ -302,7 +297,11 @@ export class GuardianActor {
   update(dt: number): void {
     this.rig.update(dt);
     const now = this.scene.time.now;
+    this.idleTime += dt;
+    const calm = this.anim ? 0.15 : 1;
+    this.idleAmount += (calm - this.idleAmount) * Math.min(1, dt * 8);
     if (this.anim) this.playAnim(dt, now);
+    this.applyPose(this.pose);
     this.drawTrail(now);
     if (this.hop < 0 || this.hopVel < 0) {
       this.hopVel += 1400 * dt;
@@ -320,14 +319,15 @@ export class GuardianActor {
     if (!anim) return;
     this.animT = Math.min(1, this.animT + (dt * 1000) / anim.ms);
     const t = this.animT;
-    this.applyPose(this.poseAt(anim, t));
+    this.pose = this.poseAt(anim, t);
     const strikeAt = anim.keys.find((k) => k.fire)?.t ?? 1;
     if (anim.keys.some((k, i) => k.trail && t <= k.t && t >= (anim.keys[i - 1]?.t ?? 0))) this.recordTrail(now);
     if (!this.fired && t >= strikeAt) this.strike();
     if (this.nock) this.placeNock();
     if (t >= 1) {
       this.anim = null;
-      this.applyPose({ ...REST_POSE, armF: this.restArmF, armB: this.restArmB });
+      this.from = { ...REST_POSE, armF: this.restArmF, armB: this.restArmB };
+      this.pose = { ...this.from };
       this.hideNock();
     }
   }
@@ -338,16 +338,24 @@ export class GuardianActor {
     const torso = this.rig.part('torso');
     const head = this.rig.part('head');
     const cape = this.rig.part('cape');
+    const quiver = this.rig.part('quiver');
     const legFront = this.rig.part('legFront');
     const legBack = this.rig.part('legBack');
-    if (armF) armF.offset.rot = pose.armF - armF.baseRot;
-    if (armB) armB.offset.rot = pose.armB - armB.baseRot;
     const weapon = this.rig.part('weapon');
-    if (weapon) weapon.offset.rot = pose.wpn;
     const weapon2 = this.rig.part('weapon2');
-    if (weapon2) weapon2.offset.rot = pose.wpn2;
-    const lunge = pose.lunge;
-    for (const p of [armF, armB, torso, head, cape]) if (p) p.offset.x = lunge;
+    const idle: IdleOffsets = idleAt(IDLE_PROFILES[this.character.style], this.idleTime, this.idleAmount);
+    const lunge = pose.lunge + idle.shiftX;
+    if (armF) {
+      armF.offset.rot = pose.armF + idle.armF - armF.baseRot;
+      armF.offset.y = idle.armY;
+    }
+    if (armB) {
+      armB.offset.rot = pose.armB + idle.armB - armB.baseRot;
+      armB.offset.y = idle.armY;
+    }
+    if (weapon) weapon.offset.rot = pose.wpn + idle.wpn;
+    if (weapon2) weapon2.offset.rot = pose.wpn2 + idle.wpn2;
+    for (const p of [armF, armB, torso, head, cape, quiver]) if (p) p.offset.x = lunge;
     if (legFront) {
       legFront.offset.x = lunge * 0.8;
       legFront.offset.rot = -lunge * 0.012;
@@ -356,9 +364,24 @@ export class GuardianActor {
       legBack.offset.x = lunge * 0.8;
       legBack.offset.rot = lunge * 0.008;
     }
-    if (torso) torso.offset.rot = pose.lean;
-    if (head) head.offset.rot = pose.lean * 0.6;
-    if (cape) cape.offset.rot = -pose.lean * 1.5 - lunge * 0.004;
+    if (torso) {
+      torso.offset.rot = pose.lean + idle.torsoRot;
+      torso.offset.y = idle.torsoY;
+    }
+    if (quiver) {
+      quiver.offset.rot = pose.lean + idle.torsoRot;
+      quiver.offset.y = idle.torsoY;
+    }
+    if (head) {
+      head.offset.rot = pose.lean * 0.6 + idle.headRot;
+      head.offset.y = idle.headY;
+    }
+    if (cape) {
+      cape.offset.rot = -pose.lean * 1.5 - pose.lunge * 0.004 + idle.cape;
+      cape.offset.y = idle.capeY;
+    }
+    const eyes = this.rig.part('eyes')?.image;
+    if (eyes) eyes.setAlpha(0.65 + 0.35 * Math.sin(this.idleTime * 2.1));
   }
 
   destroy(): void {
