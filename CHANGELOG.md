@@ -12,9 +12,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 ### Changed
 
-- The party now stands in two rows at the foot of the battlefield, level with your hero and just behind it, instead
-  of on scenery perches around the monster. Nobody stands inside or behind an enemy any more, including the large
-  bosses.
+- Companions stand on the floating islands and ledges of each realm again. A perch that would put a companion
+  behind or inside the monster is skipped, and that companion stands in a row at the foot of the battlefield
+  instead, so nobody is drawn behind or inside an enemy, including the large bosses.
 
 ## [0.18.2] — 2026-11-26 — Feet on the ground
 
