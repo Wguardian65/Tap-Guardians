@@ -3,6 +3,8 @@
  * so there are no third-party audio assets to license. Frequently repeated sounds get small random
  * pitch variations to avoid fatigue.
  */
+import { DEFAULT_TAP_SOUND, type TapSound } from './tapSounds';
+
 export type Sfx =
   | 'swing'
   | 'hit'
@@ -37,6 +39,7 @@ export class AudioEngine {
   private noiseBuffer: AudioBuffer | null = null;
   private sfxVolume = 0.7;
   private musicVolume = 0.45;
+  private tapSound: TapSound = DEFAULT_TAP_SOUND;
   private style: MusicStyle = { rootMidi: 50, scale: [0, 2, 3, 5, 7, 9, 10], tempo: 76 };
   private boss = false;
   private schedulerId: number | null = null;
@@ -97,6 +100,47 @@ export class AudioEngine {
     const t = this.ctx?.currentTime ?? 0;
     this.sfxBus?.gain.setTargetAtTime(sfx, t, 0.05);
     this.musicBus?.gain.setTargetAtTime(music * 0.55, t, 0.2);
+  }
+
+  setTapSound(sound: TapSound): void {
+    this.tapSound = sound;
+  }
+
+  /** Plays the chosen tap sound once, so the setting can be auditioned. */
+  previewTapSound(sound: TapSound): void {
+    const previous = this.tapSound;
+    this.tapSound = sound;
+    this.play('swing');
+    this.play('hit');
+    this.tapSound = previous;
+  }
+
+  private tapHit(t: number, bus: AudioNode, v: number): void {
+    switch (this.tapSound) {
+      case 'soft':
+        this.tone('sine', 190 * v, t, 0.004, 0.32, 0.1, bus, 95);
+        this.noise(t, 0.04, 0.05, 'lowpass', 900, 300, 0.7);
+        break;
+      case 'wood':
+        this.tone('triangle', 640 * v, t, 0.002, 0.3, 0.05, bus, 340);
+        this.noise(t, 0.025, 0.12, 'bandpass', 1800, 1200, 2.5);
+        break;
+      case 'pop':
+        this.tone('sine', 360 * v, t, 0.002, 0.3, 0.07, bus, 880 * v);
+        break;
+      case 'chime': {
+        const notes = [659.25, 783.99, 880, 987.77, 1174.66];
+        const f = notes[Math.floor(Math.random() * notes.length)];
+        this.tone('sine', f, t, 0.003, 0.14, 0.22, bus);
+        this.tone('sine', f * 2, t, 0.003, 0.04, 0.14, bus);
+        break;
+      }
+      case 'none':
+        break;
+      default:
+        this.tone('sine', 150 * v, t, 0.003, 0.55, 0.09, bus, 55);
+        this.noise(t, 0.05, 0.3, 'highpass', 3000, 1200, 0.7);
+    }
   }
 
   setStyle(style: MusicStyle): void {
@@ -167,13 +211,12 @@ export class AudioEngine {
     const v = this.vary();
     switch (name) {
       case 'swing':
-        this.noise(t, 0.09, 0.25, 'bandpass', 2600 * v, 700, 1.2);
+        if (this.tapSound === 'classic') this.noise(t, 0.09, 0.25, 'bandpass', 2600 * v, 700, 1.2);
         break;
       case 'hit': {
         if (t - this.lastHit < 0.03) return;
         this.lastHit = t;
-        this.tone('sine', 150 * v, t, 0.003, 0.55, 0.09, bus, 55);
-        this.noise(t, 0.05, 0.3, 'highpass', 3000, 1200, 0.7);
+        this.tapHit(t, bus, v);
         break;
       }
       case 'crit':

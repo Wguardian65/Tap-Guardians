@@ -9,6 +9,7 @@ import type { GameController } from '../game/GameController';
 import type { OfflineReport } from '../simulation/GameSimulation';
 import { drawGuardianPortrait } from '../rendering/art/guardianArt';
 import type { Settings } from '../simulation/state';
+import { TAP_SOUNDS, isTapSound } from '../audio/tapSounds';
 import type { IconName } from './icons';
 import { h, icon, setClass, setText, type El } from './dom';
 import { CompanionsPanel } from './panels/CompanionsPanel';
@@ -453,6 +454,14 @@ export class GameUI implements UiBridge {
       h('button', { type: 'button', role: 'radio', 'data-notation': 'letters' }, ['1.5aa']),
       h('button', { type: 'button', role: 'radio', 'data-notation': 'scientific' }, ['1.5e33']),
     ]);
+    r.tapSounds = h(
+      'div',
+      { class: 'tap-sounds', role: 'radiogroup', 'aria-label': 'Tap sound', 'aria-describedby': 'tap-sound-hint' },
+      TAP_SOUNDS.map((t) =>
+        h('button', { type: 'button', role: 'radio', 'data-tap-sound': t.id, 'data-testid': `tap-sound-${t.id}`, title: t.hint }, [t.label]),
+      ),
+    );
+    r.tapSoundHint = h('p', { class: 'setting-hint tap-sound-hint', id: 'tap-sound-hint', 'aria-live': 'polite' });
     r.saveInfo = h('p', { class: 'save-info', 'data-testid': 'save-info' });
     r.saveNow = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'save-now' }, ['Save now']);
     r.resetBtn = h('button', { class: 'text-btn text-btn--danger', type: 'button', 'data-testid': 'reset-progress' }, ['Reset account']);
@@ -467,6 +476,7 @@ export class GameUI implements UiBridge {
         h('h3', {}, ['Sound']),
         slider('musicVolume', 'Music'),
         slider('sfxVolume', 'Sound effects'),
+        h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Tap sound']), r.tapSounds, r.tapSoundHint]),
         h('h3', {}, ['Gameplay & effects']),
         toggle('autoBoss', 'Auto boss challenge', 'Challenge the boss automatically when ready'),
         toggle('screenShake', 'Screen shake', 'Shake on critical hits and boss events'),
@@ -741,6 +751,15 @@ export class GameUI implements UiBridge {
       c.updateSettings({ notation: btn.dataset.notation as Notation });
       this.syncSettings();
     });
+    r.tapSounds.addEventListener('click', (e) => {
+      const btn = (e.target as El).closest<HTMLButtonElement>('button[data-tap-sound]');
+      const id = btn?.dataset.tapSound;
+      if (!id || !isTapSound(id)) return;
+      c.updateSettings({ tapSound: id });
+      this.syncSettings();
+      c.audio.unlock();
+      c.audio.previewTapSound(id);
+    });
     r.saveNow.addEventListener('click', () => {
       if (c.saveNow()) this.toast('Progress saved on this device.', 'good');
     });
@@ -919,6 +938,10 @@ export class GameUI implements UiBridge {
     for (const btn of this.refs.notation.querySelectorAll<HTMLButtonElement>('button')) {
       btn.setAttribute('aria-checked', String(btn.dataset.notation === s.notation));
     }
+    for (const btn of this.refs.tapSounds.querySelectorAll<HTMLButtonElement>('button')) {
+      btn.setAttribute('aria-checked', String(btn.dataset.tapSound === s.tapSound));
+    }
+    setText(this.refs.tapSoundHint, TAP_SOUNDS.find((t) => t.id === s.tapSound)?.hint ?? '');
     document.documentElement.classList.toggle('reduced-effects', s.reducedEffects);
   }
 

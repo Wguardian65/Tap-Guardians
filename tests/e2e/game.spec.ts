@@ -261,6 +261,15 @@ test.describe('interface', () => {
     expect((await snapshot(page)).settings.animatedBackgrounds).toBe(false);
     await page.locator('label:has([data-testid="setting-animatedBackgrounds"])').click();
     expect((await snapshot(page)).settings.animatedBackgrounds).toBe(true);
+
+    expect((await snapshot(page)).settings.tapSound).toBe('soft');
+    await expect(page.getByTestId('tap-sound-soft')).toHaveAttribute('aria-checked', 'true');
+    await page.getByTestId('tap-sound-wood').click();
+    expect((await snapshot(page)).settings.tapSound).toBe('wood');
+    await expect(page.getByTestId('tap-sound-wood')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByTestId('tap-sound-soft')).toHaveAttribute('aria-checked', 'false');
+    await page.getByTestId('tap-sound-none').click();
+    expect((await snapshot(page)).settings.tapSound).toBe('none');
     await page.keyboard.press('Escape');
     await expect(page.locator('.modal:not([hidden])')).toHaveCount(0);
   });

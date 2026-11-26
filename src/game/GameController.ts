@@ -49,6 +49,7 @@ export class GameController {
     this.wireSimulation();
     this.sim.start();
     this.audio.setVolumes(result.state.settings.sfxVolume, result.state.settings.musicVolume);
+    this.audio.setTapSound(result.state.settings.tapSound);
     this.offlineReport = result.savedAt !== null ? this.sim.applyOffline((Date.now() - result.savedAt) / 1000) : null;
     if (result.source !== 'primary' || this.offlineReport) this.saveNow();
     return result;
@@ -252,6 +253,7 @@ export class GameController {
     Object.assign(this.sim.state.settings, patch);
     const s = this.sim.state.settings;
     this.audio.setVolumes(s.sfxVolume, s.musicVolume);
+    this.audio.setTapSound(s.tapSound);
     this.events.emit('settingsChanged', { settings: s });
     this.scheduleSave();
   }

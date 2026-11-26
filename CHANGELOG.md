@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.16.0] — 2026-11-26 — Tap sound setting
+
+### Added
+
+- Settings > Sound > Tap sound lets you change the sound each tap makes. Choose Classic (the old whoosh and thump),
+  Soft thump, Wood tap, Pop, Chime or Silent. Picking an option plays it once so you can hear it.
+
+### Changed
+
+- The default tap sound is now the quieter Soft thump. Existing saves pick up the new default; choose Classic to
+  keep the previous sound.
+
 ## [0.15.3] — 2026-11-26
 
 ### Fixed
