@@ -54,7 +54,7 @@ export interface ArcadeState {
 }
 
 export function emptyArcade(maxEnergy: number): ArcadeState {
-  return { energy: maxEnergy, best: { orbs: 0, runes: 0, strike: 0 }, plays: 0 };
+  return { energy: maxEnergy, best: { orbs: 0, runes: 0, strike: 0, dash: 0 }, plays: 0 };
 }
 
 export type MonsterPhase = 'spawning' | 'alive' | 'dying';

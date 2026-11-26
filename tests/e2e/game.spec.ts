@@ -401,8 +401,13 @@ test.describe('interface', () => {
     await expect(page.getByTestId('arcade-energy').locator('.energy-pip--full')).toHaveCount(5);
     const goldBefore = (await snapshot(page)).gold;
 
+    await page.evaluate(() => {
+      (window as unknown as { __alive: number }).__alive = 1;
+    });
+
     await page.getByTestId('play-strike').click();
     await expect(page.getByTestId('arcade-modal')).toBeVisible();
+    await expect(page.getByTestId('arcade-countdown')).toBeHidden({ timeout: 20_000 });
     await page.getByTestId('strike-btn').dispatchEvent('pointerdown');
     await page.getByTestId('arcade-finish').click();
     await expect(page.getByTestId('arcade-result')).toBeVisible();
@@ -415,7 +420,33 @@ test.describe('interface', () => {
     await page.getByTestId('play-orbs').click();
     await expect(page.getByTestId('orb-field')).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(page.getByTestId('arcade-pause')).toBeVisible();
+    await page.getByTestId('arcade-resume').click();
+    await expect(page.getByTestId('arcade-pause')).toBeHidden();
+    await page.keyboard.press('Escape');
+    await page.getByTestId('arcade-leave').click();
+    await expect(page.getByTestId('arcade-result')).toBeVisible();
+    await page.getByTestId('arcade-close').click();
     await expect(page.getByTestId('arcade-modal')).toBeHidden();
+    await expect(page.getByTestId('arcade-energy').locator('.energy-pip--full')).toHaveCount(3);
+
+    await page.getByTestId('play-dash').click();
+    await expect(page.getByTestId('dash-canvas')).toBeVisible();
+    await page.getByTestId('arcade-back').click();
+    await page.getByTestId('arcade-leave').click();
+    await expect(page.getByTestId('arcade-result')).toBeVisible();
+    await page.getByTestId('arcade-close').click();
+    await expect(page.getByTestId('arcade-modal')).toBeHidden();
+
+    await page.getByTestId('play-runes').click();
+    await expect(page.getByTestId('rune-0')).toBeVisible();
+    await page.getByTestId('arcade-back').click();
+    await page.getByTestId('arcade-leave').click();
+    await expect(page.getByTestId('arcade-result')).toBeVisible();
+    await page.getByTestId('arcade-close').click();
+    await expect(page.getByTestId('arcade-modal')).toBeHidden();
+
+    expect(await page.evaluate(() => (window as unknown as { __alive?: number }).__alive)).toBe(1);
     expect(errors).toEqual([]);
   });
 

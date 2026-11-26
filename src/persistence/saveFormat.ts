@@ -301,7 +301,7 @@ export const MIGRATIONS: Record<number, Migration> = {
       ...data,
       paths: {},
       skillPointsEarned: rebirths * BALANCE.skillPoints.rebirthBase,
-      arcade: { energy: BALANCE.arcade.maxEnergy, best: { orbs: 0, runes: 0, strike: 0 }, plays: 0 },
+      arcade: { energy: BALANCE.arcade.maxEnergy, best: { orbs: 0, runes: 0, strike: 0, dash: 0 }, plays: 0 },
     };
   },
   /** Relics and Ancient Shards were replaced by the skill tree: relic levels and spare shards are paid back as skill points. */
@@ -469,8 +469,8 @@ function decodeArcade(raw: unknown): ArcadeState {
   if (!isObj(raw) || !isObj(raw.best)) throw new SaveError('Invalid arcade');
   const energy = raw.energy;
   if (typeof energy !== 'number' || !Number.isFinite(energy) || energy < 0 || energy > BALANCE.arcade.maxEnergy) throw new SaveError('Invalid arcade.energy');
-  const best = { orbs: 0, runes: 0, strike: 0 } as Record<ArcadeKind, number>;
-  for (const kind of ARCADE_KINDS) best[kind] = int(raw.best[kind], `arcade.best.${kind}`, 0, 100);
+  const best = { orbs: 0, runes: 0, strike: 0, dash: 0 } as Record<ArcadeKind, number>;
+  for (const kind of ARCADE_KINDS) best[kind] = raw.best[kind] === undefined ? 0 : int(raw.best[kind], `arcade.best.${kind}`, 0, 100);
   return { energy, best, plays: int(raw.plays, 'arcade.plays', 0, 1_000_000_000) };
 }
 

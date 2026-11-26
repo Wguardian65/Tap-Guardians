@@ -41,7 +41,7 @@ starting gold, plus the skill tree. The tree is locked until your first Rebirth,
 and permanent, and the strongest nodes need several Rebirths. Progress continues offline for up to
 8 hours (companions and the equipped familiar only; bosses are never fought offline).
 
-The Arcade tab holds three mini-games for the moments between taps: Orb Rush, Rune Echo and Perfect Strike.
+The Arcade tab holds four full-screen mini-games for the moments between taps: Gem Rush, Meteor Dash, Rune Echo and Perfect Strike.
 Each play costs one of five energy (one comes back every 2.5 minutes, also while you are away). Results pay
 gold that scales with your stage, and strong runs pay Realm Crystals.
 

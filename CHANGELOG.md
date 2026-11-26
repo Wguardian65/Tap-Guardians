@@ -2,6 +2,19 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.22.0] — 2026-11-26 — Arcade revamp
+
+### Changed
+
+- Mini-games open as their own full-screen page instead of a small sheet over the battle, so they no longer
+  feel like the game is restarting. They start with a 3-2-1 countdown, pause on Back, Escape or when the tab
+  is hidden, and show a result card with a rank, personal best and rewards. Leaving mid-game keeps what you earned.
+- Four mini-games, each with its own look: Gem Rush (combo multiplier, gold gems, time clocks, bombs),
+  Meteor Dash (new: catch gems, dodge meteors, three hearts), Rune Echo (hearts, replays a failed round) and
+  Perfect Strike (a sweeping dial with a shrinking, moving arc).
+- Arcade cards show an emblem, your best score as a bar, and a Play button.
+- Older saves load unchanged; Meteor Dash starts with no best score.
+
 ## [0.21.0] — 2026-11-26 — Full screens for Equipment and Skills
 
 ### Changed
