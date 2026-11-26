@@ -74,20 +74,20 @@ def hollow_wolf():
     # far legs first so everything else covers them
     for pair, (ux, lx, near) in {'front': (-80, -86, False), 'rear': (78, 70, False)}.items():
         side = 'r'
-        L.add(f'{pair}_upper_{side}', f'{pair}_upper_{side}', at=(ux, -150), pivot=(0.5, 0.2), parent='hip', idle={'rot': 0.02, 'rotSpeed': 1.9, 'phase': 1.5})
-        L.add(f'{pair}_leg_{side}', f'{pair}_leg_{side}', at=(lx, -62), pivot=(0.55, 0.08), parent=f'{pair}_upper_{side}', idle={'rot': 0.03, 'rotSpeed': 1.9, 'phase': 2.0})
+        L.add(f'{pair}_upper_{side}', f'{pair}_upper_{side}', at=(ux, -150), pivot=(0.5, 0.2), parent='hip', idle={'rot': 0.02, 'rotSpeed': 1.9, 'phase': 0 if pair == 'front' else math.pi})
+        L.add(f'{pair}_leg_{side}', f'{pair}_leg_{side}', at=(lx, -62), pivot=(0.55, 0.08), parent=f'{pair}_upper_{side}', idle={'rot': 0.03, 'rotSpeed': 1.9, 'phase': 1.0 if pair == 'front' else math.pi + 1.0})
     L.add('tail_root', 'tail_root', at=(158, -250), pivot=(0.2, 0.5), parent='hip', behind=True)
     L.add('tail', 'tail', at=(238, -262), pivot=(0.05, 0.6), parent='tail_root', idle={'rot': 0.09, 'rotSpeed': 1.5, 'phase': 0.5})
     L.add('torso', 'torso', at=(0, -200), pivot=(0.5, 0.8), parent='hip', idle={'sy': 0.012, 'sx': 0.006, 'scaleSpeed': 1.9})
     L.add('heart', 'heart', at=(-38, -192), parent='torso', scale=0.78, add=True, alpha=0.55, flash=False, idle={'alpha': 0.3, 'alphaSpeed': 3.4, 'sx': 0.08, 'sy': 0.08, 'scaleSpeed': 3.4})
     for pair, (ux, lx) in {'front': (-112, -122), 'rear': (110, 100)}.items():
         side = 'l'
-        L.add(f'{pair}_upper_{side}', f'{pair}_upper_{side}', at=(ux, -150), pivot=(0.5, 0.2), parent='torso', idle={'rot': 0.02, 'rotSpeed': 1.9})
-        L.add(f'{pair}_leg_{side}', f'{pair}_leg_{side}', at=(lx, -62), pivot=(0.55, 0.08), parent=f'{pair}_upper_{side}', idle={'rot': 0.03, 'rotSpeed': 1.9, 'phase': 0.5})
+        L.add(f'{pair}_upper_{side}', f'{pair}_upper_{side}', at=(ux, -150), pivot=(0.5, 0.2), parent='torso', idle={'rot': 0.02, 'rotSpeed': 1.9, 'phase': math.pi if pair == 'front' else 0})
+        L.add(f'{pair}_leg_{side}', f'{pair}_leg_{side}', at=(lx, -62), pivot=(0.55, 0.08), parent=f'{pair}_upper_{side}', idle={'rot': 0.03, 'rotSpeed': 1.9, 'phase': math.pi + 1.0 if pair == 'front' else 1.0})
     L.add('shoulder_fur', 'shoulder_fur', at=(-30, -268), parent='torso', behind=True, idle={'rot': 0.012, 'rotSpeed': 1.4})
     L.add('head', 'head', at=(-212, -262), pivot=(0.8, 0.7), parent='torso', idle={'rot': 0.03, 'rotSpeed': 1.6, 'y': 2, 'moveSpeed': 1.9})
     L.add('neck_fur', 'neck_fur', at=(-120, -236), parent='torso', idle={'rot': 0.03, 'rotSpeed': 1.7, 'phase': 1})
-    return L, L.finish(height=300, width=560, center=(-10, -170), radius=(150, 90), shift=-40)
+    return L, L.finish(height=300, width=560, center=(-10, -170), radius=(150, 90), )
 
 
 @layout

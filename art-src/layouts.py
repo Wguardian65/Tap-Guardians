@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-from layout_core import LAYOUTS, OUT, render
+from layout_core import LAYOUTS, OUT, measure, render
 import layout_defs  # noqa: F401  (registers every monster layout)
 
 if __name__ == '__main__':
@@ -27,6 +27,16 @@ if __name__ == '__main__':
         if args and mid not in args:
             continue
         lay, doc = fn()
+        x0, y0, x1, y1 = measure(lay, doc)
+        u = lay.unit
+        shift = -(x0 + x1) / 2
+        for p in doc['parts']:
+            if 'parent' not in p:
+                p['x'] = round(p['x'] + shift * u, 2)
+        doc['width'] = round((x1 - x0) * u)
+        doc['height'] = round(-y0 * u)
+        doc['center'] = {'x': 0, 'y': round(y0 * u / 2, 1)}
+        print(mid, 'bbox', (x0, y0, x1, y1), 'height', doc['height'], 'width', doc['width'])
         docs[mid] = doc
         render(lay, doc, preview / f'{mid}.png')
         print('built', mid, len(doc['parts']), 'parts')

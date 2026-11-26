@@ -29,6 +29,8 @@ class Layout:
         self.parts = []
         self.abs = {}
         self.meta = {}
+        self.thigh_phase = {}
+        self.thigh_speed = 1.5
 
     def add(self, name, img=None, at=(0, 0), pivot=(0.5, 0.5), parent=None, behind=False, rot=0.0, scale=1.0, flip=False,
             alpha=None, add=False, flash=True, idle=None):
@@ -57,14 +59,43 @@ class Layout:
             spec['blend'] = 'add'
         if not flash:
             spec['noFlash'] = True
-        if idle:
-            i = dict(idle)
+        if idle or name.startswith(('shin_', 'torso')):
+            i = self.livelier(name, dict(idle or {}))
             for k in ('x', 'y'):
                 if k in i:
                     i[k] = round(i[k] * u, 3)
             spec['idle'] = i
         self.parts.append(spec)
         return name
+
+    ROT_GAIN = 3.4
+    MOVE_GAIN = 3.2
+    SCALE_GAIN = 2.6
+    SPEED_GAIN = 1.35
+
+    def livelier(self, name, i):
+        """Turns the gentle authored motion into readable animation: bigger swings, faster beat, legs that alternate,
+        a torso that shifts its weight and shins that follow the thigh."""
+        if name.startswith('torso'):
+            i.setdefault('rot', 0.02)
+            i.setdefault('rotSpeed', 1.1)
+            i.setdefault('x', 1.6)
+            i.setdefault('moveSpeed', 1.1)
+            i.setdefault('phase', 0.4)
+        if name.startswith('shin_'):
+            i.update({'rot': 0.016, 'rotSpeed': self.thigh_speed, 'phase': self.thigh_phase.get(name[5:], 0) + 1.0})
+        if name.startswith('thigh_'):
+            i['rot'] = max(i.get('rot', 0), 0.022)
+            i['phase'] = 0.0 if name.endswith('_l') else math.pi
+            self.thigh_phase[name[6:]] = i['phase']
+            self.thigh_speed = i.get('rotSpeed', 1.5)
+        for k, gain in (('rot', self.ROT_GAIN), ('x', self.MOVE_GAIN), ('y', self.MOVE_GAIN), ('sx', self.SCALE_GAIN), ('sy', self.SCALE_GAIN)):
+            if k in i:
+                i[k] = i[k] * gain
+        for k in ('rotSpeed', 'moveSpeed', 'scaleSpeed'):
+            if k in i:
+                i[k] = round(i[k] * self.SPEED_GAIN, 3)
+        return i
 
     def finish(self, height, width, center, radius, shift=0):
         for p in self.parts:
@@ -79,12 +110,12 @@ class Layout:
         return {'monster': self.monster, **self.meta, 'parts': self.parts}
 
 
-def render(layout, doc, path, bounds=(-340, -680, 340, 60)):
+def render(layout, doc, path, bounds=(-340, -680, 340, 60), bg=(58, 52, 70, 255)):
     atlas = Image.open(ATLAS / f"{layout.monster}.png").convert('RGBA')
     frames = json.loads((ATLAS / f"{layout.monster}.json").read_text())['frames']
     u = layout.unit
     sx0, sy0, sx1, sy1 = bounds
-    canvas = Image.new('RGBA', (int((sx1 - sx0)), int((sy1 - sy0))), (58, 52, 70, 255))
+    canvas = Image.new('RGBA', (int((sx1 - sx0)), int((sy1 - sy0))), bg)
     parts = {p['name']: p for p in doc['parts']}
     kids = {}
     for p in doc['parts']:
@@ -131,7 +162,17 @@ def render(layout, doc, path, bounds=(-340, -680, 340, 60)):
 
     for p in kids.get(None, []):
         draw(p, (1, 0, 0, 0, 1, 0))
+    if path is None:
+        return canvas
     canvas.convert('RGB').save(path)
+
+
+def measure(layout, doc, threshold=110):
+    """Rest-pose bounding box of the opaque art in design pixels: (x0, y0, x1, y1)."""
+    bounds = (-700, -900, 700, 120)
+    canvas = render(layout, doc, None, bounds=bounds, bg=(0, 0, 0, 0))
+    box = canvas.getchannel('A').point(lambda v: 255 if v >= threshold else 0).getbbox()
+    return (box[0] + bounds[0], box[1] + bounds[1], box[2] + bounds[0], box[3] + bounds[1])
 
 
 def mul(m, n):

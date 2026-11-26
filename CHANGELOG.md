@@ -12,6 +12,13 @@ All notable changes to Tap Guardians. Dates are in UTC.
   Ascendant versions reuse the same art at their usual size. Specials keep the procedural look for now.
 - A monster whose art fails to load falls back to its procedural art.
 
+### Fixed
+
+- The Hollow Wolf is no longer oversized and off screen: monster bounds are now measured from the painted art
+  instead of guessed, so every painted monster is fitted and centred correctly.
+- Painted monsters move much more: legs alternate, the torso shifts its weight, shins follow the thighs, and
+  arms, heads, capes and tails swing wider and faster.
+
 ### Added
 
 - `art-src/`: the sheet slicer, layout definitions and preview tool used to build monster atlases.
