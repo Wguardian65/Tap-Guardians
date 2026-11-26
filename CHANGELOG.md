@@ -6,6 +6,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 ### Changed
 
+- The six Crystal Expanse monsters (Crystal Golem, Shardling, Prism Serpent, Geode Beast, Crystal Elemental and
+  The Shard Colossus) use the supplied painted art too. The Shardling and Crystal Elemental float with orbiting
+  shards and pulsing rings, the Prism Serpent undulates along its body and tail, and the Geode Beast trots.
 - The six Hollowwood monsters (Corrupted Treant, Hollow Wolf, Thorn Beast, Forest Wraith, Moss Golem and
   The Hollow King) now use the supplied painted art. Each sheet is cut into parts and rebuilt as an animated rig,
   so they still breathe, sway, flash when hit and animate in and out as before. Elder, Realm Guardian and

@@ -13,9 +13,12 @@ interface Part {
 describe('painted monster layouts', () => {
   const entries = Object.entries(layouts as unknown as Record<string, { parts: Part[] }>);
 
-  it('covers the six Hollowwood monsters', () => {
+  it('covers the painted Hollowwood and Crystal Expanse monsters', () => {
     expect(entries.map(([id]) => id).sort()).toEqual(
-      ['corrupted-treant', 'forest-wraith', 'hollow-king', 'hollow-wolf', 'moss-golem', 'thorn-beast'],
+      [
+        'corrupted-treant', 'crystal-elemental', 'crystal-golem', 'forest-wraith', 'geode-beast', 'hollow-king',
+        'hollow-wolf', 'moss-golem', 'prism-serpent', 'shard-colossus', 'shardling', 'thorn-beast',
+      ],
     );
   });
 

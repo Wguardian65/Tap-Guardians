@@ -39,6 +39,16 @@ EXTRA_CLEAR = {
     ],
 }
 
+# Dark areas inside art that look like label plates: detection is suppressed here.
+NO_PLATE = {
+    'geode-beast': [(400, 110, 455, 150)],
+}
+
+EXTRA_CLEAR['geode-beast'] = [
+    (660, 112, 732, 132), (743, 112, 813, 132), (666, 168, 738, 190), (743, 168, 815, 190),
+    (413, 456, 492, 478), (516, 456, 596, 478), (618, 456, 702, 478), (720, 456, 800, 478),
+]
+
 # part name -> component numbers (see segment()). A "n@x0,y0,x1,y1" entry keeps only that window of component n.
 PARTS = {
     'corrupted-treant': {
@@ -88,6 +98,50 @@ PARTS = {
     },
 }
 
+PARTS.update({
+    'crystal-golem': {
+        'head': ['2'], 'pauldron_r': ['3'], 'pauldron_l': ['4'], 'torso': ['7'],
+        'upper_arm_r': ['6'], 'upper_arm_l': ['8'], 'forearm_r': ['9'], 'forearm_l': ['10'], 'hand_r': ['13'], 'hand_l': ['14'],
+        'thigh_r': ['11'], 'thigh_l': ['12'], 'shin_r': ['15'], 'shin_l': ['16'], 'foot_r': ['20'], 'foot_l': ['21'],
+        'crystal_large': ['17'], 'crystal_medium': ['18'], 'crystal_small': ['19'], 'rubble_1': ['22'], 'rubble_2': ['23'], 'rubble_3': ['24'],
+    },
+    'shard-colossus': {
+        'head': ['1'], 'crown_spikes': ['2'], 'pauldron_r': ['3'], 'pauldron_l': ['4'], 'torso': ['5'],
+        'upper_arm_r': ['6'], 'upper_arm_l': ['7'], 'forearm_r': ['8'], 'forearm_l': ['9'], 'hand_r': ['15'], 'hand_l': ['16'],
+        'thigh_r': ['10'], 'thigh_l': ['11'], 'shin_r': ['17'], 'shin_l': ['18'], 'foot_r': ['29'], 'foot_l': ['30'],
+        'chest_crystal': ['12'], 'crystal_large': ['13'], 'crystal_medium': ['14'],
+        'debris_1': ['19', '20', '21', '22'], 'debris_2': ['23', '24', '25'], 'debris_3': ['26', '27', '28', '31'],
+    },
+    'shardling': {
+        'core': ['1'], 'shell_1': ['2'], 'shell_2a': ['3'], 'shell_2b': ['4'], 'shell_3': ['6'],
+        'ring_1': ['9', '10', '17', '18'], 'ring_2': ['11', '12', '13', '19', '20'], 'ring_3': ['14'],
+        'spike_large': ['21'], 'spike_medium': ['22'], 'spike_small': ['25'],
+        'aura_1': ['23'], 'aura_2': ['24'], 'trail_1': ['26'], 'trail_2': ['30'],
+        'cluster_1': ['28', '31', '32', '33', '34', '35'], 'cluster_2': ['29', '36', '37', '38', '39', '40'],
+    },
+    'crystal-elemental': {
+        'core': ['1'], 'ring_large': ['2'], 'ring_medium': ['4'], 'ring_small': ['5'],
+        'orbit_1': ['8'], 'orbit_2': ['9'], 'orbit_3': ['10'], 'orbit_4': ['11'],
+        'arm_l': ['12'], 'arm_r': ['13'], 'tail_1': ['14'], 'tail_2': ['16'],
+        'crystal_large': ['18'], 'crystal_medium': ['21'], 'crystal_small': ['22'],
+        'aura_1': ['19'], 'aura_2': ['23'], 'aura_3': ['20'],
+    },
+    'prism-serpent': {
+        'head': ['2'], 'jaw': ['4'], 'neck': ['3'], 'seg_1': ['6'], 'seg_2': ['7'], 'seg_3': ['8'], 'seg_4': ['9'],
+        'tail_base': ['10'], 'tail_mid': ['11'], 'tail_tip': ['12'],
+        'fin_head_l': ['13'], 'fin_head_r': ['15'], 'fin_back_1': ['16'], 'fin_back_2': ['17'], 'fin_tail': ['18'],
+        'horn_l': ['19'], 'horn_r': ['20'], 'blade_small': ['21'], 'blade_large': ['22'],
+    },
+    'geode-beast': {
+        'head': ['3'], 'jaw': ['5'], 'neck_fur': ['4'], 'horn_big_l': ['1'], 'horn_big_r': ['2'], 'horn_small_l': ['6'], 'horn_small_r': ['7'],
+        'torso': ['8'], 'chest_plate': ['9'],
+        'upper_front_l': ['10'], 'upper_front_r': ['11'], 'upper_rear_l': ['12'], 'upper_rear_r': ['13'],
+        'lower_front_l': ['14'], 'lower_front_r': ['15'], 'lower_rear_l': ['16'], 'lower_rear_r': ['17'],
+        'paw_front_l': ['23'], 'paw_front_r': ['24'], 'paw_rear_l': ['25'], 'paw_rear_r': ['26'],
+        'tail_base': ['27'], 'tail_mid': ['28'], 'tail_tip': ['19'], 'cluster_large': ['20'], 'cluster_small': ['29'],
+    },
+})
+
 
 def erase_plates(name, arr):
     """Removes label plates; holes fully enclosed by art are healed from the nearest art pixels."""
@@ -116,6 +170,8 @@ def erase_plates(name, arr):
             banner[0 : ys.stop + 14, max(0, xs.start - 60) : min(w, xs.stop + 60)] = True
         elif bh <= 26 and rect >= 0.72 and bw <= 150:
             plates[max(0, ys.start - 4) : ys.stop + 4, max(0, xs.start - 5) : xs.stop + 5] = True
+    for x0, y0, x1, y1 in NO_PLATE.get(name, []):
+        plates[y0:y1, x0:x1] = False
     for x0, y0, x1, y1 in EXTRA_CLEAR.get(name, []):
         plates[y0:y1, x0:x1] = True
     out = arr.copy()

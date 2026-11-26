@@ -38,7 +38,13 @@ if __name__ == '__main__':
         doc['center'] = {'x': 0, 'y': round(y0 * u / 2, 1)}
         print(mid, 'bbox', (x0, y0, x1, y1), 'height', doc['height'], 'width', doc['width'])
         docs[mid] = doc
-        render(lay, doc, preview / f'{mid}.png')
+        path = preview / f'{mid}.png'
+        bounds = (int(x0 + shift - 40), int(y0 - 40), int(x1 + shift + 40), int(y1 + 40))
+        render(lay, doc, path, bounds=bounds)
+        from PIL import Image
+        im = Image.open(path)
+        k = min(2.5, 720 / max(im.size))
+        im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS).save(path)
         print('built', mid, len(doc['parts']), 'parts')
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(docs, indent=1))
