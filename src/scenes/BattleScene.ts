@@ -288,17 +288,17 @@ export class BattleScene extends Phaser.Scene {
       const actor = this.companionActors.get(def.id);
       if (!actor) return;
       const perch = this.battlefield.perch(index);
-      if (perch) {
+      if (perch && !this.perchBlockedByMonster(perch)) {
         const sf = perch.size;
         actor.setBoost(1);
         actor.setWorldFacing(perch.face);
         actor.setPosition(perch.x + perch.ox, perch.y + perch.oy);
         this.perchOffsets.set(def.id, { x: perch.ox, y: perch.oy });
         actor.fit(frontHeight * sf, 150 * sf);
-        const behindMonster = perch.y + perch.oy < this.monsterGround() - 24;
-        actor.setDepth(behindMonster ? DEPTH.monster - 2 : 24 + Phaser.Math.Clamp((sf - 0.72) / 0.28, 0, 1) * 4);
+        actor.setDepth(24 + Phaser.Math.Clamp((sf - 0.72) / 0.28, 0, 1) * 4);
         return;
       }
+      this.perchOffsets.delete(def.id);
       const [fx, t] = COMPANION_SLOTS[index];
       const sf = 0.72 + 0.28 * t;
       actor.setBoost(1);
@@ -309,14 +309,23 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
+  /** A perch behind the monster's feet that sits within its body would make the companion look like it rides the monster. */
+  private perchBlockedByMonster(perch: { x: number; y: number; ox: number; oy: number }): boolean {
+    const m = this.monster;
+    if (!m) return false;
+    const behindFeet = perch.y + perch.oy < this.monsterGround() - 24;
+    const halfWidth = (m.blueprint.width * m.scale) / 2;
+    return behindFeet && Math.abs(perch.x + perch.ox - m.x) < halfWidth * 0.85;
+  }
+
   /** Carries each companion along with the moving part of the scene it stands on. */
   private followPerches(): void {
     if (!this.battlefield.animatedBackgrounds) return;
     this.partyOrder.forEach((id, index) => {
       const actor = this.companionActors.get(id);
       const perch = this.battlefield.perch(index);
-      if (!actor || !perch) return;
-      const prev = this.perchOffsets.get(id) ?? { x: 0, y: 0 };
+      const prev = this.perchOffsets.get(id);
+      if (!actor || !perch || !prev) return;
       const dx = perch.ox - prev.x;
       const dy = perch.oy - prev.y;
       if (dx === 0 && dy === 0) return;
@@ -603,9 +612,10 @@ export class BattleScene extends Phaser.Scene {
     const actor = new MonsterActor(this, def, monster.uid, this.monsterX(), this.monsterGround());
     actor.setDepth(DEPTH.monster);
     this.positionMonster(actor);
+    this.monster = actor;
+    this.layoutCompanions();
     const seconds = monster.isBoss ? BALANCE.stage.bossSpawnSeconds : BALANCE.stage.spawnSeconds;
     actor.enter(animate ? monster.phaseTimer || seconds : 0.12, monster.isBoss);
-    this.monster = actor;
     if (animate && !this.controller.settings.reducedEffects) {
       const c = actor.center();
       this.fx.ring(c.x, this.monsterGround() - 10, actor.accentColor, 0.2, monster.isBoss ? 3 : 1.6, 0.45);

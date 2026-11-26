@@ -185,8 +185,23 @@ export class GuardianActor {
         lean = this.swing.lean * (1 - k);
       }
       arm.offset.rot = armAbs - ARM_BASE;
-      for (const p of [arm, torso, head, cape, this.rig.part('armBack'), this.rig.part('legFront')]) {
+      for (const p of [arm, torso, head, cape, this.rig.part('armBack')]) {
         if (p) p.offset.x = lunge;
+      }
+      const legFront = this.rig.part('legFront');
+      const legBack = this.rig.part('legBack');
+      if (this.painted) {
+        // Hips travel with the body while the legs open into a stride: front foot steps forward, back foot trails.
+        if (legFront) {
+          legFront.offset.x = lunge * 0.8;
+          legFront.offset.rot = -lunge * 0.012;
+        }
+        if (legBack) {
+          legBack.offset.x = lunge * 0.8;
+          legBack.offset.rot = lunge * 0.008;
+        }
+      } else if (legFront) {
+        legFront.offset.x = lunge;
       }
       torso.offset.rot = lean;
       if (head) head.offset.rot = lean * 0.6;

@@ -2,6 +2,14 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.15.3] — 2026-11-26
+
+### Fixed
+
+- Companions are back in front of the monster. A companion whose scenery perch would sit inside the monster's body now
+  stands on the ground beside the Guardian instead, and returns to its perch when the monster is gone or smaller.
+- The Guardian's legs now move with his swing: the hips travel with the body and the legs open into a stride.
+
 ## [0.15.2] — 2026-11-26
 
 ### Changed
