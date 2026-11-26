@@ -1,4 +1,4 @@
-import { COMPANIONS, companionPortraitUrl, type CompanionDef } from '../../content/companions';
+import { COMPANIONS, type CompanionDef } from '../../content/companions';
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
@@ -69,7 +69,7 @@ export class CompanionsPanel {
     ]);
     const show = h('button', { class: 'companion-show', type: 'button', 'data-companion-show': def.id, 'data-testid': `companion-show-${def.id}`, 'aria-pressed': 'false' }, ['On the field']);
     const root = h('article', { class: 'companion-card', 'data-companion-card': def.id }, [
-      this.portrait(def.id, def.art.palette.accent, def.name.charAt(0)),
+      h('div', { class: 'companion-badge', style: `--badge: ${def.art.palette.accent}`, 'aria-hidden': 'true' }, [def.name.charAt(0)]),
       h('div', { class: 'companion-body' }, [
         h('div', { class: 'companion-head' }, [
           h('h3', {}, [def.name]),
@@ -92,13 +92,6 @@ export class CompanionsPanel {
       h('div', { class: 'companion-buttons' }, [action, show]),
     ]);
     return { root, level, dps, passive, next, lock, action, actionLabel, cost, show };
-  }
-
-  /** The painted look from the companion's sheet, with the old letter badge kept underneath in case the file is missing. */
-  private portrait(id: string, accent: string, letter: string): HTMLElement {
-    const img = h('img', { class: 'companion-portrait', src: companionPortraitUrl(id), alt: '', loading: 'lazy', draggable: 'false' });
-    img.addEventListener('error', () => img.remove());
-    return h('div', { class: 'companion-badge', style: `--badge: ${accent}`, 'aria-hidden': 'true' }, [letter, img]);
   }
 
   update(): void {

@@ -157,10 +157,6 @@ export const COMPANIONS: CompanionDef[] = [
 
 const BY_ID = new Map(COMPANIONS.map((c) => [c.id, c]));
 
-export function companionPortraitUrl(id: string): string {
-  return `${import.meta.env.BASE_URL}assets/companions/${id}-card.jpg`;
-}
-
 export function getCompanionDef(id: string): CompanionDef | undefined {
   return BY_ID.get(id);
 }

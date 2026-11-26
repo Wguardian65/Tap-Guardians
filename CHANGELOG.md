@@ -2,13 +2,6 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## [0.26.1] — 2026-11-26 — Companion portraits
-
-### Changed
-
-- The Companions tab now shows each companion's painted look on its card, cropped from the supplied sheet, instead of
-  a gold letter. Locked companions are dimmed as before. The crops are made by `art-src/companion_portraits.py`.
-
 ## [0.26.0] — 2026-11-26 — Real recordings
 
 ### Added
