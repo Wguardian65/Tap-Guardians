@@ -14,7 +14,7 @@ export interface CompanionDef {
   /** Companion levels at which the passive grows. */
   milestones: number[];
   lore: string;
-  /** Temporary procedural art, drawn with the monster rig. */
+  /** Fallback art, drawn with the monster rig, used when a painted atlas is missing. */
   art: { archetype: Archetype; palette: MonsterPalette; features: MonsterFeature[] };
 }
 

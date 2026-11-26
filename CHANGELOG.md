@@ -2,6 +2,16 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.24.4] — 2026-11-26 — New companion looks
+
+### Changed
+
+- Replaced the art for all 12 companions (Kael, Lyra, Thorne, Seraphina, Vex, Darius, Brannoc, Sylvara, Nerith,
+  Ysolde, Orin, Morrigan) with the new modular-parts sheets, rebuilt as animated rigs with their signature
+  effects (wings, glows, orbiting shards, banners and tails) breathing and swaying.
+- The new sheets are small, so the parts are upscaled 2x when cut and look a little soft up close.
+- The development-only art gallery has a new `?gallery=companions` view.
+
 ## [0.24.3] — 2026-11-26 — Sharper special monsters
 
 ### Changed
