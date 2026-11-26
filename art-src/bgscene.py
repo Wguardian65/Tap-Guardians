@@ -77,7 +77,11 @@ def load_specs():
     for path in sorted(SPECS.glob('*.py')):
         s = importlib.util.spec_from_file_location(path.stem, path)
         mod = importlib.util.module_from_spec(s)
-        s.loader.exec_module(mod)
+        try:
+            s.loader.exec_module(mod)
+        except Exception as exc:  # a spec being edited must not block the others
+            print(f'skipping {path.name}: {exc}', file=sys.stderr)
+            continue
         specs[mod.REALM] = mod
     return specs
 
