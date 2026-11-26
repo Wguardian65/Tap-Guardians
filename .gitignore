@@ -35,3 +35,7 @@ blob-report
 
 # Python bytecode from the art pipeline
 __pycache__/
+
+# Source art sheets are large and only needed to rebuild atlases. They live on branch cursor/art-sources-26d7
+art-src/sheets/
+art-src/bg-sheets/

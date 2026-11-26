@@ -20,6 +20,13 @@ from Tap Titans or any other commercial game.
 | Cinzel font | `@fontsource/cinzel` | Google Fonts via Fontsource, self-hosted | SIL Open Font License 1.1 |
 | Lilita One font | `@fontsource/lilita-one` | Google Fonts via Fontsource, self-hosted | SIL Open Font License 1.1 |
 
+## Source sheets
+
+The supplied part sheets (`art-src/sheets/` for monsters, `art-src/bg-sheets/` for realm scenes, about 40 MB) are
+not tracked on the main branch so the app stays small to publish and download. They are kept on the branch
+`cursor/art-sources-26d7` and in earlier commits. To rebuild atlases, restore them with
+`git checkout cursor/art-sources-26d7 -- art-src/sheets art-src/bg-sheets && git reset -q art-src/sheets art-src/bg-sheets`.
+
 ## Replacing placeholders
 
 - Painted monsters: put the part sheet in `art-src/sheets/<id>.png`, map component numbers to part names in
