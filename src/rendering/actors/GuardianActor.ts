@@ -168,11 +168,12 @@ export class GuardianActor {
     return this.toWorld(part, 0, img.displayHeight * (1 - img.originY));
   }
 
-  /** Far end of a weapon, assuming the sprite is drawn tip-up as on the sheet. */
+  /** Business end of a weapon: the top of the sprite, except daggers, which are drawn blade-down. */
   private tip(name: 'weapon' | 'weapon2'): Point | null {
     const part = this.rig.part(name);
     const img = part?.image;
     if (!part || !img) return null;
+    if (this.character.style === 'daggers') return this.toWorld(part, 0, img.displayHeight * (1 - img.originY));
     return this.toWorld(part, 0, -img.displayHeight * img.originY);
   }
 
