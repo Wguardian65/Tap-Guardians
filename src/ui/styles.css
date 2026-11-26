@@ -52,7 +52,8 @@ body {
 
 .shell {
   position: relative;
-  overflow: hidden;
+  /* Paint containment clips without making the shell a scroll box: scrollIntoView on a clipped panel must not shift the HUD. */
+  contain: paint;
   container-type: size;
   background: var(--ink);
   isolation: isolate;
