@@ -5066,28 +5066,28 @@
  },
  "crystal-mimic": {
   "monster": "crystal-mimic",
-  "unit": 5.2,
+  "unit": 1.7,
   "hover": 0,
-  "height": 322,
-  "width": 369,
+  "height": 267,
+  "width": 250,
   "center": {
    "x": 0,
-   "y": -161.2
+   "y": -133.4
   },
   "radius": {
-   "x": 93.60000000000001,
-   "y": 104.0
+   "x": 102.0,
+   "y": 112.2
   },
   "parts": [
    {
     "name": "hip",
     "img": null,
-    "x": 2.6,
+    "x": 2.55,
     "y": 0.0,
     "ox": 0.5,
     "oy": 0.5,
     "idle": {
-     "y": 4.16,
+     "y": 4.488,
      "moveSpeed": 2.025
     }
    },
@@ -5095,11 +5095,11 @@
     "name": "glow",
     "img": "fx",
     "x": 0.0,
-    "y": -62.4,
+    "y": -104.38,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "scale": 1.2,
+    "scale": 0.9,
     "alpha": 0.5,
     "blend": "add",
     "noFlash": true,
@@ -5112,38 +5112,10 @@
     }
    },
    {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -119.6,
-    "y": -122.98,
-    "ox": 0.5,
-    "oy": 0.15,
-    "parent": "hip",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 2.16,
-     "phase": 0
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 119.6,
-    "y": -128.44,
-    "ox": 0.5,
-    "oy": 0.15,
-    "parent": "hip",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 2.16,
-     "phase": 3.141592653589793
-    }
-   },
-   {
     "name": "chest",
     "img": "chest",
     "x": 0.0,
-    "y": -62.4,
+    "y": -55.25,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
@@ -5154,15 +5126,15 @@
     }
    },
    {
-    "name": "teeth_lower",
-    "img": "teeth_lower",
+    "name": "maw",
+    "img": "maw",
     "x": 0.0,
-    "y": -127.4,
+    "y": -104.38,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
     "idle": {
-     "y": 1.997,
+     "y": 2.154,
      "moveSpeed": 2.565,
      "phase": 0.8
     }
@@ -5170,8 +5142,8 @@
    {
     "name": "lid_hinge",
     "img": null,
-    "x": -98.8,
-    "y": -213.2,
+    "x": -106.42,
+    "y": -127.33,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
@@ -5184,33 +5156,21 @@
    {
     "name": "lid",
     "img": "lid",
-    "x": 98.8,
-    "y": -41.6,
+    "x": 106.42,
+    "y": -57.12,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "lid_hinge"
    },
    {
-    "name": "teeth_upper",
-    "img": "teeth_upper",
-    "x": 98.8,
-    "y": 18.2,
-    "ox": 0.5,
-    "oy": 0.5,
-    "parent": "lid_hinge",
-    "idle": {
-     "y": 1.664,
-     "moveSpeed": 2.565
-    }
-   },
-   {
     "name": "tongue",
     "img": "tongue",
-    "x": -118.14,
-    "y": -108.68,
+    "x": -41.34,
+    "y": -75.96,
     "ox": 0.12,
     "oy": 0.4,
     "parent": "hip",
+    "scale": 0.8,
     "idle": {
      "rot": 0.23800000000000002,
      "rotSpeed": 2.7,
@@ -7584,28 +7544,28 @@
  },
  "gilded-mimic": {
   "monster": "gilded-mimic",
-  "unit": 5.2,
+  "unit": 1.5,
   "hover": 0,
-  "height": 291,
-  "width": 364,
+  "height": 260,
+  "width": 266,
   "center": {
    "x": 0,
-   "y": -145.6
+   "y": -129.8
   },
   "radius": {
-   "x": 93.60000000000001,
-   "y": 93.60000000000001
+   "x": 90.0,
+   "y": 90.0
   },
   "parts": [
    {
     "name": "hip",
     "img": null,
-    "x": 0.0,
+    "x": 5.25,
     "y": 0.0,
     "ox": 0.5,
     "oy": 0.5,
     "idle": {
-     "y": 4.16,
+     "y": 4.68,
      "moveSpeed": 2.025
     }
    },
@@ -7613,11 +7573,11 @@
     "name": "glow",
     "img": "fx",
     "x": 0.0,
-    "y": -62.4,
+    "y": -137.1,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "scale": 1.2,
+    "scale": 0.8,
     "alpha": 0.5,
     "blend": "add",
     "noFlash": true,
@@ -7630,38 +7590,10 @@
     }
    },
    {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -111.8,
-    "y": -131.82,
-    "ox": 0.5,
-    "oy": 0.15,
-    "parent": "hip",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 2.16,
-     "phase": 0
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 111.8,
-    "y": -135.46,
-    "ox": 0.5,
-    "oy": 0.15,
-    "parent": "hip",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 2.16,
-     "phase": 3.141592653589793
-    }
-   },
-   {
     "name": "chest",
     "img": "chest",
     "x": 0.0,
-    "y": -57.2,
+    "y": -62.25,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
@@ -7675,12 +7607,12 @@
     "name": "teeth_lower",
     "img": "teeth_lower",
     "x": 0.0,
-    "y": -111.8,
+    "y": -113.7,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
     "idle": {
-     "y": 1.997,
+     "y": 2.246,
      "moveSpeed": 2.565,
      "phase": 0.8
     }
@@ -7688,8 +7620,8 @@
    {
     "name": "lid_hinge",
     "img": null,
-    "x": -91.0,
-    "y": -187.2,
+    "x": -103.2,
+    "y": -131.85,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
@@ -7702,8 +7634,8 @@
    {
     "name": "lid",
     "img": "lid",
-    "x": 91.0,
-    "y": -39.0,
+    "x": 103.2,
+    "y": -47.7,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "lid_hinge"
@@ -7711,24 +7643,25 @@
    {
     "name": "teeth_upper",
     "img": "teeth_upper",
-    "x": 91.0,
-    "y": 15.6,
+    "x": 103.2,
+    "y": -6.45,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "lid_hinge",
     "idle": {
-     "y": 1.664,
+     "y": 1.872,
      "moveSpeed": 2.565
     }
    },
    {
     "name": "tongue",
     "img": "tongue",
-    "x": -112.22,
-    "y": -91.52,
+    "x": -27.0,
+    "y": -76.24,
     "ox": 0.12,
     "oy": 0.4,
     "parent": "hip",
+    "scale": 0.7,
     "idle": {
      "rot": 0.23800000000000002,
      "rotSpeed": 2.7,
@@ -9863,24 +9796,24 @@
  },
  "mana-wraith": {
   "monster": "mana-wraith",
-  "unit": 3.8,
+  "unit": 1.4,
   "hover": 36,
-  "height": 369,
-  "width": 357,
+  "height": 367,
+  "width": 238,
   "center": {
    "x": 0,
-   "y": -184.3
+   "y": -183.4
   },
   "radius": {
-   "x": 87.39999999999999,
-   "y": 121.6
+   "x": 84.0,
+   "y": 118.99999999999999
   },
   "parts": [
    {
     "name": "hip",
     "img": null,
-    "x": 0.0,
-    "y": -228.0,
+    "x": 5.6,
+    "y": 0.0,
     "ox": 0.5,
     "oy": 0.5,
     "idle": {
@@ -9891,14 +9824,14 @@
    },
    {
     "name": "mana_pool",
-    "img": "fx",
+    "img": "pool",
     "x": 0.0,
-    "y": 182.4,
+    "y": -5.6,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
     "scale": 1.5,
-    "alpha": 0.8,
+    "alpha": 0.85,
     "blend": "add",
     "noFlash": true,
     "idle": {
@@ -9910,38 +9843,16 @@
     }
    },
    {
-    "name": "ring_halo",
-    "img": "ring",
+    "name": "tail_c",
+    "img": "tail_c",
     "x": 0.0,
-    "y": 7.6,
+    "y": -88.2,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "scale": 1.5,
-    "alpha": 0.8,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "rot": 0.136,
-     "rotSpeed": 1.35,
-     "sx": 0.13,
-     "sy": 0.20800000000000002,
-     "scaleSpeed": 1.89
-    }
-   },
-   {
-    "name": "tail_c",
-    "img": "tail",
-    "x": 0.0,
-    "y": 129.2,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "hip",
-    "rotation": 0.1,
-    "scale": 0.8,
     "alpha": 0.85,
     "idle": {
-     "rot": 0.17,
+     "rot": 0.136,
      "rotSpeed": 1.62,
      "phase": 2.4,
      "sx": 0.078,
@@ -9950,14 +9861,12 @@
    },
    {
     "name": "tail_b",
-    "img": "tail",
-    "x": 0.0,
-    "y": 95.0,
+    "img": "tail_b",
+    "x": -72.8,
+    "y": -88.2,
     "ox": 0.5,
-    "oy": 0.1,
+    "oy": 0.5,
     "parent": "hip",
-    "scale": 0.9,
-    "flipX": true,
     "alpha": 0.9,
     "idle": {
      "rot": 0.17,
@@ -9970,11 +9879,12 @@
    {
     "name": "tail_a",
     "img": "tail",
-    "x": 0.0,
-    "y": 53.2,
+    "x": 72.8,
+    "y": -88.2,
     "ox": 0.5,
-    "oy": 0.1,
+    "oy": 0.5,
     "parent": "hip",
+    "flipX": true,
     "idle": {
      "rot": 0.136,
      "rotSpeed": 1.485,
@@ -9984,38 +9894,46 @@
     }
    },
    {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -70.11,
-    "y": -47.12,
-    "ox": 0.85,
-    "oy": 0.1,
+    "name": "ring_halo",
+    "img": "ring",
+    "x": 0.0,
+    "y": -220.5,
+    "ox": 0.5,
+    "oy": 0.5,
     "parent": "hip",
+    "scale": 1.7,
+    "alpha": 0.8,
+    "blend": "add",
+    "noFlash": true,
     "idle": {
      "rot": 0.136,
-     "rotSpeed": 1.89,
-     "phase": -0.8
+     "rotSpeed": 1.35,
+     "sx": 0.13,
+     "sy": 0.20800000000000002,
+     "scaleSpeed": 1.89
     }
    },
    {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 67.45,
-    "y": -45.6,
-    "ox": 0.15000000000000002,
+    "name": "cloak",
+    "img": "cloak",
+    "x": 0.0,
+    "y": -172.76,
+    "ox": 0.5,
     "oy": 0.1,
     "parent": "hip",
     "idle": {
-     "rot": 0.136,
-     "rotSpeed": 1.89,
-     "phase": 0.8
+     "sx": 0.031200000000000002,
+     "sy": 0.026000000000000002,
+     "scaleSpeed": 1.755,
+     "rot": 0.034,
+     "rotSpeed": 1.35
     }
    },
    {
     "name": "torso",
     "img": "torso",
     "x": 0.0,
-    "y": 36.48,
+    "y": -167.3,
     "ox": 0.5,
     "oy": 0.9,
     "parent": "hip",
@@ -10025,20 +9943,125 @@
      "scaleSpeed": 2.025,
      "rot": 0.068,
      "rotSpeed": 1.485,
-     "x": 19.456,
+     "x": 7.168,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
    },
    {
+    "name": "core",
+    "img": "core",
+    "x": 0.0,
+    "y": -200.9,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "hip",
+    "scale": 0.7,
+    "blend": "add",
+    "noFlash": true,
+    "idle": {
+     "alpha": 0.2,
+     "alphaSpeed": 2.2,
+     "sx": 0.13,
+     "sy": 0.13,
+     "scaleSpeed": 2.97
+    }
+   },
+   {
+    "name": "chain",
+    "img": "chain",
+    "x": 0.0,
+    "y": -162.4,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "hip",
+    "scale": 0.8,
+    "noFlash": true
+   },
+   {
+    "name": "arm_l",
+    "img": "arm_l",
+    "x": -44.38,
+    "y": -240.41,
+    "ox": 0.7,
+    "oy": 0.1,
+    "parent": "hip",
+    "idle": {
+     "rot": 0.136,
+     "rotSpeed": 1.89,
+     "phase": -0.8
+    }
+   },
+   {
+    "name": "hand_l",
+    "img": "hand_l",
+    "x": -15.12,
+    "y": 97.02,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "arm_l",
+    "idle": {
+     "rot": 0.17,
+     "rotSpeed": 2.43,
+     "phase": -0.4
+    }
+   },
+   {
+    "name": "shoulder_l",
+    "img": "shoulder_l",
+    "x": -59.5,
+    "y": -233.8,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "hip",
+    "scale": 0.8
+   },
+   {
+    "name": "arm_r",
+    "img": "arm_r",
+    "x": 44.1,
+    "y": -240.38,
+    "ox": 0.3,
+    "oy": 0.1,
+    "parent": "hip",
+    "idle": {
+     "rot": 0.136,
+     "rotSpeed": 1.89,
+     "phase": 0.8
+    }
+   },
+   {
+    "name": "hand_r",
+    "img": "hand_r",
+    "x": 15.4,
+    "y": 97.86,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "arm_r",
+    "idle": {
+     "rot": 0.17,
+     "rotSpeed": 2.43,
+     "phase": 0.4
+    }
+   },
+   {
+    "name": "shoulder_r",
+    "img": "shoulder_r",
+    "x": 59.5,
+    "y": -233.8,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "hip",
+    "scale": 0.8
+   },
+   {
     "name": "head",
     "img": "head",
     "x": 0.0,
-    "y": -54.62,
+    "y": -264.88,
     "ox": 0.5,
     "oy": 0.8,
     "parent": "hip",
-    "scale": 1.15,
     "idle": {
      "rot": 0.068,
      "rotSpeed": 1.35,
@@ -10047,14 +10070,25 @@
     }
    },
    {
+    "name": "face",
+    "img": "face",
+    "x": 0.0,
+    "y": -29.82,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "head",
+    "scale": 0.7,
+    "noFlash": true
+   },
+   {
     "name": "orb_0",
     "img": "orb_a",
     "x": 0.0,
-    "y": -7.6,
+    "y": -209.3,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "scale": 1.1,
+    "scale": 1.6,
     "blend": "add",
     "noFlash": true,
     "idle": {
@@ -10070,11 +10104,11 @@
     "name": "orb_1",
     "img": "orb_b",
     "x": 0.0,
-    "y": -7.6,
+    "y": -209.3,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "scale": 1.1,
+    "scale": 1.6,
     "blend": "add",
     "noFlash": true,
     "idle": {
@@ -10088,13 +10122,13 @@
    },
    {
     "name": "orb_2",
-    "img": "orb_c",
+    "img": "orb_a",
     "x": 0.0,
-    "y": -7.6,
+    "y": -209.3,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "scale": 1.1,
+    "scale": 1.6,
     "blend": "add",
     "noFlash": true,
     "idle": {
@@ -11307,24 +11341,24 @@
  },
  "rift-walker": {
   "monster": "rift-walker",
-  "unit": 3.8,
+  "unit": 1.4,
   "hover": 34,
-  "height": 380,
-  "width": 395,
+  "height": 388,
+  "width": 363,
   "center": {
    "x": 0,
-   "y": -190.0
+   "y": -193.9
   },
   "radius": {
-   "x": 98.8,
-   "y": 121.6
+   "x": 86.8,
+   "y": 106.39999999999999
   },
   "parts": [
    {
     "name": "hip",
     "img": null,
-    "x": 0.0,
-    "y": -190.0,
+    "x": 7.7,
+    "y": 0.0,
     "ox": 0.5,
     "oy": 0.5,
     "idle": {
@@ -11335,13 +11369,12 @@
    },
    {
     "name": "floor_rift",
-    "img": "fx",
+    "img": "floor",
     "x": 0.0,
-    "y": 174.8,
+    "y": -2.8,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "scale": 1.5,
     "alpha": 0.85,
     "blend": "add",
     "noFlash": true,
@@ -11357,7 +11390,7 @@
     "name": "cloak",
     "img": "cloak",
     "x": 0.0,
-    "y": 67.26,
+    "y": -252.42,
     "ox": 0.5,
     "oy": 0.05,
     "parent": "hip",
@@ -11373,7 +11406,7 @@
     "name": "lower",
     "img": "lower",
     "x": 0.0,
-    "y": -8.36,
+    "y": -152.46,
     "ox": 0.5,
     "oy": 0.1,
     "parent": "hip",
@@ -11386,11 +11419,12 @@
    {
     "name": "arm_l",
     "img": "arm_l",
-    "x": -87.78,
-    "y": -85.12,
-    "ox": 0.85,
+    "x": -51.69,
+    "y": -242.2,
+    "ox": 0.7,
     "oy": 0.1,
     "parent": "hip",
+    "scale": 0.8,
     "idle": {
      "rot": 0.102,
      "rotSpeed": 1.89,
@@ -11400,9 +11434,9 @@
    {
     "name": "arm_r",
     "img": "arm_r",
-    "x": 86.45,
-    "y": -86.64,
-    "ox": 0.15000000000000002,
+    "x": 65.24,
+    "y": -244.86,
+    "ox": 0.3,
     "oy": 0.1,
     "parent": "hip",
     "idle": {
@@ -11415,7 +11449,7 @@
     "name": "torso",
     "img": "torso",
     "x": 0.0,
-    "y": -6.08,
+    "y": -151.48,
     "ox": 0.5,
     "oy": 0.9,
     "parent": "hip",
@@ -11425,7 +11459,7 @@
      "scaleSpeed": 2.025,
      "rot": 0.068,
      "rotSpeed": 1.485,
-     "x": 19.456,
+     "x": 7.168,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
@@ -11434,12 +11468,12 @@
     "name": "rift_ring",
     "img": "ring",
     "x": 0.0,
-    "y": -41.8,
+    "y": -214.2,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "scale": 0.85,
-    "alpha": 0.95,
+    "alpha": 0.9,
+    "blend": "add",
     "noFlash": true,
     "idle": {
      "spin": 0.7,
@@ -11449,10 +11483,30 @@
     }
    },
    {
+    "name": "shoulder_l",
+    "img": "shoulder_l",
+    "x": -68.6,
+    "y": -273.0,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "hip",
+    "scale": 0.9
+   },
+   {
+    "name": "shoulder_r",
+    "img": "shoulder_r",
+    "x": 68.6,
+    "y": -273.0,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "hip",
+    "scale": 0.9
+   },
+   {
     "name": "head",
     "img": "head",
     "x": 0.0,
-    "y": -104.88,
+    "y": -291.48,
     "ox": 0.5,
     "oy": 0.8,
     "parent": "hip",
@@ -11461,6 +11515,39 @@
      "rotSpeed": 1.35,
      "y": 3.648,
      "moveSpeed": 2.025
+    }
+   },
+   {
+    "name": "shard_a",
+    "img": "shard_a",
+    "x": -155.4,
+    "y": -320.6,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "hip",
+    "noFlash": true,
+    "idle": {
+     "y": 24.32,
+     "moveSpeed": 1.755,
+     "rot": 0.272,
+     "rotSpeed": 1.485
+    }
+   },
+   {
+    "name": "shard_b",
+    "img": "shard_b",
+    "x": 148.4,
+    "y": -278.6,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "hip",
+    "noFlash": true,
+    "idle": {
+     "y": 24.32,
+     "moveSpeed": 2.295,
+     "rot": 0.272,
+     "rotSpeed": 1.89,
+     "phase": 1.3
     }
    }
   ]
@@ -15438,24 +15525,24 @@
  },
  "time-phantom": {
   "monster": "time-phantom",
-  "unit": 3.6,
+  "unit": 1.0,
   "hover": 36,
-  "height": 414,
-  "width": 389,
+  "height": 429,
+  "width": 289,
   "center": {
    "x": 0,
-   "y": -207.0
+   "y": -214.5
   },
   "radius": {
-   "x": 97.2,
-   "y": 133.20000000000002
+   "x": 92.0,
+   "y": 120.0
   },
   "parts": [
    {
     "name": "hip",
     "img": null,
-    "x": 0.0,
-    "y": -216.0,
+    "x": 3.5,
+    "y": 0.0,
     "ox": 0.5,
     "oy": 0.5,
     "idle": {
@@ -15468,12 +15555,12 @@
     "name": "aura",
     "img": "fx",
     "x": 0.0,
-    "y": -36.0,
+    "y": -267.5,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "scale": 2.0,
-    "alpha": 0.6,
+    "scale": 1.8,
+    "alpha": 0.55,
     "blend": "add",
     "noFlash": true,
     "idle": {
@@ -15488,11 +15575,11 @@
     "name": "clock_ring",
     "img": "ring",
     "x": 0.0,
-    "y": -14.4,
+    "y": -299.0,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "scale": 1.25,
+    "scale": 1.9,
     "alpha": 0.95,
     "noFlash": true,
     "idle": {
@@ -15506,10 +15593,10 @@
    {
     "name": "tail_b",
     "img": "tail",
-    "x": 0.0,
-    "y": 103.82,
+    "x": 82.0,
+    "y": -176.0,
     "ox": 0.5,
-    "oy": 0.1,
+    "oy": 0.5,
     "parent": "hip",
     "scale": 0.9,
     "flipX": true,
@@ -15525,10 +15612,10 @@
    {
     "name": "tail_a",
     "img": "tail",
-    "x": 0.0,
-    "y": 63.36,
+    "x": -82.0,
+    "y": -196.0,
     "ox": 0.5,
-    "oy": 0.1,
+    "oy": 0.5,
     "parent": "hip",
     "idle": {
      "rot": 0.136,
@@ -15539,11 +15626,57 @@
     }
    },
    {
+    "name": "cape_l",
+    "img": "cape_l",
+    "x": -58.5,
+    "y": -301.0,
+    "ox": 0.5,
+    "oy": 0.05,
+    "parent": "hip",
+    "idle": {
+     "rot": 0.102,
+     "rotSpeed": 1.62,
+     "phase": -0.9,
+     "sy": 0.052000000000000005,
+     "scaleSpeed": 1.89
+    }
+   },
+   {
+    "name": "cape_r",
+    "img": "cape_r",
+    "x": 58.5,
+    "y": -301.0,
+    "ox": 0.5,
+    "oy": 0.05,
+    "parent": "hip",
+    "idle": {
+     "rot": 0.102,
+     "rotSpeed": 1.62,
+     "phase": 0.9,
+     "sy": 0.052000000000000005,
+     "scaleSpeed": 1.89
+    }
+   },
+   {
+    "name": "lower",
+    "img": "lower",
+    "x": 0.0,
+    "y": -123.0,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "hip",
+    "idle": {
+     "sx": 0.031200000000000002,
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755
+    }
+   },
+   {
     "name": "arm_l",
     "img": "arm_l",
-    "x": -85.5,
-    "y": -41.76,
-    "ox": 0.85,
+    "x": -24.5,
+    "y": -301.0,
+    "ox": 0.75,
     "oy": 0.1,
     "parent": "hip",
     "idle": {
@@ -15555,9 +15688,9 @@
    {
     "name": "arm_r",
     "img": "arm_r",
-    "x": 82.98,
-    "y": -43.2,
-    "ox": 0.15000000000000002,
+    "x": 32.0,
+    "y": -301.0,
+    "ox": 0.25,
     "oy": 0.1,
     "parent": "hip",
     "idle": {
@@ -15570,7 +15703,7 @@
     "name": "torso",
     "img": "torso",
     "x": 0.0,
-    "y": 21.6,
+    "y": -218.3,
     "ox": 0.5,
     "oy": 0.9,
     "parent": "hip",
@@ -15580,7 +15713,7 @@
      "scaleSpeed": 2.025,
      "rot": 0.068,
      "rotSpeed": 1.485,
-     "x": 18.432,
+     "x": 5.12,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
@@ -15589,46 +15722,30 @@
     "name": "head",
     "img": "head",
     "x": 0.0,
-    "y": -81.0,
+    "y": -327.6,
     "ox": 0.5,
     "oy": 0.8,
     "parent": "hip",
     "idle": {
      "rot": 0.068,
      "rotSpeed": 1.35,
-     "y": 3.456,
+     "y": 3.2,
      "moveSpeed": 2.025
     }
    },
    {
-    "name": "halo",
-    "img": "ring",
+    "name": "gear",
+    "img": "gear",
     "x": 0.0,
-    "y": -165.6,
+    "y": -255.2,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "scale": 0.5,
+    "scale": 0.8,
     "noFlash": true,
     "idle": {
-     "sx": 0.10400000000000001,
-     "scaleSpeed": 2.16,
-     "y": 3.456,
-     "moveSpeed": 2.025
-    }
-   },
-   {
-    "name": "hourglass",
-    "img": "hourglass",
-    "x": 136.8,
-    "y": 36.0,
-    "ox": 0.5,
-    "oy": 0.5,
-    "parent": "hip",
-    "noFlash": true,
-    "idle": {
-     "orbitRx": 18.0,
-     "orbitRy": 28.8,
+     "orbitRx": 60,
+     "orbitRy": 22,
      "orbitSpeed": 1.0,
      "rot": 0.408,
      "rotSpeed": 2.16
@@ -15978,24 +16095,24 @@
  },
  "vault-keeper": {
   "monster": "vault-keeper",
-  "unit": 3.8,
+  "unit": 1.3,
   "hover": 20,
-  "height": 312,
-  "width": 399,
+  "height": 304,
+  "width": 292,
   "center": {
    "x": 0,
-   "y": -155.8
+   "y": -152.1
   },
   "radius": {
-   "x": 98.8,
-   "y": 102.6
+   "x": 91.0,
+   "y": 93.60000000000001
   },
   "parts": [
    {
     "name": "hip",
     "img": null,
-    "x": -13.3,
-    "y": -152.0,
+    "x": -16.25,
+    "y": 0.0,
     "ox": 0.5,
     "oy": 0.5,
     "idle": {
@@ -16004,10 +16121,30 @@
     }
    },
    {
+    "name": "aura",
+    "img": "fx",
+    "x": 0.0,
+    "y": -185.9,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "hip",
+    "scale": 1.8,
+    "alpha": 0.4,
+    "blend": "add",
+    "noFlash": true,
+    "idle": {
+     "alpha": 0.15,
+     "alphaSpeed": 1.8,
+     "sx": 0.13,
+     "sy": 0.13,
+     "scaleSpeed": 2.43
+    }
+   },
+   {
     "name": "cape",
     "img": "cape",
     "x": 0.0,
-    "y": -67.07,
+    "y": -193.63,
     "ox": 0.5,
     "oy": 0.05,
     "parent": "hip",
@@ -16022,8 +16159,8 @@
    {
     "name": "leg_l",
     "img": "leg_l",
-    "x": -30.4,
-    "y": 32.68,
+    "x": -46.8,
+    "y": -153.4,
     "ox": 0.5,
     "oy": 0.1,
     "parent": "hip",
@@ -16034,10 +16171,19 @@
     }
    },
    {
+    "name": "foot_l",
+    "img": "foot_l",
+    "x": -49.4,
+    "y": -33.15,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "hip"
+   },
+   {
     "name": "leg_r",
     "img": "leg_r",
-    "x": 30.4,
-    "y": 34.2,
+    "x": 46.8,
+    "y": -153.92,
     "ox": 0.5,
     "oy": 0.1,
     "parent": "hip",
@@ -16048,11 +16194,20 @@
     }
    },
    {
+    "name": "foot_r",
+    "img": "foot_r",
+    "x": 49.4,
+    "y": -33.15,
+    "ox": 0.5,
+    "oy": 0.5,
+    "parent": "hip"
+   },
+   {
     "name": "arm_l",
     "img": "arm_l",
-    "x": -69.92,
-    "y": -102.6,
-    "ox": 0.85,
+    "x": -62.92,
+    "y": -210.73,
+    "ox": 0.7,
     "oy": 0.1,
     "parent": "hip",
     "idle": {
@@ -16064,9 +16219,9 @@
    {
     "name": "arm_r",
     "img": "arm_r",
-    "x": 67.26,
-    "y": -105.64,
-    "ox": 0.15000000000000002,
+    "x": 64.74,
+    "y": -210.21,
+    "ox": 0.3,
     "oy": 0.1,
     "parent": "hip",
     "idle": {
@@ -16079,7 +16234,7 @@
     "name": "torso",
     "img": "torso",
     "x": 0.0,
-    "y": 12.16,
+    "y": -146.38,
     "ox": 0.5,
     "oy": 0.9,
     "parent": "hip",
@@ -16089,34 +16244,35 @@
      "scaleSpeed": 2.025,
      "rot": 0.068,
      "rotSpeed": 1.485,
-     "x": 19.456,
+     "x": 6.656,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
    },
    {
-    "name": "crystal",
-    "img": "crystal",
-    "x": 0.0,
-    "y": -19.0,
+    "name": "key",
+    "img": "key",
+    "x": 114.4,
+    "y": -126.1,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "scale": 0.55,
+    "rotation": 0.25,
+    "scale": 0.7,
     "noFlash": true,
     "idle": {
-     "sx": 0.078,
-     "sy": 0.078,
-     "scaleSpeed": 2.7,
-     "y": 3.648,
-     "moveSpeed": 2.43
+     "rot": 0.17,
+     "rotSpeed": 2.025,
+     "y": 8.512,
+     "moveSpeed": 1.89,
+     "phase": 1.2
     }
    },
    {
     "name": "head",
     "img": "head",
     "x": 0.0,
-    "y": -86.64,
+    "y": -234.52,
     "ox": 0.5,
     "oy": 0.8,
     "parent": "hip",
@@ -16128,22 +16284,21 @@
     }
    },
    {
-    "name": "key",
-    "img": "key",
-    "x": 152.0,
-    "y": 60.8,
+    "name": "crystal",
+    "img": "crystal",
+    "x": 102.7,
+    "y": -271.7,
     "ox": 0.5,
     "oy": 0.5,
     "parent": "hip",
-    "rotation": 0.5,
-    "scale": 0.65,
+    "scale": 0.6,
     "noFlash": true,
     "idle": {
-     "rot": 0.17,
-     "rotSpeed": 2.025,
-     "y": 8.512,
-     "moveSpeed": 1.89,
-     "phase": 1.2
+     "sx": 0.078,
+     "sy": 0.078,
+     "scaleSpeed": 2.7,
+     "y": 18.24,
+     "moveSpeed": 2.43
     }
    }
   ]

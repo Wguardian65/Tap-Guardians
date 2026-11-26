@@ -52,6 +52,9 @@ EXTRA_CLEAR['geode-beast'] = [
 # part name -> component numbers (see segment()). A "n@x0,y0,x1,y1" entry keeps only that window of component n.
 BACKGROUND = {}
 
+# Sheets whose labels are separate components (never listed in PARTS), so plate erasing is skipped.
+RAW_SHEETS = set()
+
 PARTS = {
     'corrupted-treant': {
         'head': ['0'], 'torso': ['2'], 'upper_arm_l': ['3'], 'upper_arm_r': ['4'], 'forearm_l': ['5'], 'forearm_r': ['8'],
@@ -217,7 +220,7 @@ def segment(arr):
     return lab, comps
 
 
-def key_background(arr, ref=None, tol=None, large=None):
+def key_background(arr, ref=None, tol=None, large=None, fringe=0, fringe_min=222):
     """Makes the page around a sheet transparent. Semi-transparent pages are composited onto white first, so the
     colour the artist saw is the one keyed. The page colour is the most common colour on the sheet, unless a sheet
     overrides it. Page-coloured regions that touch the edge or are large are removed; small highlights or shading
@@ -245,13 +248,19 @@ def key_background(arr, ref=None, tol=None, large=None):
     drop = [i + 1 for i, size in enumerate(sizes) if size >= large or (i + 1) in edge]
     out = arr.copy()
     out[np.isin(lab, drop), 3] = 0
+    for _ in range(fringe):
+        solid = out[:, :, 3] > 0
+        light = (out[:, :, :3].min(axis=2) >= fringe_min) & ((out[:, :, :3].max(axis=2).astype(int) - out[:, :, :3].min(axis=2)) <= 30)
+        edge = solid & ~ndi.binary_erosion(solid, structure=np.ones((3, 3)))
+        out[edge & light, 3] = 0
     return out
 
 
 def load(name):
     arr = np.array(Image.open(SHEETS / f'{name}.png').convert('RGBA'))
     arr = key_background(arr, **BACKGROUND.get(name, {}))
-    arr = erase_plates(name, arr)
+    if name not in RAW_SHEETS:
+        arr = erase_plates(name, arr)
     lab, comps = segment(arr)
     return arr, lab, comps
 
@@ -330,9 +339,25 @@ def annotate(name):
     print(out, len(comps), 'components')
 
 
+GLOWS = {}
+
+
+def glow(rgb, size):
+    """A soft radial glow sprite, used where a sheet has no usable light effect."""
+    yy, xx = np.mgrid[0:size, 0:size]
+    r = np.hypot(xx - (size - 1) / 2, yy - (size - 1) / 2) / (size / 2)
+    a = np.clip(1 - r, 0, 1) ** 1.6
+    out = np.zeros((size, size, 4), np.uint8)
+    out[:, :, :3] = rgb
+    out[:, :, 3] = (a * 255).astype(np.uint8)
+    return Image.fromarray(out)
+
+
 def build(name):
     arr, lab, comps = load(name)
     images = {part: cut(arr, lab, comps, spec) for part, spec in PARTS[name].items()}
+    for part, (rgb, size) in GLOWS.get(name, {}).items():
+        images[part] = glow(rgb, size)
     atlas, frames = pack(images)
     OUT.mkdir(parents=True, exist_ok=True)
     atlas.save(OUT / f'{name}.png', optimize=True)
@@ -352,6 +377,10 @@ def _load_specs():
         PARTS[mod.MONSTER] = mod.PARTS
         if hasattr(mod, 'BACKGROUND'):
             BACKGROUND[mod.MONSTER] = mod.BACKGROUND
+        if hasattr(mod, 'GLOWS'):
+            GLOWS[mod.MONSTER] = mod.GLOWS
+        if getattr(mod, 'RAW', False):
+            RAW_SHEETS.add(mod.MONSTER)
         for attr in ('EXTRA_CLEAR', 'NO_PLATE', 'PLATE_FILL'):
             if hasattr(mod, attr):
                 globals()[attr][mod.MONSTER] = getattr(mod, attr)

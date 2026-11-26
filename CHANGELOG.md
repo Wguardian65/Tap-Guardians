@@ -2,6 +2,26 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.24.3] — 2026-11-26 — Sharper special monsters
+
+### Changed
+
+- Replaced the art for the Gilded Mimic, Crystal Mimic, Time Phantom, Mana Wraith, Vault Keeper and Rift Walker
+  with the new high-resolution sheets. The old ones were small and blurry; the new parts are about three times
+  the resolution and are posed as fresh animated rigs (breathing, swaying capes and tails, orbiting gears,
+  orbs and shards, pulsing glows).
+- On-screen size and hitboxes are kept close to the old monsters. The Crystal Mimic now has one wide maw instead of
+  two stacked ones, matching the new sheet.
+- The development-only art gallery has a new `?gallery=special` view that shows all six special monsters.
+
+## [0.24.2] — 2026-11-26 — Asset hygiene
+
+### Changed
+
+- Moved the old Shatterborn prototype's image assets to branch `cursor/legacy-assets-26d7`; the prototype code stays in `legacy/`.
+- Re-saved the shipped images as plain pixel data only (pixels unchanged) and added a test that every shipped
+  image is valid, under 2 MB, and carries no embedded text or metadata.
+
 ## [0.24.1] — 2026-11-26 — Trial freeze protection
 
 ### Fixed

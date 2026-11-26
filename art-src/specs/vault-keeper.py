@@ -1,6 +1,5 @@
 MONSTER = 'vault-keeper'
-BACKGROUND = {'ref': (17, 17, 28), 'tol': 24, 'large': 800}
-PARTS = {
-    'head': ['2@138,29,184,54'], 'torso': ['1@186,28,252,57'], 'arm_l': ['3'], 'arm_r': ['4'],
-    'leg_l': ['2@138,75,184,113'], 'leg_r': ['5'], 'cape': ['6'], 'crystal': ['8'], 'key': ['9'],
-}
+RAW = True
+BACKGROUND = {'ref': (252, 252, 252), 'tol': 14, 'large': 12, 'fringe': 3}
+PARTS = {'head': ['2'], 'torso': ['8'], 'arm_l': ['11'], 'arm_r': ['12'], 'leg_l': ['13'], 'leg_r': ['14'], 'foot_l': ['23'], 'foot_r': ['24'], 'cape': ['21'], 'crystal': ['34'], 'key': ['33']}
+GLOWS = {'fx': ((200, 120, 255), 220)}

@@ -15,7 +15,8 @@
 - Preserve working features and established names (Guardian, Realm Crystals, Ancient Shards,
   Guardian Paths, Ancient Relics, and so on).
 - Inspect the repository before changing it. Avoid destructive changes. `legacy/shatterborn` is an
-  older prototype kept for reference; do not delete it without the user's approval.
+  older prototype kept for reference; do not delete it without the user's approval. Its image assets
+  were moved to branch `cursor/legacy-assets-26d7` to keep the shipped tree small and fully scannable.
 
 ## Code rules
 

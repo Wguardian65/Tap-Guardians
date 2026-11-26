@@ -1,6 +1,5 @@
 MONSTER = 'gilded-mimic'
-BACKGROUND = {'ref': (19, 18, 24), 'tol': 24, 'large': 800}
-PARTS = {
-    'lid': ['3'], 'chest': ['5'], 'teeth_upper': ['6'], 'teeth_lower': ['7'],
-    'tongue': ['8'], 'leg_l': ['11@218,76,262,110'], 'leg_r': ['12'], 'fx': ['14'],
-}
+RAW = True
+BACKGROUND = {'ref': (252, 252, 252), 'tol': 14, 'large': 12, 'fringe': 3}
+PARTS = {'lid': ['2'], 'chest': ['11'], 'teeth_upper': ['3'], 'teeth_lower': ['7'], 'tongue': ['8']}
+GLOWS = {'fx': ((255, 190, 70), 160)}

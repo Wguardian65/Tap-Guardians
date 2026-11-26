@@ -124,7 +124,7 @@ src/
   ui/           HTML/CSS interface layer
 tests/unit/     Vitest
 tests/e2e/      Playwright
-legacy/         the earlier "Shatterborn" prototype, kept for reference (not built)
+legacy/         the earlier "Shatterborn" prototype code, kept for reference (not built); its image assets live on branch cursor/legacy-assets-26d7
 ```
 
 More detail: [`ARCHITECTURE.md`](ARCHITECTURE.md). Asset sources and licences:

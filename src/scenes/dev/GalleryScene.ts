@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { getMonsterDef } from '../../content/monsters';
-import { getSpecialDef, specialArtDef } from '../../content/specials';
+import { RANDOM_SPECIAL_KINDS, getSpecialDef, specialArtDef } from '../../content/specials';
 import type { MonsterDef } from '../../content/types';
 import { REALMS } from '../../content/realms';
 import { CHARACTERS, getCharacter } from '../../content/characters';
@@ -35,15 +35,20 @@ export class GalleryScene extends Phaser.Scene {
     this.cameras.main.setOrigin(0, 0).setZoom(rs).setBackgroundColor('#1a1426');
     const params = new URLSearchParams(location.search);
     const mimic = params.get('gallery') === 'mimic';
+    const specials = params.get('gallery') === 'special';
     const realm = REALMS[Math.max(0, Math.min(REALMS.length - 1, Number(params.get('gallery')) || 0))];
     const mimicDef = getSpecialDef('mimicChest');
-    const defs: MonsterDef[] =
-      mimic && mimicDef
+    const defs: MonsterDef[] = specials
+      ? RANDOM_SPECIAL_KINDS.flatMap((k) => {
+          const sd = getSpecialDef(k);
+          return sd ? [{ ...specialArtDef(getMonsterDef(REALMS[0].monsters[0]), sd), name: sd.name }] : [];
+        })
+      : mimic && mimicDef
         ? REALMS.map((r) => ({ ...specialArtDef(getMonsterDef(r.monsters[0]), mimicDef), name: `${r.name} Mimic` }))
         : [...realm.monsters, realm.boss].map((id) => getMonsterDef(id));
     const w = 720;
     const h = this.scale.height / rs;
-    this.add.text(20, 16, `${mimic ? 'Mimic Chests' : realm.name} — monster art gallery`, { fontFamily: 'Cinzel', fontSize: '26px', color: '#ffe39a' }).setResolution(rs);
+    this.add.text(20, 16, `${specials ? 'Special Monsters' : mimic ? 'Mimic Chests' : realm.name} — monster art gallery`, { fontFamily: 'Cinzel', fontSize: '26px', color: '#ffe39a' }).setResolution(rs);
     const cols = 2;
     const rows = Math.ceil(defs.length / cols);
     const cellW = w / cols;

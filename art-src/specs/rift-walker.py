@@ -1,6 +1,5 @@
 MONSTER = 'rift-walker'
-BACKGROUND = {'ref': (18, 16, 30), 'tol': 24, 'large': 800}
-PARTS = {
-    'head': ['2'], 'torso': ['3@215,22,270,57'], 'arm_l': ['4'], 'arm_r': ['5@320,22,366,57'], 'lower': ['6'],
-    'ring': ['7'], 'cloak': ['8'], 'fx': ['10'],
-}
+RAW = True
+BACKGROUND = {'ref': (252, 252, 252), 'tol': 14, 'large': 12, 'fringe': 3}
+PARTS = {'head': ['3'], 'torso': ['13'], 'arm_l': ['11'], 'arm_r': ['17'], 'shoulder_l': ['7'], 'shoulder_r': ['8'], 'cloak': ['15'], 'lower': ['18'], 'ring': ['34'], 'shard_a': ['22'], 'shard_b': ['25'], 'floor': ['21']}
+GLOWS = {}

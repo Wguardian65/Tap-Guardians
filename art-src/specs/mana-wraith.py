@@ -1,6 +1,5 @@
 MONSTER = 'mana-wraith'
-BACKGROUND = {'ref': (15, 17, 31), 'tol': 24, 'large': 800}
-PARTS = {
-    'head': ['0@168,28,210,56'], 'torso': ['1@218,28,262,57'], 'arm_l': ['2'], 'arm_r': ['3'],
-    'tail': ['4'], 'orb_a': ['6@228,80,250,101'], 'orb_b': ['6@250,72,266,91'], 'orb_c': ['6@249,93,258,102'], 'ring': ['8'], 'fx': ['9'],
-}
+RAW = True
+BACKGROUND = {'ref': (252, 252, 252), 'tol': 14, 'large': 12, 'fringe': 3}
+PARTS = {'head': ['2'], 'face': ['3'], 'torso': ['16'], 'core': ['12'], 'shoulder_l': ['4'], 'shoulder_r': ['5'], 'arm_l': ['8'], 'arm_r': ['9'], 'hand_l': ['17'], 'hand_r': ['18'], 'cloak': ['7'], 'tail': ['13'], 'tail_b': ['14'], 'tail_c': ['15'], 'ring': ['25'], 'chain': ['10'], 'orb_a': ['46'], 'orb_b': ['47'], 'pool': ['45']}
+GLOWS = {}
