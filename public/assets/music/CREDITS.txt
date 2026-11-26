@@ -1,0 +1,15 @@
+Recorded music used by the "Real recordings" music style.
+
+Every track below is dedicated to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+by its author on OpenGameArt.org. No attribution is required; it is given here out of courtesy.
+The files were re-encoded to Ogg Vorbis (quality 3) and their volume was lowered to a common loudness.
+Nothing else was changed.
+
+hope-orchestral-battle.ogg   "Hope (Orchestral battle music)"  MintoDog           https://opengameart.org/content/hopeorchestral-battle-music
+heavy-dungeon.ogg            "Heavy Dungeon"                   MintoDog           https://opengameart.org/content/heavy-dungeon
+heartfelt-battle.ogg         "Heartfelt Battle"                request            https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn
+the-final-battle.ogg         "The Final Battle"                skrjablin          https://opengameart.org/content/the-final-battle
+peaceful-ville.ogg           "peacefull ville"                 Bobjt              https://opengameart.org/content/peacefull-ville
+village-of-snow.ogg          "Village of Snow"                 zesona (Chris Murphy)  https://opengameart.org/content/village-of-snow
+magician-village.ogg         "Magician Village Loop"           beardalaxy         https://opengameart.org/content/magician-village-loop
+hot-springs-town.ogg         "Hot Springs Town"                Kistol             https://opengameart.org/content/hot-springs-town

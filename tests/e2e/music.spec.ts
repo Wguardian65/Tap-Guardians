@@ -35,8 +35,10 @@ test.describe('music', () => {
     });
   });
 
-  for (const style of ['realm', 'chiptune', 'calm', 'musicbox', 'orchestra', 'synthwave', 'lofi', 'organ']) {
+  for (const style of ['realm', 'chiptune', 'calm', 'musicbox', 'orchestra', 'synthwave', 'lofi', 'organ', 'recorded']) {
     test(`${style} is audible and never clips`, async ({ page }) => {
+      const loaded: number[] = [];
+      page.on('response', (r) => r.url().includes('/assets/music/') && loaded.push(r.status()));
       await openGame(page);
       await page.getByTestId('open-settings').click();
       await page.getByTestId(`music-style-${style}`).click();
@@ -55,12 +57,15 @@ test.describe('music', () => {
       }
       console.log(`LEVEL ${style} peak=${peak.toFixed(3)} avgRms=${(rmsSum / n).toFixed(4)}`);
       expect(peak).toBeLessThan(1);
+      if (style === 'recorded') expect(loaded).toContain(200);
       expect(rmsSum / n).toBeGreaterThan(0.002);
     });
   }
 
-  for (const [style, track] of [['orchestra', 'anthem'], ['synthwave', 'chase'], ['lofi', 'twilight'], ['organ', 'abyss'], ['realm', 'forge']]) {
+  for (const [style, track] of [['orchestra', 'anthem'], ['synthwave', 'chase'], ['lofi', 'twilight'], ['organ', 'abyss'], ['realm', 'forge'], ['recorded', 'hope-orchestral-battle'], ['recorded', 'peaceful-ville'], ['recorded', 'auto']]) {
     test(`track ${track} on ${style} is audible, never clips and is saved`, async ({ page }) => {
+      const loaded: number[] = [];
+      page.on('response', (r) => r.url().includes('/assets/music/') && loaded.push(r.status()));
       await openGame(page);
       await page.getByTestId('open-settings').click();
       await page.getByTestId(`music-style-${style}`).click();
@@ -81,6 +86,7 @@ test.describe('music', () => {
       }
       console.log(`LEVEL ${style}/${track} peak=${peak.toFixed(3)} avgRms=${(rmsSum / n).toFixed(4)}`);
       expect(peak).toBeLessThan(1);
+      if (style === 'recorded') expect(loaded).toContain(200);
       expect(rmsSum / n).toBeGreaterThan(0.002);
     });
   }

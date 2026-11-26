@@ -9,7 +9,8 @@ import type { GameController } from '../game/GameController';
 import type { OfflineReport } from '../simulation/GameSimulation';
 import type { Settings } from '../simulation/state';
 import { MUSIC_STYLES, VOICINGS, isMusicStyleId, isMusicTrackId } from '../audio/musicStyles';
-import { SONGS, SONG_IDS } from '../audio/songs';
+import { RECORDINGS, RECORDING_IDS, isRecordingId, type RecordingId } from '../audio/recordings';
+import { SONGS, SONG_IDS, isSongId, type SongId } from '../audio/songs';
 import { TAP_SOUNDS, isTapSound } from '../audio/tapSounds';
 import { ScreenOverlay } from './ScreenOverlay';
 import type { IconName } from './icons';
@@ -993,17 +994,27 @@ export class GameUI implements UiBridge {
     }
     setText(this.refs.musicStyleHint, MUSIC_STYLES.find((m) => m.id === s.musicStyle)?.hint ?? '');
     const track = this.refs.musicTrack as HTMLSelectElement;
-    track.value = s.musicTrack;
-    const plays = Boolean(VOICINGS[s.musicStyle].composed);
+    const recorded = s.musicStyle === 'recorded';
+    const plays = recorded || Boolean(VOICINGS[s.musicStyle].composed);
+    const mode = recorded ? 'recorded' : 'songs';
+    if (track.dataset.mode !== mode) {
+      track.dataset.mode = mode;
+      const ids: string[] = recorded ? RECORDING_IDS : SONG_IDS;
+      track.replaceChildren(
+        h('option', { value: 'auto' }, ['Follow the realm (default)']),
+        ...ids.map((id) => h('option', { value: id }, [recorded ? RECORDINGS[id as RecordingId].title : SONGS[id as SongId].name])),
+      );
+    }
+    const shown = [...track.options].some((o) => o.value === s.musicTrack) ? s.musicTrack : 'auto';
+    track.value = shown;
     track.disabled = !plays;
-    setText(
-      this.refs.musicTrackHint,
-      !plays
-        ? 'This style plays generated notes instead of songs. Choose another style to pick a track.'
-        : s.musicTrack === 'auto'
-          ? 'Each realm plays its own song. Pick one to hear it in every realm.'
-          : SONGS[s.musicTrack].hint,
-    );
+    let trackHint: string;
+    if (!plays) trackHint = 'This style plays generated notes instead of songs. Choose another style to pick a track.';
+    else if (isRecordingId(shown)) trackHint = `${RECORDINGS[shown].hint}. By ${RECORDINGS[shown].author}, CC0.`;
+    else if (isSongId(shown)) trackHint = SONGS[shown].hint;
+    else if (recorded) trackHint = 'Each realm plays its own recording, with battle music for bosses. Free CC0 tracks by independent composers.';
+    else trackHint = 'Each realm plays its own song. Pick one to hear it in every realm.';
+    setText(this.refs.musicTrackHint, trackHint);
     for (const btn of this.refs.tapSounds.querySelectorAll<HTMLButtonElement>('button')) {
       btn.setAttribute('aria-checked', String(btn.dataset.tapSound === s.tapSound));
     }

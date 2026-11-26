@@ -25,7 +25,7 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
   an Elder boss every 10 stages. The last stage of each realm (100, 200, 300 and so on) is a Realm Guardian: a
   larger, tougher "Ascendant" boss with 45 seconds on the clock that guarantees an egg and crystals. Beating
   it opens the next realm. After stage 1000 the realms repeat at higher difficulty.
-- Settings: music and effects volume, music style (realm themes, chiptune, orchestral, synthwave, lo-fi, cathedral organ, calm, music box), a track picker for 16 composed songs, coin sound switch, auto boss challenge, screen shake, reduced effects, damage
+- Settings: music and effects volume, music style (realm themes, chiptune, orchestral, synthwave, lo-fi, cathedral organ, calm, music box), a track picker for 16 composed songs, and a Real recordings style with 8 CC0 tracks, coin sound switch, auto boss challenge, screen shake, reduced effects, damage
   numbers, number format (letters `1.5aa` or scientific `1.5e33`), manual save and a full account reset
   (Danger zone, with a confirmation) that wipes everything and starts a new Guardian.
 - Progress saves automatically on this device (every 15 seconds, after purchases, stage changes and

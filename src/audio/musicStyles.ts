@@ -1,16 +1,17 @@
 /**
- * Music styles. All of them are played by the same original Web Audio synthesizer, so none of them
- * uses a recording, a sample or a third-party tune: there is nothing to license or attribute.
+ * Music styles. All of them except 'recorded' are played by the original Web Audio synthesizer, so they use no
+ * recording, sample or third-party tune. 'recorded' plays the CC0 tracks listed in recordings.ts.
  */
+import { isRecordingId, type RecordingId } from './recordings';
 import { isSongId, type SongId } from './songs';
 
 /** 'auto' follows the realm; any song id plays that song everywhere. */
-export type MusicTrackId = 'auto' | SongId;
+export type MusicTrackId = 'auto' | SongId | RecordingId;
 
 export const DEFAULT_MUSIC_TRACK: MusicTrackId = 'auto';
 
 export function isMusicTrackId(v: unknown): v is MusicTrackId {
-  return v === 'auto' || isSongId(v);
+  return v === 'auto' || isSongId(v) || isRecordingId(v);
 }
 
 /** How the composed songs are voiced: the instrument set that plays the lead, bass and drums. */
@@ -52,6 +53,7 @@ export const MUSIC_STYLES = [
   { id: 'synthwave', label: 'Synthwave', hint: 'Bright saw leads, pulsing bass and punchy drums' },
   { id: 'lofi', label: 'Lo-fi chill', hint: 'Soft electric piano, a laid-back swing and mellow drums' },
   { id: 'organ', label: 'Cathedral', hint: 'A pipe organ with a deep pedal bass and slow drums' },
+  { id: 'recorded', label: 'Real recordings', hint: 'Eight free-to-use (CC0) tracks by independent composers, with battle music for bosses' },
 ] as const;
 
 export type MusicStyleId = (typeof MUSIC_STYLES)[number]['id'];
@@ -94,6 +96,21 @@ export const VOICINGS: Record<MusicStyleId, MusicVoicing> = {
     bell: false,
     tempoScale: 0.75,
     bossTempoScale: 1.1,
+    drums: false,
+  },
+  recorded: {
+    padWave: 'sine',
+    padGain: [0, 0],
+    padCutoff: [700, 900],
+    arpWave: 'sine',
+    arpGain: 0,
+    density: [0, 0],
+    arpOctave: 1,
+    arpDegrees: [0],
+    arpDecay: 1,
+    bell: false,
+    tempoScale: 1,
+    bossTempoScale: 1,
     drums: false,
   },
   musicbox: {

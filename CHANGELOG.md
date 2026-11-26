@@ -2,6 +2,24 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.26.0] — 2026-11-26 — Real recordings
+
+### Added
+
+- A **Real recordings** music style with 8 free-to-use tracks by independent composers: Magician Village (beardalaxy),
+  Peaceful Ville (Bobjt), Village of Snow (zesona), Hot Springs Town (Kistol), Heavy Dungeon and Hope (MintoDog),
+  Heartfelt Battle (request) and The Final Battle (skrjablin).
+- Each realm plays a recording while you explore and fades to a battle track for its boss. The Music track picker
+  lists the recordings so you can pick one for every realm.
+- Every track is dedicated to the public domain (CC0 1.0) by its author on OpenGameArt.org. They were re-encoded to
+  Ogg Vorbis and levelled to a common loudness. Credits are in `public/assets/music/CREDITS.txt` and `ASSETS.md`.
+- The tracks (about 11 MB) download only when the style is chosen. If one fails to load the game falls back to the
+  synthesized realm themes.
+
+### Fixed
+
+- A saved music track such as `constructor` is no longer treated as a valid song id.
+
 ## [0.25.0] — 2026-11-26 — Music overhaul
 
 ### Added

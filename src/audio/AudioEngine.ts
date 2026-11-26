@@ -1,8 +1,9 @@
 /**
- * Original procedural audio: every sound effect and the music bed are synthesized with Web Audio,
- * so there are no third-party audio assets to license. Frequently repeated sounds get small random
+ * Sound effects and most music are synthesized with Web Audio, so they need no licensing. The only recordings are
+ * the CC0 tracks of the 'Real recordings' music style (see recordings.ts). Frequently repeated sounds get small random
  * pitch variations to avoid fatigue.
  */
+import { REALM_RECORDINGS, isRecordingId, recordingUrl, type RecordingId } from './recordings';
 import { DEFAULT_MUSIC_STYLE, DEFAULT_MUSIC_TRACK, VOICINGS, type MusicStyleId, type MusicTrackId, type SongTimbre } from './musicStyles';
 import { DEFAULT_TAP_SOUND, type TapSound } from './tapSounds';
 import { SONGS, STEPS_PER_BAR, barChord, isSongId, songStep, type Song, type SongEvent } from './songs';
@@ -51,6 +52,10 @@ export class AudioEngine {
   private beat = 0;
   private musicTrack: MusicTrackId = DEFAULT_MUSIC_TRACK;
   private realmSong: Song = SONGS.march;
+  private recordings = new Map<RecordingId, AudioBuffer>();
+  private recordingLoads = new Map<RecordingId, Promise<void>>();
+  private recordingFailed = new Set<RecordingId>();
+  private recordingNow: { id: RecordingId; src: AudioBufferSourceNode; gain: GainNode } | null = null;
   private song: Song = SONGS.march;
   private bar = 0;
   private stepInBar = 0;
@@ -181,11 +186,87 @@ export class AudioEngine {
   }
 
   private applySong(): void {
-    const next = this.musicTrack !== 'auto' ? SONGS[this.musicTrack] : this.realmSong;
+    const next = isSongId(this.musicTrack) ? SONGS[this.musicTrack] : this.realmSong;
     if (next !== this.song) {
       this.song = next;
       this.restartAtBar = true;
     }
+  }
+
+  /** The recording that should be playing now, or null when the style plays synthesized music. */
+  private wantedRecording(): RecordingId | null {
+    if (this.musicStyle !== 'recorded') return null;
+    if (isRecordingId(this.musicTrack)) return this.musicTrack;
+    const pair = REALM_RECORDINGS[this.realmSong.id];
+    return this.boss ? pair.boss : pair.rest;
+  }
+
+  /** True when the recorded style has to fall back to the synthesized themes because a file could not load. */
+  private recordingsUnavailable(): boolean {
+    const want = this.wantedRecording();
+    return want !== null && this.recordingFailed.has(want);
+  }
+
+  private loadRecording(id: RecordingId): Promise<void> {
+    const known = this.recordingLoads.get(id);
+    if (known) return known;
+    const ctx = this.ctx;
+    if (!ctx || this.recordingFailed.has(id)) return Promise.resolve();
+    const job = fetch(recordingUrl(id))
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.arrayBuffer();
+      })
+      .then((data) => ctx.decodeAudioData(data))
+      .then((buffer) => {
+        this.recordings.set(id, buffer);
+      })
+      .catch(() => {
+        this.recordingFailed.add(id);
+      });
+    this.recordingLoads.set(id, job);
+    return job;
+  }
+
+  private updateRecording(): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.musicBus) return;
+    const want = this.recordingsUnavailable() ? null : this.wantedRecording();
+    if (this.musicStyle === 'recorded') {
+      const pair = REALM_RECORDINGS[this.realmSong.id];
+      void this.loadRecording(pair.rest);
+      void this.loadRecording(pair.boss);
+      if (want) void this.loadRecording(want);
+    }
+    if (this.recordingNow?.id === want) return;
+    if (want && !this.recordings.has(want)) return;
+    const old = this.recordingNow;
+    const t = ctx.currentTime;
+    if (old) {
+      old.gain.gain.cancelScheduledValues(t);
+      old.gain.gain.setTargetAtTime(0, t, 0.5);
+      window.setTimeout(() => {
+        try {
+          old.src.stop();
+        } catch {
+          /* already stopped */
+        }
+        old.src.disconnect();
+        old.gain.disconnect();
+      }, 4000);
+      this.recordingNow = null;
+    }
+    const buffer = want ? this.recordings.get(want) : undefined;
+    if (!want || !buffer) return;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.setTargetAtTime(1, t, 0.5);
+    src.connect(gain).connect(this.musicBus);
+    src.start(t);
+    this.recordingNow = { id: want, src, gain };
   }
 
   setBossMode(on: boolean): void {
@@ -326,7 +407,9 @@ export class AudioEngine {
   private schedule(): void {
     const ctx = this.ctx;
     if (!ctx || !this.musicBus || ctx.state !== 'running') return;
-    const v = VOICINGS[this.musicStyle];
+    this.updateRecording();
+    if (this.musicStyle === 'recorded' && !this.recordingsUnavailable()) return;
+    const v = VOICINGS[this.musicStyle === 'recorded' ? 'realm' : this.musicStyle];
     if (v.composed) {
       if (this.nextStepTime < ctx.currentTime) this.nextStepTime = ctx.currentTime + 0.05;
       const tempo = this.style.tempo * this.song.tempoScale * v.composed.tempo[this.boss ? 1 : 0];

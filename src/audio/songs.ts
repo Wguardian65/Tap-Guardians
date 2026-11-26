@@ -328,7 +328,7 @@ export const SONGS: Record<SongId, Song> = {
 export const SONG_IDS = Object.keys(SONGS) as SongId[];
 
 export function isSongId(v: unknown): v is SongId {
-  return typeof v === 'string' && v in SONGS;
+  return typeof v === 'string' && Object.prototype.hasOwnProperty.call(SONGS, v);
 }
 
 export type SongVoice = 'lead' | 'bass' | 'kick' | 'snare' | 'hat';
