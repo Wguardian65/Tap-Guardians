@@ -2,6 +2,14 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.23.0] — 2026-11-26 — New logo icons
+
+### Changed
+
+- Favicon, iPhone home-screen icon and the web app manifest icons use the new Tap Guardians logo (`-v2` files,
+  so browsers and phones fetch fresh copies instead of the old cached ones). The old icons are removed.
+- Saves and game progress are untouched.
+
 ## [0.22.2] — 2026-11-26 — Home-screen icons
 
 ### Added
