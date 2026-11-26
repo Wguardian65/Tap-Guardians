@@ -2,6 +2,12 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.14.1] — 2026-11-26
+
+### Changed
+
+- The Mimic Chest is about a third smaller on screen so it no longer towers over the battlefield.
+
 ## [0.14.0] — 2026-11-26 — Painted companions
 
 ### Changed

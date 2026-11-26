@@ -71,7 +71,7 @@ export const SPECIALS: SpecialDef[] = [
     reward: 'A huge pile of extra gold',
     lore: 'A treasure chest that bites. It hoards every coin it has ever swallowed, so make it cough them up before it runs off.',
     palette: { primary: '#7a4a24', secondary: '#e6b85c', dark: '#2a1408', accent: '#ffd45a', eye: '#ffffff' },
-    scale: 1,
+    scale: 0.68,
   },
 ];
 
