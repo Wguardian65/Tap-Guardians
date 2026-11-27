@@ -325,6 +325,12 @@ export const MONSTERS: MonsterDef[] = [
     palette: { primary: '#d8c890', secondary: '#fff0b0', dark: '#4a3c18', accent: '#ffd45a', eye: '#ffffff' },
     features: ['crown', 'wings', 'cape', 'staff'], scale: 1.4, lore: 'The last guardian of the heavens, and the first to fall.',
   }),
+  boss({
+    id: 'vaelkrath', name: 'Vaelkrath', realmId: 'celestial-citadel', archetype: 'knight',
+    palette: { primary: '#3a2f4a', secondary: '#6d5a86', dark: '#140f1c', accent: '#e0543c', eye: '#ffb46b' },
+    features: ['crown', 'cape'], scale: 1.4,
+    lore: 'The Thronebreaker. It crowned itself on the ruins of the Citadel and has never once knelt.',
+  }),
 ];
 
 const BY_ID = new Map(MONSTERS.map((m) => [m.id, m]));

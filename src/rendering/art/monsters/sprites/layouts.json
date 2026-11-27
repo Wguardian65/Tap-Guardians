@@ -17072,5 +17072,36 @@
     }
    }
   ]
+ },
+ "vaelkrath": {
+  "monster": "vaelkrath",
+  "unit": 0.7,
+  "hover": 0,
+  "height": 487,
+  "width": 396,
+  "center": {
+   "x": 0,
+   "y": -243.5
+  },
+  "radius": {
+   "x": 140.0,
+   "y": 170.0
+  },
+  "parts": [
+   {
+    "name": "torso",
+    "img": "body",
+    "x": 0.0,
+    "y": 0.0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "idle": {
+     "sy": 0.012,
+     "scaleSpeed": 1.1,
+     "rot": 0.006,
+     "rotSpeed": 0.8
+    }
+   }
+  ]
  }
 }
