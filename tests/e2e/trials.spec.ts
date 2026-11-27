@@ -135,8 +135,8 @@ test.describe('trial with a full account', () => {
     const st = createInitialState(Date.now());
     st.stage = 57; st.highestStage = 57; st.guardianLevel = 80; st.mana = 100;
     st.companions = Object.fromEntries(COMPANIONS.map((c, i) => [c.id, 3 + i]));
-    st.familiars = { 'kael-bladeborn': 3 };
-    st.equippedFamiliar = 'kael-bladeborn';
+    st.familiars = { emberfang: 3 };
+    st.equippedFamiliar = 'emberfang';
     await page.addInitScript((raw) => {
       if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
     }, encodeSave(st));

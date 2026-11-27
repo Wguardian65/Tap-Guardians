@@ -3,7 +3,7 @@ import { skillPointsSpent } from '../systems/progression';
 import { ARCADE_KINDS, type ArcadeKind } from '../content/arcade';
 import { getAbilityDef } from '../content/abilities';
 import { CHEST_TIERS } from '../content/chests';
-import { getFamiliarDef, LEGACY_FAMILIAR_IDS } from '../content/familiars';
+import { getFamiliarDef } from '../content/familiars';
 import { getPathNode } from '../content/paths';
 import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { isCharacterId } from '../content/characters';
@@ -36,7 +36,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -239,6 +239,20 @@ export function encodeSave(state: GameState, now = Date.now()): string {
 type Migration = (data: Record<string, unknown>) => Record<string, unknown>;
 
 /** migrations[n] upgrades a version-n payload to version n+1. */
+/** Familiar ids used by version 9 saves, and the original familiar each one maps back to. */
+const PAINTED_FAMILIARS: Record<string, string> = {
+  'kael-bladeborn': 'emberfang',
+  'ysolde-glassmaiden': 'frostling',
+  'morrigan-void-regent': 'void-wisp',
+  'darius-soul-knight': 'soul-dragon',
+  'nerith-tidecaller': 'gilded-mimic',
+  'thorne-iron-sentinel': 'crystal-fox',
+  'vex-shadow-archer': 'shadow-raven',
+  'lyra-moonweaver': 'arcane-serpent',
+  'brannoc-stormhound': 'thunder-cub',
+  'sylvara-thornwarden': 'celestial-owl',
+};
+
 export const MIGRATIONS: Record<number, Migration> = {
   1: (data) => ({
     ...data,
@@ -328,12 +342,20 @@ export const MIGRATIONS: Record<number, Migration> = {
     keys: CHEST_TIERS.map(() => 0),
     stats: { ...(isObj(data.stats) ? data.stats : {}), chestsOpened: 0 },
   }),
-  /** Familiars were redrawn as the painted cast, so each old familiar's level and equipped slot move to its new counterpart. */
-  8: (data) => {
-    const renamed = (id: unknown): unknown => (typeof id === 'string' ? LEGACY_FAMILIAR_IDS[id] ?? id : id);
+  /** Version 9 saves briefly carried the painted-cast familiar ids; they go back to the original familiars. */
+  8: (data) => data,
+  9: (data) => {
+    const renamed = (id: unknown): unknown => (typeof id === 'string' ? (id in PAINTED_FAMILIARS ? PAINTED_FAMILIARS[id] : id) : id);
     const familiars: Record<string, unknown> = {};
-    if (isObj(data.familiars)) for (const [id, level] of Object.entries(data.familiars)) familiars[renamed(id) as string] = level;
-    return { ...data, familiars, equippedFamiliar: renamed(data.equippedFamiliar) };
+    if (isObj(data.familiars)) {
+      for (const [id, level] of Object.entries(data.familiars)) {
+        const to = renamed(id);
+        if (typeof to !== 'string' || typeof level !== 'number' || !getFamiliarDef(to)) continue;
+        familiars[to] = Math.max(typeof familiars[to] === 'number' ? (familiars[to] as number) : 0, level);
+      }
+    }
+    const equipped = renamed(data.equippedFamiliar);
+    return { ...data, familiars, equippedFamiliar: typeof equipped === 'string' && equipped in familiars ? equipped : null };
   },
 };
 

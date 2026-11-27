@@ -29,8 +29,8 @@ describe('rebirth', () => {
     const sim = atRebirthStage({
       companions: { 'kael-bladeborn': 3 },
       paths: { 'vanguard-0': 1 },
-      familiars: { 'kael-bladeborn': 2 },
-      equippedFamiliar: 'kael-bladeborn',
+      familiars: { emberfang: 2 },
+      equippedFamiliar: 'emberfang',
     });
     const preview = sim.rebirthPreview();
     expect(sim.rebirth()).toBe(true);
@@ -43,8 +43,8 @@ describe('rebirth', () => {
     expect(sim.state.companions).toEqual({});
 
     expect(sim.state.paths).toEqual({ 'vanguard-0': 1 });
-    expect(sim.state.familiars).toEqual({ 'kael-bladeborn': 2 });
-    expect(sim.state.equippedFamiliar).toBe('kael-bladeborn');
+    expect(sim.state.familiars).toEqual({ emberfang: 2 });
+    expect(sim.state.equippedFamiliar).toBe('emberfang');
     expect(sim.state.highestStage).toBe(BALANCE.rebirth.stage);
   });
 
@@ -279,15 +279,15 @@ describe('save format v3', () => {
   it('round-trips the new fields', () => {
     const s = createInitialState();
     s.rebirths = 3;
-    s.familiars = { 'kael-bladeborn': 4 };
-    s.equippedFamiliar = 'kael-bladeborn';
+    s.familiars = { emberfang: 4 };
+    s.equippedFamiliar = 'emberfang';
     s.eggs = 2;
     s.paths = { 'vanguard-0': 2 };
     s.skillPointsEarned = 40;
     const restored = decodeSave(encodeSave(s), 1_000_000, 10, 100);
     expect(restored.rebirths).toBe(3);
     expect(restored.familiars).toEqual(s.familiars);
-    expect(restored.equippedFamiliar).toBe('kael-bladeborn');
+    expect(restored.equippedFamiliar).toBe('emberfang');
     expect(restored.eggs).toBe(2);
     expect(restored.paths).toEqual(s.paths);
     expect(restored.skillPointsEarned).toBe(40);
@@ -332,7 +332,7 @@ describe('save format v3', () => {
     expect(restored.rebirths).toBe(0);
     expect(restored.paths).toEqual({});
     expect(restored.stats.offlineKills).toBe(0);
-    expect(SAVE_VERSION).toBe(9);
+    expect(SAVE_VERSION).toBe(10);
   });
 
   it('migrates a v6 save: relics and shards become skill points and retired gear stats are kept on live stats', () => {

@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.28.1] — 2026-11-26 — Familiars are creatures again
+
+### Changed
+
+- The familiars are back to the 10 original creatures (Emberfang, Frostling, Void Wisp, Soul Dragon, Gilded Mimic,
+  Crystal Fox, Shadow Raven, Arcane Serpent, Thunder Cub, Celestial Owl). The painted characters are the companions
+  only, so a familiar is no longer the same person as a companion. Familiars still use placeholder art until their own
+  sheets are supplied.
+- Saves from 0.27 and 0.28 move their familiars back: levels and the equipped familiar go to the matching creature.
+  Seraphina and Orin, which only existed in those versions, are dropped.
+- The familiar tooling and portraits from 0.27.0 are removed.
+
 ## [0.28.0] — 2026-11-26 — New painted companions
 
 ### Changed

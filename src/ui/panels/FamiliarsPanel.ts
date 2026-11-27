@@ -1,4 +1,4 @@
-import { FAMILIARS, familiarPortraitUrl, type FamiliarDef } from '../../content/familiars';
+import { FAMILIARS, type FamiliarDef } from '../../content/familiars';
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
@@ -60,10 +60,9 @@ export class FamiliarsPanel {
     const status = h('p', { class: 'companion-lock' });
     const action = h('button', { class: 'companion-action', type: 'button', 'data-familiar': def.id, 'data-testid': `familiar-action-${def.id}` }, ['Equip']);
     const root = h('article', { class: 'companion-card familiar-card', 'data-familiar-card': def.id }, [
-      this.portrait(def),
+      h('div', { class: 'companion-badge', style: `--badge: ${def.art.palette.accent}`, 'aria-hidden': 'true' }, [def.name.charAt(0)]),
       h('div', { class: 'companion-body' }, [
         h('div', { class: 'companion-head' }, [h('h3', {}, [def.name])]),
-        h('p', { class: 'companion-title' }, [def.title]),
         h('p', { class: 'companion-lore' }, [def.lore]),
         h('dl', { class: 'companion-stats' }, [
           h('dt', {}, ['Level']),
@@ -78,13 +77,6 @@ export class FamiliarsPanel {
       action,
     ]);
     return { root, level, active, passive, action, status };
-  }
-
-  /** The painted look from the familiar's sheet, with a letter badge kept underneath in case the file is missing. */
-  private portrait(def: FamiliarDef): El {
-    const img = h('img', { class: 'companion-portrait', src: familiarPortraitUrl(def.id), alt: '', loading: 'lazy', draggable: 'false' });
-    img.addEventListener('error', () => img.remove());
-    return h('div', { class: 'companion-badge', style: `--badge: ${def.art.palette.accent}`, 'aria-hidden': 'true' }, [def.name.charAt(0), img]);
   }
 
   update(): void {

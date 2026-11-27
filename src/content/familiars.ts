@@ -1,12 +1,9 @@
-import type { MonsterDef } from './types';
+import type { MonsterDef, MonsterPalette, MonsterFeature, Archetype } from './types';
 import type { StatKey } from './stats';
-import { COMPANIONS, type CompanionDef } from './companions';
 
 export interface FamiliarDef {
   id: string;
   name: string;
-  /** Epithet shown under the name. */
-  title: string;
   lore: string;
   /** Bonus granted while this familiar is the equipped one, per familiar level. */
   activeStat: StatKey;
@@ -14,68 +11,111 @@ export interface FamiliarDef {
   /** Bonus granted by owning this familiar at all, per familiar level. */
   passiveStat: StatKey;
   passivePerLevel: number;
-  /** Drawn in code with the monster rig, used only if the familiar's painted atlas fails to load. */
-  art: CompanionDef['art'];
+  art: { archetype: Archetype; palette: MonsterPalette; features: MonsterFeature[] };
 }
-
-const fallbackArt = (id: string): CompanionDef['art'] => {
-  const c = COMPANIONS.find((x) => x.id === id);
-  if (!c) throw new Error(`No fallback art for familiar ${id}`);
-  return c.art;
-};
-
-/** Card portrait cropped from the familiar's supplied sheet. */
-export function familiarPortraitUrl(id: string): string {
-  return `${import.meta.env.BASE_URL}assets/familiars/${id}-card.jpg`;
-}
-
-const F = (
-  id: string,
-  name: string,
-  title: string,
-  lore: string,
-  active: [StatKey, number],
-  passive: [StatKey, number],
-): FamiliarDef => ({
-  id,
-  name,
-  title,
-  lore,
-  activeStat: active[0],
-  activePerLevel: active[1],
-  passiveStat: passive[0],
-  passivePerLevel: passive[1],
-  art: fallbackArt(id),
-});
 
 export const FAMILIARS: FamiliarDef[] = [
-  F('kael-bladeborn', 'Kael the Bladeborn', 'Oath of the Dawn Guard', 'Bonds with a Guardian who keeps the watch, and strikes where the armour is thinnest.', ['critDamage', 0.03], ['tapDamage', 0.004]),
-  F('lyra-moonweaver', 'Lyra the Moonweaver', 'Keeper of Silver Threads', 'Counts spells beside the Guardian and weaves the leftover moonlight into power.', ['abilityPower', 0.04], ['manaRegen', 0.01]),
-  F('thorne-iron-sentinel', 'Thorne the Iron Sentinel', 'The Wall That Walks', 'Its plates refract the strength of every companion standing behind it.', ['companionDamage', 0.04], ['offlineHours', 0.05]),
-  F('seraphina-flamecaller', 'Seraphina the Flamecaller', 'Ember of the Ashen Choir', 'Her fire answers to the Guardian and burns a little longer each time.', ['abilityDuration', 0.02], ['manaRegen', 0.01]),
-  F('vex-shadow-archer', 'Vex the Shadow Archer', 'Arrives Before the Sound', 'The arrow is already in flight when the Guardian looks up.', ['attackSpeed', 0.03], ['abilityDuration', 0.01]),
-  F('darius-soul-knight', 'Darius the Soul Knight', 'Bound to the Last Word', 'Carries the final oath of a fallen guardian and lends it to the next.', ['allDamage', 0.02], ['companionDamage', 0.01]),
-  F('brannoc-stormhound', 'Brannoc Stormhound', 'Thunder at the Heel', 'Every growl leaves a faint crackle in the air.', ['critChance', 0.004], ['attackSpeed', 0.005]),
-  F('sylvara-thornwarden', 'Sylvara Thornwarden', 'Reads the Stars Like Scripture', 'Watches the heavens from the Guardian\'s shoulder and lends their strength.', ['abilityPower', 0.04], ['goldGain', 0.01]),
-  F('nerith-tidecaller', 'Nerith the Tidecaller', 'Where the Tide Leaves Coin', 'The sea gives back everything, and always with interest.', ['goldGain', 0.04], ['goldGain', 0.01]),
-  F('ysolde-glassmaiden', 'Ysolde the Glassmaiden', 'Frost That Remembers a Hand', 'She is fragile as glass and sharp as the cold that made her.', ['tapDamage', 0.03], ['critChance', 0.002]),
-  F('orin-the-unbroken', 'Orin the Unbroken', 'Has Not Yet Fallen', 'Stands where the line would have broken, so the Guardian can strike freely.', ['allDamage', 0.02], ['goldGain', 0.01]),
-  F('morrigan-void-regent', 'Morrigan, Regent of the Void', 'Drinks Light, Gives Back Power', 'A mote of nothing that answers only to the Guardian.', ['manaRegen', 0.05], ['maxMana', 0.01]),
+  {
+    id: 'emberfang',
+    name: 'Emberfang',
+    lore: 'A fox-sized drake that bites where the armour is thinnest.',
+    activeStat: 'critDamage',
+    activePerLevel: 0.03,
+    passiveStat: 'tapDamage',
+    passivePerLevel: 0.004,
+    art: { archetype: 'beast', palette: { primary: '#8a3a22', secondary: '#f08a4b', dark: '#3a160c', accent: '#ffb347', eye: '#fff0b0' }, features: ['horns'] },
+  },
+  {
+    id: 'frostling',
+    name: 'Frostling',
+    lore: 'Snow that remembers the shape of a hand.',
+    activeStat: 'tapDamage',
+    activePerLevel: 0.03,
+    passiveStat: 'critChance',
+    passivePerLevel: 0.002,
+    art: { archetype: 'elemental', palette: { primary: '#7fc8ef', secondary: '#e8f8ff', dark: '#1d3a52', accent: '#9fe7ff', eye: '#ffffff' }, features: ['icicles'] },
+  },
+  {
+    id: 'void-wisp',
+    name: 'Void Wisp',
+    lore: 'A mote of nothing that drinks light and gives back power.',
+    activeStat: 'manaRegen',
+    activePerLevel: 0.05,
+    passiveStat: 'maxMana',
+    passivePerLevel: 0.01,
+    art: { archetype: 'wraith', palette: { primary: '#2a1a48', secondary: '#6b4aa8', dark: '#0c0618', accent: '#c28bff', eye: '#f0e4ff' }, features: ['void'] },
+  },
+  {
+    id: 'soul-dragon',
+    name: 'Soul Dragon',
+    lore: 'It hatched from the last thing a dying guardian said.',
+    activeStat: 'allDamage',
+    activePerLevel: 0.02,
+    passiveStat: 'companionDamage',
+    passivePerLevel: 0.01,
+    art: { archetype: 'serpent', palette: { primary: '#3d4a7a', secondary: '#9fb4ff', dark: '#161c36', accent: '#ffe38a', eye: '#ffffff' }, features: ['wings', 'horns'] },
+  },
+  {
+    id: 'gilded-mimic',
+    name: 'Gilded Mimic',
+    lore: 'It is only a chest until it bites.',
+    activeStat: 'goldGain',
+    activePerLevel: 0.04,
+    passiveStat: 'goldGain',
+    passivePerLevel: 0.01,
+    art: { archetype: 'golem', palette: { primary: '#c9a13a', secondary: '#ffe38a', dark: '#4a3608', accent: '#fff4c2', eye: '#ffffff' }, features: ['chains'] },
+  },
+  {
+    id: 'crystal-fox',
+    name: 'Crystal Fox',
+    lore: 'Its tail refracts the light of every companion it sees.',
+    activeStat: 'companionDamage',
+    activePerLevel: 0.04,
+    passiveStat: 'offlineHours',
+    passivePerLevel: 0.05,
+    art: { archetype: 'beast', palette: { primary: '#6ad8d0', secondary: '#c9fff5', dark: '#164a48', accent: '#7fffd4', eye: '#ffffff' }, features: ['crystals'] },
+  },
+  {
+    id: 'shadow-raven',
+    name: 'Shadow Raven',
+    lore: 'It arrives before the sound of its wings.',
+    activeStat: 'attackSpeed',
+    activePerLevel: 0.03,
+    passiveStat: 'abilityDuration',
+    passivePerLevel: 0.01,
+    art: { archetype: 'beast', palette: { primary: '#1c1c2a', secondary: '#4a4a66', dark: '#08080e', accent: '#8fd4ff', eye: '#d8f2ff' }, features: ['wings'] },
+  },
+  {
+    id: 'arcane-serpent',
+    name: 'Arcane Serpent',
+    lore: 'Coiled around the Guardian\'s staff, counting spells.',
+    activeStat: 'abilityPower',
+    activePerLevel: 0.04,
+    passiveStat: 'manaRegen',
+    passivePerLevel: 0.01,
+    art: { archetype: 'serpent', palette: { primary: '#2f6a5a', secondary: '#7fe0c0', dark: '#0f2a24', accent: '#c9a8ff', eye: '#ffffff' }, features: ['rings', 'staff'] },
+  },
+  {
+    id: 'thunder-cub',
+    name: 'Thunder Cub',
+    lore: 'Every growl leaves a faint crackle in the air.',
+    activeStat: 'critChance',
+    activePerLevel: 0.004,
+    passiveStat: 'attackSpeed',
+    passivePerLevel: 0.005,
+    art: { archetype: 'beast', palette: { primary: '#5a5a9a', secondary: '#c8c8ff', dark: '#202040', accent: '#fff27a', eye: '#ffffff' }, features: ['mane'] },
+  },
+  {
+    id: 'celestial-owl',
+    name: 'Celestial Owl',
+    lore: 'Reads the stars like scripture and lends the Guardian their strength.',
+    activeStat: 'abilityPower',
+    activePerLevel: 0.04,
+    passiveStat: 'goldGain',
+    passivePerLevel: 0.01,
+    art: { archetype: 'beast', palette: { primary: '#d8c8a0', secondary: '#fff4d8', dark: '#4a3e22', accent: '#ffe38a', eye: '#1a1408' }, features: ['crown', 'wings'] },
+  },
 ];
-
-/** Ids used before the familiars were redrawn as the painted cast; saves are moved to the matching new familiar. */
-export const LEGACY_FAMILIAR_IDS: Record<string, string> = {
-  emberfang: 'kael-bladeborn',
-  frostling: 'ysolde-glassmaiden',
-  'void-wisp': 'morrigan-void-regent',
-  'soul-dragon': 'darius-soul-knight',
-  'gilded-mimic': 'nerith-tidecaller',
-  'crystal-fox': 'thorne-iron-sentinel',
-  'shadow-raven': 'vex-shadow-archer',
-  'arcane-serpent': 'lyra-moonweaver',
-  'thunder-cub': 'brannoc-stormhound',
-  'celestial-owl': 'sylvara-thornwarden',
-};
 
 const BY_ID = new Map(FAMILIARS.map((f) => [f.id, f]));
 
@@ -93,7 +133,7 @@ export function familiarArtDef(def: FamiliarDef): MonsterDef {
     archetype: def.art.archetype,
     palette: def.art.palette,
     features: def.art.features,
-    scale: 1,
+    scale: 0.6,
     lore: def.lore,
   };
 }
