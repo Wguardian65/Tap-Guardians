@@ -12,6 +12,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 ### Fixed
 
+- Phones could show a light strip above or below the game when the browser toolbar changed height. The page background is
+  now solid and dark, and the game sizes itself to the visible viewport.
 - Lowering the render density on a slow device could leave the canvas stretched past the screen.
 
 ## [0.30.0] — 2026-11-27 — Familiars retire, companions step up

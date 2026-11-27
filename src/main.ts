@@ -41,7 +41,7 @@ function measure(parent: HTMLElement): Metrics {
 /** Portrait shell: fills phones, letterboxes into a centred 9:16 column on wide screens. */
 function sizeShell(shell: HTMLElement): void {
   const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vh = Math.ceil(window.visualViewport?.height ?? window.innerHeight);
   const maxAspect = 0.6;
   const width = Math.min(vw, Math.round(vh * maxAspect));
   shell.style.width = `${width}px`;

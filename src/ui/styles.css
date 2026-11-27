@@ -31,7 +31,7 @@ body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  background: radial-gradient(ellipse at 50% 30%, #2a1840 0%, #0b0812 70%) fixed;
+  background-color: #0b0812;
   color: var(--text);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
@@ -46,8 +46,9 @@ body {
   position: fixed;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  background: radial-gradient(ellipse at 50% 30%, #2a1840 0%, #0b0812 70%);
 }
 
 .shell {
