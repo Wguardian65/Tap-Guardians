@@ -24,8 +24,8 @@ export const ICONS = {
   guilds: svg(
     '<path fill="currentColor" d="M5 2.5h1.6v19H5z"/><path fill="currentColor" d="M7.4 3.5H19l-2.6 4.1L19 11.7H7.4z" opacity=".9"/>',
   ),
-  trials: svg(
-    '<path fill="currentColor" d="M6 2.5h12v2.3h-1.1c0 3-2.2 4.6-4.7 6.2 2.5 1.6 4.7 3.2 4.7 6.2H18v2.3H6v-2.3h1.1c0-3 2.2-4.6 4.7-6.2-2.5-1.6-4.7-3.2-4.7-6.2H6z"/><path fill="#0d0912" opacity=".35" d="M8.4 6.6h7.2c-.7 1.4-2.6 2.5-3.6 3.5-1-1-2.9-2.1-3.6-3.5Z"/>',
+  tower: svg(
+    '<path fill="currentColor" d="M7 21V9.5L5.4 8.6V4.5h2.4v1.4h1.7V4.5h2v1.4h1.7V4.5h2.4v4.1L16 9.5V21z" opacity=".9"/><path fill="#0d0912" opacity=".45" d="M10.6 21v-4.2a1.4 1.4 0 0 1 2.8 0V21zM9.6 11h1.6v2H9.6zm3.2 0h1.6v2h-1.6z"/>',
   ),
   shop: svg(
     '<path fill="currentColor" d="M9 4.2c.4-1 1.7-1.7 3-1.7s2.6.7 3 1.7l-1.2 1.6h-3.6z" opacity=".75"/><path fill="currentColor" d="M8.4 6.4h7.2c2.9 2.2 4.9 5.8 4.9 9.3 0 3.2-3.8 5.3-8.5 5.3s-8.5-2.1-8.5-5.3c0-3.5 2-7.1 4.9-9.3Z"/><path fill="#0d0912" opacity=".4" d="M11.2 11h1.6v6h-1.6z"/>',

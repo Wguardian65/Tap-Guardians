@@ -2,7 +2,7 @@ import { BALANCE } from '../config/balance';
 import { ABILITIES } from '../content/abilities';
 import { abilityStatsAt } from '../systems/abilities';
 import { FAMILIARS } from '../content/familiars';
-import { realmCycleForStage, realmForStage } from '../content/realms';
+import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
 import { Decimal } from '../core/bignum';
 import { formatDuration, formatNumber, formatPercent, type Notation } from '../core/format';
 import { BUY_MODES, isRealmGuardianStage, type BuyMode } from '../economy/formulas';
@@ -27,7 +27,7 @@ import { ArcadePanel } from './panels/ArcadePanel';
 import { ArcadeOverlay } from './ArcadeOverlay';
 import { CharacterSelect } from './CharacterSelect';
 import { characterPortraitUrl, getCharacter, DEFAULT_CHARACTER } from '../content/characters';
-import { TrialsPanel } from './panels/TrialsPanel';
+import { TowerPanel } from './panels/TowerPanel';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { DAILY_QUESTS, WEEKLY_QUESTS } from '../content/quests';
 import { getSpecialDef } from '../content/specials';
@@ -36,7 +36,7 @@ import { RARITIES } from '../content/equipment';
 import { formatBonus, STAT_INFO } from '../content/stats';
 import { itemName } from '../systems/equipment';
 import type { Item } from '../simulation/state';
-import { getTrialDef } from '../content/trials';
+import { TOWER_FLOORS, TOWER_FINALES, getTowerModeDef } from '../content/tower';
 import type { BannerKind, UiBridge, UiLayout } from './UiBridge';
 
 interface TabDef {
@@ -86,9 +86,9 @@ const TABS: TabDef[] = [
     summary: '',
   },
   {
-    id: 'trials',
-    label: 'Trials',
-    icon: 'trials',
+    id: 'tower',
+    label: 'Tower',
+    icon: 'tower',
     lockedUntil: null,
     summary: '',
   },
@@ -143,7 +143,7 @@ export class GameUI implements UiBridge {
   private familiarsPanel: FamiliarsPanel;
   private pathsPanel: PathsPanel;
   private journalPanel: JournalPanel;
-  private trialsPanel: TrialsPanel;
+  private towerPanel: TowerPanel;
   private arcadePanel: ArcadePanel;
   private arcadeOverlay: ArcadeOverlay;
   private equipmentScreen: ScreenOverlay;
@@ -163,7 +163,7 @@ export class GameUI implements UiBridge {
     this.equipmentScreen = new ScreenOverlay({ id: 'equipment', title: 'Equipment' }, this.equipmentPanel.el, { onOpen: () => this.equipmentPanel.update() });
     this.pathsScreen = new ScreenOverlay({ id: 'paths', title: 'Rebirth & Skills' }, this.pathsPanel.el, { onOpen: () => this.pathsPanel.update() });
     this.journalPanel = new JournalPanel(controller);
-    this.trialsPanel = new TrialsPanel(controller);
+    this.towerPanel = new TowerPanel(controller);
     this.arcadeOverlay = new ArcadeOverlay(controller);
     this.arcadePanel = new ArcadePanel(controller, (kind) => this.arcadeOverlay.open(kind));
     this.shopPanel = new ShopPanel(controller);
@@ -245,6 +245,7 @@ export class GameUI implements UiBridge {
     const r = this.refs;
 
     // Top HUD
+    r.stageLabel = h('span', { class: 'stage-label' }, ['STAGE']);
     r.stage = h('span', { class: 'stage-num', 'data-testid': 'stage' });
     r.highest = h('span', { class: 'stage-best', 'data-testid': 'highest-stage' });
     r.realm = h('div', { class: 'realm-name', 'data-testid': 'realm' });
@@ -252,7 +253,7 @@ export class GameUI implements UiBridge {
     r.goldIcon = icon('gold', 'icon icon--currency');
     r.goldPill = h('div', { class: 'pill pill--gold', title: 'Gold' }, [r.goldIcon, r.gold]);
     r.crystals = h('span', { class: 'pill-value', 'data-testid': 'crystals' });
-    const crystalPill = h('div', { class: 'pill pill--crystal', title: 'Realm Crystals: earned from quests, achievements, trials, arcade runs and Realm Guardians. Spend them on slash trails in the Shop.' }, [
+    const crystalPill = h('div', { class: 'pill pill--crystal', title: 'Realm Crystals: earned from quests, achievements, the Tower, arcade runs and Realm Guardians. Spend them on slash trails in the Shop.' }, [
       icon('crystal', 'icon icon--currency'),
       r.crystals,
     ]);
@@ -279,13 +280,13 @@ export class GameUI implements UiBridge {
     r.progressLabel = h('span', { class: 'progress-label', 'data-testid': 'progress-label' });
     r.timerFill = h('div', { class: 'timer-fill' });
     r.timerText = h('span', { class: 'timer-text', 'data-testid': 'boss-timer' });
-    r.trialPill = h('div', { class: 'trial-pill hidden', 'data-testid': 'trial-pill' });
+    r.trialPill = h('div', { class: 'trial-pill hidden', 'data-testid': 'tower-pill' });
     r.timer = h('div', { class: 'boss-timer' }, [icon('skull', 'icon icon--xs'), h('div', { class: 'timer-track' }, [r.timerFill]), r.timerText]);
     r.bossBtn = h('button', { class: 'boss-btn', type: 'button', 'data-testid': 'boss-button' });
 
     this.top = h('header', { class: 'hud-top' }, [
       h('div', { class: 'hud-row' }, [
-        h('div', { class: 'stage-badge' }, [h('span', { class: 'stage-label' }, ['STAGE']), r.stage, r.highest]),
+        h('div', { class: 'stage-badge' }, [r.stageLabel, r.stage, r.highest]),
         h('div', { class: 'currencies' }, [r.goldPill, crystalPill, keyPill]),
         r.settingsBtn,
       ]),
@@ -623,8 +624,8 @@ export class GameUI implements UiBridge {
 
   private openRebirth(): void {
     const r = this.refs;
-    if (this.controller.sim.state.trial) {
-      this.toast('Rebirth is paused during a trial. Leave the trial first.', 'info');
+    if (this.controller.sim.state.tower) {
+      this.toast('Rebirth is paused while you climb the Tower. Leave it first.', 'info');
       return;
     }
     const preview = this.controller.rebirthPreview();
@@ -877,13 +878,17 @@ export class GameUI implements UiBridge {
       const def = monster.special ? getSpecialDef(monster.special) : null;
       if (def) this.banner(def.name, 'A special monster appears. Defeat it before it flees.', 'special');
     });
-    ev.on('trialStarted', ({ kind }) => {
-      this.banner(getTrialDef(kind)?.name ?? 'Trial', 'Your main run is set aside until the timer ends.', 'realm');
+    ev.on('towerStarted', ({ mode, floor }) => {
+      this.banner(getTowerModeDef(mode)?.name ?? 'Tower', `Floor ${floor}. Your main run waits until you leave.`, 'realm');
     });
-    ev.on('trialEnded', ({ kind, stage, crystals, reason }) => {
-      const name = getTrialDef(kind)?.name ?? 'Trial';
-      this.banner(reason === 'timeUp' ? 'Time is up' : 'Trial over', `${name}: stage ${stage} · +${crystals} Realm Crystals`, 'stage');
-      this.toast(`Your main run is restored. ${crystals} Realm Crystals earned.`, crystals > 0 ? 'good' : 'info');
+    ev.on('towerFloorCleared', ({ floor, first, crystals }) => {
+      if (first && crystals > 0) this.toast(`Floor ${floor} cleared for the first time: +${crystals} Realm Crystals.`, 'good');
+    });
+    ev.on('towerEnded', ({ mode, floor, crystals, reason }) => {
+      const name = getTowerModeDef(mode)?.name ?? 'Tower';
+      const title = reason === 'cleared' ? `${TOWER_FINALES[mode].name} defeated` : reason === 'defeated' ? 'Time is up' : 'Climb over';
+      this.banner(title, `${name}: floor ${floor} · +${crystals} Realm Crystals`, reason === 'cleared' ? 'realm' : 'stage');
+      this.toast('Your main run is back.', 'info');
     });
     ev.on('specialFound', ({ kind }) => {
       const def = getSpecialDef(kind);
@@ -956,9 +961,9 @@ export class GameUI implements UiBridge {
       this.journalPanel.update();
       return;
     }
-    if (tab.id === 'trials') {
-      r.panelBody.append(this.trialsPanel.el);
-      this.trialsPanel.update();
+    if (tab.id === 'tower') {
+      r.panelBody.append(this.towerPanel.el);
+      this.towerPanel.update();
       return;
     }
     if (tab.id === 'shop') {
@@ -1092,7 +1097,7 @@ export class GameUI implements UiBridge {
     }
     this.refreshSkillsNav();
     if (this.activeTab === 'journal') this.journalPanel.update();
-    if (this.activeTab === 'trials') this.trialsPanel.update();
+    if (this.activeTab === 'tower') this.towerPanel.update();
     if (this.activeTab === 'arcade') this.arcadePanel.update();
     if (this.activeTab === 'shop') this.shopPanel.update();
   }
@@ -1119,10 +1124,12 @@ export class GameUI implements UiBridge {
   private refreshHud(): void {
     const r = this.refs;
     const s = this.controller.sim.state;
-    setText(r.stage, String(s.stage));
-    setText(r.highest, `Best ${s.highestStage}`);
-    const realm = realmForStage(s.stage);
-    const cycle = realmCycleForStage(s.stage);
+    const tower = s.tower;
+    setText(r.stageLabel, tower ? 'FLOOR' : 'STAGE');
+    setText(r.stage, String(tower ? tower.floor : s.stage));
+    setText(r.highest, tower ? `Best ${s.towers[tower.mode].best}` : `Best ${s.highestStage}`);
+    const realm = tower && s.monster ? REALMS.find((x) => x.id === s.monster?.realmId) ?? realmForStage(s.stage) : realmForStage(s.stage);
+    const cycle = tower ? 1 : realmCycleForStage(s.stage);
     setText(r.realm, cycle > 1 ? `${realm.name} · Cycle ${cycle}` : realm.name);
     this.shell.style.setProperty('--realm-accent', realm.palette.accent);
     setText(r.gold, this.fmt(s.gold));
@@ -1133,9 +1140,8 @@ export class GameUI implements UiBridge {
     setText(r.statDps, companionDps.gt(0) ? this.fmt(companionDps) : 'None yet');
     setText(r.crystals, this.fmt(s.realmCrystals));
     setText(r.keys, String(s.keys.reduce((a, b) => a + b, 0)));
-    const trial = s.trial;
-    setClass(r.trialPill, 'hidden', !trial);
-    if (trial) setText(r.trialPill, `${getTrialDef(trial.kind)?.name ?? 'Trial'} · ${formatDuration(trial.timeLeft)} left · stage ${s.stage}`);
+    setClass(r.trialPill, 'hidden', !tower);
+    if (tower) setText(r.trialPill, `${getTowerModeDef(tower.mode)?.name ?? 'Tower'} · floor ${tower.floor} of ${TOWER_FLOORS}`);
 
     const boss = s.boss.active;
     setClass(r.timer, 'hidden', !boss);
@@ -1148,7 +1154,7 @@ export class GameUI implements UiBridge {
       r.timerFill.style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`;
       setText(r.timerText, `${s.boss.timeLeft.toFixed(1)}s`);
       setClass(r.timer, 'urgent', s.boss.timeLeft <= 10);
-      setText(r.progressLabel, '');
+      setText(r.progressLabel, tower ? `Floor ${tower.floor} of ${TOWER_FLOORS}` : '');
     } else if (s.bossFailed) {
       const left = Math.max(0, BALANCE.stage.autoBossRetryKills - s.farmKillsSinceFail);
       setText(r.progressLabel, s.settings.autoBoss ? `Auto retry in ${left}` : 'Boss ready');
@@ -1159,7 +1165,7 @@ export class GameUI implements UiBridge {
     let label = '';
     let mode = 'none';
     if (boss) {
-      label = 'Retreat';
+      label = tower ? 'Leave' : 'Retreat';
       mode = 'retreat';
     } else if (this.controller.sim.canChallengeBoss) {
       label = 'Fight Boss';
@@ -1180,8 +1186,8 @@ export class GameUI implements UiBridge {
     }
     setText(r.monsterName, m.name);
     setClass(r.bossTag, 'hidden', !m.isBoss);
-    setClass(r.bossTag, 'boss-tag--guardian', m.isBoss && isRealmGuardianStage(m.stage));
-    setText(r.bossLabel, m.isBoss && isRealmGuardianStage(m.stage) ? 'REALM GUARDIAN' : 'BOSS');
+    setClass(r.bossTag, 'boss-tag--guardian', !!m.ascendant);
+    setText(r.bossLabel, m.tower?.finale ? 'TOWER BOSS' : m.ascendant ? 'REALM GUARDIAN' : 'BOSS');
     setClass(r.hpBar, 'hp-bar--boss', m.isBoss);
     const pct = m.maxHp.gt(0) ? Math.max(0, Math.min(1, m.hp.div(m.maxHp).toNumber())) : 0;
     if (pct !== this.hpPercent) {

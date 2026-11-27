@@ -4,7 +4,7 @@ A 2D fantasy idle action RPG set in **the Shattered Realm**. Tap to strike monst
 level up your Guardian, defeat a boss every ten monsters and push through ten realms.
 
 The current build includes **Phases 1 to 6** of the master brief, except the parts that need a server:
-the playable core, progression, permanent progression, expanded content, timed trials, a seasonal
+the playable core, progression, permanent progression, expanded content, the Tower, a seasonal
 event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full master brief and
 [`ROADMAP.md`](ROADMAP.md) for what is done, untuned and not built.
 
@@ -54,9 +54,13 @@ The Journal tab holds daily and weekly quests, 36 achievements and your collecti
 (two in a hundred regular spawns) are rare, have their own rewards, and flee if you do not defeat them
 in time. Companions now number 12 and there are four equipment sets.
 
-The Trials tab holds the Realm Trial (unlocks at stage 10) and the Void Trial (unlocks at stage 40).
-A trial is a timed run for Realm Crystals. Starting one sets your main run aside; leaving or running
-out the clock restores it exactly, and only your best trial stage pays out. The Shop sells cosmetic
+The Tower tab holds two climbs of 100 floors each: Normal (unlocks at stage 10) and Hard (unlocks
+once Normal floor 100 falls). Every floor is one enemy from a different realm, fought against a timer
+with your main Guardian, companions and abilities; the lineup walks all ten realms and then repeats,
+and floor 100 is a finale boss. The first clear of a floor pays Realm Crystals and a permanent damage
+bonus, every tenth floor adds a chest key, and the climb is not saved: run out of time and you simply
+start again from your next floor. Your main run is paused meanwhile. The two finale bosses are
+placeholders until their final design arrives. The Shop sells cosmetic
 slash trails for Realm Crystals. The Lantern Festival (1 December 2026 to 10 January 2027, UTC) doubles
 the chance of special monsters and is the only time its Lantern Arc can be bought.
 

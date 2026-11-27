@@ -151,7 +151,10 @@ export class BattleScene extends Phaser.Scene {
   private bindSimulation(): void {
     const ev = this.controller.sim.events;
     this.unsubscribers.push(
-      ev.on('monsterSpawned', ({ monster }) => this.spawnActor(monster, true)),
+      ev.on('monsterSpawned', ({ monster }) => {
+        this.spawnActor(monster, true);
+        this.followTowerRealm(monster);
+      }),
       ev.on('monsterDamaged', ({ monster, amount, crit, ally }) => this.onDamaged(monster, amount.toString(), crit, ally)),
       ev.on('monsterKilled', ({ monster }) => this.onKilled(monster)),
       ev.on('monsterDespawned', ({ monster }) => this.onDespawned(monster)),
@@ -160,8 +163,8 @@ export class BattleScene extends Phaser.Scene {
       ev.on('loadoutChanged', () => this.syncCompanions()),
       ev.on('familiarStrike', ({ familiarId }) => this.onFamiliarStrike(familiarId)),
       ev.on('specialFound', () => this.onSpecialDefeated()),
-      ev.on('trialStarted', () => this.onRunSwapped()),
-      ev.on('trialEnded', () => this.onRunSwapped()),
+      ev.on('towerStarted', () => this.onRunSwapped()),
+      ev.on('towerEnded', () => this.onRunSwapped()),
       ev.on('rebirthed', ({ stage }) => this.onRebirthed(stage)),
       ev.on('abilityUsed', ({ abilityId }) => this.onAbilityUsed(abilityId)),
       ev.on('abilityPulse', () => this.onAbilityPulse()),
@@ -277,7 +280,14 @@ export class BattleScene extends Phaser.Scene {
     this.nudgeActor(actor, 0, -14, 120);
   }
 
-  /** A trial swaps the whole run in or out, so the battlefield is rebuilt to match the current state. */
+  /** Tower floors are fought against enemies from every realm, so the backdrop follows the enemy on the current floor. */
+  private followTowerRealm(monster: MonsterState): void {
+    if (!monster.tower || monster.realmId === this.realm?.id) return;
+    const realm = REALMS.find((r) => r.id === monster.realmId);
+    if (realm) this.setRealm(realm, true);
+  }
+
+  /** Starting or leaving a Tower climb swaps the fight, so the battlefield is rebuilt to match the current state. */
   private onRunSwapped(): void {
     const s = this.controller.sim.state;
     this.realmTimer?.remove(false);
@@ -291,7 +301,8 @@ export class BattleScene extends Phaser.Scene {
     this.controller.audio.setBossMode(s.boss.active);
     this.ensureMonsterActor();
     this.guardian.setWeaponTier(weaponTier(s.guardianLevel), false);
-    this.setRealm(realmForStage(s.stage), false);
+    const towerRealm = s.tower && s.monster ? REALMS.find((r) => r.id === s.monster?.realmId) : undefined;
+    this.setRealm(towerRealm ?? realmForStage(s.stage), false);
     this.syncCompanions();
   }
 
@@ -678,7 +689,7 @@ export class BattleScene extends Phaser.Scene {
     }
     const base = getMonsterDef(monster.defId);
     const special = monster.special ? getSpecialDef(monster.special) : undefined;
-    const guardian = monster.isBoss && !special && isRealmGuardianStage(monster.stage);
+    const guardian = monster.isBoss && !special && !!monster.ascendant;
     const def = special
       ? specialArtDef(base, special)
       : guardian
@@ -794,7 +805,12 @@ export class BattleScene extends Phaser.Scene {
       this.controller.audio.setBossMode(false);
       this.controller.audio.play('stageClear');
       this.cameras.main.flash(180, 255, 240, 200, false);
-      if (isRealmGuardianStage(monster.stage)) {
+      if (monster.tower?.finale) {
+        this.shake(900, 0.02);
+        this.cameras.main.flash(420, 255, 225, 150, false);
+        this.coins.burst(c.x, c.y, this.monsterGround() + 30, 30);
+        this.ui.banner(`${monster.name} defeated`, `Floor ${monster.tower.floor} falls.`, 'stage');
+      } else if (monster.ascendant) {
         this.shake(900, 0.02);
         this.cameras.main.flash(420, 255, 225, 150, false);
         this.coins.burst(c.x, c.y, this.monsterGround() + 30, 30);
@@ -814,11 +830,15 @@ export class BattleScene extends Phaser.Scene {
   private onBossStarted(monster: MonsterState): void {
     this.controller.audio.setBossMode(true);
     this.controller.audio.play('bossAppear');
-    const guardian = isRealmGuardianStage(monster.stage);
+    const guardian = !!monster.ascendant;
     const seconds = Math.round(this.controller.sim.state.boss.duration);
     this.ui.banner(
       monster.name,
-      guardian ? `Realm Guardian of Stage ${monster.stage} — defeat it in ${seconds}s` : `Boss of Stage ${monster.stage} — defeat it in ${seconds}s`,
+      monster.tower
+        ? `${monster.tower.finale ? 'The summit' : 'Boss'} of floor ${monster.tower.floor} — defeat it in ${seconds}s`
+        : guardian
+          ? `Realm Guardian of Stage ${monster.stage} — defeat it in ${seconds}s`
+          : `Boss of Stage ${monster.stage} — defeat it in ${seconds}s`,
       'boss',
     );
     this.shake(guardian ? 900 : 500, guardian ? 0.012 : 0.007);

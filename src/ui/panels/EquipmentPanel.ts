@@ -200,11 +200,11 @@ export class EquipmentPanel {
       if (openable > 0) anyOpenable = true;
       const one = card.querySelector<HTMLButtonElement>(`[data-chest-open="${i}"]`)!;
       const all = card.querySelector<HTMLButtonElement>(`[data-chest-all="${i}"]`)!;
-      one.disabled = openable < 1 || !!s.trial;
-      all.disabled = openable < 2 || !!s.trial;
+      one.disabled = openable < 1;
+      all.disabled = openable < 2;
       setText(all, openable >= 2 ? `Open ${openable}` : 'Open all');
     }
-    this.sectionTabs.get('chests')?.classList.toggle('equip-tab--ready', anyOpenable && !s.trial);
+    this.sectionTabs.get('chests')?.classList.toggle('equip-tab--ready', anyOpenable);
 
     const filterValue = this.filter.value;
     const sortValue = this.sort.value as SortKey;

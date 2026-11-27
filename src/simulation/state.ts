@@ -5,7 +5,7 @@ import type { Slot } from '../content/equipment';
 import type { StatKey } from '../content/stats';
 import type { SpecialKind } from '../content/specials';
 import type { QuestPeriodId } from '../content/quests';
-import type { TrialKind } from '../content/trials';
+import type { TowerMode } from '../content/tower';
 import type { ArcadeKind } from '../content/arcade';
 import { CHEST_TIERS } from '../content/chests';
 import { DEFAULT_SLASH_TRAIL } from '../content/cosmetics';
@@ -84,6 +84,10 @@ export interface MonsterState {
   special: SpecialKind | null;
   /** Seconds a special stays alive before it flees with no reward. */
   fleeTimer: number;
+  /** Set for Tower floors, which are not part of the main stage run. */
+  tower?: { mode: TowerMode; floor: number; finale: boolean };
+  /** Drawn as an Ascendant: Realm Guardians and the Tower finales. */
+  ascendant?: boolean;
 }
 
 export interface BossState {
@@ -128,18 +132,27 @@ export interface QuestPeriod {
   claimed: string[];
 }
 
-export interface TrialRecord {
-  /** Highest stage reached in this kind of trial. */
-  best: number;
-  /** Completed trials of this kind. */
-  runs: number;
+export function emptyTowerRecord(): TowerRecord {
+  return { best: 0, clears: 0, attempts: 0 };
 }
 
-export interface TrialResult {
-  kind: TrialKind;
-  stage: number;
+export interface TowerRecord {
+  /** Highest floor cleared in this mode (0 when none). */
+  best: number;
+  /** Times the hundredth floor has been defeated. */
+  clears: number;
+  /** Climbs started in this mode. */
+  attempts: number;
+}
+
+export interface TowerResult {
+  mode: TowerMode;
+  /** The floor the climb ended on. */
+  floor: number;
+  /** Floors cleared for the first time during this climb. */
+  newFloors: number;
   crystals: number;
-  reason: 'timeUp' | 'left';
+  reason: 'defeated' | 'left' | 'cleared';
 }
 
 export interface Cosmetics {
@@ -174,32 +187,17 @@ export interface Stats {
   questsCompleted: number;
 }
 
-/** Fields of the run that a trial replaces with a fresh run and restores when the trial ends. */
-export type RunFields = Pick<
-  GameState,
-  | 'stage'
-  | 'highestStage'
-  | 'killsThisStage'
-  | 'bossFailed'
-  | 'farmKillsSinceFail'
-  | 'gold'
-  | 'guardianLevel'
-  | 'companions'
-  | 'mana'
-  | 'inventory'
-  | 'equipped'
-  | 'abilities'
->;
-
-export interface ActiveTrial {
-  kind: TrialKind;
-  /** Seconds left. The clock only runs while the game is open. */
-  timeLeft: number;
-  duration: number;
-  /** Highest stage reached so far in this trial. */
-  bestStage: number;
-  /** The main run, restored when the trial ends. */
-  main: RunFields;
+/** A climb in progress. It is never saved: the main run is untouched, so a reload simply returns to it. */
+export interface ActiveTower {
+  mode: TowerMode;
+  floor: number;
+  /** Floors cleared for the first time during this climb. */
+  newFloors: number;
+  crystals: number;
+  /** Set when the hundredth floor has fallen; the climb ends once its monster has died. */
+  finished: boolean;
+  /** The current floor's monster has been defeated; the next spawn moves up a floor. */
+  cleared: boolean;
 }
 
 /** Everything the simulation owns. Rendering and UI read from this, they never write to it. */
@@ -229,7 +227,7 @@ export interface GameState {
   /** Familiars fighting beside the Guardian, in slot order. At most `BALANCE.familiars.slots`. */
   equippedFamiliars: string[];
   eggs: number;
-  /** Chest keys held, indexed by chest tier. Kept through Rebirth and trials. */
+  /** Chest keys held, indexed by chest tier. Kept through Rebirth and the Tower. */
   keys: number[];
   /** Rebirth skill tree node id → level. Kept through every Rebirth. */
   paths: Record<string, number>;
@@ -241,10 +239,10 @@ export interface GameState {
   /** Achievement ids whose reward has been claimed. Unlocking is derived from progress. */
   achievementsClaimed: string[];
   quests: Record<QuestPeriodId, QuestPeriod>;
-  /** Set while a Realm or Void Trial is running. */
-  trial: ActiveTrial | null;
-  trials: Record<TrialKind, TrialRecord>;
-  lastTrial: TrialResult | null;
+  /** Set while a Tower climb is running. */
+  tower: ActiveTower | null;
+  towers: Record<TowerMode, TowerRecord>;
+  lastTower: TowerResult | null;
   cosmetics: Cosmetics;
   monster: MonsterState | null;
   boss: BossState;
@@ -310,9 +308,9 @@ export function createInitialState(now = Date.now()): GameState {
     specialsSeen: [],
     achievementsClaimed: [],
     quests: { daily: emptyQuestPeriod(), weekly: emptyQuestPeriod() },
-    trial: null,
-    trials: { realm: { best: 0, runs: 0 }, void: { best: 0, runs: 0 } },
-    lastTrial: null,
+    tower: null,
+    towers: { normal: emptyTowerRecord(), hard: emptyTowerRecord() },
+    lastTower: null,
     cosmetics: { owned: [DEFAULT_SLASH_TRAIL], equippedTrail: DEFAULT_SLASH_TRAIL },
     monster: null,
     boss: { active: false, timeLeft: 0, duration: 0 },

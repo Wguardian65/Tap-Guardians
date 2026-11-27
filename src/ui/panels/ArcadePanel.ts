@@ -75,11 +75,11 @@ export class ArcadePanel {
       setClass(pip, 'energy-pip--filling', i === whole && whole < this.pips.length);
       if (i === whole && whole < this.pips.length) pip.style.setProperty('--fill', `${Math.round((a.energy - whole) * 100)}%`);
     });
-    const trial = sim.state.trial !== null;
+    const trial = sim.state.tower !== null;
     setText(
       this.status,
       trial
-        ? 'Finish your trial first.'
+        ? 'Leave the Tower first.'
         : whole >= this.pips.length
           ? 'Energy is full. Play to put it to use.'
           : `${whole} of ${this.pips.length} plays ready. Next one in ${formatDuration(Math.ceil(sim.arcadeSecondsToNext))}.`,

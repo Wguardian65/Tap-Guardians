@@ -12,7 +12,7 @@ import { RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
 import { availableCharacters, getCharacter } from '../content/characters';
 import { getSlashTrail } from '../content/cosmetics';
 import { activeSeason } from '../content/seasons';
-import type { TrialKind } from '../content/trials';
+import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, type TowerMode } from '../content/tower';
 import { getMonsterDef } from '../content/monsters';
 import { realmForStage, realmIndexForStage } from '../content/realms';
 import type { RealmDef } from '../content/types';
@@ -59,8 +59,7 @@ import {
   type GameState,
   type Item,
   type MonsterState,
-  type RunFields,
-  type TrialResult,
+  type TowerResult,
 } from './state';
 
 export interface OfflineReport {
@@ -100,8 +99,9 @@ export interface SimEvents {
   monsterDespawned: { monster: MonsterState; reason: 'bossTimeout' | 'retreat' | 'replaced' | 'fled' };
   specialFound: { kind: SpecialKind; stage: number };
   specialFled: { kind: SpecialKind };
-  trialStarted: { kind: TrialKind; duration: number };
-  trialEnded: TrialResult;
+  towerStarted: { mode: TowerMode; floor: number };
+  towerFloorCleared: { mode: TowerMode; floor: number; first: boolean; crystals: number };
+  towerEnded: TowerResult;
   questCompleted: { id: string; period: QuestPeriodId };
   achievementUnlocked: { id: string };
   bossStarted: { monster: MonsterState; duration: number };
@@ -210,6 +210,7 @@ export class GameSimulation {
       equippedFamiliars: s.equippedFamiliars,
       paths: s.paths,
       rebirths: s.rebirths,
+      towerFloors: { normal: s.towers.normal.best, hard: s.towers.hard.best },
     }, this.cfg);
     const effects = activeEffects(s.abilities);
     const mods = computeModifiers(bonuses, effects);
@@ -278,7 +279,6 @@ export class GameSimulation {
     if (!(dt > 0)) return;
     const s = this.state;
     s.stats.playTimeSeconds += dt;
-    this.tickTrial(dt);
     this.tickArcade(dt);
     this.limiter.refill(dt);
     this.tickMana(dt);
@@ -309,9 +309,12 @@ export class GameSimulation {
           return;
         }
       }
-      if (m.isBoss && s.boss.active) {
+      if ((m.isBoss || m.tower) && s.boss.active) {
         s.boss.timeLeft = Math.max(0, s.boss.timeLeft - dt);
-        if (s.boss.timeLeft <= 0) this.failBoss('timeout');
+        if (s.boss.timeLeft <= 0) {
+          if (m.tower) this.failTower();
+          else this.failBoss('timeout');
+        }
       }
     } else if (m.phase === 'dying') {
       m.phaseTimer -= dt;
@@ -337,7 +340,7 @@ export class GameSimulation {
   }
 
   canStartArcade(): boolean {
-    return !this.state.trial && this.state.arcade.energy >= 1;
+    return !this.state.tower && this.state.arcade.energy >= 1;
   }
 
   /** Spends one play. The caller then runs the mini-game and reports the result with finishArcade. */
@@ -520,6 +523,10 @@ export class GameSimulation {
 
   private killMonster(m: MonsterState): void {
     if (m.rewarded) return;
+    if (m.tower) {
+      this.killTowerMonster(m);
+      return;
+    }
     m.rewarded = true;
     m.phase = 'dying';
     m.phaseTimer = this.cfg.stage.deathSeconds;
@@ -542,7 +549,7 @@ export class GameSimulation {
         s.stats.eggsFound++;
         this.events.emit('eggFound', { total: s.eggs });
       }
-      if (isRealmGuardianStage(m.stage, this.cfg) && !s.trial) {
+      if (isRealmGuardianStage(m.stage, this.cfg)) {
         const rg = this.cfg.realmGuardian;
         s.eggs++;
         s.stats.eggsFound++;
@@ -669,10 +676,7 @@ export class GameSimulation {
     }
   }
 
-  /** Keys never drop during trials, which would otherwise be a way to farm them. */
   private rollKeyDrop(m: MonsterState): void {
-    const s = this.state;
-    if (s.trial) return;
     const k = this.cfg.keys;
     if (!m.isBoss) {
       if (this.rng() < k.regularChance) this.grantKey(0);
@@ -693,7 +697,7 @@ export class GameSimulation {
   openChest(tier: number, count = 1): Item[] {
     const def = CHEST_TIERS[tier];
     const s = this.state;
-    if (!def || !Number.isInteger(count) || count < 1 || s.trial) return [];
+    if (!def || !Number.isInteger(count) || count < 1) return [];
     const room = this.cfg.equipment.inventoryCap - s.inventory.length;
     const opens = Math.min(count, Math.floor((s.keys[tier] ?? 0) / def.keysRequired), room);
     if (opens < 1) return [];
@@ -726,7 +730,7 @@ export class GameSimulation {
     s.killsThisStage = 0;
     s.bossFailed = false;
     s.farmKillsSinceFail = 0;
-    const newHighest = !s.trial && to > s.highestStage;
+    const newHighest = to > s.highestStage;
     if (newHighest) s.highestStage = to;
     this.events.emit('stageAdvanced', { from, to, realmChanged, newHighest });
     this.events.emit('checkpoint', { reason: 'stage' });
@@ -749,6 +753,7 @@ export class GameSimulation {
   /** Player command: leave the current boss fight and go back to farming. */
   retreatFromBoss(): boolean {
     const m = this.state.monster;
+    if (this.state.tower) return this.leaveTower();
     if (!m || !m.isBoss || m.phase === 'dying') return false;
     this.failBoss('retreat');
     return true;
@@ -877,7 +882,7 @@ export class GameSimulation {
 
   rebirthPreview(): RebirthPreview {
     const s = this.state;
-    const allowed = s.stage >= this.cfg.rebirth.stage && !s.trial;
+    const allowed = s.stage >= this.cfg.rebirth.stage && !s.tower;
     const rb = this.cfg.rebirth;
     const headStart = Math.min((s.rebirths + 1) * rb.startStagePerRebirth, Math.floor(s.highestStage * rb.startStageMaxShare));
     const startStage = Math.max(1, Math.min(1 + Math.floor(this.derive().bonuses.startStage + headStart), s.highestStage));
@@ -983,7 +988,7 @@ export class GameSimulation {
   applyOffline(elapsedSeconds: number): OfflineReport | null {
     if (!(elapsedSeconds >= this.cfg.offline.minSeconds)) return null;
     const s = this.state;
-    if (s.trial) return null;
+    if (s.tower) return null;
     const d = this.derive();
     const cap = offlineCapSeconds(d.bonuses.offlineHours, this.cfg);
     const credited = Math.min(elapsedSeconds, cap);
@@ -1143,6 +1148,11 @@ export class GameSimulation {
   private spawnNext(): void {
     const s = this.state;
     s.monster = null;
+    if (s.tower) {
+      if (s.tower.finished) this.endTower('cleared');
+      else this.spawnTowerFloor();
+      return;
+    }
     if (!s.bossFailed && this.bossReady) {
       this.spawnBoss();
       return;
@@ -1156,103 +1166,180 @@ export class GameSimulation {
     this.spawnRegular(this.cfg.stage.spawnSeconds);
   }
 
-  trialUnlockStage(kind: TrialKind): number {
-    return kind === 'void' ? this.cfg.trials.voidUnlockStage : this.cfg.trials.realmUnlockStage;
+  /** The main-run stage a Tower floor matches for health and gold. */
+  towerFloorStage(mode: TowerMode, floor: number): number {
+    const tw = this.cfg.tower;
+    return Math.max(1, Math.round(tw.stageBase[mode] + (floor - 1) * tw.stagePerFloor[mode]));
   }
 
-  trialDuration(kind: TrialKind): number {
-    return kind === 'void' ? this.cfg.trials.voidSeconds : this.cfg.trials.realmSeconds;
+  towerFloorHp(mode: TowerMode, floor: number): Decimal {
+    const def = towerFloorDef(mode, floor);
+    let hp = monsterHp(this.towerFloorStage(mode, floor), this.cfg);
+    if (def.boss) hp = hp.mul(this.cfg.monster.bossHpMultiplier);
+    if (def.finale) hp = hp.mul(TOWER_FINALES[mode].hpMultiplier);
+    return hp.ceil().max(1);
   }
 
-  /** Realm Crystals a trial pays out for reaching `stage`. */
-  trialCrystals(kind: TrialKind, stage: number): number {
-    const perTen = kind === 'void' ? this.cfg.trials.voidCrystalsPerTenStages : this.cfg.trials.realmCrystalsPerTenStages;
-    return Math.floor(stage / 10) * perTen;
+  towerFloorSeconds(mode: TowerMode, floor: number): number {
+    const def = towerFloorDef(mode, floor);
+    if (def.finale) return TOWER_FINALES[mode].seconds;
+    return def.boss ? this.cfg.tower.bossSeconds : this.cfg.tower.floorSeconds;
   }
 
-  canStartTrial(kind: TrialKind): boolean {
+  /** Realm Crystals paid the first time a floor is cleared, not counting the finale's extra. */
+  towerFloorCrystals(mode: TowerMode, floor: number): number {
+    const base = this.cfg.tower.crystalsPerFloor[mode];
+    return towerFloorDef(mode, floor).milestone ? base * this.cfg.tower.milestoneMultiplier : base;
+  }
+
+  /** The permanent all-damage bonus a mode currently grants. */
+  towerDamageBonus(mode: TowerMode): number {
+    return this.state.towers[mode].best * this.cfg.tower.damagePerFloor[mode];
+  }
+
+  /** Why a mode cannot be climbed yet, or null when it is open. */
+  towerLockReason(mode: TowerMode): string | null {
     const s = this.state;
-    return !s.trial && s.highestStage >= this.trialUnlockStage(kind);
+    if (mode === 'hard') {
+      return s.towers.normal.best >= TOWER_FLOORS ? null : `Clear floor ${TOWER_FLOORS} of the Normal Tower to open it.`;
+    }
+    return s.highestStage >= this.cfg.tower.unlockStage ? null : `Reach stage ${this.cfg.tower.unlockStage} in your main run to open it.`;
   }
 
-  startTrial(kind: TrialKind): boolean {
-    if (!this.canStartTrial(kind)) return false;
+  /** The next floor to attempt in a mode: one past the best floor cleared, or the finale again once it has fallen. */
+  towerNextFloor(mode: TowerMode): number {
+    return Math.min(TOWER_FLOORS, this.state.towers[mode].best + 1);
+  }
+
+  canStartTower(mode: TowerMode): boolean {
+    return !this.state.tower && TOWER_MODES.includes(mode) && this.towerLockReason(mode) === null;
+  }
+
+  /** Starts a climb on `floor`, which can be any floor up to the next uncleared one. */
+  startTower(mode: TowerMode, floor?: number): boolean {
+    if (!this.canStartTower(mode)) return false;
     const s = this.state;
-    const duration = this.trialDuration(kind);
-    s.trial = { kind, timeLeft: duration, duration, bestStage: 1, main: this.runFields() };
-    Object.assign(s, {
-      stage: 1,
-      killsThisStage: 0,
-      bossFailed: false,
-      farmKillsSinceFail: 0,
-      gold: ZERO,
-      guardianLevel: 1,
-      companions: {},
-      mana: 0,
-      inventory: [],
-      equipped: {},
-      abilities: {},
-    });
+    const top = this.towerNextFloor(mode);
+    const start = Math.max(1, Math.min(top, Math.floor(floor ?? top)));
+    s.tower = { mode, floor: start, newFloors: 0, crystals: 0, finished: false, cleared: false };
+    s.towers[mode].attempts++;
     this.restartRun();
-    this.events.emit('trialStarted', { kind, duration });
-    this.events.emit('checkpoint', { reason: 'trialStart' });
+    this.events.emit('towerStarted', { mode, floor: start });
+    this.events.emit('checkpoint', { reason: 'towerStart' });
     return true;
   }
 
-  leaveTrial(): boolean {
-    if (!this.state.trial) return false;
-    this.endTrial('left');
+  leaveTower(): boolean {
+    if (!this.state.tower) return false;
+    this.endTower('left');
     return true;
   }
 
-  private runFields(): RunFields {
+  private spawnTowerFloor(): void {
     const s = this.state;
-    return {
-      stage: s.stage,
-      highestStage: s.highestStage,
-      killsThisStage: s.killsThisStage,
-      bossFailed: s.bossFailed,
-      farmKillsSinceFail: s.farmKillsSinceFail,
-      gold: s.gold,
-      guardianLevel: s.guardianLevel,
-      companions: { ...s.companions },
-      mana: s.mana,
-      inventory: s.inventory,
-      equipped: s.equipped,
-      abilities: s.abilities,
+    const tower = s.tower;
+    if (!tower) return;
+    if (tower.cleared) {
+      tower.floor++;
+      tower.cleared = false;
+    }
+    const { mode, floor } = tower;
+    const def = towerFloorDef(mode, floor);
+    const monsterDef = getMonsterDef(def.monsterId);
+    const finale = def.finale ? TOWER_FINALES[mode] : null;
+    const stage = this.towerFloorStage(mode, floor);
+    const hp = this.towerFloorHp(mode, floor);
+    const goldBase = monsterGold(stage, this.guardianStats.goldMultiplier, this.cfg).mul(def.boss ? this.cfg.gold.bossGoldMultiplier : 1);
+    const spawnSeconds = def.boss ? this.cfg.stage.bossSpawnSeconds : this.cfg.stage.spawnSeconds;
+    const monster: MonsterState = {
+      uid: this.nextUid++,
+      defId: monsterDef.id,
+      name: finale ? finale.name : monsterDef.name,
+      realmId: def.realmId,
+      isBoss: def.boss,
+      stage,
+      maxHp: hp,
+      hp,
+      phase: 'spawning',
+      phaseTimer: spawnSeconds,
+      goldReward: goldBase.mul(this.cfg.tower.goldShare).ceil().max(1),
+      rewarded: false,
+      special: null,
+      fleeTimer: 0,
+      tower: { mode, floor, finale: def.finale },
+      ascendant: def.finale,
     };
+    s.monster = monster;
+    const duration = this.towerFloorSeconds(mode, floor);
+    s.boss = { active: true, timeLeft: duration, duration };
+    this.events.emit('monsterSpawned', { monster });
+    if (def.boss) this.events.emit('bossStarted', { monster, duration });
   }
 
-  private trialMultipliers(): { hp: number; gold: number } {
-    if (this.state.trial?.kind !== 'void') return { hp: 1, gold: 1 };
-    return { hp: this.cfg.trials.voidHpMultiplier, gold: this.cfg.trials.voidGoldMultiplier };
-  }
-
-  private tickTrial(dt: number): void {
-    const trial = this.state.trial;
-    if (!trial) return;
-    trial.timeLeft = Math.max(0, trial.timeLeft - dt);
-    trial.bestStage = Math.max(trial.bestStage, this.state.stage);
-    if (trial.timeLeft <= 0) this.endTrial('timeUp');
-  }
-
-  private endTrial(reason: TrialResult['reason']): void {
+  private killTowerMonster(m: MonsterState): void {
     const s = this.state;
-    const trial = s.trial;
-    if (!trial) return;
-    const stage = Math.max(trial.bestStage, s.stage);
-    const crystals = this.trialCrystals(trial.kind, stage);
-    Object.assign(s, trial.main);
-    s.trial = null;
-    const record = s.trials[trial.kind];
-    record.best = Math.max(record.best, stage);
-    record.runs++;
+    const tower = s.tower;
+    const info = m.tower;
+    if (!tower || !info) return;
+    m.rewarded = true;
+    m.phase = 'dying';
+    m.phaseTimer = this.cfg.stage.deathSeconds;
+    s.boss = { active: false, timeLeft: 0, duration: 0 };
+    tower.cleared = true;
+
+    const reward = m.goldReward.mul(this.derive().goldAbility);
+    s.gold = s.gold.add(reward);
+    s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(reward);
+    s.stats.kills++;
+
+    const record = s.towers[info.mode];
+    const first = info.floor > record.best;
+    let crystals = 0;
+    if (first) {
+      record.best = info.floor;
+      tower.newFloors++;
+      crystals += this.towerFloorCrystals(info.mode, info.floor);
+      if (towerFloorDef(info.mode, info.floor).milestone && !info.finale) this.grantKey(this.cfg.tower.milestoneKeyMinTier[info.mode]);
+      this.invalidate();
+    }
+    if (info.finale) {
+      tower.finished = true;
+      if (record.clears === 0) {
+        crystals += this.cfg.tower.finaleCrystals[info.mode];
+        s.eggs += this.cfg.tower.finaleEggs;
+        s.stats.eggsFound += this.cfg.tower.finaleEggs;
+        this.events.emit('eggFound', { total: s.eggs });
+        this.grantKey(this.cfg.keys.guardianMinTier);
+      }
+      record.clears++;
+    }
+    tower.crystals += crystals;
     s.realmCrystals = s.realmCrystals.add(crystals);
-    const result: TrialResult = { kind: trial.kind, stage, crystals, reason };
-    s.lastTrial = result;
+    this.events.emit('monsterKilled', { monster: m, gold: reward });
+    this.events.emit('towerFloorCleared', { mode: info.mode, floor: info.floor, first, crystals });
+    this.events.emit('checkpoint', { reason: 'towerFloor' });
+  }
+
+  private failTower(): void {
+    const s = this.state;
+    const m = s.monster;
+    s.boss = { active: false, timeLeft: 0, duration: 0 };
+    if (m) this.events.emit('monsterDespawned', { monster: m, reason: 'bossTimeout' });
+    s.monster = null;
+    this.endTower('defeated');
+  }
+
+  private endTower(reason: TowerResult['reason']): void {
+    const s = this.state;
+    const tower = s.tower;
+    if (!tower) return;
+    s.tower = null;
+    s.boss = { active: false, timeLeft: 0, duration: 0 };
+    const result: TowerResult = { mode: tower.mode, floor: tower.floor, newFloors: tower.newFloors, crystals: tower.crystals, reason };
+    s.lastTower = result;
     this.restartRun();
-    this.events.emit('trialEnded', result);
-    this.events.emit('checkpoint', { reason: 'trialEnd' });
+    this.events.emit('towerEnded', result);
+    this.events.emit('checkpoint', { reason: 'towerEnd' });
   }
 
   /** Last resort after an unexpected error: drops the live fight and starts a fresh monster for the same stage. */
@@ -1260,7 +1347,7 @@ export class GameSimulation {
     this.restartRun();
   }
 
-  /** Clears live combat state after a trial starts or ends; the run fields are already in place. */
+  /** Clears live combat state after a Tower climb starts or ends and spawns the next monster. */
   private restartRun(): void {
     const s = this.state;
     s.monster = null;
@@ -1319,10 +1406,9 @@ export class GameSimulation {
     this.lastRegularId = defId;
     const def = getMonsterDef(defId);
     const special = this.rollSpecial();
-    const trialMul = this.trialMultipliers();
-    const baseHp = monsterHp(s.stage, this.cfg).mul(trialMul.hp);
+    const baseHp = monsterHp(s.stage, this.cfg);
     const hp = special ? baseHp.mul(this.cfg.specials.hpMultiplier) : baseHp;
-    const goldReward = monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg).mul(trialMul.gold);
+    const goldReward = monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg);
     const monster: MonsterState = {
       uid: this.nextUid++,
       defId,
@@ -1355,8 +1441,7 @@ export class GameSimulation {
     const realm = this.realm;
     const def = getMonsterDef(this.bossDefId(realm));
     const guardian = isRealmGuardianStage(s.stage, this.cfg);
-    const trialMul = this.trialMultipliers();
-    const hp = bossHp(s.stage, this.cfg).mul(trialMul.hp);
+    const hp = bossHp(s.stage, this.cfg);
     const monster: MonsterState = {
       uid: this.nextUid++,
       defId: def.id,
@@ -1368,10 +1453,11 @@ export class GameSimulation {
       hp,
       phase: 'spawning',
       phaseTimer: this.cfg.stage.bossSpawnSeconds,
-      goldReward: bossGold(s.stage, this.guardianStats.goldMultiplier, this.cfg).mul(trialMul.gold),
+      goldReward: bossGold(s.stage, this.guardianStats.goldMultiplier, this.cfg),
       rewarded: false,
       special: null,
       fleeTimer: 0,
+      ascendant: guardian,
     };
     s.monster = monster;
     const duration = guardian ? this.cfg.realmGuardian.timerSeconds : this.cfg.stage.bossTimerSeconds;

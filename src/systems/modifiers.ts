@@ -22,6 +22,8 @@ export interface BonusSources {
   equippedFamiliars: string[];
   paths: Record<string, number>;
   rebirths: number;
+  /** Highest floor cleared in each Tower mode. */
+  towerFloors?: Record<'normal' | 'hard', number>;
 }
 
 export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE): Bonuses {
@@ -67,6 +69,10 @@ export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE):
   }
 
   add('allDamage', cfg.rebirth.allDamagePerRebirth * src.rebirths);
+  if (src.towerFloors) {
+    add('allDamage', src.towerFloors.normal * cfg.tower.damagePerFloor.normal);
+    add('allDamage', src.towerFloors.hard * cfg.tower.damagePerFloor.hard);
+  }
   add('goldGain', cfg.rebirth.goldPerRebirth * src.rebirths);
 
   return out;

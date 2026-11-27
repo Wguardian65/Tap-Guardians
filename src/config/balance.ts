@@ -167,17 +167,27 @@ export interface BalanceConfig {
     /** Extra points for the square of the stages past the Rebirth stage, so deep pushes pay off sharply. */
     curve: number;
   };
-  trials: {
-    realmSeconds: number;
-    voidSeconds: number;
-    voidHpMultiplier: number;
-    voidGoldMultiplier: number;
-    /** Highest stage needed before each trial can be started. */
-    realmUnlockStage: number;
-    voidUnlockStage: number;
-    /** Realm Crystals paid for every ten stages reached in a trial. */
-    realmCrystalsPerTenStages: number;
-    voidCrystalsPerTenStages: number;
+  tower: {
+    /** Highest main-run stage needed before the Normal Tower opens. The Hard Tower opens when Normal floor 100 falls. */
+    unlockStage: number;
+    /** Seconds to defeat a regular floor, a realm boss floor and the hundredth floor (the finale uses its own). */
+    floorSeconds: number;
+    bossSeconds: number;
+    /** A floor's health matches a main-run monster of this stage: base + (floor - 1) * perFloor. */
+    stageBase: Record<'normal' | 'hard', number>;
+    stagePerFloor: Record<'normal' | 'hard', number>;
+    /** Share of the matching stage's gold a floor kill pays, every time. */
+    goldShare: number;
+    /** Realm Crystals for the first clear of a floor. Every tenth floor pays milestoneMultiplier times as much. */
+    crystalsPerFloor: Record<'normal' | 'hard', number>;
+    milestoneMultiplier: number;
+    /** Extra Realm Crystals and boss eggs for the first defeat of the hundredth floor. */
+    finaleCrystals: Record<'normal' | 'hard', number>;
+    finaleEggs: number;
+    /** Lowest chest key tier a milestone floor can pay on its first clear. */
+    milestoneKeyMinTier: Record<'normal' | 'hard', number>;
+    /** Permanent all-damage bonus for every floor cleared, per mode. */
+    damagePerFloor: Record<'normal' | 'hard', number>;
   };
   arcade: {
     /** Plays banked at once. Each mini-game costs one. */
@@ -317,15 +327,19 @@ export const BALANCE: BalanceConfig = {
     perStagePast: 1,
     curve: 0.02,
   },
-  trials: {
-    realmSeconds: 900,
-    voidSeconds: 600,
-    voidHpMultiplier: 2,
-    voidGoldMultiplier: 3,
-    realmUnlockStage: 10,
-    voidUnlockStage: 40,
-    realmCrystalsPerTenStages: 3,
-    voidCrystalsPerTenStages: 6,
+  tower: {
+    unlockStage: 10,
+    floorSeconds: 30,
+    bossSeconds: 45,
+    stageBase: { normal: 5, hard: 60 },
+    stagePerFloor: { normal: 1.5, hard: 3 },
+    goldShare: 0.5,
+    crystalsPerFloor: { normal: 1, hard: 2 },
+    milestoneMultiplier: 5,
+    finaleCrystals: { normal: 100, hard: 250 },
+    finaleEggs: 2,
+    milestoneKeyMinTier: { normal: 0, hard: 1 },
+    damagePerFloor: { normal: 0.005, hard: 0.01 },
   },
   arcade: {
     maxEnergy: 5,

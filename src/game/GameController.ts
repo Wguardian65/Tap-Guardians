@@ -7,7 +7,7 @@ import { SaveManager, type LoadResult } from '../persistence/SaveManager';
 import type { QuestPeriodId } from '../content/quests';
 import { getCharacter } from '../content/characters';
 import type { ArcadeKind } from '../content/arcade';
-import type { TrialKind } from '../content/trials';
+import type { TowerMode } from '../content/tower';
 import type { StorageAdapter } from '../persistence/storage';
 import { GameSimulation, type ArcadeReward, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
 import { createInitialState, type Item, type Settings } from '../simulation/state';
@@ -201,14 +201,14 @@ export class GameController {
     return reward;
   }
 
-  startTrial(kind: TrialKind): boolean {
-    const started = this.sim.startTrial(kind);
+  startTower(mode: TowerMode, floor?: number): boolean {
+    const started = this.sim.startTower(mode, floor);
     this.audio.play(started ? 'ui' : 'denied');
     return started;
   }
 
-  leaveTrial(): boolean {
-    const left = this.sim.leaveTrial();
+  leaveTower(): boolean {
+    const left = this.sim.leaveTower();
     this.audio.play(left ? 'ui' : 'denied');
     return left;
   }

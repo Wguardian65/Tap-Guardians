@@ -8,7 +8,7 @@ import { getPathNode } from '../content/paths';
 import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { isCharacterId } from '../content/characters';
 import { DEFAULT_SLASH_TRAIL, getSlashTrail } from '../content/cosmetics';
-import { TRIAL_KINDS, type TrialKind } from '../content/trials';
+import { TOWER_FLOORS, TOWER_MODES, type TowerMode } from '../content/tower';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { COMPANIONS } from '../content/companions';
 import { MAX_SHOWN_COMPANIONS } from '../systems/companions';
@@ -22,21 +22,19 @@ import {
   createInitialState,
   defaultSettings,
   emptyStats,
-  type ActiveTrial,
   type AbilityRuntime,
   type Cosmetics,
   type GameState,
   type Item,
   type ItemStat,
   type QuestPeriod,
-  type RunFields,
   type Settings,
-  type TrialRecord,
-  type TrialResult,
+  type TowerRecord,
+  type TowerResult,
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -44,7 +42,7 @@ export interface SaveQuestPeriod {
   claimed: string[];
 }
 
-/** Run-level fields in serialized form. A trial stores a copy of these for the main run. */
+/** Run-level fields in serialized form. */
 export interface SaveRunFields {
   stage: number;
   highestStage: number;
@@ -58,14 +56,6 @@ export interface SaveRunFields {
   inventory: Item[];
   equipped: Partial<Record<Slot, Item>>;
   abilities: Record<string, AbilityRuntime>;
-}
-
-export interface SaveTrial {
-  kind: string;
-  timeLeft: number;
-  duration: number;
-  bestStage: number;
-  main: SaveRunFields;
 }
 
 /** Serialized, versioned shape. Large numbers are stored as strings so nothing passes through float64. */
@@ -84,9 +74,8 @@ export interface SaveDataV8 extends SaveRunFields {
   specialsSeen: string[];
   achievementsClaimed: string[];
   quests: { daily: SaveQuestPeriod; weekly: SaveQuestPeriod };
-  trial: SaveTrial | null;
-  trials: Record<TrialKind, { best: number; runs: number }>;
-  lastTrial: TrialResult | null;
+  towers: Record<TowerMode, TowerRecord>;
+  lastTower: TowerResult | null;
   cosmetics: Cosmetics;
   stats: {
     taps: number;
@@ -129,6 +118,22 @@ export function checksumOf(data: unknown): string {
   return hashString(JSON.stringify(data)).toString(16);
 }
 
+type RunFields = Pick<
+  GameState,
+  | 'stage'
+  | 'highestStage'
+  | 'killsThisStage'
+  | 'bossFailed'
+  | 'farmKillsSinceFail'
+  | 'gold'
+  | 'guardianLevel'
+  | 'companions'
+  | 'mana'
+  | 'inventory'
+  | 'equipped'
+  | 'abilities'
+>;
+
 function toSaveRun(run: RunFields): SaveRunFields {
   return {
     stage: run.stage,
@@ -152,20 +157,11 @@ export function toSaveData(state: GameState): SaveDataV8 {
     nextItemUid: state.nextItemUid,
     realmCrystals: serializeDecimal(state.realmCrystals),
     fragments: serializeDecimal(state.fragments),
-    trial: state.trial
-      ? {
-          kind: state.trial.kind,
-          timeLeft: state.trial.timeLeft,
-          duration: state.trial.duration,
-          bestStage: state.trial.bestStage,
-          main: toSaveRun(state.trial.main),
-        }
-      : null,
-    trials: {
-      realm: { ...state.trials.realm },
-      void: { ...state.trials.void },
+    towers: {
+      normal: { ...state.towers.normal },
+      hard: { ...state.towers.hard },
     },
-    lastTrial: state.lastTrial ? { ...state.lastTrial } : null,
+    lastTower: state.lastTower ? { ...state.lastTower } : null,
     cosmetics: {
       owned: [...state.cosmetics.owned],
       equippedTrail: state.cosmetics.equippedTrail,
@@ -389,6 +385,14 @@ export const MIGRATIONS: Record<number, Migration> = {
     const out = grandfather(data);
     if (isObj(data.trial) && isObj(data.trial.main)) out.trial = { ...data.trial, main: grandfather(data.trial.main) };
     return out;
+  },
+  /** Trials became the Tower. A climb in progress is dropped and the main run it had set aside is put back. */
+  12: (data) => {
+    const { trial, trials: _trials, lastTrial: _last, ...rest } = data;
+    void _trials;
+    void _last;
+    const out: Record<string, unknown> = isObj(trial) && isObj(trial.main) ? { ...rest, ...trial.main } : rest;
+    return { ...out, towers: { normal: { best: 0, clears: 0, attempts: 0 }, hard: { best: 0, clears: 0, attempts: 0 } }, lastTower: null };
   },
 };
 
@@ -647,39 +651,29 @@ function decodeRunFields(data: Record<string, unknown>, limits: DecodeLimits): R
   };
 }
 
-function decodeTrial(raw: unknown, limits: DecodeLimits): ActiveTrial | null {
-  if (raw === null || raw === undefined) return null;
-  if (!isObj(raw)) throw new SaveError('Invalid trial');
-  if (!(TRIAL_KINDS as readonly string[]).includes(raw.kind as string)) throw new SaveError('Unknown trial kind');
-  if (!isObj(raw.main)) throw new SaveError('Invalid trial snapshot');
-  const duration = finite(raw.duration, 'trial.duration', 1);
-  return {
-    kind: raw.kind as TrialKind,
-    timeLeft: Math.min(duration, finite(raw.timeLeft, 'trial.timeLeft')),
-    duration,
-    bestStage: int(raw.bestStage, 'trial.bestStage', 1, 1_000_000_000),
-    main: decodeRunFields(raw.main, limits),
-  };
-}
-
-function decodeTrials(raw: unknown): Record<TrialKind, TrialRecord> {
-  if (!isObj(raw)) throw new SaveError('Invalid trials');
-  const record = (value: unknown, field: string): TrialRecord => {
+function decodeTowers(raw: unknown): Record<TowerMode, TowerRecord> {
+  if (!isObj(raw)) throw new SaveError('Invalid towers');
+  const record = (value: unknown, field: string): TowerRecord => {
     if (!isObj(value)) throw new SaveError(`Invalid ${field}`);
-    return { best: int(value.best, `${field}.best`, 0, 1_000_000_000), runs: int(value.runs, `${field}.runs`, 0, 1_000_000_000) };
+    return {
+      best: int(value.best, `${field}.best`, 0, TOWER_FLOORS),
+      clears: int(value.clears, `${field}.clears`, 0, 1_000_000_000),
+      attempts: int(value.attempts, `${field}.attempts`, 0, 1_000_000_000),
+    };
   };
-  return { realm: record(raw.realm, 'trials.realm'), void: record(raw.void, 'trials.void') };
+  return { normal: record(raw.normal, 'towers.normal'), hard: record(raw.hard, 'towers.hard') };
 }
 
-function decodeLastTrial(raw: unknown): TrialResult | null {
+function decodeLastTower(raw: unknown): TowerResult | null {
   if (raw === null || raw === undefined) return null;
-  if (!isObj(raw)) throw new SaveError('Invalid lastTrial');
-  if (!(TRIAL_KINDS as readonly string[]).includes(raw.kind as string)) throw new SaveError('Unknown lastTrial kind');
-  if (raw.reason !== 'timeUp' && raw.reason !== 'left') throw new SaveError('Invalid lastTrial reason');
+  if (!isObj(raw)) throw new SaveError('Invalid lastTower');
+  if (!(TOWER_MODES as readonly string[]).includes(raw.mode as string)) throw new SaveError('Unknown lastTower mode');
+  if (raw.reason !== 'defeated' && raw.reason !== 'left' && raw.reason !== 'cleared') throw new SaveError('Invalid lastTower reason');
   return {
-    kind: raw.kind as TrialKind,
-    stage: int(raw.stage, 'lastTrial.stage', 1, 1_000_000_000),
-    crystals: int(raw.crystals, 'lastTrial.crystals', 0, 1_000_000_000),
+    mode: raw.mode as TowerMode,
+    floor: int(raw.floor, 'lastTower.floor', 1, TOWER_FLOORS),
+    newFloors: int(raw.newFloors, 'lastTower.newFloors', 0, TOWER_FLOORS),
+    crystals: int(raw.crystals, 'lastTower.crystals', 0, 1_000_000_000),
     reason: raw.reason,
   };
 }
@@ -751,9 +745,9 @@ export function decodeSave(
     daily: decodeQuestPeriod(data.quests.daily, 'quests.daily'),
     weekly: decodeQuestPeriod(data.quests.weekly, 'quests.weekly'),
   };
-  state.trial = decodeTrial(data.trial, limits);
-  state.trials = decodeTrials(data.trials);
-  state.lastTrial = decodeLastTrial(data.lastTrial);
+  state.tower = null;
+  state.towers = decodeTowers(data.towers);
+  state.lastTower = decodeLastTower(data.lastTower);
   state.cosmetics = decodeCosmetics(data.cosmetics);
   state.stats = {
     ...emptyStats(),
@@ -780,11 +774,7 @@ export function decodeSave(
   };
   state.settings = sanitizeSettings(data.settings);
   state.createdAt = finite(data.createdAt, 'createdAt');
-  const uids = [
-    ...state.inventory,
-    ...Object.values(state.equipped),
-    ...(state.trial ? [...state.trial.main.inventory, ...Object.values(state.trial.main.equipped)] : []),
-  ].map((i) => i?.uid ?? 0);
+  const uids = [...state.inventory, ...Object.values(state.equipped)].map((i) => i?.uid ?? 0);
   state.nextItemUid = Math.max(int(data.nextItemUid, 'nextItemUid', 1), ...uids.map((u) => u + 1));
   return state;
 }

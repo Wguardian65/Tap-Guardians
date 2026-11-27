@@ -936,6 +936,64 @@
   white-space: nowrap;
 }
 
+.tower-bar {
+  height: 0.5em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.tower-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b58bff, var(--gold, #f2c14e));
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.tower-finale {
+  padding: 0.5em 0.7em;
+  border-radius: 0.6em;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tower-finale h4 {
+  margin: 0 0 0.2em;
+  color: #ffe9a0;
+}
+
+.tower-finale .trial-status + .trial-status,
+.tower-finale .trial-status + .rebirth-list {
+  margin-top: 0.3em;
+}
+
+.tower-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.tower-floor {
+  min-width: 5.5em;
+  text-align: center;
+  font-weight: 700;
+}
+
+.tower-step {
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 1.1em;
+}
+
+.tower-step:disabled {
+  opacity: 0.35;
+}
+
 .trail-card {
   align-items: center;
 }

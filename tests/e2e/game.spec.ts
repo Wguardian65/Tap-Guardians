@@ -547,15 +547,15 @@ test.describe('interface', () => {
     await expect(firstQuestAction).toBeDisabled();
   });
 
-  test('trials stay locked until stage 10 and the shop starts with the Steel Arc equipped', async ({ page }) => {
+  test('the tower stays locked until stage 10 and the shop starts with the Steel Arc equipped', async ({ page }) => {
     await openGame(page);
-    await page.locator('[data-tab="trials"]').click();
-    await expect(page.getByTestId('trials-panel')).toBeVisible();
-    await expect(page.getByTestId('trial-status-realm')).toContainText('Reach stage 10');
-    await expect(page.getByTestId('start-trial-realm')).toBeDisabled();
-    await expect(page.getByTestId('start-trial-void')).toBeDisabled();
-    await expect(page.getByTestId('leave-trial-realm')).toBeDisabled();
-    await expect(page.getByTestId('trial-pill')).toBeHidden();
+    await page.locator('[data-tab="tower"]').click();
+    await expect(page.getByTestId('tower-panel')).toBeVisible();
+    await expect(page.getByTestId('tower-status-normal')).toContainText('Reach stage 10');
+    await expect(page.getByTestId('tower-start-normal')).toBeDisabled();
+    await expect(page.getByTestId('tower-start-hard')).toBeDisabled();
+    await expect(page.getByTestId('tower-leave-normal')).toBeDisabled();
+    await expect(page.getByTestId('tower-pill')).toBeHidden();
 
     await page.locator('[data-tab="shop"]').click();
     await expect(page.getByTestId('shop-panel')).toBeVisible();
