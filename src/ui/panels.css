@@ -224,6 +224,25 @@
   font-size: 1.1em;
 }
 
+.familiar-card .companion-badge {
+  position: relative;
+  width: 4.4em;
+  height: 4.4em;
+  overflow: hidden;
+  align-self: flex-start;
+  border-radius: 0.7em;
+  border: 2px solid var(--badge);
+  box-shadow: 0 0 0.6em -0.1em var(--badge);
+}
+
+.companion-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .companion-body {
   flex: 1;
   min-width: 0;
@@ -1563,4 +1582,25 @@
 
 .screen .path-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14em), 1fr));
+}
+
+.familiar-slots {
+  margin: 0 0 0.6em;
+  padding: 0.45em 0.7em;
+  border-radius: 0.6em;
+  border: 1px solid rgba(255, 227, 138, 0.28);
+  background: rgba(255, 227, 138, 0.06);
+  font-size: 0.9em;
+  color: #ffe9a8;
+}
+
+.familiar-slots--full {
+  border-color: rgba(255, 227, 138, 0.6);
+}
+
+.familiar-perk {
+  margin: 0.1em 0 0.25em;
+  font-size: 0.82em;
+  font-weight: 600;
+  color: #ffd98a;
 }

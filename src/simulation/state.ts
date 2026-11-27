@@ -224,7 +224,8 @@ export interface GameState {
   rebirths: number;
   /** Familiar id → level. Present means owned; duplicates raise the level. */
   familiars: Record<string, number>;
-  equippedFamiliar: string | null;
+  /** Familiars fighting beside the Guardian, in slot order. At most `BALANCE.familiars.slots`. */
+  equippedFamiliars: string[];
   eggs: number;
   /** Chest keys held, indexed by chest tier. Kept through Rebirth and trials. */
   keys: number[];
@@ -298,7 +299,7 @@ export function createInitialState(now = Date.now()): GameState {
     abilities: {},
     rebirths: 0,
     familiars: {},
-    equippedFamiliar: null,
+    equippedFamiliars: [],
     eggs: 0,
     keys: CHEST_TIERS.map(() => 0),
     paths: {},

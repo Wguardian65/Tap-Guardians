@@ -5,6 +5,7 @@ import { fxTextures } from '../rendering/art/fxTextures';
 import { guardianBlueprint } from '../rendering/art/guardianArt';
 import { queueRealmBackdrop } from '../rendering/art/backgrounds';
 import { preloadCompanionSprites, registerLoadedCompanionSprites } from '../rendering/art/companions/sprites';
+import { preloadFamiliarSprites, registerLoadedFamiliarSprites } from '../rendering/art/familiars/sprites';
 import { preloadMonsterSprites, registerLoadedMonsterSprites } from '../rendering/art/monsters/sprites';
 import { ensureTexture } from '../rendering/rig/Rig';
 
@@ -20,6 +21,7 @@ export class BootScene extends Phaser.Scene {
     queueRealmBackdrop(this, realm);
     preloadMonsterSprites(this);
     preloadCompanionSprites(this);
+    preloadFamiliarSprites(this);
     this.load.on('loaderror', (file: Phaser.Loader.File) => {
       console.warn('Failed to load', file.key);
     });
@@ -28,6 +30,7 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     registerLoadedMonsterSprites(this);
     registerLoadedCompanionSprites(this);
+    registerLoadedFamiliarSprites(this);
     for (const t of fxTextures()) ensureTexture(this, t);
     for (const t of guardianBlueprint().textures) ensureTexture(this, t);
     this.scene.start('battle');

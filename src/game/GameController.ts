@@ -165,8 +165,14 @@ export class GameController {
     return ok;
   }
 
-  equipFamiliar(id: string | null): boolean {
+  equipFamiliar(id: string): boolean {
     const ok = this.sim.equipFamiliar(id);
+    this.audio.play(ok ? 'ui' : 'denied');
+    return ok;
+  }
+
+  unequipFamiliar(id: string): boolean {
+    const ok = this.sim.unequipFamiliar(id);
     this.audio.play(ok ? 'ui' : 'denied');
     return ok;
   }

@@ -83,8 +83,10 @@ export interface BalanceConfig {
     inventoryCap: number;
   };
   familiars: {
+    /** How many familiars can be equipped at once. */
+    slots: number;
     strikeSeconds: number;
-    /** Familiar strike damage as a fraction of tap damage at level 1. */
+    /** Strike damage of one equipped familiar as a fraction of tap damage at level 1. */
     damageFraction: number;
     /** Extra strike damage per familiar level above 1, as a fraction. */
     levelDamage: number;
@@ -243,8 +245,9 @@ export const BALANCE: BalanceConfig = {
     inventoryCap: 150,
   },
   familiars: {
+    slots: 3,
     strikeSeconds: 2.2,
-    damageFraction: 0.6,
+    damageFraction: 0.3,
     levelDamage: 0.1,
     bossEggChance: 0.25,
     milestoneEvery: 10,

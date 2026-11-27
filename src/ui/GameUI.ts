@@ -67,7 +67,7 @@ const TABS: TabDef[] = [
     label: 'Familiars',
     icon: 'familiars',
     lockedUntil: null,
-    summary: 'Magical creatures that follow your Guardian and join the fight. Hatch them from boss eggs.',
+    summary: 'Bonded allies that stand beside your Guardian and join the fight. Equip up to three for their special bonuses. Hatch them from boss eggs.',
   },
   {
     id: 'paths',
@@ -615,7 +615,7 @@ export class GameUI implements UiBridge {
       this.toast(`Reach stage ${BALANCE.rebirth.stage} to Rebirth.`, 'info');
       return;
     }
-    const kept = ['Familiars, boss eggs and the equipped familiar', 'The Rebirth skill tree and your skill points', 'Equipment and inventory', 'Realm Crystals, cosmetics and your best stage'];
+    const kept = ['Familiars, boss eggs and your equipped familiars', 'The Rebirth skill tree and your skill points', 'Equipment and inventory', 'Realm Crystals, cosmetics and your best stage'];
     const reset = ['Your stage, gold, Guardian level and companions', 'Mana and active abilities'];
     const gains = [
       `+${preview.skillPoints} skill points for the Rebirth skill tree (more the higher your stage)`,
@@ -659,9 +659,9 @@ export class GameUI implements UiBridge {
     lines.push(`You were away for ${formatDuration(report.elapsedSeconds)}.`);
     if (report.capped) lines.push(`Only the first ${formatDuration(report.creditedSeconds)} counts toward your offline earnings. Raise the offline cap through the skill tree.`);
     if (report.kills > 0) {
-      lines.push(`Your companions and familiar defeated ${n(report.kills)} monsters and earned ${n(report.gold)} gold.`);
+      lines.push(`Your companions and familiars defeated ${n(report.kills)} monsters and earned ${n(report.gold)} gold.`);
     } else {
-      lines.push('Nothing was earned while you were away: recruit companions or equip a familiar to farm offline.');
+      lines.push('Nothing was earned while you were away: recruit companions or equip familiars to farm offline.');
     }
     lines.push('Bosses are never fought offline. Return to face them yourself.');
     r.welcomeBody.replaceChildren(...lines.map((l) => h('p', {}, [l])));
@@ -849,7 +849,7 @@ export class GameUI implements UiBridge {
     });
     ev.on('familiarHatched', ({ familiarId, level, isNew }) => {
       const name = FAMILIARS.find((f) => f.id === familiarId)?.name ?? 'A familiar';
-      this.toast(isNew ? `${name} has hatched and joined you.` : `${name} grew to level ${level}.`, 'good');
+      this.toast(isNew ? `${name} has hatched and bonded with you.` : `${name} grew to level ${level}.`, 'good');
     });
     ev.on('chestOpened', ({ tier, items }) => this.openChestReveal(tier, items));
     ev.on('keyFound', ({ tier }) => {

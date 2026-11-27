@@ -141,7 +141,8 @@ interface Derived {
   maxMana: number;
   manaRegen: number;
   companionStrikeDamage: Record<string, Decimal>;
-  familiarStrikeDamage: Decimal;
+  /** Strike damage of each equipped familiar, by id. */
+  familiarStrikeDamage: Record<string, Decimal>;
 }
 
 /**
@@ -159,6 +160,8 @@ export class GameSimulation {
   private derived: Derived | null = null;
   private companionTimers: Record<string, number> = {};
   private familiarTimer = 0;
+  /** Which equipped familiar strikes next; they take turns. Not saved. */
+  private familiarTurn = 0;
   private questTimer = 0;
   private achievementTimer = 0;
   /** Seconds of doubled companion and familiar attack speed left from a Time Phantom. Not saved. */
@@ -199,7 +202,7 @@ export class GameSimulation {
       equipped: s.equipped,
       companions: s.companions,
       familiars: s.familiars,
-      equippedFamiliar: s.equippedFamiliar,
+      equippedFamiliars: s.equippedFamiliars,
       paths: s.paths,
       rebirths: s.rebirths,
     }, this.cfg);
@@ -214,10 +217,13 @@ export class GameSimulation {
         .mul(this.cfg.companions.strikeSeconds)
         .mul(mods.companionMultiplier);
     }
-    const familiarStrikeDamage = guardian.tapDamage
-      .mul(this.cfg.familiars.damageFraction)
-      .mul(familiarLevelFactor(this.equippedFamiliarLevel(), this.cfg))
-      .mul(1 + bonuses.familiarDamage);
+    const familiarStrikeDamage: Record<string, Decimal> = {};
+    for (const id of this.activeFamiliars()) {
+      familiarStrikeDamage[id] = guardian.tapDamage
+        .mul(this.cfg.familiars.damageFraction)
+        .mul(familiarLevelFactor(s.familiars[id], this.cfg))
+        .mul(1 + bonuses.familiarDamage);
+    }
     this.derived = {
       guardianLevel: s.guardianLevel,
       bonuses,
@@ -419,24 +425,34 @@ export class GameSimulation {
     this.events.emit('companionStrike', { companionId: def.id, damage });
   }
 
-  private equippedFamiliarLevel(): number {
-    const id = this.state.equippedFamiliar;
-    return id ? this.state.familiars[id] ?? 0 : 0;
+  /** Equipped familiars that are still owned, capped at the slot count. */
+  private activeFamiliars(): string[] {
+    const s = this.state;
+    const out: string[] = [];
+    for (const id of s.equippedFamiliars) {
+      if (out.length >= this.cfg.familiars.slots) break;
+      if (s.familiars[id] > 0 && !out.includes(id)) out.push(id);
+    }
+    return out;
   }
 
+  /** Equipped familiars share one attack rhythm: each strike is dealt by the next familiar in turn. */
   private tickFamiliar(dt: number): void {
-    const id = this.state.equippedFamiliar;
-    if (!id || !(this.state.familiars[id] > 0)) return;
+    const ids = this.activeFamiliars();
+    if (ids.length === 0) return;
     const d = this.derive();
-    const interval = this.cfg.familiars.strikeSeconds / d.mods.attackSpeedMultiplier;
+    const interval = this.cfg.familiars.strikeSeconds / d.mods.attackSpeedMultiplier / ids.length;
     if (!(interval > 0) || !Number.isFinite(interval)) return;
     let timer = this.familiarTimer + dt;
     if (!Number.isFinite(timer)) timer = 0;
     for (let strikes = 0; timer >= interval && strikes < 20; strikes++) {
       timer -= interval;
+      const id = ids[this.familiarTurn % ids.length];
+      this.familiarTurn = (this.familiarTurn + 1) % ids.length;
+      const damage = d.familiarStrikeDamage[id] ?? ZERO;
       this.state.stats.familiarStrikes++;
-      this.allyQueue = this.allyQueue.add(d.familiarStrikeDamage);
-      this.events.emit('familiarStrike', { familiarId: id, damage: d.familiarStrikeDamage });
+      this.allyQueue = this.allyQueue.add(damage);
+      this.events.emit('familiarStrike', { familiarId: id, damage });
     }
     this.familiarTimer = timer >= interval ? 0 : timer;
   }
@@ -822,8 +838,9 @@ export class GameSimulation {
 
   get familiarDps(): Decimal {
     const d = this.derive();
-    if (!this.state.equippedFamiliar) return ZERO;
-    return d.familiarStrikeDamage.mul(d.mods.attackSpeedMultiplier).div(this.cfg.familiars.strikeSeconds);
+    let total = ZERO;
+    for (const id of this.activeFamiliars()) total = total.add(d.familiarStrikeDamage[id] ?? ZERO);
+    return total.mul(d.mods.attackSpeedMultiplier).div(this.cfg.familiars.strikeSeconds);
   }
 
   get skillPointsAvailable(): number {
@@ -888,11 +905,22 @@ export class GameSimulation {
     return true;
   }
 
-  equipFamiliar(id: string | null): boolean {
+  /** Puts an owned familiar into a free slot. Fails when it is already equipped or every slot is taken. */
+  equipFamiliar(id: string): boolean {
     const s = this.state;
-    if (id !== null && !(s.familiars[id] > 0)) return false;
-    if (s.equippedFamiliar === id) return false;
-    s.equippedFamiliar = id;
+    if (!(s.familiars[id] > 0)) return false;
+    if (s.equippedFamiliars.includes(id)) return false;
+    if (s.equippedFamiliars.length >= this.cfg.familiars.slots) return false;
+    s.equippedFamiliars = [...s.equippedFamiliars, id];
+    this.familiarTimer = 0;
+    this.loadoutUpdated('familiar');
+    return true;
+  }
+
+  unequipFamiliar(id: string): boolean {
+    const s = this.state;
+    if (!s.equippedFamiliars.includes(id)) return false;
+    s.equippedFamiliars = s.equippedFamiliars.filter((f) => f !== id);
     this.familiarTimer = 0;
     this.loadoutUpdated('familiar');
     return true;
@@ -910,7 +938,7 @@ export class GameSimulation {
     s.familiars[def.id] = level;
     s.stats.familiarsHatched++;
     this.recordQuest('hatches', 1);
-    if (!s.equippedFamiliar) s.equippedFamiliar = def.id;
+    if (current === 0 && s.equippedFamiliars.length < this.cfg.familiars.slots) s.equippedFamiliars = [...s.equippedFamiliars, def.id];
     this.invalidate();
     const hatch: FamiliarHatch = { familiarId: def.id, level, isNew: current === 0 };
     this.events.emit('familiarHatched', hatch);

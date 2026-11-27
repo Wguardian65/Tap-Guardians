@@ -6,6 +6,7 @@ import { shownCompanions } from '../systems/companions';
 import { companionBlueprint } from '../rendering/art/companions/sprites';
 import { HERO_LOOKS, heroBlueprint } from '../rendering/art/heroArt';
 import { familiarArtDef, getFamiliarDef } from '../content/familiars';
+import { familiarBlueprint } from '../rendering/art/familiars/sprites';
 import { championArtDef, getMonsterDef, guardianArtDef } from '../content/monsters';
 import { getSpecialDef, specialArtDef } from '../content/specials';
 import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
@@ -76,8 +77,8 @@ export class BattleScene extends Phaser.Scene {
   private partyOrder: string[] = [];
   private perchOffsets = new Map<string, { x: number; y: number }>();
   private nudges = new Map<MonsterActor, { t: number; tween: Phaser.Tweens.Tween }>();
-  private familiarActor: MonsterActor | null = null;
-  private familiarId: string | null = null;
+  private familiarActors = new Map<string, MonsterActor>();
+  private familiarOrder: string[] = [];
   private lastHitSoundAt = 0;
 
   constructor() {
@@ -157,7 +158,7 @@ export class BattleScene extends Phaser.Scene {
       ev.on('companionStrike', ({ companionId }) => this.onCompanionStrike(companionId)),
       ev.on('companionChanged', () => this.syncCompanions()),
       ev.on('loadoutChanged', () => this.syncCompanions()),
-      ev.on('familiarStrike', () => this.onFamiliarStrike()),
+      ev.on('familiarStrike', ({ familiarId }) => this.onFamiliarStrike(familiarId)),
       ev.on('specialFound', () => this.onSpecialDefeated()),
       ev.on('trialStarted', () => this.onRunSwapped()),
       ev.on('trialEnded', () => this.onRunSwapped()),
@@ -224,36 +225,53 @@ export class BattleScene extends Phaser.Scene {
     this.layoutCompanions();
   }
 
+  /** Keeps one actor per equipped familiar, so equipping or unequipping adds or removes only that creature. */
   private syncFamiliar(): void {
     const s = this.controller.sim.state;
-    const id = s.equippedFamiliar && s.familiars[s.equippedFamiliar] > 0 ? s.equippedFamiliar : null;
-    if (id === this.familiarId) {
-      this.layoutFamiliar();
-      return;
+    const ids = s.equippedFamiliars.filter((id) => s.familiars[id] > 0 && getFamiliarDef(id));
+    for (const [id, actor] of this.familiarActors) {
+      if (ids.includes(id)) continue;
+      this.stopNudge(actor);
+      actor.destroy();
+      this.familiarActors.delete(id);
     }
-    if (this.familiarActor) this.stopNudge(this.familiarActor);
-    this.familiarActor?.destroy();
-    this.familiarActor = null;
-    this.familiarId = id;
-    const def = id ? getFamiliarDef(id) : undefined;
-    if (!def) return;
-    const actor = new MonsterActor(this, familiarArtDef(def), -100, 0, this.groundY);
-    actor.setFacing(-1);
-    actor.setDepth(DEPTH.guardian - 1);
-    actor.enter(0.2, false);
-    this.familiarActor = actor;
+    for (const id of ids) {
+      if (this.familiarActors.has(id)) continue;
+      const def = getFamiliarDef(id);
+      if (!def) continue;
+      const painted = familiarBlueprint(def.id);
+      const actor = new MonsterActor(this, familiarArtDef(def), -100 - this.familiarActors.size, 0, this.groundY, painted ? { blueprint: painted, artDir: 1 as const, baseScale: 1 } : {});
+      actor.setWorldFacing(1);
+      actor.enter(0.2, false);
+      this.familiarActors.set(id, actor);
+    }
+    this.familiarOrder = ids;
     this.layoutFamiliar();
   }
 
+  /** Equipped familiars stand at the Guardian's feet: one either side in front, the third further back on the left. */
   private layoutFamiliar(): void {
-    const actor = this.familiarActor;
-    if (!actor) return;
-    actor.setPosition(this.guardian.x + 34, this.groundY + 46 - this.heroHeight() * 1.1);
-    actor.fit(this.heroHeight() * 0.5, 70);
+    const H = this.heroHeight();
+    const gx = this.guardian.x;
+    const front = this.groundY + 46;
+    const back = this.groundY + 16;
+    const spots = [
+      { dx: -0.7, y: front, size: 0.58, depth: DEPTH.guardian - 1 },
+      { dx: 0.7, y: front, size: 0.58, depth: DEPTH.guardian - 1 },
+      { dx: -1.25, y: back, size: 0.5, depth: DEPTH.guardian - 3 },
+    ];
+    this.familiarOrder.forEach((id, index) => {
+      const actor = this.familiarActors.get(id);
+      const spot = spots[index];
+      if (!actor || !spot) return;
+      actor.setPosition(gx + spot.dx * H, spot.y);
+      actor.fit(H * spot.size, H * 0.8);
+      actor.setDepth(spot.depth);
+    });
   }
 
-  private onFamiliarStrike(): void {
-    const actor = this.familiarActor;
+  private onFamiliarStrike(familiarId: string): void {
+    const actor = this.familiarActors.get(familiarId);
     if (!actor) return;
     this.nudgeActor(actor, 0, -14, 120);
   }
@@ -831,7 +849,7 @@ export class BattleScene extends Phaser.Scene {
     this.monster?.update(dt);
     this.followPerches();
     for (const a of this.companionActors.values()) a.update(dt);
-    this.familiarActor?.update(dt);
+    for (const actor of this.familiarActors.values()) actor.update(dt);
     for (const a of this.leaving) a.update(dt);
     this.numbers.update(dt);
     this.coins.update(dt);

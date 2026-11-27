@@ -3,7 +3,7 @@ import { skillPointsSpent } from '../systems/progression';
 import { ARCADE_KINDS, type ArcadeKind } from '../content/arcade';
 import { getAbilityDef } from '../content/abilities';
 import { CHEST_TIERS } from '../content/chests';
-import { getFamiliarDef } from '../content/familiars';
+import { getFamiliarDef, LEGACY_FAMILIAR_IDS } from '../content/familiars';
 import { getPathNode } from '../content/paths';
 import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { isCharacterId } from '../content/characters';
@@ -36,7 +36,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -75,7 +75,7 @@ export interface SaveDataV8 extends SaveRunFields {
   fragments: string;
   rebirths: number;
   familiars: Record<string, number>;
-  equippedFamiliar: string | null;
+  equippedFamiliars: string[];
   eggs: number;
   keys: number[];
   paths: Record<string, number>;
@@ -174,7 +174,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     },
     rebirths: state.rebirths,
     familiars: { ...state.familiars },
-    equippedFamiliar: state.equippedFamiliar,
+    equippedFamiliars: [...state.equippedFamiliars],
     eggs: state.eggs,
     keys: [...state.keys],
     paths: { ...state.paths },
@@ -278,7 +278,7 @@ export const MIGRATIONS: Record<number, Migration> = {
     rebirths: 0,
     relics: {},
     familiars: {},
-    equippedFamiliar: null,
+    equippedFamiliars: [],
     eggs: 0,
     paths: {},
     stats: {
@@ -350,12 +350,27 @@ export const MIGRATIONS: Record<number, Migration> = {
     if (isObj(data.familiars)) {
       for (const [id, level] of Object.entries(data.familiars)) {
         const to = renamed(id);
-        if (typeof to !== 'string' || typeof level !== 'number' || !getFamiliarDef(to)) continue;
+        if (typeof to !== 'string' || typeof level !== 'number' || !(to in LEGACY_FAMILIAR_IDS)) continue;
         familiars[to] = Math.max(typeof familiars[to] === 'number' ? (familiars[to] as number) : 0, level);
       }
     }
     const equipped = renamed(data.equippedFamiliar);
     return { ...data, familiars, equippedFamiliar: typeof equipped === 'string' && equipped in familiars ? equipped : null };
+  },
+  /** The ten original familiars were replaced by the twelve painted ones, and up to three can now be equipped. Levels carry over. */
+  10: (data) => {
+    const familiars: Record<string, number> = {};
+    if (isObj(data.familiars)) {
+      for (const [id, level] of Object.entries(data.familiars)) {
+        const to = LEGACY_FAMILIAR_IDS[id] ?? (getFamiliarDef(id) ? id : undefined);
+        if (!to || typeof level !== 'number') continue;
+        familiars[to] = Math.max(familiars[to] ?? 0, level);
+      }
+    }
+    const old = typeof data.equippedFamiliar === 'string' ? (LEGACY_FAMILIAR_IDS[data.equippedFamiliar] ?? data.equippedFamiliar) : null;
+    const { equippedFamiliar: _old, ...rest } = data;
+    void _old;
+    return { ...rest, familiars, equippedFamiliars: old && old in familiars ? [old] : [] };
   },
 };
 
@@ -492,6 +507,18 @@ function decodeFamiliars(raw: unknown, maxLevel: number): Record<string, number>
   for (const [id, level] of Object.entries(raw)) {
     if (!getFamiliarDef(id)) throw new SaveError(`Unknown familiar ${id}`);
     out[id] = int(level, `familiars.${id}`, 1, maxLevel);
+  }
+  return out;
+}
+
+function decodeEquippedFamiliars(raw: unknown, owned: Record<string, number>): string[] {
+  if (!Array.isArray(raw)) throw new SaveError('Invalid equipped familiars');
+  if (raw.length > BALANCE.familiars.slots) throw new SaveError('Too many equipped familiars');
+  const out: string[] = [];
+  for (const id of raw) {
+    if (typeof id !== 'string' || !(owned[id] > 0)) throw new SaveError('Equipped familiar is not owned');
+    if (out.includes(id)) throw new SaveError('Familiar equipped twice');
+    out.push(id);
   }
   return out;
 }
@@ -689,12 +716,7 @@ export function decodeSave(
   state.fragments = dec(data.fragments, 'fragments');
   state.rebirths = int(data.rebirths, 'rebirths', 0, 1_000_000);
   state.familiars = decodeFamiliars(data.familiars, maxFamiliarLevel);
-  if (data.equippedFamiliar !== null) {
-    if (typeof data.equippedFamiliar !== 'string' || !(state.familiars[data.equippedFamiliar] > 0)) {
-      throw new SaveError('Equipped familiar is not owned');
-    }
-  }
-  state.equippedFamiliar = data.equippedFamiliar as string | null;
+  state.equippedFamiliars = decodeEquippedFamiliars(data.equippedFamiliars, state.familiars);
   state.eggs = int(data.eggs, 'eggs', 0, 1_000_000);
   state.keys = decodeKeys(data.keys);
   state.paths = decodePaths(data.paths);

@@ -19,7 +19,7 @@ export interface BonusSources {
   equipped: Partial<Record<Slot, Item>>;
   companions: Record<string, number>;
   familiars: Record<string, number>;
-  equippedFamiliar: string | null;
+  equippedFamiliars: string[];
   paths: Record<string, number>;
   rebirths: number;
 }
@@ -54,10 +54,11 @@ export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE):
     if (!def || level <= 0) continue;
     add(def.passiveStat, def.passivePerLevel * effectiveLevel(level, cfg.familiars.milestoneEvery));
   }
-  const equippedFamiliar = src.equippedFamiliar ? getFamiliarDef(src.equippedFamiliar) : undefined;
-  const equippedLevel = equippedFamiliar ? src.familiars[equippedFamiliar.id] ?? 0 : 0;
-  if (equippedFamiliar && equippedLevel > 0) {
-    add(equippedFamiliar.activeStat, equippedFamiliar.activePerLevel * effectiveLevel(equippedLevel, cfg.familiars.milestoneEvery));
+  for (const id of new Set(src.equippedFamiliars.slice(0, cfg.familiars.slots))) {
+    const def = getFamiliarDef(id);
+    const level = src.familiars[id] ?? 0;
+    if (!def || level <= 0) continue;
+    add(def.activeStat, def.activePerLevel * effectiveLevel(level, cfg.familiars.milestoneEvery));
   }
 
   for (const node of PATH_NODES) {

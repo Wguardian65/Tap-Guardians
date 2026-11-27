@@ -2,6 +2,34 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.29.0] — 2026-11-27 — The twelve new familiars, three at a time
+
+### Added
+
+- Twelve new painted familiars replace the old ten: Bloomspirit, Bulwark Beetle, Chainhorn, Cinderwing, Lunara,
+  Shadefeather, Shardwing, Solpup, Stormclaw, Tidefin, Voidling and Wraithfang. Each is an animated rig cut from its
+  supplied sheet, with a portrait on its card.
+- Each familiar has its own special bonus while equipped, and every one uses a different stat: Bloomspirit all damage,
+  Bulwark Beetle maximum mana, Chainhorn critical damage, Cinderwing tap damage, Lunara mana regeneration,
+  Shadefeather critical chance, Shardwing ability power, Solpup gold, Stormclaw attack speed, Tidefin ability duration,
+  Voidling familiar damage and Wraithfang companion damage. Owning a familiar still adds a small passive bonus.
+- Up to three familiars can be equipped at once. They stand at the Guardian's feet and take turns striking, so more
+  equipped familiars means more damage. A fourth cannot be equipped until one is unequipped (the card says "Slots full").
+  A newly hatched familiar takes a free slot automatically.
+
+### Changed
+
+- Each familiar's strike is weaker than before (30% of tap damage instead of 60%), since three can now fight together.
+- Save version 11. Saves carry the old familiars over one to one, with levels kept: Emberfang to Cinderwing, Frostling
+  to Tidefin, Void Wisp to Voidling, Soul Dragon to Shardwing, Gilded Mimic to Solpup, Crystal Fox to Lunara, Shadow
+  Raven to Shadefeather, Arcane Serpent to Wraithfang, Thunder Cub to Stormclaw and Celestial Owl to Bloomspirit. The
+  familiar that was equipped keeps the first slot.
+
+### Tooling
+
+- `art-src/familiars.py` and `art-src/familiar_specs/` rebuild the familiar atlases from `art-src/familiar-sheets/`
+  (not committed). Parts are picked by a seed point and a generous box, and a standing-animal builder lays them out.
+
 ## [0.28.1] — 2026-11-26 — Familiars are creatures again
 
 ### Changed

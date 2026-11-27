@@ -39,7 +39,7 @@ more for every stage past 100). The first climb to stage 100 is meant to be a lo
 makes the next run faster: permanent damage and gold bonuses, a later starting stage and a purse of
 starting gold, plus the skill tree. The tree is locked until your first Rebirth, its upgrades are expensive
 and permanent, and the strongest nodes need several Rebirths. Progress continues offline for up to
-8 hours (companions and the equipped familiar only; bosses are never fought offline).
+8 hours (companions and equipped familiars only; bosses are never fought offline).
 
 The Arcade tab holds four full-screen mini-games for the moments between taps: Gem Rush, Meteor Dash, Rune Echo and Perfect Strike.
 Each play costs one of five energy (one comes back every 2.5 minutes, also while you are away). Results pay

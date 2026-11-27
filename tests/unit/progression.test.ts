@@ -16,7 +16,7 @@ const sourcesWith = (companions: Record<string, number>): BonusSources => ({
   equipped: {},
   companions,
   familiars: {},
-  equippedFamiliar: null,
+  equippedFamiliars: [],
   paths: {},
   rebirths: 0,
 });
