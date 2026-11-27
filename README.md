@@ -61,10 +61,13 @@ and floor 100 is a finale boss. The first clear of a floor pays Realm Crystals a
 bonus, every tenth floor adds a chest key, and the climb is not saved: run out of time and you simply
 start again from your next floor. Your main run is paused meanwhile. The Normal finale is Vaelkrath,
 The Thronebreaker, a three-phase boss with five abilities (King's Wrath, Shattered Dominion, Soul Tax,
-Royal Judgment, Unbroken Will) and a Last Stand below 15% health. Defeating him the first time pays 250
+Royal Judgment, Unbroken Will) and a Last Stand below 15% health, six unique abilities in all. It has five times
+the health of floor 99's monster, a 120-second clock, casts every 10 to 15 seconds and a Very Hard rating. Defeating him the first time pays 250
 Realm Crystals, a Royal Guardian Egg, 5 chest keys, the locked mythic Thronebreaker's Crown (never a random
-drop) and the title The Thronebreaker, shown in the Journal, and unlocks Hard. The Hard finale is The Eternal
-(working name), a four-phase boss with seven abilities and a last stand, The End of All Things, below 10% health.
+drop) and the title The Thronebreaker, shown in the Journal, and unlocks Hard. The Hard finale is Nhal'Zeroth
+(working name), a four-phase boss with seven abilities and a last stand, The End of All Things, below 10% health,
+eight unique abilities in all. It has twelve times the health of floor 99's monster, a 180-second clock, casts every
+7 to 12 seconds and an Extreme rating.
 Its abilities are Reality Collapse (all player damage down 30% for 5 seconds), Temporal Prison (companion attacks
 frozen for 3 seconds), Familiar Banishment (one random equipped familiar and its bonus off for 10 seconds), Devourer
 of Magic (drains 35% of mana), Primordial Seal (four seals that each take five hits), Echoes of Oblivion (three
