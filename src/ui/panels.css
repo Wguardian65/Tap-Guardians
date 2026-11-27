@@ -224,7 +224,6 @@
   font-size: 1.1em;
 }
 
-.familiar-card .companion-badge,
 .companion-badge--art {
   position: relative;
   width: 4.4em;
@@ -581,39 +580,7 @@
   }
 }
 
-/* Phase 4: familiars, paths and rebirth */
-.egg-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  flex-wrap: wrap;
-  padding: 0.5em 0.6em;
-  border-radius: 0.7em;
-  background: rgba(36, 22, 52, 0.55);
-  border: 1px dashed rgba(127, 231, 255, 0.25);
-}
-
-.egg-label {
-  font-family: var(--font-title);
-  color: var(--muted);
-  font-size: 0.85em;
-}
-
-.egg-count {
-  font-family: var(--font-num);
-  color: var(--cyan);
-  font-size: 1.15em;
-}
-
-.egg-row .buy-btn {
-  margin-left: auto;
-}
-
-.familiar-card--equipped {
-  border-color: rgba(127, 231, 255, 0.45);
-  box-shadow: 0 0 0 1px rgba(127, 231, 255, 0.15) inset;
-}
-
+/* Phase 4: paths and rebirth */
 .paths-panel,
 .tree-body {
   display: grid;
@@ -1641,27 +1608,6 @@
 
 .screen .path-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14em), 1fr));
-}
-
-.familiar-slots {
-  margin: 0 0 0.6em;
-  padding: 0.45em 0.7em;
-  border-radius: 0.6em;
-  border: 1px solid rgba(255, 227, 138, 0.28);
-  background: rgba(255, 227, 138, 0.06);
-  font-size: 0.9em;
-  color: #ffe9a8;
-}
-
-.familiar-slots--full {
-  border-color: rgba(255, 227, 138, 0.6);
-}
-
-.familiar-perk {
-  margin: 0.1em 0 0.25em;
-  font-size: 0.82em;
-  font-weight: 600;
-  color: #ffd98a;
 }
 
 .abilities-panel {

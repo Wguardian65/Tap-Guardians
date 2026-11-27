@@ -36,7 +36,7 @@ export class SaveManager {
   }
 
   private decode(raw: string): GameState {
-    return decodeSave(raw, this.cfg.guardian.maxLevel, this.cfg.stage.monstersPerStage, this.cfg.familiars.maxLevel);
+    return decodeSave(raw, this.cfg.guardian.maxLevel, this.cfg.stage.monstersPerStage);
   }
 
   load(): LoadResult {

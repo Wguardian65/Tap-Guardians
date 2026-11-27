@@ -7,10 +7,6 @@ export function effectiveLevel(level: number, every: number): number {
   return level + Math.floor(level / Math.max(1, every));
 }
 
-export function familiarLevelFactor(level: number, cfg: BalanceConfig = BALANCE): number {
-  return 1 + cfg.familiars.levelDamage * effectiveLevel(level, cfg.familiars.milestoneEvery);
-}
-
 /**
  * Rebirth opens once the Realm Guardian on the Rebirth stage has been defeated. Beating it is what moves a run past
  * that stage, so standing on the stage, or losing to its Guardian, is not enough.

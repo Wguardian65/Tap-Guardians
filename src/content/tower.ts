@@ -41,7 +41,7 @@ export type BossAbilityKind =
   | 'soul-tax'
   | 'reality-collapse'
   | 'temporal-prison'
-  | 'familiar-banishment'
+  | 'companion-banishment'
   | 'devourer-of-magic'
   | 'primordial-seal'
   | 'echoes-of-oblivion'
@@ -63,7 +63,7 @@ export type TowerBossAbility =
   | (BossAbilityBase & { kind: 'soul-tax'; manaShare: number })
   | (BossAbilityBase & { kind: 'reality-collapse'; seconds: number; multiplier: number })
   | (BossAbilityBase & { kind: 'temporal-prison'; seconds: number })
-  | (BossAbilityBase & { kind: 'familiar-banishment'; seconds: number })
+  | (BossAbilityBase & { kind: 'companion-banishment'; seconds: number })
   | (BossAbilityBase & { kind: 'devourer-of-magic'; manaShare: number })
   | (BossAbilityBase & { kind: 'primordial-seal'; seals: number; hitsPerSeal: number })
   | (BossAbilityBase & { kind: 'echoes-of-oblivion'; shadows: number; hitsPerShadow: number; drainShare: number; drainSeconds: number })
@@ -89,9 +89,6 @@ export interface BossFightDef {
 
 export interface TowerFinaleRewards {
   crystals: number;
-  eggs: number;
-  /** Name of the egg in the rewards line. Defaults to a boss egg. */
-  eggName?: string;
   keys: number;
   artifact: { baseId: string; rarity: string } | null;
   title: string | null;
@@ -159,8 +156,8 @@ const ETERNAL_ABILITIES: TowerBossAbility[] = [
     seconds: 3,
   },
   {
-    kind: 'familiar-banishment', name: 'Familiar Banishment', fromPhase: 2,
-    description: 'Temporarily disables one random equipped familiar and its special bonus.',
+    kind: 'companion-banishment', name: 'Companion Banishment', fromPhase: 2,
+    description: 'Temporarily banishes one random companion from the fight.',
     seconds: 10,
   },
   {
@@ -197,8 +194,7 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
     hpMultiplier: 5,
     seconds: 120,
     rewards: {
-      crystals: 250,
-      eggs: 1,
+      crystals: 300,
       keys: 5,
       artifact: { baseId: 'thronebreaker-crown', rarity: 'mythic' },
       title: 'the-thronebreaker',
@@ -237,9 +233,7 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
     hpMultiplier: 12,
     seconds: 180,
     rewards: {
-      crystals: 750,
-      eggs: 1,
-      eggName: 'Primordial Familiar Egg',
+      crystals: 900,
       keys: 10,
       artifact: { baseId: 'heart-of-eternity', rarity: 'mythic' },
       title: 'conqueror-of-eternity',
@@ -257,7 +251,7 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
         },
         {
           name: 'The Eternal Hunger', startsAt: 0.5, castSeconds: 8.5,
-          description: 'Introduces familiar banishment and temporal prison.',
+          description: 'Introduces companion banishment and temporal prison.',
         },
         {
           name: 'Oblivion', startsAt: 0.25, castSeconds: 7,

@@ -374,15 +374,13 @@ test.describe('interface', () => {
     await expect(page.locator('.modal:not([hidden])')).toHaveCount(0);
   });
 
-  test('familiars are unlocked and Rebirth is not offered before stage 100', async ({ page }) => {
+  test('there is no familiars tab and Rebirth is not offered before stage 100', async ({ page }) => {
     await openGame(page);
     await expect(page.locator('[data-tab="relics"]')).toHaveCount(0);
     await expect(page.getByTestId('shards')).toHaveCount(0);
     await expect(page.getByTestId('welcome-modal')).toBeHidden();
 
-    await page.locator('[data-tab="familiars"]').click();
-    await expect(page.getByTestId('familiars-panel')).toBeVisible();
-    await expect(page.getByTestId('egg-count')).toHaveText('0');
+    await expect(page.locator('[data-tab="familiars"]')).toHaveCount(0);
 
     expect((await snapshot(page)).rebirths).toBe(0);
   });
@@ -424,7 +422,6 @@ test.describe('interface', () => {
     await expect(page.getByTestId('rebirth-button')).toBeEnabled();
     await page.getByTestId('rebirth-button').click();
     await expect(page.getByTestId('rebirth-modal')).toBeVisible();
-    await expect(page.getByTestId('rebirth-modal')).toContainText('All familiars and boss eggs');
     await expect(page.getByTestId('rebirth-modal')).toContainText('All equipment, your inventory and fragments');
     await expect(page.getByTestId('rebirth-modal')).toContainText('All cosmetics you have earned');
     await page.getByTestId('confirm-rebirth').click();

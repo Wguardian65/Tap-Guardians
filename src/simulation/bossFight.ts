@@ -15,7 +15,7 @@ export function createBossFight(def: BossFightDef): BossFightState {
     realityMultiplier: 1,
     prisonTimer: 0,
     banishTimer: 0,
-    banishedFamiliar: null,
+    banishedCompanion: null,
     barrier: null,
     shield: new Decimal(0),
     shieldUsed: false,
@@ -41,8 +41,8 @@ export function castInterval(def: BossFightDef, phase: number, healthShare: numb
 /** What the boss can see on the battlefield when it picks an ability. */
 export interface AbilityContext {
   mana: number;
-  /** Equipped familiars that are fighting right now. */
-  familiars: number;
+  /** Recruited companions that are fighting right now. */
+  companions: number;
 }
 
 function isReady(ability: TowerBossAbility, fight: BossFightState, ctx: AbilityContext): boolean {
@@ -60,8 +60,8 @@ function isReady(ability: TowerBossAbility, fight: BossFightState, ctx: AbilityC
       return fight.realityTimer <= 0;
     case 'temporal-prison':
       return fight.prisonTimer <= 0;
-    case 'familiar-banishment':
-      return ctx.familiars > 0 && fight.banishTimer <= 0;
+    case 'companion-banishment':
+      return ctx.companions > 0 && fight.banishTimer <= 0;
     default:
       return true;
   }

@@ -318,7 +318,7 @@ describe('arcade rewards and energy', () => {
   it('survives a save round trip', () => {
     const state = createInitialState();
     state.arcade = { energy: 2.5, best: { orbs: 80, runes: 50, strike: 100, dash: 65 }, plays: 9 };
-    const back = decodeSave(encodeSave(state), 1_000_000, 10, 100);
+    const back = decodeSave(encodeSave(state), 1_000_000, 10);
     expect(back.arcade).toEqual(state.arcade);
   });
 
@@ -326,7 +326,7 @@ describe('arcade rewards and energy', () => {
     const state = createInitialState();
     const raw = JSON.parse(encodeSave(state)) as { arcade?: { best: Record<string, number> } };
     if (raw.arcade) delete raw.arcade.best.dash;
-    const back = decodeSave(JSON.stringify(raw), 1_000_000, 10, 100);
+    const back = decodeSave(JSON.stringify(raw), 1_000_000, 10);
     expect(back.arcade.best.dash).toBe(0);
   });
 });

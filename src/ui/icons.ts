@@ -12,9 +12,6 @@ export const ICONS = {
   equipment: svg(
     '<path fill="currentColor" d="M8 3h8l1.2 2.2L21 6.5l-1.3 4.6-2.7-.6V20c-1.6.7-3.2 1-5 1s-3.4-.3-5-1v-9.5l-2.7.6L3 6.5l3.8-1.3z" opacity=".9"/><path fill="#0d0912" opacity=".45" d="M10 4.6h4l-2 2.6z"/>',
   ),
-  familiars: svg(
-    '<ellipse cx="12" cy="15.5" rx="4.6" ry="4" fill="currentColor"/><ellipse cx="6" cy="10" rx="2" ry="2.6" fill="currentColor"/><ellipse cx="18" cy="10" rx="2" ry="2.6" fill="currentColor"/><ellipse cx="9.2" cy="6" rx="1.9" ry="2.5" fill="currentColor"/><ellipse cx="14.8" cy="6" rx="1.9" ry="2.5" fill="currentColor"/>',
-  ),
   paths: svg(
     '<path stroke="currentColor" stroke-width="2" fill="none" d="M12 20v-6m0 0-5-5m5 5 5-5M7 9V5m10 4V5"/><circle cx="12" cy="20" r="2" fill="currentColor"/><circle cx="7" cy="5" r="2" fill="currentColor"/><circle cx="17" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="13.5" r="2" fill="currentColor"/>',
   ),

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { Decimal } from '../../src/core/bignum';
 import { createRng } from '../../src/core/rng';
 import { COMPANIONS } from '../../src/content/companions';
-import { FAMILIARS } from '../../src/content/familiars';
 import { getItemBase, RARITY_INDEX } from '../../src/content/equipment';
 import { DEFAULT_SLASH_TRAIL, EXCLUSIVE_COSMETICS, getExclusiveCosmetic } from '../../src/content/cosmetics';
 import { getMonsterDef } from '../../src/content/monsters';
@@ -91,7 +90,7 @@ describe("Nhal'Zeroth content", () => {
     expect(byName).toEqual({
       'Reality Collapse': 0,
       'Temporal Prison': 2,
-      'Familiar Banishment': 2,
+      'Companion Banishment': 2,
       'Devourer of Magic': 0,
       'Primordial Seal': 1,
       'Echoes of Oblivion': 1,
@@ -113,9 +112,7 @@ describe("Nhal'Zeroth content", () => {
 
   it('pays the rewards the player was promised', () => {
     expect(HARD.rewards).toMatchObject({
-      crystals: 750,
-      eggs: 1,
-      eggName: 'Primordial Familiar Egg',
+      crystals: 900,
       keys: 10,
       artifact: { baseId: 'heart-of-eternity', rarity: 'mythic' },
       title: 'conqueror-of-eternity',
@@ -164,14 +161,14 @@ describe('phases and readiness', () => {
     const fight = createBossFight(def);
     const seen = new Set<string>();
     for (let i = 0; i < 400; i++) {
-      const pick = pickAbility(def.abilities, fight, { mana: 100, familiars: 2 }, createRng(i + 1));
+      const pick = pickAbility(def.abilities, fight, { mana: 100, companions: 2 }, createRng(i + 1));
       if (pick) seen.add(pick.kind);
     }
     expect([...seen].sort()).toEqual(['devourer-of-magic', 'reality-collapse'].sort());
 
     const oblivion = { ...createBossFight(def), phase: 3 };
     for (let i = 0; i < 400; i++) {
-      const pick = pickAbility(def.abilities, oblivion, { mana: 100, familiars: 2 }, createRng(i + 1));
+      const pick = pickAbility(def.abilities, oblivion, { mana: 100, companions: 2 }, createRng(i + 1));
       expect(pick?.kind).not.toBe('eternal-rebirth');
     }
   });
@@ -179,11 +176,11 @@ describe('phases and readiness', () => {
   it('skips abilities whose requirements are not met', () => {
     const fight = { ...createBossFight(def), phase: 3 };
     const rolls = () => 0;
-    const noFamiliars = pickAbility(def.abilities, fight, { mana: 100, familiars: 0 }, rolls);
-    expect(noFamiliars?.kind).not.toBe('familiar-banishment');
-    const noMana = pickAbility(def.abilities, fight, { mana: 0, familiars: 2 }, rolls);
+    const noCompanions = pickAbility(def.abilities, fight, { mana: 100, companions: 0 }, rolls);
+    expect(noCompanions?.kind).not.toBe('companion-banishment');
+    const noMana = pickAbility(def.abilities, fight, { mana: 0, companions: 2 }, rolls);
     expect(noMana?.kind).not.toBe('devourer-of-magic');
-    const sealed = pickAbility(def.abilities, { ...fight, barrier: { kind: 'seal', count: 2, hitsEach: 5, hits: 0, drainShare: 0, drainEvery: 0, drainTimer: 0 } }, { mana: 100, familiars: 2 }, rolls);
+    const sealed = pickAbility(def.abilities, { ...fight, barrier: { kind: 'seal', count: 2, hitsEach: 5, hits: 0, drainShare: 0, drainEvery: 0, drainTimer: 0 } }, { mana: 100, companions: 2 }, rolls);
     expect(sealed?.kind).not.toBe('primordial-seal');
     expect(sealed?.kind).not.toBe('echoes-of-oblivion');
   });
@@ -234,10 +231,10 @@ describe('abilities in play', () => {
     expect(strikes(prisoned.game, 3)).toBeGreaterThan(0);
   });
 
-  it('Familiar Banishment switches one equipped familiar off for ten seconds', () => {
-    const [a, b] = FAMILIARS;
-    const { game, m, fight } = finale(7, { familiars: { [a.id]: 1, [b.id]: 1 }, equippedFamiliars: [a.id, b.id] });
-    HARD.fight!.abilities = [HARD.fight!.abilities.find((x) => x.kind === 'familiar-banishment')!];
+  it('Companion Banishment stops one companion striking for ten seconds', () => {
+    const [a, b] = COMPANIONS;
+    const { game, m, fight } = finale(7, { companions: { [a.id]: 1, [b.id]: 1 } });
+    HARD.fight!.abilities = [HARD.fight!.abilities.find((x) => x.kind === 'companion-banishment')!];
     try {
       m.hp = m.maxHp.mul(0.4);
       fight.castTimer = 0;
@@ -245,18 +242,18 @@ describe('abilities in play', () => {
     } finally {
       HARD.fight!.abilities = ORIGINAL_ABILITIES;
     }
-    expect([a.id, b.id]).toContain(fight.banishedFamiliar);
+    expect([a.id, b.id]).toContain(fight.banishedCompanion);
     expect(fight.banishTimer).toBeCloseTo(10, 1);
-    const banished = fight.banishedFamiliar!;
+    const banished = fight.banishedCompanion!;
     const other = banished === a.id ? b.id : a.id;
     fight.castTimer = 1e9;
     const struck = new Set<string>();
-    game.events.on('familiarStrike', ({ familiarId }) => struck.add(familiarId));
+    game.events.on('companionStrike', ({ companionId }) => struck.add(companionId));
     for (let t = 0; t < 9 / 0.05; t++) game.tick(0.05);
     expect(struck.has(banished)).toBe(false);
     expect(struck.has(other)).toBe(true);
     for (let t = 0; t < 2 / 0.05; t++) game.tick(0.05);
-    expect(fight.banishedFamiliar).toBeNull();
+    expect(fight.banishedCompanion).toBeNull();
     struck.clear();
     for (let t = 0; t < 6 / 0.05; t++) game.tick(0.05);
     expect(struck.has(banished)).toBe(true);
@@ -330,24 +327,22 @@ describe('abilities in play', () => {
 
   it('gives the boss a fresh fight state with every timer cleared', () => {
     const fresh = createBossFight(HARD.fight!);
-    expect(fresh).toMatchObject({ realityTimer: 0, prisonTimer: 0, banishTimer: 0, banishedFamiliar: null, barrier: null, rebirthUsed: false });
+    expect(fresh).toMatchObject({ realityTimer: 0, prisonTimer: 0, banishTimer: 0, banishedCompanion: null, barrier: null, rebirthUsed: false });
   });
 });
 
 describe('the first Hard clear', () => {
-  it('pays crystals, eggs, keys, the artifact, the title and all exclusive cosmetics, and only once', () => {
+  it('pays crystals, keys, the artifact, the title and all exclusive cosmetics, and only once', () => {
     const game = sim({ stage: 10, highestStage: 10 });
     game.state.towers.normal.best = TOWER_FLOORS;
     game.state.towers.hard.best = TOWER_FLOORS - 1;
     const keysBefore = game.state.keys.reduce((a, b) => a + b, 0);
-    const eggs = game.state.eggs;
     const crystals = game.state.realmCrystals;
     const items = game.state.inventory.length;
     expect(game.startTower('hard')).toBe(true);
     expect(killFloor(game)).toBe(true);
 
     expect(game.state.realmCrystals.sub(crystals).gte(HARD.rewards.crystals)).toBe(true);
-    expect(game.state.eggs).toBe(eggs + HARD.rewards.eggs);
     expect(game.state.keys.reduce((a, b) => a + b, 0)).toBe(keysBefore + HARD.rewards.keys);
     const artifact = game.state.inventory[game.state.inventory.length - 1];
     expect(game.state.inventory.length).toBe(items + 1);
@@ -404,7 +399,7 @@ describe('exclusive cosmetics', () => {
     state.cosmetics.exclusive = ['eternity-aura', 'oblivions-edge'];
     state.cosmetics.guardianAura = 'eternity-aura';
     state.cosmetics.weaponSkin = "oblivions-edge";
-    const restored = decodeSave(encodeSave(state, NOON_UTC), 1_000_000, 10, 100);
+    const restored = decodeSave(encodeSave(state, NOON_UTC), 1_000_000, 10);
     expect(restored.cosmetics.exclusive).toEqual(['eternity-aura', 'oblivions-edge']);
     expect(restored.cosmetics.guardianAura).toBe('eternity-aura');
     expect(restored.cosmetics.weaponSkin).toBe("oblivions-edge");
@@ -414,7 +409,7 @@ describe('exclusive cosmetics', () => {
   it('drops a worn cosmetic the save does not list as earned', () => {
     const state = createInitialState(NOON_UTC);
     state.cosmetics.guardianAura = 'eternity-aura';
-    const restored = decodeSave(encodeSave(state, NOON_UTC), 1_000_000, 10, 100);
+    const restored = decodeSave(encodeSave(state, NOON_UTC), 1_000_000, 10);
     expect(restored.cosmetics.guardianAura).toBeUndefined();
     expect(restored.cosmetics.exclusive).toBeUndefined();
   });

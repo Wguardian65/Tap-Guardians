@@ -1,4 +1,4 @@
-export type QuestKind = 'kills' | 'taps' | 'bosses' | 'specials' | 'upgrades' | 'hatches';
+export type QuestKind = 'kills' | 'taps' | 'bosses' | 'specials' | 'upgrades';
 
 export type QuestPeriodId = 'daily' | 'weekly';
 
@@ -28,7 +28,6 @@ export const WEEKLY_QUESTS: QuestDef[] = [
   { id: 'weekly-boss-7', name: 'Boss Gauntlet', description: 'Defeat 7 bosses', kind: 'bosses', target: 7, crystals: 25 },
   { id: 'weekly-taps-8000', name: 'Endless Blows', description: 'Attack 8,000 times', kind: 'taps', target: 8000, crystals: 15 },
   { id: 'weekly-special-5', name: 'Rare Hunter', description: 'Defeat 5 special monsters', kind: 'specials', target: 5, crystals: 25 },
-  { id: 'weekly-hatch-1', name: 'Egg Warden', description: 'Hatch 1 egg', kind: 'hatches', target: 1, crystals: 15 },
 ];
 
 export const ACTIVE_QUEST_COUNT = 3;

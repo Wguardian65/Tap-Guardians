@@ -30,7 +30,7 @@ export const PATHS: PathDef[] = [
   { id: 'vanguard', name: 'The Vanguard', focus: 'Manual attacks, critical damage and powerful weapons.', color: '#ff8a5c' },
   { id: 'soulbinder', name: 'The Soulbinder', focus: 'Automatic combat, summoned spirits and idle damage.', color: '#9b8cff' },
   { id: 'arcanist', name: 'The Arcanist', focus: 'Spells, magical damage and mana regeneration.', color: '#5ce1ff' },
-  { id: 'beastwarden', name: 'The Beastwarden', focus: 'Familiars and magical creature attacks.', color: '#7fe08a' },
+  { id: 'beastwarden', name: 'The Beastwarden', focus: 'Companions, pack tactics and wild allies.', color: '#7fe08a' },
   { id: 'nightblade', name: 'The Nightblade', focus: 'Rapid attacks, critical strikes and summoned blades.', color: '#c86bff' },
   { id: 'artificer', name: 'The Artificer', focus: 'Magical technology, automated weapons and resource-powered damage.', color: '#ffd166' },
 ];
@@ -64,7 +64,7 @@ const SPECS: PathSpec[] = [
   {
     path: 'beastwarden',
     names: ['Kinship', 'Bond of Claw', 'Wild Pulse', 'Shared Hunt', 'Den Keeper', 'Pack Leader', 'Wyrd Sight', 'Beast Sovereign'],
-    stats: ['familiarDamage', 'familiarDamage', 'critChance', 'familiarDamage', 'allDamage', 'familiarDamage', 'allDamage', 'familiarDamage'],
+    stats: ['companionDamage', 'companionDamage', 'critChance', 'companionDamage', 'allDamage', 'companionDamage', 'allDamage', 'companionDamage'],
     values: [0.1, 0.08, 0.003, 0.12, 0.05, 0.2, 0.08, 0.5],
   },
   {

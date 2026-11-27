@@ -120,10 +120,10 @@ describe('save format v8', () => {
     const state = createInitialState(1);
     state.keys = [4, 3, 2, 1, 0];
     state.stats.chestsOpened = 6;
-    const restored = decodeSave(encodeSave(state), 1_000_000, 10, 100);
+    const restored = decodeSave(encodeSave(state), 1_000_000, 10);
     expect(restored.keys).toEqual([4, 3, 2, 1, 0]);
     expect(restored.stats.chestsOpened).toBe(6);
-    expect(SAVE_VERSION).toBe(14);
+    expect(SAVE_VERSION).toBe(15);
   });
 
   it('migrates a v7 save with an empty key ring', () => {
@@ -133,7 +133,7 @@ describe('save format v8', () => {
     legacy.stats = { ...(legacy.stats as Record<string, unknown>) };
     delete (legacy.stats as Record<string, unknown>).chestsOpened;
     const v7 = { game: env.game, version: 7, savedAt: 1, checksum: checksumOf(legacy), data: legacy };
-    const restored = decodeSave(JSON.stringify(v7), 1_000_000, 10, 100);
+    const restored = decodeSave(JSON.stringify(v7), 1_000_000, 10);
     expect(restored.keys).toEqual(CHEST_TIERS.map(() => 0));
     expect(restored.stats.chestsOpened).toBe(0);
   });

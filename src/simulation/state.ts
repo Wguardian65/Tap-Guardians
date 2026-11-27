@@ -118,7 +118,7 @@ export interface BossFightState {
   realityMultiplier: number;
   prisonTimer: number;
   banishTimer: number;
-  banishedFamiliar: string | null;
+  banishedCompanion: string | null;
   barrier: Barrier | null;
   shield: Decimal;
   shieldUsed: boolean;
@@ -220,9 +220,6 @@ export interface Stats {
   chestsOpened: number;
   companionStrikes: number;
   abilitiesUsed: number;
-  familiarStrikes: number;
-  eggsFound: number;
-  familiarsHatched: number;
   offlineKills: number;
   legendaryFinds: number;
   specialsDefeated: number;
@@ -264,11 +261,6 @@ export interface GameState {
   abilities: Record<string, AbilityRuntime>;
   /** Completed Rebirths. Each one adds permanent bonuses and skill points. */
   rebirths: number;
-  /** Familiar id → level. Present means owned; duplicates raise the level. */
-  familiars: Record<string, number>;
-  /** Familiars fighting beside the Guardian, in slot order. At most `BALANCE.familiars.slots`. */
-  equippedFamiliars: string[];
-  eggs: number;
   /** Chest keys held, indexed by chest tier. Kept through Rebirth and the Tower. */
   keys: number[];
   /** Rebirth skill tree node id → level. Kept through every Rebirth. */
@@ -310,9 +302,6 @@ export function emptyStats(): Stats {
     chestsOpened: 0,
     companionStrikes: 0,
     abilitiesUsed: 0,
-    familiarStrikes: 0,
-    eggsFound: 0,
-    familiarsHatched: 0,
     offlineKills: 0,
     legendaryFinds: 0,
     specialsDefeated: 0,
@@ -342,9 +331,6 @@ export function createInitialState(now = Date.now()): GameState {
     fragments: new Decimal(0),
     abilities: {},
     rebirths: 0,
-    familiars: {},
-    equippedFamiliars: [],
-    eggs: 0,
     keys: CHEST_TIERS.map(() => 0),
     paths: {},
     skillPointsEarned: 0,

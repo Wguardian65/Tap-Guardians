@@ -1,7 +1,7 @@
 import { BALANCE } from '../config/balance';
 import { ABILITIES } from '../content/abilities';
 import { abilityStatsAt } from '../systems/abilities';
-import { FAMILIARS } from '../content/familiars';
+import { COMPANIONS } from '../content/companions';
 import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
 import { Decimal } from '../core/bignum';
 import { formatDuration, formatNumber, formatPercent, type Notation } from '../core/format';
@@ -19,7 +19,6 @@ import { h, icon, setClass, setText, type El } from './dom';
 import { AbilitiesPanel } from './panels/AbilitiesPanel';
 import { CompanionsPanel } from './panels/CompanionsPanel';
 import { EquipmentPanel } from './panels/EquipmentPanel';
-import { FamiliarsPanel } from './panels/FamiliarsPanel';
 import { PathsPanel } from './panels/PathsPanel';
 import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
@@ -65,13 +64,6 @@ const TABS: TabDef[] = [
     icon: 'equipment',
     lockedUntil: null,
     summary: 'Open loot chests with keys dropped by monsters to find weapons, armor and trinkets, with rarities and set bonuses.',
-  },
-  {
-    id: 'familiars',
-    label: 'Familiars',
-    icon: 'familiars',
-    lockedUntil: null,
-    summary: 'Bonded allies that stand beside your Guardian and join the fight. Equip up to three for their special bonuses. Hatch them from boss eggs.',
   },
   {
     id: 'paths',
@@ -144,7 +136,6 @@ export class GameUI implements UiBridge {
   private companionsPanel: CompanionsPanel;
   private abilitiesPanel: AbilitiesPanel;
   private equipmentPanel: EquipmentPanel;
-  private familiarsPanel: FamiliarsPanel;
   private pathsPanel: PathsPanel;
   private journalPanel: JournalPanel;
   private towerPanel: TowerPanel;
@@ -162,7 +153,6 @@ export class GameUI implements UiBridge {
     this.companionsPanel = new CompanionsPanel(controller);
     this.abilitiesPanel = new AbilitiesPanel(controller);
     this.equipmentPanel = new EquipmentPanel(controller);
-    this.familiarsPanel = new FamiliarsPanel(controller);
     this.pathsPanel = new PathsPanel(controller, () => this.openRebirth());
     this.equipmentScreen = new ScreenOverlay({ id: 'equipment', title: 'Equipment' }, this.equipmentPanel.el, { onOpen: () => this.equipmentPanel.update() });
     this.pathsScreen = new ScreenOverlay({ id: 'paths', title: 'Rebirth & Skills' }, this.pathsPanel.el, { onOpen: () => this.pathsPanel.update() });
@@ -549,7 +539,7 @@ export class GameUI implements UiBridge {
         h('div', { class: 'dialog-actions' }, [r.saveNow]),
         h('h3', {}, ['Danger zone']),
         h('section', { class: 'danger-zone' }, [
-          h('p', {}, ['Start over from the very beginning. This permanently erases your stage, gold, companions, equipment, familiars, Rebirths, the skill tree, crystals, achievements and records. Your sound and display settings are kept.']),
+          h('p', {}, ['Start over from the very beginning. This permanently erases your stage, gold, companions, equipment, Rebirths, the skill tree, crystals, achievements and records. Your sound and display settings are kept.']),
           h('div', { class: 'dialog-actions' }, [r.resetBtn]),
         ]),
         h('p', { class: 'fineprint' }, [
@@ -643,7 +633,6 @@ export class GameUI implements UiBridge {
     const reset = [
       'Your stage, gold, Guardian level and companions',
       'Learned abilities and their levels, plus mana',
-      'All familiars and boss eggs',
       'All equipment, your inventory and fragments',
       'Chest keys and Realm Crystals',
     ];
@@ -689,9 +678,9 @@ export class GameUI implements UiBridge {
     lines.push(`You were away for ${formatDuration(report.elapsedSeconds)}.`);
     if (report.capped) lines.push(`Only the first ${formatDuration(report.creditedSeconds)} counts toward your offline earnings. Raise the offline cap through the skill tree.`);
     if (report.kills > 0) {
-      lines.push(`Your companions and familiars defeated ${n(report.kills)} monsters and earned ${n(report.gold)} gold.`);
+      lines.push(`Your companions defeated ${n(report.kills)} monsters and earned ${n(report.gold)} gold.`);
     } else {
-      lines.push('Nothing was earned while you were away: recruit companions or equip familiars to farm offline.');
+      lines.push('Nothing was earned while you were away: recruit companions to farm offline.');
     }
     lines.push('Bosses are never fought offline. Return to face them yourself.');
     r.welcomeBody.replaceChildren(...lines.map((l) => h('p', {}, [l])));
@@ -877,15 +866,10 @@ export class GameUI implements UiBridge {
       this.refs.tapHint.classList.add('tap-hint--gone');
       this.floatGold(gold);
     });
-    ev.on('familiarHatched', ({ familiarId, level, isNew }) => {
-      const name = FAMILIARS.find((f) => f.id === familiarId)?.name ?? 'A familiar';
-      this.toast(isNew ? `${name} has hatched and bonded with you.` : `${name} grew to level ${level}.`, 'good');
-    });
     ev.on('chestOpened', ({ tier, items }) => this.openChestReveal(tier, items));
     ev.on('keyFound', ({ tier }) => {
       if (tier >= 1) this.toast(`${CHEST_TIERS[tier].keyName} found. Open chests in the Gear tab.`, 'good');
     });
-    ev.on('eggFound', () => this.toast('A boss dropped an egg. Hatch it in the Familiars tab.', 'good'));
     ev.on('monsterSpawned', ({ monster }) => {
       const def = monster.special ? getSpecialDef(monster.special) : null;
       if (def) this.banner(def.name, 'A special monster appears. Defeat it before it flees.', 'special');
@@ -903,9 +887,9 @@ export class GameUI implements UiBridge {
     ev.on('bossRebirth', ({ monster, share }) => {
       this.banner('Eternal Rebirth', `${monster.name} rises again with ${Math.round(share * 100)}% of its health.`, 'boss');
     });
-    ev.on('bossBanished', ({ familiarId, seconds }) => {
-      const name = FAMILIARS.find((f) => f.id === familiarId)?.name ?? 'A familiar';
-      this.toast(`${name} is banished for ${seconds}s. Its bonus is off.`, 'warn');
+    ev.on('bossBanished', ({ companionId, seconds }) => {
+      const name = COMPANIONS.find((c) => c.id === companionId)?.name ?? 'A companion';
+      this.toast(`${name} is banished for ${seconds}s and cannot strike.`, 'warn');
     });
     ev.on('cosmeticEarned', ({ id }) => {
       const name = getExclusiveCosmetic(id)?.name ?? id;
@@ -978,11 +962,6 @@ export class GameUI implements UiBridge {
     if (tab.id === 'companions') {
       r.panelBody.append(this.companionsPanel.el);
       this.companionsPanel.update();
-      return;
-    }
-    if (tab.id === 'familiars') {
-      r.panelBody.append(this.familiarsPanel.el);
-      this.familiarsPanel.update();
       return;
     }
     if (tab.id === 'arcade') {
@@ -1101,7 +1080,6 @@ export class GameUI implements UiBridge {
       ['Gold earned', n(st.totalGoldEarned)],
       ['Play time', formatDuration(st.playTimeSeconds)],
       ['Rebirths', n(this.controller.sim.state.rebirths)],
-      ['Familiars hatched', n(st.familiarsHatched)],
       ['Offline monster kills', n(st.offlineKills)],
       ['Special monsters defeated', n(st.specialsDefeated)],
     ];
@@ -1124,7 +1102,6 @@ export class GameUI implements UiBridge {
       this.equipmentPanel.update();
       this.equipmentScreen.setMeta(this.equipmentPanel.headline());
     }
-    if (this.activeTab === 'familiars') this.familiarsPanel.update();
     if (this.pathsScreen.isOpen) {
       this.pathsPanel.update();
       this.pathsScreen.setMeta(this.pathsPanel.headline());
@@ -1227,8 +1204,8 @@ export class GameUI implements UiBridge {
     if (fight.judgmentTimer > 0) parts.push(`Royal Judgment ${Math.ceil(fight.judgmentTimer)}s`);
     if (fight.realityTimer > 0) parts.push(`Reality Collapse ${Math.ceil(fight.realityTimer)}s`);
     if (fight.prisonTimer > 0) parts.push(`Temporal Prison ${Math.ceil(fight.prisonTimer)}s`);
-    if (fight.banishTimer > 0 && fight.banishedFamiliar) {
-      const name = FAMILIARS.find((f) => f.id === fight.banishedFamiliar)?.name ?? 'Familiar';
+    if (fight.banishTimer > 0 && fight.banishedCompanion) {
+      const name = COMPANIONS.find((c) => c.id === fight.banishedCompanion)?.name ?? 'Companion';
       parts.push(`${name} banished ${Math.ceil(fight.banishTimer)}s`);
     }
     if (!fight.rebirthUsed && finale.abilities.some((a) => a.kind === 'eternal-rebirth' && fight.phase >= a.fromPhase)) parts.push('Eternal Rebirth ready');

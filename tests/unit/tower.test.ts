@@ -210,7 +210,7 @@ describe('climbing', () => {
     const game = sim();
     game.startTower('normal');
     climb(game, 2);
-    const restored = decodeSave(encodeSave(game.state), 1_000_000, 10, 100);
+    const restored = decodeSave(encodeSave(game.state), 1_000_000, 10);
     expect(restored.tower).toBeNull();
     expect(restored.stage).toBe(30);
     expect(restored.towers.normal.best).toBe(2);
@@ -278,13 +278,11 @@ describe('the hundredth floor', () => {
       expect(m.name).toBe(TOWER_FINALES[mode].name);
       expect(game.state.boss.duration).toBe(TOWER_FINALES[mode].seconds);
 
-      const eggs = game.state.eggs;
       const crystals = game.state.realmCrystals;
       expect(killFloor(game)).toBe(true);
       const paid = game.state.realmCrystals.sub(crystals);
       const rewards = TOWER_FINALES[mode].rewards;
       expect(paid.eq(BALANCE.tower.crystalsPerFloor[mode] * BALANCE.tower.milestoneMultiplier + rewards.crystals)).toBe(true);
-      expect(game.state.eggs).toBe(eggs + rewards.eggs);
       expect(game.state.towers[mode].best).toBe(TOWER_FLOORS);
       expect(game.state.towers[mode].clears).toBe(1);
 

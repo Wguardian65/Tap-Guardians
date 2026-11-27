@@ -2,7 +2,6 @@ import { BALANCE, type BalanceConfig } from '../config/balance';
 import { rollTapDamage, TapLimiter } from '../combat/combat';
 import { abilityEffectAt, getAbilityDef, type AbilityEffect } from '../content/abilities';
 import { COMPANIONS, getCompanionDef, type CompanionDef } from '../content/companions';
-import { FAMILIARS } from '../content/familiars';
 import { getArcadeDef, type ArcadeKind } from '../content/arcade';
 import { getPathNode, pathNodeCost } from '../content/paths';
 import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../content/achievements';
@@ -36,7 +35,6 @@ import {
 import { abilityLevelCost, abilityStatsAt } from '../systems/abilities';
 import { canRecruit, companionDps, companionRecruitCost, companionUpgradeCost, MAX_SHOWN_COMPANIONS, shownCompanions } from '../systems/companions';
 import {
-  familiarLevelFactor,
   offlineCapSeconds,
   rebirthGuardianBeaten,
   skillPointsForRebirth,
@@ -74,12 +72,6 @@ export interface OfflineReport {
   gold: Decimal;
 }
 
-export interface FamiliarHatch {
-  familiarId: string;
-  level: number;
-  isNew: boolean;
-}
-
 export interface ArcadeReward {
   kind: ArcadeKind;
   perf: number;
@@ -112,7 +104,7 @@ export interface SimEvents {
   bossBlocked: { monster: MonsterState; source: 'barrier' | 'shield'; kind?: BarrierKind; amount: Decimal };
   bossBarrierBroken: { monster: MonsterState; kind: BarrierKind; remaining: number };
   bossRebirth: { monster: MonsterState; share: number };
-  bossBanished: { monster: MonsterState; familiarId: string; seconds: number };
+  bossBanished: { monster: MonsterState; companionId: string; seconds: number };
   titleEarned: { id: string };
   cosmeticEarned: { id: string };
   questCompleted: { id: string; period: QuestPeriodId };
@@ -123,9 +115,6 @@ export interface SimEvents {
   guardianUpgraded: { levels: number; level: number; cost: Decimal; weaponTierChanged: boolean };
   companionStrike: { companionId: string; damage: Decimal };
   companionChanged: { companionId: string; level: number; recruited: boolean };
-  familiarStrike: { familiarId: string; damage: Decimal };
-  familiarHatched: { familiarId: string; level: number; isNew: boolean };
-  eggFound: { total: number };
   rebirthed: { skillPoints: number; rebirths: number; stage: number };
   arcadeFinished: ArcadeReward;
   abilityUsed: { abilityId: string };
@@ -157,10 +146,6 @@ interface Derived {
   maxMana: number;
   manaRegen: number;
   companionStrikeDamage: Record<string, Decimal>;
-  /** Strike damage of each equipped familiar, by id. */
-  familiarStrikeDamage: Record<string, Decimal>;
-  /** Familiar currently banished by the boss, if any. Its bonuses are off while it is set. */
-  banished: string | null;
 }
 
 /**
@@ -177,16 +162,13 @@ export class GameSimulation {
   private lastRegularId: string | null = null;
   private derived: Derived | null = null;
   private companionTimers: Record<string, number> = {};
-  private familiarTimer = 0;
-  /** Which equipped familiar strikes next; they take turns. Not saved. */
-  private familiarTurn = 0;
   private questTimer = 0;
   private achievementTimer = 0;
-  /** Seconds of doubled companion and familiar attack speed left from a Time Phantom. Not saved. */
+  /** Seconds of doubled companion attack speed left from a Time Phantom. Not saved. */
   private hasteSeconds = 0;
   private readonly clock: () => number;
   private readonly announced: Set<string>;
-  /** Ally damage (companions and familiars) waiting for a living target; applied the next time one is alive. */
+  /** Ally damage (companions and abilities) waiting for a living target; applied the next time one is alive. */
   private allyQueue: Decimal = ZERO;
   /** Seconds since the last hit of each running damage-over-time ability. Not saved. */
   private abilityPulses: Record<string, number> = {};
@@ -215,21 +197,18 @@ export class GameSimulation {
     this.derived = null;
   }
 
-  /** The familiar the boss has banished right now, if any. */
-  private banishedFamiliar(): string | null {
+  /** The companion the boss has banished right now, if any. */
+  private banishedCompanion(): string | null {
     const fight = this.state.monster?.fight;
-    return fight && fight.banishTimer > 0 ? fight.banishedFamiliar : null;
+    return fight && fight.banishTimer > 0 ? fight.banishedCompanion : null;
   }
 
   private derive(): Derived {
     const s = this.state;
-    const banished = this.banishedFamiliar();
-    if (this.derived && this.derived.guardianLevel === s.guardianLevel && this.derived.banished === banished) return this.derived;
+    if (this.derived && this.derived.guardianLevel === s.guardianLevel) return this.derived;
     const bonuses = computeBonuses({
       equipped: s.equipped,
       companions: s.companions,
-      familiars: s.familiars,
-      equippedFamiliars: banished ? s.equippedFamiliars.filter((id) => id !== banished) : s.equippedFamiliars,
       paths: s.paths,
       rebirths: s.rebirths,
       towerFloors: { normal: s.towers.normal.best, hard: s.towers.hard.best },
@@ -245,14 +224,6 @@ export class GameSimulation {
         .mul(this.cfg.companions.strikeSeconds)
         .mul(mods.companionMultiplier);
     }
-    const familiarStrikeDamage: Record<string, Decimal> = {};
-    for (const id of this.activeFamiliars()) {
-      familiarStrikeDamage[id] = guardian.tapDamage
-        .mul(this.cfg.familiars.damageFraction)
-        .mul(familiarLevelFactor(s.familiars[id], this.cfg))
-        .mul(1 + bonuses.familiarDamage)
-        .mul(mods.familiarMultiplier);
-    }
     this.derived = {
       guardianLevel: s.guardianLevel,
       bonuses,
@@ -263,8 +234,6 @@ export class GameSimulation {
       maxMana: maxManaFor(s.guardianLevel, mods, this.cfg),
       manaRegen: manaRegenFor(s.guardianLevel, mods, this.cfg),
       companionStrikeDamage,
-      familiarStrikeDamage,
-      banished,
     };
     return this.derived;
   }
@@ -309,7 +278,6 @@ export class GameSimulation {
     const haste = this.hasteSeconds > 0 ? 2 : 1;
     this.hasteSeconds = Math.max(0, this.hasteSeconds - dt);
     this.tickCompanions(dt * haste);
-    this.tickFamiliar(dt * haste);
     this.flushAllyDamage();
     this.tickBookkeeping(dt);
 
@@ -462,8 +430,13 @@ export class GameSimulation {
     const d = this.derive();
     const interval = this.cfg.companions.strikeSeconds / d.mods.attackSpeedMultiplier;
     if (!(interval > 0) || !Number.isFinite(interval)) return;
+    const banished = this.banishedCompanion();
     for (const def of COMPANIONS) {
       if (!this.state.companions[def.id]) continue;
+      if (def.id === banished) {
+        this.companionTimers[def.id] = 0;
+        continue;
+      }
       let timer = (this.companionTimers[def.id] ?? 0) + dt;
       if (!Number.isFinite(timer)) timer = 0;
       for (let strikes = 0; timer >= interval && strikes < 20; strikes++) {
@@ -480,39 +453,6 @@ export class GameSimulation {
     const dealt = this.debuffed(damage, 'companion');
     this.allyQueue = this.allyQueue.add(dealt);
     this.events.emit('companionStrike', { companionId: def.id, damage: dealt });
-  }
-
-  /** Equipped familiars that are still owned, capped at the slot count. */
-  private activeFamiliars(): string[] {
-    const s = this.state;
-    const banished = this.banishedFamiliar();
-    const out: string[] = [];
-    for (const id of s.equippedFamiliars) {
-      if (out.length >= this.cfg.familiars.slots) break;
-      if (s.familiars[id] > 0 && id !== banished && !out.includes(id)) out.push(id);
-    }
-    return out;
-  }
-
-  /** Equipped familiars share one attack rhythm: each strike is dealt by the next familiar in turn. */
-  private tickFamiliar(dt: number): void {
-    const ids = this.activeFamiliars();
-    if (ids.length === 0) return;
-    const d = this.derive();
-    const interval = this.cfg.familiars.strikeSeconds / d.mods.attackSpeedMultiplier / ids.length;
-    if (!(interval > 0) || !Number.isFinite(interval)) return;
-    let timer = this.familiarTimer + dt;
-    if (!Number.isFinite(timer)) timer = 0;
-    for (let strikes = 0; timer >= interval && strikes < 20; strikes++) {
-      timer -= interval;
-      const id = ids[this.familiarTurn % ids.length];
-      this.familiarTurn = (this.familiarTurn + 1) % ids.length;
-      const damage = d.familiarStrikeDamage[id] ?? ZERO;
-      this.state.stats.familiarStrikes++;
-      this.allyQueue = this.allyQueue.add(damage);
-      this.events.emit('familiarStrike', { familiarId: id, damage });
-    }
-    this.familiarTimer = timer >= interval ? 0 : timer;
   }
 
   private flushAllyDamage(): void {
@@ -615,7 +555,7 @@ export class GameSimulation {
     fight.realityTimer = Math.max(0, fight.realityTimer - dt);
     fight.prisonTimer = Math.max(0, fight.prisonTimer - dt);
     fight.banishTimer = Math.max(0, fight.banishTimer - dt);
-    if (fight.banishTimer <= 0) fight.banishedFamiliar = null;
+    if (fight.banishTimer <= 0) fight.banishedCompanion = null;
     const share = m.maxHp.gt(0) ? Math.max(0, m.hp.div(m.maxHp).toNumber()) : 0;
 
     const barrier = fight.barrier;
@@ -650,7 +590,7 @@ export class GameSimulation {
 
   private castBossAbility(m: MonsterState, abilities: TowerBossAbility[], fight: BossFightState): void {
     const s = this.state;
-    const ability = pickAbility(abilities, fight, { mana: s.mana, familiars: this.activeFamiliars().length }, this.rng);
+    const ability = pickAbility(abilities, fight, { mana: s.mana, companions: COMPANIONS.filter((c) => s.companions[c.id] > 0).length }, this.rng);
     if (!ability) return;
     fight.lastCast = ability.kind;
     switch (ability.kind) {
@@ -680,12 +620,13 @@ export class GameSimulation {
       case 'temporal-prison':
         fight.prisonTimer = ability.seconds;
         break;
-      case 'familiar-banishment': {
-        const ids = this.activeFamiliars();
-        const familiarId = ids[Math.floor(this.rng() * ids.length) % ids.length];
-        fight.banishedFamiliar = familiarId;
+      case 'companion-banishment': {
+        const owned = COMPANIONS.filter((c) => s.companions[c.id] > 0);
+        if (owned.length === 0) break;
+        const companionId = owned[Math.floor(this.rng() * owned.length) % owned.length].id;
+        fight.banishedCompanion = companionId;
         fight.banishTimer = ability.seconds;
-        this.events.emit('bossBanished', { monster: m, familiarId, seconds: ability.seconds });
+        this.events.emit('bossBanished', { monster: m, companionId, seconds: ability.seconds });
         break;
       }
       case 'primordial-seal':
@@ -726,16 +667,8 @@ export class GameSimulation {
       s.boss = { active: false, timeLeft: 0, duration: 0 };
       s.stats.bossesDefeated++;
       this.recordQuest('bosses', 1);
-      if (this.rng() < this.cfg.familiars.bossEggChance) {
-        s.eggs++;
-        s.stats.eggsFound++;
-        this.events.emit('eggFound', { total: s.eggs });
-      }
       if (isRealmGuardianStage(m.stage, this.cfg)) {
         const rg = this.cfg.realmGuardian;
-        s.eggs++;
-        s.stats.eggsFound++;
-        this.events.emit('eggFound', { total: s.eggs });
         s.realmCrystals = s.realmCrystals.add(rg.crystals);
         this.grantKey(this.cfg.keys.guardianMinTier);
       }
@@ -772,8 +705,6 @@ export class GameSimulation {
         this.hasteSeconds = sp.timePhantomHasteSeconds;
         break;
       case 'relicKeeper':
-        s.eggs += sp.relicKeeperEggs;
-        s.stats.eggsFound += sp.relicKeeperEggs;
         s.realmCrystals = s.realmCrystals.add(sp.relicKeeperCrystals);
         break;
     }
@@ -1051,13 +982,6 @@ export class GameSimulation {
     this.events.emit('checkpoint', { reason });
   }
 
-  get familiarDps(): Decimal {
-    const d = this.derive();
-    let total = ZERO;
-    for (const id of this.activeFamiliars()) total = total.add(d.familiarStrikeDamage[id] ?? ZERO);
-    return total.mul(d.mods.attackSpeedMultiplier).div(this.cfg.familiars.strikeSeconds);
-  }
-
   get skillPointsAvailable(): number {
     return this.state.skillPointsEarned - skillPointsSpent(this.state.paths);
   }
@@ -1073,8 +997,8 @@ export class GameSimulation {
   }
 
   /**
-   * Resets the run for skill points. Everything owned is lost (inventory, equipment, fragments, familiars,
-   * eggs, keys, Realm Crystals). Only skill points, the skill tree, cosmetics and records survive.
+   * Resets the run for skill points. Everything owned is lost (inventory, equipment, fragments,
+   * keys, Realm Crystals). Only skill points, the skill tree, cosmetics and records survive.
    */
   rebirth(): boolean {
     const preview = this.rebirthPreview();
@@ -1095,15 +1019,11 @@ export class GameSimulation {
     s.equipped = {};
     s.nextItemUid = 1;
     s.fragments = ZERO;
-    s.familiars = {};
-    s.equippedFamiliars = [];
-    s.eggs = 0;
     s.keys = s.keys.map(() => 0);
     s.realmCrystals = ZERO;
     s.monster = null;
     s.boss = { active: false, timeLeft: 0, duration: 0 };
     this.companionTimers = {};
-    this.familiarTimer = 0;
     this.allyQueue = ZERO;
     this.abilityPulses = {};
     this.invalidate();
@@ -1133,51 +1053,9 @@ export class GameSimulation {
     return true;
   }
 
-  /** Puts an owned familiar into a free slot. Fails when it is already equipped or every slot is taken. */
-  equipFamiliar(id: string): boolean {
-    const s = this.state;
-    if (!(s.familiars[id] > 0)) return false;
-    if (s.equippedFamiliars.includes(id)) return false;
-    if (s.equippedFamiliars.length >= this.cfg.familiars.slots) return false;
-    s.equippedFamiliars = [...s.equippedFamiliars, id];
-    this.familiarTimer = 0;
-    this.loadoutUpdated('familiar');
-    return true;
-  }
-
-  unequipFamiliar(id: string): boolean {
-    const s = this.state;
-    if (!s.equippedFamiliars.includes(id)) return false;
-    s.equippedFamiliars = s.equippedFamiliars.filter((f) => f !== id);
-    this.familiarTimer = 0;
-    this.loadoutUpdated('familiar');
-    return true;
-  }
-
-  /** Hatches one egg into a random familiar. Owning a familiar already raises its level instead. */
-  hatchEgg(): FamiliarHatch | null {
-    const s = this.state;
-    if (s.eggs <= 0) return null;
-    const def = FAMILIARS[Math.floor(this.rng() * FAMILIARS.length) % FAMILIARS.length];
-    const current = s.familiars[def.id] ?? 0;
-    if (current >= this.cfg.familiars.maxLevel) return null;
-    s.eggs--;
-    const level = current + 1;
-    s.familiars[def.id] = level;
-    s.stats.familiarsHatched++;
-    this.recordQuest('hatches', 1);
-    if (current === 0 && s.equippedFamiliars.length < this.cfg.familiars.slots) s.equippedFamiliars = [...s.equippedFamiliars, def.id];
-    this.invalidate();
-    const hatch: FamiliarHatch = { familiarId: def.id, level, isNew: current === 0 };
-    this.events.emit('familiarHatched', hatch);
-    this.events.emit('loadoutChanged', {});
-    this.events.emit('checkpoint', { reason: 'hatch' });
-    return hatch;
-  }
-
   /**
    * Credits progress for time spent away. Only regular monsters in the current stage can be farmed, and only
-   * at the rate the companions and familiar actually deal damage. The stage boss is never fought offline.
+   * at the rate the companions actually deal damage. The stage boss is never fought offline.
    */
   applyOffline(elapsedSeconds: number): OfflineReport | null {
     if (!(elapsedSeconds >= this.cfg.offline.minSeconds)) return null;
@@ -1211,7 +1089,7 @@ export class GameSimulation {
   }
 
   private allyDps(): Decimal {
-    let total = this.familiarDps;
+    let total = ZERO;
     for (const def of COMPANIONS) {
       if (!this.state.companions[def.id]) continue;
       total = total.add(this.companionDps(def.id));
@@ -1513,11 +1391,6 @@ export class GameSimulation {
   private payFinaleRewards(mode: TowerMode, floor: number): number {
     const s = this.state;
     const rewards = TOWER_FINALES[mode].rewards;
-    if (rewards.eggs > 0) {
-      s.eggs += rewards.eggs;
-      s.stats.eggsFound += rewards.eggs;
-      this.events.emit('eggFound', { total: s.eggs });
-    }
     for (let i = 0; i < rewards.keys; i++) this.grantKey(this.cfg.keys.guardianMinTier);
     if (rewards.artifact) {
       const rarity = RARITY_INDEX.get(rewards.artifact.rarity);
@@ -1577,7 +1450,6 @@ export class GameSimulation {
     s.monster = null;
     s.boss = { active: false, timeLeft: 0, duration: 0 };
     this.companionTimers = {};
-    this.familiarTimer = 0;
     this.allyQueue = ZERO;
     this.abilityPulses = {};
     this.invalidate();

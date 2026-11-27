@@ -2,7 +2,6 @@
 export type AbilityEffect =
   | { kind: 'tapMultiplier'; value: number }
   | { kind: 'companionMultiplier'; value: number }
-  | { kind: 'familiarMultiplier'; value: number }
   | { kind: 'allDamage'; value: number }
   | { kind: 'guaranteedCrits'; critDamage?: number }
   | { kind: 'critDamage'; value: number }
@@ -66,7 +65,7 @@ export const ABILITIES: AbilityDef[] = [
   {
     id: 'quickening',
     name: 'Quickening',
-    description: 'Companions and familiars attack faster.',
+    description: 'Companions attack faster.',
     unlockLevel: 28,
     manaCost: 35,
     cooldownSeconds: 50,
@@ -88,12 +87,12 @@ export const ABILITIES: AbilityDef[] = [
   {
     id: 'beastcall',
     name: 'Beastcall',
-    description: 'Equipped familiars strike with multiplied damage.',
+    description: 'Your companions answer the call and strike with multiplied damage.',
     unlockLevel: 45,
     manaCost: 40,
     cooldownSeconds: 60,
     durationSeconds: 12,
-    effect: { kind: 'familiarMultiplier', base: 1.5, perLevel: 0.06 },
+    effect: { kind: 'companionMultiplier', base: 1.5, perLevel: 0.06 },
     icon: 'beast',
   },
   {
@@ -132,7 +131,7 @@ export const ABILITIES: AbilityDef[] = [
   {
     id: 'titans-might',
     name: "Titan's Might",
-    description: 'Everything you command hits harder: your taps, companions and familiars.',
+    description: 'Everything you command hits harder: your taps and your companions.',
     unlockLevel: 100,
     manaCost: 60,
     cooldownSeconds: 120,
@@ -165,8 +164,6 @@ export function describeAbilityEffect(effect: AbilityEffect): string {
       return `Tap damage ${x(effect.value)}`;
     case 'companionMultiplier':
       return `Companion damage ${x(effect.value)}`;
-    case 'familiarMultiplier':
-      return `Familiar damage ${x(effect.value)}`;
     case 'allDamage':
       return `All damage ${x(effect.value)}`;
     case 'guaranteedCrits':

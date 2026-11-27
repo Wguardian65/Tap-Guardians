@@ -132,7 +132,7 @@ phones.
 - **Supabase**: implement `StorageAdapter` (or a sibling async adapter) for cloud saves; add
   server-side validation before any competitive or multiplayer feature.
 - **Capacitor**: the build is a static site with relative paths and a web manifest, ready to wrap.
-- **Companions and familiars** render as extra actors beside the Guardian. Their damage is queued in
+- **Companions** render as extra actors beside the Guardian. Their damage is queued in
   the simulation (`allyQueue`) and applied to the next live monster.
 - **Special monsters** are rolled at spawn (`rollSpecial`), keep a `fleeTimer`, and resolve on kill
   or flee. They emit `specialFound` and `specialFled`, which drive toasts and the spawn banner.
@@ -142,7 +142,7 @@ phones.
 - **Trials** are a snapshot over the run, not a second game. `startTrial` copies the run fields
   (`RunFields`: stage, highest stage, kills, boss flags, gold, Guardian level, companions, mana,
   inventory, equipped, abilities) into `state.trial.main` and resets them. `endTrial` restores them
-  with `Object.assign`. Meta state (shards, relics, paths, familiars, eggs, crystals, quests,
+  with `Object.assign`. Meta state (shards, relics, paths, crystals, quests,
   achievements, stats, cosmetics and trial records) is never in the snapshot, so it carries through.
   While a trial runs, `tickTrial` counts down in `tick`, `advanceStage` does not raise the main
   `highestStage`, `rebirthPreview` is blocked, `applyOffline` credits nothing, and Void multipliers
@@ -151,5 +151,5 @@ phones.
   multiplies the special chance by the active season's multiplier, which reads the injected clock.
   `src/content/cosmetics.ts` defines slash trails. `buySlashTrail` and `equipSlashTrail` live in the
   simulation, and the Guardian's slash colour is read from `cosmetics.equippedTrail` on each hit.
-- **Equipment, relics, paths, rebirth and familiars** contribute to `BonusSources`, which
+- **Equipment, relics, paths and rebirth** contribute to `BonusSources`, which
   `computeBonuses` and `computeModifiers` turn into `StatModifiers`.

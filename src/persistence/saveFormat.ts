@@ -3,7 +3,6 @@ import { skillPointsSpent } from '../systems/progression';
 import { ARCADE_KINDS, type ArcadeKind } from '../content/arcade';
 import { getAbilityDef } from '../content/abilities';
 import { CHEST_TIERS } from '../content/chests';
-import { getFamiliarDef, LEGACY_FAMILIAR_IDS } from '../content/familiars';
 import { getPathNode } from '../content/paths';
 import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { isCharacterId } from '../content/characters';
@@ -15,7 +14,7 @@ import { COMPANIONS } from '../content/companions';
 import { MAX_SHOWN_COMPANIONS } from '../systems/companions';
 import { getItemBase, RARITIES, SLOTS, type Slot } from '../content/equipment';
 import { STAT_KEYS, type StatKey } from '../content/stats';
-import { parseDecimal, serializeDecimal } from '../core/bignum';
+import { Decimal, parseDecimal, serializeDecimal } from '../core/bignum';
 import { hashString } from '../core/rng';
 import { isMusicStyleId, isMusicTrackId } from '../audio/musicStyles';
 import { isTapSound } from '../audio/tapSounds';
@@ -35,7 +34,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -65,9 +64,6 @@ export interface SaveDataV8 extends SaveRunFields {
   realmCrystals: string;
   fragments: string;
   rebirths: number;
-  familiars: Record<string, number>;
-  equippedFamiliars: string[];
-  eggs: number;
   keys: number[];
   paths: Record<string, number>;
   skillPointsEarned: number;
@@ -93,9 +89,6 @@ export interface SaveDataV8 extends SaveRunFields {
     chestsOpened: number;
     companionStrikes: number;
     abilitiesUsed: number;
-    familiarStrikes: number;
-    eggsFound: number;
-    familiarsHatched: number;
     offlineKills: number;
     legendaryFinds: number;
     specialsDefeated: number;
@@ -176,9 +169,6 @@ export function toSaveData(state: GameState): SaveDataV8 {
       ...(state.cosmetics.weaponSkin ? { weaponSkin: state.cosmetics.weaponSkin } : {}),
     },
     rebirths: state.rebirths,
-    familiars: { ...state.familiars },
-    equippedFamiliars: [...state.equippedFamiliars],
-    eggs: state.eggs,
     keys: [...state.keys],
     paths: { ...state.paths },
     skillPointsEarned: state.skillPointsEarned,
@@ -203,9 +193,6 @@ export function toSaveData(state: GameState): SaveDataV8 {
       chestsOpened: state.stats.chestsOpened,
       companionStrikes: state.stats.companionStrikes,
       abilitiesUsed: state.stats.abilitiesUsed,
-      familiarStrikes: state.stats.familiarStrikes,
-      eggsFound: state.stats.eggsFound,
-      familiarsHatched: state.stats.familiarsHatched,
       offlineKills: state.stats.offlineKills,
       legendaryFinds: state.stats.legendaryFinds,
       specialsDefeated: state.stats.specialsDefeated,
@@ -242,20 +229,6 @@ export function encodeSave(state: GameState, now = Date.now()): string {
 type Migration = (data: Record<string, unknown>) => Record<string, unknown>;
 
 /** migrations[n] upgrades a version-n payload to version n+1. */
-/** Familiar ids used by version 9 saves, and the original familiar each one maps back to. */
-const PAINTED_FAMILIARS: Record<string, string> = {
-  'kael-bladeborn': 'emberfang',
-  'ysolde-glassmaiden': 'frostling',
-  'morrigan-void-regent': 'void-wisp',
-  'darius-soul-knight': 'soul-dragon',
-  'nerith-tidecaller': 'gilded-mimic',
-  'thorne-iron-sentinel': 'crystal-fox',
-  'vex-shadow-archer': 'shadow-raven',
-  'lyra-moonweaver': 'arcane-serpent',
-  'brannoc-stormhound': 'thunder-cub',
-  'sylvara-thornwarden': 'celestial-owl',
-};
-
 export const MIGRATIONS: Record<number, Migration> = {
   1: (data) => ({
     ...data,
@@ -345,36 +318,10 @@ export const MIGRATIONS: Record<number, Migration> = {
     keys: CHEST_TIERS.map(() => 0),
     stats: { ...(isObj(data.stats) ? data.stats : {}), chestsOpened: 0 },
   }),
-  /** Version 9 saves briefly carried the painted-cast familiar ids; they go back to the original familiars. */
+  /** Familiar ids were reshuffled here; the whole system is removed by the last migration, so nothing is kept. */
   8: (data) => data,
-  9: (data) => {
-    const renamed = (id: unknown): unknown => (typeof id === 'string' ? (id in PAINTED_FAMILIARS ? PAINTED_FAMILIARS[id] : id) : id);
-    const familiars: Record<string, unknown> = {};
-    if (isObj(data.familiars)) {
-      for (const [id, level] of Object.entries(data.familiars)) {
-        const to = renamed(id);
-        if (typeof to !== 'string' || typeof level !== 'number' || !(to in LEGACY_FAMILIAR_IDS)) continue;
-        familiars[to] = Math.max(typeof familiars[to] === 'number' ? (familiars[to] as number) : 0, level);
-      }
-    }
-    const equipped = renamed(data.equippedFamiliar);
-    return { ...data, familiars, equippedFamiliar: typeof equipped === 'string' && equipped in familiars ? equipped : null };
-  },
-  /** The ten original familiars were replaced by the twelve painted ones, and up to three can now be equipped. Levels carry over. */
-  10: (data) => {
-    const familiars: Record<string, number> = {};
-    if (isObj(data.familiars)) {
-      for (const [id, level] of Object.entries(data.familiars)) {
-        const to = LEGACY_FAMILIAR_IDS[id] ?? (getFamiliarDef(id) ? id : undefined);
-        if (!to || typeof level !== 'number') continue;
-        familiars[to] = Math.max(familiars[to] ?? 0, level);
-      }
-    }
-    const old = typeof data.equippedFamiliar === 'string' ? (LEGACY_FAMILIAR_IDS[data.equippedFamiliar] ?? data.equippedFamiliar) : null;
-    const { equippedFamiliar: _old, ...rest } = data;
-    void _old;
-    return { ...rest, familiars, equippedFamiliars: old && old in familiars ? [old] : [] };
-  },
+  9: (data) => data,
+  10: (data) => data,
   /** Abilities are bought with gold now. The four that every Guardian already had stay learned, at level 1. */
   11: (data) => {
     const grandfather = (run: Record<string, unknown>): Record<string, unknown> => {
@@ -403,7 +350,45 @@ export const MIGRATIONS: Record<number, Migration> = {
   },
   /** Boss titles were added. Nobody has earned one yet. */
   13: (data) => ({ ...data, titles: [] }),
+  /**
+   * Familiars were removed. Unhatched eggs are paid back as Realm Crystals, the achievement and stat for them are
+   * dropped, and gear that rolled Familiar damage now rolls Companion damage.
+   */
+  14: (data) => {
+    const { familiars: _f, equippedFamiliars: _e, equippedFamiliar: _e1, eggs, ...rest } = data;
+    void _f;
+    void _e;
+    void _e1;
+    const stats = isObj(rest.stats) ? { ...rest.stats } : {};
+    delete stats.familiarStrikes;
+    delete stats.eggsFound;
+    delete stats.familiarsHatched;
+    const eggRefund = typeof eggs === 'number' && Number.isFinite(eggs) ? Math.max(0, Math.floor(eggs)) * EGG_REFUND_CRYSTALS : 0;
+    const out: Record<string, unknown> = { ...rest, stats, inventory: renameStat(rest.inventory, 'familiarDamage', 'companionDamage'), equipped: renameStat(rest.equipped, 'familiarDamage', 'companionDamage') };
+    if (eggRefund > 0) {
+      const have = parseDecimal(rest.realmCrystals);
+      out.realmCrystals = serializeDecimal((have ?? new Decimal(0)).add(eggRefund));
+    }
+    if (Array.isArray(out.achievementsClaimed)) out.achievementsClaimed = out.achievementsClaimed.filter((id) => !(typeof id === 'string' && id.startsWith('familiars-')));
+    return out;
+  },
 };
+
+/** Crystals paid back for each egg that was still unhatched when familiars were removed. */
+const EGG_REFUND_CRYSTALS = 5;
+
+/** Rewrites one stat name on every item (primary and secondary rolls) in an inventory array or equipped map. */
+function renameStat(raw: unknown, from: string, to: string): unknown {
+  if (Array.isArray(raw)) return raw.map((v) => renameStat(v, from, to));
+  if (!isObj(raw)) return raw;
+  if (typeof raw.baseId === 'string') {
+    const fix = (stat: unknown) => (isObj(stat) && stat.stat === from ? { ...stat, stat: to } : stat);
+    return { ...raw, primary: fix(raw.primary), secondaries: Array.isArray(raw.secondaries) ? raw.secondaries.map(fix) : raw.secondaries };
+  }
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw)) out[k] = renameStat(v, from, to);
+  return out;
+}
 
 const LEGACY_ABILITY_IDS = ['rally-cry', 'keen-eye', 'frenzy', 'treasure-sense'];
 
@@ -534,28 +519,6 @@ function decodeCompanions(raw: unknown): Record<string, number> {
   return out;
 }
 
-function decodeFamiliars(raw: unknown, maxLevel: number): Record<string, number> {
-  if (!isObj(raw)) throw new SaveError('Invalid familiars');
-  const out: Record<string, number> = {};
-  for (const [id, level] of Object.entries(raw)) {
-    if (!getFamiliarDef(id)) throw new SaveError(`Unknown familiar ${id}`);
-    out[id] = int(level, `familiars.${id}`, 1, maxLevel);
-  }
-  return out;
-}
-
-function decodeEquippedFamiliars(raw: unknown, owned: Record<string, number>): string[] {
-  if (!Array.isArray(raw)) throw new SaveError('Invalid equipped familiars');
-  if (raw.length > BALANCE.familiars.slots) throw new SaveError('Too many equipped familiars');
-  const out: string[] = [];
-  for (const id of raw) {
-    if (typeof id !== 'string' || !(owned[id] > 0)) throw new SaveError('Equipped familiar is not owned');
-    if (out.includes(id)) throw new SaveError('Familiar equipped twice');
-    out.push(id);
-  }
-  return out;
-}
-
 function decodeArcade(raw: unknown): ArcadeState {
   if (!isObj(raw) || !isObj(raw.best)) throw new SaveError('Invalid arcade');
   const energy = raw.energy;
@@ -629,7 +592,6 @@ function decodeAbilities(raw: unknown): Record<string, AbilityRuntime> {
 interface DecodeLimits {
   maxGuardianLevel: number;
   monstersPerStage: number;
-  maxFamiliarLevel: number;
 }
 
 function decodeRunFields(data: Record<string, unknown>, limits: DecodeLimits): RunFields {
@@ -740,7 +702,6 @@ export function decodeSave(
   raw: string,
   maxGuardianLevel: number,
   monstersPerStage: number,
-  maxFamiliarLevel = Number.MAX_SAFE_INTEGER,
 ): GameState {
   let parsed: unknown;
   try {
@@ -758,16 +719,13 @@ export function decodeSave(
   const data = migrate(parsed.data, version);
   const stats = isObj(data.stats) ? data.stats : null;
   if (!stats) throw new SaveError('Missing stats');
-  const limits: DecodeLimits = { maxGuardianLevel, monstersPerStage, maxFamiliarLevel };
+  const limits: DecodeLimits = { maxGuardianLevel, monstersPerStage };
 
   const state = createInitialState();
   Object.assign(state, decodeRunFields(data, limits));
   state.realmCrystals = dec(data.realmCrystals, 'realmCrystals');
   state.fragments = dec(data.fragments, 'fragments');
   state.rebirths = int(data.rebirths, 'rebirths', 0, 1_000_000);
-  state.familiars = decodeFamiliars(data.familiars, maxFamiliarLevel);
-  state.equippedFamiliars = decodeEquippedFamiliars(data.equippedFamiliars, state.familiars);
-  state.eggs = int(data.eggs, 'eggs', 0, 1_000_000);
   state.keys = decodeKeys(data.keys);
   state.paths = decodePaths(data.paths);
   state.arcade = decodeArcade(data.arcade);
@@ -800,9 +758,6 @@ export function decodeSave(
     chestsOpened: int(stats.chestsOpened, 'stats.chestsOpened', 0),
     companionStrikes: int(stats.companionStrikes, 'stats.companionStrikes', 0),
     abilitiesUsed: int(stats.abilitiesUsed, 'stats.abilitiesUsed', 0),
-    familiarStrikes: int(stats.familiarStrikes, 'stats.familiarStrikes', 0),
-    eggsFound: int(stats.eggsFound, 'stats.eggsFound', 0),
-    familiarsHatched: int(stats.familiarsHatched, 'stats.familiarsHatched', 0),
     offlineKills: int(stats.offlineKills, 'stats.offlineKills', 0),
     legendaryFinds: int(stats.legendaryFinds, 'stats.legendaryFinds', 0),
     specialsDefeated: int(stats.specialsDefeated, 'stats.specialsDefeated', 0),

@@ -118,7 +118,7 @@ export class PathsPanel {
       const extra = preview.startStage > 1 ? ` You restart on stage ${preview.startStage} with a head start of gold.` : '';
       setText(
         this.rebirthSummary,
-        `Reset stage, gold, Guardian level and companions to earn ${preview.skillPoints} skill points. Push to a higher stage first for more. Familiars, equipment, inventory, eggs, keys and crystals are lost. Skill points, the skill tree and cosmetics are kept.${extra}`,
+        `Reset stage, gold, Guardian level and companions to earn ${preview.skillPoints} skill points. Push to a higher stage first for more. Equipment, inventory, keys and crystals are lost. Skill points, the skill tree and cosmetics are kept.${extra}`,
       );
     } else {
       setText(this.rebirthSummary, `Defeat the Realm Guardian on stage ${BALANCE.rebirth.stage} to Rebirth for skill points. You are on stage ${s.stage}.`);

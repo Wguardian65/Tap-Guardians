@@ -3,6 +3,9 @@ import { COMPANIONS, COMPANION_MILESTONES, type CompanionDef } from '../content/
 import type { StatKey } from '../content/stats';
 import { Decimal, ZERO } from '../core/bignum';
 
+/** Companion milestone bonuses are this much stronger now that they stand alone. */
+const PASSIVE_POWER = 1.25;
+
 export function companionDps(def: CompanionDef, level: number, cfg: BalanceConfig = BALANCE): Decimal {
   if (level <= 0) return ZERO;
   return new Decimal(cfg.companions.dpsBase)
@@ -27,7 +30,7 @@ export function milestonesReached(level: number, milestones: readonly number[] =
 }
 
 export function companionPassive(def: CompanionDef, level: number): { stat: StatKey; value: number } {
-  return { stat: def.passive.stat, value: def.passive.perMilestone * milestonesReached(level, def.milestones) };
+  return { stat: def.passive.stat, value: def.passive.perMilestone * PASSIVE_POWER * milestonesReached(level, def.milestones) };
 }
 
 /** The recruitment chain: each companion needs the one of the previous tier first. */

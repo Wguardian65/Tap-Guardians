@@ -24,7 +24,6 @@ const NODE_WEIGHT: Record<string, number> = {
   attackSpeed: 0.5,
   critDamage: 0.2,
   critChance: 0.2,
-  familiarDamage: 0.1,
   startStage: 0.0005,
   abilityPower: 0.1,
 };
@@ -65,9 +64,6 @@ function spendGold(sim: GameSimulation) {
     if (!acted) break;
   }
   sim.buyGuardianLevels('max');
-  while (s.eggs > 0 && sim.hatchEgg()) {
-    // keep hatching
-  }
 }
 
 /** Learns every ability as soon as it is available and levels them while a level costs a modest slice of the gold on hand. */
@@ -142,7 +138,7 @@ describe('the grind and the Rebirth payoff (engaged bot)', () => {
   });
 
   it('every Rebirth makes the next run faster', () => {
-    // A Rebirth wipes gear and familiars, so the skill tree and bonuses have to carry the second run.
+    // A Rebirth wipes gear, so the skill tree and bonuses have to carry the second run.
     expect(runs[1].minutes).toBeLessThan(runs[0].minutes * 0.4);
     expect(runs[3].minutes).toBeLessThan(runs[1].minutes);
     expect(runs[5].minutes).toBeLessThan(runs[3].minutes * 1.1);

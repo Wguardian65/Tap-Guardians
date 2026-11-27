@@ -156,14 +156,14 @@ describe('save format v4', () => {
     s.stats.legendaryFinds = 2;
     s.stats.specialsDefeated = 3;
     s.stats.questsCompleted = 4;
-    const restored = decodeSave(encodeSave(s), 1_000_000, 10, 100);
+    const restored = decodeSave(encodeSave(s), 1_000_000, 10);
     expect(restored.specialsSeen).toEqual(['gildedMimic', 'riftWalker']);
     expect(restored.achievementsClaimed).toEqual(['kills-1']);
     expect(restored.quests.daily).toEqual(s.quests.daily);
     expect(restored.stats.legendaryFinds).toBe(2);
     expect(restored.stats.specialsDefeated).toBe(3);
     expect(restored.stats.questsCompleted).toBe(4);
-    expect(SAVE_VERSION).toBe(14);
+    expect(SAVE_VERSION).toBe(15);
   });
 
   it('migrates a v3 save with empty Journal progress', () => {
@@ -174,7 +174,7 @@ describe('save format v4', () => {
     for (const key of ['legendaryFinds', 'specialsDefeated', 'questsCompleted']) delete stats[key];
     legacy.stats = stats;
     const v3 = { game: env.game, version: 3, savedAt: NOON_UTC, checksum: checksumOf(legacy), data: legacy };
-    const restored = decodeSave(JSON.stringify(v3), 1_000_000, 10, 100);
+    const restored = decodeSave(JSON.stringify(v3), 1_000_000, 10);
     expect(restored.specialsSeen).toEqual([]);
     expect(restored.achievementsClaimed).toEqual([]);
     expect(restored.quests.daily.progress).toEqual({});

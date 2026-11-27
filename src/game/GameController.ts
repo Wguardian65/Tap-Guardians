@@ -166,18 +166,6 @@ export class GameController {
     return ok;
   }
 
-  equipFamiliar(id: string): boolean {
-    const ok = this.sim.equipFamiliar(id);
-    this.audio.play(ok ? 'ui' : 'denied');
-    return ok;
-  }
-
-  unequipFamiliar(id: string): boolean {
-    const ok = this.sim.unequipFamiliar(id);
-    this.audio.play(ok ? 'ui' : 'denied');
-    return ok;
-  }
-
   claimQuest(period: QuestPeriodId, id: string): boolean {
     const crystals = this.sim.claimQuest(period, id);
     this.audio.play(crystals !== null ? 'discovery' : 'denied');
@@ -236,12 +224,6 @@ export class GameController {
     const removed = this.sim.unequipExclusiveCosmetic(kind);
     this.audio.play(removed ? 'ui' : 'denied');
     return removed;
-  }
-
-  hatchEgg(): boolean {
-    const hatch = this.sim.hatchEgg();
-    this.audio.play(hatch ? 'discovery' : 'denied');
-    return hatch !== null;
   }
 
   dismissOfflineReport(): void {

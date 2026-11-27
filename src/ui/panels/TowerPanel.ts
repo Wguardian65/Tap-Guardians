@@ -221,8 +221,7 @@ export class TowerPanel {
 
 function finaleRewardLine(f: TowerFinaleDef): string {
   const r = f.rewards;
-  const egg = r.eggName ?? `boss ${r.eggs === 1 ? 'egg' : 'eggs'}`;
-  const parts = [`${r.crystals} Realm Crystals`, `${r.eggs} ${egg}`];
+  const parts = [`${r.crystals} Realm Crystals`];
   if (r.keys > 0) parts.push(`${r.keys} chest ${r.keys === 1 ? 'key' : 'keys'}`);
   if (r.artifact) parts.push(getItemBase(r.artifact.baseId)?.name ?? 'an artifact');
   if (r.title) parts.push(`the title ${getTitleDef(r.title)?.name ?? r.title}`);

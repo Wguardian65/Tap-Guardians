@@ -38,7 +38,6 @@ export interface StatModifiers {
   critMultiplierBonus: number;
   guaranteedCrits: boolean;
   companionMultiplier: Decimal;
-  familiarMultiplier: number;
   attackSpeedMultiplier: number;
   maxManaMultiplier: number;
   manaRegenMultiplier: number;
@@ -53,7 +52,6 @@ export function neutralModifiers(): StatModifiers {
     critMultiplierBonus: 0,
     guaranteedCrits: false,
     companionMultiplier: new Decimal(1),
-    familiarMultiplier: 1,
     attackSpeedMultiplier: 1,
     maxManaMultiplier: 1,
     manaRegenMultiplier: 1,

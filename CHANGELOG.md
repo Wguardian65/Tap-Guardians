@@ -2,6 +2,23 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.30.0] — 2026-11-27 — Familiars retire, companions step up
+
+### Removed
+
+- Familiars, boss eggs, the Familiars tab, the familiar art and the Familiar damage stat are gone. Old saves still
+  load: familiars are dropped, every unhatched egg is paid back as 5 Realm Crystals, the Beastfriend achievements and
+  the Egg Warden quest are removed, and gear that rolled Familiar damage now rolls Companion damage (save version 15).
+
+### Changed
+
+- Companions are stronger to make up for it: base damage is up 30%, damage grows a little faster with every level
+  (x1.113 per level instead of x1.11) and milestone bonuses are 25% stronger.
+- Beastcall now gives your companions a damage multiplier, and the Beastwarden skill path and Attack effect gear
+  boost companion damage.
+- Realm Guardians, the Vault Keeper and the tower finales pay Realm Crystals instead of eggs (Vaelkrath 300, Nhal'Zeroth 900).
+- The tower boss ability Familiar Banishment is now Companion Banishment: one random companion cannot strike for 10 seconds.
+
 ## [0.29.0] — 2026-11-27 — The twelve new familiars, three at a time
 
 ### Added

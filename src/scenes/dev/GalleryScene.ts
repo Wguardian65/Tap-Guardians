@@ -11,8 +11,6 @@ import { fxTextures } from '../../rendering/art/fxTextures';
 import { guardianBlueprint } from '../../rendering/art/guardianArt';
 import { COMPANIONS, companionArtDef } from '../../content/companions';
 import { SPRITE_COMPANION_IDS, companionBlueprint, preloadCompanionSprites, registerLoadedCompanionSprites } from '../../rendering/art/companions/sprites';
-import { SPRITE_FAMILIAR_IDS, familiarBlueprint, preloadFamiliarSprites, registerLoadedFamiliarSprites } from '../../rendering/art/familiars/sprites';
-import { FAMILIARS, familiarArtDef } from '../../content/familiars';
 import { preloadMonsterSprites, registerLoadedMonsterSprites } from '../../rendering/art/monsters/sprites';
 import { ensureTexture } from '../../rendering/rig/Rig';
 
@@ -31,13 +29,11 @@ export class GalleryScene extends Phaser.Scene {
   preload(): void {
     preloadMonsterSprites(this);
     preloadCompanionSprites(this);
-    preloadFamiliarSprites(this);
   }
 
   create(): void {
     registerLoadedMonsterSprites(this);
     registerLoadedCompanionSprites(this);
-    registerLoadedFamiliarSprites(this);
     for (const t of fxTextures()) ensureTexture(this, t);
     for (const t of guardianBlueprint().textures) ensureTexture(this, t);
     const rs = this.registry.get('renderScale') as number;
@@ -45,10 +41,6 @@ export class GalleryScene extends Phaser.Scene {
     const params = new URLSearchParams(location.search);
     if (params.get('gallery') === 'companions') {
       this.showCompanions(rs);
-      return;
-    }
-    if (params.get('gallery') === 'familiars') {
-      this.showFamiliars(rs);
       return;
     }
     const mimic = params.get('gallery') === 'mimic';
@@ -93,11 +85,6 @@ export class GalleryScene extends Phaser.Scene {
   private showCompanions(rs: number): void {
     const list = COMPANIONS.filter((c) => SPRITE_COMPANION_IDS.includes(c.id)).map((c) => ({ id: c.id, name: c.name, def: companionArtDef(c), painted: companionBlueprint(c.id) }));
     this.layoutRigGrid(rs, 'Companions — painted rig gallery', list);
-  }
-
-  private showFamiliars(rs: number): void {
-    const list = FAMILIARS.filter((f) => SPRITE_FAMILIAR_IDS.includes(f.id)).map((f) => ({ id: f.id, name: f.name, def: familiarArtDef(f), painted: familiarBlueprint(f.id) }));
-    this.layoutRigGrid(rs, 'Familiars — painted rig gallery', list);
   }
 
   private layoutRigGrid(rs: number, heading: string, list: { id: string; name: string; def: MonsterDef; painted: RigBlueprint | null }[]): void {

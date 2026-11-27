@@ -28,7 +28,7 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
   Endless Void, Gilded Dunes, Stormspire, Venom Marsh, Celestial Citadel), each with its own backdrop, particles, music key, five monsters and a boss. Every
   realm lasts 100 stages (1000 in all) and every stage within it has its own look and monster lineup, with
   an Elder boss every 10 stages. The last stage of each realm (100, 200, 300 and so on) is a Realm Guardian: a
-  larger, tougher "Ascendant" boss with 45 seconds on the clock that guarantees an egg and crystals. Beating
+  larger, tougher "Ascendant" boss with 45 seconds on the clock that guarantees Realm Crystals. Beating
   it opens the next realm. After stage 1000 the realms repeat at higher difficulty.
 - Settings: music and effects volume, music style (realm themes, chiptune, orchestral, synthwave, lo-fi, cathedral organ, calm, music box), a track picker for 16 composed songs, and a Real recordings style with 8 CC0 tracks, coin sound switch, auto boss challenge, screen shake, reduced effects, damage
   numbers, number format (letters `1.5aa` or scientific `1.5e33`), manual save and a full account reset
@@ -36,17 +36,17 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
 - Progress saves automatically on this device (every 15 seconds, after purchases, stage changes and
   settings changes, and when the tab is hidden or closed).
 
-Companions, equipment, familiars and the Rebirth skill tree are playable. Recruited companions
+Companions, equipment and the Rebirth skill tree are playable. Recruited companions
 gather in a small party (up to the six highest-tier recruits are drawn; all of them still fight) at the foot of the battlefield (monster large and centred above, Guardian in the middle of the party) and attack the monster on their own: melee allies lunge and slash,
 ranged and magic allies fire projectiles. Rebirth is done from the Skills screen (the tab appears once stage 100 is reached) but only after you defeat the
 stage 100 Realm Guardian, so reaching stage 100 is not enough. It earns skill points for the Rebirth skill tree (15 points
 at stage 101, plus more for every stage past that). The first climb to stage 100 is meant to be a long grind. Every Rebirth
 makes the next run faster: permanent damage and gold bonuses, a later starting stage and a purse of
-starting gold, plus the skill tree. A Rebirth is a hard reset: it wipes your familiars, eggs, equipment, inventory,
+starting gold, plus the skill tree. A Rebirth is a hard reset: it wipes your equipment, inventory,
 fragments, chest keys and Realm Crystals as well as stage, gold, companions and abilities. You keep only your
 skill points, every skill you have unlocked, your cosmetics and your records. The tree is locked until your first Rebirth, its upgrades are expensive
 and permanent, and the strongest nodes need several Rebirths. Progress continues offline for up to
-8 hours (companions and equipped familiars only; bosses are never fought offline).
+8 hours (companions only; bosses are never fought offline).
 
 The Arcade tab holds four full-screen mini-games for the moments between taps: Gem Rush, Meteor Dash, Rune Echo and Perfect Strike.
 Each play costs one of five energy (one comes back every 2.5 minutes, also while you are away). Results pay
@@ -64,19 +64,19 @@ bonus, every tenth floor adds a chest key, and the climb is not saved: run out o
 start again from your next floor. Your main run is paused meanwhile. The Normal finale is Vaelkrath,
 The Thronebreaker, a three-phase boss with five abilities (King's Wrath, Shattered Dominion, Soul Tax,
 Royal Judgment, Unbroken Will) and a Last Stand below 15% health, six unique abilities in all. It has five times
-the health of floor 99's monster, a 120-second clock, casts every 10 to 15 seconds and a Very Hard rating. Defeating him the first time pays 250
-Realm Crystals, a Royal Guardian Egg, 5 chest keys, the locked mythic Thronebreaker's Crown (never a random
+the health of floor 99's monster, a 120-second clock, casts every 10 to 15 seconds and a Very Hard rating. Defeating him the first time pays 300
+Realm Crystals, 5 chest keys, the locked mythic Thronebreaker's Crown (never a random
 drop) and the title The Thronebreaker, shown in the Journal, and unlocks Hard. The Hard finale is Nhal'Zeroth
 (working name), a four-phase boss with seven abilities and a last stand, The End of All Things, below 10% health,
 eight unique abilities in all. It has twelve times the health of floor 99's monster, a 180-second clock, casts every
 7 to 12 seconds and an Extreme rating.
 Its abilities are Reality Collapse (all player damage down 30% for 5 seconds), Temporal Prison (companion attacks
-frozen for 3 seconds), Familiar Banishment (one random equipped familiar and its bonus off for 10 seconds), Devourer
+frozen for 3 seconds), Companion Banishment (one random companion cannot strike for 10 seconds), Devourer
 of Magic (drains 35% of mana), Primordial Seal (four seals that each take five hits), Echoes of Oblivion (three
 shadows that take three hits each; each living shadow drains 2% of mana every 4 seconds), and Eternal Rebirth
 (restores 10% health once, on the first lethal blow in the Oblivion phase). Its phases are The Awakening (100-75%),
-Beyond Reality (75-50%), The Eternal Hunger (50-25%) and Oblivion (25-0%). The first clear pays 750 Realm Crystals,
-a Primordial Familiar Egg (a standard familiar egg; there is no separate egg system yet), 10 chest keys, the locked
+Beyond Reality (75-50%), The Eternal Hunger (50-25%) and Oblivion (25-0%). The first clear pays 900 Realm Crystals,
+10 chest keys, the locked
 mythic Heart of Eternity (never a random drop), the title Conqueror of Eternity, and three exclusive cosmetics that
 are never sold: the Eternity Aura (animated ring around your Guardian), the Eternity Border (animated portrait frame)
 and Oblivion's Edge (a violet slash colour). Exclusive cosmetics are worn from the Shop. The Shop sells cosmetic

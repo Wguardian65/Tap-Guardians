@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/config/balance';
-import { FAMILIARS } from '../../src/content/familiars';
 import { PATH_NODES, getPathNode, pathNodeCost, pathNodeSpent } from '../../src/content/paths';
 import { Decimal } from '../../src/core/bignum';
 import { monsterGold } from '../../src/economy/formulas';
 import { decodeSave, encodeSave, checksumOf, SAVE_VERSION, savedAtOf, SaveError } from '../../src/persistence/saveFormat';
 import { skillPointsForRebirth, skillPointsSpent, effectiveLevel } from '../../src/systems/progression';
 import { createInitialState } from '../../src/simulation/state';
+import { COMPANIONS } from '../../src/content/companions';
 import { cloneConfig, makeSim } from './helpers';
 
 function atRebirthStage(overrides: Partial<ReturnType<typeof createInitialState>> = {}) {
@@ -29,8 +29,6 @@ describe('rebirth', () => {
     const sim = atRebirthStage({
       companions: { 'kael-bladeborn': 3 },
       paths: { 'vanguard-0': 1 },
-      familiars: { cinderwing: 2 },
-      equippedFamiliars: ['cinderwing'],
     });
     const preview = sim.rebirthPreview();
     expect(sim.rebirth()).toBe(true);
@@ -48,9 +46,6 @@ describe('rebirth', () => {
 
   it('wipes everything owned and keeps only skill points, skills, cosmetics and records', () => {
     const sim = atRebirthStage({
-      familiars: { cinderwing: 2 },
-      equippedFamiliars: ['cinderwing'],
-      eggs: 4,
       fragments: new Decimal(500),
       realmCrystals: new Decimal(77),
       keys: [3, 2, 1, 0, 0].slice(0, createInitialState().keys.length),
@@ -74,9 +69,6 @@ describe('rebirth', () => {
     expect(s.equipped).toEqual({});
     expect(s.nextItemUid).toBe(1);
     expect(s.fragments.eq(0)).toBe(true);
-    expect(s.familiars).toEqual({});
-    expect(s.equippedFamiliars).toEqual([]);
-    expect(s.eggs).toBe(0);
     expect(s.keys.every((k) => k === 0)).toBe(true);
     expect(s.realmCrystals.eq(0)).toBe(true);
 
@@ -229,57 +221,10 @@ describe('rebirth skill tree', () => {
   });
 });
 
-describe('familiars', () => {
-  it('hatching an egg grants a familiar and auto-equips the first one', () => {
-    const sim = makeSim({ seed: 9 });
-    expect(sim.hatchEgg()).toBeNull();
-    sim.state.eggs = 2;
-    const hatch = sim.hatchEgg();
-    expect(hatch).not.toBeNull();
-    expect(hatch!.isNew).toBe(true);
-    expect(sim.state.eggs).toBe(1);
-    expect(sim.state.equippedFamiliars).toEqual([hatch!.familiarId]);
-    expect(sim.state.stats.familiarsHatched).toBe(1);
-  });
-
-  it('duplicates raise the level instead of creating a second copy', () => {
-    const sim = makeSim({ seed: 9 });
-    const owned = FAMILIARS[0].id;
-    sim.state.familiars = { [owned]: 1 };
-    sim.state.equippedFamiliars = [owned];
-    sim.state.eggs = 1000;
-    sim.invalidate();
-    for (let i = 0; i < 1000; i++) sim.hatchEgg();
-    expect(Object.keys(sim.state.familiars).length).toBeLessThanOrEqual(FAMILIARS.length);
-    for (const level of Object.values(sim.state.familiars)) expect(level).toBeLessThanOrEqual(BALANCE.familiars.maxLevel);
-    expect(sim.state.familiars[owned]).toBeGreaterThan(1);
-  });
-
-  it('only owned familiars can be equipped', () => {
-    const sim = makeSim();
-    expect(sim.equipFamiliar(FAMILIARS[0].id)).toBe(false);
-    sim.state.familiars = { [FAMILIARS[0].id]: 1 };
-    expect(sim.equipFamiliar(FAMILIARS[0].id)).toBe(true);
-    expect(sim.equipFamiliar(FAMILIARS[0].id)).toBe(false);
-    expect(sim.unequipFamiliar(FAMILIARS[0].id)).toBe(true);
-    expect(sim.state.equippedFamiliars).toEqual([]);
-    expect(sim.unequipFamiliar(FAMILIARS[0].id)).toBe(false);
-  });
-
-  it('an equipped familiar strikes on its interval and adds ally damage', () => {
-    const sim = makeSim({ seed: 3, cfg: cloneConfig((c) => (c.monster.baseHp = 1e9)) });
-    sim.state.familiars = { [FAMILIARS[0].id]: 1 };
-    sim.state.equippedFamiliars = [FAMILIARS[0].id];
-    sim.invalidate();
-    for (let i = 0; i < 30 * 10; i++) sim.tick(1 / 30);
-    expect(sim.state.stats.familiarStrikes).toBeGreaterThan(0);
-    expect(sim.familiarDps.gt(0)).toBe(true);
-  });
-
-  it('effective level adds one bonus level per milestone', () => {
-    const every = BALANCE.familiars.milestoneEvery;
-    expect(effectiveLevel(every - 1, every)).toBe(every - 1);
-    expect(effectiveLevel(every, every)).toBe(every + 1);
+describe('effective level', () => {
+  it('adds one bonus level per milestone', () => {
+    expect(effectiveLevel(9, 10)).toBe(9);
+    expect(effectiveLevel(10, 10)).toBe(11);
   });
 });
 
@@ -294,8 +239,7 @@ describe('offline progress', () => {
     sim.state.stage = 5;
     sim.state.killsThisStage = BALANCE.stage.monstersPerStage;
     sim.state.gold = new Decimal(0);
-    sim.state.familiars = { [FAMILIARS[0].id]: 1 };
-    sim.state.equippedFamiliars = [FAMILIARS[0].id];
+    sim.state.companions = { [COMPANIONS[0].id]: 1 };
     sim.invalidate();
     const report = sim.applyOffline(8 * 3600);
     expect(report).not.toBeNull();
@@ -305,8 +249,7 @@ describe('offline progress', () => {
 
   it('credits kills at a real rate and caps the duration', () => {
     const sim = makeSim({ cfg: cloneConfig((c) => (c.monster.baseHp = 1)) });
-    sim.state.familiars = { [FAMILIARS[0].id]: 5 };
-    sim.state.equippedFamiliars = [FAMILIARS[0].id];
+    sim.state.companions = { [COMPANIONS[0].id]: 5 };
     sim.state.killsThisStage = 0;
     sim.invalidate();
     const day = sim.applyOffline(24 * 3600)!;
@@ -323,16 +266,10 @@ describe('save format v3', () => {
   it('round-trips the new fields', () => {
     const s = createInitialState();
     s.rebirths = 3;
-    s.familiars = { cinderwing: 4, lunara: 2 };
-    s.equippedFamiliars = ['lunara', 'cinderwing'];
-    s.eggs = 2;
     s.paths = { 'vanguard-0': 2 };
     s.skillPointsEarned = 40;
-    const restored = decodeSave(encodeSave(s), 1_000_000, 10, 100);
+    const restored = decodeSave(encodeSave(s), 1_000_000, 10);
     expect(restored.rebirths).toBe(3);
-    expect(restored.familiars).toEqual(s.familiars);
-    expect(restored.equippedFamiliars).toEqual(['lunara', 'cinderwing']);
-    expect(restored.eggs).toBe(2);
     expect(restored.paths).toEqual(s.paths);
     expect(restored.skillPointsEarned).toBe(40);
   });
@@ -372,11 +309,11 @@ describe('save format v3', () => {
       createdAt: 1,
     };
     const env = { game: 'tap-guardians', version: 2, savedAt: 1, checksum: checksumOf(v2Data), data: v2Data };
-    const restored = decodeSave(JSON.stringify(env), 1_000_000, 10, 100);
+    const restored = decodeSave(JSON.stringify(env), 1_000_000, 10);
     expect(restored.rebirths).toBe(0);
     expect(restored.paths).toEqual({});
     expect(restored.stats.offlineKills).toBe(0);
-    expect(SAVE_VERSION).toBe(14);
+    expect(SAVE_VERSION).toBe(15);
   });
 
   it('migrates a v6 save: relics and shards become skill points and retired gear stats are kept on live stats', () => {
@@ -401,7 +338,7 @@ describe('save format v3', () => {
       inventory: [item],
     };
     const env = { game: 'tap-guardians', version: 6, savedAt: 1, checksum: checksumOf(data), data };
-    const restored = decodeSave(JSON.stringify(env), 1_000_000, 10, 100);
+    const restored = decodeSave(JSON.stringify(env), 1_000_000, 10);
     expect(restored.skillPointsEarned).toBe(10 + 5 + 5);
     expect(restored.achievementsClaimed).toEqual(['kills-1']);
     expect(restored.inventory[0].secondaries.map((x) => x.stat)).toEqual(['goldGain', 'allDamage']);
@@ -409,20 +346,13 @@ describe('save format v3', () => {
     expect(restored).not.toHaveProperty('shards');
   });
 
-  it('rejects unknown familiars and path nodes', () => {
+  it('rejects unknown path nodes', () => {
     const base = JSON.parse(encodeSave(createInitialState()));
-    for (const patch of [{ familiars: { nope: 1 } }, { paths: { nope: 1 } }]) {
+    for (const patch of [{ paths: { nope: 1 } }]) {
       const data = { ...base.data, ...patch };
       const env = { ...base, checksum: checksumOf(data), data };
-      expect(() => decodeSave(JSON.stringify(env), 1e6, 10, 100)).toThrow(SaveError);
+      expect(() => decodeSave(JSON.stringify(env), 1e6, 10)).toThrow(SaveError);
     }
-  });
-
-  it('rejects an equipped familiar that is not owned', () => {
-    const base = JSON.parse(encodeSave(createInitialState()));
-    const data = { ...base.data, equippedFamiliars: [FAMILIARS[0].id] };
-    const env = { ...base, checksum: checksumOf(data), data };
-    expect(() => decodeSave(JSON.stringify(env), 1e6, 10, 100)).toThrow(/not owned/);
   });
 
   it('reads savedAt from a save envelope', () => {

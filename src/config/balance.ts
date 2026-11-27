@@ -3,7 +3,7 @@
  * Formulas in src/economy and src/systems read from this object; nothing else should hardcode balance values.
  */
 export interface BalanceConfig {
-  /** The mega boss that closes every realm: tougher, with a longer timer and a guaranteed egg and crystals. */
+  /** The mega boss that closes every realm: tougher, with a longer timer and guaranteed crystals. */
   realmGuardian: {
     /** Fights on every stage that is a multiple of this. */
     every: number;
@@ -98,19 +98,6 @@ export interface BalanceConfig {
   equipment: {
     inventoryCap: number;
   };
-  familiars: {
-    /** How many familiars can be equipped at once. */
-    slots: number;
-    strikeSeconds: number;
-    /** Strike damage of one equipped familiar as a fraction of tap damage at level 1. */
-    damageFraction: number;
-    /** Extra strike damage per familiar level above 1, as a fraction. */
-    levelDamage: number;
-    bossEggChance: number;
-    /** A boss at a multiple of this stage always drops an egg. */
-    milestoneEvery: number;
-    maxLevel: number;
-  };
   keys: {
     /** Chance that a regular monster drops a key. */
     regularChance: number;
@@ -136,7 +123,6 @@ export interface BalanceConfig {
     skipStages: number;
     /** Realm Crystals dropped by a crystal mimic, per stage divided by ten. */
     crystalMimicCrystals: number;
-    relicKeeperEggs: number;
     relicKeeperCrystals: number;
     timePhantomHasteSeconds: number;
   };
@@ -249,9 +235,9 @@ export const BALANCE: BalanceConfig = {
     weaponTierLevels: [25, 75, 150],
   },
   companions: {
-    dpsBase: 0.6,
+    dpsBase: 0.78,
     dpsTierGrowth: 2.4,
-    levelGrowth: 1.11,
+    levelGrowth: 1.113,
     strikeSeconds: 1.4,
     recruitBase: 40,
     recruitTierGrowth: 6,
@@ -275,15 +261,6 @@ export const BALANCE: BalanceConfig = {
   equipment: {
     inventoryCap: 150,
   },
-  familiars: {
-    slots: 3,
-    strikeSeconds: 2.2,
-    damageFraction: 0.3,
-    levelDamage: 0.1,
-    bossEggChance: 0.25,
-    milestoneEvery: 10,
-    maxLevel: 100,
-  },
   keys: {
     regularChance: 0.07,
     bossChance: 0.5,
@@ -301,7 +278,6 @@ export const BALANCE: BalanceConfig = {
     gildedGoldMultiplier: 5,
     skipStages: 2,
     crystalMimicCrystals: 1,
-    relicKeeperEggs: 2,
     relicKeeperCrystals: 5,
     timePhantomHasteSeconds: 20,
   },

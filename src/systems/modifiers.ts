@@ -1,7 +1,6 @@
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import { abilityEffectAt, getAbilityDef, type AbilityEffect } from '../content/abilities';
 import { COMPANIONS } from '../content/companions';
-import { getFamiliarDef } from '../content/familiars';
 import { PATH_NODES } from '../content/paths';
 import { getSetDef, type Slot } from '../content/equipment';
 import { emptyBonuses, type Bonuses } from '../content/stats';
@@ -9,7 +8,6 @@ import { Decimal } from '../core/bignum';
 import { neutralModifiers, type StatModifiers } from '../economy/formulas';
 import type { AbilityRuntime, Item } from '../simulation/state';
 import { companionPassive } from './companions';
-import { effectiveLevel } from './progression';
 import { isSetComplete } from './equipment';
 
 /** Level beyond which mana formulas stop growing, so very high guardian levels do not dominate combat. */
@@ -18,8 +16,6 @@ const MANA_LEVEL_CAP = 200;
 export interface BonusSources {
   equipped: Partial<Record<Slot, Item>>;
   companions: Record<string, number>;
-  familiars: Record<string, number>;
-  equippedFamiliars: string[];
   paths: Record<string, number>;
   rebirths: number;
   /** Highest floor cleared in each Tower mode. */
@@ -49,18 +45,6 @@ export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE):
     if (!level) continue;
     const passive = companionPassive(def, level);
     add(passive.stat, passive.value);
-  }
-
-  for (const [id, level] of Object.entries(src.familiars)) {
-    const def = getFamiliarDef(id);
-    if (!def || level <= 0) continue;
-    add(def.passiveStat, def.passivePerLevel * effectiveLevel(level, cfg.familiars.milestoneEvery));
-  }
-  for (const id of new Set(src.equippedFamiliars.slice(0, cfg.familiars.slots))) {
-    const def = getFamiliarDef(id);
-    const level = src.familiars[id] ?? 0;
-    if (!def || level <= 0) continue;
-    add(def.activeStat, def.activePerLevel * effectiveLevel(level, cfg.familiars.milestoneEvery));
   }
 
   for (const node of PATH_NODES) {
@@ -96,7 +80,6 @@ export function computeModifiers(bonuses: Bonuses, effects: readonly AbilityEffe
   let critChance = bonuses.critChance;
   let critDamage = bonuses.critDamage;
   let attackSpeed = 1;
-  let familiar = 1;
   const power = 1 + bonuses.abilityPower;
   for (const effect of effects) {
     switch (effect.kind) {
@@ -105,9 +88,6 @@ export function computeModifiers(bonuses: Bonuses, effects: readonly AbilityEffe
         break;
       case 'companionMultiplier':
         companion *= 1 + (effect.value - 1) * power;
-        break;
-      case 'familiarMultiplier':
-        familiar *= 1 + (effect.value - 1) * power;
         break;
       case 'allDamage': {
         const boost = 1 + (effect.value - 1) * power;
@@ -141,7 +121,6 @@ export function computeModifiers(bonuses: Bonuses, effects: readonly AbilityEffe
     critMultiplierBonus: critDamage,
     guaranteedCrits,
     companionMultiplier: new Decimal(companion),
-    familiarMultiplier: familiar,
     attackSpeedMultiplier: (1 + bonuses.attackSpeed) * attackSpeed,
     maxManaMultiplier: 1 + bonuses.maxMana,
     manaRegenMultiplier: 1 + bonuses.manaRegen,

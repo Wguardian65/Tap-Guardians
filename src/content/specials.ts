@@ -52,7 +52,7 @@ export const SPECIALS: SpecialDef[] = [
   {
     id: 'timePhantom',
     name: 'Time Phantom',
-    reward: 'Companions and familiars strike faster for a while',
+    reward: 'Companions strike faster for a while',
     lore: 'Clocks stop around it, and everything near it seems to move twice as fast.',
     palette: { primary: '#4a4f66', secondary: '#cfd6ff', dark: '#15182a', accent: '#ffd36b', eye: '#fff8e0' },
     scale: 1,
@@ -60,7 +60,7 @@ export const SPECIALS: SpecialDef[] = [
   {
     id: 'relicKeeper',
     name: 'Vault Keeper',
-    reward: 'Boss eggs and Realm Crystals',
+    reward: 'A haul of Realm Crystals',
     lore: 'The last guardian of the vault. It guards nothing now except the rewards it still carries.',
     palette: { primary: '#5a2a18', secondary: '#e0b070', dark: '#2a120a', accent: '#ffdf7a', eye: '#fff5d6' },
     scale: 1.12,

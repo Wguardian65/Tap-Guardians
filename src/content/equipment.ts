@@ -15,7 +15,7 @@ export const SLOT_INFO: Record<Slot, SlotInfo> = {
   helmet: { label: 'Helmet', primary: 'critChance', primaryBase: 0.006, icon: 'shield' },
   armor: { label: 'Armor', primary: 'companionDamage', primaryBase: 0.15, icon: 'armor' },
   aura: { label: 'Aura', primary: 'goldGain', primaryBase: 0.1, icon: 'aura' },
-  attackEffect: { label: 'Attack effect', primary: 'familiarDamage', primaryBase: 0.12, icon: 'trail' },
+  attackEffect: { label: 'Attack effect', primary: 'companionDamage', primaryBase: 0.12, icon: 'trail' },
 };
 
 export interface Rarity {
@@ -50,7 +50,6 @@ export const SECONDARY_BASE: Partial<Record<StatKey, number>> = {
   critDamage: 0.08,
   goldGain: 0.04,
   companionDamage: 0.04,
-  familiarDamage: 0.05,
   attackSpeed: 0.03,
   manaRegen: 0.05,
   maxMana: 0.05,

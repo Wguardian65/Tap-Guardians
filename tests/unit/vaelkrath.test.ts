@@ -131,7 +131,7 @@ describe('phases and cadence', () => {
     const fight = createBossFight(def);
     const phaseOne = new Set<string>();
     for (let i = 0; i < 200; i++) {
-      const pick = pickAbility(def.abilities, fight, { mana: 100, familiars: 0 }, createRng(i + 1));
+      const pick = pickAbility(def.abilities, fight, { mana: 100, companions: 0 }, createRng(i + 1));
       if (pick) phaseOne.add(pick.kind);
     }
     expect(phaseOne.has('shattered-dominion')).toBe(false);
@@ -139,17 +139,17 @@ describe('phases and cadence', () => {
 
     const later = { ...fight, phase: 1 };
     const rolls = () => 0;
-    const ctx = { mana: 0, familiars: 0 };
+    const ctx = { mana: 0, companions: 0 };
     expect(pickAbility(def.abilities, { ...later, barrier: null }, ctx, rolls)?.kind).not.toBe('soul-tax');
     expect(pickAbility(def.abilities, { ...later, shieldUsed: true }, ctx, rolls)?.kind).not.toBe('unbroken-will');
     const crystals = { kind: 'crystal' as const, count: 2, hitsEach: 4, hits: 0, drainShare: 0, drainEvery: 0, drainTimer: 0 };
-    expect(pickAbility(def.abilities, { ...later, barrier: crystals }, { mana: 100, familiars: 0 }, rolls)?.kind).not.toBe('shattered-dominion');
+    expect(pickAbility(def.abilities, { ...later, barrier: crystals }, { mana: 100, companions: 0 }, rolls)?.kind).not.toBe('shattered-dominion');
   });
 
   it('avoids repeating the last cast when it has a choice', () => {
     const fight = { ...createBossFight(def), lastCast: 'kings-wrath' };
     for (let i = 0; i < 20; i++) {
-      const pick = pickAbility(def.abilities, fight, { mana: 100, familiars: 0 }, createRng(i + 1));
+      const pick = pickAbility(def.abilities, fight, { mana: 100, companions: 0 }, createRng(i + 1));
       expect(pick?.kind).not.toBe('kings-wrath');
     }
   });
@@ -270,12 +270,11 @@ describe('the fight in play', () => {
 });
 
 describe('the first Vaelkrath defeat', () => {
-  it('pays crystals, an egg, keys, the crown and the title, and only once', () => {
+  it('pays crystals, keys, the crown and the title, and only once', () => {
     const game = sim({ stage: 10, highestStage: 10 });
     game.state.towers.normal.best = TOWER_FLOORS - 1;
     const rewards = TOWER_FINALES.normal.rewards;
     const keysBefore = game.state.keys.reduce((a, b) => a + b, 0);
-    const eggs = game.state.eggs;
     const crystals = game.state.realmCrystals;
     const items = game.state.inventory.length;
     expect(game.startTower('normal')).toBe(true);
@@ -283,7 +282,6 @@ describe('the first Vaelkrath defeat', () => {
 
     const floorCrystals = BALANCE.tower.crystalsPerFloor.normal * BALANCE.tower.milestoneMultiplier;
     expect(game.state.realmCrystals.sub(crystals).eq(floorCrystals + rewards.crystals)).toBe(true);
-    expect(game.state.eggs).toBe(eggs + rewards.eggs);
     expect(game.state.keys.reduce((a, b) => a + b, 0)).toBe(keysBefore + rewards.keys);
     expect(game.state.inventory.length).toBe(items + 1);
     const crown = game.state.inventory[game.state.inventory.length - 1];
@@ -313,21 +311,21 @@ describe('titles in the save', () => {
   it('round-trips earned titles', () => {
     const state = createInitialState(NOON_UTC);
     state.titles = ['the-thronebreaker'];
-    const restored = decodeSave(encodeSave(state, NOON_UTC), 1_000_000, 10, 100);
+    const restored = decodeSave(encodeSave(state, NOON_UTC), 1_000_000, 10);
     expect(restored.titles).toEqual(['the-thronebreaker']);
   });
 
   it('rejects a title it does not know', () => {
     const state = createInitialState(NOON_UTC);
     state.titles = ['not-a-title'];
-    expect(() => decodeSave(encodeSave(state, NOON_UTC), 1_000_000, 10, 100)).toThrow(/Unknown title/);
+    expect(() => decodeSave(encodeSave(state, NOON_UTC), 1_000_000, 10)).toThrow(/Unknown title/);
   });
 
   it('gives a v13 save an empty title list', () => {
     const data = { ...toSaveData(createInitialState(NOON_UTC)) } as unknown as Record<string, unknown>;
     delete data.titles;
     const v13 = { game: 'tap-guardians', version: 13, savedAt: NOON_UTC, checksum: checksumOf(data), data };
-    const restored = decodeSave(JSON.stringify(v13), 1_000_000, 10, 100);
+    const restored = decodeSave(JSON.stringify(v13), 1_000_000, 10);
     expect(restored.titles).toEqual([]);
     expect(migrate(data, 13).titles).toEqual([]);
   });

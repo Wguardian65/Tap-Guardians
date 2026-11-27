@@ -107,7 +107,7 @@ describe('slash trail shop', () => {
 
 describe('save format v5', () => {
   it('bumps the save version', () => {
-    expect(SAVE_VERSION).toBe(14);
+    expect(SAVE_VERSION).toBe(15);
   });
 
   it('round-trips Tower records, the last climb and cosmetics', () => {
@@ -118,7 +118,7 @@ describe('save format v5', () => {
     game.state.towers.hard = { best: 33, clears: 0, attempts: 2 };
     game.state.lastTower = { mode: 'hard', floor: 34, newFloors: 3, crystals: 12, reason: 'defeated' };
     game.startTower('normal');
-    const restored = decodeSave(encodeSave(game.state), 1_000_000, 10, 100);
+    const restored = decodeSave(encodeSave(game.state), 1_000_000, 10);
     expect(restored.tower).toBeNull();
     expect(restored.stage).toBe(12);
     expect(restored.gold.eq(500)).toBe(true);
@@ -133,7 +133,7 @@ describe('save format v5', () => {
     const legacy: Record<string, unknown> = { ...env.data };
     for (const key of ['tower', 'towers', 'lastTower', 'cosmetics']) delete legacy[key];
     const v4 = { game: env.game, version: 4, savedAt: NOON_UTC, checksum: checksumOf(legacy), data: legacy };
-    const restored = decodeSave(JSON.stringify(v4), 1_000_000, 10, 100);
+    const restored = decodeSave(JSON.stringify(v4), 1_000_000, 10);
     expect(restored.tower).toBeNull();
     expect(restored.lastTower).toBeNull();
     expect(restored.towers.normal).toEqual({ best: 0, clears: 0, attempts: 0 });
@@ -150,7 +150,7 @@ describe('save format v5', () => {
     legacy.trials = { realm: { best: 9, runs: 1 }, void: { best: 0, runs: 0 } };
     legacy.lastTrial = null;
     const v12 = { game: env.game, version: 12, savedAt: NOON_UTC, checksum: checksumOf(legacy), data: legacy };
-    const restored = decodeSave(JSON.stringify(v12), 1_000_000, 10, 100);
+    const restored = decodeSave(JSON.stringify(v12), 1_000_000, 10);
     expect(restored.tower).toBeNull();
     expect(restored.stage).toBe(44);
     expect(restored.highestStage).toBe(51);
@@ -163,7 +163,7 @@ describe('save format v5', () => {
     const env = JSON.parse(encodeSave(createInitialState(NOON_UTC))) as { game: string; version: number; data: Record<string, unknown> };
     env.data.cosmetics = { owned: [DEFAULT_SLASH_TRAIL], equippedTrail: 'void-arc' };
     const bad = { game: env.game, version: env.version, savedAt: NOON_UTC, checksum: checksumOf(env.data), data: env.data };
-    expect(() => decodeSave(JSON.stringify(bad), 1_000_000, 10, 100)).toThrow(SaveError);
+    expect(() => decodeSave(JSON.stringify(bad), 1_000_000, 10)).toThrow(SaveError);
   });
 
   it('rejects an unknown Tower mode in the last climb', () => {
@@ -172,6 +172,6 @@ describe('save format v5', () => {
     const env = JSON.parse(encodeSave(game.state)) as { game: string; version: number; data: { lastTower: { mode: string } } };
     env.data.lastTower.mode = 'abyss';
     const bad = { game: env.game, version: env.version, savedAt: NOON_UTC, checksum: checksumOf(env.data), data: env.data };
-    expect(() => decodeSave(JSON.stringify(bad), 1_000_000, 10, 100)).toThrow(/mode/);
+    expect(() => decodeSave(JSON.stringify(bad), 1_000_000, 10)).toThrow(/mode/);
   });
 });

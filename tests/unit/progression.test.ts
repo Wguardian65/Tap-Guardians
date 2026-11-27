@@ -18,8 +18,6 @@ import { cloneConfig, makeSim, waitUntilAlive } from './helpers';
 const sourcesWith = (companions: Record<string, number>): BonusSources => ({
   equipped: {},
   companions,
-  familiars: {},
-  equippedFamiliars: [],
   paths: {},
   rebirths: 0,
 });
@@ -85,7 +83,7 @@ describe('companions', () => {
     const base = computeBonuses(sourcesWith({ [firstTier.id]: 9 }));
     expect(base).toEqual(emptyBonuses());
     const at10 = computeBonuses(sourcesWith({ [firstTier.id]: 10 }));
-    expect(at10[firstTier.passive.stat]).toBeCloseTo(firstTier.passive.perMilestone);
+    expect(at10[firstTier.passive.stat]).toBeCloseTo(firstTier.passive.perMilestone * 1.25);
   });
 });
 
@@ -246,14 +244,12 @@ describe('abilities', () => {
       { kind: 'attackSpeed', value: 0.5 },
       { kind: 'critChance', value: 0.2 },
       { kind: 'critDamage', value: 1.5 },
-      { kind: 'familiarMultiplier', value: 3 },
       { kind: 'allDamage', value: 2 },
       { kind: 'guaranteedCrits', critDamage: 0.5 },
     ]);
     expect(mods.attackSpeedMultiplier).toBeCloseTo(1.5);
     expect(mods.critChanceBonus).toBeCloseTo(0.2);
     expect(mods.critMultiplierBonus).toBeCloseTo(2);
-    expect(mods.familiarMultiplier).toBe(3);
     expect(mods.guaranteedCrits).toBe(true);
     expect(mods.tapDamageMultiplier.toNumber()).toBe(2 * none.tapDamageMultiplier.toNumber());
     expect(mods.companionMultiplier.toNumber()).toBe(2 * none.companionMultiplier.toNumber());
@@ -313,7 +309,7 @@ describe('save format v12 abilities', () => {
   it('round-trips ability levels', () => {
     const state = createInitialState(1);
     state.abilities['rally-cry'] = { level: 7, cooldown: 12, active: 0 };
-    const restored = decodeSave(encodeSave(state), 1_000_000, 10, 100);
+    const restored = decodeSave(encodeSave(state), 1_000_000, 10);
     expect(restored.abilities['rally-cry']).toEqual({ level: 7, cooldown: 12, active: 0 });
   });
 
@@ -323,7 +319,7 @@ describe('save format v12 abilities', () => {
     const env = JSON.parse(encodeSave(state)) as { game: string; data: Record<string, unknown> };
     const legacy: Record<string, unknown> = { ...env.data, abilities: { 'rally-cry': { cooldown: 9, active: 0 } } };
     const v11 = { game: env.game, version: 11, savedAt: 1, checksum: checksumOf(legacy), data: legacy };
-    const restored = decodeSave(JSON.stringify(v11), 1_000_000, 10, 100);
+    const restored = decodeSave(JSON.stringify(v11), 1_000_000, 10);
     expect(restored.abilities['rally-cry']).toEqual({ level: 1, cooldown: 9, active: 0 });
     expect(restored.abilities['keen-eye']?.level).toBe(1);
     expect(restored.abilities['frenzy']).toBeUndefined();

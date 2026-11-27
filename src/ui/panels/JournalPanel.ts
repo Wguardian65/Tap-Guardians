@@ -1,6 +1,5 @@
 import { ACHIEVEMENTS, achievementProgress, isAchievementUnlocked } from '../../content/achievements';
 import { COMPANIONS } from '../../content/companions';
-import { FAMILIARS } from '../../content/familiars';
 import { secondsUntilReset, type QuestPeriodId } from '../../content/quests';
 import { SPECIALS } from '../../content/specials';
 import { TITLES } from '../../content/titles';
@@ -37,7 +36,7 @@ export class JournalPanel {
   private boards: Record<QuestPeriodId, { list: El; countdown: El; signature: string; rows: Map<string, TaskRefs> }>;
   private achievementRows = new Map<string, TaskRefs>();
   private achievementSummary: El;
-  private collection: Record<'companions' | 'familiars' | 'specials', { count: El; total: number }>;
+  private collection: Record<'companions' | 'specials', { count: El; total: number }>;
   private specialRows = new Map<string, { root: El; name: El; lore: El }>();
   private titleSummary: El;
   private titleRows = new Map<string, { root: El; name: El; lore: El }>();
@@ -64,7 +63,6 @@ export class JournalPanel {
 
     this.collection = {
       companions: this.makeCount('Companions', COMPANIONS.length, 'collection-companions'),
-      familiars: this.makeCount('Familiars', FAMILIARS.length, 'collection-familiars'),
       specials: this.makeCount('Special monsters', SPECIALS.length, 'collection-specials'),
     };
     const specialList = h('ul', { class: 'special-list', 'data-testid': 'special-list' });
@@ -207,11 +205,10 @@ export class JournalPanel {
 
     const counts = {
       companions: Object.keys(state.companions).length,
-      familiars: Object.keys(state.familiars).length,
       specials: state.specialsSeen.length,
     };
     for (const key of Object.keys(this.collection) as (keyof typeof this.collection)[]) {
-      const label = { companions: 'Companions', familiars: 'Familiars', specials: 'Special monsters' }[key];
+      const label = { companions: 'Companions', specials: 'Special monsters' }[key];
       setText(this.collection[key].count, `${label}: ${counts[key]} / ${this.collection[key].total}`);
     }
     for (const special of SPECIALS) {
