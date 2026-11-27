@@ -1,26 +1,13 @@
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent))
-from _humanoid import B, FX, build, glow, hover, sway  # noqa: E402
-
 ID = 'brannoc-stormhound'
+TARGET_HEIGHT = 250
 PARTS = {
-    'head': B(145, 22, 310, 170, holes=None),
-    'torso': B(315, 22, 490, 170, holes=None),
-    'arm_l': B(495, 22, 625, 170, holes=None),
-    'arm_r': B(628, 22, 765, 170, holes=None),
-    'leg_l': B(185, 200, 295, 366, holes=None),
-    'leg_r': B(365, 200, 475, 366, holes=None),
-    'tail': B(525, 200, 760, 366),
-    'axe': B(145, 395, 470, 545, upright=True),
-    'fx': FX(490, 410, 760, 545),
+    'body': dict(box=(30, 76, 402, 598), tol=34, main=0.05, bars=False, holes=150),
 }
 
 
 def layout(Layout):
-    return build(Layout, ID, 0.61, weapon='axe', weapon_grip=(0.5, 0.78), weapon_rot=0.2, weapon_scale=0.9, arm_in=10, torso_over=14,
-                 extras=[
-        glow('fx', ('feet', 0, -20), scale=0.9, alpha=0.7),
-        sway('tail', ('legs', 40, -10), pivot=(0.15, 0.7), scale=0.7),
-    ])
+    L = Layout(ID, unit=1.0)
+    w, h = L.size['body']
+    L.unit = TARGET_HEIGHT / h
+    L.add('torso', 'body', at=(0, -h / 2), pivot=(0.5, 1.0), idle={'sy': 0.008, 'scaleSpeed': 1.3, 'rot': 0.004, 'rotSpeed': 1.1})
+    return L, L.finish(height=0, width=0, center=(0, 0), radius=(0, 0))

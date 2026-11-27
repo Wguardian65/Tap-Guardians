@@ -1,813 +1,118 @@
 {
  "kael-bladeborn": {
   "monster": "kael-bladeborn",
-  "unit": 0.58,
+  "unit": 0.4807692307692308,
   "hover": 0,
   "height": 250,
-  "width": 120,
+  "width": 170,
   "center": {
    "x": 0,
    "y": -125.0
   },
   "radius": {
-   "x": 36,
+   "x": 51,
    "y": 75
   },
   "parts": [
    {
-    "name": "cape",
-    "img": "cape",
-    "x": -0.29,
-    "y": -165.74,
-    "ox": 0.5,
-    "oy": 0.08,
-    "scale": 0.8,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "sun",
-    "img": "sun",
-    "x": -0.29,
-    "y": -138.04,
-    "ox": 0.5,
-    "oy": 0.5,
-    "scale": 0.8,
-    "alpha": 0.7,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "alpha": 0.2,
-     "alphaSpeed": 1.7,
-     "sx": 0.13,
-     "sy": 0.13,
-     "scaleSpeed": 2.295
-    }
-   },
-   {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -16.85,
-    "y": -92.57,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 16.27,
-    "y": -91.0,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
-   },
-   {
     "name": "torso",
-    "img": "torso",
-    "x": -0.29,
-    "y": -96.19,
+    "img": "body",
+    "x": 0.0,
+    "y": 0.0,
     "ox": 0.5,
-    "oy": 0.92,
+    "oy": 1.0,
     "idle": {
-     "sy": 0.015600000000000001,
-     "scaleSpeed": 2.025,
-     "rot": 0.068,
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755,
+     "rot": 0.0136,
      "rotSpeed": 1.485,
-     "x": 2.97,
+     "x": 2.462,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
-   },
-   {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -30.16,
-    "y": -63.52,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 2.0
-    }
-   },
-   {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 30.16,
-    "y": -63.06,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
-   },
-   {
-    "name": "weapon",
-    "img": "sword",
-    "x": 0.0,
-    "y": 75.75,
-    "ox": 0.5,
-    "oy": 0.78,
-    "parent": "arm_r",
-    "rotation": 0.2,
-    "scale": 0.9
-   },
-   {
-    "name": "weapon2",
-    "img": "shield",
-    "x": 0.0,
-    "y": 76.21,
-    "ox": 0.5,
-    "oy": 0.35,
-    "parent": "arm_l",
-    "scale": 0.8
-   },
-   {
-    "name": "head",
-    "img": "head",
-    "x": 0.0,
-    "y": -77.23,
-    "ox": 0.5,
-    "oy": 0.95,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.62,
-     "y": 1.485,
-     "moveSpeed": 2.025,
-     "phase": 0.5
-    }
    }
   ],
-  "imgScale": 1.16
+  "imgScale": 0.9615
  },
  "brannoc-stormhound": {
   "monster": "brannoc-stormhound",
-  "unit": 0.61,
+  "unit": 0.48828125,
   "hover": 0,
-  "height": 248,
-  "width": 162,
+  "height": 249,
+  "width": 178,
   "center": {
    "x": 0,
-   "y": -124.1
+   "y": -124.5
   },
   "radius": {
-   "x": 49,
-   "y": 74
+   "x": 53,
+   "y": 75
   },
   "parts": [
    {
-    "name": "fx",
-    "img": "fx",
-    "x": -11.89,
-    "y": -12.2,
-    "ox": 0.5,
-    "oy": 0.5,
-    "scale": 0.9,
-    "alpha": 0.7,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "alpha": 0.2,
-     "alphaSpeed": 1.7,
-     "sx": 0.13,
-     "sy": 0.13,
-     "scaleSpeed": 2.295
-    }
-   },
-   {
-    "name": "tail",
-    "img": "tail",
-    "x": -19.18,
-    "y": -42.94,
-    "ox": 0.15,
-    "oy": 0.7,
-    "scale": 0.7,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -29.73,
-    "y": -92.72,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 5.95,
-    "y": -91.62,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
-   },
-   {
     "name": "torso",
-    "img": "torso",
-    "x": -11.89,
-    "y": -95.89,
+    "img": "body",
+    "x": 0.0,
+    "y": 0.0,
     "ox": 0.5,
-    "oy": 0.92,
+    "oy": 1.0,
     "idle": {
-     "sy": 0.015600000000000001,
-     "scaleSpeed": 2.025,
-     "rot": 0.068,
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755,
+     "rot": 0.0136,
      "rotSpeed": 1.485,
-     "x": 3.123,
+     "x": 2.5,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
-   },
-   {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -37.82,
-    "y": -63.2,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 2.0
-    }
-   },
-   {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 37.82,
-    "y": -63.68,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
-   },
-   {
-    "name": "weapon",
-    "img": "axe",
-    "x": 0.0,
-    "y": 76.25,
-    "ox": 0.5,
-    "oy": 0.78,
-    "parent": "arm_r",
-    "rotation": 0.2,
-    "scale": 0.9
-   },
-   {
-    "name": "head",
-    "img": "head",
-    "x": 0.0,
-    "y": -76.49,
-    "ox": 0.5,
-    "oy": 0.95,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.62,
-     "y": 1.562,
-     "moveSpeed": 2.025,
-     "phase": 0.5
-    }
    }
   ],
-  "imgScale": 1.22
+  "imgScale": 0.9766
  },
  "darius-soul-knight": {
   "monster": "darius-soul-knight",
-  "unit": 0.61,
+  "unit": 0.4562043795620438,
   "hover": 0,
-  "height": 251,
-  "width": 135,
+  "height": 249,
+  "width": 161,
   "center": {
    "x": 0,
-   "y": -125.7
+   "y": -124.5
   },
   "radius": {
-   "x": 40,
+   "x": 48,
    "y": 75
   },
   "parts": [
    {
-    "name": "cape",
-    "img": "cape",
-    "x": -0.61,
-    "y": -171.89,
-    "ox": 0.5,
-    "oy": 0.08,
-    "scale": 0.8,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "wings",
-    "img": "wings",
-    "x": -0.61,
-    "y": -171.87,
-    "ox": 0.5,
-    "oy": 0.08,
-    "scale": 0.7,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "orbiters",
-    "img": "orbiters",
-    "x": -0.61,
-    "y": -142.74,
-    "ox": 0.5,
-    "oy": 0.5,
-    "alpha": 0.75,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "rot": 0.136,
-     "rotSpeed": 1.215,
-     "y": 5.856,
-     "moveSpeed": 1.62
-    }
-   },
-   {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -15.54,
-    "y": -95.04,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 14.32,
-    "y": -95.04,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
-   },
-   {
     "name": "torso",
-    "img": "torso",
-    "x": -0.61,
-    "y": -98.33,
+    "img": "body",
+    "x": 0.0,
+    "y": 0.0,
     "ox": 0.5,
-    "oy": 0.92,
+    "oy": 1.0,
     "idle": {
-     "sy": 0.015600000000000001,
-     "scaleSpeed": 2.025,
-     "rot": 0.068,
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755,
+     "rot": 0.0136,
      "rotSpeed": 1.485,
-     "x": 3.123,
+     "x": 2.336,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
-   },
-   {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -38.43,
-    "y": -63.2,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 2.0
-    }
-   },
-   {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 38.43,
-    "y": -62.71,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
-   },
-   {
-    "name": "weapon",
-    "img": "greatsword",
-    "x": 0.0,
-    "y": 77.47,
-    "ox": 0.5,
-    "oy": 0.78,
-    "parent": "arm_r",
-    "rotation": 0.15,
-    "scale": 0.8
-   },
-   {
-    "name": "head",
-    "img": "head",
-    "x": 0.0,
-    "y": -76.55,
-    "ox": 0.5,
-    "oy": 0.95,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.62,
-     "y": 1.562,
-     "moveSpeed": 2.025,
-     "phase": 0.5
-    }
    }
   ],
-  "imgScale": 1.22
+  "imgScale": 0.9124
  },
  "lyra-moonweaver": {
   "monster": "lyra-moonweaver",
-  "unit": 0.54,
-  "hover": 0,
-  "height": 251,
-  "width": 119,
-  "center": {
-   "x": 0,
-   "y": -125.3
-  },
-  "radius": {
-   "x": 36,
-   "y": 75
-  },
-  "parts": [
-   {
-    "name": "cape",
-    "img": "cape",
-    "x": 4.59,
-    "y": -163.15,
-    "ox": 0.5,
-    "oy": 0.08,
-    "scale": 0.8,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "moon",
-    "img": "moon",
-    "x": 4.59,
-    "y": -139.86,
-    "ox": 0.5,
-    "oy": 0.5,
-    "scale": 0.9,
-    "alpha": 0.7,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "alpha": 0.2,
-     "alphaSpeed": 1.7,
-     "sx": 0.13,
-     "sy": 0.13,
-     "scaleSpeed": 2.295
-    }
-   },
-   {
-    "name": "orbiters",
-    "img": "orbiters",
-    "x": 4.59,
-    "y": -136.62,
-    "ox": 0.5,
-    "oy": 0.5,
-    "alpha": 0.75,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "rot": 0.136,
-     "rotSpeed": 1.215,
-     "y": 5.184,
-     "moveSpeed": 1.62
-    }
-   },
-   {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -6.79,
-    "y": -88.24,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 15.97,
-    "y": -88.24,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
-   },
-   {
-    "name": "torso",
-    "img": "torso",
-    "x": 4.59,
-    "y": -92.32,
-    "ox": 0.5,
-    "oy": 0.92,
-    "idle": {
-     "sy": 0.015600000000000001,
-     "scaleSpeed": 2.025,
-     "rot": 0.068,
-     "rotSpeed": 1.485,
-     "x": 2.765,
-     "moveSpeed": 1.485,
-     "phase": 0.4
-    }
-   },
-   {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -30.24,
-    "y": -64.74,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 2.0
-    }
-   },
-   {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 30.24,
-    "y": -65.6,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
-   },
-   {
-    "name": "weapon",
-    "img": "staff",
-    "x": 0.0,
-    "y": 66.96,
-    "ox": 0.5,
-    "oy": 0.62,
-    "parent": "arm_r",
-    "scale": 0.9
-   },
-   {
-    "name": "head",
-    "img": "head",
-    "x": 0.0,
-    "y": -79.24,
-    "ox": 0.5,
-    "oy": 0.95,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.62,
-     "y": 1.382,
-     "moveSpeed": 2.025,
-     "phase": 0.5
-    }
-   }
-  ],
-  "imgScale": 1.08
- },
- "morrigan-void-regent": {
-  "monster": "morrigan-void-regent",
-  "unit": 0.54,
-  "hover": 0,
-  "height": 249,
-  "width": 133,
-  "center": {
-   "x": 0,
-   "y": -124.7
-  },
-  "radius": {
-   "x": 40,
-   "y": 75
-  },
-  "parts": [
-   {
-    "name": "cape",
-    "img": "cape",
-    "x": 2.7,
-    "y": -165.86,
-    "ox": 0.5,
-    "oy": 0.08,
-    "scale": 0.8,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "rift",
-    "img": "rift",
-    "x": 2.7,
-    "y": -136.08,
-    "ox": 0.5,
-    "oy": 0.5,
-    "scale": 0.8,
-    "alpha": 0.7,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "alpha": 0.2,
-     "alphaSpeed": 1.7,
-     "sx": 0.13,
-     "sy": 0.13,
-     "scaleSpeed": 2.295
-    }
-   },
-   {
-    "name": "orbiters",
-    "img": "orbiters",
-    "x": 2.7,
-    "y": -138.24,
-    "ox": 0.5,
-    "oy": 0.5,
-    "alpha": 0.75,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "rot": 0.136,
-     "rotSpeed": 1.215,
-     "y": 5.184,
-     "moveSpeed": 1.62
-    }
-   },
-   {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -9.42,
-    "y": -92.34,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 14.82,
-    "y": -92.34,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
-   },
-   {
-    "name": "torso",
-    "img": "torso",
-    "x": 2.7,
-    "y": -96.21,
-    "ox": 0.5,
-    "oy": 0.92,
-    "idle": {
-     "sy": 0.015600000000000001,
-     "scaleSpeed": 2.025,
-     "rot": 0.068,
-     "rotSpeed": 1.485,
-     "x": 2.765,
-     "moveSpeed": 1.485,
-     "phase": 0.4
-    }
-   },
-   {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -33.48,
-    "y": -60.74,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 2.0
-    }
-   },
-   {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 33.48,
-    "y": -61.17,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
-   },
-   {
-    "name": "weapon",
-    "img": "staff",
-    "x": 0.0,
-    "y": 72.36,
-    "ox": 0.5,
-    "oy": 0.62,
-    "parent": "arm_r",
-    "scale": 0.9
-   },
-   {
-    "name": "head",
-    "img": "head",
-    "x": 0.0,
-    "y": -74.33,
-    "ox": 0.5,
-    "oy": 0.95,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.62,
-     "y": 1.382,
-     "moveSpeed": 2.025,
-     "phase": 0.5
-    }
-   }
-  ],
-  "imgScale": 1.08
- },
- "nerith-tidecaller": {
-  "monster": "nerith-tidecaller",
-  "unit": 0.6,
+  "unit": 0.44964028776978415,
   "hover": 0,
   "height": 250,
-  "width": 154,
+  "width": 155,
   "center": {
    "x": 0,
-   "y": -124.8
+   "y": -125.0
   },
   "radius": {
    "x": 46,
@@ -815,1038 +120,304 @@
   },
   "parts": [
    {
-    "name": "wings",
-    "img": "wings",
-    "x": 0.0,
-    "y": -173.03,
-    "ox": 0.5,
-    "oy": 0.08,
-    "scale": 0.8,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "bubbles",
-    "img": "bubbles",
-    "x": 0.0,
-    "y": -140.4,
-    "ox": 0.5,
-    "oy": 0.5,
-    "alpha": 0.75,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "rot": 0.136,
-     "rotSpeed": 1.215,
-     "y": 5.76,
-     "moveSpeed": 1.62
-    }
-   },
-   {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -16.32,
-    "y": -91.2,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 16.32,
-    "y": -91.2,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
-   },
-   {
     "name": "torso",
-    "img": "torso",
-    "x": 0.0,
-    "y": -94.7,
+    "img": "body",
+    "x": 0.45,
+    "y": 0.0,
     "ox": 0.5,
-    "oy": 0.92,
+    "oy": 1.0,
     "idle": {
-     "sy": 0.015600000000000001,
-     "scaleSpeed": 2.025,
-     "rot": 0.068,
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755,
+     "rot": 0.0136,
      "rotSpeed": 1.485,
-     "x": 3.072,
+     "x": 2.302,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
-   },
+   }
+  ],
+  "imgScale": 0.8993
+ },
+ "morrigan-void-regent": {
+  "monster": "morrigan-void-regent",
+  "unit": 0.45955882352941174,
+  "hover": 0,
+  "height": 250,
+  "width": 181,
+  "center": {
+   "x": 0,
+   "y": -125.0
+  },
+  "radius": {
+   "x": 54,
+   "y": 75
+  },
+  "parts": [
    {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -38.4,
-    "y": -65.71,
+    "name": "torso",
+    "img": "body",
+    "x": 0.46,
+    "y": 0.0,
     "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
+    "oy": 1.0,
     "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 2.0
-    }
-   },
-   {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 38.4,
-    "y": -67.15,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
-   },
-   {
-    "name": "weapon",
-    "img": "trident",
-    "x": 0.0,
-    "y": 73.8,
-    "ox": 0.5,
-    "oy": 0.62,
-    "parent": "arm_r",
-    "scale": 0.9
-   },
-   {
-    "name": "head",
-    "img": "head",
-    "x": 0.0,
-    "y": -79.72,
-    "ox": 0.5,
-    "oy": 0.95,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.62,
-     "y": 1.536,
-     "moveSpeed": 2.025,
-     "phase": 0.5
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755,
+     "rot": 0.0136,
+     "rotSpeed": 1.485,
+     "x": 2.353,
+     "moveSpeed": 1.485,
+     "phase": 0.4
     }
    }
   ],
-  "imgScale": 1.2
+  "imgScale": 0.9191
+ },
+ "nerith-tidecaller": {
+  "monster": "nerith-tidecaller",
+  "unit": 0.4844961240310077,
+  "hover": 0,
+  "height": 250,
+  "width": 177,
+  "center": {
+   "x": 0,
+   "y": -125.0
+  },
+  "radius": {
+   "x": 53,
+   "y": 75
+  },
+  "parts": [
+   {
+    "name": "torso",
+    "img": "body",
+    "x": 0.0,
+    "y": 0.0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "idle": {
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755,
+     "rot": 0.0136,
+     "rotSpeed": 1.485,
+     "x": 2.481,
+     "moveSpeed": 1.485,
+     "phase": 0.4
+    }
+   }
+  ],
+  "imgScale": 0.969
  },
  "orin-the-unbroken": {
   "monster": "orin-the-unbroken",
-  "unit": 0.58,
+  "unit": 0.4699248120300752,
   "hover": 0,
-  "height": 249,
-  "width": 174,
+  "height": 250,
+  "width": 177,
   "center": {
    "x": 0,
-   "y": -124.7
+   "y": -125.0
   },
   "radius": {
-   "x": 52,
+   "x": 53,
    "y": 75
   },
   "parts": [
    {
-    "name": "cape",
-    "img": "cape",
-    "x": -16.82,
-    "y": -162.26,
-    "ox": 0.5,
-    "oy": 0.08,
-    "scale": 0.8,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "ring",
-    "img": "ring",
-    "x": -16.82,
-    "y": -3.48,
-    "ox": 0.5,
-    "oy": 0.5,
-    "scale": 0.9,
-    "alpha": 0.8,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "rot": 0.136,
-     "rotSpeed": 1.215,
-     "y": 5.568,
-     "moveSpeed": 1.62
-    }
-   },
-   {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -35.75,
-    "y": -88.16,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 2.11,
-    "y": -88.16,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
-   },
-   {
     "name": "torso",
-    "img": "torso",
-    "x": -16.82,
-    "y": -91.73,
+    "img": "body",
+    "x": 0.0,
+    "y": 0.0,
     "ox": 0.5,
-    "oy": 0.92,
+    "oy": 1.0,
     "idle": {
-     "sy": 0.015600000000000001,
-     "scaleSpeed": 2.025,
-     "rot": 0.068,
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755,
+     "rot": 0.0136,
      "rotSpeed": 1.485,
-     "x": 2.97,
+     "x": 2.406,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
-   },
-   {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -42.34,
-    "y": -65.24,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 2.0
-    }
-   },
-   {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 42.34,
-    "y": -65.24,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
-   },
-   {
-    "name": "weapon",
-    "img": "axe",
-    "x": 0.0,
-    "y": 79.34,
-    "ox": 0.5,
-    "oy": 0.78,
-    "parent": "arm_r",
-    "rotation": 0.2,
-    "scale": 0.9
-   },
-   {
-    "name": "head",
-    "img": "head",
-    "x": 0.0,
-    "y": -79.43,
-    "ox": 0.5,
-    "oy": 0.95,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.62,
-     "y": 1.485,
-     "moveSpeed": 2.025,
-     "phase": 0.5
-    }
    }
   ],
-  "imgScale": 1.16
+  "imgScale": 0.9398
  },
  "sylvara-thornwarden": {
   "monster": "sylvara-thornwarden",
-  "unit": 0.55,
+  "unit": 0.44642857142857145,
   "hover": 0,
-  "height": 249,
-  "width": 174,
+  "height": 250,
+  "width": 165,
   "center": {
    "x": 0,
-   "y": -124.3
+   "y": -125.0
   },
   "radius": {
-   "x": 52,
+   "x": 50,
    "y": 75
   },
   "parts": [
    {
-    "name": "wings",
-    "img": "wings",
-    "x": 0.0,
-    "y": -175.16,
-    "ox": 0.5,
-    "oy": 0.08,
-    "scale": 0.8,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "leaves",
-    "img": "leaves",
-    "x": 0.0,
-    "y": -138.6,
-    "ox": 0.5,
-    "oy": 0.5,
-    "alpha": 0.75,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "rot": 0.136,
-     "rotSpeed": 1.215,
-     "y": 5.28,
-     "moveSpeed": 1.62
-    }
-   },
-   {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -12.34,
-    "y": -91.96,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 12.34,
-    "y": -91.96,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
-   },
-   {
     "name": "torso",
-    "img": "torso",
-    "x": 0.0,
-    "y": -95.79,
+    "img": "body",
+    "x": 0.45,
+    "y": 0.0,
     "ox": 0.5,
-    "oy": 0.92,
+    "oy": 1.0,
     "idle": {
-     "sy": 0.015600000000000001,
-     "scaleSpeed": 2.025,
-     "rot": 0.068,
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755,
+     "rot": 0.0136,
      "rotSpeed": 1.485,
-     "x": 2.816,
+     "x": 2.286,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
-   },
-   {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -39.05,
-    "y": -61.86,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 2.0
-    }
-   },
-   {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 39.05,
-    "y": -62.74,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
-   },
-   {
-    "name": "weapon",
-    "img": "staff",
-    "x": 0.0,
-    "y": 70.18,
-    "ox": 0.5,
-    "oy": 0.62,
-    "parent": "arm_r",
-    "scale": 0.9
-   },
-   {
-    "name": "head",
-    "img": "head",
-    "x": 0.0,
-    "y": -75.48,
-    "ox": 0.5,
-    "oy": 0.95,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.62,
-     "y": 1.408,
-     "moveSpeed": 2.025,
-     "phase": 0.5
-    }
    }
   ],
-  "imgScale": 1.1
+  "imgScale": 0.8929
  },
  "thorne-iron-sentinel": {
   "monster": "thorne-iron-sentinel",
-  "unit": 0.66,
+  "unit": 0.49603174603174605,
   "hover": 0,
-  "height": 251,
-  "width": 186,
+  "height": 250,
+  "width": 176,
   "center": {
    "x": 0,
-   "y": -125.4
+   "y": -125.0
   },
   "radius": {
-   "x": 56,
+   "x": 53,
    "y": 75
   },
   "parts": [
    {
-    "name": "orbiters",
-    "img": "orbiters",
-    "x": -9.24,
-    "y": -135.3,
-    "ox": 0.5,
-    "oy": 0.5,
-    "alpha": 0.75,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "rot": 0.136,
-     "rotSpeed": 1.215,
-     "y": 6.336,
-     "moveSpeed": 1.62
-    }
-   },
-   {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -23.6,
-    "y": -85.27,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 5.12,
-    "y": -85.27,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
-   },
-   {
-    "name": "banner",
-    "img": "banner",
-    "x": -9.24,
-    "y": -95.86,
-    "ox": 0.5,
-    "oy": 0.05,
-    "scale": 0.6,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
     "name": "torso",
-    "img": "torso",
-    "x": -9.24,
-    "y": -87.81,
+    "img": "body",
+    "x": 0.25,
+    "y": 0.0,
     "ox": 0.5,
-    "oy": 0.92,
+    "oy": 1.0,
     "idle": {
-     "sy": 0.015600000000000001,
-     "scaleSpeed": 2.025,
-     "rot": 0.068,
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755,
+     "rot": 0.0136,
      "rotSpeed": 1.485,
-     "x": 3.379,
+     "x": 2.54,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
-   },
-   {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -50.16,
-    "y": -67.4,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 2.0
-    }
-   },
-   {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 50.16,
-    "y": -67.93,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
-   },
-   {
-    "name": "weapon",
-    "img": "hammer",
-    "x": 0.0,
-    "y": 82.5,
-    "ox": 0.5,
-    "oy": 0.8,
-    "parent": "arm_r",
-    "rotation": 0.2,
-    "scale": 0.9
-   },
-   {
-    "name": "weapon2",
-    "img": "shield",
-    "x": 0.0,
-    "y": 81.97,
-    "ox": 0.5,
-    "oy": 0.3,
-    "parent": "arm_l",
-    "scale": 0.8
-   },
-   {
-    "name": "head",
-    "img": "head",
-    "x": 0.0,
-    "y": -81.55,
-    "ox": 0.5,
-    "oy": 0.95,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.62,
-     "y": 1.69,
-     "moveSpeed": 2.025,
-     "phase": 0.5
-    }
    }
   ],
-  "imgScale": 1.32
+  "imgScale": 0.9921
  },
  "vex-shadow-archer": {
   "monster": "vex-shadow-archer",
-  "unit": 0.6,
+  "unit": 0.4699248120300752,
   "hover": 0,
-  "height": 250,
-  "width": 136,
+  "height": 249,
+  "width": 156,
   "center": {
    "x": 0,
-   "y": -124.8
+   "y": -124.5
   },
   "radius": {
-   "x": 41,
+   "x": 47,
    "y": 75
   },
   "parts": [
    {
-    "name": "cape",
-    "img": "cape",
-    "x": 0.6,
-    "y": -168.27,
-    "ox": 0.5,
-    "oy": 0.08,
-    "scale": 0.8,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -14.9,
-    "y": -93.48,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 16.1,
-    "y": -93.48,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
-   },
-   {
     "name": "torso",
-    "img": "torso",
-    "x": 0.6,
-    "y": -96.72,
+    "img": "body",
+    "x": 0.0,
+    "y": 0.0,
     "ox": 0.5,
-    "oy": 0.92,
+    "oy": 1.0,
     "idle": {
-     "sy": 0.015600000000000001,
-     "scaleSpeed": 2.025,
-     "rot": 0.068,
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755,
+     "rot": 0.0136,
      "rotSpeed": 1.485,
-     "x": 3.072,
+     "x": 2.406,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
-   },
-   {
-    "name": "quiver",
-    "img": "quiver",
-    "x": 6.0,
-    "y": -54.68,
-    "ox": 0.5,
-    "oy": 0.08,
-    "parent": "torso",
-    "scale": 0.7,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -31.8,
-    "y": -62.16,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 2.0
-    }
-   },
-   {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 31.8,
-    "y": -62.64,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
-   },
-   {
-    "name": "weapon",
-    "img": "bow",
-    "x": 0.0,
-    "y": 72.84,
-    "ox": 0.5,
-    "oy": 0.5,
-    "parent": "arm_r",
-    "scale": 0.9
-   },
-   {
-    "name": "head",
-    "img": "head",
-    "x": 0.0,
-    "y": -75.36,
-    "ox": 0.5,
-    "oy": 0.95,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.62,
-     "y": 1.536,
-     "moveSpeed": 2.025,
-     "phase": 0.5
-    }
-   },
-   {
-    "name": "scarf",
-    "img": "scarf",
-    "x": 0.6,
-    "y": -204.15,
-    "ox": 0.5,
-    "oy": 0.08,
-    "scale": 0.6,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
    }
   ],
-  "imgScale": 1.2
+  "imgScale": 0.9398
  },
  "ysolde-glassmaiden": {
   "monster": "ysolde-glassmaiden",
-  "unit": 0.56,
+  "unit": 0.4612546125461255,
   "hover": 0,
-  "height": 250,
-  "width": 151,
+  "height": 249,
+  "width": 127,
   "center": {
    "x": 0,
-   "y": -124.9
+   "y": -124.5
   },
   "radius": {
-   "x": 45,
+   "x": 38,
    "y": 75
   },
   "parts": [
    {
-    "name": "wings",
-    "img": "wings",
-    "x": -0.28,
-    "y": -174.98,
-    "ox": 0.5,
-    "oy": 0.08,
-    "scale": 0.8,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "shards",
-    "img": "shards",
-    "x": -0.28,
-    "y": -138.88,
-    "ox": 0.5,
-    "oy": 0.5,
-    "alpha": 0.75,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "rot": 0.136,
-     "rotSpeed": 1.215,
-     "y": 5.376,
-     "moveSpeed": 1.62
-    }
-   },
-   {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -15.89,
-    "y": -91.5,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 15.33,
-    "y": -91.5,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
-   },
-   {
     "name": "torso",
-    "img": "torso",
-    "x": -0.28,
-    "y": -95.29,
+    "img": "body",
+    "x": 0.0,
+    "y": 0.0,
     "ox": 0.5,
-    "oy": 0.92,
+    "oy": 1.0,
     "idle": {
-     "sy": 0.015600000000000001,
-     "scaleSpeed": 2.025,
-     "rot": 0.068,
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755,
+     "rot": 0.0136,
      "rotSpeed": 1.485,
-     "x": 2.867,
+     "x": 2.362,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
-   },
-   {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -38.08,
-    "y": -62.99,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 2.0
-    }
-   },
-   {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 38.08,
-    "y": -64.78,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
-   },
-   {
-    "name": "weapon",
-    "img": "staff",
-    "x": 0.0,
-    "y": 72.35,
-    "ox": 0.5,
-    "oy": 0.62,
-    "parent": "arm_r",
-    "scale": 0.9
-   },
-   {
-    "name": "head",
-    "img": "head",
-    "x": 0.0,
-    "y": -76.85,
-    "ox": 0.5,
-    "oy": 0.95,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.62,
-     "y": 1.434,
-     "moveSpeed": 2.025,
-     "phase": 0.5
-    }
    }
   ],
-  "imgScale": 1.12
+  "imgScale": 0.9225
  },
  "seraphina-flamecaller": {
   "monster": "seraphina-flamecaller",
-  "unit": 0.62,
+  "unit": 0.46296296296296297,
   "hover": 0,
   "height": 250,
-  "width": 175,
+  "width": 162,
   "center": {
    "x": 0,
-   "y": -125.2
+   "y": -125.0
   },
   "radius": {
-   "x": 52,
+   "x": 49,
    "y": 75
   },
   "parts": [
    {
-    "name": "wings",
-    "img": "wings",
-    "x": -0.62,
-    "y": -188.97,
-    "ox": 0.5,
-    "oy": 0.08,
-    "scale": 0.8,
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 1.755,
-     "sx": 0.026000000000000002,
-     "scaleSpeed": 2.025
-    }
-   },
-   {
-    "name": "orbiters",
-    "img": "orbiters",
-    "x": -0.62,
-    "y": -149.42,
-    "ox": 0.5,
-    "oy": 0.5,
-    "alpha": 0.75,
-    "blend": "add",
-    "noFlash": true,
-    "idle": {
-     "rot": 0.136,
-     "rotSpeed": 1.215,
-     "y": 5.952,
-     "moveSpeed": 1.62
-    }
-   },
-   {
-    "name": "leg_l",
-    "img": "leg_l",
-    "x": -13.69,
-    "y": -103.66,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89
-    }
-   },
-   {
-    "name": "leg_r",
-    "img": "leg_r",
-    "x": 12.45,
-    "y": -103.66,
-    "ox": 0.5,
-    "oy": 0.05,
-    "idle": {
-     "rot": 0.0272,
-     "rotSpeed": 1.89,
-     "phase": 3.1
-    }
-   },
-   {
     "name": "torso",
-    "img": "torso",
-    "x": -0.62,
-    "y": -106.89,
+    "img": "body",
+    "x": 0.0,
+    "y": 0.0,
     "ox": 0.5,
-    "oy": 0.92,
+    "oy": 1.0,
     "idle": {
-     "sy": 0.015600000000000001,
-     "scaleSpeed": 2.025,
-     "rot": 0.068,
+     "sy": 0.020800000000000003,
+     "scaleSpeed": 1.755,
+     "rot": 0.0136,
      "rotSpeed": 1.485,
-     "x": 3.174,
+     "x": 2.37,
      "moveSpeed": 1.485,
      "phase": 0.4
     }
-   },
-   {
-    "name": "arm_l",
-    "img": "arm_l",
-    "x": -40.92,
-    "y": -59.64,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 2.0
-    }
-   },
-   {
-    "name": "arm_r",
-    "img": "arm_r",
-    "x": 40.92,
-    "y": -59.64,
-    "ox": 0.5,
-    "oy": 0.1,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.0408,
-     "rotSpeed": 2.025,
-     "phase": 1.0
-    }
-   },
-   {
-    "name": "weapon",
-    "img": "staff",
-    "x": 0.0,
-    "y": 73.66,
-    "ox": 0.5,
-    "oy": 0.62,
-    "parent": "arm_r",
-    "scale": 0.9
-   },
-   {
-    "name": "head",
-    "img": "head",
-    "x": 0.0,
-    "y": -71.8,
-    "ox": 0.5,
-    "oy": 0.95,
-    "parent": "torso",
-    "idle": {
-     "rot": 0.068,
-     "rotSpeed": 1.62,
-     "y": 1.587,
-     "moveSpeed": 2.025,
-     "phase": 0.5
-    }
    }
   ],
-  "imgScale": 1.24
+  "imgScale": 0.9259
  },
  "guardian": {
   "monster": "guardian",
