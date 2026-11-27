@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { BALANCE } from '../config/balance';
-import { getSlashTrail } from '../content/cosmetics';
+import { getExclusiveCosmetic, getSlashTrail } from '../content/cosmetics';
 import { COMPANIONS, companionArtDef } from '../content/companions';
 import { shownCompanions } from '../systems/companions';
 import { companionBlueprint } from '../rendering/art/companions/sprites';
@@ -25,10 +25,12 @@ import { AbilityFx } from '../rendering/effects/AbilityFx';
 import { CoinShower } from '../rendering/effects/CoinShower';
 import { DamageNumbers } from '../rendering/effects/DamageNumbers';
 import { HitEffects } from '../rendering/effects/HitEffects';
-import type { MonsterState } from '../simulation/state';
+import type { BarrierKind, MonsterState } from '../simulation/state';
 import type { UiBridge } from '../ui/UiBridge';
 
 const DEPTH = { monster: 22, guardian: 30, fx: 40, numbers: 50 };
+
+const BARRIER_COLOR: Record<BarrierKind, number> = { crystal: 0x9fe9ff, seal: 0xffd76a, shadow: 0x7a4cff };
 
 const MAX_BUFFERED_TAPS = 3;
 const BUFFERED_TAP_TTL_SECONDS = 1.6;
@@ -64,6 +66,7 @@ export class BattleScene extends Phaser.Scene {
   /** Simulation-paced seconds, so buffered taps expire with the game rather than with a slow frame rate. */
   private tapClock = 0;
   private crystalGfx: Phaser.GameObjects.Graphics | null = null;
+  private auraGfx: Phaser.GameObjects.Graphics | null = null;
   private bossGlow: Phaser.GameObjects.Image | null = null;
   private unstableIn = 2;
   private bufferedTaps: { x: number; y: number; at: number }[] = [];
@@ -163,8 +166,9 @@ export class BattleScene extends Phaser.Scene {
       ev.on('monsterDespawned', ({ monster }) => this.onDespawned(monster)),
       ev.on('bossPhase', ({ monster, index }) => this.onBossPhase(monster, index)),
       ev.on('bossAbility', ({ monster, phase }) => this.onBossAbility(monster, phase)),
-      ev.on('bossBlocked', ({ monster, source }) => this.onBossBlocked(monster, source)),
-      ev.on('bossCrystalShattered', ({ monster }) => this.onCrystalShattered(monster)),
+      ev.on('bossBlocked', ({ monster, source, kind }) => this.onBossBlocked(monster, source, kind)),
+      ev.on('bossBarrierBroken', ({ monster, kind }) => this.onBarrierBroken(monster, kind)),
+      ev.on('bossRebirth', ({ monster }) => this.onBossRebirth(monster)),
       ev.on('companionStrike', ({ companionId }) => this.onCompanionStrike(companionId)),
       ev.on('companionChanged', () => this.syncCompanions()),
       ev.on('loadoutChanged', () => this.syncCompanions()),
@@ -314,7 +318,10 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private slashColor(): number {
-    return getSlashTrail(this.controller.sim.state.cosmetics.equippedTrail)?.color ?? 0xe8fbff;
+    const cosmetics = this.controller.sim.state.cosmetics;
+    const skin = cosmetics.weaponSkin ? getExclusiveCosmetic(cosmetics.weaponSkin) : undefined;
+    if (skin) return skin.color;
+    return getSlashTrail(cosmetics.equippedTrail)?.color ?? 0xe8fbff;
   }
 
   private onRebirthed(stage: number): void {
@@ -851,23 +858,34 @@ export class BattleScene extends Phaser.Scene {
     if (phase >= 2) this.shake(180, 0.004);
   }
 
-  private onBossBlocked(monster: MonsterState, source: 'crystal' | 'shield'): void {
+  private onBossBlocked(monster: MonsterState, source: 'barrier' | 'shield', kind?: BarrierKind): void {
     const actor = this.bossActor(monster);
     if (!actor) return;
-    if (source === 'crystal') {
+    if (source === 'barrier') {
       actor.hit(false, 0.35);
+      const c = actor.center();
+      this.fx.ring(c.x, c.y - 60, BARRIER_COLOR[kind ?? 'crystal'], 0.18, 1.2, 0.25);
       return;
     }
     const c = actor.center();
     this.fx.ring(c.x, c.y, 0x9fe9ff, 0.25, 1.6, 0.35);
   }
 
-  private onCrystalShattered(monster: MonsterState): void {
+  private onBarrierBroken(monster: MonsterState, kind: BarrierKind): void {
     const actor = this.bossActor(monster);
     if (!actor) return;
     const c = actor.center();
-    this.fx.ring(c.x, c.y - 60, 0x9fe9ff, 0.2, 2.8, 0.5);
+    this.fx.ring(c.x, c.y - 60, BARRIER_COLOR[kind], 0.2, 2.8, 0.5);
     this.shake(160, 0.006);
+  }
+
+  private onBossRebirth(monster: MonsterState): void {
+    const actor = this.bossActor(monster);
+    if (!actor) return;
+    const c = actor.center();
+    this.fx.ring(c.x, c.y, 0xb07cff, 0.4, 4.2, 1.1);
+    this.cameras.main.flash(420, 170, 120, 255, false);
+    this.shake(600, 0.01);
   }
 
   private bossActor(monster: MonsterState): MonsterActor | null {
@@ -875,7 +893,7 @@ export class BattleScene extends Phaser.Scene {
     return actor && actor.uid === monster.uid ? actor : null;
   }
 
-  /** Crystals orbit the boss; the shield and glow are drawn on the battlefield. */
+  /** Barriers orbit the boss in their own shape; the shield and glow are drawn on the battlefield. */
   private syncBossFx(dt: number): void {
     const m = this.controller.sim.state.monster;
     const fight = m?.fight;
@@ -897,21 +915,8 @@ export class BattleScene extends Phaser.Scene {
 
     const g = (this.crystalGfx ??= this.add.graphics().setDepth(DEPTH.monster + 1));
     g.clear();
-    for (let i = 0; i < fight.crystals; i++) {
-      const angle = t * 0.9 + (i * Math.PI * 2) / 3;
-      const x = c.x + Math.cos(angle) * 105;
-      const y = c.y - 70 + Math.sin(angle) * 34;
-      const pts = [
-        { x, y: y - 16 },
-        { x: x + 11, y },
-        { x, y: y + 16 },
-        { x: x - 11, y },
-      ];
-      g.fillStyle(0x9fe9ff, 0.85);
-      g.fillPoints(pts, true);
-      g.lineStyle(2, 0xffffff, 0.9);
-      g.strokePoints(pts, true);
-    }
+    const barrier = fight.barrier;
+    if (barrier) this.drawBarrier(g, barrier.kind, barrier.count, c.x, c.y, t);
 
     if (fight.phase >= 2) {
       this.unstableIn -= dt;
@@ -919,6 +924,67 @@ export class BattleScene extends Phaser.Scene {
         this.unstableIn = 2.2 + Math.random() * 2;
         this.shake(160, 0.003);
       }
+    }
+  }
+
+  private drawBarrier(g: Phaser.GameObjects.Graphics, kind: BarrierKind, count: number, x0: number, y0: number, t: number): void {
+    const color = BARRIER_COLOR[kind];
+    for (let i = 0; i < count; i++) {
+      const angle = t * 0.9 + (i * Math.PI * 2) / count;
+      const x = x0 + Math.cos(angle) * 105;
+      const y = y0 - 70 + Math.sin(angle) * 34;
+      if (kind === 'crystal') {
+        const pts = [
+          { x, y: y - 16 },
+          { x: x + 11, y },
+          { x, y: y + 16 },
+          { x: x - 11, y },
+        ];
+        g.fillStyle(color, 0.85);
+        g.fillPoints(pts, true);
+        g.lineStyle(2, 0xffffff, 0.9);
+        g.strokePoints(pts, true);
+      } else if (kind === 'seal') {
+        const spin = t * 1.6 + i;
+        g.lineStyle(3, color, 0.9);
+        g.strokeCircle(x, y, 17);
+        g.lineStyle(2, 0xffffff, 0.8);
+        for (let k = 0; k < 4; k++) {
+          const a = spin + (k * Math.PI) / 2;
+          g.lineBetween(x + Math.cos(a) * 9, y + Math.sin(a) * 9, x + Math.cos(a) * 17, y + Math.sin(a) * 17);
+        }
+      } else {
+        const wobble = Math.sin(t * 3 + i * 1.7) * 4;
+        g.fillStyle(color, 0.45);
+        g.fillEllipse(x, y + wobble, 30, 42);
+        g.lineStyle(2, color, 0.8);
+        g.strokeEllipse(x, y + wobble, 30, 42);
+      }
+    }
+  }
+
+  /** The exclusive aura is a soft ring with drifting motes around the Guardian's chest. */
+  private syncGuardianAura(): void {
+    const id = this.controller.sim.state.cosmetics.guardianAura;
+    const def = id ? getExclusiveCosmetic(id) : undefined;
+    if (!def) {
+      this.auraGfx?.clear();
+      return;
+    }
+    const g = (this.auraGfx ??= this.add.graphics().setDepth(DEPTH.guardian - 1));
+    const t = this.tapClock;
+    const cx = this.guardian.x;
+    const cy = this.guardian.y - this.heroHeight() * 0.5;
+    const r = this.heroHeight() * 0.42;
+    g.clear();
+    g.lineStyle(3, def.color, 0.55 + 0.2 * Math.sin(t * 2));
+    g.strokeEllipse(cx, cy, r * 2, r * 1.2);
+    for (let i = 0; i < 6; i++) {
+      const a = t * 0.7 + (i * Math.PI * 2) / 6;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r * 0.6;
+      g.fillStyle(0xffffff, 0.5 + 0.4 * Math.sin(t * 5 + i));
+      g.fillCircle(x, y, 2.5);
     }
   }
 
@@ -981,6 +1047,7 @@ export class BattleScene extends Phaser.Scene {
     this.fx.update(dt);
     this.syncAbilityAuras();
     this.syncBossFx(dt);
+    this.syncGuardianAura();
     this.abilityFx.update(dt, { x: this.guardian.x, y: this.guardian.y, height: this.heroHeight() * 1.08 });
     this.tapClock += dt;
     this.flushBufferedTaps();

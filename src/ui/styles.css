@@ -798,6 +798,33 @@ input:focus-visible {
   gap: 0.7em;
 }
 
+@property --eternity-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.portrait-frame--eternity {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#1b1228, #1b1228) padding-box,
+    conic-gradient(from var(--eternity-angle), #b07cff, #5ad8ff, #ffd76a, #ff7ad9, #b07cff) border-box;
+  box-shadow: 0 0 14px rgba(176, 124, 255, 0.55);
+  animation: eternity-border-spin 4s linear infinite;
+}
+
+@keyframes eternity-border-spin {
+  to {
+    --eternity-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-frame--eternity {
+    animation: none;
+  }
+}
+
 .portrait-frame {
   width: 3.6em;
   height: 3.6em;

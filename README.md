@@ -63,8 +63,18 @@ start again from your next floor. Your main run is paused meanwhile. The Normal 
 The Thronebreaker, a three-phase boss with five abilities (King's Wrath, Shattered Dominion, Soul Tax,
 Royal Judgment, Unbroken Will) and a Last Stand below 15% health. Defeating him the first time pays 250
 Realm Crystals, a Royal Guardian Egg, 5 chest keys, the locked mythic Thronebreaker's Crown (never a random
-drop) and the title The Thronebreaker, shown in the Journal, and unlocks Hard. The Hard finale is still a
-placeholder until its design arrives. The Shop sells cosmetic
+drop) and the title The Thronebreaker, shown in the Journal, and unlocks Hard. The Hard finale is The Eternal
+(working name), a four-phase boss with seven abilities and a last stand, The End of All Things, below 10% health.
+Its abilities are Reality Collapse (all player damage down 30% for 5 seconds), Temporal Prison (companion attacks
+frozen for 3 seconds), Familiar Banishment (one random equipped familiar and its bonus off for 10 seconds), Devourer
+of Magic (drains 35% of mana), Primordial Seal (four seals that each take five hits), Echoes of Oblivion (three
+shadows that take three hits each; each living shadow drains 2% of mana every 4 seconds), and Eternal Rebirth
+(restores 10% health once, on the first lethal blow in the Oblivion phase). Its phases are The Awakening (100-75%),
+Beyond Reality (75-50%), The Eternal Hunger (50-25%) and Oblivion (25-0%). The first clear pays 750 Realm Crystals,
+a Primordial Familiar Egg (a standard familiar egg; there is no separate egg system yet), 10 chest keys, the locked
+mythic Heart of Eternity (never a random drop), the title Conqueror of Eternity, and three exclusive cosmetics that
+are never sold: the Eternity Aura (animated ring around your Guardian), the Eternity Border (animated portrait frame)
+and Oblivion's Edge (a violet slash colour). Exclusive cosmetics are worn from the Shop. The Shop sells cosmetic
 slash trails for Realm Crystals. The Lantern Festival (1 December 2026 to 10 January 2027, UTC) doubles
 the chance of special monsters and is the only time its Lantern Arc can be bought.
 

@@ -8,7 +8,7 @@ import { formatDuration, formatNumber, formatPercent, type Notation } from '../c
 import { BUY_MODES, isRealmGuardianStage, type BuyMode } from '../economy/formulas';
 import type { GameController } from '../game/GameController';
 import type { OfflineReport } from '../simulation/GameSimulation';
-import type { MonsterState, Settings } from '../simulation/state';
+import type { BarrierKind, MonsterState, Settings } from '../simulation/state';
 import { MUSIC_STYLES, VOICINGS, isMusicStyleId, isMusicTrackId } from '../audio/musicStyles';
 import { RECORDINGS, RECORDING_IDS, isRecordingId, type RecordingId } from '../audio/recordings';
 import { SONGS, SONG_IDS, isSongId, type SongId } from '../audio/songs';
@@ -38,6 +38,7 @@ import { itemName } from '../systems/equipment';
 import type { Item } from '../simulation/state';
 import { TOWER_FLOORS, TOWER_FINALES, getTowerModeDef } from '../content/tower';
 import { getTitleDef } from '../content/titles';
+import { getExclusiveCosmetic } from '../content/cosmetics';
 import type { BannerKind, UiBridge, UiLayout } from './UiBridge';
 
 interface TabDef {
@@ -115,6 +116,8 @@ const TABS: TabDef[] = [
     summary: 'Join other Guardians, chat and take on Realm Raids together. Requires online accounts that this build does not include.',
   },
 ];
+
+const BARRIER_NOUN: Record<BarrierKind, string> = { crystal: 'crystal', seal: 'seal', shadow: 'shadow' };
 
 const MAX_TOASTS = 2;
 const TOAST_VISIBLE_MS = 2600;
@@ -885,10 +888,22 @@ export class GameUI implements UiBridge {
       this.banner(getTowerModeDef(mode)?.name ?? 'Tower', `Floor ${floor}. Your main run waits until you leave.`, 'realm');
     });
     ev.on('bossPhase', ({ name, description }) => this.banner(name, description, 'boss'));
-    ev.on('bossLastStand', ({ description }) => this.banner('Last Stand', description, 'fail'));
+    ev.on('bossLastStand', ({ name, description }) => this.banner(name, description, 'fail'));
     ev.on('bossAbility', ({ ability }) => this.toast(`${ability.name}: ${ability.description}`, 'warn'));
-    ev.on('bossCrystalShattered', ({ remaining }) => {
-      this.toast(remaining > 0 ? `A crystal shatters. ${remaining} left.` : 'The last crystal shatters. The boss is open.', 'good');
+    ev.on('bossBarrierBroken', ({ kind, remaining }) => {
+      const noun = BARRIER_NOUN[kind];
+      this.toast(remaining > 0 ? `A ${noun} breaks. ${remaining} left.` : `The last ${noun} breaks. The boss is open.`, 'good');
+    });
+    ev.on('bossRebirth', ({ share }) => {
+      this.banner('Eternal Rebirth', `The Eternal rises again with ${Math.round(share * 100)}% of its health.`, 'boss');
+    });
+    ev.on('bossBanished', ({ familiarId, seconds }) => {
+      const name = FAMILIARS.find((f) => f.id === familiarId)?.name ?? 'A familiar';
+      this.toast(`${name} is banished for ${seconds}s. Its bonus is off.`, 'warn');
+    });
+    ev.on('cosmeticEarned', ({ id }) => {
+      const name = getExclusiveCosmetic(id)?.name ?? id;
+      this.banner('Cosmetic unlocked', `${name}. Equip it from the Shop.`, 'realm');
     });
     ev.on('titleEarned', ({ id }) => {
       const name = getTitleDef(id)?.name ?? id;
@@ -1196,11 +1211,22 @@ export class GameUI implements UiBridge {
     setClass(r.fightStatus, 'hidden', !fight || !finale);
     if (!fight || !finale) return;
     const parts = [`Phase ${fight.phase + 1}: ${finale.phases[fight.phase].name}`];
-    if (fight.crystals > 0) parts.push(`${fight.crystals} ${fight.crystals === 1 ? 'crystal' : 'crystals'} (${fight.hitsPerCrystal - fight.crystalHits} hits to shatter)`);
+    const barrier = fight.barrier;
+    if (barrier) {
+      const noun = BARRIER_NOUN[barrier.kind];
+      parts.push(`${barrier.count} ${barrier.count === 1 ? noun : `${noun}s`} (${barrier.hitsEach - barrier.hits} hits to break)`);
+    }
     if (fight.shield.gt(0)) parts.push(`Shield ${this.fmt(fight.shield.ceil())}`);
     if (fight.wrathTimer > 0) parts.push(`King's Wrath ${Math.ceil(fight.wrathTimer)}s`);
     if (fight.judgmentTimer > 0) parts.push(`Royal Judgment ${Math.ceil(fight.judgmentTimer)}s`);
-    if (fight.lastStand) parts.push('Last Stand');
+    if (fight.realityTimer > 0) parts.push(`Reality Collapse ${Math.ceil(fight.realityTimer)}s`);
+    if (fight.prisonTimer > 0) parts.push(`Temporal Prison ${Math.ceil(fight.prisonTimer)}s`);
+    if (fight.banishTimer > 0 && fight.banishedFamiliar) {
+      const name = FAMILIARS.find((f) => f.id === fight.banishedFamiliar)?.name ?? 'Familiar';
+      parts.push(`${name} banished ${Math.ceil(fight.banishTimer)}s`);
+    }
+    if (!fight.rebirthUsed && finale.abilities.some((a) => a.kind === 'eternal-rebirth' && fight.phase >= a.fromPhase)) parts.push('Eternal Rebirth ready');
+    if (fight.lastStand) parts.push(finale.lastStand.name);
     setText(r.fightStatus, parts.join(' · '));
   }
 
@@ -1242,6 +1268,7 @@ export class GameUI implements UiBridge {
       this.portraitFor = hero.id;
       (r.portrait as HTMLImageElement).src = characterPortraitUrl(hero.id);
     }
+    setClass(r.portrait, 'portrait-frame--eternity', s.cosmetics.profileBorder === 'eternity-border');
     setText(r.gLevel, `Lv ${s.guardianLevel}`);
     setText(r.gDamage, `${this.fmt(stats.tapDamage)} damage per tap`);
     setText(r.gMilestone, `Lv ${stats.nextMilestone}: damage x${BALANCE.guardian.milestoneMultiplier}`);

@@ -1,5 +1,6 @@
-import { SLASH_TRAILS, type SlashTrailDef } from '../../content/cosmetics';
+import { EXCLUSIVE_COSMETICS, SLASH_TRAILS, type ExclusiveCosmeticDef, type SlashTrailDef } from '../../content/cosmetics';
 import { activeSeason, nextSeason, SEASONS, type SeasonDef } from '../../content/seasons';
+import { TOWER_FLOORS, getTowerModeDef } from '../../content/tower';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import { h, setClass, setText, type El } from '../dom';
@@ -13,6 +14,12 @@ interface TrailRefs {
   equip: HTMLButtonElement;
 }
 
+interface ExclusiveRefs {
+  root: El;
+  status: El;
+  action: HTMLButtonElement;
+}
+
 function hex(color: number): string {
   return `#${color.toString(16).padStart(6, '0')}`;
 }
@@ -21,13 +28,16 @@ function seasonFor(id: string | null): SeasonDef | undefined {
   return SEASONS.find((s) => s.id === id);
 }
 
-/** Cosmetic slash trails bought with Realm Crystals. Nothing sold here changes combat numbers. */
+const EXCLUSIVE_SOURCE = `${getTowerModeDef('hard')?.name ?? 'the Hard Tower'}, floor ${TOWER_FLOORS}`;
+
+/** Cosmetic slash trails bought with Realm Crystals, plus finale rewards. Nothing sold here changes combat numbers. */
 export class ShopPanel {
   readonly el: El;
   private controller: GameController;
   private crystals: El;
   private season: El;
   private rows = new Map<string, TrailRefs>();
+  private exclusiveRows = new Map<string, ExclusiveRefs>();
 
   constructor(controller: GameController) {
     this.controller = controller;
@@ -39,14 +49,23 @@ export class ShopPanel {
       this.rows.set(def.id, refs);
       list.append(refs.root);
     }
+    const exclusive = h('div', { class: 'trail-list', 'data-testid': 'exclusive-list' });
+    for (const def of EXCLUSIVE_COSMETICS) {
+      const refs = this.makeExclusiveRow(def);
+      this.exclusiveRows.set(def.id, refs);
+      exclusive.append(refs.root);
+    }
     this.el = h('div', { class: 'shop-panel', 'data-testid': 'shop-panel' }, [
       h('p', { class: 'panel-intro' }, [
-        'Cosmetics only. Trails change how your Guardian\'s slash looks. Nothing here changes damage, and no real money is taken.',
+        "Cosmetics only. Trails change how your Guardian's slash looks. Nothing here changes damage, and no real money is taken.",
       ]),
       this.crystals,
       this.season,
       h('h3', { class: 'shop-heading' }, ['Slash trails']),
       list,
+      h('h3', { class: 'shop-heading' }, ['Exclusive']),
+      h('p', { class: 'panel-intro' }, [`Earned on the first clear of ${EXCLUSIVE_SOURCE}. Never sold.`]),
+      exclusive,
     ]);
   }
 
@@ -74,6 +93,28 @@ export class ShopPanel {
       h('div', { class: 'trail-actions' }, [buy, equip]),
     ]);
     return { root, price, buy, equip };
+  }
+
+  private makeExclusiveRow(def: ExclusiveCosmeticDef): ExclusiveRefs {
+    const swatch = h('span', { class: 'trail-swatch', 'aria-hidden': 'true' });
+    swatch.style.setProperty('--trail-color', hex(def.color));
+    const status = h('span', { class: 'trail-price', 'data-testid': `exclusive-status-${def.id}` });
+    const action = h('button', { class: 'companion-action', type: 'button', 'data-testid': `exclusive-action-${def.id}` }, ['Wear']) as HTMLButtonElement;
+    action.addEventListener('click', () => {
+      if (this.controller.sim.state.cosmetics[def.kind] === def.id) this.controller.unequipExclusiveCosmetic(def.kind);
+      else this.controller.equipExclusiveCosmetic(def.id);
+      this.update();
+    });
+    const root = h('article', { class: 'companion-card trail-card', 'data-exclusive': def.id }, [
+      swatch,
+      h('div', { class: 'companion-body' }, [
+        h('div', { class: 'companion-head' }, [h('h3', {}, [def.name])]),
+        h('p', { class: 'companion-lore' }, [def.description]),
+        h('div', { class: 'task-meta' }, [status]),
+      ]),
+      h('div', { class: 'trail-actions' }, [action]),
+    ]);
+    return { root, status, action };
   }
 
   update(): void {
@@ -106,6 +147,17 @@ export class ShopPanel {
       setText(refs.equip, isEquipped ? 'Equipped' : 'Equip');
       refs.equip.disabled = !isOwned || isEquipped;
       setClass(refs.root, 'trail-card--equipped', isEquipped);
+    }
+
+    for (const def of EXCLUSIVE_COSMETICS) {
+      const refs = this.exclusiveRows.get(def.id);
+      if (!refs) continue;
+      const earned = state.cosmetics.exclusive?.includes(def.id) ?? false;
+      const worn = state.cosmetics[def.kind] === def.id;
+      setText(refs.status, !earned ? `Locked · ${EXCLUSIVE_SOURCE}` : worn ? 'Worn' : 'Earned');
+      setText(refs.action, worn ? 'Take off' : 'Wear');
+      refs.action.disabled = !earned;
+      setClass(refs.root, 'trail-card--equipped', worn);
     }
   }
 

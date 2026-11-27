@@ -11,6 +11,7 @@ import {
 import { getItemBase } from '../../content/equipment';
 import { getMonsterDef } from '../../content/monsters';
 import { getTitleDef } from '../../content/titles';
+import { getExclusiveCosmetic } from '../../content/cosmetics';
 import { REALMS } from '../../content/realms';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
@@ -70,7 +71,7 @@ export class TowerPanel {
       rows.push(h('li', {}, [`Floors ${from}-${from + 5}: ${REALMS[i].name}. Five regulars, then ${getMonsterDef(REALMS[i].boss).name}.`]));
     }
     rows.push(h('li', {}, [`Floors ${TOWER_DISTINCT_FLOORS + 1}-${TOWER_FLOORS - 1}: the climb runs through the same enemies again, much stronger.`]));
-    rows.push(h('li', {}, [`Floor ${TOWER_FLOORS}: a special boss fight. The Warden in Normal, the Sovereign in Hard.`]));
+    rows.push(h('li', {}, [`Floor ${TOWER_FLOORS}: a special boss fight. ${TOWER_FINALES.normal.name} in Normal, ${TOWER_FINALES.hard.name} in Hard.`]));
     return h('ul', { class: 'rebirth-list', 'data-testid': 'tower-guide' }, rows);
   }
 
@@ -151,7 +152,7 @@ export class TowerPanel {
       h('h5', {}, ['Phases']),
       h('ul', { class: 'rebirth-list' }, phases.map((line) => h('li', {}, [line]))),
       h('h5', {}, ['Abilities']),
-      h('ul', { class: 'rebirth-list' }, [...abilities, `Last Stand: ${fight.lastStand.description}`].map((line) => h('li', {}, [line]))),
+      h('ul', { class: 'rebirth-list' }, [...abilities, `${fight.lastStand.name}: ${fight.lastStand.description}`].map((line) => h('li', {}, [line]))),
     ]);
   }
 
@@ -220,9 +221,11 @@ export class TowerPanel {
 
 function finaleRewardLine(f: TowerFinaleDef): string {
   const r = f.rewards;
-  const parts = [`${r.crystals} Realm Crystals`, `${r.eggs} boss ${r.eggs === 1 ? 'egg' : 'eggs'}`];
+  const egg = r.eggName ?? `boss ${r.eggs === 1 ? 'egg' : 'eggs'}`;
+  const parts = [`${r.crystals} Realm Crystals`, `${r.eggs} ${egg}`];
   if (r.keys > 0) parts.push(`${r.keys} chest ${r.keys === 1 ? 'key' : 'keys'}`);
   if (r.artifact) parts.push(getItemBase(r.artifact.baseId)?.name ?? 'an artifact');
   if (r.title) parts.push(`the title ${getTitleDef(r.title)?.name ?? r.title}`);
+  for (const id of r.cosmetics) parts.push(getExclusiveCosmetic(id)?.name ?? id);
   return `First defeat of ${f.name}: ${parts.join(', ')}.`;
 }
