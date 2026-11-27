@@ -20,6 +20,10 @@ interface Hooks {
   ready(): boolean;
   renderer(): string;
   snapshot(): Snapshot;
+  frame(): number;
+  faults(): number;
+  releasedPointers(): number;
+  pointers(): { id: number; active: boolean; down: boolean }[];
   monsterScreenPoint(): { x: number; y: number } | null;
 }
 
@@ -85,4 +89,28 @@ export async function tapUntil(page: Page, done: (s: Snapshot) => boolean, timeo
     if (p) await tapAt(page, p.x, p.y);
     await page.waitForTimeout(50);
   }
+}
+
+/**
+ * Proves the battlefield still takes taps: the game loop is advancing, no pointer is stuck, nothing covers the monster
+ * and a real tap lands on a live monster.
+ */
+export async function expectTappable(page: Page): Promise<void> {
+  const before = await page.evaluate(() => window.__tapGuardians!.frame());
+  // A busy machine can render slowly, but a live loop always advances; a dead one never does.
+  await page
+    .waitForFunction((from) => window.__tapGuardians!.frame() > from + 2, before, { timeout: 5000 })
+    .catch(() => expect.soft(false, 'the game loop must keep running').toBe(true));
+  const p = await monsterPoint(page);
+  const top = await page.evaluate(({ x, y }) => {
+    const el = document.elementFromPoint(x, y);
+    return el ? `${el.tagName.toLowerCase()}.${el.className?.toString?.() ?? ''}` : 'none';
+  }, p);
+  expect(top, 'nothing may sit on top of the monster').toMatch(/^canvas/);
+
+  const startTaps = (await snapshot(page)).taps;
+  await tapUntil(page, (s) => s.taps > startTaps, 8000);
+  const stuck = await page.evaluate(() => window.__tapGuardians!.pointers().filter((q) => q.id > 0 && q.active));
+  expect(stuck, 'no touch pointer may stay held down').toEqual([]);
+  expect(await page.evaluate(() => window.__tapGuardians!.faults()), 'no frame may fail').toBe(0);
 }

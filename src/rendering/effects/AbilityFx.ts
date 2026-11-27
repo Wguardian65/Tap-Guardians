@@ -49,6 +49,7 @@ export class AbilityFx {
   private readonly rings = new Map<string, Phaser.GameObjects.Image>();
   private readonly bursts: Record<'ember' | 'spark' | 'star' | 'soft', Phaser.GameObjects.Particles.ParticleEmitter>;
   private readonly veil: Phaser.GameObjects.Rectangle;
+  private readonly banners = new Map<string, { text: Phaser.GameObjects.Text; glow: Phaser.GameObjects.Image }>();
   private active = new Set<string>();
   private zoneHeight = 0;
   private time = 0;
@@ -136,7 +137,7 @@ export class AbilityFx {
     const look = LOOKS[id];
     if (!look) return;
     const rich = !this.reducedEffects;
-    this.title(look, stage);
+    this.title(id, look, stage);
     switch (id) {
       case 'rally-cry':
         this.rallyCry(look, stage, rich);
@@ -407,18 +408,36 @@ export class AbilityFx {
     return this.scene.add.image(x, y, tex).setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setDepth(this.depth + 2);
   }
 
-  private title(look: Look, st: AbilityStage): void {
-    const y = Math.max(190, st.groundY * 0.36);
-    const glow = this.add(FX.soft, st.viewW / 2, y, look.color).setScale(st.viewW / 64 * 0.85, 2.4).setAlpha(0);
+  /** Title banners are built once per ability and reused: rasterising 76px outlined text on every cast stalled frames. */
+  private banner(id: string, look: Look): { text: Phaser.GameObjects.Text; glow: Phaser.GameObjects.Image } {
+    let banner = this.banners.get(id);
+    if (banner && banner.text.scene) return banner;
     const text = this.scene.add
-      .text(st.viewW / 2, y, look.title, TITLE_STYLE)
+      .text(0, 0, look.title, TITLE_STYLE)
       .setOrigin(0.5)
       .setDepth(this.depth + 5)
       .setResolution(this.textResolution)
       .setColor(`#${look.hot.toString(16).padStart(6, '0')}`)
       .setStroke('#1a0f24', 12)
-      .setScale(2.1)
-      .setAlpha(0);
+      .setVisible(false);
+    const glow = this.add(FX.soft, 0, 0, look.color).setVisible(false);
+    banner = { text, glow };
+    this.banners.set(id, banner);
+    return banner;
+  }
+
+  /** Builds every banner while the battlefield is quiet so the first cast costs nothing. */
+  prewarm(): void {
+    for (const [id, look] of Object.entries(LOOKS)) this.banner(id, look);
+  }
+
+  private title(id: string, look: Look, st: AbilityStage): void {
+    const y = Math.max(190, st.groundY * 0.36);
+    const { text, glow } = this.banner(id, look);
+    this.scene.tweens.killTweensOf([text, glow]);
+    glow.setPosition(st.viewW / 2, y).setScale((st.viewW / 64) * 0.85, 2.4).setAlpha(0).setVisible(true);
+    if (text.style.resolution !== this.textResolution) text.setResolution(this.textResolution);
+    text.setPosition(st.viewW / 2, y).setScale(2.1).setAlpha(0).setVisible(true);
     const fit = Math.min(1, (st.viewW * 0.9) / Math.max(1, text.width));
     this.scene.tweens.add({ targets: text, scale: fit, alpha: 1, duration: 170, ease: 'Back.easeOut' });
     this.scene.tweens.add({ targets: glow, alpha: 0.7, duration: 170 });
@@ -430,8 +449,8 @@ export class AbilityFx {
       duration: 420,
       ease: 'Quad.easeIn',
       onComplete: () => {
-        text.destroy();
-        glow.destroy();
+        text.setVisible(false);
+        glow.setVisible(false);
       },
     });
   }

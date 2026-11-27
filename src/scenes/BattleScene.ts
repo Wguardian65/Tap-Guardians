@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BALANCE } from '../config/balance';
+import { PointerWatchdog } from '../input/PointerWatchdog';
 import { getExclusiveCosmetic, getSlashTrail } from '../content/cosmetics';
 import { COMPANIONS, companionArtDef } from '../content/companions';
 import { shownCompanions } from '../systems/companions';
@@ -32,7 +33,7 @@ const DEPTH = { monster: 22, guardian: 30, fx: 40, numbers: 50 };
 
 const BARRIER_COLOR: Record<BarrierKind, number> = { crystal: 0x9fe9ff, seal: 0xffd76a, shadow: 0x7a4cff };
 
-const MAX_BUFFERED_TAPS = 3;
+const MAX_BUFFERED_TAPS = 5;
 const BUFFERED_TAP_TTL_SECONDS = 1.6;
 
 /**
@@ -65,6 +66,8 @@ export class BattleScene extends Phaser.Scene {
   private battleTop = 200;
   /** Simulation-paced seconds, so buffered taps expire with the game rather than with a slow frame rate. */
   private tapClock = 0;
+  private faults = 0;
+  private pointerWatchdog!: PointerWatchdog;
   private crystalGfx: Phaser.GameObjects.Graphics | null = null;
   private auraGfx: Phaser.GameObjects.Graphics | null = null;
   private bossGlow: Phaser.GameObjects.Image | null = null;
@@ -121,7 +124,10 @@ export class BattleScene extends Phaser.Scene {
     this.guardian.setWeaponTier(weaponTier(this.controller.sim.state.guardianLevel), false);
 
     this.input.addPointer(3);
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.handleTap(p));
+    this.pointerWatchdog = new PointerWatchdog(this.input);
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.guarded('tap', () => this.handleTap(p)));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.pointerWatchdog.destroy());
+    this.time.delayedCall(400, () => this.guarded('prewarm', () => this.abilityFx.prewarm()));
 
     this.scale.on('resize', () => this.layout());
     this.ui.onLayoutChange(() => this.layout());
@@ -762,8 +768,12 @@ export class BattleScene extends Phaser.Scene {
     if (!actor || !actor.alive || !live || live.phase !== 'alive' || live.uid !== actor.uid) return false;
     const impact = actor.contains(wx, wy) ? { x: wx, y: wy } : actor.randomImpactPoint();
     this.pendingImpact = impact;
-    const result = this.controller.tap();
-    this.pendingImpact = null;
+    let result: ReturnType<GameController['tap']>;
+    try {
+      result = this.controller.tap();
+    } finally {
+      this.pendingImpact = null;
+    }
     if (!result) return true;
     this.guardian.attack(result.crit, impact);
     this.controller.audio.play('swing');
@@ -1031,25 +1041,54 @@ export class BattleScene extends Phaser.Scene {
     this.cameras.main.shake(ms, intensity * k);
   }
 
-  update(_time: number, delta: number): void {
+  update(time: number, delta: number): void {
     const dt = Math.min(0.1, delta / 1000);
-    this.controller.update(delta / 1000);
-    this.ensureMonsterActor();
-    this.battlefield.update(dt);
-    this.guardian.update(dt);
-    this.monster?.update(dt);
-    this.followPerches();
-    for (const a of this.companionActors.values()) a.update(dt);
-    for (const actor of this.familiarActors.values()) actor.update(dt);
-    for (const a of this.leaving) a.update(dt);
-    this.numbers.update(dt);
-    this.coins.update(dt);
-    this.fx.update(dt);
-    this.syncAbilityAuras();
-    this.syncBossFx(dt);
-    this.syncGuardianAura();
-    this.abilityFx.update(dt, { x: this.guardian.x, y: this.guardian.y, height: this.heroHeight() * 1.08 });
+    // Every stage runs on its own so a fault in one effect can never stop the simulation, the next
+    // frame, or tap handling. An uncaught error here would end Phaser's frame loop for good.
+    this.guarded('simulation', () => this.controller.update(delta / 1000));
+    this.guarded('monster', () => this.ensureMonsterActor());
+    this.guarded('actors', () => {
+      this.battlefield.update(dt);
+      this.guardian.update(dt);
+      this.monster?.update(dt);
+      this.followPerches();
+    });
+    this.guarded('companions', () => {
+      for (const a of this.companionActors.values()) a.update(dt);
+      for (const actor of this.familiarActors.values()) actor.update(dt);
+      for (const a of this.leaving) a.update(dt);
+    });
+    this.guarded('numbers', () => {
+      this.numbers.update(dt);
+      this.coins.update(dt);
+      this.fx.update(dt);
+    });
+    this.guarded('abilities', () => {
+      this.syncAbilityAuras();
+      this.syncBossFx(dt);
+      this.syncGuardianAura();
+      this.abilityFx.update(dt, { x: this.guardian.x, y: this.guardian.y, height: this.heroHeight() * 1.08 });
+    });
     this.tapClock += dt;
-    this.flushBufferedTaps();
+    this.guarded('taps', () => this.flushBufferedTaps());
+    this.guarded('pointers', () => this.pointerWatchdog.update(time));
+  }
+
+  private guarded(stage: string, fn: () => void): void {
+    try {
+      fn();
+    } catch (error) {
+      this.faults++;
+      if (this.faults <= 5 || this.faults % 600 === 0) console.error(`Battle scene stage "${stage}" failed (${this.faults} so far)`, error);
+    }
+  }
+
+  /** Count of errors absorbed by the frame guards; exposed to the browser tests. */
+  get faultCount(): number {
+    return this.faults;
+  }
+
+  get releasedPointers(): number {
+    return this.pointerWatchdog.releases;
   }
 }

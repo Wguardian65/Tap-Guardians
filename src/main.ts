@@ -7,6 +7,7 @@ import './ui/arcade.css';
 import './ui/theme.css';
 
 import Phaser from 'phaser';
+import { guardFrame } from './core/loopGuard';
 import { GameController } from './game/GameController';
 import { installInputGuard } from './input/InputGuard';
 import { createDefaultStorage } from './persistence/storage';
@@ -26,6 +27,7 @@ interface Metrics {
 
 /** Highest render density; lowered at runtime if the device cannot hold a steady frame rate. */
 let dprCap = 1.5;
+let loopFaults = 0;
 
 function measure(parent: HTMLElement): Metrics {
   const rect = parent.getBoundingClientRect();
@@ -105,6 +107,14 @@ async function start(): Promise<void> {
         g.registry.set('controller', controller);
         g.registry.set('ui', ui);
         g.registry.set('renderScale', metrics.renderScale);
+        const start = g.loop.start.bind(g.loop);
+        g.loop.start = (callback) =>
+          start(
+            guardFrame(callback, (error, count) => {
+              loopFaults = count;
+              if (count <= 5 || count % 600 === 0) console.error(`Game frame failed (${count} so far); the loop keeps running`, error);
+            }),
+          );
       },
       postBoot: () => {
         bootEl?.classList.add('boot--done');
@@ -164,6 +174,10 @@ async function start(): Promise<void> {
         settings: { ...s.settings },
       };
     },
+    frame: () => game.loop.frame,
+    faults: () => loopFaults + (battle()?.faultCount ?? 0),
+    releasedPointers: () => battle()?.releasedPointers ?? 0,
+    pointers: () => game.input.pointers.map((p) => ({ id: p.id, active: p.active, down: p.isDown })),
     monsterScreenPoint: () => {
       const scene = battle();
       const p = scene?.monsterWorldCenter();
