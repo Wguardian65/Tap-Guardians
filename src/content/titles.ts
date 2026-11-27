@@ -10,6 +10,11 @@ export const TITLES: TitleDef[] = [
     name: 'The Thronebreaker',
     description: 'Defeated Vaelkrath on the hundredth floor of the Normal Tower.',
   },
+  {
+    id: 'conqueror-of-eternity',
+    name: 'Conqueror of Eternity',
+    description: 'Defeated The Eternal on the hundredth floor of the Hard Tower.',
+  },
 ];
 
 const TITLE_BY_ID = new Map(TITLES.map((t) => [t.id, t]));

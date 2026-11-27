@@ -7,7 +7,7 @@ import { getFamiliarDef, LEGACY_FAMILIAR_IDS } from '../content/familiars';
 import { getPathNode } from '../content/paths';
 import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { isCharacterId } from '../content/characters';
-import { DEFAULT_SLASH_TRAIL, getSlashTrail } from '../content/cosmetics';
+import { DEFAULT_SLASH_TRAIL, getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { TOWER_FLOORS, TOWER_MODES, type TowerMode } from '../content/tower';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { getTitleDef } from '../content/titles';
@@ -170,6 +170,10 @@ export function toSaveData(state: GameState): SaveDataV8 {
       equippedTrail: state.cosmetics.equippedTrail,
       ...(state.cosmetics.character ? { character: state.cosmetics.character } : {}),
       ...(state.cosmetics.shownCompanions ? { shownCompanions: [...state.cosmetics.shownCompanions] } : {}),
+      ...(state.cosmetics.exclusive?.length ? { exclusive: [...state.cosmetics.exclusive] } : {}),
+      ...(state.cosmetics.guardianAura ? { guardianAura: state.cosmetics.guardianAura } : {}),
+      ...(state.cosmetics.profileBorder ? { profileBorder: state.cosmetics.profileBorder } : {}),
+      ...(state.cosmetics.weaponSkin ? { weaponSkin: state.cosmetics.weaponSkin } : {}),
     },
     rebirths: state.rebirths,
     familiars: { ...state.familiars },
@@ -708,11 +712,27 @@ function decodeCosmetics(raw: unknown): Cosmetics {
   const shownCompanions = Array.isArray(raw.shownCompanions)
     ? [...new Set(raw.shownCompanions.filter((id): id is string => typeof id === 'string' && COMPANIONS.some((c) => c.id === id)))].slice(0, MAX_SHOWN_COMPANIONS)
     : undefined;
+  const exclusive = Array.isArray(raw.exclusive)
+    ? [...new Set(raw.exclusive.filter((id): id is string => typeof id === 'string' && !!getExclusiveCosmetic(id)))]
+    : [];
+  const wear = (kind: ExclusiveCosmeticKind): string | undefined => {
+    const id = raw[kind];
+    if (typeof id !== 'string') return undefined;
+    const def = getExclusiveCosmetic(id);
+    return def && def.kind === kind && exclusive.includes(id) ? id : undefined;
+  };
+  const guardianAura = wear('guardianAura');
+  const profileBorder = wear('profileBorder');
+  const weaponSkin = wear('weaponSkin');
   return {
     owned,
     equippedTrail: raw.equippedTrail,
     ...(character ? { character } : {}),
     ...(shownCompanions ? { shownCompanions } : {}),
+    ...(exclusive.length ? { exclusive } : {}),
+    ...(guardianAura ? { guardianAura } : {}),
+    ...(profileBorder ? { profileBorder } : {}),
+    ...(weaponSkin ? { weaponSkin } : {}),
   };
 }
 

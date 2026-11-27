@@ -10,7 +10,7 @@ import { getSpecialDef, RANDOM_SPECIAL_KINDS, type SpecialKind } from '../conten
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
 import { RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
 import { availableCharacters, getCharacter } from '../content/characters';
-import { getSlashTrail } from '../content/cosmetics';
+import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { activeSeason } from '../content/seasons';
 import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, type TowerBossAbility, type TowerMode } from '../content/tower';
 import { getMonsterDef } from '../content/monsters';
@@ -58,6 +58,7 @@ import {
   emptyQuestPeriod,
   type AbilityRuntime,
   type GameState,
+  type BarrierKind,
   type BossFightState,
   type Item,
   type MonsterState,
@@ -106,10 +107,13 @@ export interface SimEvents {
   towerEnded: TowerResult;
   bossPhase: { monster: MonsterState; index: number; name: string; description: string };
   bossAbility: { monster: MonsterState; ability: TowerBossAbility; phase: number };
-  bossLastStand: { monster: MonsterState; description: string };
-  bossBlocked: { monster: MonsterState; source: 'crystal' | 'shield'; amount: Decimal };
-  bossCrystalShattered: { monster: MonsterState; remaining: number };
+  bossLastStand: { monster: MonsterState; name: string; description: string };
+  bossBlocked: { monster: MonsterState; source: 'barrier' | 'shield'; kind?: BarrierKind; amount: Decimal };
+  bossBarrierBroken: { monster: MonsterState; kind: BarrierKind; remaining: number };
+  bossRebirth: { monster: MonsterState; share: number };
+  bossBanished: { monster: MonsterState; familiarId: string; seconds: number };
   titleEarned: { id: string };
+  cosmeticEarned: { id: string };
   questCompleted: { id: string; period: QuestPeriodId };
   achievementUnlocked: { id: string };
   bossStarted: { monster: MonsterState; duration: number };
@@ -154,6 +158,8 @@ interface Derived {
   companionStrikeDamage: Record<string, Decimal>;
   /** Strike damage of each equipped familiar, by id. */
   familiarStrikeDamage: Record<string, Decimal>;
+  /** Familiar currently banished by the boss, if any. Its bonuses are off while it is set. */
+  banished: string | null;
 }
 
 /**
@@ -208,14 +214,21 @@ export class GameSimulation {
     this.derived = null;
   }
 
+  /** The familiar the boss has banished right now, if any. */
+  private banishedFamiliar(): string | null {
+    const fight = this.state.monster?.fight;
+    return fight && fight.banishTimer > 0 ? fight.banishedFamiliar : null;
+  }
+
   private derive(): Derived {
     const s = this.state;
-    if (this.derived && this.derived.guardianLevel === s.guardianLevel) return this.derived;
+    const banished = this.banishedFamiliar();
+    if (this.derived && this.derived.guardianLevel === s.guardianLevel && this.derived.banished === banished) return this.derived;
     const bonuses = computeBonuses({
       equipped: s.equipped,
       companions: s.companions,
       familiars: s.familiars,
-      equippedFamiliars: s.equippedFamiliars,
+      equippedFamiliars: banished ? s.equippedFamiliars.filter((id) => id !== banished) : s.equippedFamiliars,
       paths: s.paths,
       rebirths: s.rebirths,
       towerFloors: { normal: s.towers.normal.best, hard: s.towers.hard.best },
@@ -250,6 +263,7 @@ export class GameSimulation {
       manaRegen: manaRegenFor(s.guardianLevel, mods, this.cfg),
       companionStrikeDamage,
       familiarStrikeDamage,
+      banished,
     };
     return this.derived;
   }
@@ -443,6 +457,7 @@ export class GameSimulation {
   }
 
   private tickCompanions(dt: number): void {
+    if ((this.state.monster?.fight?.prisonTimer ?? 0) > 0) return;
     const d = this.derive();
     const interval = this.cfg.companions.strikeSeconds / d.mods.attackSpeedMultiplier;
     if (!(interval > 0) || !Number.isFinite(interval)) return;
@@ -469,10 +484,11 @@ export class GameSimulation {
   /** Equipped familiars that are still owned, capped at the slot count. */
   private activeFamiliars(): string[] {
     const s = this.state;
+    const banished = this.banishedFamiliar();
     const out: string[] = [];
     for (const id of s.equippedFamiliars) {
       if (out.length >= this.cfg.familiars.slots) break;
-      if (s.familiars[id] > 0 && !out.includes(id)) out.push(id);
+      if (s.familiars[id] > 0 && id !== banished && !out.includes(id)) out.push(id);
     }
     return out;
   }
@@ -523,10 +539,12 @@ export class GameSimulation {
   applyDamage(amount: Decimal, crit = false, ally = false): boolean {
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return false;
-    const dealt = m.fight ? this.absorbBossDamage(m, amount) : amount;
+    const reduced = m.fight ? this.realityReduced(m.fight, amount) : amount;
+    const dealt = m.fight ? this.absorbBossDamage(m, reduced) : reduced;
     if (!dealt) return false;
     m.hp = Decimal.max(0, m.hp.sub(dealt));
     this.events.emit('monsterDamaged', { monster: m, amount: dealt, crit, ally });
+    if (m.hp.lte(0) && this.tryRebirth(m)) return false;
     if (m.hp.lte(0)) {
       this.killMonster(m);
       return true;
@@ -542,18 +560,26 @@ export class GameSimulation {
     return fight.judgmentTimer > 0 ? Decimal.max(1, damage.mul(fight.judgmentMultiplier).floor()) : damage;
   }
 
-  /** Crystals take whole hits and the shield soaks damage before health. Null when nothing reaches health. */
+  /** Finale rage that lowers all player damage while Reality Collapse is active. */
+  private realityReduced(fight: BossFightState, damage: Decimal): Decimal {
+    if (fight.realityTimer <= 0 || damage.lte(0)) return damage;
+    return Decimal.max(1, damage.mul(fight.realityMultiplier).floor());
+  }
+
+  /** Barriers take whole hits and the shield soaks damage before health. Null when nothing reaches health. */
   private absorbBossDamage(m: MonsterState, amount: Decimal): Decimal | null {
     const fight = m.fight;
     if (!fight) return amount;
-    if (fight.crystals > 0) {
-      fight.crystalHits++;
-      if (fight.crystalHits >= fight.hitsPerCrystal) {
-        fight.crystalHits = 0;
-        fight.crystals--;
-        this.events.emit('bossCrystalShattered', { monster: m, remaining: fight.crystals });
+    const barrier = fight.barrier;
+    if (barrier) {
+      barrier.hits++;
+      if (barrier.hits >= barrier.hitsEach) {
+        barrier.hits = 0;
+        barrier.count--;
+        if (barrier.count <= 0) fight.barrier = null;
+        this.events.emit('bossBarrierBroken', { monster: m, kind: barrier.kind, remaining: fight.barrier?.count ?? 0 });
       }
-      this.events.emit('bossBlocked', { monster: m, source: 'crystal', amount });
+      this.events.emit('bossBlocked', { monster: m, source: 'barrier', kind: barrier.kind, amount });
       return null;
     }
     if (fight.shield.gt(0)) {
@@ -566,13 +592,39 @@ export class GameSimulation {
     return amount;
   }
 
+  /** Eternal Rebirth: the first lethal blow after the rebirth phase restores part of the boss's health instead. */
+  private tryRebirth(m: MonsterState): boolean {
+    const fight = m.fight;
+    const finale = m.tower?.finale ? TOWER_FINALES[m.tower.mode].fight : null;
+    const ability = finale?.abilities.find((a) => a.kind === 'eternal-rebirth');
+    if (!fight || !ability || ability.kind !== 'eternal-rebirth' || fight.rebirthUsed || fight.phase < ability.fromPhase) return false;
+    fight.rebirthUsed = true;
+    m.hp = m.maxHp.mul(ability.shareOfMaxHp);
+    this.events.emit('bossRebirth', { monster: m, share: ability.shareOfMaxHp });
+    return true;
+  }
+
   private tickBossFight(m: MonsterState, dt: number): void {
     const fight = m.fight;
     const finale = m.tower?.finale ? TOWER_FINALES[m.tower.mode].fight : null;
     if (!fight || !finale) return;
+    const s = this.state;
     fight.wrathTimer = Math.max(0, fight.wrathTimer - dt);
     fight.judgmentTimer = Math.max(0, fight.judgmentTimer - dt);
+    fight.realityTimer = Math.max(0, fight.realityTimer - dt);
+    fight.prisonTimer = Math.max(0, fight.prisonTimer - dt);
+    fight.banishTimer = Math.max(0, fight.banishTimer - dt);
+    if (fight.banishTimer <= 0) fight.banishedFamiliar = null;
     const share = m.maxHp.gt(0) ? Math.max(0, m.hp.div(m.maxHp).toNumber()) : 0;
+
+    const barrier = fight.barrier;
+    if (barrier && barrier.drainShare > 0 && barrier.drainEvery > 0) {
+      barrier.drainTimer -= dt;
+      while (fight.barrier && fight.barrier.drainTimer <= 0) {
+        s.mana -= s.mana * fight.barrier.drainShare * fight.barrier.count;
+        fight.barrier.drainTimer += fight.barrier.drainEvery;
+      }
+    }
 
     const phase = phaseIndexFor(finale, share);
     if (phase !== fight.phase) {
@@ -586,7 +638,7 @@ export class GameSimulation {
     if (!fight.lastStand && share <= finale.lastStand.startsAt) {
       fight.lastStand = true;
       fight.castTimer = Math.min(fight.castTimer, castInterval(finale, fight.phase, share));
-      this.events.emit('bossLastStand', { monster: m, description: finale.lastStand.description });
+      this.events.emit('bossLastStand', { monster: m, name: finale.lastStand.name, description: finale.lastStand.description });
     }
 
     fight.castTimer -= dt;
@@ -597,7 +649,7 @@ export class GameSimulation {
 
   private castBossAbility(m: MonsterState, abilities: TowerBossAbility[], fight: BossFightState): void {
     const s = this.state;
-    const ability = pickAbility(abilities, fight, s.mana, this.rng);
+    const ability = pickAbility(abilities, fight, { mana: s.mana, familiars: this.activeFamiliars().length }, this.rng);
     if (!ability) return;
     fight.lastCast = ability.kind;
     switch (ability.kind) {
@@ -614,13 +666,38 @@ export class GameSimulation {
         fight.shield = m.maxHp.mul(ability.shareOfMaxHp);
         break;
       case 'shattered-dominion':
-        fight.crystals = ability.crystals;
-        fight.hitsPerCrystal = ability.hitsPerCrystal;
-        fight.crystalHits = 0;
+        fight.barrier = { kind: 'crystal', count: ability.crystals, hitsEach: ability.hitsPerCrystal, hits: 0, drainShare: 0, drainEvery: 0, drainTimer: 0 };
         break;
       case 'soul-tax':
+      case 'devourer-of-magic':
         s.mana -= s.mana * ability.manaShare;
         break;
+      case 'reality-collapse':
+        fight.realityTimer = ability.seconds;
+        fight.realityMultiplier = ability.multiplier;
+        break;
+      case 'temporal-prison':
+        fight.prisonTimer = ability.seconds;
+        break;
+      case 'familiar-banishment': {
+        const ids = this.activeFamiliars();
+        const familiarId = ids[Math.floor(this.rng() * ids.length) % ids.length];
+        fight.banishedFamiliar = familiarId;
+        fight.banishTimer = ability.seconds;
+        this.events.emit('bossBanished', { monster: m, familiarId, seconds: ability.seconds });
+        break;
+      }
+      case 'primordial-seal':
+        fight.barrier = { kind: 'seal', count: ability.seals, hitsEach: ability.hitsPerSeal, hits: 0, drainShare: 0, drainEvery: 0, drainTimer: 0 };
+        break;
+      case 'echoes-of-oblivion':
+        fight.barrier = {
+          kind: 'shadow', count: ability.shadows, hitsEach: ability.hitsPerShadow, hits: 0,
+          drainShare: ability.drainShare, drainEvery: ability.drainSeconds, drainTimer: ability.drainSeconds,
+        };
+        break;
+      case 'eternal-rebirth':
+        return;
     }
     this.events.emit('bossAbility', { monster: m, ability, phase: fight.phase });
   }
@@ -1442,6 +1519,15 @@ export class GameSimulation {
       s.titles.push(rewards.title);
       this.events.emit('titleEarned', { id: rewards.title });
     }
+    for (const id of rewards.cosmetics) {
+      const def = getExclusiveCosmetic(id);
+      if (!def) continue;
+      s.cosmetics.exclusive ??= [];
+      if (s.cosmetics.exclusive.includes(id)) continue;
+      s.cosmetics.exclusive.push(id);
+      if (!s.cosmetics[def.kind]) s.cosmetics[def.kind] = id;
+      this.events.emit('cosmeticEarned', { id });
+    }
     return rewards.crystals;
   }
 
@@ -1511,6 +1597,26 @@ export class GameSimulation {
     const s = this.state;
     if (!getSlashTrail(id) || !s.cosmetics.owned.includes(id)) return false;
     s.cosmetics.equippedTrail = id;
+    this.events.emit('checkpoint', { reason: 'cosmetic' });
+    return true;
+  }
+
+  /** Wears an exclusive cosmetic in its slot. Only cosmetics earned from a finale can be worn. */
+  equipExclusiveCosmetic(id: string): boolean {
+    const s = this.state;
+    const def = getExclusiveCosmetic(id);
+    if (!def || !s.cosmetics.exclusive?.includes(id)) return false;
+    s.cosmetics[def.kind] = id;
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'cosmetic' });
+    return true;
+  }
+
+  unequipExclusiveCosmetic(kind: ExclusiveCosmeticKind): boolean {
+    const s = this.state;
+    if (!s.cosmetics[kind]) return false;
+    delete s.cosmetics[kind];
+    this.events.emit('loadoutChanged', {});
     this.events.emit('checkpoint', { reason: 'cosmetic' });
     return true;
   }

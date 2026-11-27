@@ -25,7 +25,7 @@ export const TOWER_MODE_DEFS: TowerModeDef[] = [
   {
     id: 'hard',
     name: 'Hard Tower',
-    summary: 'The same climb at a far deadlier pace, with richer rewards. The hundredth floor holds the Tower Sovereign.',
+    summary: 'The same climb at a far deadlier pace, with richer rewards. The hundredth floor holds The Eternal.',
   },
 ];
 
@@ -38,13 +38,20 @@ export type BossAbilityKind =
   | 'royal-judgment'
   | 'unbroken-will'
   | 'shattered-dominion'
-  | 'soul-tax';
+  | 'soul-tax'
+  | 'reality-collapse'
+  | 'temporal-prison'
+  | 'familiar-banishment'
+  | 'devourer-of-magic'
+  | 'primordial-seal'
+  | 'echoes-of-oblivion'
+  | 'eternal-rebirth';
 
 interface BossAbilityBase {
   kind: BossAbilityKind;
   name: string;
   description: string;
-  /** Earliest phase index in which the boss may cast this ability. */
+  /** Earliest phase index in which the boss may cast or, for a passive, arm this ability. */
   fromPhase: number;
 }
 
@@ -53,7 +60,17 @@ export type TowerBossAbility =
   | (BossAbilityBase & { kind: 'royal-judgment'; seconds: number; multiplier: number })
   | (BossAbilityBase & { kind: 'unbroken-will'; shareOfMaxHp: number })
   | (BossAbilityBase & { kind: 'shattered-dominion'; crystals: number; hitsPerCrystal: number })
-  | (BossAbilityBase & { kind: 'soul-tax'; manaShare: number });
+  | (BossAbilityBase & { kind: 'soul-tax'; manaShare: number })
+  | (BossAbilityBase & { kind: 'reality-collapse'; seconds: number; multiplier: number })
+  | (BossAbilityBase & { kind: 'temporal-prison'; seconds: number })
+  | (BossAbilityBase & { kind: 'familiar-banishment'; seconds: number })
+  | (BossAbilityBase & { kind: 'devourer-of-magic'; manaShare: number })
+  | (BossAbilityBase & { kind: 'primordial-seal'; seals: number; hitsPerSeal: number })
+  | (BossAbilityBase & { kind: 'echoes-of-oblivion'; shadows: number; hitsPerShadow: number; drainShare: number; drainSeconds: number })
+  | (BossAbilityBase & { kind: 'eternal-rebirth'; shareOfMaxHp: number });
+
+/** Passive abilities are never cast; they work on their own once their phase is reached. */
+export const PASSIVE_BOSS_ABILITIES: ReadonlySet<BossAbilityKind> = new Set<BossAbilityKind>(['eternal-rebirth']);
 
 export interface BossPhaseDef {
   name: string;
@@ -66,16 +83,20 @@ export interface BossPhaseDef {
 
 export interface BossFightDef {
   phases: BossPhaseDef[];
-  lastStand: { startsAt: number; frequencyMultiplier: number; description: string };
+  lastStand: { name: string; startsAt: number; frequencyMultiplier: number; description: string };
   abilities: TowerBossAbility[];
 }
 
 export interface TowerFinaleRewards {
   crystals: number;
   eggs: number;
+  /** Name of the egg in the rewards line. Defaults to a boss egg. */
+  eggName?: string;
   keys: number;
   artifact: { baseId: string; rarity: string } | null;
   title: string | null;
+  /** Exclusive cosmetics granted on the first clear. */
+  cosmetics: string[];
 }
 
 /**
@@ -123,6 +144,44 @@ const VAELKRATH_ABILITIES: TowerBossAbility[] = [
   },
 ];
 
+const ETERNAL_ABILITIES: TowerBossAbility[] = [
+  {
+    kind: 'reality-collapse', name: 'Reality Collapse', fromPhase: 0,
+    description: 'Reduces all player damage by 30% for 5 seconds.',
+    seconds: 5, multiplier: 0.7,
+  },
+  {
+    kind: 'temporal-prison', name: 'Temporal Prison', fromPhase: 2,
+    description: 'Freezes companion attacks for 3 seconds.',
+    seconds: 3,
+  },
+  {
+    kind: 'familiar-banishment', name: 'Familiar Banishment', fromPhase: 2,
+    description: 'Temporarily disables one random equipped familiar and its special bonus.',
+    seconds: 10,
+  },
+  {
+    kind: 'devourer-of-magic', name: 'Devourer of Magic', fromPhase: 0,
+    description: 'Drains 35% of current mana.',
+    manaShare: 0.35,
+  },
+  {
+    kind: 'primordial-seal', name: 'Primordial Seal', fromPhase: 1,
+    description: 'Summons four cosmic seals that protect the boss until destroyed.',
+    seals: 4, hitsPerSeal: 5,
+  },
+  {
+    kind: 'echoes-of-oblivion', name: 'Echoes of Oblivion', fromPhase: 1,
+    description: 'Summons shadow entities that must be defeated.',
+    shadows: 3, hitsPerShadow: 3, drainShare: 0.02, drainSeconds: 4,
+  },
+  {
+    kind: 'eternal-rebirth', name: 'Eternal Rebirth', fromPhase: 3,
+    description: 'Restores 10% maximum health upon reaching zero HP. Activates only once.',
+    shareOfMaxHp: 0.1,
+  },
+];
+
 export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
   normal: {
     mode: 'normal',
@@ -139,6 +198,7 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
       keys: 5,
       artifact: { baseId: 'thronebreaker-crown', rarity: 'mythic' },
       title: 'the-thronebreaker',
+      cosmetics: [],
     },
     fight: {
       phases: [
@@ -156,7 +216,7 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
         },
       ],
       lastStand: {
-        startsAt: 0.15, frequencyMultiplier: 1.25,
+        name: 'Last Stand', startsAt: 0.15, frequencyMultiplier: 1.25,
         description: 'Below 15% health, ability frequency increases by 25%.',
       },
       abilities: VAELKRATH_ABILITIES,
@@ -164,15 +224,47 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
   },
   hard: {
     mode: 'hard',
-    name: 'The Tower Sovereign',
-    title: 'Ruler of the hundredth floor',
-    lore: 'The Warden only guards the way. The Sovereign owns everything above it.',
-    monsterId: REALMS[5].boss,
+    name: 'The Eternal',
+    title: 'Conqueror of Eternity',
+    lore: 'It was here before the first star and will be here after the last. Nothing it has faced has finished it.',
+    monsterId: 'the-eternal',
     realmId: REALMS[5].id,
     hpMultiplier: 4,
     seconds: 120,
-    rewards: { crystals: 250, eggs: 2, keys: 1, artifact: null, title: null },
-    fight: null,
+    rewards: {
+      crystals: 750,
+      eggs: 1,
+      eggName: 'Primordial Familiar Egg',
+      keys: 10,
+      artifact: { baseId: 'heart-of-eternity', rarity: 'mythic' },
+      title: 'conqueror-of-eternity',
+      cosmetics: ['eternity-aura', 'eternity-border', 'oblivions-edge'],
+    },
+    fight: {
+      phases: [
+        {
+          name: 'The Awakening', startsAt: 1, castSeconds: 8,
+          description: 'Cosmic attacks and damage reductions.',
+        },
+        {
+          name: 'Beyond Reality', startsAt: 0.75, castSeconds: 7,
+          description: 'Introduces cosmic seals and summoned entities.',
+        },
+        {
+          name: 'The Eternal Hunger', startsAt: 0.5, castSeconds: 5.5,
+          description: 'Introduces familiar banishment and temporal prison.',
+        },
+        {
+          name: 'Oblivion', startsAt: 0.25, castSeconds: 4,
+          description: 'The battlefield fractures, the boss becomes increasingly aggressive and activates Eternal Rebirth upon defeat.',
+        },
+      ],
+      lastStand: {
+        name: 'The End of All Things', startsAt: 0.1, frequencyMultiplier: 1.5,
+        description: 'Below 10% health, ability frequency increases by 50%.',
+      },
+      abilities: ETERNAL_ABILITIES,
+    },
   },
 };
 

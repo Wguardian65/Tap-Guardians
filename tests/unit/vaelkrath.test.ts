@@ -86,9 +86,8 @@ describe('Vaelkrath content', () => {
     );
   });
 
-  it('keeps Hard as a plain placeholder finale with no fight', () => {
-    expect(TOWER_FINALES.hard.fight).toBeNull();
-    expect(TOWER_FINALES.hard.rewards.title).toBeNull();
+  it('leaves the Normal finale without a Hard fight in its own record', () => {
+    expect(TOWER_FINALES.normal.rewards.cosmetics).toEqual([]);
   });
 
   it('never rolls the Thronebreaker\'s Crown as a random helmet drop', () => {
@@ -132,7 +131,7 @@ describe('phases and cadence', () => {
     const fight = createBossFight(def);
     const phaseOne = new Set<string>();
     for (let i = 0; i < 200; i++) {
-      const pick = pickAbility(def.abilities, fight, 100, createRng(i + 1));
+      const pick = pickAbility(def.abilities, fight, { mana: 100, familiars: 0 }, createRng(i + 1));
       if (pick) phaseOne.add(pick.kind);
     }
     expect(phaseOne.has('shattered-dominion')).toBe(false);
@@ -140,15 +139,17 @@ describe('phases and cadence', () => {
 
     const later = { ...fight, phase: 1 };
     const rolls = () => 0;
-    expect(pickAbility(def.abilities, { ...later, crystals: 0 }, 0, rolls)?.kind).not.toBe('soul-tax');
-    expect(pickAbility(def.abilities, { ...later, shieldUsed: true }, 0, rolls)?.kind).not.toBe('unbroken-will');
-    expect(pickAbility(def.abilities, { ...later, crystals: 2 }, 100, rolls)?.kind).not.toBe('shattered-dominion');
+    const ctx = { mana: 0, familiars: 0 };
+    expect(pickAbility(def.abilities, { ...later, barrier: null }, ctx, rolls)?.kind).not.toBe('soul-tax');
+    expect(pickAbility(def.abilities, { ...later, shieldUsed: true }, ctx, rolls)?.kind).not.toBe('unbroken-will');
+    const crystals = { kind: 'crystal' as const, count: 2, hitsEach: 4, hits: 0, drainShare: 0, drainEvery: 0, drainTimer: 0 };
+    expect(pickAbility(def.abilities, { ...later, barrier: crystals }, { mana: 100, familiars: 0 }, rolls)?.kind).not.toBe('shattered-dominion');
   });
 
   it('avoids repeating the last cast when it has a choice', () => {
     const fight = { ...createBossFight(def), lastCast: 'kings-wrath' };
     for (let i = 0; i < 20; i++) {
-      const pick = pickAbility(def.abilities, fight, 100, createRng(i + 1));
+      const pick = pickAbility(def.abilities, fight, { mana: 100, familiars: 0 }, createRng(i + 1));
       expect(pick?.kind).not.toBe('kings-wrath');
     }
   });
@@ -226,13 +227,13 @@ describe('the fight in play', () => {
 
   it('Shattered Dominion blocks every hit until its three crystals are broken', () => {
     const { game, m, fight } = castOnly('shattered-dominion', 0.5);
-    expect(fight.crystals).toBe(3);
+    expect(fight.barrier?.count).toBe(3);
     const before = m.hp;
     for (let i = 0; i < 3 * 4 - 1; i++) game.applyDamage(new Decimal(1));
     expect(m.hp.eq(before)).toBe(true);
-    expect(fight.crystals).toBe(1);
+    expect(fight.barrier?.count).toBe(1);
     game.applyDamage(new Decimal(1));
-    expect(fight.crystals).toBe(0);
+    expect(fight.barrier).toBeNull();
     expect(m.hp.eq(before)).toBe(true);
     game.applyDamage(new Decimal(1));
     expect(m.hp.eq(before.sub(1))).toBe(true);

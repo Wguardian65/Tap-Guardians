@@ -331,6 +331,13 @@ export const MONSTERS: MonsterDef[] = [
     features: ['crown', 'cape'], scale: 1.4,
     lore: 'The Thronebreaker. It crowned itself on the ruins of the Citadel and has never once knelt.',
   }),
+  // Placeholder art: drawn in code until the Hard Tower boss sheet is supplied.
+  boss({
+    id: 'the-eternal', name: 'The Eternal', realmId: 'celestial-citadel', archetype: 'wraith',
+    palette: { primary: '#120a24', secondary: '#4a2a8a', dark: '#05030b', accent: '#c9a8ff', eye: '#ffffff' },
+    features: ['wings', 'crown'], scale: 1.5,
+    lore: 'It was here before the first star and will be here after the last. Nothing it has faced has finished it.',
+  }),
 ];
 
 const BY_ID = new Map(MONSTERS.map((m) => [m.id, m]));

@@ -66,3 +66,43 @@ export const SLASH_TRAILS: SlashTrailDef[] = [
 export function getSlashTrail(id: string): SlashTrailDef | undefined {
   return SLASH_TRAILS.find((t) => t.id === id);
 }
+
+export type ExclusiveCosmeticKind = 'guardianAura' | 'profileBorder' | 'weaponSkin';
+
+/** Cosmetics that are never sold. The Hard Tower's first clear is the only way to earn them. */
+export interface ExclusiveCosmeticDef {
+  id: string;
+  kind: ExclusiveCosmeticKind;
+  name: string;
+  description: string;
+  /** Colour of the effect. Borders are drawn in CSS and do not use it. */
+  color: number;
+}
+
+export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
+  {
+    id: 'eternity-aura',
+    kind: 'guardianAura',
+    name: 'Eternity Aura',
+    description: 'A slow violet ring with motes that drift around your Guardian in every fight.',
+    color: 0xb07cff,
+  },
+  {
+    id: 'eternity-border',
+    kind: 'profileBorder',
+    name: 'Eternity Border',
+    description: 'A starlit frame that shifts around your hero portrait.',
+    color: 0xb07cff,
+  },
+  {
+    id: 'oblivions-edge',
+    kind: 'weaponSkin',
+    name: "Oblivion's Edge",
+    description: 'The Guardian\'s blade leaves a black-violet arc with a trail of dying light.',
+    color: 0x6b2cff,
+  },
+];
+
+export function getExclusiveCosmetic(id: string): ExclusiveCosmeticDef | undefined {
+  return EXCLUSIVE_COSMETICS.find((c) => c.id === id);
+}

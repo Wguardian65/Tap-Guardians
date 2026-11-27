@@ -92,6 +92,20 @@ export interface MonsterState {
   fight?: BossFightState;
 }
 
+export type BarrierKind = 'crystal' | 'seal' | 'shadow';
+
+/** Objects that stand between the player and the boss. Each takes whole hits and breaks one at a time. */
+export interface Barrier {
+  kind: BarrierKind;
+  count: number;
+  hitsEach: number;
+  hits: number;
+  /** Share of current mana each living barrier drains every `drainEvery` seconds. Zero for none. */
+  drainShare: number;
+  drainEvery: number;
+  drainTimer: number;
+}
+
 export interface BossFightState {
   phase: number;
   castTimer: number;
@@ -100,12 +114,16 @@ export interface BossFightState {
   wrathMultiplier: number;
   judgmentTimer: number;
   judgmentMultiplier: number;
-  crystals: number;
-  crystalHits: number;
-  hitsPerCrystal: number;
+  realityTimer: number;
+  realityMultiplier: number;
+  prisonTimer: number;
+  banishTimer: number;
+  banishedFamiliar: string | null;
+  barrier: Barrier | null;
   shield: Decimal;
   shieldUsed: boolean;
   lastStand: boolean;
+  rebirthUsed: boolean;
 }
 
 export interface BossState {
@@ -180,6 +198,12 @@ export interface Cosmetics {
   character?: string;
   /** Companions the player chose to see on the battlefield. Unset means the strongest five. */
   shownCompanions?: string[];
+  /** Exclusive cosmetics earned from finales. Never sold. */
+  exclusive?: string[];
+  /** Equipped exclusive cosmetics, by id. Each must be in `exclusive`. */
+  guardianAura?: string;
+  profileBorder?: string;
+  weaponSkin?: string;
 }
 
 export interface Stats {

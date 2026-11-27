@@ -2,6 +2,7 @@ import { AudioEngine } from '../audio/AudioEngine';
 import { BALANCE } from '../config/balance';
 import { Emitter } from '../core/events';
 import type { Slot } from '../content/equipment';
+import type { ExclusiveCosmeticKind } from '../content/cosmetics';
 import type { BuyMode } from '../economy/formulas';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
 import type { QuestPeriodId } from '../content/quests';
@@ -223,6 +224,18 @@ export class GameController {
     const equipped = this.sim.equipSlashTrail(id);
     this.audio.play(equipped ? 'ui' : 'denied');
     return equipped;
+  }
+
+  equipExclusiveCosmetic(id: string): boolean {
+    const equipped = this.sim.equipExclusiveCosmetic(id);
+    this.audio.play(equipped ? 'ui' : 'denied');
+    return equipped;
+  }
+
+  unequipExclusiveCosmetic(kind: ExclusiveCosmeticKind): boolean {
+    const removed = this.sim.unequipExclusiveCosmetic(kind);
+    this.audio.play(removed ? 'ui' : 'denied');
+    return removed;
   }
 
   hatchEgg(): boolean {

@@ -1,5 +1,5 @@
 import { Decimal } from '../core/bignum';
-import type { BossFightDef, TowerBossAbility } from '../content/tower';
+import { PASSIVE_BOSS_ABILITIES, type BossFightDef, type TowerBossAbility } from '../content/tower';
 import type { BossFightState } from './state';
 
 export function createBossFight(def: BossFightDef): BossFightState {
@@ -11,12 +11,16 @@ export function createBossFight(def: BossFightDef): BossFightState {
     wrathMultiplier: 1,
     judgmentTimer: 0,
     judgmentMultiplier: 1,
-    crystals: 0,
-    crystalHits: 0,
-    hitsPerCrystal: 0,
+    realityTimer: 0,
+    realityMultiplier: 1,
+    prisonTimer: 0,
+    banishTimer: 0,
+    banishedFamiliar: null,
+    barrier: null,
     shield: new Decimal(0),
     shieldUsed: false,
     lastStand: false,
+    rebirthUsed: false,
   };
 }
 
@@ -34,14 +38,30 @@ export function castInterval(def: BossFightDef, phase: number, healthShare: numb
   return healthShare <= def.lastStand.startsAt ? seconds / def.lastStand.frequencyMultiplier : seconds;
 }
 
-function isReady(ability: TowerBossAbility, fight: BossFightState, mana: number): boolean {
+/** What the boss can see on the battlefield when it picks an ability. */
+export interface AbilityContext {
+  mana: number;
+  /** Equipped familiars that are fighting right now. */
+  familiars: number;
+}
+
+function isReady(ability: TowerBossAbility, fight: BossFightState, ctx: AbilityContext): boolean {
   switch (ability.kind) {
     case 'unbroken-will':
       return !fight.shieldUsed;
     case 'shattered-dominion':
-      return fight.crystals === 0;
+    case 'primordial-seal':
+    case 'echoes-of-oblivion':
+      return fight.barrier === null;
     case 'soul-tax':
-      return mana > 0;
+    case 'devourer-of-magic':
+      return ctx.mana > 0;
+    case 'reality-collapse':
+      return fight.realityTimer <= 0;
+    case 'temporal-prison':
+      return fight.prisonTimer <= 0;
+    case 'familiar-banishment':
+      return ctx.familiars > 0 && fight.banishTimer <= 0;
     default:
       return true;
   }
@@ -51,10 +71,10 @@ function isReady(ability: TowerBossAbility, fight: BossFightState, mana: number)
 export function pickAbility(
   abilities: TowerBossAbility[],
   fight: BossFightState,
-  mana: number,
+  ctx: AbilityContext,
   roll: () => number,
 ): TowerBossAbility | null {
-  const ready = abilities.filter((a) => a.fromPhase <= fight.phase && isReady(a, fight, mana));
+  const ready = abilities.filter((a) => !PASSIVE_BOSS_ABILITIES.has(a.kind) && a.fromPhase <= fight.phase && isReady(a, fight, ctx));
   if (ready.length === 0) return null;
   const fresh = ready.filter((a) => a.kind !== fight.lastCast);
   const pool = fresh.length > 0 ? fresh : ready;
