@@ -175,3 +175,7 @@ export function companionArtDef(def: CompanionDef): MonsterDef {
     lore: def.lore,
   };
 }
+
+export function companionPortraitUrl(id: string): string {
+  return `${import.meta.env.BASE_URL}assets/companions/${id}-card.jpg`;
+}
