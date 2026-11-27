@@ -2,6 +2,19 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.28.0] — 2026-11-26 — New painted companions
+
+### Changed
+
+- The 12 companions (Kael, Lyra, Thorne, Seraphina, Vex, Darius, Brannoc, Sylvara, Nerith, Ysolde, Orin, Morrigan) are
+  redrawn from the new higher-resolution character batches (`Tap_Guardians_Characters_batch_01` and `_02`). Each is an
+  animated rig with its own cape or wings, weapon and floating effects. The familiars keep the art from 0.27.0.
+
+### Tooling
+
+- `art-src/companions.py` cuts parts with the same options as `familiars.py` (largest-piece filter, label clearing) and
+  can turn a part drawn at an angle upright (`upright`), so diagonal swords, staffs and axes hang straight in the hand.
+
 ## [0.27.0] — 2026-11-26 — Painted familiars
 
 ### Changed

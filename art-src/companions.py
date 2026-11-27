@@ -19,6 +19,8 @@ Part options:
   bars      drop thin horizontal slivers, the shadow ellipse printed under parts (default True)
   min_area  drop specks smaller than this many pixels (default 40)
   erode     pixels of edge fringe to remove (default 1)
+  upright   rotate a part drawn at an angle (a sword, a staff) so its long axis is vertical; flip=True turns it over
+  rot       extra rotation in degrees, counter-clockwise
 
 Outputs
   public/assets/companions/<id>.png + .json                         the part atlas
@@ -62,6 +64,8 @@ def _slice():
 def load_specs():
     specs = {}
     for path in sorted(SPECS.glob('*.py')):
+        if path.name.startswith('_'):
+            continue
         s = importlib.util.spec_from_file_location('cs_' + path.stem, path)
         mod = importlib.util.module_from_spec(s)
         try:
@@ -79,6 +83,28 @@ def load_sheet(cid):
     a = arr[:, :, 3:4] / 255.0
     flat = (arr[:, :, :3] * a + 255 * (1 - a)).astype(np.uint8)
     return arr, flat
+
+
+def _rotate(crop, opts):
+    """Turns a part drawn at an angle upright (its long axis vertical) and/or by `rot` degrees counter-clockwise.
+
+    upright   rotate the long axis of the part to vertical; `flip` then turns it 180 degrees if the wrong end is up
+    rot       extra rotation in degrees, counter-clockwise
+    """
+    angle = float(opts.get('rot', 0))
+    if opts.get('upright'):
+        ys, xs = np.nonzero(crop[:, :, 3] > 40)
+        pts = np.stack([xs, ys], axis=1).astype(float)
+        pts -= pts.mean(axis=0)
+        w, v = np.linalg.eigh(np.cov(pts.T))
+        vx, vy = v[:, np.argmax(w)]
+        angle += np.degrees(np.arctan2(vy, vx)) - 90
+        if opts.get('flip'):
+            angle += 180
+    img = Image.fromarray(crop).rotate(angle, resample=Image.BICUBIC, expand=True)
+    arr = np.array(img)
+    ys, xs = np.nonzero(arr[:, :, 3] > 8)
+    return arr[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
 
 
 def cut_part(flat, opts):
@@ -118,6 +144,14 @@ def cut_part(flat, opts):
     for cx0, cy0, cx1, cy1 in opts.get('clear', []):
         out[max(0, cy0 - y0) : max(0, cy1 - y0), max(0, cx0 - x0) : max(0, cx1 - x0), 3] = 0
     mask = out[:, :, 3] > 24
+    if opts.get('main'):
+        glue = ndi.binary_dilation(mask, structure=np.ones((3, 3)), iterations=opts.get('glue', 3))
+        glab, gn = ndi.label(glue, structure=np.ones((3, 3)))
+        if gn:
+            gs = ndi.sum(mask, glab, index=np.arange(1, gn + 1))
+            big = [i + 1 for i, v in enumerate(gs) if v >= opts['main'] * gs.max()]
+            out[~np.isin(glab, big), 3] = 0
+            mask = out[:, :, 3] > 24
     lab, n = ndi.label(ndi.binary_dilation(mask, structure=np.ones((3, 3)), iterations=1), structure=np.ones((3, 3)))
     if n:
         sizes = ndi.sum(mask, lab, index=np.arange(1, n + 1))
@@ -125,7 +159,8 @@ def cut_part(flat, opts):
         keep = []
         for i, s in enumerate(sizes):
             sl = boxes[i]
-            bar = (sl[0].stop - sl[0].start) <= 9 and (sl[1].stop - sl[1].start) >= 24
+            bh, bw = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+            bar = bw >= 24 and (bh <= 9 or (bh <= 16 and bw >= 6 * bh))
             if s >= opts.get('min_area', 40) and not (bar and opts.get('bars', True)):
                 keep.append(i + 1)
         out[~np.isin(lab, keep), 3] = 0
@@ -133,15 +168,19 @@ def cut_part(flat, opts):
     if not len(xs):
         raise ValueError(f'part box {opts["box"]} is empty after keying')
     crop = out[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+    if opts.get('upright') or opts.get('rot'):
+        crop = _rotate(crop, opts)
     pad = 3
     padded = np.zeros((crop.shape[0] + pad * 2, crop.shape[1] + pad * 2, 4), np.uint8)
     padded[pad : pad + crop.shape[0], pad : pad + crop.shape[1]] = crop
     return Image.fromarray(padded)
 
 
-def shrink(img):
+def shrink(img, part_scale=PART_SCALE):
+    if part_scale == 1:
+        return img
     inner = img.crop((3, 3, img.width - 3, img.height - 3))
-    inner = inner.resize((max(1, round(inner.width * PART_SCALE)), max(1, round(inner.height * PART_SCALE))), Image.LANCZOS)
+    inner = inner.resize((max(1, round(inner.width * part_scale)), max(1, round(inner.height * part_scale))), Image.LANCZOS)
     out = Image.new('RGBA', (inner.width + 6, inner.height + 6), (0, 0, 0, 0))
     out.paste(inner, (3, 3))
     return out
@@ -152,16 +191,16 @@ def build_atlas(mod, slicer):
     cut = {name: cut_part(flat, opts) for name, opts in mod.PARTS.items()}
     if hasattr(mod, 'post'):
         cut = mod.post(cut)
-    images = {name: shrink(img) for name, img in cut.items()}
+    images = {name: shrink(img, getattr(mod, 'PART_SCALE', PART_SCALE)) for name, img in cut.items()}
     atlas, frames = slicer.pack(images)
     ATLAS_DIR.mkdir(parents=True, exist_ok=True)
     atlas.save(ATLAS_DIR / f'{mod.ID}.png', optimize=True)
-    meta = {'frames': frames, 'meta': {'image': f'{mod.ID}.png', 'size': {'w': atlas.width, 'h': atlas.height}, 'scale': '1', 'partScale': PART_SCALE}}
+    meta = {'frames': frames, 'meta': {'image': f'{mod.ID}.png', 'size': {'w': atlas.width, 'h': atlas.height}, 'scale': '1', 'partScale': getattr(mod, 'PART_SCALE', PART_SCALE)}}
     (ATLAS_DIR / f'{mod.ID}.json').write_text(json.dumps(meta, separators=(',', ':')))
     return images
 
 
-def finalize(L, doc):
+def finalize(L, doc, part_scale=PART_SCALE):
     """Centres the rig on its feet and records its measured size, like the monster layouts."""
     x0, y0, x1, y1 = measure(L, doc)
     u = L.unit
@@ -172,7 +211,7 @@ def finalize(L, doc):
     doc['width'] = round((x1 - x0) * u)
     doc['height'] = round(-y0 * u)
     doc['center'] = {'x': 0, 'y': round(y0 * u / 2, 1)}
-    doc['imgScale'] = round(u / PART_SCALE, 4)
+    doc['imgScale'] = round(u / part_scale, 4)
     doc['radius'] = {'x': round(doc['width'] * 0.3), 'y': round(doc['height'] * 0.3)}
     return (x0 + shift, y0, x1 + shift, y1)
 
@@ -259,7 +298,7 @@ def main(argv):
             continue
         build_atlas(mod, slicer)
         L, doc = mod.layout(lambda *a, **kw: Layout(*a, atlas=ATLAS_DIR, **kw))
-        bbox = finalize(L, doc)
+        bbox = finalize(L, doc, getattr(mod, 'PART_SCALE', PART_SCALE))
         doc['monster'] = cid
         docs[cid] = doc
         preview(L, doc, prev / f'{cid}.png', bbox)

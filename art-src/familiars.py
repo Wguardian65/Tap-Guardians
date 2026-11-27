@@ -19,6 +19,8 @@ Part options:
   bars      drop thin horizontal slivers, the shadow ellipse printed under parts (default True)
   min_area  drop specks smaller than this many pixels (default 40)
   erode     pixels of edge fringe to remove (default 1)
+  upright   rotate a part drawn at an angle (a sword, a staff) so its long axis is vertical; flip=True turns it over
+  rot       extra rotation in degrees, counter-clockwise
 
 Outputs
   public/assets/familiars/<id>.png + .json                         the part atlas
@@ -83,6 +85,28 @@ def load_sheet(cid):
     return arr, flat
 
 
+def _rotate(crop, opts):
+    """Turns a part drawn at an angle upright (its long axis vertical) and/or by `rot` degrees counter-clockwise.
+
+    upright   rotate the long axis of the part to vertical; `flip` then turns it 180 degrees if the wrong end is up
+    rot       extra rotation in degrees, counter-clockwise
+    """
+    angle = float(opts.get('rot', 0))
+    if opts.get('upright'):
+        ys, xs = np.nonzero(crop[:, :, 3] > 40)
+        pts = np.stack([xs, ys], axis=1).astype(float)
+        pts -= pts.mean(axis=0)
+        w, v = np.linalg.eigh(np.cov(pts.T))
+        vx, vy = v[:, np.argmax(w)]
+        angle += np.degrees(np.arctan2(vy, vx)) - 90
+        if opts.get('flip'):
+            angle += 180
+    img = Image.fromarray(crop).rotate(angle, resample=Image.BICUBIC, expand=True)
+    arr = np.array(img)
+    ys, xs = np.nonzero(arr[:, :, 3] > 8)
+    return arr[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+
+
 def cut_part(flat, opts):
     x0, y0, x1, y1 = opts['box']
     rgb = flat[y0:y1, x0:x1].astype(int)
@@ -135,7 +159,8 @@ def cut_part(flat, opts):
         keep = []
         for i, s in enumerate(sizes):
             sl = boxes[i]
-            bar = (sl[0].stop - sl[0].start) <= 9 and (sl[1].stop - sl[1].start) >= 24
+            bh, bw = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+            bar = bw >= 24 and (bh <= 9 or (bh <= 16 and bw >= 6 * bh))
             if s >= opts.get('min_area', 40) and not (bar and opts.get('bars', True)):
                 keep.append(i + 1)
         out[~np.isin(lab, keep), 3] = 0
@@ -143,6 +168,8 @@ def cut_part(flat, opts):
     if not len(xs):
         raise ValueError(f'part box {opts["box"]} is empty after keying')
     crop = out[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+    if opts.get('upright') or opts.get('rot'):
+        crop = _rotate(crop, opts)
     pad = 3
     padded = np.zeros((crop.shape[0] + pad * 2, crop.shape[1] + pad * 2, 4), np.uint8)
     padded[pad : pad + crop.shape[0], pad : pad + crop.shape[1]] = crop
