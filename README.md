@@ -39,7 +39,7 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
 Companions, equipment, familiars and the Rebirth skill tree are playable. Recruited companions
 gather in a small party (up to the six highest-tier recruits are drawn; all of them still fight) at the foot of the battlefield (monster large and centred above, Guardian in the middle of the party) and attack the monster on their own: melee allies lunge and slash,
 ranged and magic allies fire projectiles. Rebirth is done from the Skills screen (the tab appears once stage 100 is reached) but only after you defeat the
-stage 100 Realm Guardian, so reaching stage 100 is not enough. It earns skill points for the Rebirth skill tree (10 points
+stage 100 Realm Guardian, so reaching stage 100 is not enough. It earns skill points for the Rebirth skill tree (15 points
 at stage 101, plus more for every stage past that). The first climb to stage 100 is meant to be a long grind. Every Rebirth
 makes the next run faster: permanent damage and gold bonuses, a later starting stage and a purse of
 starting gold, plus the skill tree. A Rebirth is a hard reset: it wipes your familiars, eggs, equipment, inventory,

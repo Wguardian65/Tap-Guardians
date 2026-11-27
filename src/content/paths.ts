@@ -97,18 +97,23 @@ const LAYOUT: Array<{ baseCost: number; costGrowth: number; maxLevel: number; re
   { baseCost: 350, costGrowth: 1.55, maxLevel: 3, requires: [6], rebirths: 7 },
 ];
 
+/** Every node gives this much more per level than its listed value. */
+const NODE_POWER = 1.25;
+/** Every node costs this share of its listed base cost. */
+const NODE_COST = 0.75;
+
 export const PATH_NODES: PathNodeDef[] = SPECS.flatMap((spec) =>
   LAYOUT.map((layout, i) => ({
     id: `${spec.path}-${i}`,
     path: spec.path,
     name: spec.names[i],
-    baseCost: layout.baseCost,
+    baseCost: Math.max(1, Math.round(layout.baseCost * NODE_COST)),
     costGrowth: layout.costGrowth,
     maxLevel: layout.maxLevel,
     requires: layout.requires.map((r) => `${spec.path}-${r}`),
     rebirths: layout.rebirths,
     stat: spec.stats[i],
-    perLevel: spec.values[i],
+    perLevel: Math.round(spec.values[i] * NODE_POWER * 10000) / 10000,
   })),
 );
 

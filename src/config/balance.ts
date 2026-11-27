@@ -307,9 +307,9 @@ export const BALANCE: BalanceConfig = {
   },
   rebirth: {
     stage: 100,
-    allDamagePerRebirth: 0.25,
-    goldPerRebirth: 0.2,
-    startStagePerRebirth: 3,
+    allDamagePerRebirth: 0.3,
+    goldPerRebirth: 0.25,
+    startStagePerRebirth: 4,
     startStageMaxShare: 0.5,
     startGoldKills: 20,
   },
@@ -320,7 +320,7 @@ export const BALANCE: BalanceConfig = {
     maxKillsPerSecond: 0.5,
   },
   skillPoints: {
-    rebirthBase: 10,
+    rebirthBase: 15,
     perStagePast: 1,
     curve: 0.02,
   },
