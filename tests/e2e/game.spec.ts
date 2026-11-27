@@ -393,10 +393,25 @@ test.describe('interface', () => {
     await expect(page.locator('[data-tab="equipment"]')).toBeVisible();
   });
 
-  test('rebirth lives in the Skills tab, grants skill points and opens the tree', async ({ page }) => {
+  test('standing on stage 100 opens the Skills tab but Rebirth waits for the Realm Guardian', async ({ page }) => {
     const seeded = createInitialState(Date.now());
     seeded.stage = 100;
     seeded.highestStage = 100;
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
+    await openGame(page);
+    await expect(page.locator('[data-tab="paths"]')).toBeVisible();
+    await page.locator('[data-tab="paths"]').click();
+    await expect(page.getByTestId('rebirth-button')).toBeDisabled();
+    await expect(page.getByTestId('rebirth-summary')).toContainText('Defeat the Realm Guardian on stage 100');
+    expect((await snapshot(page)).rebirths).toBe(0);
+  });
+
+  test('rebirth lives in the Skills tab, grants skill points and opens the tree', async ({ page }) => {
+    const seeded = createInitialState(Date.now());
+    seeded.stage = 101;
+    seeded.highestStage = 101;
     await page.addInitScript((raw) => {
       if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
     }, encodeSave(seeded));

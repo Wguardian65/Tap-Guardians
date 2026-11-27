@@ -11,7 +11,7 @@ import { cloneConfig, makeSim } from './helpers';
 
 function atRebirthStage(overrides: Partial<ReturnType<typeof createInitialState>> = {}) {
   const sim = makeSim();
-  Object.assign(sim.state, { stage: BALANCE.rebirth.stage, highestStage: BALANCE.rebirth.stage, gold: new Decimal(5e6), guardianLevel: 40 }, overrides);
+  Object.assign(sim.state, { stage: BALANCE.rebirth.stage + 1, highestStage: BALANCE.rebirth.stage + 1, gold: new Decimal(5e6), guardianLevel: 40 }, overrides);
   sim.invalidate();
   return sim;
 }
@@ -45,7 +45,7 @@ describe('rebirth', () => {
     expect(sim.state.paths).toEqual({ 'vanguard-0': 1 });
     expect(sim.state.familiars).toEqual({ cinderwing: 2 });
     expect(sim.state.equippedFamiliars).toEqual(['cinderwing']);
-    expect(sim.state.highestStage).toBe(BALANCE.rebirth.stage);
+    expect(sim.state.highestStage).toBe(BALANCE.rebirth.stage + 1);
   });
 
   it('gives each rebirth a head start: a later starting stage and a purse of gold', () => {
@@ -55,7 +55,7 @@ describe('rebirth', () => {
     expect(preview.startStage).toBe(1 + rb.startStagePerRebirth);
     expect(preview.startGold.eq(monsterGold(preview.startStage).mul(rb.startGoldKills))).toBe(true);
     sim.rebirth();
-    Object.assign(sim.state, { stage: BALANCE.rebirth.stage });
+    Object.assign(sim.state, { stage: BALANCE.rebirth.stage + 1 });
     expect(sim.rebirthPreview().startStage).toBe(1 + 2 * rb.startStagePerRebirth);
   });
 
@@ -110,7 +110,7 @@ describe('rebirth skill tree', () => {
     const sim = atRebirthStage();
     sim.rebirth();
     expect(sim.upgradePathNode('vanguard-0')).toBe(true);
-    Object.assign(sim.state, { stage: BALANCE.rebirth.stage, highestStage: BALANCE.rebirth.stage });
+    Object.assign(sim.state, { stage: BALANCE.rebirth.stage + 1, highestStage: BALANCE.rebirth.stage + 1 });
     sim.rebirth();
     expect(sim.state.skillPointsEarned).toBe(2 * BALANCE.skillPoints.rebirthBase);
     expect(sim.state.paths).toEqual({ 'vanguard-0': 1 });

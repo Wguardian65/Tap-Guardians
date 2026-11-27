@@ -11,9 +11,17 @@ export function familiarLevelFactor(level: number, cfg: BalanceConfig = BALANCE)
   return 1 + cfg.familiars.levelDamage * effectiveLevel(level, cfg.familiars.milestoneEvery);
 }
 
-/** Skill points one Rebirth grants at `stage`: a flat amount plus more the further past the Rebirth stage you got. */
+/**
+ * Rebirth opens once the Realm Guardian on the Rebirth stage has been defeated. Beating it is what moves a run past
+ * that stage, so standing on the stage, or losing to its Guardian, is not enough.
+ */
+export function rebirthGuardianBeaten(stage: number, cfg: BalanceConfig = BALANCE): boolean {
+  return Math.floor(stage) > cfg.rebirth.stage;
+}
+
+/** Skill points one Rebirth grants at `stage`: a flat amount for the earliest Rebirth, plus more the further past that you got. */
 export function skillPointsForRebirth(stage: number, cfg: BalanceConfig = BALANCE): number {
-  const past = Math.max(0, Math.floor(stage) - cfg.rebirth.stage);
+  const past = Math.max(0, Math.floor(stage) - (cfg.rebirth.stage + 1));
   const sp = cfg.skillPoints;
   return Math.max(0, Math.floor(sp.rebirthBase + past * sp.perStagePast + past * past * sp.curve));
 }

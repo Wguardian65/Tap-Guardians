@@ -281,8 +281,8 @@ describe('abilities', () => {
     const sim = makeSim();
     sim.state.guardianLevel = 5;
     learn(sim, 'rally-cry');
-    sim.state.stage = sim.cfg.rebirth.stage;
-    sim.state.highestStage = sim.cfg.rebirth.stage;
+    sim.state.stage = sim.cfg.rebirth.stage + 1;
+    sim.state.highestStage = sim.cfg.rebirth.stage + 1;
     expect(sim.rebirth()).toBe(true);
     expect(sim.state.abilities).toEqual({});
   });

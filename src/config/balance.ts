@@ -141,7 +141,7 @@ export interface BalanceConfig {
     timePhantomHasteSeconds: number;
   };
   rebirth: {
-    /** Stage that must be reached before Rebirth is offered. */
+    /** Stage whose Realm Guardian must be defeated before Rebirth is offered. Must be a Realm Guardian stage. */
     stage: number;
     allDamagePerRebirth: number;
     goldPerRebirth: number;

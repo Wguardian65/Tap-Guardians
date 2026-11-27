@@ -302,8 +302,8 @@ describe('the first Vaelkrath defeat', () => {
 
   it('keeps the title through a Rebirth', () => {
     const game = sim({ titles: ['the-thronebreaker'] });
-    game.state.stage = BALANCE.rebirth.stage;
-    game.state.highestStage = BALANCE.rebirth.stage;
+    game.state.stage = BALANCE.rebirth.stage + 1;
+    game.state.highestStage = BALANCE.rebirth.stage + 1;
     expect(game.rebirth()).toBe(true);
     expect(game.state.titles).toEqual(['the-thronebreaker']);
   });

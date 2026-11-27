@@ -576,7 +576,7 @@ export class GameUI implements UiBridge {
       const gained = this.controller.rebirthPreview();
       this.closeRebirth();
       if (!this.controller.rebirth()) {
-        this.toast('You need to reach the Rebirth stage first.', 'warn');
+        this.toast(`Defeat the Realm Guardian on stage ${BALANCE.rebirth.stage} first.`, 'warn');
         return;
       }
       this.banner('Rebirth', `+${gained.skillPoints} skill points · Rebirth ${before + 1}`, 'realm');
@@ -636,7 +636,7 @@ export class GameUI implements UiBridge {
     }
     const preview = this.controller.rebirthPreview();
     if (!preview.allowed) {
-      this.toast(`Reach stage ${BALANCE.rebirth.stage} to Rebirth.`, 'info');
+      this.toast(`Defeat the Realm Guardian on stage ${BALANCE.rebirth.stage} to Rebirth.`, 'info');
       return;
     }
     const kept = ['Familiars, boss eggs and your equipped familiars', 'The Rebirth skill tree and your skill points', 'Equipment and inventory', 'Realm Crystals, cosmetics and your best stage'];
@@ -1130,7 +1130,7 @@ export class GameUI implements UiBridge {
     if (this.activeTab === 'shop') this.shopPanel.update();
   }
 
-  /** The Skills tab only appears once the Rebirth stage has been reached (or a Rebirth has already happened). */
+  /** The Skills tab appears once the Rebirth stage has been reached (or a Rebirth has already happened), so its Guardian can be fought with the goal in view. */
   private refreshSkillsNav(): void {
     const s = this.controller.sim.state;
     const unlocked = s.rebirths > 0 || s.highestStage >= BALANCE.rebirth.stage;
@@ -1140,7 +1140,7 @@ export class GameUI implements UiBridge {
       setClass(btn, 'nav-btn--ready', unlocked && this.controller.sim.rebirthPreview().allowed);
     }
     if (unlocked && this.skillsUnlocked === false) {
-      this.toast('Rebirth is unlocked. Open the Skills tab to start over stronger.', 'good');
+      this.toast(`The Skills tab is open. Defeat the Realm Guardian on stage ${BALANCE.rebirth.stage} to Rebirth.`, 'good');
     }
     this.skillsUnlocked = unlocked;
   }

@@ -117,7 +117,7 @@ function playRun(sim: GameSimulation): { minutes: number; marks: Record<number, 
       if (sim.state.bossFailed && sim.canChallengeBoss && sim.state.farmKillsSinceFail >= 3) sim.challengeBoss();
     }
     for (const mark of [10, 25, 50]) if (marks[mark] === undefined && sim.state.stage >= mark) marks[mark] = t / 60;
-    if (sim.state.stage >= sim.cfg.rebirth.stage) return { minutes: t / 60, marks };
+    if (sim.state.stage > sim.cfg.rebirth.stage) return { minutes: t / 60, marks };
   }
   throw new Error(`Never reached the Rebirth stage (stuck on stage ${sim.state.stage})`);
 }

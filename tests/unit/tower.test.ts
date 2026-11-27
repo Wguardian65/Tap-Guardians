@@ -253,7 +253,7 @@ describe('ending a climb', () => {
   });
 
   it('blocks Rebirth, the arcade and offline credit during a climb', () => {
-    const game = sim({ stage: BALANCE.rebirth.stage, highestStage: BALANCE.rebirth.stage });
+    const game = sim({ stage: BALANCE.rebirth.stage + 1, highestStage: BALANCE.rebirth.stage + 1 });
     expect(game.rebirthPreview().allowed).toBe(true);
     game.startTower('normal');
     expect(game.rebirthPreview().allowed).toBe(false);

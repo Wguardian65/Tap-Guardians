@@ -38,6 +38,7 @@ import { canRecruit, companionDps, companionRecruitCost, companionUpgradeCost, M
 import {
   familiarLevelFactor,
   offlineCapSeconds,
+  rebirthGuardianBeaten,
   skillPointsForRebirth,
   skillPointsSpent,
 } from '../systems/progression';
@@ -1063,7 +1064,7 @@ export class GameSimulation {
 
   rebirthPreview(): RebirthPreview {
     const s = this.state;
-    const allowed = s.stage >= this.cfg.rebirth.stage && !s.tower;
+    const allowed = rebirthGuardianBeaten(s.stage, this.cfg) && !s.tower;
     const rb = this.cfg.rebirth;
     const headStart = Math.min((s.rebirths + 1) * rb.startStagePerRebirth, Math.floor(s.highestStage * rb.startStageMaxShare));
     const startStage = Math.max(1, Math.min(1 + Math.floor(this.derive().bonuses.startStage + headStart), s.highestStage));
