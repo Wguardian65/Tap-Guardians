@@ -133,6 +133,7 @@ test.describe('progression', () => {
     await openGame(page);
     let s = await tapUntil(page, (x) => x.bossActive, 90_000);
     expect(s.killsThisStage).toBe(10);
+    const stage = s.stage;
     await expect(page.getByTestId('boss-timer')).toBeVisible();
     await expect(page.getByTestId('boss-button')).toHaveText('Retreat');
     expect(s.bossTimeLeft).toBeLessThanOrEqual(30);
@@ -141,7 +142,7 @@ test.describe('progression', () => {
     s = await snapshot(page);
     expect(s.bossActive).toBe(false);
     expect(s.bossFailed).toBe(true);
-    expect(s.stage).toBe(1);
+    expect(s.stage).toBe(stage);
     await expect(page.getByTestId('boss-button')).toHaveText('Fight Boss');
 
     // Spend the farmed gold first so the fight is quick on slow, software-rendered CI browsers.
@@ -150,10 +151,10 @@ test.describe('progression', () => {
     expect((await snapshot(page)).guardianLevel).toBeGreaterThan(1);
     await page.getByTestId('boss-button').click();
     await expect.poll(async () => (await snapshot(page)).bossActive).toBe(true);
-    s = await tapUntil(page, (x) => x.stage === 2, 60_000);
-    expect(s.highestStage).toBe(2);
-    await expect(page.getByTestId('stage')).toHaveText('2');
-    await expect(page.getByTestId('highest-stage')).toHaveText('Best 2');
+    s = await tapUntil(page, (x) => x.stage === stage + 1, 60_000);
+    expect(s.highestStage).toBe(stage + 1);
+    await expect(page.getByTestId('stage')).toHaveText(String(stage + 1));
+    await expect(page.getByTestId('highest-stage')).toHaveText(`Best ${stage + 1}`);
   });
 });
 
