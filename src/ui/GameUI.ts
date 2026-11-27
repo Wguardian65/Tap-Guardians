@@ -333,8 +333,7 @@ export class GameUI implements UiBridge {
       r.nav.append(btn);
     }
 
-    r.hudFold = h('button', { class: 'hud-fold', type: 'button', 'data-testid': 'hud-fold', 'aria-label': 'Hide menu', 'aria-expanded': 'true' }, [icon('chevronDown', 'icon')]);
-    this.bottom = h('footer', { class: 'hud-bottom' }, [r.hudFold, stats, abilityBar, r.panel, r.nav]);
+    this.bottom = h('footer', { class: 'hud-bottom' }, [stats, abilityBar, r.panel, r.nav]);
 
     this.buildGuardianPanel();
     this.buildSettings();
@@ -369,7 +368,9 @@ export class GameUI implements UiBridge {
     });
     r.abilityRow = h('div', { class: 'ability-row' }, buttons);
     r.abilityHint = h('p', { class: 'ability-hint', 'data-testid': 'ability-hint' }, ['Learn abilities in the Guardian tab']);
+    r.hudFold = h('button', { class: 'hud-fold', type: 'button', 'data-testid': 'hud-fold', 'aria-label': 'Hide menu', 'aria-expanded': 'true' }, [icon('chevronDown', 'icon')]);
     const bar = h('div', { class: 'ability-bar', role: 'group', 'aria-label': 'Abilities', 'data-testid': 'ability-bar' }, [
+      r.hudFold,
       h('div', { class: 'mana' }, [h('div', { class: 'mana-track' }, [r.manaFill, r.manaText])]),
       r.abilityRow,
       r.abilityHint,

@@ -688,7 +688,6 @@
   position: absolute;
   left: 50%;
   top: 0;
-  z-index: 3;
   transform: translate(-50%, -100%);
   display: grid;
   place-items: center;
@@ -698,9 +697,10 @@
   border: 1px solid rgba(242, 182, 50, 0.45);
   border-bottom: 0;
   border-radius: 0.8em 0.8em 0 0;
-  background: linear-gradient(180deg, #2a1b42 0%, #170e27 100%);
+  background: rgba(23, 14, 39, 0.82);
   color: #ffe39a;
   cursor: pointer;
+  pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -725,11 +725,11 @@
   display: none;
 }
 
-.hud-bottom--hidden > :not(.hud-fold) {
+.hud-bottom--hidden > :not(.ability-bar),
+.hud-bottom--hidden .ability-bar > :not(.hud-fold) {
   display: none;
 }
 
-.hud-bottom--hidden .hud-fold {
-  transform: translate(-50%, calc(-100% - var(--safe-bottom)));
-  background: rgba(23, 14, 39, 0.82);
+.hud-bottom--hidden .ability-bar {
+  padding-bottom: calc(0.3em + var(--safe-bottom));
 }
