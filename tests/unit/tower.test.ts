@@ -79,7 +79,7 @@ describe('tower floor layout', () => {
       const last = towerFloorDef(mode, TOWER_FLOORS);
       expect(last.finale).toBe(true);
       expect(last.boss).toBe(true);
-      expect(last.monsterId).toBe(TOWER_FINALES[mode].standInMonsterId);
+      expect(last.monsterId).toBe(TOWER_FINALES[mode].monsterId);
     }
     expect(TOWER_FINALES.normal.name).not.toBe(TOWER_FINALES.hard.name);
   });
@@ -282,8 +282,9 @@ describe('the hundredth floor', () => {
       const crystals = game.state.realmCrystals;
       expect(killFloor(game)).toBe(true);
       const paid = game.state.realmCrystals.sub(crystals);
-      expect(paid.eq(BALANCE.tower.crystalsPerFloor[mode] * BALANCE.tower.milestoneMultiplier + BALANCE.tower.finaleCrystals[mode])).toBe(true);
-      expect(game.state.eggs).toBe(eggs + BALANCE.tower.finaleEggs);
+      const rewards = TOWER_FINALES[mode].rewards;
+      expect(paid.eq(BALANCE.tower.crystalsPerFloor[mode] * BALANCE.tower.milestoneMultiplier + rewards.crystals)).toBe(true);
+      expect(game.state.eggs).toBe(eggs + rewards.eggs);
       expect(game.state.towers[mode].best).toBe(TOWER_FLOORS);
       expect(game.state.towers[mode].clears).toBe(1);
 

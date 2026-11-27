@@ -35,7 +35,7 @@ describe('painted monster layouts', () => {
         'plague-knight', 'prism-serpent', 'radiant-elemental', 'rift-demon', 'sand-serpent', 'sandstone-sentinel',
         'scarab-swarm', 'seraph-guard', 'shadow-colossus', 'shard-colossus', 'shardling', 'snow-beast',
         'spire-golem', 'star-hound', 'storm-knight', 'storm-wraith', 'sun-pharaoh', 'tempest-elemental',
-        'thorn-beast', 'thunder-hawk', 'thunder-wyrm', 'tomb-knight', 'void-god', 'void-stalker',
+        'thorn-beast', 'thunder-hawk', 'thunder-wyrm', 'tomb-knight', 'vaelkrath', 'void-god', 'void-stalker',
         ...SPECIAL_IDS,
       ].sort(),
     );

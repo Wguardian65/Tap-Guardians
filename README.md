@@ -59,8 +59,12 @@ once Normal floor 100 falls). Every floor is one enemy from a different realm, f
 with your main Guardian, companions and abilities; the lineup walks all ten realms and then repeats,
 and floor 100 is a finale boss. The first clear of a floor pays Realm Crystals and a permanent damage
 bonus, every tenth floor adds a chest key, and the climb is not saved: run out of time and you simply
-start again from your next floor. Your main run is paused meanwhile. The two finale bosses are
-placeholders until their final design arrives. The Shop sells cosmetic
+start again from your next floor. Your main run is paused meanwhile. The Normal finale is Vaelkrath,
+The Thronebreaker, a three-phase boss with five abilities (King's Wrath, Shattered Dominion, Soul Tax,
+Royal Judgment, Unbroken Will) and a Last Stand below 15% health. Defeating him the first time pays 250
+Realm Crystals, a Royal Guardian Egg, 5 chest keys, the locked mythic Thronebreaker's Crown (never a random
+drop) and the title The Thronebreaker, shown in the Journal, and unlocks Hard. The Hard finale is still a
+placeholder until its design arrives. The Shop sells cosmetic
 slash trails for Realm Crystals. The Lantern Festival (1 December 2026 to 10 January 2027, UTC) doubles
 the chance of special monsters and is the only time its Lantern Arc can be bought.
 
