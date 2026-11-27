@@ -148,7 +148,7 @@ export class TowerPanel {
     const abilities = fight.abilities.map((a) => `${a.name}: ${a.description}`);
     return h('div', { class: 'tower-finale', 'data-testid': `tower-finale-${mode}` }, [
       h('h4', {}, [`Floor ${TOWER_FLOORS}: ${f.name}`]),
-      h('p', { class: 'trial-status' }, [`${f.title}. ${f.lore}`]),
+      h('p', { class: 'trial-status', 'data-testid': `tower-difficulty-${mode}` }, [`Difficulty: ${f.difficulty}. ${f.title}. ${f.lore}`]),
       h('h5', {}, ['Phases']),
       h('ul', { class: 'rebirth-list' }, phases.map((line) => h('li', {}, [line]))),
       h('h5', {}, ['Abilities']),

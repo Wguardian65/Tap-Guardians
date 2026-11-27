@@ -73,12 +73,12 @@ function killFloor(game: GameSimulation): boolean {
   return killed;
 }
 
-describe('The Eternal content', () => {
+describe("Nhal'Zeroth content", () => {
   it('is the Hard finale on floor 100 with its own monster, phases and last stand', () => {
-    expect(HARD.name).toBe('The Eternal');
+    expect(HARD.name).toBe("Nhal'Zeroth");
     expect(HARD.title).toBe('Conqueror of Eternity');
-    expect(HARD.monsterId).toBe('the-eternal');
-    expect(getMonsterDef('the-eternal').isBoss).toBe(true);
+    expect(HARD.monsterId).toBe('nhal-zeroth');
+    expect(getMonsterDef('nhal-zeroth').isBoss).toBe(true);
     expect(HARD.fight!.phases.map((p) => p.name)).toEqual(['The Awakening', 'Beyond Reality', 'The Eternal Hunger', 'Oblivion']);
     expect(HARD.fight!.phases.map((p) => p.startsAt)).toEqual([1, 0.75, 0.5, 0.25]);
     expect(HARD.fight!.lastStand.name).toBe('The End of All Things');
@@ -142,10 +142,10 @@ describe('The Eternal content', () => {
     expect(getExclusiveCosmetic("oblivions-edge")?.kind).toBe('weaponSkin');
   });
 
-  it('uses the Eternal on floor 100 of the Hard Tower and keeps the Normal finale unchanged', () => {
-    expect(towerFloorDef('hard', TOWER_FLOORS).monsterId).toBe('the-eternal');
+  it("uses Nhal'Zeroth on floor 100 of the Hard Tower and Vaelkrath on the Normal Tower", () => {
+    expect(towerFloorDef('hard', TOWER_FLOORS).monsterId).toBe('nhal-zeroth');
     expect(towerFloorDef('normal', TOWER_FLOORS).monsterId).toBe('vaelkrath');
-    expect(TOWER_MODE_DEFS.find((m) => m.id === 'hard')?.summary).toContain('The Eternal');
+    expect(TOWER_MODE_DEFS.find((m) => m.id === 'hard')?.summary).toContain("Nhal'Zeroth");
   });
 });
 

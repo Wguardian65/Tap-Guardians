@@ -25,7 +25,7 @@ export const TOWER_MODE_DEFS: TowerModeDef[] = [
   {
     id: 'hard',
     name: 'Hard Tower',
-    summary: 'The same climb at a far deadlier pace, with richer rewards. The hundredth floor holds The Eternal.',
+    summary: "The same climb at a far deadlier pace, with richer rewards. The hundredth floor holds Nhal'Zeroth.",
   },
 ];
 
@@ -108,8 +108,11 @@ export interface TowerFinaleDef {
   name: string;
   title: string;
   lore: string;
+  /** Difficulty label shown on the finale card. */
+  difficulty: string;
   monsterId: string;
   realmId: string;
+  /** Finale health as a multiple of the health of floor 99's monster in the same mode. */
   hpMultiplier: number;
   seconds: number;
   rewards: TowerFinaleRewards;
@@ -190,8 +193,9 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
     lore: 'It crowned itself on the ruins of the Citadel and has never once knelt. Every king who sat that throne is still inside it.',
     monsterId: 'vaelkrath',
     realmId: 'celestial-citadel',
-    hpMultiplier: 3,
-    seconds: 90,
+    difficulty: 'Very Hard',
+    hpMultiplier: 5,
+    seconds: 120,
     rewards: {
       crystals: 250,
       eggs: 1,
@@ -203,15 +207,15 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
     fight: {
       phases: [
         {
-          name: 'The Fallen King', startsAt: 1, castSeconds: 9,
+          name: 'The Fallen King', startsAt: 1, castSeconds: 15,
           description: 'Standard combat with occasional debuffs.',
         },
         {
-          name: 'The Shattered Throne', startsAt: 0.7, castSeconds: 7,
+          name: 'The Shattered Throne', startsAt: 0.7, castSeconds: 12.5,
           description: 'Shield crystals and mana drains.',
         },
         {
-          name: 'Wrath of the King', startsAt: 0.3, castSeconds: 5,
+          name: 'Wrath of the King', startsAt: 0.3, castSeconds: 10,
           description: 'Faster abilities, glowing armor and an increasingly unstable battlefield.',
         },
       ],
@@ -224,13 +228,14 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
   },
   hard: {
     mode: 'hard',
-    name: 'The Eternal',
+    name: "Nhal'Zeroth",
     title: 'Conqueror of Eternity',
     lore: 'It was here before the first star and will be here after the last. Nothing it has faced has finished it.',
-    monsterId: 'the-eternal',
+    difficulty: 'Extreme',
+    monsterId: 'nhal-zeroth',
     realmId: REALMS[5].id,
-    hpMultiplier: 4,
-    seconds: 120,
+    hpMultiplier: 12,
+    seconds: 180,
     rewards: {
       crystals: 750,
       eggs: 1,
@@ -243,19 +248,19 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
     fight: {
       phases: [
         {
-          name: 'The Awakening', startsAt: 1, castSeconds: 8,
+          name: 'The Awakening', startsAt: 1, castSeconds: 12,
           description: 'Cosmic attacks and damage reductions.',
         },
         {
-          name: 'Beyond Reality', startsAt: 0.75, castSeconds: 7,
+          name: 'Beyond Reality', startsAt: 0.75, castSeconds: 10,
           description: 'Introduces cosmic seals and summoned entities.',
         },
         {
-          name: 'The Eternal Hunger', startsAt: 0.5, castSeconds: 5.5,
+          name: 'The Eternal Hunger', startsAt: 0.5, castSeconds: 8.5,
           description: 'Introduces familiar banishment and temporal prison.',
         },
         {
-          name: 'Oblivion', startsAt: 0.25, castSeconds: 4,
+          name: 'Oblivion', startsAt: 0.25, castSeconds: 7,
           description: 'The battlefield fractures, the boss becomes increasingly aggressive and activates Eternal Rebirth upon defeat.',
         },
       ],

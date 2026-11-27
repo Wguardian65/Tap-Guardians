@@ -333,7 +333,7 @@ export const MONSTERS: MonsterDef[] = [
   }),
   // Placeholder art: drawn in code until the Hard Tower boss sheet is supplied.
   boss({
-    id: 'the-eternal', name: 'The Eternal', realmId: 'celestial-citadel', archetype: 'wraith',
+    id: 'nhal-zeroth', name: "Nhal'Zeroth", realmId: 'celestial-citadel', archetype: 'wraith',
     palette: { primary: '#120a24', secondary: '#4a2a8a', dark: '#05030b', accent: '#c9a8ff', eye: '#ffffff' },
     features: ['wings', 'crown'], scale: 1.5,
     lore: 'It was here before the first star and will be here after the last. Nothing it has faced has finished it.',

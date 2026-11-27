@@ -894,8 +894,8 @@ export class GameUI implements UiBridge {
       const noun = BARRIER_NOUN[kind];
       this.toast(remaining > 0 ? `A ${noun} breaks. ${remaining} left.` : `The last ${noun} breaks. The boss is open.`, 'good');
     });
-    ev.on('bossRebirth', ({ share }) => {
-      this.banner('Eternal Rebirth', `The Eternal rises again with ${Math.round(share * 100)}% of its health.`, 'boss');
+    ev.on('bossRebirth', ({ monster, share }) => {
+      this.banner('Eternal Rebirth', `${monster.name} rises again with ${Math.round(share * 100)}% of its health.`, 'boss');
     });
     ev.on('bossBanished', ({ familiarId, seconds }) => {
       const name = FAMILIARS.find((f) => f.id === familiarId)?.name ?? 'A familiar';

@@ -121,10 +121,10 @@ describe('phases and cadence', () => {
   });
 
   it('casts faster in later phases and faster again below 15% health', () => {
-    expect(castInterval(def, 0, 0.9)).toBe(9);
-    expect(castInterval(def, 1, 0.5)).toBe(7);
-    expect(castInterval(def, 2, 0.5)).toBe(5);
-    expect(castInterval(def, 2, 0.1)).toBeCloseTo(4, 10);
+    expect(castInterval(def, 0, 0.9)).toBe(15);
+    expect(castInterval(def, 1, 0.5)).toBe(12.5);
+    expect(castInterval(def, 2, 0.5)).toBe(10);
+    expect(castInterval(def, 2, 0.1)).toBeCloseTo(8, 10);
   });
 
   it('only offers abilities from the phase they unlock in, and not spent ones', () => {

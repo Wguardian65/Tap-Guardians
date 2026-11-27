@@ -1355,9 +1355,9 @@ export class GameSimulation {
 
   towerFloorHp(mode: TowerMode, floor: number): Decimal {
     const def = towerFloorDef(mode, floor);
+    if (def.finale) return this.towerFloorHp(mode, TOWER_FLOORS - 1).mul(TOWER_FINALES[mode].hpMultiplier).ceil().max(1);
     let hp = monsterHp(this.towerFloorStage(mode, floor), this.cfg);
     if (def.boss) hp = hp.mul(this.cfg.monster.bossHpMultiplier);
-    if (def.finale) hp = hp.mul(TOWER_FINALES[mode].hpMultiplier);
     return hp.ceil().max(1);
   }
 

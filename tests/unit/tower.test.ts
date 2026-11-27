@@ -331,3 +331,37 @@ describe('fuzz: a climb never leaves the battlefield untappable', () => {
     expect(problems).toEqual([]);
   });
 });
+
+describe('finale balance', () => {
+  const SHEET = {
+    normal: { hpMultiplier: 5, seconds: 120, phases: 3, castSeconds: [10, 15], abilities: 6, difficulty: 'Very Hard' },
+    hard: { hpMultiplier: 12, seconds: 180, phases: 4, castSeconds: [7, 12], abilities: 8, difficulty: 'Extreme' },
+  } as const;
+
+  for (const mode of TOWER_MODES) {
+    const sheet = SHEET[mode];
+
+    it(`${mode}: finale health is the floor 99 monster's health times the sheet multiple`, () => {
+      const game = sim();
+      expect(TOWER_FINALES[mode].hpMultiplier).toBe(sheet.hpMultiplier);
+      expect(game.towerFloorHp(mode, TOWER_FLOORS).eq(game.towerFloorHp(mode, TOWER_FLOORS - 1).mul(sheet.hpMultiplier))).toBe(true);
+    });
+
+    it(`${mode}: time limit, phases, cooldown range, unique abilities and difficulty match the sheet`, () => {
+      const f = TOWER_FINALES[mode];
+      const fight = f.fight!;
+      expect(f.seconds).toBe(sheet.seconds);
+      expect(fight.phases).toHaveLength(sheet.phases);
+      const casts = fight.phases.map((p) => p.castSeconds);
+      expect(Math.max(...casts)).toBe(sheet.castSeconds[1]);
+      expect(Math.min(...casts)).toBe(sheet.castSeconds[0]);
+      expect(fight.abilities.length + 1).toBe(sheet.abilities);
+      expect(f.difficulty).toBe(sheet.difficulty);
+    });
+  }
+
+  it('both finales keep exclusive rewards', () => {
+    expect(TOWER_FINALES.normal.rewards.artifact?.baseId).toBe('thronebreaker-crown');
+    expect(TOWER_FINALES.hard.rewards.cosmetics).toHaveLength(3);
+  });
+});
