@@ -725,11 +725,14 @@
   display: none;
 }
 
-.hud-bottom--hidden > :not(.ability-bar),
-.hud-bottom--hidden .ability-bar > :not(.hud-fold) {
+.hud-bottom--hidden > :not(.ability-bar) {
+  display: none;
+}
+
+.hud-bottom--hidden .ability-hint {
   display: none;
 }
 
 .hud-bottom--hidden .ability-bar {
-  padding-bottom: calc(0.3em + var(--safe-bottom));
+  padding-bottom: calc(0.5em + var(--safe-bottom));
 }

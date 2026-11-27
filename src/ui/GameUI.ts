@@ -180,7 +180,7 @@ export class GameUI implements UiBridge {
     const shellRect = this.shell.getBoundingClientRect();
     const topRect = this.top.getBoundingClientRect();
     const bottomRect = this.bottom.getBoundingClientRect();
-    const abilityTop = this.refs.abilityBar && !this.hudHidden ? this.refs.abilityBar.getBoundingClientRect().top : bottomRect.top;
+    const abilityTop = this.refs.abilityBar ? this.refs.abilityBar.getBoundingClientRect().top : bottomRect.top;
     const goldRect = this.refs.goldIcon.getBoundingClientRect();
     return {
       shellWidth: shellRect.width,

@@ -6,8 +6,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 ### Added
 
-- A small arrow above the bottom menu hides the stats, abilities, panel and tabs so only the battlefield shows. The
-  arrow stays at the bottom edge; tap it again to bring the menu back. Tapping the monster works either way.
+- A small arrow above the bottom menu hides the stats, panel and tabs so mostly the battlefield shows. The mana
+  bar and abilities stay at the bottom edge so they can still be cast, and the arrow brings the menu back. Tapping the
+  monster works either way.
 
 ### Fixed
 
