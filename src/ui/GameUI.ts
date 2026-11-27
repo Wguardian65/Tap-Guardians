@@ -129,6 +129,7 @@ export class GameUI implements UiBridge {
   private portraitFor = '';
   private activeTab = 'guardian';
   private panelExpanded = false;
+  private hudHidden = false;
   private bannerTimer: number | null = null;
   private lastFrame = 0;
   private hpPercent = -1;
@@ -179,7 +180,7 @@ export class GameUI implements UiBridge {
     const shellRect = this.shell.getBoundingClientRect();
     const topRect = this.top.getBoundingClientRect();
     const bottomRect = this.bottom.getBoundingClientRect();
-    const abilityTop = this.refs.abilityBar ? this.refs.abilityBar.getBoundingClientRect().top : bottomRect.top;
+    const abilityTop = this.refs.abilityBar && !this.hudHidden ? this.refs.abilityBar.getBoundingClientRect().top : bottomRect.top;
     const goldRect = this.refs.goldIcon.getBoundingClientRect();
     return {
       shellWidth: shellRect.width,
@@ -332,7 +333,8 @@ export class GameUI implements UiBridge {
       r.nav.append(btn);
     }
 
-    this.bottom = h('footer', { class: 'hud-bottom' }, [stats, abilityBar, r.panel, r.nav]);
+    r.hudFold = h('button', { class: 'hud-fold', type: 'button', 'data-testid': 'hud-fold', 'aria-label': 'Hide menu', 'aria-expanded': 'true' }, [icon('chevronDown', 'icon')]);
+    this.bottom = h('footer', { class: 'hud-bottom' }, [r.hudFold, stats, abilityBar, r.panel, r.nav]);
 
     this.buildGuardianPanel();
     this.buildSettings();
@@ -778,6 +780,10 @@ export class GameUI implements UiBridge {
       c.audio.play('ui');
     });
     r.panelToggle.addEventListener('click', () => this.setExpanded(!this.panelExpanded));
+    r.hudFold.addEventListener('click', () => {
+      this.setHudHidden(!this.hudHidden);
+      c.audio.play('ui');
+    });
 
     r.settingsBtn.addEventListener('click', () => this.openSettings());
     r.closeSettings.addEventListener('click', () => this.closeSettings());
@@ -935,6 +941,16 @@ export class GameUI implements UiBridge {
     const el = h('span', { class: 'gold-float', 'aria-hidden': 'true' }, [`+${this.fmt(amount)}`]);
     this.refs.goldPill.append(el);
     el.addEventListener('animationend', () => el.remove());
+  }
+
+  private setHudHidden(hidden: boolean): void {
+    this.hudHidden = hidden;
+    setClass(this.bottom, 'hud-bottom--hidden', hidden);
+    const fold = this.refs.hudFold;
+    fold.setAttribute('aria-expanded', String(!hidden));
+    fold.setAttribute('aria-label', hidden ? 'Show menu' : 'Hide menu');
+    fold.replaceChildren(icon(hidden ? 'chevronUp' : 'chevronDown', 'icon'));
+    this.notifyLayout();
   }
 
   private setExpanded(on: boolean): void {

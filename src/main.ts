@@ -130,8 +130,8 @@ async function start(): Promise<void> {
     if (next.width === metrics.width && next.height === metrics.height && next.dpr === metrics.dpr) return;
     metrics = next;
     game.registry.set('renderScale', metrics.renderScale);
-    game.scale.setZoom(1 / metrics.dpr);
     game.scale.resize(metrics.width, metrics.height);
+    game.scale.setZoom(1 / metrics.dpr);
   };
   window.addEventListener('resize', resize);
   window.visualViewport?.addEventListener('resize', resize);

@@ -2,6 +2,17 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.31.0] — 2026-11-27 — Battlefield view
+
+### Added
+
+- A small arrow above the bottom menu hides the stats, abilities, panel and tabs so only the battlefield shows. The
+  arrow stays at the bottom edge; tap it again to bring the menu back. Tapping the monster works either way.
+
+### Fixed
+
+- Lowering the render density on a slow device could leave the canvas stretched past the screen.
+
 ## [0.30.0] — 2026-11-27 — Familiars retire, companions step up
 
 ### Removed

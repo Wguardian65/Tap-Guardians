@@ -681,3 +681,55 @@
   max-width: 28em;
   max-height: 72%;
 }
+
+/* ---------------------------------------------------------------- Hide the bottom menu */
+
+.hud-fold {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 3;
+  transform: translate(-50%, -100%);
+  display: grid;
+  place-items: center;
+  width: 3.6em;
+  height: 1.7em;
+  padding: 0;
+  border: 1px solid rgba(242, 182, 50, 0.45);
+  border-bottom: 0;
+  border-radius: 0.8em 0.8em 0 0;
+  background: linear-gradient(180deg, #2a1b42 0%, #170e27 100%);
+  color: #ffe39a;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hud-fold .icon {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.hud-fold:focus-visible {
+  outline: 2px solid #ffe39a;
+  outline-offset: 1px;
+}
+
+.hud-bottom--hidden {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.hud-bottom--hidden::before {
+  display: none;
+}
+
+.hud-bottom--hidden > :not(.hud-fold) {
+  display: none;
+}
+
+.hud-bottom--hidden .hud-fold {
+  transform: translate(-50%, calc(-100% - var(--safe-bottom)));
+  background: rgba(23, 14, 39, 0.82);
+}
