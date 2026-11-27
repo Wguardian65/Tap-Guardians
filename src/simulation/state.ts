@@ -88,6 +88,24 @@ export interface MonsterState {
   tower?: { mode: TowerMode; floor: number; finale: boolean };
   /** Drawn as an Ascendant: Realm Guardians and the Tower finales. */
   ascendant?: boolean;
+  /** Live state of a finale's mechanics. Not saved: a fight never survives a reload. */
+  fight?: BossFightState;
+}
+
+export interface BossFightState {
+  phase: number;
+  castTimer: number;
+  lastCast: string | null;
+  wrathTimer: number;
+  wrathMultiplier: number;
+  judgmentTimer: number;
+  judgmentMultiplier: number;
+  crystals: number;
+  crystalHits: number;
+  hitsPerCrystal: number;
+  shield: Decimal;
+  shieldUsed: boolean;
+  lastStand: boolean;
 }
 
 export interface BossState {
@@ -243,6 +261,8 @@ export interface GameState {
   tower: ActiveTower | null;
   towers: Record<TowerMode, TowerRecord>;
   lastTower: TowerResult | null;
+  /** Titles earned from boss fights, by id. Kept across Rebirth. */
+  titles: string[];
   cosmetics: Cosmetics;
   monster: MonsterState | null;
   boss: BossState;
@@ -311,6 +331,7 @@ export function createInitialState(now = Date.now()): GameState {
     tower: null,
     towers: { normal: emptyTowerRecord(), hard: emptyTowerRecord() },
     lastTower: null,
+    titles: [],
     cosmetics: { owned: [DEFAULT_SLASH_TRAIL], equippedTrail: DEFAULT_SLASH_TRAIL },
     monster: null,
     boss: { active: false, timeLeft: 0, duration: 0 },

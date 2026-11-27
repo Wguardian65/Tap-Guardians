@@ -64,6 +64,8 @@ export interface ItemBase {
   slot: Slot;
   setId: string | null;
   lore: string;
+  /** Granted by a special reward only, never rolled as a random drop. */
+  reward?: boolean;
 }
 
 export const ITEM_BASES: ItemBase[] = [
@@ -88,6 +90,7 @@ export const ITEM_BASES: ItemBase[] = [
   { id: 'void-rift', name: 'Void Rift Trail', slot: 'attackEffect', setId: null, lore: 'Each swing tears a hairline of starless dark.' },
   { id: 'ember-brand', name: 'Emberlord Brand', slot: 'weapon', setId: 'emberlord', lore: 'The blade is always warm, even in the rain.' },
   { id: 'ember-crown', name: 'Emberlord Crown', slot: 'helmet', setId: 'emberlord', lore: 'Three flames rest on the brow and never flicker.' },
+  { id: 'thronebreaker-crown', name: "Thronebreaker's Crown", slot: 'helmet', setId: null, reward: true, lore: 'Taken from the brow of Vaelkrath. Its iron still remembers the weight of every king it broke.' },
   { id: 'ember-cuirass', name: 'Emberlord Cuirass', slot: 'armor', setId: 'emberlord', lore: 'Scorched plates that cool only when the lord rests.' },
   { id: 'star-edge', name: 'Starweave Edge', slot: 'weapon', setId: 'starweave', lore: 'A thin blade that hums with the sound of distant stars.' },
   { id: 'star-halo', name: 'Starweave Halo', slot: 'aura', setId: 'starweave', lore: 'Tiny points of light circle the wearer like a slow constellation.' },

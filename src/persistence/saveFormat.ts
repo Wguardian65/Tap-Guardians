@@ -10,6 +10,7 @@ import { isCharacterId } from '../content/characters';
 import { DEFAULT_SLASH_TRAIL, getSlashTrail } from '../content/cosmetics';
 import { TOWER_FLOORS, TOWER_MODES, type TowerMode } from '../content/tower';
 import { ACHIEVEMENTS } from '../content/achievements';
+import { getTitleDef } from '../content/titles';
 import { COMPANIONS } from '../content/companions';
 import { MAX_SHOWN_COMPANIONS } from '../systems/companions';
 import { getItemBase, RARITIES, SLOTS, type Slot } from '../content/equipment';
@@ -34,7 +35,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -76,6 +77,7 @@ export interface SaveDataV8 extends SaveRunFields {
   quests: { daily: SaveQuestPeriod; weekly: SaveQuestPeriod };
   towers: Record<TowerMode, TowerRecord>;
   lastTower: TowerResult | null;
+  titles: string[];
   cosmetics: Cosmetics;
   stats: {
     taps: number;
@@ -162,6 +164,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
       hard: { ...state.towers.hard },
     },
     lastTower: state.lastTower ? { ...state.lastTower } : null,
+    titles: [...state.titles],
     cosmetics: {
       owned: [...state.cosmetics.owned],
       equippedTrail: state.cosmetics.equippedTrail,
@@ -394,6 +397,8 @@ export const MIGRATIONS: Record<number, Migration> = {
     const out: Record<string, unknown> = isObj(trial) && isObj(trial.main) ? { ...rest, ...trial.main } : rest;
     return { ...out, towers: { normal: { best: 0, clears: 0, attempts: 0 }, hard: { best: 0, clears: 0, attempts: 0 } }, lastTower: null };
   },
+  /** Boss titles were added. Nobody has earned one yet. */
+  13: (data) => ({ ...data, titles: [] }),
 };
 
 const LEGACY_ABILITY_IDS = ['rally-cry', 'keen-eye', 'frenzy', 'treasure-sense'];
@@ -664,6 +669,16 @@ function decodeTowers(raw: unknown): Record<TowerMode, TowerRecord> {
   return { normal: record(raw.normal, 'towers.normal'), hard: record(raw.hard, 'towers.hard') };
 }
 
+function decodeTitles(raw: unknown): string[] {
+  if (!Array.isArray(raw)) throw new SaveError('Invalid titles');
+  const out: string[] = [];
+  for (const id of raw) {
+    if (typeof id !== 'string' || !getTitleDef(id)) throw new SaveError(`Unknown title ${String(id)}`);
+    if (!out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
 function decodeLastTower(raw: unknown): TowerResult | null {
   if (raw === null || raw === undefined) return null;
   if (!isObj(raw)) throw new SaveError('Invalid lastTower');
@@ -748,6 +763,7 @@ export function decodeSave(
   state.tower = null;
   state.towers = decodeTowers(data.towers);
   state.lastTower = decodeLastTower(data.lastTower);
+  state.titles = decodeTitles(data.titles);
   state.cosmetics = decodeCosmetics(data.cosmetics);
   state.stats = {
     ...emptyStats(),

@@ -20,7 +20,7 @@ export const TOWER_MODE_DEFS: TowerModeDef[] = [
   {
     id: 'normal',
     name: 'Normal Tower',
-    summary: 'One hundred floors, one enemy each, drawn from every realm. The hundredth floor holds the Tower Warden.',
+    summary: 'One hundred floors, one enemy each, drawn from every realm. The hundredth floor holds Vaelkrath, The Thronebreaker.',
   },
   {
     id: 'hard',
@@ -33,52 +33,146 @@ export function getTowerModeDef(id: string): TowerModeDef | undefined {
   return TOWER_MODE_DEFS.find((m) => m.id === id);
 }
 
+export type BossAbilityKind =
+  | 'kings-wrath'
+  | 'royal-judgment'
+  | 'unbroken-will'
+  | 'shattered-dominion'
+  | 'soul-tax';
+
+interface BossAbilityBase {
+  kind: BossAbilityKind;
+  name: string;
+  description: string;
+  /** Earliest phase index in which the boss may cast this ability. */
+  fromPhase: number;
+}
+
+export type TowerBossAbility =
+  | (BossAbilityBase & { kind: 'kings-wrath'; seconds: number; multiplier: number })
+  | (BossAbilityBase & { kind: 'royal-judgment'; seconds: number; multiplier: number })
+  | (BossAbilityBase & { kind: 'unbroken-will'; shareOfMaxHp: number })
+  | (BossAbilityBase & { kind: 'shattered-dominion'; crystals: number; hitsPerCrystal: number })
+  | (BossAbilityBase & { kind: 'soul-tax'; manaShare: number });
+
+export interface BossPhaseDef {
+  name: string;
+  description: string;
+  /** The phase begins once the boss is at or below this share of its maximum health. */
+  startsAt: number;
+  /** Seconds between casts while the boss is in this phase. */
+  castSeconds: number;
+}
+
+export interface BossFightDef {
+  phases: BossPhaseDef[];
+  lastStand: { startsAt: number; frequencyMultiplier: number; description: string };
+  abilities: TowerBossAbility[];
+}
+
+export interface TowerFinaleRewards {
+  crystals: number;
+  eggs: number;
+  keys: number;
+  artifact: { baseId: string; rarity: string } | null;
+  title: string | null;
+}
+
 /**
- * The hundredth floor of each mode. Each is a special fight with its own name, story and abilities.
- * `abilities` is the hook for those fight mechanics; `stand-in` art reuses an existing monster until
- * the final boss is designed.
+ * The hundredth floor of each mode. Each is a special fight with its own name, story, abilities and
+ * rewards. A finale without `fight` is a plain boss fight until its mechanics are designed.
  */
 export interface TowerFinaleDef {
   mode: TowerMode;
   name: string;
   title: string;
   lore: string;
-  /** Existing monster whose art the boss wears for now. */
-  standInMonsterId: string;
+  monsterId: string;
+  realmId: string;
   hpMultiplier: number;
   seconds: number;
-  abilities: TowerBossAbility[];
-  placeholder: boolean;
+  rewards: TowerFinaleRewards;
+  fight: BossFightDef | null;
 }
 
-export interface TowerBossAbility {
-  id: string;
-  name: string;
-  description: string;
-}
+const VAELKRATH_ABILITIES: TowerBossAbility[] = [
+  {
+    kind: 'kings-wrath', name: "King's Wrath", fromPhase: 0,
+    description: "Temporarily reduces player tap damage by 25%.",
+    seconds: 8, multiplier: 0.75,
+  },
+  {
+    kind: 'royal-judgment', name: 'Royal Judgment', fromPhase: 0,
+    description: 'Temporarily reduces companion damage by 30%.',
+    seconds: 8, multiplier: 0.7,
+  },
+  {
+    kind: 'unbroken-will', name: 'Unbroken Will', fromPhase: 0,
+    description: 'Gains a shield equal to 5% of his maximum health once per battle.',
+    shareOfMaxHp: 0.05,
+  },
+  {
+    kind: 'shattered-dominion', name: 'Shattered Dominion', fromPhase: 1,
+    description: 'Summons three floating crystals that must be destroyed before the boss can take damage again.',
+    crystals: 3, hitsPerCrystal: 4,
+  },
+  {
+    kind: 'soul-tax', name: 'Soul Tax', fromPhase: 1,
+    description: "Drains 20% of the player's current mana.",
+    manaShare: 0.2,
+  },
+];
 
 export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
   normal: {
     mode: 'normal',
-    name: 'The Tower Warden',
-    title: 'Keeper of the hundredth floor',
-    lore: 'It has stood at the summit since before the first realm fell, and no one has ever passed it.',
-    standInMonsterId: REALMS[9].boss,
+    name: 'Vaelkrath',
+    title: 'The Thronebreaker',
+    lore: 'It crowned itself on the ruins of the Citadel and has never once knelt. Every king who sat that throne is still inside it.',
+    monsterId: 'vaelkrath',
+    realmId: 'celestial-citadel',
     hpMultiplier: 3,
     seconds: 90,
-    abilities: [],
-    placeholder: true,
+    rewards: {
+      crystals: 250,
+      eggs: 1,
+      keys: 5,
+      artifact: { baseId: 'thronebreaker-crown', rarity: 'mythic' },
+      title: 'the-thronebreaker',
+    },
+    fight: {
+      phases: [
+        {
+          name: 'The Fallen King', startsAt: 1, castSeconds: 9,
+          description: 'Standard combat with occasional debuffs.',
+        },
+        {
+          name: 'The Shattered Throne', startsAt: 0.7, castSeconds: 7,
+          description: 'Shield crystals and mana drains.',
+        },
+        {
+          name: 'Wrath of the King', startsAt: 0.3, castSeconds: 5,
+          description: 'Faster abilities, glowing armor and an increasingly unstable battlefield.',
+        },
+      ],
+      lastStand: {
+        startsAt: 0.15, frequencyMultiplier: 1.25,
+        description: 'Below 15% health, ability frequency increases by 25%.',
+      },
+      abilities: VAELKRATH_ABILITIES,
+    },
   },
   hard: {
     mode: 'hard',
     name: 'The Tower Sovereign',
     title: 'Ruler of the hundredth floor',
     lore: 'The Warden only guards the way. The Sovereign owns everything above it.',
-    standInMonsterId: REALMS[5].boss,
+    monsterId: REALMS[5].boss,
+    realmId: REALMS[5].id,
     hpMultiplier: 4,
     seconds: 120,
-    abilities: [],
-    placeholder: true,
+    rewards: { crystals: 250, eggs: 2, keys: 1, artifact: null, title: null },
+    fight: null,
   },
 };
 
@@ -104,11 +198,10 @@ export function towerFloorDef(mode: TowerMode, floor: number): TowerFloorDef {
   const f = Math.max(1, Math.min(TOWER_FLOORS, Math.floor(floor)));
   if (f === TOWER_FINALE_FLOOR) {
     const finale = TOWER_FINALES[mode];
-    const stand = REALMS.find((r) => r.boss === finale.standInMonsterId);
     return {
       floor: f,
-      monsterId: finale.standInMonsterId,
-      realmId: stand?.id ?? REALMS[REALMS.length - 1].id,
+      monsterId: finale.monsterId,
+      realmId: finale.realmId,
       boss: true,
       finale: true,
       milestone: true,

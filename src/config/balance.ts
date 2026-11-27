@@ -181,9 +181,6 @@ export interface BalanceConfig {
     /** Realm Crystals for the first clear of a floor. Every tenth floor pays milestoneMultiplier times as much. */
     crystalsPerFloor: Record<'normal' | 'hard', number>;
     milestoneMultiplier: number;
-    /** Extra Realm Crystals and boss eggs for the first defeat of the hundredth floor. */
-    finaleCrystals: Record<'normal' | 'hard', number>;
-    finaleEggs: number;
     /** Lowest chest key tier a milestone floor can pay on its first clear. */
     milestoneKeyMinTier: Record<'normal' | 'hard', number>;
     /** Permanent all-damage bonus for every floor cleared, per mode. */
@@ -336,8 +333,6 @@ export const BALANCE: BalanceConfig = {
     goldShare: 0.5,
     crystalsPerFloor: { normal: 1, hard: 2 },
     milestoneMultiplier: 5,
-    finaleCrystals: { normal: 100, hard: 250 },
-    finaleEggs: 2,
     milestoneKeyMinTier: { normal: 0, hard: 1 },
     damagePerFloor: { normal: 0.005, hard: 0.01 },
   },

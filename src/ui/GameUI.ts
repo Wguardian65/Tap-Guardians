@@ -8,7 +8,7 @@ import { formatDuration, formatNumber, formatPercent, type Notation } from '../c
 import { BUY_MODES, isRealmGuardianStage, type BuyMode } from '../economy/formulas';
 import type { GameController } from '../game/GameController';
 import type { OfflineReport } from '../simulation/GameSimulation';
-import type { Settings } from '../simulation/state';
+import type { MonsterState, Settings } from '../simulation/state';
 import { MUSIC_STYLES, VOICINGS, isMusicStyleId, isMusicTrackId } from '../audio/musicStyles';
 import { RECORDINGS, RECORDING_IDS, isRecordingId, type RecordingId } from '../audio/recordings';
 import { SONGS, SONG_IDS, isSongId, type SongId } from '../audio/songs';
@@ -37,6 +37,7 @@ import { formatBonus, STAT_INFO } from '../content/stats';
 import { itemName } from '../systems/equipment';
 import type { Item } from '../simulation/state';
 import { TOWER_FLOORS, TOWER_FINALES, getTowerModeDef } from '../content/tower';
+import { getTitleDef } from '../content/titles';
 import type { BannerKind, UiBridge, UiLayout } from './UiBridge';
 
 interface TabDef {
@@ -275,6 +276,7 @@ export class GameUI implements UiBridge {
       r.hpText,
     ]);
 
+    r.fightStatus = h('div', { class: 'fight-status hidden', 'data-testid': 'boss-fight-status' });
     r.pips = h('div', { class: 'pips', 'data-testid': 'monster-pips' });
     for (let i = 0; i < BALANCE.stage.monstersPerStage; i++) r.pips.append(h('i'));
     r.progressLabel = h('span', { class: 'progress-label', 'data-testid': 'progress-label' });
@@ -294,6 +296,7 @@ export class GameUI implements UiBridge {
       r.trialPill,
       h('div', { class: 'monster-row' }, [r.bossTag, r.monsterName]),
       r.hpBar,
+      r.fightStatus,
       h('div', { class: 'progress-row' }, [h('div', { class: 'progress-main' }, [r.pips, r.timer, r.progressLabel]), r.bossBtn]),
     ]);
 
@@ -881,6 +884,16 @@ export class GameUI implements UiBridge {
     ev.on('towerStarted', ({ mode, floor }) => {
       this.banner(getTowerModeDef(mode)?.name ?? 'Tower', `Floor ${floor}. Your main run waits until you leave.`, 'realm');
     });
+    ev.on('bossPhase', ({ name, description }) => this.banner(name, description, 'boss'));
+    ev.on('bossLastStand', ({ description }) => this.banner('Last Stand', description, 'fail'));
+    ev.on('bossAbility', ({ ability }) => this.toast(`${ability.name}: ${ability.description}`, 'warn'));
+    ev.on('bossCrystalShattered', ({ remaining }) => {
+      this.toast(remaining > 0 ? `A crystal shatters. ${remaining} left.` : 'The last crystal shatters. The boss is open.', 'good');
+    });
+    ev.on('titleEarned', ({ id }) => {
+      const name = getTitleDef(id)?.name ?? id;
+      this.banner('Title earned', name, 'realm');
+    });
     ev.on('towerFloorCleared', ({ floor, first, crystals }) => {
       if (first && crystals > 0) this.toast(`Floor ${floor} cleared for the first time: +${crystals} Realm Crystals.`, 'good');
     });
@@ -1176,9 +1189,25 @@ export class GameUI implements UiBridge {
     setClass(r.bossBtn, 'hidden', mode === 'none');
   }
 
+  private refreshFight(m: MonsterState | null): void {
+    const r = this.refs;
+    const fight = m?.fight;
+    const finale = m?.tower?.finale ? TOWER_FINALES[m.tower.mode].fight : null;
+    setClass(r.fightStatus, 'hidden', !fight || !finale);
+    if (!fight || !finale) return;
+    const parts = [`Phase ${fight.phase + 1}: ${finale.phases[fight.phase].name}`];
+    if (fight.crystals > 0) parts.push(`${fight.crystals} ${fight.crystals === 1 ? 'crystal' : 'crystals'} (${fight.hitsPerCrystal - fight.crystalHits} hits to shatter)`);
+    if (fight.shield.gt(0)) parts.push(`Shield ${this.fmt(fight.shield.ceil())}`);
+    if (fight.wrathTimer > 0) parts.push(`King's Wrath ${Math.ceil(fight.wrathTimer)}s`);
+    if (fight.judgmentTimer > 0) parts.push(`Royal Judgment ${Math.ceil(fight.judgmentTimer)}s`);
+    if (fight.lastStand) parts.push('Last Stand');
+    setText(r.fightStatus, parts.join(' · '));
+  }
+
   private refreshMonster(): void {
     const r = this.refs;
     const m = this.controller.sim.state.monster;
+    this.refreshFight(m);
     if (!m) {
       setText(r.monsterName, '');
       setClass(r.bossTag, 'hidden', true);

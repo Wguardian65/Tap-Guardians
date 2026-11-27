@@ -12,7 +12,7 @@ import { RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
 import { availableCharacters, getCharacter } from '../content/characters';
 import { getSlashTrail } from '../content/cosmetics';
 import { activeSeason } from '../content/seasons';
-import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, type TowerMode } from '../content/tower';
+import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, type TowerBossAbility, type TowerMode } from '../content/tower';
 import { getMonsterDef } from '../content/monsters';
 import { realmForStage, realmIndexForStage } from '../content/realms';
 import type { RealmDef } from '../content/types';
@@ -42,6 +42,7 @@ import {
   skillPointsSpent,
 } from '../systems/progression';
 import { createItem, rollChestRarity, rollKeyTier, sellValue } from '../systems/equipment';
+import { castInterval, createBossFight, phaseIndexFor, pickAbility } from './bossFight';
 import { CHEST_TIERS } from '../content/chests';
 import {
   abilityGoldMultiplier,
@@ -57,6 +58,7 @@ import {
   emptyQuestPeriod,
   type AbilityRuntime,
   type GameState,
+  type BossFightState,
   type Item,
   type MonsterState,
   type TowerResult,
@@ -102,6 +104,12 @@ export interface SimEvents {
   towerStarted: { mode: TowerMode; floor: number };
   towerFloorCleared: { mode: TowerMode; floor: number; first: boolean; crystals: number };
   towerEnded: TowerResult;
+  bossPhase: { monster: MonsterState; index: number; name: string; description: string };
+  bossAbility: { monster: MonsterState; ability: TowerBossAbility; phase: number };
+  bossLastStand: { monster: MonsterState; description: string };
+  bossBlocked: { monster: MonsterState; source: 'crystal' | 'shield'; amount: Decimal };
+  bossCrystalShattered: { monster: MonsterState; remaining: number };
+  titleEarned: { id: string };
   questCompleted: { id: string; period: QuestPeriodId };
   achievementUnlocked: { id: string };
   bossStarted: { monster: MonsterState; duration: number };
@@ -302,6 +310,7 @@ export class GameSimulation {
         m.phaseTimer = 0;
       }
     } else if (m.phase === 'alive') {
+      if (m.fight) this.tickBossFight(m, dt);
       if (m.special) {
         m.fleeTimer -= dt;
         if (m.fleeTimer <= 0) {
@@ -452,8 +461,9 @@ export class GameSimulation {
 
   private companionStrike(def: CompanionDef, damage: Decimal): void {
     this.state.stats.companionStrikes++;
-    this.allyQueue = this.allyQueue.add(damage);
-    this.events.emit('companionStrike', { companionId: def.id, damage });
+    const dealt = this.debuffed(damage, 'companion');
+    this.allyQueue = this.allyQueue.add(dealt);
+    this.events.emit('companionStrike', { companionId: def.id, damage: dealt });
   }
 
   /** Equipped familiars that are still owned, capped at the slot count. */
@@ -502,23 +512,117 @@ export class GameSimulation {
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return null;
     if (!this.limiter.tryConsume()) return null;
     const roll = rollTapDamage(this.guardianStats, this.rng);
+    const damage = this.debuffed(roll.damage, 'tap');
     this.state.stats.taps++;
     if (roll.crit) this.state.stats.crits++;
     this.recordQuest('taps', 1);
-    return { ...roll, killed: this.applyDamage(roll.damage, roll.crit) };
+    return { ...roll, damage, killed: this.applyDamage(damage, roll.crit) };
   }
 
   /** Applies damage from any source. Returns true if this damage killed the monster. */
   applyDamage(amount: Decimal, crit = false, ally = false): boolean {
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return false;
-    m.hp = Decimal.max(0, m.hp.sub(amount));
-    this.events.emit('monsterDamaged', { monster: m, amount, crit, ally });
+    const dealt = m.fight ? this.absorbBossDamage(m, amount) : amount;
+    if (!dealt) return false;
+    m.hp = Decimal.max(0, m.hp.sub(dealt));
+    this.events.emit('monsterDamaged', { monster: m, amount: dealt, crit, ally });
     if (m.hp.lte(0)) {
       this.killMonster(m);
       return true;
     }
     return false;
+  }
+
+  /** Scales player damage while a finale's debuff is active. */
+  private debuffed(damage: Decimal, source: 'tap' | 'companion'): Decimal {
+    const fight = this.state.monster?.fight;
+    if (!fight || damage.lte(0)) return damage;
+    if (source === 'tap') return fight.wrathTimer > 0 ? Decimal.max(1, damage.mul(fight.wrathMultiplier).floor()) : damage;
+    return fight.judgmentTimer > 0 ? Decimal.max(1, damage.mul(fight.judgmentMultiplier).floor()) : damage;
+  }
+
+  /** Crystals take whole hits and the shield soaks damage before health. Null when nothing reaches health. */
+  private absorbBossDamage(m: MonsterState, amount: Decimal): Decimal | null {
+    const fight = m.fight;
+    if (!fight) return amount;
+    if (fight.crystals > 0) {
+      fight.crystalHits++;
+      if (fight.crystalHits >= fight.hitsPerCrystal) {
+        fight.crystalHits = 0;
+        fight.crystals--;
+        this.events.emit('bossCrystalShattered', { monster: m, remaining: fight.crystals });
+      }
+      this.events.emit('bossBlocked', { monster: m, source: 'crystal', amount });
+      return null;
+    }
+    if (fight.shield.gt(0)) {
+      const absorbed = Decimal.min(fight.shield, amount);
+      fight.shield = fight.shield.sub(absorbed);
+      this.events.emit('bossBlocked', { monster: m, source: 'shield', amount: absorbed });
+      const rest = amount.sub(absorbed);
+      return rest.gt(0) ? rest : null;
+    }
+    return amount;
+  }
+
+  private tickBossFight(m: MonsterState, dt: number): void {
+    const fight = m.fight;
+    const finale = m.tower?.finale ? TOWER_FINALES[m.tower.mode].fight : null;
+    if (!fight || !finale) return;
+    fight.wrathTimer = Math.max(0, fight.wrathTimer - dt);
+    fight.judgmentTimer = Math.max(0, fight.judgmentTimer - dt);
+    const share = m.maxHp.gt(0) ? Math.max(0, m.hp.div(m.maxHp).toNumber()) : 0;
+
+    const phase = phaseIndexFor(finale, share);
+    if (phase !== fight.phase) {
+      fight.phase = phase;
+      fight.castTimer = Math.min(fight.castTimer, castInterval(finale, phase, share));
+      if (phase > 0) {
+        const next = finale.phases[phase];
+        this.events.emit('bossPhase', { monster: m, index: phase, name: next.name, description: next.description });
+      }
+    }
+    if (!fight.lastStand && share <= finale.lastStand.startsAt) {
+      fight.lastStand = true;
+      fight.castTimer = Math.min(fight.castTimer, castInterval(finale, fight.phase, share));
+      this.events.emit('bossLastStand', { monster: m, description: finale.lastStand.description });
+    }
+
+    fight.castTimer -= dt;
+    if (fight.castTimer > 0) return;
+    this.castBossAbility(m, finale.abilities, fight);
+    fight.castTimer = castInterval(finale, fight.phase, share);
+  }
+
+  private castBossAbility(m: MonsterState, abilities: TowerBossAbility[], fight: BossFightState): void {
+    const s = this.state;
+    const ability = pickAbility(abilities, fight, s.mana, this.rng);
+    if (!ability) return;
+    fight.lastCast = ability.kind;
+    switch (ability.kind) {
+      case 'kings-wrath':
+        fight.wrathTimer = ability.seconds;
+        fight.wrathMultiplier = ability.multiplier;
+        break;
+      case 'royal-judgment':
+        fight.judgmentTimer = ability.seconds;
+        fight.judgmentMultiplier = ability.multiplier;
+        break;
+      case 'unbroken-will':
+        fight.shieldUsed = true;
+        fight.shield = m.maxHp.mul(ability.shareOfMaxHp);
+        break;
+      case 'shattered-dominion':
+        fight.crystals = ability.crystals;
+        fight.hitsPerCrystal = ability.hitsPerCrystal;
+        fight.crystalHits = 0;
+        break;
+      case 'soul-tax':
+        s.mana -= s.mana * ability.manaShare;
+        break;
+    }
+    this.events.emit('bossAbility', { monster: m, ability, phase: fight.phase });
   }
 
   private killMonster(m: MonsterState): void {
@@ -1268,6 +1372,7 @@ export class GameSimulation {
       fleeTimer: 0,
       tower: { mode, floor, finale: def.finale },
       ascendant: def.finale,
+      fight: finale?.fight ? createBossFight(finale.fight) : undefined,
     };
     s.monster = monster;
     const duration = this.towerFloorSeconds(mode, floor);
@@ -1304,13 +1409,7 @@ export class GameSimulation {
     }
     if (info.finale) {
       tower.finished = true;
-      if (record.clears === 0) {
-        crystals += this.cfg.tower.finaleCrystals[info.mode];
-        s.eggs += this.cfg.tower.finaleEggs;
-        s.stats.eggsFound += this.cfg.tower.finaleEggs;
-        this.events.emit('eggFound', { total: s.eggs });
-        this.grantKey(this.cfg.keys.guardianMinTier);
-      }
+      if (record.clears === 0) crystals += this.payFinaleRewards(info.mode, info.floor);
       record.clears++;
     }
     tower.crystals += crystals;
@@ -1318,6 +1417,32 @@ export class GameSimulation {
     this.events.emit('monsterKilled', { monster: m, gold: reward });
     this.events.emit('towerFloorCleared', { mode: info.mode, floor: info.floor, first, crystals });
     this.events.emit('checkpoint', { reason: 'towerFloor' });
+  }
+
+  /** Pays a finale's first-clear rewards and returns the Realm Crystals it adds. */
+  private payFinaleRewards(mode: TowerMode, floor: number): number {
+    const s = this.state;
+    const rewards = TOWER_FINALES[mode].rewards;
+    if (rewards.eggs > 0) {
+      s.eggs += rewards.eggs;
+      s.stats.eggsFound += rewards.eggs;
+      this.events.emit('eggFound', { total: s.eggs });
+    }
+    for (let i = 0; i < rewards.keys; i++) this.grantKey(this.cfg.keys.guardianMinTier);
+    if (rewards.artifact) {
+      const rarity = RARITY_INDEX.get(rewards.artifact.rarity);
+      const item = createItem({ uid: s.nextItemUid++, stage: this.towerFloorStage(mode, floor), baseId: rewards.artifact.baseId, rarity }, this.rng);
+      item.locked = true;
+      s.inventory.push(item);
+      s.stats.itemsFound++;
+      this.events.emit('itemFound', { item, overflow: false });
+      this.events.emit('loadoutChanged', {});
+    }
+    if (rewards.title && !s.titles.includes(rewards.title)) {
+      s.titles.push(rewards.title);
+      this.events.emit('titleEarned', { id: rewards.title });
+    }
+    return rewards.crystals;
   }
 
   private failTower(): void {

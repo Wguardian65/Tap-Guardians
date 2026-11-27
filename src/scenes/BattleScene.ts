@@ -63,6 +63,9 @@ export class BattleScene extends Phaser.Scene {
   private battleTop = 200;
   /** Simulation-paced seconds, so buffered taps expire with the game rather than with a slow frame rate. */
   private tapClock = 0;
+  private crystalGfx: Phaser.GameObjects.Graphics | null = null;
+  private bossGlow: Phaser.GameObjects.Image | null = null;
+  private unstableIn = 2;
   private bufferedTaps: { x: number; y: number; at: number }[] = [];
   private pendingImpact: { x: number; y: number } | null = null;
   private unsubscribers: (() => void)[] = [];
@@ -158,6 +161,10 @@ export class BattleScene extends Phaser.Scene {
       ev.on('monsterDamaged', ({ monster, amount, crit, ally }) => this.onDamaged(monster, amount.toString(), crit, ally)),
       ev.on('monsterKilled', ({ monster }) => this.onKilled(monster)),
       ev.on('monsterDespawned', ({ monster }) => this.onDespawned(monster)),
+      ev.on('bossPhase', ({ monster, index }) => this.onBossPhase(monster, index)),
+      ev.on('bossAbility', ({ monster, phase }) => this.onBossAbility(monster, phase)),
+      ev.on('bossBlocked', ({ monster, source }) => this.onBossBlocked(monster, source)),
+      ev.on('bossCrystalShattered', ({ monster }) => this.onCrystalShattered(monster)),
       ev.on('companionStrike', ({ companionId }) => this.onCompanionStrike(companionId)),
       ev.on('companionChanged', () => this.syncCompanions()),
       ev.on('loadoutChanged', () => this.syncCompanions()),
@@ -827,6 +834,94 @@ export class BattleScene extends Phaser.Scene {
     actor.leave(() => this.retire(actor));
   }
 
+  private onBossPhase(monster: MonsterState, index: number): void {
+    const actor = this.bossActor(monster);
+    if (!actor || index === 0) return;
+    const c = actor.center();
+    this.fx.ring(c.x, c.y, actor.accentColor, 0.3, 3.2, 0.7);
+    this.shake(index === 2 ? 700 : 400, index === 2 ? 0.012 : 0.008);
+    this.cameras.main.flash(260, 255, 120, 90, false);
+  }
+
+  private onBossAbility(monster: MonsterState, phase: number): void {
+    const actor = this.bossActor(monster);
+    if (!actor) return;
+    const c = actor.center();
+    this.fx.ring(c.x, c.y, 0xff7a5c, 0.2, 2.4, 0.4);
+    if (phase >= 2) this.shake(180, 0.004);
+  }
+
+  private onBossBlocked(monster: MonsterState, source: 'crystal' | 'shield'): void {
+    const actor = this.bossActor(monster);
+    if (!actor) return;
+    if (source === 'crystal') {
+      actor.hit(false, 0.35);
+      return;
+    }
+    const c = actor.center();
+    this.fx.ring(c.x, c.y, 0x9fe9ff, 0.25, 1.6, 0.35);
+  }
+
+  private onCrystalShattered(monster: MonsterState): void {
+    const actor = this.bossActor(monster);
+    if (!actor) return;
+    const c = actor.center();
+    this.fx.ring(c.x, c.y - 60, 0x9fe9ff, 0.2, 2.8, 0.5);
+    this.shake(160, 0.006);
+  }
+
+  private bossActor(monster: MonsterState): MonsterActor | null {
+    const actor = this.monster;
+    return actor && actor.uid === monster.uid ? actor : null;
+  }
+
+  /** Crystals orbit the boss; the shield and glow are drawn on the battlefield. */
+  private syncBossFx(dt: number): void {
+    const m = this.controller.sim.state.monster;
+    const fight = m?.fight;
+    const actor = m ? this.bossActor(m) : null;
+    if (!fight || !actor || m?.phase !== 'alive') {
+      this.crystalGfx?.clear();
+      this.bossGlow?.setVisible(false);
+      return;
+    }
+    const c = actor.center();
+    const t = this.tapClock;
+
+    const glow = (this.bossGlow ??= this.add.image(0, 0, FX.soft).setTint(0xff5a3c).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH.monster - 1));
+    glow.setVisible(fight.phase >= 2);
+    if (fight.phase >= 2) {
+      const pulse = Math.sin(t * 4);
+      glow.setPosition(c.x, c.y).setScale(1.7 + 0.15 * pulse).setAlpha(0.42 + 0.18 * pulse);
+    }
+
+    const g = (this.crystalGfx ??= this.add.graphics().setDepth(DEPTH.monster + 1));
+    g.clear();
+    for (let i = 0; i < fight.crystals; i++) {
+      const angle = t * 0.9 + (i * Math.PI * 2) / 3;
+      const x = c.x + Math.cos(angle) * 105;
+      const y = c.y - 70 + Math.sin(angle) * 34;
+      const pts = [
+        { x, y: y - 16 },
+        { x: x + 11, y },
+        { x, y: y + 16 },
+        { x: x - 11, y },
+      ];
+      g.fillStyle(0x9fe9ff, 0.85);
+      g.fillPoints(pts, true);
+      g.lineStyle(2, 0xffffff, 0.9);
+      g.strokePoints(pts, true);
+    }
+
+    if (fight.phase >= 2) {
+      this.unstableIn -= dt;
+      if (this.unstableIn <= 0) {
+        this.unstableIn = 2.2 + Math.random() * 2;
+        this.shake(160, 0.003);
+      }
+    }
+  }
+
   private onBossStarted(monster: MonsterState): void {
     this.controller.audio.setBossMode(true);
     this.controller.audio.play('bossAppear');
@@ -885,6 +980,7 @@ export class BattleScene extends Phaser.Scene {
     this.coins.update(dt);
     this.fx.update(dt);
     this.syncAbilityAuras();
+    this.syncBossFx(dt);
     this.abilityFx.update(dt, { x: this.guardian.x, y: this.guardian.y, height: this.heroHeight() * 1.08 });
     this.tapClock += dt;
     this.flushBufferedTaps();

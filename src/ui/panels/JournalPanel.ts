@@ -3,6 +3,7 @@ import { COMPANIONS } from '../../content/companions';
 import { FAMILIARS } from '../../content/familiars';
 import { secondsUntilReset, type QuestPeriodId } from '../../content/quests';
 import { SPECIALS } from '../../content/specials';
+import { TITLES } from '../../content/titles';
 import type { GameController } from '../../game/GameController';
 import { h, setClass, setText, type El } from '../dom';
 
@@ -38,6 +39,8 @@ export class JournalPanel {
   private achievementSummary: El;
   private collection: Record<'companions' | 'familiars' | 'specials', { count: El; total: number }>;
   private specialRows = new Map<string, { root: El; name: El; lore: El }>();
+  private titleSummary: El;
+  private titleRows = new Map<string, { root: El; name: El; lore: El }>();
 
   constructor(controller: GameController) {
     this.controller = controller;
@@ -73,6 +76,16 @@ export class JournalPanel {
       specialList.append(root);
     }
 
+    this.titleSummary = h('p', { class: 'collection-count', 'data-testid': 'titles-count' });
+    const titleList = h('ul', { class: 'special-list', 'data-testid': 'title-list' });
+    for (const title of TITLES) {
+      const name = h('span', { class: 'node-name' });
+      const lore = h('span', { class: 'node-hint' });
+      const root = h('li', { class: 'special-row', 'data-title': title.id }, [name, lore]);
+      this.titleRows.set(title.id, { root, name, lore });
+      titleList.append(root);
+    }
+
     this.el = h('div', { class: 'journal-panel', 'data-testid': 'journal-panel' }, [
       this.summary,
       h('section', { class: 'journal-section', 'data-testid': 'quests-section' }, [
@@ -92,6 +105,11 @@ export class JournalPanel {
         ...Object.values(this.collection).map((c) => c.count),
         h('h4', {}, ['Special monsters']),
         specialList,
+      ]),
+      h('section', { class: 'journal-section', 'data-testid': 'titles-section' }, [
+        h('h3', {}, ['Titles']),
+        this.titleSummary,
+        titleList,
       ]),
     ]);
   }
@@ -203,6 +221,16 @@ export class JournalPanel {
       setText(refs.name, seen ? special.name : 'Unknown special');
       setText(refs.lore, seen ? special.reward : 'Defeat one to reveal it.');
       setClass(refs.root, 'special-row--seen', seen);
+    }
+
+    setText(this.titleSummary, `Earned: ${state.titles.length} / ${TITLES.length}`);
+    for (const title of TITLES) {
+      const refs = this.titleRows.get(title.id);
+      if (!refs) continue;
+      const earned = state.titles.includes(title.id);
+      setText(refs.name, earned ? title.name : 'Unknown title');
+      setText(refs.lore, earned ? title.description : 'Earn it to reveal it.');
+      setClass(refs.root, 'special-row--seen', earned);
     }
   }
 

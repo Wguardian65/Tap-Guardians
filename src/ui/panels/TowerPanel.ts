@@ -5,9 +5,12 @@ import {
   TOWER_FLOORS,
   TOWER_MODE_DEFS,
   towerFloorDef,
+  type TowerFinaleDef,
   type TowerMode,
 } from '../../content/tower';
+import { getItemBase } from '../../content/equipment';
 import { getMonsterDef } from '../../content/monsters';
+import { getTitleDef } from '../../content/titles';
 import { REALMS } from '../../content/realms';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
@@ -84,7 +87,7 @@ export class TowerPanel {
       `Time per floor: ${tw.floorSeconds}s, ${tw.bossSeconds}s on realm boss floors and ${finale.seconds}s on floor ${TOWER_FLOORS}.`,
       `First clear of a floor: ${tw.crystalsPerFloor[mode]} Realm Crystals, ${tw.crystalsPerFloor[mode] * tw.milestoneMultiplier} on every tenth floor, plus a chest key.`,
       `Every floor cleared adds ${PERCENT(tw.damagePerFloor[mode])} permanent all damage.`,
-      `First defeat of the ${finale.name}: ${tw.finaleCrystals[mode]} Realm Crystals and ${tw.finaleEggs} boss eggs.`,
+      finaleRewardLine(finale),
       'Run out of time and the climb ends. You can start again from your next floor.',
     ];
     const prev = h('button', { class: 'tower-step', type: 'button', 'aria-label': 'Lower floor', 'data-testid': `tower-prev-${mode}` }, ['‹']) as HTMLButtonElement;
@@ -128,13 +131,27 @@ export class TowerPanel {
 
   private makeFinale(mode: TowerMode): El {
     const f = TOWER_FINALES[mode];
-    const abilities = f.abilities.length
-      ? h('ul', { class: 'rebirth-list' }, f.abilities.map((a) => h('li', {}, [`${a.name}: ${a.description}`])))
-      : h('p', { class: 'trial-status' }, ['Its powers have not been revealed yet.']);
+    const fight = f.fight;
+    if (!fight) {
+      return h('div', { class: 'tower-finale', 'data-testid': `tower-finale-${mode}` }, [
+        h('h4', {}, [`Floor ${TOWER_FLOORS}: ${f.name}`]),
+        h('p', { class: 'trial-status' }, [`${f.title}. ${f.lore}`]),
+        h('p', { class: 'trial-status' }, ['Its powers have not been revealed yet.']),
+      ]);
+    }
+    const phases = fight.phases.map((p, i) => {
+      const from = Math.round(p.startsAt * 100);
+      const to = Math.round((fight.phases[i + 1]?.startsAt ?? 0) * 100);
+      return `${p.name} (${from}–${to}% HP): ${p.description}`;
+    });
+    const abilities = fight.abilities.map((a) => `${a.name}: ${a.description}`);
     return h('div', { class: 'tower-finale', 'data-testid': `tower-finale-${mode}` }, [
       h('h4', {}, [`Floor ${TOWER_FLOORS}: ${f.name}`]),
       h('p', { class: 'trial-status' }, [`${f.title}. ${f.lore}`]),
-      abilities,
+      h('h5', {}, ['Phases']),
+      h('ul', { class: 'rebirth-list' }, phases.map((line) => h('li', {}, [line]))),
+      h('h5', {}, ['Abilities']),
+      h('ul', { class: 'rebirth-list' }, [...abilities, `Last Stand: ${fight.lastStand.description}`].map((line) => h('li', {}, [line]))),
     ]);
   }
 
@@ -199,4 +216,13 @@ export class TowerPanel {
       setText(this.lastResult, 'No climb finished yet.');
     }
   }
+}
+
+function finaleRewardLine(f: TowerFinaleDef): string {
+  const r = f.rewards;
+  const parts = [`${r.crystals} Realm Crystals`, `${r.eggs} boss ${r.eggs === 1 ? 'egg' : 'eggs'}`];
+  if (r.keys > 0) parts.push(`${r.keys} chest ${r.keys === 1 ? 'key' : 'keys'}`);
+  if (r.artifact) parts.push(getItemBase(r.artifact.baseId)?.name ?? 'an artifact');
+  if (r.title) parts.push(`the title ${getTitleDef(r.title)?.name ?? r.title}`);
+  return `First defeat of ${f.name}: ${parts.join(', ')}.`;
 }
