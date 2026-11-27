@@ -424,6 +424,9 @@ test.describe('interface', () => {
     await expect(page.getByTestId('rebirth-button')).toBeEnabled();
     await page.getByTestId('rebirth-button').click();
     await expect(page.getByTestId('rebirth-modal')).toBeVisible();
+    await expect(page.getByTestId('rebirth-modal')).toContainText('All familiars and boss eggs');
+    await expect(page.getByTestId('rebirth-modal')).toContainText('All equipment, your inventory and fragments');
+    await expect(page.getByTestId('rebirth-modal')).toContainText('All cosmetics you have earned');
     await page.getByTestId('confirm-rebirth').click();
     await expect(page.getByTestId('rebirth-modal')).toBeHidden();
     await expect(page.getByTestId('tree-body')).toBeVisible();

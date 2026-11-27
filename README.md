@@ -42,7 +42,9 @@ ranged and magic allies fire projectiles. Rebirth is done from the Skills screen
 stage 100 Realm Guardian, so reaching stage 100 is not enough. It earns skill points for the Rebirth skill tree (10 points
 at stage 101, plus more for every stage past that). The first climb to stage 100 is meant to be a long grind. Every Rebirth
 makes the next run faster: permanent damage and gold bonuses, a later starting stage and a purse of
-starting gold, plus the skill tree. The tree is locked until your first Rebirth, its upgrades are expensive
+starting gold, plus the skill tree. A Rebirth is a hard reset: it wipes your familiars, eggs, equipment, inventory,
+fragments, chest keys and Realm Crystals as well as stage, gold, companions and abilities. You keep only your
+skill points, every skill you have unlocked, your cosmetics and your records. The tree is locked until your first Rebirth, its upgrades are expensive
 and permanent, and the strongest nodes need several Rebirths. Progress continues offline for up to
 8 hours (companions and equipped familiars only; bosses are never fought offline).
 

@@ -89,13 +89,13 @@ describe('opening chests', () => {
     expect(t.rarityWeights[t.rarityWeights.length - 1] / total).toBeLessThan(0.03);
   });
 
-  it('keeps keys through a Rebirth', () => {
+  it('loses keys in a Rebirth', () => {
     const sim = makeSim();
     sim.state.keys[2] = 9;
     sim.state.highestStage = 150;
     sim.state.stage = 150;
     expect(sim.rebirth()).toBe(true);
-    expect(sim.state.keys[2]).toBe(9);
+    expect(sim.state.keys).toEqual(CHEST_TIERS.map(() => 0));
   });
 });
 

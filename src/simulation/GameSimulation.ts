@@ -1072,7 +1072,10 @@ export class GameSimulation {
     return { allowed, skillPoints: skillPointsForRebirth(s.stage, this.cfg), startStage, startGold };
   }
 
-  /** Resets the run for skill points. Equipment, familiars, the skill tree, eggs and records are kept. */
+  /**
+   * Resets the run for skill points. Everything owned is lost (inventory, equipment, fragments, familiars,
+   * eggs, keys, Realm Crystals). Only skill points, the skill tree, cosmetics and records survive.
+   */
   rebirth(): boolean {
     const preview = this.rebirthPreview();
     if (!preview.allowed) return false;
@@ -1088,6 +1091,15 @@ export class GameSimulation {
     s.companions = {};
     s.mana = 0;
     s.abilities = {};
+    s.inventory = [];
+    s.equipped = {};
+    s.nextItemUid = 1;
+    s.fragments = ZERO;
+    s.familiars = {};
+    s.equippedFamiliars = [];
+    s.eggs = 0;
+    s.keys = s.keys.map(() => 0);
+    s.realmCrystals = ZERO;
     s.monster = null;
     s.boss = { active: false, timeLeft: 0, duration: 0 };
     this.companionTimers = {};

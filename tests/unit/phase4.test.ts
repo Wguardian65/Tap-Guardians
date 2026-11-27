@@ -43,9 +43,51 @@ describe('rebirth', () => {
     expect(sim.state.companions).toEqual({});
 
     expect(sim.state.paths).toEqual({ 'vanguard-0': 1 });
-    expect(sim.state.familiars).toEqual({ cinderwing: 2 });
-    expect(sim.state.equippedFamiliars).toEqual(['cinderwing']);
     expect(sim.state.highestStage).toBe(BALANCE.rebirth.stage + 1);
+  });
+
+  it('wipes everything owned and keeps only skill points, skills, cosmetics and records', () => {
+    const sim = atRebirthStage({
+      familiars: { cinderwing: 2 },
+      equippedFamiliars: ['cinderwing'],
+      eggs: 4,
+      fragments: new Decimal(500),
+      realmCrystals: new Decimal(77),
+      keys: [3, 2, 1, 0, 0].slice(0, createInitialState().keys.length),
+      paths: { 'vanguard-0': 1 },
+      skillPointsEarned: 12,
+      titles: ['a-title'],
+      achievementsClaimed: ['an-achievement'],
+    });
+    const s = sim.state;
+    const item = (uid: number) => ({ uid, baseId: 'x', slot: 'weapon', rarity: 0, level: 1, primary: { stat: 'tapDamage', value: 1 }, secondaries: [], setId: null, locked: false }) as never;
+    s.inventory = [item(1)];
+    s.equipped = { weapon: item(2) };
+    s.nextItemUid = 9;
+    s.cosmetics.owned = [...s.cosmetics.owned, 'extra-trail'];
+    s.cosmetics.exclusive = ['an-aura'];
+    s.stats.taps = 321;
+    const preview = sim.rebirthPreview();
+    expect(sim.rebirth()).toBe(true);
+
+    expect(s.inventory).toEqual([]);
+    expect(s.equipped).toEqual({});
+    expect(s.nextItemUid).toBe(1);
+    expect(s.fragments.eq(0)).toBe(true);
+    expect(s.familiars).toEqual({});
+    expect(s.equippedFamiliars).toEqual([]);
+    expect(s.eggs).toBe(0);
+    expect(s.keys.every((k) => k === 0)).toBe(true);
+    expect(s.realmCrystals.eq(0)).toBe(true);
+
+    expect(s.skillPointsEarned).toBe(12 + preview.skillPoints);
+    expect(s.paths).toEqual({ 'vanguard-0': 1 });
+    expect(s.cosmetics.owned).toContain('extra-trail');
+    expect(s.cosmetics.exclusive).toEqual(['an-aura']);
+    expect(s.titles).toEqual(['a-title']);
+    expect(s.achievementsClaimed).toEqual(['an-achievement']);
+    expect(s.stats.taps).toBe(321);
+    expect(s.highestStage).toBe(BALANCE.rebirth.stage + 1);
   });
 
   it('gives each rebirth a head start: a later starting stage and a purse of gold', () => {

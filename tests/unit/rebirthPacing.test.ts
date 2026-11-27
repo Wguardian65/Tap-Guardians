@@ -142,7 +142,8 @@ describe('the grind and the Rebirth payoff (engaged bot)', () => {
   });
 
   it('every Rebirth makes the next run faster', () => {
-    expect(runs[1].minutes).toBeLessThan(runs[0].minutes * 0.5);
+    // A Rebirth wipes gear and familiars, so the second run only keeps the skill tree and bonuses.
+    expect(runs[1].minutes).toBeLessThan(runs[0].minutes * 0.65);
     expect(runs[3].minutes).toBeLessThan(runs[1].minutes);
     expect(runs[5].minutes).toBeLessThan(runs[3].minutes * 1.1);
     expect(runs[5].minutes).toBeLessThan(runs[0].minutes * 0.15);

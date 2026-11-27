@@ -639,8 +639,14 @@ export class GameUI implements UiBridge {
       this.toast(`Defeat the Realm Guardian on stage ${BALANCE.rebirth.stage} to Rebirth.`, 'info');
       return;
     }
-    const kept = ['Familiars, boss eggs and your equipped familiars', 'The Rebirth skill tree and your skill points', 'Equipment and inventory', 'Realm Crystals, cosmetics and your best stage'];
-    const reset = ['Your stage, gold, Guardian level and companions', 'Learned abilities and their levels, plus mana'];
+    const kept = ['Your skill points and every Rebirth skill you have unlocked', 'All cosmetics you have earned', 'Your best stage, titles, achievements and records'];
+    const reset = [
+      'Your stage, gold, Guardian level and companions',
+      'Learned abilities and their levels, plus mana',
+      'All familiars and boss eggs',
+      'All equipment, your inventory and fragments',
+      'Chest keys and Realm Crystals',
+    ];
     const gains = [
       `+${preview.skillPoints} skill points for the Rebirth skill tree (more the higher your stage)`,
       `+${Math.round(BALANCE.rebirth.allDamagePerRebirth * 100)}% all damage (permanent)`,
