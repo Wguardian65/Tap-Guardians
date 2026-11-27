@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ABILITIES } from '../../src/content/abilities';
 import { ACHIEVEMENTS } from '../../src/content/achievements';
 import { Decimal } from '../../src/core/bignum';
 import { encodeSave } from '../../src/persistence/saveFormat';
@@ -259,15 +260,16 @@ test.describe('companions on the battlefield', () => {
 test.describe('abilities', () => {
   test('every ability plays its cast animation without errors', async ({ page }) => {
     const seeded = createInitialState(Date.now());
-    seeded.guardianLevel = 80;
+    seeded.guardianLevel = 120;
     seeded.mana = 900;
+    for (const def of ABILITIES) seeded.abilities[def.id] = { level: 5, cooldown: 0, active: 0 };
     await page.addInitScript((raw) => {
       if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
     }, encodeSave(seeded));
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await openGame(page);
-    for (const id of ['rally-cry', 'keen-eye', 'frenzy', 'treasure-sense']) {
+    for (const { id } of ABILITIES) {
       const button = page.getByTestId(`ability-${id}`);
       await expect(button).toBeEnabled();
       await button.click({ force: true });
@@ -279,11 +281,52 @@ test.describe('abilities', () => {
   });
 });
 
+test.describe('ability shop', () => {
+  test('abilities are learned and levelled with gold from the scrolling Guardian tab', async ({ page }) => {
+    const seeded = createInitialState(Date.now());
+    seeded.guardianLevel = 40;
+    seeded.gold = new Decimal('1e12');
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await openGame(page);
+    await page.locator('[data-tab="guardian"]').click();
+    const panel = page.getByTestId('abilities-panel');
+    await expect(panel).toBeVisible();
+    await expect(page.getByTestId('ability-hint')).toBeVisible();
+    await expect(page.getByTestId('ability-level-rally-cry')).toHaveText('Not learned');
+    await expect(page.getByTestId('ability-buy-titans-might')).toBeDisabled();
+    await expect(page.getByTestId('ability-card-titans-might')).toContainText('Unlocks at Guardian Lv 100');
+
+    await page.getByTestId('ability-buy-rally-cry').click();
+    await expect(page.getByTestId('ability-level-rally-cry')).toContainText('Lv 1');
+    await expect(page.getByTestId('ability-rally-cry')).toBeVisible();
+    await expect(page.getByTestId('ability-hint')).toBeHidden();
+    await page.getByTestId('ability-buy-rally-cry').click();
+    await expect(page.getByTestId('ability-level-rally-cry')).toContainText('Lv 2');
+    await expect(page.getByTestId('ability-buy-meteor-storm')).toBeEnabled();
+    await expect(page.getByTestId('ability-keen-eye')).toBeHidden();
+
+    const body = page.locator('[data-testid="guardian-panel"]').locator('xpath=ancestor::div[contains(@class,"panel-body")]');
+    const scrollable = await body.evaluate((el) => el.scrollHeight > el.clientHeight);
+    expect(scrollable).toBe(true);
+    await page.getByTestId('ability-card-keen-eye').scrollIntoViewIfNeeded();
+    expect(await body.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+
+    await page.reload();
+    await page.waitForFunction(() => window.__tapGuardians?.ready() === true);
+    await expect(page.getByTestId('ability-rally-cry')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('interface', () => {
   test('locked future panels are labelled and settings toggles apply', async ({ page }) => {
     await openGame(page);
     await expect(page.getByTestId('ability-bar')).toBeVisible();
-    await expect(page.getByTestId('ability-rally-cry')).toBeVisible();
+    await expect(page.getByTestId('ability-hint')).toBeVisible();
     await page.locator('[data-tab="companions"]').click();
     await expect(page.getByTestId('companions-panel')).toBeVisible();
     await page.locator('[data-tab="equipment"]').click();

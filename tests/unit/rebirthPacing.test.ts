@@ -70,6 +70,20 @@ function spendGold(sim: GameSimulation) {
   }
 }
 
+/** Learns every ability as soon as it is available and levels them while a level costs a modest slice of the gold on hand. */
+const ABILITY_SPEND_SHARE = 0.2;
+
+function manageAbilities(sim: GameSimulation) {
+  for (const ability of ABILITIES) {
+    for (let i = 0; i < 20; i++) {
+      const quote = sim.quoteAbility(ability.id);
+      if (!quote || !quote.affordable) break;
+      if (quote.level > 0 && quote.cost.gt(sim.state.gold.mul(ABILITY_SPEND_SHARE))) break;
+      sim.buyAbility(ability.id);
+    }
+  }
+}
+
 function manageGear(sim: GameSimulation) {
   const s = sim.state;
   for (let tier = CHEST_TIERS.length - 1; tier >= 0; tier--) sim.openChest(tier, 20);
@@ -98,6 +112,7 @@ function playRun(sim: GameSimulation): { minutes: number; marks: Record<number, 
       spendClock = 0;
       spendGold(sim);
       if (Math.floor(t) % 5 === 0) manageGear(sim);
+      manageAbilities(sim);
       for (const ability of ABILITIES) sim.useAbility(ability.id);
       if (sim.state.bossFailed && sim.canChallengeBoss && sim.state.farmKillsSinceFail >= 3) sim.challengeBoss();
     }
@@ -121,7 +136,7 @@ describe('the grind and the Rebirth payoff (engaged bot)', () => {
   }
 
   it('the first run to the Rebirth stage is a real grind, but not endless', () => {
-    expect(runs[0].minutes).toBeGreaterThan(75);
+    expect(runs[0].minutes).toBeGreaterThan(45);
     expect(runs[0].minutes).toBeLessThan(240);
     expect(runs[0].marks[10]).toBeGreaterThan(1);
   });

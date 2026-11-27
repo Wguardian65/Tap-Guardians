@@ -1,5 +1,6 @@
 import { BALANCE } from '../config/balance';
 import { ABILITIES } from '../content/abilities';
+import { abilityStatsAt } from '../systems/abilities';
 import { FAMILIARS } from '../content/familiars';
 import { realmCycleForStage, realmForStage } from '../content/realms';
 import { Decimal } from '../core/bignum';
@@ -15,6 +16,7 @@ import { TAP_SOUNDS, isTapSound } from '../audio/tapSounds';
 import { ScreenOverlay } from './ScreenOverlay';
 import type { IconName } from './icons';
 import { h, icon, setClass, setText, type El } from './dom';
+import { AbilitiesPanel } from './panels/AbilitiesPanel';
 import { CompanionsPanel } from './panels/CompanionsPanel';
 import { EquipmentPanel } from './panels/EquipmentPanel';
 import { FamiliarsPanel } from './panels/FamiliarsPanel';
@@ -136,6 +138,7 @@ export class GameUI implements UiBridge {
   private hpPercent = -1;
   private controller: GameController;
   private companionsPanel: CompanionsPanel;
+  private abilitiesPanel: AbilitiesPanel;
   private equipmentPanel: EquipmentPanel;
   private familiarsPanel: FamiliarsPanel;
   private pathsPanel: PathsPanel;
@@ -147,12 +150,13 @@ export class GameUI implements UiBridge {
   private pathsScreen: ScreenOverlay;
   private skillsUnlocked: boolean | null = null;
   private shopPanel: ShopPanel;
-  private abilityRefs: Record<string, { btn: El; sub: El; fill: El }> = {};
+  private abilityRefs: Record<string, { btn: El; sub: El; fill: El; lv: El }> = {};
 
   constructor(shell: El, controller: GameController) {
     this.shell = shell;
     this.controller = controller;
     this.companionsPanel = new CompanionsPanel(controller);
+    this.abilitiesPanel = new AbilitiesPanel(controller);
     this.equipmentPanel = new EquipmentPanel(controller);
     this.familiarsPanel = new FamiliarsPanel(controller);
     this.pathsPanel = new PathsPanel(controller, () => this.openRebirth());
@@ -353,18 +357,23 @@ export class GameUI implements UiBridge {
     const buttons = ABILITIES.map((def) => {
       const sub = h('span', { class: 'ability-sub' });
       const fill = h('i', { class: 'ability-cd', 'aria-hidden': 'true' });
-      const btn = h('button', { class: 'ability-btn', type: 'button', 'data-ability': def.id, 'data-testid': `ability-${def.id}`, title: def.description }, [
+      const lv = h('span', { class: 'ability-lv', 'aria-hidden': 'true' });
+      const btn = h('button', { class: 'ability-btn', type: 'button', 'data-ability': def.id, 'data-testid': `ability-${def.id}`, title: def.description, hidden: '' }, [
         fill,
         icon(def.icon, 'icon ability-icon'),
         h('span', { class: 'ability-name' }, [def.name]),
+        lv,
         sub,
       ]);
-      this.abilityRefs[def.id] = { btn, sub, fill };
+      this.abilityRefs[def.id] = { btn, sub, fill, lv };
       return btn;
     });
+    r.abilityRow = h('div', { class: 'ability-row' }, buttons);
+    r.abilityHint = h('p', { class: 'ability-hint', 'data-testid': 'ability-hint' }, ['Learn abilities in the Guardian tab']);
     const bar = h('div', { class: 'ability-bar', role: 'group', 'aria-label': 'Abilities', 'data-testid': 'ability-bar' }, [
       h('div', { class: 'mana' }, [h('div', { class: 'mana-track' }, [r.manaFill, r.manaText])]),
-      h('div', { class: 'ability-row' }, buttons),
+      r.abilityRow,
+      r.abilityHint,
     ]);
     r.abilityBar = bar;
     bar.addEventListener('click', (e) => {
@@ -385,25 +394,32 @@ export class GameUI implements UiBridge {
     const max = c.sim.maxMana;
     setText(r.manaText, `Mana ${Math.floor(s.mana)} / ${Math.floor(max)}`);
     r.manaFill.style.transform = `scaleX(${max > 0 ? Math.min(1, s.mana / max) : 0})`;
+    let learned = 0;
     for (const def of ABILITIES) {
       const refs = this.abilityRefs[def.id];
       if (!refs) continue;
-      const unlocked = s.guardianLevel >= def.unlockLevel;
       const runtime = s.abilities[def.id];
+      const level = runtime?.level ?? 0;
+      refs.btn.hidden = level < 1;
+      if (level < 1) continue;
+      learned++;
+      const stats = abilityStatsAt(def, level, c.sim.cfg);
       const cooldown = runtime?.cooldown ?? 0;
       const active = runtime?.active ?? 0;
-      const ready = unlocked && cooldown <= 0 && active <= 0 && s.mana >= def.manaCost;
-      setClass(refs.btn, 'ability-btn--locked', !unlocked);
+      const ready = cooldown <= 0 && active <= 0 && s.mana >= stats.manaCost;
       setClass(refs.btn, 'ability-btn--active', active > 0);
       setClass(refs.btn, 'ability-btn--ready', ready);
       let label: string;
-      if (!unlocked) label = `Lv ${def.unlockLevel}`;
-      else if (active > 0) label = `${Math.ceil(active)}s`;
+      if (active > 0) label = `${Math.ceil(active)}s`;
       else if (cooldown > 0) label = `${Math.ceil(cooldown)}s`;
-      else label = `${def.manaCost} mana`;
+      else label = `${stats.manaCost} mana`;
       setText(refs.sub, label);
-      refs.fill.style.setProperty('--cd', String(cooldown > 0 ? cooldown / def.cooldownSeconds : 0));
+      setText(refs.lv, String(level));
+      refs.fill.style.setProperty('--cd', String(cooldown > 0 ? cooldown / stats.cooldownSeconds : 0));
     }
+    r.abilityHint.hidden = learned > 0;
+    r.abilityRow.hidden = learned === 0;
+    setClass(r.abilityRow, 'ability-row--dense', learned > 5);
   }
 
   private buildGuardianPanel(): void {
@@ -446,6 +462,7 @@ export class GameUI implements UiBridge {
         h('div', { class: 'g-buy' }, [r.buyModes, r.buyBtn]),
       ]),
       r.gStats,
+      this.abilitiesPanel.el,
     ]);
   }
 
@@ -616,7 +633,7 @@ export class GameUI implements UiBridge {
       return;
     }
     const kept = ['Familiars, boss eggs and your equipped familiars', 'The Rebirth skill tree and your skill points', 'Equipment and inventory', 'Realm Crystals, cosmetics and your best stage'];
-    const reset = ['Your stage, gold, Guardian level and companions', 'Mana and active abilities'];
+    const reset = ['Your stage, gold, Guardian level and companions', 'Learned abilities and their levels, plus mana'];
     const gains = [
       `+${preview.skillPoints} skill points for the Rebirth skill tree (more the higher your stage)`,
       `+${Math.round(BALANCE.rebirth.allDamagePerRebirth * 100)}% all damage (permanent)`,
@@ -1211,5 +1228,6 @@ export class GameUI implements UiBridge {
       const html = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
       if (r.gStats.innerHTML !== html) r.gStats.innerHTML = html;
     }
+    this.abilitiesPanel.update();
   }
 }

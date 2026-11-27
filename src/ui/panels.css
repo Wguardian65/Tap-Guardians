@@ -1605,3 +1605,70 @@
   font-weight: 600;
   color: #ffd98a;
 }
+
+.abilities-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  margin-top: 0.9em;
+}
+
+.ability-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+}
+
+.ability-card {
+  display: flex;
+  gap: 0.6em;
+  padding: 0.5em;
+  border-radius: 0.7em;
+  background: rgba(36, 22, 52, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.ability-card--learned {
+  border-color: rgba(242, 182, 50, 0.35);
+}
+
+.ability-card--locked {
+  opacity: 0.55;
+}
+
+.ability-card-badge {
+  width: 2.8em;
+  height: 2.8em;
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 28%, #5a3b88 0%, #2b1a45 58%, #160d25 100%);
+  box-shadow: inset 0 0 0 2px rgba(242, 182, 50, 0.85);
+}
+
+.ability-card--locked .ability-card-badge {
+  filter: grayscale(0.85);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28);
+}
+
+.ability-card-icon {
+  width: 1.5em;
+  height: 1.5em;
+  color: var(--gold-hi, #ffe39a);
+}
+
+.ability-card-level {
+  font-size: 0.72em;
+  font-family: var(--font-num);
+  color: var(--gold);
+}
+
+.ability-effects dd {
+  font-family: inherit;
+}
+
+.ability-card .companion-lock:empty {
+  display: none;
+}

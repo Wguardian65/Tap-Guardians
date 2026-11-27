@@ -241,6 +241,12 @@ export class GameController {
     return ok;
   }
 
+  buyAbility(id: string): boolean {
+    const ok = this.sim.buyAbility(id);
+    this.audio.play(ok ? 'ui' : 'denied');
+    return ok;
+  }
+
   equipItem(uid: number): boolean {
     const ok = this.sim.equipItem(uid);
     this.audio.play(ok ? 'ui' : 'denied');

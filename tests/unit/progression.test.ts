@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { BALANCE } from '../../src/config/balance';
+import { ABILITIES, abilityEffectAt, getAbilityDef } from '../../src/content/abilities';
 import { COMPANIONS } from '../../src/content/companions';
 import { ITEM_BASES } from '../../src/content/equipment';
 import { Decimal } from '../../src/core/bignum';
 import { createRng } from '../../src/core/rng';
 import { computeBonuses, computeModifiers, isAbilityUnlocked, type BonusSources } from '../../src/systems/modifiers';
 
+import { abilityStatsAt } from '../../src/systems/abilities';
 import { companionRecruitCost, companionUpgradeCost, canRecruit } from '../../src/systems/companions';
 import { createItem } from '../../src/systems/equipment';
 import { emptyBonuses } from '../../src/content/stats';
@@ -139,14 +142,68 @@ describe('equipment', () => {
 });
 
 describe('abilities', () => {
+  const learn = (sim: ReturnType<typeof makeSim>, id: string, level = 1) => {
+    sim.state.gold = new Decimal('1e60');
+    for (let i = 0; i < level; i++) expect(sim.buyAbility(id)).toBe(true);
+  };
+
   it('require the guardian level to unlock', () => {
     expect(isAbilityUnlocked('rally-cry', 4)).toBe(false);
     expect(isAbilityUnlocked('rally-cry', 5)).toBe(true);
   });
 
+  it('cannot be learned before the guardian level or without gold', () => {
+    const sim = makeSim();
+    sim.state.gold = new Decimal('1e60');
+    expect(sim.buyAbility('rally-cry')).toBe(false);
+    sim.state.guardianLevel = 5;
+    sim.state.gold = new Decimal(0);
+    expect(sim.buyAbility('rally-cry')).toBe(false);
+    sim.state.gold = new Decimal('1e60');
+    expect(sim.buyAbility('rally-cry')).toBe(true);
+    expect(sim.state.abilities['rally-cry'].level).toBe(1);
+  });
+
+  it('must be learned before they can be used', () => {
+    const sim = makeSim();
+    sim.state.guardianLevel = 5;
+    sim.state.mana = 1000;
+    expect(sim.useAbility('rally-cry')).toBe(false);
+    learn(sim, 'rally-cry');
+    expect(sim.useAbility('rally-cry')).toBe(true);
+  });
+
+  it('cost rises with each level and stops at the cap', () => {
+    const sim = makeSim();
+    sim.state.guardianLevel = 5;
+    const first = sim.quoteAbility('rally-cry')!;
+    learn(sim, 'rally-cry');
+    const second = sim.quoteAbility('rally-cry')!;
+    expect(second.cost.gt(first.cost)).toBe(true);
+    learn(sim, 'rally-cry', BALANCE.abilities.maxLevel - 1);
+    const done = sim.quoteAbility('rally-cry')!;
+    expect(done.maxed).toBe(true);
+    expect(sim.buyAbility('rally-cry')).toBe(false);
+  });
+
+  it('get stronger with every level', () => {
+    for (const def of ABILITIES) {
+      const one = abilityStatsAt(def, 1);
+      const ten = abilityStatsAt(def, 10);
+      const strength = (level: number) => {
+        const effect = abilityEffectAt(def, level);
+        return 'value' in effect ? effect.value : (effect.critDamage ?? 0);
+      };
+      expect(strength(10)).toBeGreaterThan(strength(1));
+      expect(ten.durationSeconds).toBeGreaterThan(one.durationSeconds);
+      expect(ten.cooldownSeconds).toBeLessThan(one.cooldownSeconds);
+    }
+  });
+
   it('cost mana, enter cooldown and then return', () => {
     const sim = makeSim();
     sim.state.guardianLevel = 5;
+    learn(sim, 'rally-cry');
     sim.state.mana = 1000;
     expect(sim.useAbility('rally-cry')).toBe(true);
     expect(sim.state.mana).toBeLessThan(1000);
@@ -159,13 +216,75 @@ describe('abilities', () => {
   it('refuses when mana is insufficient', () => {
     const sim = makeSim();
     sim.state.guardianLevel = 5;
+    learn(sim, 'rally-cry');
     sim.state.mana = 0;
     expect(sim.useAbility('rally-cry')).toBe(false);
+  });
+
+  it('a higher level multiplies tap damage more', () => {
+    const low = makeSim();
+    low.state.guardianLevel = 5;
+    learn(low, 'rally-cry', 1);
+    const high = makeSim();
+    high.state.guardianLevel = 5;
+    learn(high, 'rally-cry', 20);
+    for (const sim of [low, high]) {
+      sim.state.mana = 1000;
+      sim.useAbility('rally-cry');
+    }
+    expect(high.guardianStats.tapDamage.gt(low.guardianStats.tapDamage)).toBe(true);
   });
 
   it('tap multiplier applies at full power', () => {
     const mods = computeModifiers(emptyBonuses(), [{ kind: 'tapMultiplier', value: 2 }]);
     expect(mods.tapDamageMultiplier.toNumber()).toBe(2);
+  });
+
+  it('each effect kind feeds its own modifier', () => {
+    const none = computeModifiers(emptyBonuses(), []);
+    const mods = computeModifiers(emptyBonuses(), [
+      { kind: 'attackSpeed', value: 0.5 },
+      { kind: 'critChance', value: 0.2 },
+      { kind: 'critDamage', value: 1.5 },
+      { kind: 'familiarMultiplier', value: 3 },
+      { kind: 'allDamage', value: 2 },
+      { kind: 'guaranteedCrits', critDamage: 0.5 },
+    ]);
+    expect(mods.attackSpeedMultiplier).toBeCloseTo(1.5);
+    expect(mods.critChanceBonus).toBeCloseTo(0.2);
+    expect(mods.critMultiplierBonus).toBeCloseTo(2);
+    expect(mods.familiarMultiplier).toBe(3);
+    expect(mods.guaranteedCrits).toBe(true);
+    expect(mods.tapDamageMultiplier.toNumber()).toBe(2 * none.tapDamageMultiplier.toNumber());
+    expect(mods.companionMultiplier.toNumber()).toBe(2 * none.companionMultiplier.toNumber());
+  });
+
+  it('Meteor Storm keeps hitting while it lasts', () => {
+    const sim = makeSim();
+    sim.state.guardianLevel = 12;
+    learn(sim, 'meteor-storm');
+    sim.state.mana = 1000;
+    let pulses = 0;
+    sim.events.on('abilityPulse', () => pulses++);
+    expect(sim.useAbility('meteor-storm')).toBe(true);
+    for (let i = 0; i < 30 * 20; i++) {
+      sim.tick(1 / 30);
+      const m = sim.state.monster;
+      if (m && m.phase === 'alive') m.hp = m.maxHp;
+    }
+    const lasts = abilityStatsAt(getAbilityDef('meteor-storm')!, 1).durationSeconds;
+    expect(pulses).toBeGreaterThanOrEqual(Math.floor(lasts / BALANCE.abilities.pulseSeconds) - 2);
+    expect(pulses).toBeLessThanOrEqual(Math.ceil(lasts / BALANCE.abilities.pulseSeconds) + 1);
+  });
+
+  it('abilities reset with a Rebirth', () => {
+    const sim = makeSim();
+    sim.state.guardianLevel = 5;
+    learn(sim, 'rally-cry');
+    sim.state.stage = sim.cfg.rebirth.stage;
+    sim.state.highestStage = sim.cfg.rebirth.stage;
+    expect(sim.rebirth()).toBe(true);
+    expect(sim.state.abilities).toEqual({});
   });
 });
 
@@ -187,5 +306,27 @@ describe('save migration', () => {
     expect(restored.companions).toEqual({});
     expect(restored.inventory).toEqual([]);
     expect(restored.fragments.eq(0)).toBe(true);
+  });
+});
+
+describe('save format v12 abilities', () => {
+  it('round-trips ability levels', () => {
+    const state = createInitialState(1);
+    state.abilities['rally-cry'] = { level: 7, cooldown: 12, active: 0 };
+    const restored = decodeSave(encodeSave(state), 1_000_000, 10, 100);
+    expect(restored.abilities['rally-cry']).toEqual({ level: 7, cooldown: 12, active: 0 });
+  });
+
+  it('migrates a v11 save: the four original abilities stay learned at level 1', () => {
+    const state = createInitialState(1);
+    state.guardianLevel = 30;
+    const env = JSON.parse(encodeSave(state)) as { game: string; data: Record<string, unknown> };
+    const legacy: Record<string, unknown> = { ...env.data, abilities: { 'rally-cry': { cooldown: 9, active: 0 } } };
+    const v11 = { game: env.game, version: 11, savedAt: 1, checksum: checksumOf(legacy), data: legacy };
+    const restored = decodeSave(JSON.stringify(v11), 1_000_000, 10, 100);
+    expect(restored.abilities['rally-cry']).toEqual({ level: 1, cooldown: 9, active: 0 });
+    expect(restored.abilities['keen-eye']?.level).toBe(1);
+    expect(restored.abilities['frenzy']).toBeUndefined();
+    expect(restored.abilities['meteor-storm']).toBeUndefined();
   });
 });

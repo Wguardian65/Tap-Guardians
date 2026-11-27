@@ -164,6 +164,7 @@ export class BattleScene extends Phaser.Scene {
       ev.on('trialEnded', () => this.onRunSwapped()),
       ev.on('rebirthed', ({ stage }) => this.onRebirthed(stage)),
       ev.on('abilityUsed', ({ abilityId }) => this.onAbilityUsed(abilityId)),
+      ev.on('abilityPulse', () => this.onAbilityPulse()),
       ev.on('bossStarted', ({ monster }) => this.onBossStarted(monster)),
       ev.on('bossFailed', ({ reason }) => this.onBossFailed(reason)),
       ev.on('stageAdvanced', (e) => this.onStageAdvanced(e.to, e.realmChanged)),
@@ -483,24 +484,33 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private onAbilityUsed(abilityId: string): void {
-    const g = this.guardian;
     const center = this.monster?.alive ? this.monster.center() : { x: this.monsterX(), y: this.monsterGround() - 120 };
     const party = this.visibleCompanions()
       .map((def) => this.companionActors.get(def.id))
       .filter((a): a is MonsterActor => Boolean(a));
-    this.abilityFx.cast(abilityId, {
+    this.abilityFx.cast(abilityId, this.abilityStage(center, party));
+    if (abilityId === 'rally-cry' || abilityId === 'frenzy' || abilityId === 'quickening' || abilityId === 'titans-might') {
+      party.forEach((a, i) => this.time.delayedCall(80 + i * 70, () => a.pulse()));
+    }
+    this.guardian.celebrate();
+    this.syncAbilityAuras();
+  }
+
+  private abilityStage(center: { x: number; y: number }, party: MonsterActor[]) {
+    const g = this.guardian;
+    return {
       viewW: this.viewW,
       viewH: this.viewH,
       groundY: this.groundY,
       guardian: { x: g.x, y: g.y, height: this.heroHeight() * 1.08 },
       monster: center,
       companions: party.map((a) => ({ x: a.x, y: a.y })),
-    });
-    if (abilityId === 'rally-cry' || abilityId === 'frenzy') {
-      party.forEach((a, i) => this.time.delayedCall(80 + i * 70, () => a.pulse()));
-    }
-    this.guardian.celebrate();
-    this.syncAbilityAuras();
+    };
+  }
+
+  private onAbilityPulse(): void {
+    const center = this.monster?.alive ? this.monster.center() : { x: this.monsterX(), y: this.monsterGround() - 120 };
+    this.abilityFx.meteor(this.abilityStage(center, []));
   }
 
   private syncAbilityAuras(): void {

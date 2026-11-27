@@ -17,7 +17,7 @@ function scenario(seed: number) {
   state.bossFailed = r() < 0.3;
   state.settings.autoBoss = r() < 0.5;
   state.mana = Math.floor(r() * 80);
-  for (const a of ABILITIES.filter(() => r() < 0.5)) state.abilities[a.id] = { cooldown: 0, active: r() < 0.3 ? 5 : 0 };
+  for (const a of ABILITIES.filter(() => r() < 0.5)) state.abilities[a.id] = { level: 1 + Math.floor(r() * 20), cooldown: 0, active: r() < 0.3 ? 5 : 0 };
   return { state, r, pick };
 }
 

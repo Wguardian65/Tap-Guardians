@@ -1,6 +1,6 @@
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import { rollTapDamage, TapLimiter } from '../combat/combat';
-import { getAbilityDef, type AbilityEffect } from '../content/abilities';
+import { abilityEffectAt, getAbilityDef, type AbilityEffect } from '../content/abilities';
 import { COMPANIONS, getCompanionDef, type CompanionDef } from '../content/companions';
 import { FAMILIARS } from '../content/familiars';
 import { getArcadeDef, type ArcadeKind } from '../content/arcade';
@@ -33,6 +33,7 @@ import {
   type PurchaseQuote,
   type StatModifiers,
 } from '../economy/formulas';
+import { abilityLevelCost, abilityStatsAt } from '../systems/abilities';
 import { canRecruit, companionDps, companionRecruitCost, companionUpgradeCost, MAX_SHOWN_COMPANIONS, shownCompanions } from '../systems/companions';
 import {
   familiarLevelFactor,
@@ -116,6 +117,8 @@ export interface SimEvents {
   arcadeFinished: ArcadeReward;
   abilityUsed: { abilityId: string };
   abilityEnded: { abilityId: string };
+  abilityPulse: { abilityId: string; damage: Decimal };
+  abilityLevelled: { abilityId: string; level: number };
   itemFound: { item: Item; overflow: boolean };
   keyFound: { tier: number; total: number };
   chestOpened: { tier: number; items: Item[] };
@@ -170,6 +173,8 @@ export class GameSimulation {
   private readonly announced: Set<string>;
   /** Ally damage (companions and familiars) waiting for a living target; applied the next time one is alive. */
   private allyQueue: Decimal = ZERO;
+  /** Seconds since the last hit of each running damage-over-time ability. Not saved. */
+  private abilityPulses: Record<string, number> = {};
 
   constructor(options: { state?: GameState; cfg?: BalanceConfig; rng?: Rng; now?: () => number } = {}) {
     this.cfg = options.cfg ?? BALANCE;
@@ -222,7 +227,8 @@ export class GameSimulation {
       familiarStrikeDamage[id] = guardian.tapDamage
         .mul(this.cfg.familiars.damageFraction)
         .mul(familiarLevelFactor(s.familiars[id], this.cfg))
-        .mul(1 + bonuses.familiarDamage);
+        .mul(1 + bonuses.familiarDamage)
+        .mul(mods.familiarMultiplier);
     }
     this.derived = {
       guardianLevel: s.guardianLevel,
@@ -392,14 +398,36 @@ export class GameSimulation {
     for (const [id, runtime] of Object.entries(this.state.abilities)) {
       if (runtime.cooldown > 0) runtime.cooldown = Math.max(0, runtime.cooldown - dt);
       if (runtime.active > 0) {
+        this.pulseAbility(id, runtime, Math.min(dt, runtime.active));
         runtime.active = Math.max(0, runtime.active - dt);
         if (runtime.active === 0) {
           ended = true;
+          delete this.abilityPulses[id];
           this.events.emit('abilityEnded', { abilityId: id });
         }
       }
     }
     if (ended) this.invalidate();
+  }
+
+  /** Meteor Storm: a hit every `pulseSeconds` while it runs, each worth a multiple of the current tap damage. */
+  private pulseAbility(id: string, runtime: AbilityRuntime, dt: number): void {
+    const def = getAbilityDef(id);
+    if (!def || def.effect.kind !== 'meteors') return;
+    const m = this.state.monster;
+    if (!m || m.phase !== 'alive') return;
+    const interval = this.cfg.abilities.pulseSeconds;
+    let timer = (this.abilityPulses[id] ?? 0) + dt;
+    const d = this.derive();
+    const effect = abilityEffectAt(def, runtime.level || 1);
+    const multiple = effect.kind === 'meteors' ? effect.value : 0;
+    for (let hits = 0; timer >= interval && hits < 10; hits++) {
+      timer -= interval;
+      const damage = d.guardian.tapDamage.mul(multiple).mul(1 + d.bonuses.abilityPower).floor().max(1);
+      this.allyQueue = this.allyQueue.add(damage);
+      this.events.emit('abilityPulse', { abilityId: id, damage });
+    }
+    this.abilityPulses[id] = timer >= interval ? 0 : timer;
   }
 
   private tickCompanions(dt: number): void {
@@ -878,6 +906,7 @@ export class GameSimulation {
     this.companionTimers = {};
     this.familiarTimer = 0;
     this.allyQueue = ZERO;
+    this.abilityPulses = {};
     this.invalidate();
     this.spawnNext();
     this.events.emit('rebirthed', { skillPoints: preview.skillPoints, rebirths: s.rebirths, stage: s.stage });
@@ -1054,21 +1083,54 @@ export class GameSimulation {
     return { count, gold };
   }
 
-  /** Starts an ability if it is unlocked, off cooldown and affordable. */
+  /** Starts an ability if it has been bought, is off cooldown and is affordable. */
   useAbility(id: string): boolean {
     const def = getAbilityDef(id);
     const s = this.state;
-    if (!def || !isAbilityUnlocked(id, s.guardianLevel)) return false;
-    const runtime: AbilityRuntime = s.abilities[id] ?? { cooldown: 0, active: 0 };
-    if (runtime.cooldown > 0 || runtime.active > 0 || s.mana < def.manaCost) return false;
-    s.mana -= def.manaCost;
-    runtime.cooldown = def.cooldownSeconds;
-    runtime.active = def.durationSeconds * (1 + this.derive().bonuses.abilityDuration);
+    if (!def) return false;
+    const runtime: AbilityRuntime = s.abilities[id] ?? { level: 0, cooldown: 0, active: 0 };
+    if (runtime.level < 1) return false;
+    const stats = abilityStatsAt(def, runtime.level, this.cfg);
+    if (runtime.cooldown > 0 || runtime.active > 0 || s.mana < stats.manaCost) return false;
+    s.mana -= stats.manaCost;
+    runtime.cooldown = stats.cooldownSeconds;
+    runtime.active = stats.durationSeconds * (1 + this.derive().bonuses.abilityDuration);
     s.abilities[id] = runtime;
+    this.abilityPulses[id] = 0;
     s.stats.abilitiesUsed++;
     this.invalidate();
     this.events.emit('abilityUsed', { abilityId: id });
     this.events.emit('loadoutChanged', {});
+    return true;
+  }
+
+  /** Where an ability stands: its level, what the next level costs and whether it can be bought right now. */
+  quoteAbility(id: string): { level: number; nextLevel: number; cost: Decimal; unlocked: boolean; maxed: boolean; affordable: boolean } | null {
+    const def = getAbilityDef(id);
+    if (!def) return null;
+    const s = this.state;
+    const level = s.abilities[id]?.level ?? 0;
+    const maxed = level >= this.cfg.abilities.maxLevel;
+    const nextLevel = Math.min(level + 1, this.cfg.abilities.maxLevel);
+    const cost = abilityLevelCost(def, nextLevel, this.cfg);
+    const unlocked = isAbilityUnlocked(id, s.guardianLevel);
+    return { level, nextLevel, cost, unlocked, maxed, affordable: unlocked && !maxed && s.gold.gte(cost) };
+  }
+
+  /** Learns an ability, or raises it one level. Costs gold; learning needs the Guardian level that unlocks it. */
+  buyAbility(id: string): boolean {
+    const quote = this.quoteAbility(id);
+    if (!quote || !quote.affordable) return false;
+    const s = this.state;
+    const runtime: AbilityRuntime = s.abilities[id] ?? { level: 0, cooldown: 0, active: 0 };
+    s.gold = s.gold.sub(quote.cost);
+    runtime.level = quote.nextLevel;
+    s.abilities[id] = runtime;
+    this.recordQuest('upgrades', 1);
+    this.invalidate();
+    this.events.emit('abilityLevelled', { abilityId: id, level: runtime.level });
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'ability' });
     return true;
   }
 
@@ -1206,6 +1268,7 @@ export class GameSimulation {
     this.companionTimers = {};
     this.familiarTimer = 0;
     this.allyQueue = ZERO;
+    this.abilityPulses = {};
     this.invalidate();
     this.spawnNext();
     this.events.emit('loadoutChanged', {});

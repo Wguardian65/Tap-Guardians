@@ -36,7 +36,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -372,7 +372,27 @@ export const MIGRATIONS: Record<number, Migration> = {
     void _old;
     return { ...rest, familiars, equippedFamiliars: old && old in familiars ? [old] : [] };
   },
+  /** Abilities are bought with gold now. The four that every Guardian already had stay learned, at level 1. */
+  11: (data) => {
+    const grandfather = (run: Record<string, unknown>): Record<string, unknown> => {
+      const level = typeof run.guardianLevel === 'number' ? run.guardianLevel : 1;
+      const abilities: Record<string, unknown> = {};
+      const old = isObj(run.abilities) ? run.abilities : {};
+      for (const id of LEGACY_ABILITY_IDS) {
+        const def = getAbilityDef(id);
+        if (!def) continue;
+        const runtime = isObj(old[id]) ? old[id] : {};
+        if (level >= def.unlockLevel || id in old) abilities[id] = { cooldown: 0, active: 0, ...runtime, level: 1 };
+      }
+      return { ...run, abilities };
+    };
+    const out = grandfather(data);
+    if (isObj(data.trial) && isObj(data.trial.main)) out.trial = { ...data.trial, main: grandfather(data.trial.main) };
+    return out;
+  },
 };
+
+const LEGACY_ABILITY_IDS = ['rally-cry', 'keen-eye', 'frenzy', 'treasure-sense'];
 
 function decodeKeys(raw: unknown): number[] {
   if (!Array.isArray(raw) || raw.length !== CHEST_TIERS.length) throw new SaveError('Invalid keys');
@@ -585,6 +605,7 @@ function decodeAbilities(raw: unknown): Record<string, AbilityRuntime> {
     if (!getAbilityDef(id)) throw new SaveError(`Unknown ability ${id}`);
     if (!isObj(value)) throw new SaveError(`Invalid ability ${id}`);
     out[id] = {
+      level: int(value.level, `abilities.${id}.level`, 0, BALANCE.abilities.maxLevel),
       cooldown: finite(value.cooldown, `abilities.${id}.cooldown`),
       active: finite(value.active, `abilities.${id}.active`),
     };

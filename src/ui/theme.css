@@ -500,6 +500,55 @@
     0 4px 0 rgba(8, 4, 14, 0.85);
 }
 
+.ability-btn[hidden],
+.ability-row[hidden],
+.ability-hint[hidden] {
+  display: none;
+}
+
+.ability-row--dense {
+  flex-wrap: wrap;
+  gap: 1em 0.5em;
+  max-width: 24em;
+}
+
+.ability-row--dense .ability-btn {
+  width: 2.6em;
+  height: 2.6em;
+}
+
+.ability-row--dense .ability-btn .ability-icon {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.ability-btn .ability-lv {
+  position: absolute;
+  top: -0.25em;
+  right: -0.25em;
+  min-width: 1.5em;
+  padding: 0 0.3em;
+  border-radius: 999px;
+  background: #f2b632;
+  color: #1b1103;
+  font-family: var(--font-num);
+  font-size: 0.5em;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  box-shadow: 0 1px 0 rgba(8, 4, 14, 0.9);
+}
+
+.ability-hint {
+  margin: 0;
+  padding: 0.25em 0.8em;
+  border-radius: 999px;
+  background: rgba(8, 5, 14, 0.72);
+  font-size: 0.62em;
+  color: #d9ccf0;
+  letter-spacing: 0.04em;
+}
+
 /* ---------------------------------------------------------------- Bottom HUD */
 
 .hud-bottom {

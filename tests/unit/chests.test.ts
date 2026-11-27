@@ -123,7 +123,7 @@ describe('save format v8', () => {
     const restored = decodeSave(encodeSave(state), 1_000_000, 10, 100);
     expect(restored.keys).toEqual([4, 3, 2, 1, 0]);
     expect(restored.stats.chestsOpened).toBe(6);
-    expect(SAVE_VERSION).toBe(11);
+    expect(SAVE_VERSION).toBe(12);
   });
 
   it('migrates a v7 save with an empty key ring', () => {

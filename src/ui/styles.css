@@ -780,7 +780,10 @@ input:focus-visible {
 
 .panel-body {
   max-height: 12em;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   transition: max-height 0.3s ease;
 }
 

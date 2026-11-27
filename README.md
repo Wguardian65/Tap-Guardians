@@ -19,6 +19,11 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
   press **Fight Boss**, or until auto-challenge retries for you after 5 more defeats.
 - Spend gold on Guardian levels with **x1 / x10 / x100 / MAX**. Every 10 levels multiplies damage,
   and levels 25, 75 and 150 upgrade the sword's look.
+- Ten Guardian abilities (Rally Cry, Meteor Storm, Keen Eye, Quickening, Frenzy, Beastcall, Treasure Sense,
+  Executioner, Fortune's Edge, Titan's Might) are bought with gold in the scrolling list on the Guardian tab. Each one
+  unlocks at a Guardian level (5 up to 100), starts at level 1 once learned and can be raised to level 100: higher
+  levels strengthen the effect, last longer and recharge faster, for a little more mana. Learned abilities appear as
+  buttons above the tabs. A Rebirth resets abilities along with the Guardian level.
 - Travel through ten realms (Hollowwood, Crystal Expanse, Frostveil, Ashen Wastes, Drowned Kingdom,
   Endless Void, Gilded Dunes, Stormspire, Venom Marsh, Celestial Citadel), each with its own backdrop, particles, music key, five monsters and a boss. Every
   realm lasts 100 stages (1000 in all) and every stage within it has its own look and monster lineup, with

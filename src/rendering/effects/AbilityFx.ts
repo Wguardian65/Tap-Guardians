@@ -21,6 +21,12 @@ const LOOKS: Record<string, Look> = {
   'rally-cry': { title: 'RALLY CRY!', color: 0xff8a3d, hot: 0xffe2a0, aura: { tex: FX.ember, scale: [0.7, 1.3], speed: [50, 120], gravity: -40, blend: true } },
   'keen-eye': { title: 'KEEN EYE!', color: 0x59e6ff, hot: 0xeafcff, aura: { tex: FX.star, scale: [0.16, 0.34], speed: [20, 60], gravity: -20, blend: true } },
   frenzy: { title: 'FRENZY!', color: 0xff3f2a, hot: 0xffc36b, aura: { tex: FX.ember, scale: [0.8, 1.5], speed: [80, 170], gravity: -90, blend: true } },
+  'meteor-storm': { title: 'METEOR STORM!', color: 0xff6a2a, hot: 0xffd08a, aura: { tex: FX.ember, scale: [0.5, 1.0], speed: [30, 90], gravity: 60, blend: true } },
+  quickening: { title: 'QUICKENING!', color: 0x6dffb4, hot: 0xe6fff2, aura: { tex: FX.spark, scale: [0.5, 0.9], speed: [60, 140], gravity: 0, blend: true } },
+  beastcall: { title: 'BEASTCALL!', color: 0x9be35a, hot: 0xeaffc4, aura: { tex: FX.soft, scale: [0.5, 1.0], speed: [20, 60], gravity: -20, blend: true } },
+  executioner: { title: 'EXECUTIONER!', color: 0xff2d55, hot: 0xffc4d0, aura: { tex: FX.shard, scale: [0.25, 0.5], speed: [20, 70], gravity: -10, blend: true } },
+  'fortunes-edge': { title: "FORTUNE'S EDGE!", color: 0x7dff8f, hot: 0xf4ffb8, aura: { tex: FX.star, scale: [0.14, 0.3], speed: [20, 60], gravity: -30, blend: true } },
+  'titans-might': { title: "TITAN'S MIGHT!", color: 0xffc23a, hot: 0xffffff, aura: { tex: FX.ember, scale: [0.9, 1.6], speed: [60, 150], gravity: -80, blend: true } },
   'treasure-sense': { title: 'TREASURE SENSE!', color: 0xffd23f, hot: 0xfff3b0, aura: { tex: FX.star, scale: [0.18, 0.38], speed: [20, 70], gravity: 30, blend: true } },
 };
 
@@ -33,7 +39,7 @@ const TITLE_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
 };
 
 /**
- * Signature cast animations for the four abilities, plus a light aura on the Guardian for as long as
+ * Signature cast animations for each ability, plus a light aura on the Guardian for as long as
  * an ability is active. Casts are rare, so their sprites are created on demand and destroyed by tweens.
  */
 export class AbilityFx {
@@ -144,7 +150,59 @@ export class AbilityFx {
       case 'treasure-sense':
         this.treasureSense(look, stage, rich);
         break;
+      case 'meteor-storm':
+        this.meteorStorm(look, stage, rich);
+        break;
+      case 'quickening':
+        this.quickening(look, stage, rich);
+        break;
+      case 'beastcall':
+        this.beastcall(look, stage, rich);
+        break;
+      case 'executioner':
+        this.executioner(look, stage, rich);
+        break;
+      case 'fortunes-edge':
+        this.fortunesEdge(look, stage, rich);
+        break;
+      case 'titans-might':
+        this.titansMight(look, stage, rich);
+        break;
     }
+  }
+
+  /** One meteor of a running Meteor Storm landing on the monster. */
+  meteor(stage: AbilityStage): void {
+    const look = LOOKS['meteor-storm'];
+    const { monster, viewH } = stage;
+    const tx = monster.x + Phaser.Math.Between(-70, 70);
+    const ty = monster.y + Phaser.Math.Between(-60, 50);
+    const sx = tx + Phaser.Math.Between(140, 260);
+    const sy = Math.min(-30, ty - viewH * 0.8);
+    const angle = Math.atan2(ty - sy, tx - sx);
+    const head = this.add(FX.soft, sx, sy, look.hot).setScale(0.9);
+    const tail = this.add(FX.beam, sx, sy, look.color).setOrigin(0.5, 1).setRotation(angle - Math.PI / 2).setScale(0.28, 0.9).setAlpha(0.85);
+    const ms = 260 + Math.random() * 90;
+    this.scene.tweens.add({ targets: [head, tail], x: tx, y: ty, duration: ms, ease: 'Quad.easeIn' });
+    this.scene.tweens.add({
+      targets: [head, tail],
+      alpha: 0,
+      delay: ms - 20,
+      duration: 80,
+      onComplete: () => {
+        head.destroy();
+        tail.destroy();
+      },
+    });
+    this.scene.time.delayedCall(ms, () => {
+      const boom = this.add(FX.star, tx, ty, look.hot).setScale(0.3).setAlpha(1);
+      this.scene.tweens.add({ targets: boom, scale: 1.6, angle: 50, alpha: 0, duration: 300, ease: 'Cubic.easeOut', onComplete: () => boom.destroy() });
+      this.groundWave(tx, ty + 40, look.color, 0.5, 0.3, 0);
+      if (this.reducedEffects) return;
+      this.bursts.ember.particleTint = look.color;
+      this.bursts.ember.explode(8, tx, ty);
+      this.scene.cameras.main.shake(90, 0.003);
+    });
   }
 
   // ------------------------------------------------------------------ casts
@@ -241,6 +299,106 @@ export class AbilityFx {
         this.scene.tweens.add({ targets: coin, alpha: 0, y: land - 18, duration: 260, onComplete: () => coin.destroy() });
       });
     }
+  }
+
+  private meteorStorm(look: Look, st: AbilityStage, rich: boolean): void {
+    const { x, y, height } = st.guardian;
+    this.flash(look.color, 0.3, 300);
+    this.dim(0.22, 700);
+    this.groundWave(x, y + 6, look.color, 1.2, 0.5, 0);
+    this.rays(x, y - height * 0.5, look.hot, rich ? 12 : 5, height * 0.012, 0.5, -90, 240);
+    const count = rich ? 4 : 2;
+    for (let i = 0; i < count; i++) this.scene.time.delayedCall(120 + i * 110, () => this.meteor(st));
+  }
+
+  private quickening(look: Look, st: AbilityStage, rich: boolean): void {
+    const { x, y, height } = st.guardian;
+    this.flash(look.hot, 0.26, 240);
+    this.groundWave(x, y + 6, look.color, st.viewW / 256 * 1.4, 0.45, 0);
+    this.sweep(st, look.color, 0.55);
+    if (!rich) return;
+    for (let i = 0; i < 9; i++) {
+      const ly = st.groundY - height * 0.9 + Math.random() * height * 1.2;
+      const streak = this.add(FX.spark, -60, ly, i % 2 ? look.hot : look.color).setOrigin(0, 0.5).setScale(2.4 + Math.random() * 1.6, 0.5).setAlpha(0);
+      this.scene.tweens.add({ targets: streak, x: st.viewW + 60, alpha: { from: 0.9, to: 0 }, duration: 380 + Math.random() * 160, delay: i * 40, ease: 'Quad.easeIn', onComplete: () => streak.destroy() });
+    }
+    this.bursts.spark.particleTint = look.hot;
+    this.bursts.spark.explode(16, x, y - height * 0.45);
+  }
+
+  private beastcall(look: Look, st: AbilityStage, rich: boolean): void {
+    const { x, y, height } = st.guardian;
+    this.flash(look.color, 0.22, 280);
+    this.groundWave(x, y + 6, look.color, 1.5, 0.55, 0);
+    for (const side of [-1, 1]) {
+      const px = x + side * height * 0.6;
+      this.scene.time.delayedCall(side < 0 ? 40 : 140, () => {
+        this.groundWave(px, y + 4, look.hot, 0.8, 0.45, 0);
+        this.pillar(px, y, look.color, height * 1.6, 0.8);
+        if (!rich) return;
+        this.bursts.soft.particleTint = look.hot;
+        this.bursts.soft.explode(5, px, y - height * 0.3);
+        this.bursts.star.particleTint = look.color;
+        this.bursts.star.explode(8, px, y - height * 0.3);
+      });
+    }
+    if (rich) this.scene.cameras.main.shake(220, 0.004);
+  }
+
+  private executioner(look: Look, st: AbilityStage, rich: boolean): void {
+    const { x, y, height } = st.guardian;
+    const target = st.monster;
+    this.dim(0.34, 760);
+    this.flash(look.color, 0.24, 240);
+    this.groundWave(x, y + 6, look.color, 1.1, 0.5, 0);
+    for (let i = 0; i < 2; i++) {
+      const sign = i === 0 ? 1 : -1;
+      this.scene.time.delayedCall(180 + i * 120, () => {
+        this.line(target.x - 170, target.y - sign * 130, target.x + 170, target.y + sign * 130, look.hot, 320);
+        this.flash(look.hot, 0.3, 160);
+        if (!rich) return;
+        this.bursts.spark.particleTint = look.color;
+        this.bursts.spark.explode(12, target.x, target.y);
+      });
+    }
+    this.scene.time.delayedCall(380, () => {
+      const star = this.add(FX.star, target.x, target.y, look.color).setScale(0.3).setAlpha(1);
+      this.scene.tweens.add({ targets: star, scale: 3, angle: 70, alpha: 0, duration: 480, ease: 'Cubic.easeOut', onComplete: () => star.destroy() });
+      if (rich) this.scene.cameras.main.shake(200, 0.006);
+    });
+    this.glint(x, y - height * 0.84, look, height / 120);
+  }
+
+  private fortunesEdge(look: Look, st: AbilityStage, rich: boolean): void {
+    const { x, y, height } = st.guardian;
+    const target = st.monster;
+    this.flash(look.hot, 0.24, 260);
+    this.groundWave(x, y + 6, look.color, 1.3, 0.5, 0);
+    this.bursts.star.particleTint = look.hot;
+    this.bursts.star.explode(rich ? 22 : 7, x, y - height * 0.5);
+    const ring = this.add(FX.ring, target.x, target.y, look.color).setScale(2.2).setAlpha(0);
+    this.scene.tweens.add({ targets: ring, scale: 0.8, alpha: { from: 0, to: 1 }, duration: 340, ease: 'Cubic.easeIn', yoyo: true, onComplete: () => ring.destroy() });
+    if (!rich) return;
+    for (let i = 0; i < 6; i++) {
+      const star = this.add(FX.star, target.x + Phaser.Math.Between(-90, 90), target.y + Phaser.Math.Between(-90, 70), i % 2 ? look.hot : look.color).setScale(0.1).setAlpha(0);
+      this.scene.tweens.add({ targets: star, scale: 0.7, alpha: { from: 1, to: 0 }, angle: 90, duration: 520, delay: 120 + i * 70, ease: 'Cubic.easeOut', onComplete: () => star.destroy() });
+    }
+  }
+
+  private titansMight(look: Look, st: AbilityStage, rich: boolean): void {
+    const { x, y, height } = st.guardian;
+    this.flash(look.hot, 0.5, 420);
+    this.groundWave(x, y + 6, look.color, st.viewW / 256 * 1.8, 0.65, 0);
+    this.groundWave(x, y + 6, look.hot, st.viewW / 256 * 1.3, 0.55, 160);
+    this.pillar(x, y, look.hot, height * 3.4, 1);
+    this.sweep(st, look.color, 0.6);
+    if (!rich) return;
+    this.rays(x, y - height * 0.5, look.hot, 18, height * 0.018, 0.6, 0, 300);
+    this.bursts.ember.particleTint = look.color;
+    this.bursts.ember.explode(44, x, y - height * 0.5);
+    this.bursts.soft.particleTint = look.hot;
+    this.bursts.soft.explode(8, x, y - height * 0.5);
+    this.scene.cameras.main.shake(420, 0.009);
   }
 
   // ------------------------------------------------------------- building blocks

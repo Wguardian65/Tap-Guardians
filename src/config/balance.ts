@@ -78,6 +78,22 @@ export interface BalanceConfig {
     manaPerLevel: number;
     regenBase: number;
     regenPerLevel: number;
+    /** Highest level an ability can reach. */
+    maxLevel: number;
+    /** Learning an ability costs this many Guardian level-ups at the level that unlocks it. */
+    learnCostLevels: number;
+    /** Each ability level is priced like a Guardian level-up this many levels further on. */
+    levelCostStep: number;
+    /** Extra duration per level above 1, as a fraction of the base. */
+    durationPerLevel: number;
+    /** Cooldown shortened per level above 1, as a fraction of the base. */
+    cooldownPerLevel: number;
+    /** Cooldowns never drop below this fraction of the base. */
+    cooldownFloor: number;
+    /** Extra mana cost per level above 1, as a fraction of the base. */
+    manaCostPerLevel: number;
+    /** Seconds between hits of a damage-over-time ability. */
+    pulseSeconds: number;
   };
   equipment: {
     inventoryCap: number;
@@ -240,6 +256,14 @@ export const BALANCE: BalanceConfig = {
     manaPerLevel: 5,
     regenBase: 2,
     regenPerLevel: 0.02,
+    maxLevel: 100,
+    learnCostLevels: 20,
+    levelCostStep: 6,
+    durationPerLevel: 0.01,
+    cooldownPerLevel: 0.003,
+    cooldownFloor: 0.6,
+    manaCostPerLevel: 0.005,
+    pulseSeconds: 0.5,
   },
   equipment: {
     inventoryCap: 150,

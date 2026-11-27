@@ -113,6 +113,8 @@ export interface Item {
 }
 
 export interface AbilityRuntime {
+  /** 0 until the ability is bought, then 1 and up. Part of the run, so it resets with a Rebirth. */
+  level: number;
   /** Seconds until the ability can be used again. */
   cooldown: number;
   /** Seconds the ability's effect remains active. */

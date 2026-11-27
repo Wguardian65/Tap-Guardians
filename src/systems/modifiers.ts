@@ -1,5 +1,5 @@
 import { BALANCE, type BalanceConfig } from '../config/balance';
-import { getAbilityDef, type AbilityEffect } from '../content/abilities';
+import { abilityEffectAt, getAbilityDef, type AbilityEffect } from '../content/abilities';
 import { COMPANIONS } from '../content/companions';
 import { getFamiliarDef } from '../content/familiars';
 import { PATH_NODES } from '../content/paths';
@@ -77,7 +77,7 @@ export function activeEffects(abilities: Record<string, AbilityRuntime>): Abilit
   for (const [id, runtime] of Object.entries(abilities)) {
     if (runtime.active <= 0) continue;
     const def = getAbilityDef(id);
-    if (def) effects.push(def.effect);
+    if (def) effects.push(abilityEffectAt(def, runtime.level || 1));
   }
   return effects;
 }
@@ -87,22 +87,56 @@ export function computeModifiers(bonuses: Bonuses, effects: readonly AbilityEffe
   let tap = 1 + bonuses.tapDamage;
   let companion = (1 + bonuses.companionDamage) * (1 + bonuses.allDamage);
   let guaranteedCrits = false;
+  let critChance = bonuses.critChance;
+  let critDamage = bonuses.critDamage;
+  let attackSpeed = 1;
+  let familiar = 1;
   const power = 1 + bonuses.abilityPower;
   for (const effect of effects) {
-    if (effect.kind === 'tapMultiplier') tap *= 1 + (effect.value - 1) * power;
-    if (effect.kind === 'companionMultiplier') companion *= 1 + (effect.value - 1) * power;
-    if (effect.kind === 'guaranteedCrits') guaranteedCrits = true;
+    switch (effect.kind) {
+      case 'tapMultiplier':
+        tap *= 1 + (effect.value - 1) * power;
+        break;
+      case 'companionMultiplier':
+        companion *= 1 + (effect.value - 1) * power;
+        break;
+      case 'familiarMultiplier':
+        familiar *= 1 + (effect.value - 1) * power;
+        break;
+      case 'allDamage': {
+        const boost = 1 + (effect.value - 1) * power;
+        tap *= boost;
+        companion *= boost;
+        break;
+      }
+      case 'guaranteedCrits':
+        guaranteedCrits = true;
+        critDamage += (effect.critDamage ?? 0) * power;
+        break;
+      case 'critDamage':
+        critDamage += effect.value * power;
+        break;
+      case 'critChance':
+        critChance += effect.value * power;
+        break;
+      case 'attackSpeed':
+        attackSpeed *= 1 + effect.value * power;
+        break;
+      default:
+        break;
+    }
   }
   return {
     ...neutralModifiers(),
     tapDamageMultiplier: new Decimal(tap),
     allDamageMultiplier: new Decimal(1 + bonuses.allDamage),
     goldMultiplier: new Decimal(1 + bonuses.goldGain),
-    critChanceBonus: bonuses.critChance,
-    critMultiplierBonus: bonuses.critDamage,
+    critChanceBonus: critChance,
+    critMultiplierBonus: critDamage,
     guaranteedCrits,
     companionMultiplier: new Decimal(companion),
-    attackSpeedMultiplier: 1 + bonuses.attackSpeed,
+    familiarMultiplier: familiar,
+    attackSpeedMultiplier: (1 + bonuses.attackSpeed) * attackSpeed,
     maxManaMultiplier: 1 + bonuses.maxMana,
     manaRegenMultiplier: 1 + bonuses.manaRegen,
   };

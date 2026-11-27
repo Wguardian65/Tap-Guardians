@@ -63,6 +63,24 @@ export const ICONS = {
   treasure: svg(
     '<path fill="currentColor" d="M3 10c0-2.8 4-5 9-5s9 2.2 9 5v8H3z" opacity=".85"/><path fill="#0d0912" opacity=".4" d="M3 13h18v1.5H3z"/><circle cx="12" cy="13.5" r="1.6" fill="currentColor"/>',
   ),
+  meteor: svg(
+    '<path fill="currentColor" d="M15.5 8.5a5 5 0 1 1-7 7 5 5 0 0 1 7-7Z"/><path fill="currentColor" opacity=".55" d="M2.5 3.5 11 10 9.6 11.4 3 5z"/><path fill="currentColor" opacity=".4" d="M2.5 9.5 8.6 13.2l-1 1.2L2.5 11.5z"/><path fill="currentColor" opacity=".4" d="M8.5 2.5 12.2 8.6l-1.2 1L8.5 4.5z"/>',
+  ),
+  haste: svg(
+    '<path fill="currentColor" d="M4 5.5 12.5 12 4 18.5V15l4.3-3L4 9z"/><path fill="currentColor" d="M12 5.5 20.5 12 12 18.5V15l4.3-3L12 9z" opacity=".75"/>',
+  ),
+  beast: svg(
+    '<ellipse cx="12" cy="15.4" rx="4.6" ry="4" fill="currentColor"/><ellipse cx="5.8" cy="10" rx="2" ry="2.7" fill="currentColor"/><ellipse cx="18.2" cy="10" rx="2" ry="2.7" fill="currentColor"/><ellipse cx="9.4" cy="6.2" rx="1.8" ry="2.4" fill="currentColor"/><ellipse cx="14.6" cy="6.2" rx="1.8" ry="2.4" fill="currentColor"/>',
+  ),
+  executioner: svg(
+    '<path fill="currentColor" d="M4 4h9.5c3.6 0 6.5 2.6 6.5 6.2 0 1-.2 1.9-.7 2.8L11 7.2V20H8.6V7.2L4 9.6z" opacity=".9"/><path fill="currentColor" d="M13 10.5 20 14l-1 2.2-6-3z"/>',
+  ),
+  fortune: svg(
+    '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="m12 5.8 1.6 4.2 4.4.2-3.5 2.7 1.2 4.3L12 14.8 8.3 17.2l1.2-4.3L6 10.2 10.4 10z"/>',
+  ),
+  titan: svg(
+    '<path fill="currentColor" d="M3.5 18.5 9 6l3 5 3-5 5.5 12.5z" opacity=".9"/><path fill="#0d0912" opacity=".35" d="M9 6 7.8 9.6l4.2 4.2 4.2-4.2L15 6l-3 5z"/><path fill="currentColor" d="M3.5 19.5h17V21h-17z"/>',
+  ),
   fragment: svg('<path fill="currentColor" d="M12 2 20 9l-8 13L4 9z" opacity=".9"/><path fill="#0d0912" opacity=".35" d="M12 2 8 9h8z"/>'),
   sword: svg(
     '<path fill="currentColor" d="M19.5 2.5 21.5 4.5 11 15l-2-2z"/><path fill="currentColor" opacity=".7" d="m6.2 12.6 5.2 5.2-1.4 1.4-1.6-1.6-2.6 2.6.2 1.3-1.3.6-2.5-2.5.6-1.3 1.3.2 2.6-2.6-1.6-1.6z"/>',
