@@ -234,7 +234,7 @@ describe('offline progress', () => {
     expect(sim.applyOffline(BALANCE.offline.minSeconds - 1)).toBeNull();
   });
 
-  it('never advances the stage or fights the boss', () => {
+  it('never advances the stage or fights the boss, and still pays gold while the boss waits', () => {
     const sim = makeSim({ cfg: cloneConfig((c) => (c.monster.baseHp = 1)) });
     sim.state.stage = 5;
     sim.state.killsThisStage = BALANCE.stage.monstersPerStage;
@@ -243,8 +243,23 @@ describe('offline progress', () => {
     sim.invalidate();
     const report = sim.applyOffline(8 * 3600);
     expect(report).not.toBeNull();
-    expect(report!.kills).toBe(0);
+    expect(report!.hasCompanions).toBe(true);
+    expect(report!.kills).toBeGreaterThan(0);
+    expect(report!.gold.gt(0)).toBe(true);
     expect(sim.state.stage).toBe(5);
+    expect(sim.state.killsThisStage).toBe(BALANCE.stage.monstersPerStage);
+    expect(sim.state.boss.active).toBe(false);
+  });
+
+  it('earns nothing without companions and says so', () => {
+    const sim = makeSim();
+    sim.state.gold = new Decimal(0);
+    const report = sim.applyOffline(2 * 3600);
+    expect(report).not.toBeNull();
+    expect(report!.hasCompanions).toBe(false);
+    expect(report!.kills).toBe(0);
+    expect(report!.gold.eq(0)).toBe(true);
+    expect(sim.state.gold.eq(0)).toBe(true);
   });
 
   it('credits kills at a real rate and caps the duration', () => {
@@ -255,7 +270,10 @@ describe('offline progress', () => {
     const day = sim.applyOffline(24 * 3600)!;
     expect(day.capped).toBe(true);
     expect(day.creditedSeconds).toBe(BALANCE.offline.capHours * 3600);
-    expect(day.kills).toBeLessThanOrEqual(BALANCE.stage.monstersPerStage);
+    expect(day.kills).toBeGreaterThan(0);
+    expect(day.kills).toBeLessThanOrEqual(BALANCE.offline.maxKillsPerSecond * BALANCE.offline.efficiency * day.creditedSeconds);
+    expect(sim.state.killsThisStage).toBeLessThanOrEqual(BALANCE.stage.monstersPerStage);
+    expect(sim.state.stage).toBe(1);
     expect(day.gold.gt(0)).toBe(true);
     expect(sim.state.gold.eq(day.gold)).toBe(true);
     expect(sim.state.stats.offlineKills).toBe(day.kills);

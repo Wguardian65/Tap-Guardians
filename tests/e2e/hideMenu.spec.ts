@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ABILITIES } from '../../src/content/abilities';
+import { COMPANIONS } from '../../src/content/companions';
 import { encodeSave } from '../../src/persistence/saveFormat';
 import { createInitialState } from '../../src/simulation/state';
 import { monsterPoint, openGame, snapshot, tapAt } from './helpers';
@@ -44,4 +45,36 @@ test('the arrow hides the menu, keeps the abilities usable and brings the menu b
   await fold.click();
   await expect(nav).toBeVisible();
   await expect(fold).toHaveAttribute('aria-label', 'Hide menu');
+});
+
+test('hiding the menu keeps the party on screen without zooming the battlefield', async ({ page }) => {
+  const seeded = createInitialState(Date.now());
+  for (const def of COMPANIONS.slice(0, 5)) seeded.companions[def.id] = 8;
+  await page.addInitScript((save) => {
+    if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', save);
+  }, encodeSave(seeded));
+  await openGame(page);
+
+  const before = await monsterPoint(page);
+  await page.getByTestId('hud-fold').click();
+  await expect(page.locator('.bottom-nav')).toBeHidden();
+  const after = await monsterPoint(page);
+  expect(Math.abs(after.y - before.y)).toBeLessThan(100);
+  expect(Math.abs(after.x - before.x)).toBeLessThan(40);
+
+  const shell = (await page.locator('#shell').boundingBox())!;
+  const party = await page.evaluate(() => window.__tapGuardians!.partyScreenPoints());
+  expect(party.length).toBeGreaterThanOrEqual(5);
+  for (const point of party) {
+    expect(point.x).toBeGreaterThan(shell.x + 8);
+    expect(point.x).toBeLessThan(shell.x + shell.width - 8);
+    expect(point.y).toBeGreaterThan(shell.y + 8);
+    expect(point.y).toBeLessThan(shell.y + shell.height - 8);
+  }
+
+  const density = await page.evaluate(() => {
+    const canvas = document.querySelector('canvas')!;
+    return { pixels: canvas.width, css: canvas.getBoundingClientRect().width, dpr: window.devicePixelRatio };
+  });
+  if (density.dpr >= 2) expect(density.pixels).toBeGreaterThanOrEqual(density.css * 1.45);
 });

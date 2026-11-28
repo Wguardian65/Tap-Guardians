@@ -68,6 +68,8 @@ export interface OfflineReport {
   elapsedSeconds: number;
   creditedSeconds: number;
   capped: boolean;
+  /** Whether any companion was recruited, so the welcome screen can explain a quiet absence. */
+  hasCompanions: boolean;
   kills: number;
   gold: Decimal;
 }
@@ -1054,8 +1056,9 @@ export class GameSimulation {
   }
 
   /**
-   * Credits progress for time spent away. Only regular monsters in the current stage can be farmed, and only
-   * at the rate the companions actually deal damage. The stage boss is never fought offline.
+   * Credits progress for time spent away. Companions keep farming regular monsters of the current stage at
+   * their real damage rate. They never fight the boss or advance the stage: once the stage is cleared, further
+   * time still pays gold and kill credit, and the boss is left waiting.
    */
   applyOffline(elapsedSeconds: number): OfflineReport | null {
     if (!(elapsedSeconds >= this.cfg.offline.minSeconds)) return null;
@@ -1067,25 +1070,27 @@ export class GameSimulation {
     s.arcade.energy = Math.min(this.cfg.arcade.maxEnergy, s.arcade.energy + elapsedSeconds / this.cfg.arcade.energySeconds);
     const capped = elapsedSeconds > cap;
 
-    const available = this.bossReady || s.bossFailed ? 0 : this.cfg.stage.monstersPerStage - s.killsThisStage;
+    const hasCompanions = COMPANIONS.some((def) => (s.companions[def.id] ?? 0) > 0);
     const hp = monsterHp(s.stage, this.cfg);
-    const allyDps = this.allyDps();
-    const liveRate = allyDps.div(hp).toNumber();
-    const rate = Math.min(this.cfg.offline.maxKillsPerSecond, liveRate) * this.cfg.offline.efficiency;
-    const kills = Math.max(0, Math.min(available, Math.floor(rate * credited)));
-    const gold = monsterGold(s.stage, d.guardian.goldMultiplier, this.cfg).mul(kills);
+    const liveRate = hp.gt(0) ? this.allyDps().div(hp).toNumber() : 0;
+    const rate = Math.min(this.cfg.offline.maxKillsPerSecond, Number.isFinite(liveRate) ? Math.max(0, liveRate) : 0) * this.cfg.offline.efficiency;
+    const defeated = rate * credited;
+    const stageRoom = this.bossReady || s.bossFailed ? 0 : Math.max(0, this.cfg.stage.monstersPerStage - s.killsThisStage);
+    const stageKills = Math.min(stageRoom, Math.floor(defeated));
+    const kills = Math.floor(defeated);
+    const gold = monsterGold(s.stage, d.guardian.goldMultiplier, this.cfg).mul(defeated);
 
-    if (kills > 0) {
+    if (gold.gt(0)) {
       s.gold = s.gold.add(gold);
       s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(gold);
       s.stats.kills += kills;
       s.stats.offlineKills += kills;
-      s.killsThisStage = Math.min(this.cfg.stage.monstersPerStage, s.killsThisStage + kills);
+      if (stageKills > 0) s.killsThisStage = Math.min(this.cfg.stage.monstersPerStage, s.killsThisStage + stageKills);
       this.recordQuest('kills', kills);
       this.checkAchievements();
       this.events.emit('checkpoint', { reason: 'offline' });
     }
-    return { elapsedSeconds, creditedSeconds: credited, capped, kills, gold };
+    return { elapsedSeconds, creditedSeconds: credited, capped, hasCompanions, kills, gold };
   }
 
   private allyDps(): Decimal {

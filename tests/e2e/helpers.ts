@@ -25,6 +25,7 @@ interface Hooks {
   releasedPointers(): number;
   pointers(): { id: number; active: boolean; down: boolean }[];
   monsterScreenPoint(): { x: number; y: number } | null;
+  partyScreenPoints(): { x: number; y: number }[];
 }
 
 declare global {

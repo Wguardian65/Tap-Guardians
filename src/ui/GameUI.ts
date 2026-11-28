@@ -680,8 +680,14 @@ export class GameUI implements UiBridge {
     const lines: string[] = [];
     lines.push(`You were away for ${formatDuration(report.elapsedSeconds)}.`);
     if (report.capped) lines.push(`Only the first ${formatDuration(report.creditedSeconds)} counts toward your offline earnings. Raise the offline cap through the skill tree.`);
-    if (report.kills > 0) {
-      lines.push(`Your companions defeated ${n(report.kills)} monsters and earned ${n(report.gold)} gold.`);
+    if (report.gold.gt(0)) {
+      lines.push(
+        report.kills > 0
+          ? `Your companions defeated ${n(report.kills)} monsters and earned ${n(report.gold)} gold.`
+          : `Your companions earned ${n(report.gold)} gold while you were away.`,
+      );
+    } else if (report.hasCompanions) {
+      lines.push('Your companions kept watch, but they were not strong enough to defeat a monster. Level them up to earn gold while you are away.');
     } else {
       lines.push('Nothing was earned while you were away: recruit companions to farm offline.');
     }

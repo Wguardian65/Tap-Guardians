@@ -74,14 +74,14 @@ export class SceneBackdrop {
     return this.def.perches;
   }
 
-  /** Fits the design rectangle to the view: covering it, with the ground line pinned to `groundY + 30`. */
+  /**
+   * Fits the design rectangle to the view. Scale only grows enough to cover the screen: pinning a
+   * lower ground line by zooming further used to crop the outer companions off the sides.
+   */
   layout(width: number, height: number, groundY: number, groundAt: number): void {
-    let scale = Math.max(width / SCENE_W, height / SCENE_H);
+    const scale = Math.max(width / SCENE_W, height / SCENE_H);
     let top = groundY + 30 - groundAt * SCENE_H * scale;
-    if (top > 0) {
-      scale = Math.max(scale, (groundY + 30) / (groundAt * SCENE_H));
-      top = Math.min(0, groundY + 30 - groundAt * SCENE_H * scale);
-    }
+    if (top > 0) top = 0;
     if (top + SCENE_H * scale < height) top = height - SCENE_H * scale;
     this.scale = scale;
     this.left = width / 2 - (SCENE_W * scale) / 2;

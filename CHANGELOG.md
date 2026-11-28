@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.32.0] — 2026-11-28 — Offline earnings and a sharper battlefield
+
+### Fixed
+
+- Offline earnings now pay out when companions are already recruited. Waiting on a boss used to count as nothing and
+  tell you to recruit companions. Companions keep farming the current stage's monsters for gold while you are away,
+  and the boss is still left for you. With no companions, the welcome message still asks you to recruit them.
+- Hiding the bottom menu no longer zooms the battlefield. The realm stays the same size, so companions on the outer
+  islands remain on screen instead of being cropped away.
+- Realms render more sharply. Phones draw at up to twice the screen density, and a slow device no longer drops all the
+  way to a blurry single-pixel scale.
+
 ## [0.31.0] — 2026-11-27 — Battlefield view
 
 ### Added

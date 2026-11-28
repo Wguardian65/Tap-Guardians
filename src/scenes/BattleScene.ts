@@ -16,7 +16,7 @@ import type { GameController } from '../game/GameController';
 import { CHARACTERS, getCharacter } from '../content/characters';
 import { GuardianActor } from '../rendering/actors/GuardianActor';
 import { MonsterActor } from '../rendering/actors/MonsterActor';
-import { getScene, queueFlatBackdrop, queueRealmBackdrop, realmBackdropReady } from '../rendering/art/backgrounds';
+import { getScene, queueFlatBackdrop, queueRealmBackdrop, realmBackdropReady, SCENE_H, SCENE_W } from '../rendering/art/backgrounds';
 import { FX } from '../rendering/art/fxTextures';
 import { hexToInt } from '../rendering/art/paint';
 import { Battlefield } from '../rendering/Battlefield';
@@ -298,7 +298,7 @@ export class BattleScene extends Phaser.Scene {
         const sf = perch.size;
         actor.setBoost(1);
         actor.setWorldFacing(perch.face);
-        actor.setPosition(perch.x + perch.ox, perch.y + perch.oy);
+        actor.setPosition(this.onStageX(perch.x + perch.ox), perch.y + perch.oy);
         this.perchOffsets.set(def.id, { x: perch.ox, y: perch.oy });
         actor.fit(height * sf, 150 * sf);
         actor.setDepth(24 + Phaser.Math.Clamp((sf - 0.72) / 0.28, 0, 1) * 4);
@@ -311,7 +311,7 @@ export class BattleScene extends Phaser.Scene {
       const sf = front ? 0.95 : 0.8;
       actor.setBoost(1);
       actor.setWorldFacing(slot.x < 0.5 ? 1 : -1);
-      actor.setPosition(this.viewW * slot.x, front ? frontY : backY);
+      actor.setPosition(this.onStageX(this.viewW * slot.x), front ? frontY : backY);
       actor.fit(height * sf, 150 * sf);
       actor.setDepth(front ? DEPTH.guardian - 1 : DEPTH.guardian - 3);
     });
@@ -337,7 +337,7 @@ export class BattleScene extends Phaser.Scene {
       const dx = perch.ox - prev.x;
       const dy = perch.oy - prev.y;
       if (dx === 0 && dy === 0) return;
-      actor.setPosition(actor.x + dx, actor.y + dy);
+      actor.setPosition(this.onStageX(actor.x + dx), actor.y + dy);
       this.perchOffsets.set(id, { x: perch.ox, y: perch.oy });
     });
   }
@@ -603,6 +603,24 @@ export class BattleScene extends Phaser.Scene {
     return this.monster.center();
   }
 
+  /** Feet of every companion on the battlefield, in world units. */
+  partyWorldPoints(): { x: number; y: number }[] {
+    return [...this.companionActors.values()].map((actor) => ({ x: actor.x, y: actor.y }));
+  }
+
+  /** Lowest the party can stand before the backdrop would have to zoom in and crop the sides. */
+  private maxGroundY(width: number, height: number): number {
+    const groundAt = this.realm?.background.groundAt ?? 0.7;
+    const cover = Math.max(width / SCENE_W, height / SCENE_H);
+    return groundAt * SCENE_H * cover - 30;
+  }
+
+  /** Keeps a companion's feet inside the view when a perch sits on a cropped edge of the painting. */
+  private onStageX(x: number): number {
+    const margin = 64;
+    return Phaser.Math.Clamp(x, margin, Math.max(margin, this.viewW - margin));
+  }
+
   private layout(): void {
     this.renderScale = (this.registry.get('renderScale') as number) || this.renderScale;
     this.cameras.main.setZoom(this.renderScale);
@@ -614,7 +632,10 @@ export class BattleScene extends Phaser.Scene {
     const k = ui.shellWidth > 0 ? w / ui.shellWidth : 1;
     this.battleTop = ui.battleTop * k;
     const battleBottom = Math.max(this.battleTop + 300, ui.battleBottom * k);
-    this.groundY = battleBottom - Math.min(70, (battleBottom - this.battleTop) * 0.12);
+    const floor = battleBottom - Math.min(70, (battleBottom - this.battleTop) * 0.12);
+    // The painting only scales enough to cover the screen. Standing any lower would force a zoom
+    // that crops the outer companions, which is what hiding the menu used to do.
+    this.groundY = Math.min(floor, this.maxGroundY(w, h));
     this.dimmer.setSize(w, h);
     this.abilityFx.layout(w, h);
     this.battlefield.layout(w, h, this.groundY);

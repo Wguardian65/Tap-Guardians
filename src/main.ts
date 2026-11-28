@@ -25,8 +25,9 @@ interface Metrics {
   renderScale: number;
 }
 
-/** Highest render density; lowered at runtime if the device cannot hold a steady frame rate. */
-let dprCap = 1.5;
+/** Highest render density. Phones draw at up to 2x so the painted realms stay sharp, and a slow device can step down, but never to a blurry 1x while the screen is denser than that. */
+let dprCap = Math.min(window.devicePixelRatio || 1, 2);
+const dprFloor = Math.min(dprCap, 1.5);
 let loopFaults = 0;
 
 function measure(parent: HTMLElement): Metrics {
@@ -97,7 +98,7 @@ async function start(): Promise<void> {
     height: metrics.height,
     backgroundColor: '#0b0812',
     scale: { mode: Phaser.Scale.NONE, zoom: 1 / metrics.dpr },
-    render: { antialias: true, antialiasGL: false, powerPreference: 'high-performance' },
+    render: { antialias: true, antialiasGL: true, powerPreference: 'high-performance' },
     input: { activePointers: 4 },
     disableContextMenu: true,
     banner: false,
@@ -137,14 +138,29 @@ async function start(): Promise<void> {
   window.visualViewport?.addEventListener('resize', resize);
   new ResizeObserver(resize).observe(parent);
 
-  // Slow frames make taps feel late, so trade sharpness for responsiveness when the frame rate sags.
+  // Slow frames make taps feel late, so trade a little sharpness for responsiveness. Density recovers once frames are steady.
   let slowChecks = 0;
+  let goodChecks = 0;
+  const nativeCap = dprCap;
   window.setInterval(() => {
-    if (document.hidden || dprCap <= 1) return;
-    slowChecks = game.loop.actualFps < 50 ? slowChecks + 1 : 0;
+    if (document.hidden) return;
+    const fps = game.loop.actualFps;
+    if (fps >= 55 && dprCap < nativeCap) {
+      slowChecks = 0;
+      goodChecks += 1;
+      if (goodChecks >= 4) {
+        goodChecks = 0;
+        dprCap = Math.min(nativeCap, Math.round((dprCap + 0.25) * 4) / 4);
+        resize();
+      }
+      return;
+    }
+    goodChecks = 0;
+    if (dprCap <= dprFloor + 0.01) return;
+    slowChecks = fps < 50 ? slowChecks + 1 : 0;
     if (slowChecks >= 2) {
       slowChecks = 0;
-      dprCap = Math.max(1, dprCap - 0.25);
+      dprCap = Math.max(dprFloor, Math.round((dprCap - 0.25) * 4) / 4);
       resize();
     }
   }, 1000);
@@ -185,6 +201,12 @@ async function start(): Promise<void> {
       const rect = game.canvas.getBoundingClientRect();
       const k = rect.width / LOGICAL_WIDTH;
       return { x: rect.left + p.x * k, y: rect.top + p.y * k };
+    },
+    partyScreenPoints: () => {
+      const scene = battle();
+      const rect = game.canvas.getBoundingClientRect();
+      const k = rect.width / LOGICAL_WIDTH;
+      return (scene?.partyWorldPoints() ?? []).map((p) => ({ x: rect.left + p.x * k, y: rect.top + p.y * k }));
     },
   };
 }

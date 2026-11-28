@@ -153,13 +153,10 @@ export class Battlefield {
     const tex = this.bg.texture.getSourceImage() as HTMLImageElement;
     const iw = tex.width || 720;
     const ih = tex.height || 1280;
-    let scale = Math.max(width / iw, height / ih);
+    const scale = Math.max(width / iw, height / ih);
     let top = groundY + 30 - this.realm.background.groundAt * ih * scale;
-    // Keep the image covering the whole view.
-    if (top > 0) {
-      scale = Math.max(scale, (groundY + 30) / (this.realm.background.groundAt * ih));
-      top = Math.min(0, groundY + 30 - this.realm.background.groundAt * ih * scale);
-    }
+    // Cover the view, but never zoom past that to chase a lower ground line.
+    if (top > 0) top = 0;
     if (top + ih * scale < height) top = height - ih * scale;
     this.bg.setScale(scale * 1.03);
     this.bg.setPosition(width / 2, top);
