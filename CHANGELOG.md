@@ -2,6 +2,16 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.37.0] — 2026-11-29 — Shop tab visible on phones
+
+### Fixed
+
+- The bottom bar shares its width between the visible tabs, so Shop no longer sits at the far edge and gets cut off on phones. Nothing is hidden behind a sideways scroll.
+
+### Changed
+
+- The touch and tab end-to-end tests wait longer for the monster on a busy machine, and the Settings check closes its dialog after the last ability.
+
 ## [0.36.0] — 2026-11-29 — Battlefield rhythm removed
 
 ### Removed

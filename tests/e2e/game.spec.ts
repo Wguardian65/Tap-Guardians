@@ -327,6 +327,19 @@ test.describe('ability shop', () => {
 });
 
 test.describe('interface', () => {
+  test('every visible bottom tab fits inside the phone bar, Shop included', async ({ page }) => {
+    await openGame(page);
+    const fit = await page.evaluate(() => {
+      const bar = document.querySelector<HTMLElement>('.bottom-nav')!;
+      const barBox = bar.getBoundingClientRect();
+      const shop = document.querySelector<HTMLElement>('[data-tab="shop"]')!.getBoundingClientRect();
+      return { overflows: bar.scrollWidth > bar.clientWidth, shopLeft: shop.left, shopRight: shop.right, barLeft: barBox.left, barRight: barBox.right };
+    });
+    expect(fit.overflows).toBe(false);
+    expect(fit.shopLeft).toBeGreaterThanOrEqual(fit.barLeft);
+    expect(fit.shopRight).toBeLessThanOrEqual(fit.barRight);
+  });
+
   test('locked future panels are labelled and settings toggles apply', async ({ page }) => {
     await openGame(page);
     await expect(page.getByTestId('ability-bar')).toBeVisible();
