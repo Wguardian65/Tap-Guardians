@@ -1,9 +1,15 @@
 import Phaser from 'phaser';
 import type { RigBlueprint } from '../../rig/types';
 import { layoutBlueprint, type SpriteLayout } from '../monsters/sprites';
-import layouts from './layouts.json';
+import legacyLayouts from './layouts.json';
+import hdLayouts from './layouts.hd.json';
 
-const LAYOUTS = layouts as unknown as Record<string, SpriteLayout>;
+/** The twelve companions are single high-resolution paintings (`assets/companions/hd`); switching this off uses the old part-sheet atlases. */
+export const HD_COMPANIONS = true;
+
+const LEGACY_LAYOUTS = legacyLayouts as unknown as Record<string, SpriteLayout>;
+const HD_LAYOUTS = hdLayouts as unknown as Record<string, SpriteLayout>;
+const LAYOUTS = HD_COMPANIONS ? { ...LEGACY_LAYOUTS, ...HD_LAYOUTS } : LEGACY_LAYOUTS;
 const loaded = new Set<string>();
 const frames = new Map<string, Set<string>>();
 const cache = new Map<string, RigBlueprint>();
@@ -17,7 +23,11 @@ export function preloadCompanionSprites(scene: Phaser.Scene): void {
   const base = import.meta.env.BASE_URL;
   for (const id of SPRITE_COMPANION_IDS) {
     if (scene.textures.exists(atlasKey(id))) continue;
-    scene.load.atlas(atlasKey(id), `${base}assets/companions/${id}.png`, `${base}assets/companions/${id}.json`);
+    if (HD_COMPANIONS && id in HD_LAYOUTS) {
+      scene.load.atlas(atlasKey(id), `${base}assets/companions/hd/${id}.webp`, `${base}assets/companions/hd/${id}.json`);
+    } else {
+      scene.load.atlas(atlasKey(id), `${base}assets/companions/${id}.png`, `${base}assets/companions/${id}.json`);
+    }
   }
 }
 

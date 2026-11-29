@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.42.0] — 2026-11-29 — High-resolution companions
+
+### Changed
+
+- All 12 companions are repainted at high resolution, keeping each character's face, outfit, weapon and colours. The old 183 px figures (with leftover caption plates) looked soft and noisy on phones.
+- Companions keep their breathing and sway idle, and casters (Lyra, Seraphina, Sylvara, Nerith, Ysolde, Morrigan, Darius, Thorne) gain a faint pulsing glow.
+- Companion card portraits in the Companions tab are sharper (288 px).
+- The old companion atlases stay in the project behind the `HD_COMPANIONS` switch. The five playable heroes are unchanged.
+
 ## [0.41.0] — 2026-11-29 — High-resolution enemies
 
 ### Changed
