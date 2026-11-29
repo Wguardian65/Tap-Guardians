@@ -4,6 +4,10 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 ## [0.35.0] — 2026-11-29 — Battlefield rhythm
 
+### Fixed
+
+- Pictures and music are packed smaller, so publishing the game can finish uploading.
+
 ### Added
 
 - A steady tap rhythm builds a chain, shown above the abilities. Each step hits a little harder. Mashing or stopping drops the chain.
