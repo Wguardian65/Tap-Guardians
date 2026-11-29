@@ -51,8 +51,8 @@ test.describe('tapping stays responsive', () => {
         await page.waitForTimeout(40);
       }
       if (i === 4) await page.evaluate(() => document.querySelector<HTMLElement>('[data-testid="open-settings"]')?.click());
-      if (i === 5) await page.keyboard.press('Escape');
     }
+    await page.keyboard.press('Escape');
     await expectTappable(page);
     expect(errors).toEqual([]);
   });

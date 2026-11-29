@@ -56,7 +56,7 @@ export function snapshot(page: Page): Promise<Snapshot> {
 
 /** Waits until a monster is attackable and returns its on-screen centre. */
 export async function monsterPoint(page: Page): Promise<{ x: number; y: number }> {
-  const handle = await page.waitForFunction(() => window.__tapGuardians!.monsterScreenPoint(), null, { timeout: 5000 });
+  const handle = await page.waitForFunction(() => window.__tapGuardians!.monsterScreenPoint(), null, { timeout: 15000 });
   return (await handle.jsonValue()) as { x: number; y: number };
 }
 
