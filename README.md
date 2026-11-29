@@ -47,11 +47,11 @@ skill points, every skill you have unlocked, your cosmetics and your records. Th
 and permanent, and the strongest nodes need several Rebirths. Progress continues offline for up to
 8 hours (companions only; bosses are never fought offline).
 
-The Arcade tab holds four full-screen mini-games for the moments between taps: Gem Rush, Meteor Dash, Rune Echo and Perfect Strike.
+The Arcade tab opens a full-screen page with four full-screen mini-games for the moments between taps: Gem Rush, Meteor Dash, Rune Echo and Perfect Strike.
 Each play costs one of five energy (one comes back every 2.5 minutes, also while you are away). Results pay
 gold that scales with your stage, and strong runs pay Realm Crystals.
 
-The Journal tab holds daily and weekly quests, 36 achievements and your collection. Special monsters
+The Journal tab opens a full-screen page with daily and weekly quests, 36 achievements and your collection. Special monsters
 (two in a hundred regular spawns) are rare, have their own rewards, and flee if you do not defeat them
 in time. Companions now number 12 and there are four equipment sets.
 

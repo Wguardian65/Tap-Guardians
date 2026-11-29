@@ -65,6 +65,11 @@ export class ArcadePanel {
     ]);
   }
 
+  /** A short line for the screen header: how many plays are ready. */
+  headline(): string {
+    return `Energy ${Math.floor(this.controller.sim.state.arcade.energy)}/${this.pips.length}`;
+  }
+
   update(): void {
     const c = this.controller;
     const sim = c.sim;

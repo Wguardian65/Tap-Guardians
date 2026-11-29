@@ -327,6 +327,25 @@ test.describe('ability shop', () => {
 });
 
 test.describe('interface', () => {
+  test('Journal, Arcade and Shop each open as their own full-screen page and close back to the battle', async ({ page }) => {
+    await openGame(page);
+    for (const id of ['journal', 'arcade', 'shop']) {
+      await page.locator(`[data-tab="${id}"]`).click();
+      const screen = page.getByTestId(`screen-${id}`);
+      await expect(screen).toBeVisible();
+      const box = (await screen.boundingBox())!;
+      const shell = (await page.locator('#shell').boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(shell.width - 1);
+      expect(box.height).toBeGreaterThanOrEqual(shell.height - 1);
+      await page.getByTestId(`screen-close-${id}`).click();
+      await expect(screen).toBeHidden();
+    }
+    await expect(page.locator('.panel')).toBeVisible();
+    await expect(page.getByTestId('journal-panel')).toBeHidden();
+    await expect(page.getByTestId('arcade-panel')).toBeHidden();
+    await expect(page.getByTestId('shop-panel')).toBeHidden();
+  });
+
   test('every visible bottom tab fits inside the phone bar, Shop included', async ({ page }) => {
     await openGame(page);
     const fit = await page.evaluate(() => {
@@ -478,7 +497,9 @@ test.describe('interface', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await openGame(page);
     await page.locator('[data-tab="arcade"]').click();
+    await expect(page.getByTestId('screen-arcade')).toBeVisible();
     await expect(page.getByTestId('arcade-panel')).toBeVisible();
+    await expect(page.getByTestId('screen-meta-arcade')).toHaveText('Energy 5/5');
     await expect(page.getByTestId('arcade-energy').locator('.energy-pip--full')).toHaveCount(5);
     const goldBefore = (await snapshot(page)).gold;
 
@@ -527,6 +548,9 @@ test.describe('interface', () => {
     await page.getByTestId('arcade-close').click();
     await expect(page.getByTestId('arcade-modal')).toBeHidden();
 
+    await page.getByTestId('screen-close-arcade').click();
+    await expect(page.getByTestId('screen-arcade')).toBeHidden();
+
     expect(await page.evaluate(() => (window as unknown as { __alive?: number }).__alive)).toBe(1);
     expect(errors).toEqual([]);
   });
@@ -567,6 +591,8 @@ test.describe('interface', () => {
   test('the journal lists quests, achievements and the collection with claims locked', async ({ page }) => {
     await openGame(page);
     await page.locator('[data-tab="journal"]').click();
+    await expect(page.getByTestId('screen-journal')).toBeVisible();
+    await expect(page.getByTestId('screen-meta-journal')).toHaveText('Nothing to claim');
     await expect(page.getByTestId('journal-panel')).toBeVisible();
     await expect(page.getByTestId('daily-quests').locator('.task-card')).toHaveCount(3);
     await expect(page.getByTestId('weekly-quests').locator('.task-card')).toHaveCount(3);
@@ -577,6 +603,8 @@ test.describe('interface', () => {
     const firstQuestAction = page.getByTestId('daily-quests').locator('button').first();
     await expect(firstQuestAction).toHaveText('In progress');
     await expect(firstQuestAction).toBeDisabled();
+    await page.getByTestId('screen-close-journal').click();
+    await expect(page.getByTestId('screen-journal')).toBeHidden();
   });
 
   test('the tower stays locked until stage 10 and the shop starts with the Steel Arc equipped', async ({ page }) => {
@@ -590,11 +618,15 @@ test.describe('interface', () => {
     await expect(page.getByTestId('tower-pill')).toBeHidden();
 
     await page.locator('[data-tab="shop"]').click();
+    await expect(page.getByTestId('screen-shop')).toBeVisible();
+    await expect(page.getByTestId('screen-meta-shop')).toHaveText('0 crystals');
     await expect(page.getByTestId('shop-panel')).toBeVisible();
     await expect(page.getByTestId('crystal-balance')).toHaveText('Realm Crystals: 0');
     await expect(page.getByTestId('equip-trail-steel-arc')).toBeDisabled();
     await expect(page.getByTestId('equip-trail-steel-arc')).toHaveText('Equipped');
     await expect(page.getByTestId('buy-trail-ember-arc')).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('screen-shop')).toBeHidden();
 
     await page.locator('[data-tab="guilds"]').click();
     await expect(page.getByTestId('locked-guilds')).toContainText('Needs online accounts');

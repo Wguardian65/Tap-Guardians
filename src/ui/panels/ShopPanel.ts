@@ -117,6 +117,12 @@ export class ShopPanel {
     return { root, status, action };
   }
 
+  /** A short line for the screen header: the Realm Crystals available to spend. */
+  headline(): string {
+    const crystals = this.controller.sim.state.realmCrystals;
+    return `${formatNumber(crystals)} crystals`;
+  }
+
   update(): void {
     const c = this.controller;
     const state = c.sim.state;

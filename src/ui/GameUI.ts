@@ -144,7 +144,11 @@ export class GameUI implements UiBridge {
   private arcadeOverlay: ArcadeOverlay;
   private equipmentScreen: ScreenOverlay;
   private pathsScreen: ScreenOverlay;
+  private journalScreen: ScreenOverlay;
+  private arcadeScreen: ScreenOverlay;
+  private shopScreen: ScreenOverlay;
   private skillsUnlocked: boolean | null = null;
+  private journalNavAt = 0;
   private shopPanel: ShopPanel;
   private abilityRefs: Record<string, { btn: El; sub: El; fill: El; lv: El }> = {};
 
@@ -162,6 +166,9 @@ export class GameUI implements UiBridge {
     this.arcadeOverlay = new ArcadeOverlay(controller);
     this.arcadePanel = new ArcadePanel(controller, (kind) => this.arcadeOverlay.open(kind));
     this.shopPanel = new ShopPanel(controller);
+    this.journalScreen = new ScreenOverlay({ id: 'journal', title: 'Journal' }, this.journalPanel.el, { onOpen: () => this.journalPanel.update() });
+    this.arcadeScreen = new ScreenOverlay({ id: 'arcade', title: 'Arcade' }, this.arcadePanel.el, { onOpen: () => this.arcadePanel.update() });
+    this.shopScreen = new ScreenOverlay({ id: 'shop', title: 'Shop' }, this.shopPanel.el, { onOpen: () => this.shopPanel.update() });
     this.root = h('div', { class: 'ui', id: 'ui' });
     this.shell.append(this.root);
     this.build();
@@ -343,7 +350,7 @@ export class GameUI implements UiBridge {
     this.buildWelcomeDialog();
     this.buildChestDialog();
     this.heroSelect = new CharacterSelect(this.controller);
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.arcadeOverlay.el, this.heroSelect.el);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.heroSelect.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -774,8 +781,9 @@ export class GameUI implements UiBridge {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-tab]');
       if (!btn) return;
       const id = btn.dataset.tab!;
-      if (id === 'equipment' || id === 'paths') {
-        (id === 'equipment' ? this.equipmentScreen : this.pathsScreen).open();
+      const screen = this.screens[id];
+      if (screen) {
+        screen.open();
         c.audio.play('ui');
         return;
       }
@@ -805,8 +813,11 @@ export class GameUI implements UiBridge {
       else if (!r.resetModal.hidden) this.closeReset();
       else if (!r.modal.hidden) this.closeSettings();
       else if (!r.rebirthModal.hidden) this.closeRebirth();
-      else if (this.pathsScreen.isOpen) this.pathsScreen.close();
-      else if (this.equipmentScreen.isOpen) this.equipmentScreen.close();
+      else if (this.arcadeOverlay.isOpen) return;
+      else {
+        const open = Object.values(this.screens).find((screen) => screen.isOpen);
+        open?.close();
+      }
     });
     r.modal.addEventListener('change', (e) => {
       const input = e.target as HTMLInputElement;
@@ -861,8 +872,7 @@ export class GameUI implements UiBridge {
     c.events.on('settingsChanged', () => this.syncSettings());
     c.events.on('saved', () => this.updateSaveInfo());
     c.events.on('reset', () => {
-      this.equipmentScreen.close();
-      this.pathsScreen.close();
+      for (const screen of Object.values(this.screens)) screen.close();
       this.skillsUnlocked = null;
       this.hpPercent = -1;
       this.bindSimulation();
@@ -989,24 +999,9 @@ export class GameUI implements UiBridge {
       this.companionsPanel.update();
       return;
     }
-    if (tab.id === 'arcade') {
-      r.panelBody.append(this.arcadePanel.el);
-      this.arcadePanel.update();
-      return;
-    }
-    if (tab.id === 'journal') {
-      r.panelBody.append(this.journalPanel.el);
-      this.journalPanel.update();
-      return;
-    }
     if (tab.id === 'tower') {
       r.panelBody.append(this.towerPanel.el);
       this.towerPanel.update();
-      return;
-    }
-    if (tab.id === 'shop') {
-      r.panelBody.append(this.shopPanel.el);
-      this.shopPanel.update();
       return;
     }
     if (!tab.lockedUntil) {
@@ -1132,10 +1127,40 @@ export class GameUI implements UiBridge {
       this.pathsScreen.setMeta(this.pathsPanel.headline());
     }
     this.refreshSkillsNav();
-    if (this.activeTab === 'journal') this.journalPanel.update();
+    if (this.journalScreen.isOpen) {
+      this.journalPanel.update();
+      this.journalScreen.setMeta(this.journalPanel.headline());
+    }
+    if (this.arcadeScreen.isOpen) {
+      this.arcadePanel.update();
+      this.arcadeScreen.setMeta(this.arcadePanel.headline());
+    }
+    if (this.shopScreen.isOpen) {
+      this.shopPanel.update();
+      this.shopScreen.setMeta(this.shopPanel.headline());
+    }
     if (this.activeTab === 'tower') this.towerPanel.update();
-    if (this.activeTab === 'arcade') this.arcadePanel.update();
-    if (this.activeTab === 'shop') this.shopPanel.update();
+    if (t - this.journalNavAt >= 500) {
+      this.journalNavAt = t;
+      this.refreshJournalNav();
+    }
+  }
+
+  /** The screens that open from the bottom bar, keyed by their tab id. */
+  private get screens(): Record<string, ScreenOverlay> {
+    return {
+      equipment: this.equipmentScreen,
+      paths: this.pathsScreen,
+      journal: this.journalScreen,
+      arcade: this.arcadeScreen,
+      shop: this.shopScreen,
+    };
+  }
+
+  /** A dot on the Journal button while quests or achievements wait to be claimed. */
+  private refreshJournalNav(): void {
+    const btn = this.refs.nav.querySelector<HTMLButtonElement>('button[data-tab="journal"]');
+    if (btn) setClass(btn, 'nav-btn--ready', this.journalPanel.claimableCount() > 0);
   }
 
   /** The Skills tab appears once the Rebirth stage has been reached (or a Rebirth has already happened), so its Guardian can be fought with the goal in view. */

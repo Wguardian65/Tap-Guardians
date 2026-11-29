@@ -39,12 +39,6 @@ export class ScreenOverlay {
 
     this.closeBtn.addEventListener('click', () => this.close());
     this.el.addEventListener('pointerdown', (e) => e.stopPropagation());
-    this.el.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        this.close();
-      }
-    });
   }
 
   get isOpen(): boolean {

@@ -143,6 +143,27 @@ export class JournalPanel {
     return { root, name: nameText, desc: descEl, fill, progress, reward, action };
   }
 
+  /** Quests and achievements that are finished and waiting to be claimed. */
+  claimableCount(): number {
+    const sim = this.controller.sim;
+    let count = 0;
+    for (const period of ['daily', 'weekly'] as const) {
+      for (const entry of sim.questBoard(period)) {
+        if (entry.progress >= entry.quest.target && !entry.claimed) count++;
+      }
+    }
+    for (const def of ACHIEVEMENTS) {
+      if (isAchievementUnlocked(def, sim.state) && !sim.state.achievementsClaimed.includes(def.id)) count++;
+    }
+    return count;
+  }
+
+  /** A short line for the screen header: how many rewards are waiting. */
+  headline(): string {
+    const n = this.claimableCount();
+    return n > 0 ? `${n} to claim` : 'Nothing to claim';
+  }
+
   update(): void {
     const c = this.controller;
     const now = Date.now();

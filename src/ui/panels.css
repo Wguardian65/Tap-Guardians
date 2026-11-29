@@ -1610,6 +1610,16 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14em), 1fr));
 }
 
+.screen .task-list,
+.screen .trail-list,
+.screen .arcade-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20em), 1fr));
+}
+
+.screen .special-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16em), 1fr));
+}
+
 .abilities-panel {
   display: flex;
   flex-direction: column;

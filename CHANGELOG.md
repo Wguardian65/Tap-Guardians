@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.38.0] — 2026-11-29 — Journal, Arcade and Shop get their own pages
+
+### Changed
+
+- Journal, Arcade and Shop open as full-screen pages with a Back button, like Equipment and Skills. Each page header shows a live summary: what is ready to claim, your Energy, or your crystal balance.
+- A mint dot on the Journal button shows when a quest or achievement reward is waiting.
+- Quest, trail and mini-game lists use more columns on wide screens.
+- Escape closes the open page, or the open dialog first. It is handled in one place, so it also reaches the Arcade mini-games while their page is open underneath.
+
 ## [0.37.0] — 2026-11-29 — Shop tab visible on phones
 
 ### Fixed
