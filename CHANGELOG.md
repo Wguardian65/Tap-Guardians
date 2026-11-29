@@ -2,6 +2,16 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.34.0] — 2026-11-29 — Mana bar and one full cast
+
+### Fixed
+
+- The mana bar now shows the amount you have. The fill was stuck empty and the number was clipped inside the track.
+
+### Changed
+
+- A full mana bar pays for all five abilities at once. It does not refill a second full cast by the time they come off cooldown, so you wait on mana before the next round.
+
 ## [0.33.0] — 2026-11-29 — Five abilities, mana that matters
 
 ### Changed

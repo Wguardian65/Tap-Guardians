@@ -219,16 +219,18 @@ describe('abilities', () => {
     expect(sim.useAbility('rally-cry')).toBe(false);
   });
 
-  it('a full mana bar cannot pay for every ability at once', () => {
+  it('a full mana bar casts every ability once, and the set is not ready again when cooldowns return', () => {
     const sim = makeSim();
     sim.state.guardianLevel = 200;
-    for (const def of ABILITIES) sim.state.abilities[def.id] = { level: 30, cooldown: 0, active: 0 };
+    for (const def of ABILITIES) sim.state.abilities[def.id] = { level: 40, cooldown: 0, active: 0 };
     sim.invalidate();
     sim.state.mana = sim.maxMana;
-    const cast = ABILITIES.filter((def) => sim.useAbility(def.id)).length;
-    expect(cast).toBeGreaterThan(0);
-    expect(cast).toBeLessThan(ABILITIES.length);
-    expect(sim.state.mana).toBeLessThan(abilityStatsAt(ABILITIES[ABILITIES.length - 1], 30).manaCost);
+    expect(ABILITIES.filter((def) => sim.useAbility(def.id)).length).toBe(ABILITIES.length);
+    const longest = Math.max(...ABILITIES.map((def) => abilityStatsAt(def, 40).cooldownSeconds));
+    for (let i = 0; i < Math.ceil(longest * 30) + 2; i++) sim.tick(1 / 30);
+    const again = ABILITIES.filter((def) => sim.useAbility(def.id)).length;
+    expect(again).toBeGreaterThan(0);
+    expect(again).toBeLessThan(ABILITIES.length);
   });
 
   it('folds the retired abilities into the five that remain', () => {

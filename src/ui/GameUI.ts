@@ -371,7 +371,7 @@ export class GameUI implements UiBridge {
     r.hudFold = h('button', { class: 'hud-fold', type: 'button', 'data-testid': 'hud-fold', 'aria-label': 'Hide menu', 'aria-expanded': 'true' }, [icon('chevronDown', 'icon')]);
     const bar = h('div', { class: 'ability-bar', role: 'group', 'aria-label': 'Abilities', 'data-testid': 'ability-bar' }, [
       r.hudFold,
-      h('div', { class: 'mana' }, [h('div', { class: 'mana-track' }, [r.manaFill, r.manaText])]),
+      h('div', { class: 'mana' }, [r.manaText, h('div', { class: 'mana-track' }, [r.manaFill])]),
       r.abilityRow,
       r.abilityHint,
     ]);
@@ -392,8 +392,10 @@ export class GameUI implements UiBridge {
     const c = this.controller;
     const s = c.sim.state;
     const max = c.sim.maxMana;
-    setText(r.manaText, `Mana ${Math.floor(s.mana)} / ${Math.floor(max)}`);
-    r.manaFill.style.transform = `scaleX(${max > 0 ? Math.min(1, s.mana / max) : 0})`;
+    const current = Math.max(0, Math.min(max, s.mana));
+    const pct = max > 0 ? current / max : 0;
+    setText(r.manaText, `Mana ${Math.floor(current)} / ${Math.floor(max)}`);
+    r.manaFill.style.width = `${pct * 100}%`;
     let learned = 0;
     for (const def of ABILITIES) {
       const refs = this.abilityRefs[def.id];

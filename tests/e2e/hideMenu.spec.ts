@@ -34,8 +34,17 @@ test('the arrow hides the menu, keeps the abilities usable and brings the menu b
   expect(after.y).toBeGreaterThan(before.y);
   expect(after.y + after.height).toBeLessThanOrEqual(shell.y + shell.height);
 
+  const mana = page.getByTestId('mana');
+  await expect(mana).toHaveText(/^Mana \d+ \/ \d+$/);
+  const manaBefore = await mana.textContent();
+  const fillBefore = await page.locator('.mana-fill').evaluate((el) => parseFloat((el as HTMLElement).style.width));
+  expect(fillBefore).toBeGreaterThan(0);
+
   await ability.click();
   await expect(ability).toHaveClass(/ability-btn--active/);
+  await expect(mana).not.toHaveText(manaBefore!);
+  const fillAfter = await page.locator('.mana-fill').evaluate((el) => parseFloat((el as HTMLElement).style.width));
+  expect(fillAfter).toBeLessThan(fillBefore);
 
   const taps = (await snapshot(page)).taps;
   const p = await monsterPoint(page);

@@ -366,11 +366,15 @@
 }
 
 .mana {
-  width: min(38%, 9.5em);
+  width: min(92%, 18em);
+  gap: 0.15em;
 }
 
 .mana-track {
-  height: 0.8em;
+  position: relative;
+  height: 0.55em;
+  overflow: hidden;
+  border-radius: 999px;
   border: 0;
   background: rgba(5, 9, 24, 0.82);
   box-shadow:
@@ -379,12 +383,19 @@
 }
 
 .mana-fill {
-  background: linear-gradient(180deg, #a4f1ff 0%, #38a8e0 55%, #1f6fb5 100%);
+  width: 0%;
+  height: 100%;
+  transform: none;
+  background: linear-gradient(90deg, #1f6fb5 0%, #38a8e0 55%, #a4f1ff 100%);
 }
 
 .mana-text {
-  font-size: 0.56em;
-  letter-spacing: 0.06em;
+  display: block;
+  font-size: 0.72em;
+  line-height: 1;
+  text-align: center;
+  letter-spacing: 0.04em;
+  color: #c8f6ff;
 }
 
 .ability-row {
