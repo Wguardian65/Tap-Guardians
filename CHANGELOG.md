@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.39.0] — 2026-11-29 — Menu button for Journal, Arcade, Shop and Guilds
+
+### Changed
+
+- Journal, Arcade, Shop and Guilds leave the bottom bar. A menu button next to Settings in the top bar opens a small menu with all four, each showing a live summary (what is ready to claim, your Energy, your crystals). The bottom bar keeps Guardian, Companions, Equipment, Skills and Tower.
+- Guilds is shown greyed out in the menu with "Needs online accounts", and tapping it does nothing.
+- The mint claim dot moves to the menu button and the Journal entry.
+- The menu closes with Escape, an outside tap, or choosing a page.
+
 ## [0.38.0] — 2026-11-29 — Journal, Arcade and Shop get their own pages
 
 ### Changed

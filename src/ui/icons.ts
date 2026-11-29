@@ -95,6 +95,7 @@ export const ICONS = {
   arcade: svg(
     '<path fill="currentColor" d="M7 8h10a5 5 0 0 1 4.9 6l-.6 3a2.6 2.6 0 0 1-4.5 1.2L15 16H9l-1.8 2.2a2.6 2.6 0 0 1-4.5-1.2l-.6-3A5 5 0 0 1 7 8z"/><path fill="#0d0912" d="M7.2 10.4h1.4v1.5H10v1.4H8.6v1.5H7.2v-1.5H5.8v-1.4h1.4z"/><circle cx="15.6" cy="11.2" r="1.1" fill="#0d0912"/><circle cx="18" cy="13" r="1.1" fill="#0d0912"/>',
   ),
+  menu: svg('<g fill="currentColor"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></g>'),
   retreat: svg('<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M10 6 4 12l6 6M4 12h12a4 4 0 0 1 4 4"/>'),
 } as const;
 

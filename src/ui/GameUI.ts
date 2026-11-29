@@ -44,69 +44,29 @@ interface TabDef {
   id: string;
   label: string;
   icon: IconName;
-  /** null for implemented tabs. */
-  lockedUntil: string | null;
-  summary: string;
 }
 
 const TABS: TabDef[] = [
-  { id: 'guardian', label: 'Guardian', icon: 'guardian', lockedUntil: null, summary: '' },
-  {
-    id: 'companions',
-    label: 'Companions',
-    icon: 'companions',
-    lockedUntil: null,
-    summary: 'Recruit heroes who fight beside you on the battlefield and attack automatically.',
-  },
-  {
-    id: 'equipment',
-    label: 'Equipment',
-    icon: 'equipment',
-    lockedUntil: null,
-    summary: 'Open loot chests with keys dropped by monsters to find weapons, armor and trinkets, with rarities and set bonuses.',
-  },
-  {
-    id: 'paths',
-    label: 'Skills',
-    icon: 'paths',
-    lockedUntil: null,
-    summary: 'The Rebirth skill tree: permanent bonuses bought with skill points that every Rebirth grants.',
-  },
-  {
-    id: 'journal',
-    label: 'Journal',
-    icon: 'journal',
-    lockedUntil: null,
-    summary: '',
-  },
-  {
-    id: 'tower',
-    label: 'Tower',
-    icon: 'tower',
-    lockedUntil: null,
-    summary: '',
-  },
-  {
-    id: 'arcade',
-    label: 'Arcade',
-    icon: 'arcade',
-    lockedUntil: null,
-    summary: '',
-  },
-  {
-    id: 'shop',
-    label: 'Shop',
-    icon: 'shop',
-    lockedUntil: null,
-    summary: '',
-  },
-  {
-    id: 'guilds',
-    label: 'Guilds',
-    icon: 'guilds',
-    lockedUntil: 'Needs online accounts',
-    summary: 'Join other Guardians, chat and take on Realm Raids together. Requires online accounts that this build does not include.',
-  },
+  { id: 'guardian', label: 'Guardian', icon: 'guardian' },
+  { id: 'companions', label: 'Companions', icon: 'companions' },
+  { id: 'equipment', label: 'Equipment', icon: 'equipment' },
+  { id: 'paths', label: 'Skills', icon: 'paths' },
+  { id: 'tower', label: 'Tower', icon: 'tower' },
+];
+
+interface HubDef {
+  id: 'journal' | 'arcade' | 'shop' | 'guilds';
+  label: string;
+  icon: IconName;
+  /** Why the page cannot be opened yet; null when it can. */
+  locked: string | null;
+}
+
+const HUB_ITEMS: HubDef[] = [
+  { id: 'journal', label: 'Journal', icon: 'journal', locked: null },
+  { id: 'arcade', label: 'Arcade', icon: 'arcade', locked: null },
+  { id: 'shop', label: 'Shop', icon: 'shop', locked: null },
+  { id: 'guilds', label: 'Guilds', icon: 'guilds', locked: 'Needs online accounts' },
 ];
 
 const BARRIER_NOUN: Record<BarrierKind, string> = { crystal: 'crystal', seal: 'seal', shadow: 'shadow' };
@@ -130,6 +90,7 @@ export class GameUI implements UiBridge {
   private activeTab = 'guardian';
   private panelExpanded = false;
   private hudHidden = false;
+  private hubSubs: Record<string, El> = {};
   private bannerTimer: number | null = null;
   private lastFrame = 0;
   private hpPercent = -1;
@@ -264,6 +225,12 @@ export class GameUI implements UiBridge {
     r.settingsBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Settings', 'data-testid': 'open-settings' }, [
       icon('settings'),
     ]);
+    r.hubBtn = h(
+      'button',
+      { class: 'icon-btn hub-toggle', type: 'button', 'aria-label': 'Journal, Arcade, Shop and Guilds', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'data-testid': 'open-hub' },
+      [icon('menu')],
+    );
+    this.buildHub();
 
     r.monsterName = h('span', { class: 'monster-name', 'data-testid': 'monster-name' });
     r.bossLabel = h('span', {}, ['BOSS']);
@@ -291,6 +258,7 @@ export class GameUI implements UiBridge {
       h('div', { class: 'hud-row' }, [
         h('div', { class: 'stage-badge' }, [r.stageLabel, r.stage, r.highest]),
         h('div', { class: 'currencies' }, [r.goldPill, crystalPill, keyPill]),
+        r.hubBtn,
         r.settingsBtn,
       ]),
       r.realm,
@@ -332,12 +300,12 @@ export class GameUI implements UiBridge {
 
     r.nav = h('nav', { class: 'bottom-nav', 'aria-label': 'Game sections' });
     for (const tab of TABS) {
-      const btn = h('button', { class: 'nav-btn', type: 'button', 'data-tab': tab.id, 'aria-label': tab.lockedUntil ? `${tab.label} (locked)` : tab.label }, [
-        icon(tab.icon, 'icon nav-icon'),
-        h('span', { class: 'nav-label' }, [tab.label]),
-      ]);
-      if (tab.lockedUntil) btn.append(icon('lock', 'icon nav-lock'));
-      r.nav.append(btn);
+      r.nav.append(
+        h('button', { class: 'nav-btn', type: 'button', 'data-tab': tab.id, 'aria-label': tab.label }, [
+          icon(tab.icon, 'icon nav-icon'),
+          h('span', { class: 'nav-label' }, [tab.label]),
+        ]),
+      );
     }
 
     this.bottom = h('footer', { class: 'hud-bottom' }, [stats, abilityBar, r.panel, r.nav]);
@@ -350,7 +318,7 @@ export class GameUI implements UiBridge {
     this.buildWelcomeDialog();
     this.buildChestDialog();
     this.heroSelect = new CharacterSelect(this.controller);
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.heroSelect.el);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.heroSelect.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -791,7 +759,6 @@ export class GameUI implements UiBridge {
         this.setExpanded(!this.panelExpanded);
       } else {
         this.activeTab = id;
-        if (TABS.find((t) => t.id === id)?.lockedUntil) this.setExpanded(true);
         this.renderTab();
       }
       c.audio.play('ui');
@@ -803,6 +770,25 @@ export class GameUI implements UiBridge {
     });
 
     r.settingsBtn.addEventListener('click', () => this.openSettings());
+    r.hubBtn.addEventListener('click', () => this.setHub(Boolean(r.hub.hidden)));
+    r.hubScrim.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      this.setHub(false);
+    });
+    r.hub.addEventListener('click', (e) => {
+      const tile = (e.target as El).closest<HTMLButtonElement>('button[data-hub]');
+      if (!tile) return;
+      const item = HUB_ITEMS.find((i) => i.id === tile.dataset.hub);
+      if (!item) return;
+      if (item.locked) {
+        tile.classList.add('shake');
+        window.setTimeout(() => tile.classList.remove('shake'), 300);
+        return;
+      }
+      this.setHub(false);
+      this.screens[item.id]?.open();
+      c.audio.play('ui');
+    });
     r.closeSettings.addEventListener('click', () => this.closeSettings());
     r.modal.addEventListener('click', (e) => {
       if (e.target === r.modal) this.closeSettings();
@@ -814,6 +800,7 @@ export class GameUI implements UiBridge {
       else if (!r.modal.hidden) this.closeSettings();
       else if (!r.rebirthModal.hidden) this.closeRebirth();
       else if (this.arcadeOverlay.isOpen) return;
+      else if (!r.hub.hidden) this.setHub(false);
       else {
         const open = Object.values(this.screens).find((screen) => screen.isOpen);
         open?.close();
@@ -873,6 +860,7 @@ export class GameUI implements UiBridge {
     c.events.on('saved', () => this.updateSaveInfo());
     c.events.on('reset', () => {
       for (const screen of Object.values(this.screens)) screen.close();
+      this.setHub(false);
       this.skillsUnlocked = null;
       this.hpPercent = -1;
       this.bindSimulation();
@@ -985,7 +973,6 @@ export class GameUI implements UiBridge {
     for (const btn of r.nav.querySelectorAll<HTMLButtonElement>('button[data-tab]')) {
       const active = btn.dataset.tab === tab.id;
       setClass(btn, 'nav-btn--active', active);
-      setClass(btn, 'nav-btn--locked', !!TABS.find((t) => t.id === btn.dataset.tab)?.lockedUntil);
       if (active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     }
@@ -1004,20 +991,8 @@ export class GameUI implements UiBridge {
       this.towerPanel.update();
       return;
     }
-    if (!tab.lockedUntil) {
-      r.panelBody.append(r.guardianPanel);
-      this.refreshGuardian(true);
-      return;
-    }
-    r.panelBody.append(
-      h('div', { class: 'locked-panel', 'data-testid': `locked-${tab.id}` }, [
-        h('div', { class: 'locked-icon' }, [icon(tab.icon), icon('lock', 'icon locked-badge')]),
-        h('div', {}, [
-          h('div', { class: 'locked-title' }, [`Not in this build · ${tab.lockedUntil}`]),
-          h('p', {}, [tab.summary]),
-        ]),
-      ]),
-    );
+    r.panelBody.append(r.guardianPanel);
+    this.refreshGuardian(true);
   }
 
   private openSettings(): void {
@@ -1159,8 +1134,49 @@ export class GameUI implements UiBridge {
 
   /** A dot on the Journal button while quests or achievements wait to be claimed. */
   private refreshJournalNav(): void {
-    const btn = this.refs.nav.querySelector<HTMLButtonElement>('button[data-tab="journal"]');
-    if (btn) setClass(btn, 'nav-btn--ready', this.journalPanel.claimableCount() > 0);
+    const ready = this.journalPanel.claimableCount() > 0;
+    setClass(this.refs.hubBtn, 'hub-ready', ready);
+    setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="journal"]')!, 'hub-ready', ready);
+    if (!this.refs.hub.hidden) this.refreshHubSubs();
+  }
+
+  private buildHub(): void {
+    const r = this.refs;
+    r.hubScrim = h('div', { class: 'hub-scrim', hidden: '' });
+    r.hub = h(
+      'div',
+      { class: 'hub-menu', role: 'group', 'aria-label': 'More places', hidden: '', 'data-testid': 'hub-menu' },
+      HUB_ITEMS.map((item) => {
+        const sub = h('span', { class: 'hub-sub', 'data-testid': `hub-sub-${item.id}` });
+        this.hubSubs[item.id] = sub;
+        const tile = h(
+          'button',
+          { class: `hub-tile${item.locked ? ' hub-tile--locked' : ''}`, type: 'button', 'data-hub': item.id, 'data-testid': `hub-${item.id}`, ...(item.locked ? { 'aria-disabled': 'true' } : {}) },
+          [icon(item.icon, 'icon hub-icon'), h('span', { class: 'hub-label' }, [item.label]), sub],
+        );
+        if (item.locked) tile.append(icon('lock', 'icon hub-lock'));
+        return tile;
+      }),
+    );
+  }
+
+  private setHub(open: boolean): void {
+    const r = this.refs;
+    if (Boolean(r.hub.hidden) === !open) return;
+    r.hub.hidden = !open;
+    r.hubScrim.hidden = !open;
+    r.hubBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      this.refreshHubSubs();
+      this.controller.audio.play('ui');
+    }
+  }
+
+  private refreshHubSubs(): void {
+    setText(this.hubSubs.journal, this.journalPanel.headline());
+    setText(this.hubSubs.arcade, this.arcadePanel.headline());
+    setText(this.hubSubs.shop, this.shopPanel.headline());
+    setText(this.hubSubs.guilds, HUB_ITEMS.find((i) => i.id === 'guilds')!.locked ?? '');
   }
 
   /** The Skills tab appears once the Rebirth stage has been reached (or a Rebirth has already happened), so its Guardian can be fought with the goal in view. */

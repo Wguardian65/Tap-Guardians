@@ -4,7 +4,7 @@ import { ACHIEVEMENTS } from '../../src/content/achievements';
 import { Decimal } from '../../src/core/bignum';
 import { encodeSave } from '../../src/persistence/saveFormat';
 import { createInitialState } from '../../src/simulation/state';
-import { monsterPoint, openGame, pickHero, snapshot, tapAt, tapMonster, tapUntil } from './helpers';
+import { expectTappable, monsterPoint, openGame, openHub, pickHero, snapshot, tapAt, tapMonster, tapUntil } from './helpers';
 
 test.describe('battlefield', () => {
   test('loads a portrait battlefield with HUD bound to simulation state', async ({ page }) => {
@@ -330,7 +330,7 @@ test.describe('interface', () => {
   test('Journal, Arcade and Shop each open as their own full-screen page and close back to the battle', async ({ page }) => {
     await openGame(page);
     for (const id of ['journal', 'arcade', 'shop']) {
-      await page.locator(`[data-tab="${id}"]`).click();
+      await openHub(page, id as 'journal' | 'arcade' | 'shop');
       const screen = page.getByTestId(`screen-${id}`);
       await expect(screen).toBeVisible();
       const box = (await screen.boundingBox())!;
@@ -346,20 +346,40 @@ test.describe('interface', () => {
     await expect(page.getByTestId('shop-panel')).toBeHidden();
   });
 
-  test('every visible bottom tab fits inside the phone bar, Shop included', async ({ page }) => {
+  test('the bottom bar holds only game tabs and every one fits on a phone', async ({ page }) => {
     await openGame(page);
-    const fit = await page.evaluate(() => {
+    for (const id of ['journal', 'arcade', 'shop', 'guilds']) await expect(page.locator(`.bottom-nav [data-tab="${id}"]`)).toHaveCount(0);
+    const overflows = await page.evaluate(() => {
       const bar = document.querySelector<HTMLElement>('.bottom-nav')!;
-      const barBox = bar.getBoundingClientRect();
-      const shop = document.querySelector<HTMLElement>('[data-tab="shop"]')!.getBoundingClientRect();
-      return { overflows: bar.scrollWidth > bar.clientWidth, shopLeft: shop.left, shopRight: shop.right, barLeft: barBox.left, barRight: barBox.right };
+      return bar.scrollWidth > bar.clientWidth;
     });
-    expect(fit.overflows).toBe(false);
-    expect(fit.shopLeft).toBeGreaterThanOrEqual(fit.barLeft);
-    expect(fit.shopRight).toBeLessThanOrEqual(fit.barRight);
+    expect(overflows).toBe(false);
   });
 
-  test('locked future panels are labelled and settings toggles apply', async ({ page }) => {
+  test('the menu button lists Journal, Arcade, Shop and a locked Guilds, and closes on Escape or an outside tap', async ({ page }) => {
+    await openGame(page);
+    const menu = page.getByTestId('hub-menu');
+    await expect(menu).toBeHidden();
+    await page.getByTestId('open-hub').click();
+    await expect(menu).toBeVisible();
+    await expect(page.getByTestId('hub-sub-journal')).toHaveText('Nothing to claim');
+    await expect(page.getByTestId('hub-sub-arcade')).toHaveText('Energy 5/5');
+    await expect(page.getByTestId('hub-sub-shop')).toHaveText('0 crystals');
+    await expect(page.getByTestId('hub-guilds')).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByTestId('hub-sub-guilds')).toHaveText('Needs online accounts');
+    await page.getByTestId('hub-guilds').click({ force: true });
+    await expect(menu).toBeVisible();
+    await expect(page.locator('.screen:not([hidden])')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await page.getByTestId('open-hub').click();
+    await expect(menu).toBeVisible();
+    await page.locator('.hub-scrim').click({ position: { x: 20, y: 400 } });
+    await expect(menu).toBeHidden();
+    await expectTappable(page);
+  });
+
+  test('the section tabs switch panels and settings toggles apply', async ({ page }) => {
     await openGame(page);
     await expect(page.getByTestId('ability-bar')).toBeVisible();
     await expect(page.getByTestId('ability-hint')).toBeVisible();
@@ -370,8 +390,6 @@ test.describe('interface', () => {
     await expect(page.getByTestId('equipment-panel')).toBeVisible();
     await page.getByTestId('screen-close-equipment').click();
     await expect(page.getByTestId('screen-equipment')).toBeHidden();
-    await page.locator('[data-tab="guilds"]').click();
-    await expect(page.getByTestId('locked-guilds')).toContainText('Needs online accounts');
     await page.locator('[data-tab="guardian"]').click();
     await expect(page.getByTestId('guardian-panel')).toBeVisible();
 
@@ -496,7 +514,7 @@ test.describe('interface', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await openGame(page);
-    await page.locator('[data-tab="arcade"]').click();
+    await openHub(page, 'arcade');
     await expect(page.getByTestId('screen-arcade')).toBeVisible();
     await expect(page.getByTestId('arcade-panel')).toBeVisible();
     await expect(page.getByTestId('screen-meta-arcade')).toHaveText('Energy 5/5');
@@ -590,7 +608,7 @@ test.describe('interface', () => {
 
   test('the journal lists quests, achievements and the collection with claims locked', async ({ page }) => {
     await openGame(page);
-    await page.locator('[data-tab="journal"]').click();
+    await openHub(page, 'journal');
     await expect(page.getByTestId('screen-journal')).toBeVisible();
     await expect(page.getByTestId('screen-meta-journal')).toHaveText('Nothing to claim');
     await expect(page.getByTestId('journal-panel')).toBeVisible();
@@ -617,7 +635,7 @@ test.describe('interface', () => {
     await expect(page.getByTestId('tower-leave-normal')).toBeDisabled();
     await expect(page.getByTestId('tower-pill')).toBeHidden();
 
-    await page.locator('[data-tab="shop"]').click();
+    await openHub(page, 'shop');
     await expect(page.getByTestId('screen-shop')).toBeVisible();
     await expect(page.getByTestId('screen-meta-shop')).toHaveText('0 crystals');
     await expect(page.getByTestId('shop-panel')).toBeVisible();
@@ -628,7 +646,5 @@ test.describe('interface', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('screen-shop')).toBeHidden();
 
-    await page.locator('[data-tab="guilds"]').click();
-    await expect(page.getByTestId('locked-guilds')).toContainText('Needs online accounts');
   });
 });

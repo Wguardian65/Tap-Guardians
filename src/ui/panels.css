@@ -1388,6 +1388,111 @@
   }
 }
 
+/* ---------------------------------------------------------------- Hub menu (Journal, Arcade, Shop, Guilds) */
+
+.hub-toggle {
+  position: relative;
+}
+
+.hub-ready::after {
+  content: '';
+  position: absolute;
+  top: 0.05em;
+  right: 0.05em;
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: #7fffd4;
+  box-shadow: 0 0 8px rgba(127, 255, 212, 0.9);
+  animation: ready-pulse 1.6s ease-in-out infinite;
+}
+
+.hub-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+
+.hub-scrim,
+.hub-menu {
+  pointer-events: auto;
+}
+
+.hub-scrim[hidden],
+.hub-menu[hidden] {
+  display: none;
+}
+
+.hub-menu {
+  position: absolute;
+  z-index: 21;
+  top: calc(var(--safe-top) + 3.6em);
+  right: 0.7em;
+  width: min(19em, calc(100% - 1.4em));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em;
+  padding: 0.6em;
+  border-radius: 0.9em;
+  background: linear-gradient(180deg, #281a3d, #140d22);
+  border: 1px solid rgba(242, 182, 50, 0.45);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.hub-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.15em;
+  padding: 0.7em 0.4em 0.6em;
+  border-radius: 0.7em;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text, #f4ecff);
+  text-align: center;
+  min-width: 0;
+}
+
+.hub-tile:hover:not(.hub-tile--locked) {
+  border-color: rgba(242, 182, 50, 0.6);
+}
+
+.hub-icon {
+  width: 2em;
+  height: 2em;
+  color: var(--gold-hi);
+}
+
+.hub-label {
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 0.95em;
+}
+
+.hub-sub {
+  max-width: 100%;
+  font-size: 0.72em;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.hub-tile.hub-ready .hub-sub {
+  color: #7fffd4;
+}
+
+.hub-tile--locked {
+  opacity: 0.55;
+}
+
+.hub-lock {
+  position: absolute;
+  top: 0.4em;
+  right: 0.4em;
+  width: 1em;
+  height: 1em;
+}
+
 /* ---------------------------------------------------------------- Full-screen pages (Equipment, Rebirth skills) */
 
 .banner,

@@ -50,6 +50,12 @@ export async function pickHero(page: Page, id?: string): Promise<void> {
   await expect(modal).toBeHidden();
 }
 
+/** Opens one of the pages reached from the menu button in the top bar: Journal, Arcade or Shop. */
+export async function openHub(page: Page, id: 'journal' | 'arcade' | 'shop'): Promise<void> {
+  await page.getByTestId('open-hub').click();
+  await page.getByTestId(`hub-${id}`).click();
+}
+
 export function snapshot(page: Page): Promise<Snapshot> {
   return page.evaluate(() => window.__tapGuardians!.snapshot());
 }
