@@ -55,8 +55,20 @@ export const SCENE_H = 1280;
 
 const SCENES = scenes as unknown as Record<string, SceneDef>;
 
-export function getScene(realmId: string): SceneDef | null {
+/**
+ * The layered scenes are cut from low-resolution part sheets and look soft and blocky on phone screens, so the
+ * realms use the painted full-screen backdrops instead. Set to true to bring the layered scenes back.
+ */
+export const LAYERED_SCENES = false;
+
+/** The layered scene authored for a realm, whether or not the game currently draws it. */
+export function getLayeredScene(realmId: string): SceneDef | null {
   return SCENES[realmId] ?? null;
+}
+
+/** The layered scene the game draws for a realm, or null when it uses the painted backdrop. */
+export function getScene(realmId: string): SceneDef | null {
+  return LAYERED_SCENES ? getLayeredScene(realmId) : null;
 }
 
 export function sceneRealmIds(): string[] {

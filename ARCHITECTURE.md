@@ -85,7 +85,11 @@ tamper-proof. Saves happen on purchases, stage changes, boss results and setting
   (1280 at 9:16). The canvas is rendered at device pixel ratio (capped at 2) and the camera zoom
   maps world units to pixels. On wide screens the game sits in a centred portrait column (max
   aspect 0.6), so the battlefield is never stretched.
-- **Realm scenes.** Each realm is a stack of layers (sky, scenery, platforms, effects) described in
+- **Realm backdrops.** Each realm is drawn from one painted 1080x1920 image (`public/assets/backgrounds/<realm>.jpg`) with a baked
+  light-shaft and vignette pass, drifting fog, ambient particles and a slow breathing zoom (`Battlefield`). Companions use the
+  fallback standing positions. The older layered scenes below are switched off by `LAYERED_SCENES` in
+  `src/rendering/art/backgrounds/index.ts` and can be turned back on there.
+- **Layered realm scenes (off).** Each realm is a stack of layers (sky, scenery, platforms, effects) described in
   `src/rendering/art/backgrounds/scenes.json` and drawn by `SceneBackdrop`. Animated, every layer is its own
   object and moves (bob, sway, pulse, breathe, drift, flow). With the "Animated backgrounds" setting off,
   the non-moving layers are baked once into a single canvas texture and nothing updates. The scene also lists

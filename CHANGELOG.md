@@ -2,6 +2,14 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.40.0] — 2026-11-29 — New painted realm backdrops
+
+### Changed
+
+- All ten realms now use new painted full-screen backdrops (1080x1920) instead of the layered scenes built from the low-resolution part sheets, which looked soft and blocky on phones. Each realm keeps its identity (forest, crystal isles, frozen kingdom, volcano, sunken temples, void rift, golden desert, storm towers, toxic marsh, heavenly citadel) with an open arena floor under the monster and Guardian.
+- Fog, ambient particles, light shafts and the slow breathing zoom still play over the new art. Companions stand in their regular positions, since the new backdrops have no floating perches.
+- The layered scenes stay in the project behind the `LAYERED_SCENES` switch in `src/rendering/art/backgrounds/index.ts`.
+
 ## [0.39.0] — 2026-11-29 — Menu button for Journal, Arcade, Shop and Guilds
 
 ### Changed

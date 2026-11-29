@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { REALMS } from '../../src/content/realms';
-import { getScene, sceneRealmIds } from '../../src/rendering/art/backgrounds';
+import { getLayeredScene, getScene, LAYERED_SCENES, sceneRealmIds } from '../../src/rendering/art/backgrounds';
 import { defaultSettings } from '../../src/simulation/state';
 import { sanitizeSettings } from '../../src/persistence/saveFormat';
 
@@ -11,6 +11,16 @@ function atlasFrames(atlas: string): Set<string> {
   return new Set(Object.keys(JSON.parse(readFileSync(path, 'utf8')).frames));
 }
 
+describe('realm backdrops', () => {
+  it('draws every realm from its painted backdrop while the layered scenes are off', () => {
+    expect(LAYERED_SCENES).toBe(false);
+    for (const realm of REALMS) {
+      expect(getScene(realm.id)).toBeNull();
+      expect(existsSync(resolve(__dirname, `../../public/${realm.background.path}`))).toBe(true);
+    }
+  });
+});
+
 describe('layered realm scenes', () => {
   it('has a scene for every realm', () => {
     expect(sceneRealmIds().sort()).toEqual(REALMS.map((r) => r.id).sort());
@@ -18,7 +28,7 @@ describe('layered realm scenes', () => {
 
   for (const realm of REALMS) {
     describe(realm.id, () => {
-      const scene = getScene(realm.id)!;
+      const scene = getLayeredScene(realm.id)!;
       const frames = atlasFrames(scene.atlas);
 
       it('only uses frames that exist in its atlas', () => {
