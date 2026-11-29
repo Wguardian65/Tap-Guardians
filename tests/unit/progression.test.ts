@@ -219,6 +219,45 @@ describe('abilities', () => {
     expect(sim.useAbility('rally-cry')).toBe(false);
   });
 
+  it('a full mana bar cannot pay for every ability at once', () => {
+    const sim = makeSim();
+    sim.state.guardianLevel = 200;
+    for (const def of ABILITIES) sim.state.abilities[def.id] = { level: 30, cooldown: 0, active: 0 };
+    sim.invalidate();
+    sim.state.mana = sim.maxMana;
+    const cast = ABILITIES.filter((def) => sim.useAbility(def.id)).length;
+    expect(cast).toBeGreaterThan(0);
+    expect(cast).toBeLessThan(ABILITIES.length);
+    expect(sim.state.mana).toBeLessThan(abilityStatsAt(ABILITIES[ABILITIES.length - 1], 30).manaCost);
+  });
+
+  it('folds the retired abilities into the five that remain', () => {
+    const state = createInitialState(1);
+    state.abilities = {
+      'rally-cry': { level: 4, cooldown: 3, active: 1 },
+      'keen-eye': { level: 12, cooldown: 0, active: 0 },
+      executioner: { level: 9, cooldown: 0, active: 0 },
+      frenzy: { level: 2, cooldown: 0, active: 0 },
+      beastcall: { level: 15, cooldown: 4, active: 2 },
+      quickening: { level: 6, cooldown: 0, active: 0 },
+      'meteor-storm': { level: 3, cooldown: 1, active: 0 },
+      'treasure-sense': { level: 1, cooldown: 0, active: 0 },
+      'titans-might': { level: 8, cooldown: 5, active: 0 },
+      'fortunes-edge': { level: 20, cooldown: 0, active: 0 },
+    };
+    const env = JSON.parse(encodeSave(state)) as { version: number; data: Record<string, unknown> };
+    env.version = 15;
+    env.data.abilities = state.abilities;
+    const restored = decodeSave(JSON.stringify({ ...env, checksum: checksumOf(env.data) }), 1_000_000, 10);
+    expect(restored.abilities['rally-cry'].level).toBe(20);
+    expect(restored.abilities.frenzy.level).toBe(15);
+    expect(restored.abilities['meteor-storm'].level).toBe(3);
+    expect(restored.abilities['titans-might'].level).toBe(8);
+    expect(restored.abilities['keen-eye']).toBeUndefined();
+    expect(restored.abilities.beastcall).toBeUndefined();
+    expect(Object.keys(restored.abilities).sort()).toEqual(['frenzy', 'meteor-storm', 'rally-cry', 'titans-might', 'treasure-sense']);
+  });
+
   it('a higher level multiplies tap damage more', () => {
     const low = makeSim();
     low.state.guardianLevel = 5;
@@ -320,8 +359,8 @@ describe('save format v12 abilities', () => {
     const legacy: Record<string, unknown> = { ...env.data, abilities: { 'rally-cry': { cooldown: 9, active: 0 } } };
     const v11 = { game: env.game, version: 11, savedAt: 1, checksum: checksumOf(legacy), data: legacy };
     const restored = decodeSave(JSON.stringify(v11), 1_000_000, 10);
-    expect(restored.abilities['rally-cry']).toEqual({ level: 1, cooldown: 9, active: 0 });
-    expect(restored.abilities['keen-eye']?.level).toBe(1);
+    expect(restored.abilities['rally-cry']).toEqual({ level: 1, cooldown: 0, active: 0 });
+    expect(restored.abilities['keen-eye']).toBeUndefined();
     expect(restored.abilities['frenzy']).toBeUndefined();
     expect(restored.abilities['meteor-storm']).toBeUndefined();
   });

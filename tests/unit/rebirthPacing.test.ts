@@ -142,7 +142,8 @@ describe('the grind and the Rebirth payoff (engaged bot)', () => {
     expect(runs[1].minutes).toBeLessThan(runs[0].minutes * 0.4);
     expect(runs[3].minutes).toBeLessThan(runs[1].minutes);
     expect(runs[5].minutes).toBeLessThan(runs[3].minutes * 1.1);
-    expect(runs[5].minutes).toBeLessThan(runs[0].minutes * 0.15);
+    // A full mana bar only pays for one or two abilities, so the last run is not quite as short as when every ability was free.
+    expect(runs[5].minutes).toBeLessThan(runs[0].minutes * 0.22);
   });
 
   it('later runs fly through the early game', () => {

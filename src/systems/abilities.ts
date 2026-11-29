@@ -1,5 +1,5 @@
 import { BALANCE, type BalanceConfig } from '../config/balance';
-import { abilityEffectAt, type AbilityDef, type AbilityEffect } from '../content/abilities';
+import { abilityEffectsAt, type AbilityDef, type AbilityEffect } from '../content/abilities';
 import { Decimal } from '../core/bignum';
 import { guardianUpgradeCost } from '../economy/formulas';
 
@@ -7,6 +7,7 @@ import { guardianUpgradeCost } from '../economy/formulas';
 export interface AbilityStats {
   level: number;
   effect: AbilityEffect;
+  effects: AbilityEffect[];
   manaCost: number;
   cooldownSeconds: number;
   durationSeconds: number;
@@ -16,9 +17,11 @@ export function abilityStatsAt(def: AbilityDef, level: number, cfg: BalanceConfi
   const lv = Math.max(1, Math.floor(level));
   const extra = lv - 1;
   const a = cfg.abilities;
+  const effects = abilityEffectsAt(def, lv);
   return {
     level: lv,
-    effect: abilityEffectAt(def, lv),
+    effect: effects[0],
+    effects,
     manaCost: Math.round(def.manaCost * (1 + a.manaCostPerLevel * extra)),
     cooldownSeconds: def.cooldownSeconds * Math.max(a.cooldownFloor, 1 - a.cooldownPerLevel * extra),
     durationSeconds: def.durationSeconds * (1 + a.durationPerLevel * extra),

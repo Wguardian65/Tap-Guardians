@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.33.0] — 2026-11-29 — Five abilities, mana that matters
+
+### Changed
+
+- The ten Guardian abilities are now five. Rally Cry covers tap damage and critical strikes (Keen Eye, Executioner and Fortune's Edge). Frenzy covers companion damage and attack speed (Quickening and Beastcall). Meteor Storm, Treasure Sense and Titan's Might stay. A save keeps the highest level among the abilities that were combined (save version 16).
+- Mana is a real limit. A full bar pays for one or two abilities, not the whole set, and it refills about one cast over a cooldown instead of all of them.
+
 ## [0.32.0] — 2026-11-28 — Offline earnings and a sharper battlefield
 
 ### Fixed

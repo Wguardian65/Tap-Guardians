@@ -1,5 +1,5 @@
 import { BALANCE, type BalanceConfig } from '../config/balance';
-import { abilityEffectAt, getAbilityDef, type AbilityEffect } from '../content/abilities';
+import { abilityEffectsAt, getAbilityDef, type AbilityEffect } from '../content/abilities';
 import { COMPANIONS } from '../content/companions';
 import { PATH_NODES } from '../content/paths';
 import { getSetDef, type Slot } from '../content/equipment';
@@ -67,7 +67,7 @@ export function activeEffects(abilities: Record<string, AbilityRuntime>): Abilit
   for (const [id, runtime] of Object.entries(abilities)) {
     if (runtime.active <= 0) continue;
     const def = getAbilityDef(id);
-    if (def) effects.push(abilityEffectAt(def, runtime.level || 1));
+    if (def) effects.push(...abilityEffectsAt(def, runtime.level || 1));
   }
   return effects;
 }

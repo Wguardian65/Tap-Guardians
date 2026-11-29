@@ -387,7 +387,7 @@ export class GameSimulation {
 
   private tickMana(dt: number): void {
     const d = this.derive();
-    this.state.mana = Math.min(d.maxMana, this.state.mana + d.manaRegen * dt);
+    this.state.mana = Math.min(d.maxMana, Math.max(0, this.state.mana) + d.manaRegen * dt);
   }
 
   private tickAbilities(dt: number): void {
@@ -410,7 +410,7 @@ export class GameSimulation {
   /** Meteor Storm: a hit every `pulseSeconds` while it runs, each worth a multiple of the current tap damage. */
   private pulseAbility(id: string, runtime: AbilityRuntime, dt: number): void {
     const def = getAbilityDef(id);
-    if (!def || def.effect.kind !== 'meteors') return;
+    if (!def || !def.effects.some((effect) => effect.kind === 'meteors')) return;
     const m = this.state.monster;
     if (!m || m.phase !== 'alive') return;
     const interval = this.cfg.abilities.pulseSeconds;

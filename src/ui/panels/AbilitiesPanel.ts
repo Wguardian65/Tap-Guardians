@@ -109,8 +109,8 @@ export class AbilitiesPanel {
       setClass(refs.root, 'ability-card--locked', !unlocked && !learnedNow);
       setClass(refs.root, 'ability-card--learned', learnedNow);
       setText(refs.level, learnedNow ? `Lv ${level} / ${max}` : 'Not learned');
-      setText(refs.now, `${describeAbilityEffect(shown.effect)}${learnedNow ? '' : ' (at Lv 1)'}`);
-      setText(refs.next, maxed ? 'Max level' : describeAbilityEffect(upcoming.effect));
+      setText(refs.now, `${shown.effects.map(describeAbilityEffect).join(' · ')}${learnedNow ? '' : ' (at Lv 1)'}`);
+      setText(refs.next, maxed ? 'Max level' : upcoming.effects.map(describeAbilityEffect).join(' · '));
       setText(refs.mana, String(shown.manaCost));
       setText(refs.cooldown, seconds(shown.cooldownSeconds));
       setText(refs.duration, seconds(shown.durationSeconds));

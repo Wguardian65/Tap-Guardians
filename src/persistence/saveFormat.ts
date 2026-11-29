@@ -34,7 +34,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -371,6 +371,38 @@ export const MIGRATIONS: Record<number, Migration> = {
     }
     if (Array.isArray(out.achievementsClaimed)) out.achievementsClaimed = out.achievementsClaimed.filter((id) => !(typeof id === 'string' && id.startsWith('familiars-')));
     return out;
+  },
+  /** Ten abilities became five. Levels of the abilities that were folded together carry over to the one that remains. */
+  15: (data) => {
+    const fold = (raw: unknown): Record<string, unknown> => {
+      const abilities = isObj(raw) ? raw : {};
+      const levelOf = (id: string): number => {
+        const runtime = abilities[id];
+        if (!isObj(runtime) || typeof runtime.level !== 'number' || !Number.isFinite(runtime.level)) return 0;
+        return Math.max(0, Math.floor(runtime.level));
+      };
+      const out: Record<string, unknown> = {};
+      const keep = (id: string, sources: string[]) => {
+        let best = 0;
+        let runtime: Record<string, unknown> = {};
+        for (const source of sources) {
+          const level = levelOf(source);
+          if (level > best && isObj(abilities[source])) {
+            best = level;
+            runtime = abilities[source];
+          }
+        }
+        if (best < 1) return;
+        out[id] = { ...runtime, level: Math.min(BALANCE.abilities.maxLevel, best), cooldown: 0, active: 0 };
+      };
+      keep('rally-cry', ['rally-cry', 'keen-eye', 'executioner', 'fortunes-edge']);
+      keep('meteor-storm', ['meteor-storm']);
+      keep('frenzy', ['frenzy', 'quickening', 'beastcall']);
+      keep('treasure-sense', ['treasure-sense']);
+      keep('titans-might', ['titans-might']);
+      return out;
+    };
+    return { ...data, abilities: fold(data.abilities) };
   },
 };
 

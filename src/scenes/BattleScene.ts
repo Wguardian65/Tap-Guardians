@@ -463,7 +463,7 @@ export class BattleScene extends Phaser.Scene {
       .map((def) => this.companionActors.get(def.id))
       .filter((a): a is MonsterActor => Boolean(a));
     this.abilityFx.cast(abilityId, this.abilityStage(center, party));
-    if (abilityId === 'rally-cry' || abilityId === 'frenzy' || abilityId === 'quickening' || abilityId === 'titans-might') {
+    if (abilityId === 'rally-cry' || abilityId === 'frenzy' || abilityId === 'titans-might') {
       party.forEach((a, i) => this.time.delayedCall(80 + i * 70, () => a.pulse()));
     }
     this.guardian.celebrate();

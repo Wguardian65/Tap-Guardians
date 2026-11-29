@@ -14,6 +14,13 @@ export type AbilityKind = AbilityEffect['kind'];
 
 export type AbilityIcon = 'rally' | 'frenzy' | 'keen' | 'treasure' | 'meteor' | 'haste' | 'beast' | 'executioner' | 'fortune' | 'titan';
 
+/** How one part of an ability grows. Level 1 uses `base`; each later level adds `perLevel`. */
+export interface AbilityEffectSpec {
+  kind: AbilityKind;
+  base: number;
+  perLevel: number;
+}
+
 export interface AbilityDef {
   id: string;
   name: string;
@@ -23,8 +30,8 @@ export interface AbilityDef {
   manaCost: number;
   cooldownSeconds: number;
   durationSeconds: number;
-  /** The effect's strength is `base` at level 1 and grows by `perLevel` for every level after. */
-  effect: { kind: AbilityKind; base: number; perLevel: number };
+  /** Every part applies while the ability is running. */
+  effects: AbilityEffectSpec[];
   icon: AbilityIcon;
 }
 
@@ -32,12 +39,15 @@ export const ABILITIES: AbilityDef[] = [
   {
     id: 'rally-cry',
     name: 'Rally Cry',
-    description: 'A battle shout that multiplies your tap damage.',
+    description: 'A battle shout. Your taps hit harder, and every one of them is a critical strike.',
     unlockLevel: 5,
-    manaCost: 30,
-    cooldownSeconds: 45,
+    manaCost: 50,
+    cooldownSeconds: 40,
     durationSeconds: 10,
-    effect: { kind: 'tapMultiplier', base: 2, perLevel: 0.06 },
+    effects: [
+      { kind: 'tapMultiplier', base: 2, perLevel: 0.06 },
+      { kind: 'guaranteedCrits', base: 0.25, perLevel: 0.02 },
+    ],
     icon: 'rally',
   },
   {
@@ -45,98 +55,46 @@ export const ABILITIES: AbilityDef[] = [
     name: 'Meteor Storm',
     description: 'Meteors rain on the enemy, each hit dealing a multiple of your tap damage.',
     unlockLevel: 12,
-    manaCost: 40,
-    cooldownSeconds: 55,
+    manaCost: 70,
+    cooldownSeconds: 48,
     durationSeconds: 8,
-    effect: { kind: 'meteors', base: 1, perLevel: 0.08 },
+    effects: [{ kind: 'meteors', base: 1.2, perLevel: 0.08 }],
     icon: 'meteor',
-  },
-  {
-    id: 'keen-eye',
-    name: 'Keen Eye',
-    description: 'Every tap is a critical strike, and higher levels make crits hit harder.',
-    unlockLevel: 20,
-    manaCost: 35,
-    cooldownSeconds: 50,
-    durationSeconds: 8,
-    effect: { kind: 'guaranteedCrits', base: 0, perLevel: 0.02 },
-    icon: 'keen',
-  },
-  {
-    id: 'quickening',
-    name: 'Quickening',
-    description: 'Companions attack faster.',
-    unlockLevel: 28,
-    manaCost: 35,
-    cooldownSeconds: 50,
-    durationSeconds: 10,
-    effect: { kind: 'attackSpeed', base: 0.15, perLevel: 0.005 },
-    icon: 'haste',
   },
   {
     id: 'frenzy',
     name: 'Frenzy',
-    description: 'Companions strike with multiplied damage.',
+    description: 'Companions strike harder and attack faster.',
     unlockLevel: 35,
-    manaCost: 40,
-    cooldownSeconds: 60,
+    manaCost: 55,
+    cooldownSeconds: 45,
     durationSeconds: 12,
-    effect: { kind: 'companionMultiplier', base: 2, perLevel: 0.06 },
+    effects: [
+      { kind: 'companionMultiplier', base: 2.2, perLevel: 0.07 },
+      { kind: 'attackSpeed', base: 0.25, perLevel: 0.008 },
+    ],
     icon: 'frenzy',
-  },
-  {
-    id: 'beastcall',
-    name: 'Beastcall',
-    description: 'Your companions answer the call and strike with multiplied damage.',
-    unlockLevel: 45,
-    manaCost: 40,
-    cooldownSeconds: 60,
-    durationSeconds: 12,
-    effect: { kind: 'companionMultiplier', base: 1.5, perLevel: 0.06 },
-    icon: 'beast',
   },
   {
     id: 'treasure-sense',
     name: 'Treasure Sense',
     description: 'Gold from every monster is multiplied.',
     unlockLevel: 60,
-    manaCost: 45,
-    cooldownSeconds: 90,
+    manaCost: 60,
+    cooldownSeconds: 75,
     durationSeconds: 15,
-    effect: { kind: 'goldMultiplier', base: 2, perLevel: 0.04 },
+    effects: [{ kind: 'goldMultiplier', base: 2, perLevel: 0.04 }],
     icon: 'treasure',
-  },
-  {
-    id: 'executioner',
-    name: 'Executioner',
-    description: 'Critical strikes deal a great deal more damage.',
-    unlockLevel: 70,
-    manaCost: 45,
-    cooldownSeconds: 70,
-    durationSeconds: 10,
-    effect: { kind: 'critDamage', base: 0.5, perLevel: 0.03 },
-    icon: 'executioner',
-  },
-  {
-    id: 'fortunes-edge',
-    name: "Fortune's Edge",
-    description: 'Taps are far more likely to land critical strikes.',
-    unlockLevel: 85,
-    manaCost: 40,
-    cooldownSeconds: 65,
-    durationSeconds: 12,
-    effect: { kind: 'critChance', base: 0.08, perLevel: 0.004 },
-    icon: 'fortune',
   },
   {
     id: 'titans-might',
     name: "Titan's Might",
     description: 'Everything you command hits harder: your taps and your companions.',
-    unlockLevel: 100,
-    manaCost: 60,
-    cooldownSeconds: 120,
-    durationSeconds: 15,
-    effect: { kind: 'allDamage', base: 1.25, perLevel: 0.025 },
+    unlockLevel: 80,
+    manaCost: 90,
+    cooldownSeconds: 90,
+    durationSeconds: 12,
+    effects: [{ kind: 'allDamage', base: 1.4, perLevel: 0.03 }],
     icon: 'titan',
   },
 ];
@@ -147,11 +105,20 @@ export function getAbilityDef(id: string): AbilityDef | undefined {
   return BY_ID.get(id);
 }
 
-/** The strength a def's effect has at `level` (level 1 is the base). */
+function resolveEffect(spec: AbilityEffectSpec, level: number): AbilityEffect {
+  const value = spec.base + spec.perLevel * (Math.max(1, Math.floor(level)) - 1);
+  if (spec.kind === 'guaranteedCrits') return { kind: 'guaranteedCrits', critDamage: value };
+  return { kind: spec.kind, value } as AbilityEffect;
+}
+
+/** Every part of an ability at `level` (level 1 is the base). */
+export function abilityEffectsAt(def: AbilityDef, level: number): AbilityEffect[] {
+  return def.effects.map((spec) => resolveEffect(spec, level));
+}
+
+/** The first part of an ability at `level`. */
 export function abilityEffectAt(def: AbilityDef, level: number): AbilityEffect {
-  const value = def.effect.base + def.effect.perLevel * (Math.max(1, Math.floor(level)) - 1);
-  if (def.effect.kind === 'guaranteedCrits') return { kind: 'guaranteedCrits', critDamage: value };
-  return { kind: def.effect.kind, value } as AbilityEffect;
+  return abilityEffectsAt(def, level)[0];
 }
 
 const x = (v: number) => `x${v.toFixed(2).replace(/\.?0+$/, '')}`;

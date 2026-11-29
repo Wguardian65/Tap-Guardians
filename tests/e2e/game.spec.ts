@@ -263,6 +263,9 @@ test.describe('abilities', () => {
     const seeded = createInitialState(Date.now());
     seeded.guardianLevel = 120;
     seeded.mana = 900;
+    seeded.rebirths = 7;
+    seeded.skillPointsEarned = 1_000_000;
+    seeded.paths = { 'arcanist-0': 10, 'arcanist-7': 3 };
     for (const def of ABILITIES) seeded.abilities[def.id] = { level: 5, cooldown: 0, active: 0 };
     await page.addInitScript((raw) => {
       if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
@@ -299,7 +302,7 @@ test.describe('ability shop', () => {
     await expect(page.getByTestId('ability-hint')).toBeVisible();
     await expect(page.getByTestId('ability-level-rally-cry')).toHaveText('Not learned');
     await expect(page.getByTestId('ability-buy-titans-might')).toBeDisabled();
-    await expect(page.getByTestId('ability-card-titans-might')).toContainText('Unlocks at Guardian Lv 100');
+    await expect(page.getByTestId('ability-card-titans-might')).toContainText('Unlocks at Guardian Lv 80');
 
     await page.getByTestId('ability-buy-rally-cry').click();
     await expect(page.getByTestId('ability-level-rally-cry')).toContainText('Lv 1');
@@ -308,12 +311,12 @@ test.describe('ability shop', () => {
     await page.getByTestId('ability-buy-rally-cry').click();
     await expect(page.getByTestId('ability-level-rally-cry')).toContainText('Lv 2');
     await expect(page.getByTestId('ability-buy-meteor-storm')).toBeEnabled();
-    await expect(page.getByTestId('ability-keen-eye')).toBeHidden();
+    await expect(page.getByTestId('ability-titans-might')).toBeHidden();
 
     const body = page.locator('[data-testid="guardian-panel"]').locator('xpath=ancestor::div[contains(@class,"panel-body")]');
     const scrollable = await body.evaluate((el) => el.scrollHeight > el.clientHeight);
     expect(scrollable).toBe(true);
-    await page.getByTestId('ability-card-keen-eye').scrollIntoViewIfNeeded();
+    await page.getByTestId('ability-card-titans-might').scrollIntoViewIfNeeded();
     expect(await body.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
 
     await page.reload();
