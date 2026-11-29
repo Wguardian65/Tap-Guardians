@@ -16,6 +16,7 @@ test('the arrow hides the menu, keeps the abilities usable and brings the menu b
     if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', save);
   }, encodeSave(seeded));
   await openGame(page);
+  await expect(page.getByTestId('battle-goal')).toHaveText('Boss in 10');
 
   const fold = page.getByTestId('hud-fold');
   const nav = page.locator('.bottom-nav');

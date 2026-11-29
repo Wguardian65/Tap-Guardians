@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.35.0] — 2026-11-29 — Battlefield rhythm
+
+### Added
+
+- A steady tap rhythm builds a chain, shown above the abilities. Each step hits a little harder. Mashing or stopping drops the chain.
+- Stage bosses raise a gold tell. Tap during it to interrupt and hit harder. Miss it and the next few hits glance off. The boss timer is unchanged.
+- Companions on the battlefield charge as they attack. Tap a glowing companion to call a heavier strike. One call at a time, then that companion charges again.
+- One line above the abilities names what is next: the boss, a waiting boss, or the next chest key. A long stretch without a key now guarantees one.
+
 ## [0.34.0] — 2026-11-29 — Mana bar and one full cast
 
 ### Fixed

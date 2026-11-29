@@ -231,6 +231,7 @@ export class GameUI implements UiBridge {
   private notifyLayout(): void {
     const shellRect = this.shell.getBoundingClientRect();
     this.root.style.setProperty('--battle-top', `${Math.round(this.top.getBoundingClientRect().bottom - shellRect.top)}px`);
+    this.root.style.setProperty('--battle-bottom', `${Math.round(this.getLayout().battleBottom)}px`);
     for (const cb of this.layoutListeners) cb();
   }
 
@@ -298,6 +299,9 @@ export class GameUI implements UiBridge {
     r.bannerTitle = h('div', { class: 'banner-title' });
     r.bannerSub = h('div', { class: 'banner-sub' });
     r.banner = h('div', { class: 'banner', 'aria-live': 'polite' }, [r.bannerTitle, r.bannerSub]);
+    r.battleGoal = h('div', { class: 'battle-goal', 'data-testid': 'battle-goal' });
+    r.tapChain = h('div', { class: 'tap-chain', 'data-testid': 'tap-chain', hidden: '' });
+    r.battleReadout = h('div', { class: 'battle-readout' }, [r.battleGoal, r.tapChain]);
     r.toasts = h('div', { class: 'toasts' });
     r.tapHint = h('div', { class: 'tap-hint' }, ['Tap the monster to attack']);
 
@@ -343,7 +347,7 @@ export class GameUI implements UiBridge {
     this.buildWelcomeDialog();
     this.buildChestDialog();
     this.heroSelect = new CharacterSelect(this.controller);
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.arcadeOverlay.el, this.heroSelect.el);
+    this.root.append(this.top, r.banner, r.battleReadout, r.toasts, r.tapHint, this.bottom, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.arcadeOverlay.el, this.heroSelect.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -1210,6 +1214,14 @@ export class GameUI implements UiBridge {
     setText(r.bossBtn, label);
     r.bossBtn.dataset.mode = mode;
     setClass(r.bossBtn, 'hidden', mode === 'none');
+
+    const goal = this.controller.sim.battleGoal();
+    setText(r.battleGoal, goal.text);
+    r.battleGoal.hidden = goal.text === '';
+    r.battleGoal.className = `battle-goal battle-goal--${goal.tone}`;
+    const chain = this.controller.sim.chainCount;
+    r.tapChain.hidden = chain < 2;
+    setText(r.tapChain, `Chain ×${chain}`);
   }
 
   private refreshFight(m: MonsterState | null): void {

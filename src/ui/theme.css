@@ -338,6 +338,63 @@
     inset 0 0 0 1.2px rgba(126, 224, 138, 0.75);
 }
 
+.battle-readout {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  bottom: calc(100% - var(--battle-bottom, 70%) + 0.45em);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12em;
+  width: max-content;
+  max-width: 92%;
+  pointer-events: none;
+}
+
+.battle-goal {
+  padding: 0.22em 0.8em;
+  border-radius: 999px;
+  background: rgba(8, 5, 15, 0.72);
+  color: #f4efe4;
+  font-size: 0.78em;
+  letter-spacing: 0.04em;
+  text-align: center;
+  box-shadow: inset 0 0 0 1px rgba(242, 182, 50, 0.45);
+}
+
+.battle-goal[hidden],
+.tap-chain[hidden] {
+  display: none;
+}
+
+.battle-goal--strike {
+  color: #1a1204;
+  background: #ffd166;
+  box-shadow: 0 0 16px rgba(255, 209, 102, 0.55);
+  animation: goal-pulse 0.55s ease-in-out infinite;
+}
+
+.battle-goal--braced {
+  color: #d5e4f5;
+  box-shadow: inset 0 0 0 1px rgba(170, 198, 224, 0.85);
+}
+
+.tap-chain {
+  color: #ffd166;
+  font-size: 0.74em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+@keyframes goal-pulse {
+  50% {
+    transform: scale(1.05);
+  }
+}
+
 .tap-hint {
   top: calc(var(--battle-top, 9em) + 0.5em);
   bottom: auto;

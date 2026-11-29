@@ -13,8 +13,13 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
 - Tap the monster to attack. Every accepted tap swings the Guardian's sword, damages the monster
   immediately, shows a slash, sparks and a floating damage number, makes the monster recoil, and
   plays a sound. Critical hits (6% base chance, x2.5) hit harder and shake the screen. Taps made in
-  the brief gap between monsters are buffered (up to three) and land on the next one.
+  the brief gap between monsters are buffered (up to three) and land on the next one. A steady
+  rhythm builds a chain above the abilities and each step hits a little harder. Mashing or stopping drops it.
+- A line above the abilities names the next prize, such as "Boss in 3" or "Chest key in 4". A chest key is
+  guaranteed after a dry stretch of regular kills, and a lucky drop still arrives on its own.
 - Defeat 10 regular monsters to bring out the stage boss. Bosses must be beaten within 30 seconds.
+  During the fight the boss raises a gold tell. A tap in that moment interrupts it and hits harder. Miss the
+  tell and the boss braces, so the next few hits glance off.
   Win and you advance a stage; lose (or press **Retreat**) and you go back to farming until you
   press **Fight Boss**, or until auto-challenge retries for you after 5 more defeats.
 - Spend gold on Guardian levels with **x1 / x10 / x100 / MAX**. Every 10 levels multiplies damage,
@@ -35,7 +40,7 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
 - Progress saves automatically on this device (every 15 seconds, after purchases, stage changes and
   settings changes, and when the tab is hidden or closed).
 
-Companions, equipment and the Rebirth skill tree are playable. Recruited companions
+Companions, equipment and the Rebirth skill tree are playable. A companion on the battlefield builds a charge as they attack. When they glow, tap them to call a heavier strike. Only one call goes out at a time, and that companion has to charge again. Recruited companions
 gather in a small party (up to the six highest-tier recruits are drawn; all of them still fight) at the foot of the battlefield (monster large and centred above, Guardian in the middle of the party) and attack the monster on their own: melee allies lunge and slash,
 ranged and magic allies fire projectiles. Rebirth is done from the Skills screen (the tab appears once stage 100 is reached) but only after you defeat the
 stage 100 Realm Guardian, so reaching stage 100 is not enough. It earns skill points for the Rebirth skill tree (15 points

@@ -42,6 +42,7 @@ import {
 } from '../systems/progression';
 import { createItem, rollChestRarity, rollKeyTier, sellValue } from '../systems/equipment';
 import { castInterval, createBossFight, phaseIndexFor, pickAbility } from './bossFight';
+import { battleGoalText } from './rhythm';
 import { CHEST_TIERS } from '../content/chests';
 import {
   abilityGoldMultiplier,
@@ -56,6 +57,7 @@ import {
   createInitialState,
   emptyQuestPeriod,
   type AbilityRuntime,
+  type BossTellMode,
   type GameState,
   type BarrierKind,
   type BossFightState,
@@ -91,7 +93,7 @@ export interface RebirthPreview {
 
 export interface SimEvents {
   monsterSpawned: { monster: MonsterState };
-  monsterDamaged: { monster: MonsterState; amount: Decimal; crit: boolean; ally: boolean };
+  monsterDamaged: { monster: MonsterState; amount: Decimal; crit: boolean; ally: boolean; braced?: boolean };
   monsterKilled: { monster: MonsterState; gold: Decimal };
   /** A monster removed without a kill (boss timeout, retreat, or replaced by a boss challenge). */
   monsterDespawned: { monster: MonsterState; reason: 'bossTimeout' | 'retreat' | 'replaced' | 'fled' };
@@ -116,6 +118,8 @@ export interface SimEvents {
   stageAdvanced: { from: number; to: number; realmChanged: boolean; newHighest: boolean };
   guardianUpgraded: { levels: number; level: number; cost: Decimal; weaponTierChanged: boolean };
   companionStrike: { companionId: string; damage: Decimal };
+  companionCalled: { companionId: string; damage: Decimal };
+  bossTell: { mode: BossTellMode; interrupted: boolean };
   companionChanged: { companionId: string; level: number; recruited: boolean };
   rebirthed: { skillPoints: number; rebirths: number; stage: number };
   arcadeFinished: ArcadeReward;
@@ -136,6 +140,10 @@ export interface TapResult {
   damage: Decimal;
   crit: boolean;
   killed: boolean;
+  /** Length of the tap chain after this hit. 1 is a fresh start. */
+  chain: number;
+  /** This tap landed in a boss tell and interrupted it. */
+  interrupted: boolean;
 }
 
 interface Derived {
@@ -174,6 +182,18 @@ export class GameSimulation {
   private allyQueue: Decimal = ZERO;
   /** Seconds since the last hit of each running damage-over-time ability. Not saved. */
   private abilityPulses: Record<string, number> = {};
+  /** Accepted taps in the current rhythm. Not saved. */
+  private chain = 0;
+  /** Seconds since the last accepted tap. */
+  private chainSince = 999;
+  /** Charge toward a call, by companion id. Not saved. */
+  private callCharge: Record<string, number> = {};
+  /** Seconds until another companion can be called. */
+  private callLock = 0;
+  /** Regular kills since the last chest key. Not saved. */
+  private killsSinceKey = 0;
+  /** The tap currently being applied interrupted a boss tell. */
+  private pendingInterrupt = false;
 
   constructor(options: { state?: GameState; cfg?: BalanceConfig; rng?: Rng; now?: () => number } = {}) {
     this.cfg = options.cfg ?? BALANCE;
@@ -269,6 +289,41 @@ export class GameSimulation {
     return this.state.bossFailed && this.bossReady && !this.state.boss.active;
   }
 
+  /** Accepted taps in the current rhythm. Drops when taps stop or come in a mash. */
+  get chainCount(): number {
+    return this.chain;
+  }
+
+  /** False for a short time after a companion call, so only one fires at a time. */
+  get callReady(): boolean {
+    return this.callLock <= 0;
+  }
+
+  /** 0 to 1. A companion can be called at 1. */
+  companionCharge(id: string): number {
+    return this.callCharge[id] ?? 0;
+  }
+
+  /** Regular kills still needed before a chest key is guaranteed. */
+  killsUntilKey(): number {
+    return Math.max(1, this.cfg.rhythm.keyPity - this.killsSinceKey);
+  }
+
+  /** The single next-prize line for the battlefield. */
+  battleGoal(): { text: string; tone: 'strike' | 'braced' | 'plain' } {
+    const s = this.state;
+    const tell = s.monster?.tell?.mode ?? null;
+    return battleGoalText({
+      tower: Boolean(s.tower),
+      tell: s.monster?.isBoss && !s.monster.tower ? tell : null,
+      bossActive: s.boss.active,
+      bossWaiting: this.canChallengeBoss,
+      killsUntilBoss: Math.max(0, this.cfg.stage.monstersPerStage - s.killsThisStage),
+      realmGuardian: isRealmGuardianStage(s.stage, this.cfg),
+      killsUntilKey: this.killsUntilKey(),
+    });
+  }
+
   tick(dt: number): void {
     if (!(dt > 0)) return;
     const s = this.state;
@@ -277,6 +332,7 @@ export class GameSimulation {
     this.limiter.refill(dt);
     this.tickMana(dt);
     this.tickAbilities(dt);
+    this.tickRhythm(dt);
     const haste = this.hasteSeconds > 0 ? 2 : 1;
     this.hasteSeconds = Math.max(0, this.hasteSeconds - dt);
     this.tickCompanions(dt * haste);
@@ -385,6 +441,38 @@ export class GameSimulation {
     }
   }
 
+  private tickRhythm(dt: number): void {
+    const r = this.cfg.rhythm;
+    this.callLock = Math.max(0, this.callLock - dt);
+    this.chainSince += dt;
+    if (this.chain > 0 && this.chainSince > r.chainMaxGap) this.chain = 0;
+    const m = this.state.monster;
+    const tell = m?.tell;
+    if (!m || !tell || m.phase !== 'alive' || m.tower) return;
+    if (tell.mode === 'braced') return;
+    tell.timer -= dt;
+    if (tell.timer > 0) return;
+    if (tell.mode === 'wait') {
+      tell.mode = 'windup';
+      tell.timer = r.windupSeconds;
+      this.events.emit('bossTell', { mode: 'windup', interrupted: false });
+      return;
+    }
+    tell.mode = 'braced';
+    tell.bracedHits = r.bracedHits;
+    tell.timer = 0;
+    this.events.emit('bossTell', { mode: 'braced', interrupted: false });
+  }
+
+  private endTell(m: MonsterState, interrupted: boolean): void {
+    const tell = m.tell;
+    if (!tell) return;
+    tell.mode = 'wait';
+    tell.timer = this.cfg.rhythm.windupEvery;
+    tell.bracedHits = 0;
+    this.events.emit('bossTell', { mode: 'wait', interrupted });
+  }
+
   private tickMana(dt: number): void {
     const d = this.derive();
     this.state.mana = Math.min(d.maxMana, Math.max(0, this.state.mana) + d.manaRegen * dt);
@@ -444,10 +532,44 @@ export class GameSimulation {
       for (let strikes = 0; timer >= interval && strikes < 20; strikes++) {
         timer -= interval;
         this.companionStrike(def, d.companionStrikeDamage[def.id] ?? ZERO);
+        this.chargeCompanion(def.id);
       }
       if (timer >= interval) timer = 0;
       this.companionTimers[def.id] = timer;
     }
+  }
+
+  /** Adds call charge for a companion who is actually on the battlefield. */
+  private chargeCompanion(id: string): void {
+    const shown = shownCompanions(this.state.companions, this.state.cosmetics.shownCompanions);
+    if (!shown.some((c) => c.id === id)) return;
+    if (id === this.banishedCompanion()) return;
+    const next = (this.callCharge[id] ?? 0) + this.cfg.rhythm.callCharge;
+    this.callCharge[id] = Math.min(1, next);
+  }
+
+  /**
+   * Spends a full charge to make that companion hit much harder.
+   * Only one call can be spent at a time; the called companion then has to charge again.
+   */
+  callCompanion(id: string): boolean {
+    const m = this.state.monster;
+    if (!m || m.phase !== 'alive' || m.hp.lte(0)) return false;
+    if (this.callLock > 0) return false;
+    if ((m.fight?.prisonTimer ?? 0) > 0) return false;
+    if ((this.callCharge[id] ?? 0) < 1) return false;
+    if (!this.state.companions[id] || id === this.banishedCompanion()) return false;
+    const shown = shownCompanions(this.state.companions, this.state.cosmetics.shownCompanions);
+    if (!shown.some((c) => c.id === id)) return false;
+    const base = this.derive().companionStrikeDamage[id] ?? ZERO;
+    if (base.lte(0)) return false;
+    this.callCharge[id] = 0;
+    this.callLock = this.cfg.rhythm.callLockSeconds;
+    const damage = this.debuffed(base.mul(this.cfg.rhythm.callMultiplier).floor().max(1), 'companion');
+    this.state.stats.companionStrikes++;
+    this.applyDamage(damage, false, true);
+    this.events.emit('companionCalled', { companionId: id, damage });
+    return true;
   }
 
   private companionStrike(def: CompanionDef, damage: Decimal): void {
@@ -471,11 +593,26 @@ export class GameSimulation {
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return null;
     if (!this.limiter.tryConsume()) return null;
     const roll = rollTapDamage(this.guardianStats, this.rng);
-    const damage = this.debuffed(roll.damage, 'tap');
+    const rhythm = this.cfg.rhythm;
+    if (this.chain > 0 && (this.chainSince < rhythm.chainMinGap || this.chainSince > rhythm.chainMaxGap)) this.chain = 0;
+    this.chainSince = 0;
+    this.chain = Math.min(rhythm.chainCap, this.chain + 1);
+    const chainBonus = 1 + rhythm.chainStep * Math.max(0, this.chain - 1);
+    const baseHit = this.debuffed(roll.damage, 'tap');
+    const scaled = baseHit.mul(chainBonus).floor();
+    const damage = (chainBonus > 1 && scaled.lte(baseHit) ? baseHit.add(1) : scaled).max(1);
     this.state.stats.taps++;
     if (roll.crit) this.state.stats.crits++;
     this.recordQuest('taps', 1);
-    return { ...roll, damage, killed: this.applyDamage(damage, roll.crit) };
+    const interrupting = m.tell?.mode === 'windup' && !m.tower;
+    this.pendingInterrupt = interrupting;
+    let killed = false;
+    try {
+      killed = this.applyDamage(damage, roll.crit);
+    } finally {
+      this.pendingInterrupt = false;
+    }
+    return { ...roll, damage, killed, chain: this.chain, interrupted: interrupting && m.tell?.mode !== 'windup' };
   }
 
   /** Applies damage from any source. Returns true if this damage killed the monster. */
@@ -483,16 +620,35 @@ export class GameSimulation {
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return false;
     const reduced = m.fight ? this.realityReduced(m.fight, amount) : amount;
-    const dealt = m.fight ? this.absorbBossDamage(m, reduced) : reduced;
-    if (!dealt) return false;
-    m.hp = Decimal.max(0, m.hp.sub(dealt));
-    this.events.emit('monsterDamaged', { monster: m, amount: dealt, crit, ally });
+    const absorbed = m.fight ? this.absorbBossDamage(m, reduced) : reduced;
+    if (!absorbed) return false;
+    const shaped = this.shapeForTell(m, absorbed);
+    m.hp = Decimal.max(0, m.hp.sub(shaped.amount));
+    this.events.emit('monsterDamaged', { monster: m, amount: shaped.amount, crit, ally, braced: shaped.braced });
     if (m.hp.lte(0) && this.tryRebirth(m)) return false;
     if (m.hp.lte(0)) {
       this.killMonster(m);
       return true;
     }
     return false;
+  }
+
+  /** A stage-boss tell either rewards the interrupting hit or shrugs the next few off. */
+  private shapeForTell(m: MonsterState, amount: Decimal): { amount: Decimal; braced: boolean } {
+    const tell = m.tell;
+    if (!tell || m.tower) return { amount, braced: false };
+    const r = this.cfg.rhythm;
+    if (tell.mode === 'braced' && tell.bracedHits > 0) {
+      tell.bracedHits--;
+      const softened = amount.mul(r.bracedMultiplier).floor();
+      if (tell.bracedHits <= 0) this.endTell(m, false);
+      return { amount: softened.lt(1) ? ZERO : softened, braced: true };
+    }
+    if (this.pendingInterrupt && tell.mode === 'windup') {
+      this.endTell(m, true);
+      return { amount: amount.mul(r.windupBonus).floor().max(1), braced: false };
+    }
+    return { amount, braced: false };
   }
 
   /** Scales player damage while a finale's debuff is active. */
@@ -795,6 +951,10 @@ export class GameSimulation {
     const k = this.cfg.keys;
     if (!m.isBoss) {
       if (this.rng() < k.regularChance) this.grantKey(0);
+      else {
+        this.killsSinceKey++;
+        if (this.killsSinceKey >= this.cfg.rhythm.keyPity) this.grantKey(0);
+      }
       return;
     }
     if (m.stage % k.milestoneEvery === 0) this.grantKey(k.milestoneMinTier);
@@ -805,6 +965,7 @@ export class GameSimulation {
     const s = this.state;
     const tier = rollKeyTier(this.rng, minTier);
     s.keys[tier] = (s.keys[tier] ?? 0) + 1;
+    this.killsSinceKey = 0;
     this.events.emit('keyFound', { tier, total: s.keys[tier] });
   }
 
@@ -1579,6 +1740,7 @@ export class GameSimulation {
       special: null,
       fleeTimer: 0,
       ascendant: guardian,
+      tell: { mode: 'wait', timer: this.cfg.rhythm.windupEvery * 0.45, bracedHits: 0 },
     };
     s.monster = monster;
     const duration = guardian ? this.cfg.realmGuardian.timerSeconds : this.cfg.stage.bossTimerSeconds;

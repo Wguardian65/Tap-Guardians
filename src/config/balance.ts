@@ -189,6 +189,34 @@ export interface BalanceConfig {
     /** Taps per second above this are ignored, to blunt autoclickers and accidental double dispatch. */
     maxTapsPerSecond: number;
   };
+  /** Moment-to-moment battlefield rhythm. None of it is saved. */
+  rhythm: {
+    /** A tap sooner than this after the last one is a mash and drops the chain. */
+    chainMinGap: number;
+    /** A gap longer than this drops the chain. */
+    chainMaxGap: number;
+    /** Extra damage per chain step after the first. */
+    chainStep: number;
+    chainCap: number;
+    /** Seconds of calm fighting before a stage boss raises its tell. */
+    windupEvery: number;
+    /** How long the tell stays open. */
+    windupSeconds: number;
+    /** Damage multiplier on the tap that interrupts the tell. */
+    windupBonus: number;
+    /** Hits the boss shrugs off when the tell is missed. */
+    bracedHits: number;
+    /** Fraction of damage those shrugged hits still deal. */
+    bracedMultiplier: number;
+    /** Charge one companion attack adds. A call spends a full charge. */
+    callCharge: number;
+    /** Seconds after a call before another companion can be called. */
+    callLockSeconds: number;
+    /** Damage of a call, as a multiple of that companion's normal hit. */
+    callMultiplier: number;
+    /** Regular kills without a key before the next one is guaranteed. */
+    keyPity: number;
+  };
   simulation: {
     fixedStepSeconds: number;
     maxStepsPerFrame: number;
@@ -322,6 +350,21 @@ export const BALANCE: BalanceConfig = {
   },
   input: {
     maxTapsPerSecond: 20,
+  },
+  rhythm: {
+    chainMinGap: 0.09,
+    chainMaxGap: 0.7,
+    chainStep: 0.04,
+    chainCap: 5,
+    windupEvery: 6.5,
+    windupSeconds: 1.05,
+    windupBonus: 2.25,
+    bracedHits: 3,
+    bracedMultiplier: 0.4,
+    callCharge: 0.34,
+    callLockSeconds: 2.4,
+    callMultiplier: 3.5,
+    keyPity: 16,
   },
   simulation: {
     fixedStepSeconds: 1 / 30,
