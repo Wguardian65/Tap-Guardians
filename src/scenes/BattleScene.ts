@@ -69,8 +69,6 @@ export class BattleScene extends Phaser.Scene {
   private crystalGfx: Phaser.GameObjects.Graphics | null = null;
   private auraGfx: Phaser.GameObjects.Graphics | null = null;
   private bossGlow: Phaser.GameObjects.Image | null = null;
-  private tellGfx: Phaser.GameObjects.Graphics | null = null;
-  private callGfx: Phaser.GameObjects.Graphics | null = null;
   private unstableIn = 2;
   private bufferedTaps: { x: number; y: number; at: number }[] = [];
   private pendingImpact: { x: number; y: number } | null = null;
@@ -165,7 +163,7 @@ export class BattleScene extends Phaser.Scene {
         this.spawnActor(monster, true);
         this.followTowerRealm(monster);
       }),
-      ev.on('monsterDamaged', ({ monster, amount, crit, ally, braced }) => this.onDamaged(monster, amount.toString(), crit, ally, Boolean(braced))),
+      ev.on('monsterDamaged', ({ monster, amount, crit, ally }) => this.onDamaged(monster, amount.toString(), crit, ally)),
       ev.on('monsterKilled', ({ monster }) => this.onKilled(monster)),
       ev.on('monsterDespawned', ({ monster }) => this.onDespawned(monster)),
       ev.on('bossPhase', ({ monster, index }) => this.onBossPhase(monster, index)),
@@ -174,7 +172,6 @@ export class BattleScene extends Phaser.Scene {
       ev.on('bossBarrierBroken', ({ monster, kind }) => this.onBarrierBroken(monster, kind)),
       ev.on('bossRebirth', ({ monster }) => this.onBossRebirth(monster)),
       ev.on('companionStrike', ({ companionId }) => this.onCompanionStrike(companionId)),
-      ev.on('companionCalled', ({ companionId }) => this.onCompanionCalled(companionId)),
       ev.on('companionChanged', () => this.syncCompanions()),
       ev.on('loadoutChanged', () => this.syncCompanions()),
       ev.on('specialFound', () => this.onSpecialDefeated()),
@@ -398,15 +395,6 @@ export class BattleScene extends Phaser.Scene {
     const magic = def.attack === 'magic';
     if (magic) this.fx.ring(actor.x, from.y, tint, 0.15, 0.9, 0.3);
     this.fireProjectile(from.x + ux * 14, from.y + uy * 10, target.x, target.y, tint, magic);
-  }
-
-  private onCompanionCalled(companionId: string): void {
-    this.onCompanionStrike(companionId);
-    const actor = this.companionActors.get(companionId);
-    if (!actor) return;
-    const c = actor.center();
-    this.fx.ring(c.x, c.y, actor.accentColor, 0.25, 1.8, 0.4);
-    this.controller.audio.play('crit');
   }
 
   private allyImpact(x: number, y: number, tint: number, slash: boolean): void {
@@ -728,8 +716,6 @@ export class BattleScene extends Phaser.Scene {
     const wx = pointer.worldX;
     const wy = pointer.worldY;
     if (wy < this.battleTop * 0.6) return;
-    const called = this.readyCompanionAt(wx, wy);
-    if (called && this.controller.sim.callCompanion(called)) return;
     if (!this.strike(wx, wy)) {
       // Between monsters: swing right away so the tap feels heard, and replay it on the next target.
       this.guardian.attack(false);
@@ -754,25 +740,7 @@ export class BattleScene extends Phaser.Scene {
     if (!result) return true;
     this.guardian.attack(result.crit, impact);
     this.controller.audio.play('swing');
-    if (result.interrupted) {
-      const c = actor.center();
-      this.fx.ring(c.x, c.y, 0xffd166, 0.28, 2.4, 0.45);
-      this.shake(90, 0.004);
-    }
     return true;
-  }
-
-  /** A charged companion under the pointer, close enough that the tap is clearly for them. */
-  private readyCompanionAt(wx: number, wy: number): string | null {
-    if (!this.controller.sim.callReady) return null;
-    let best: { id: string; d: number } | null = null;
-    for (const [id, actor] of this.companionActors) {
-      if (this.controller.sim.companionCharge(id) < 1) continue;
-      const c = actor.center();
-      const d = Math.hypot(wx - c.x, wy - c.y);
-      if (d <= 52 && (!best || d < best.d)) best = { id, d };
-    }
-    return best?.id ?? null;
   }
 
   private flushBufferedTaps(): void {
@@ -782,16 +750,12 @@ export class BattleScene extends Phaser.Scene {
     if (this.strike(next.x, next.y)) this.bufferedTaps.shift();
   }
 
-  private onDamaged(monster: MonsterState, amountStr: string, crit: boolean, ally: boolean, braced = false): void {
+  private onDamaged(monster: MonsterState, amountStr: string, crit: boolean, ally: boolean): void {
     const actor = this.monster;
     if (!actor || actor.uid !== monster.uid) return;
     const p = this.pendingImpact ?? actor.randomImpactPoint();
     const tint = hexToInt(this.realm?.palette.accent ?? '#ffffff');
-    actor.hit(crit, braced ? 0.25 : ally ? 0.45 : 1);
-    if (braced && (amountStr === '0' || amountStr === '0.0')) {
-      if (this.controller.settings.damageNumbers) this.numbers.spawn(p.x, p.y - 30, 'Braced', false);
-      return;
-    }
+    actor.hit(crit, ally ? 0.45 : 1);
     if (!ally) {
       const angle = -35 + Math.random() * 70 + (Math.random() < 0.5 ? 0 : 180);
       this.fx.slash(p.x, p.y, angle, crit, this.slashColor());
@@ -900,36 +864,6 @@ export class BattleScene extends Phaser.Scene {
   private bossActor(monster: MonsterState): MonsterActor | null {
     const actor = this.monster;
     return actor && actor.uid === monster.uid ? actor : null;
-  }
-
-  /** The boss tell and the glow on a companion who is ready to be called. */
-  private syncRhythm(): void {
-    const sim = this.controller.sim;
-    const m = sim.state.monster;
-    const actor = m ? this.bossActor(m) : null;
-    const tell = (this.tellGfx ??= this.add.graphics().setDepth(DEPTH.monster + 1));
-    tell.clear();
-    if (actor && m?.phase === 'alive' && m.tell && !m.tower) {
-      const c = actor.center();
-      const pulse = 0.45 + 0.4 * Math.sin(this.tapClock * 14);
-      if (m.tell.mode === 'windup') {
-        tell.lineStyle(5, 0xffd166, pulse);
-        tell.strokeCircle(c.x, c.y, 72 + 8 * Math.sin(this.tapClock * 10));
-      } else if (m.tell.mode === 'braced') {
-        tell.lineStyle(4, 0x9bb0c9, 0.85);
-        tell.strokeCircle(c.x, c.y, 66);
-      }
-    }
-    const calls = (this.callGfx ??= this.add.graphics().setDepth(DEPTH.guardian - 1));
-    calls.clear();
-    if (!sim.callReady) return;
-    for (const [id, mate] of this.companionActors) {
-      if (sim.companionCharge(id) < 1) continue;
-      const c = mate.center();
-      const pulse = 0.5 + 0.35 * Math.sin(this.tapClock * 6);
-      calls.lineStyle(3, mate.accentColor, pulse);
-      calls.strokeCircle(c.x, c.y, 30);
-    }
   }
 
   /** Barriers orbit the boss in their own shape; the shield and glow are drawn on the battlefield. */
@@ -1094,7 +1028,6 @@ export class BattleScene extends Phaser.Scene {
     this.guarded('abilities', () => {
       this.syncAbilityAuras();
       this.syncBossFx(dt);
-      this.syncRhythm();
       this.syncGuardianAura();
       this.abilityFx.update(dt, { x: this.guardian.x, y: this.guardian.y, height: this.heroHeight() * 1.08 });
     });

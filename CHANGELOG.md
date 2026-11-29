@@ -2,6 +2,12 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.36.0] — 2026-11-29 — Battlefield rhythm removed
+
+### Removed
+
+- The tap chain, the stage-boss tell, companion calls, and the next-prize line are gone. Chest keys are a chance drop again, with no guaranteed key after a dry stretch.
+
 ## [0.35.0] — 2026-11-29 — Battlefield rhythm
 
 ### Fixed

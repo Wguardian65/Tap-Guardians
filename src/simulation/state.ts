@@ -90,19 +90,6 @@ export interface MonsterState {
   ascendant?: boolean;
   /** Live state of a finale's mechanics. Not saved: a fight never survives a reload. */
   fight?: BossFightState;
-  /** Stage-boss tell. Not saved: it only exists while that boss is on the field. */
-  tell?: BossTell;
-}
-
-export type BossTellMode = 'wait' | 'windup' | 'braced';
-
-/** A stage boss telegraph. `wait` counts down to the glow, `windup` is the interrupt window, `braced` is the shrug. */
-export interface BossTell {
-  mode: BossTellMode;
-  /** Seconds left in `wait` or `windup`. */
-  timer: number;
-  /** Hits still shrugged off while `braced`. */
-  bracedHits: number;
 }
 
 export type BarrierKind = 'crystal' | 'seal' | 'shadow';
