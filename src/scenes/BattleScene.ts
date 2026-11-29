@@ -17,6 +17,7 @@ import { CHARACTERS, getCharacter } from '../content/characters';
 import { GuardianActor } from '../rendering/actors/GuardianActor';
 import { MonsterActor } from '../rendering/actors/MonsterActor';
 import { getScene, queueFlatBackdrop, queueRealmBackdrop, realmBackdropReady, SCENE_H, SCENE_W } from '../rendering/art/backgrounds';
+import { queueMonsterSpriteFor, queueRealmMonsterSprites, realmMonsterSpritesReady, spriteArtPending } from '../rendering/art/monsters/sprites';
 import { FX } from '../rendering/art/fxTextures';
 import { hexToInt } from '../rendering/art/paint';
 import { Battlefield } from '../rendering/Battlefield';
@@ -152,6 +153,7 @@ export class BattleScene extends Phaser.Scene {
     let queued = false;
     for (const r of wanted) {
       if (r.id !== this.realm?.id && !this.loadingRealms.has(r.id) && queueRealmBackdrop(this, r)) queued = true;
+      if (r.id !== this.realm?.id && queueRealmMonsterSprites(this, r.id)) queued = true;
     }
     if (queued && !this.load.isLoading()) this.load.start();
   }
@@ -523,7 +525,8 @@ export class BattleScene extends Phaser.Scene {
       this.layoutCompanions();
       this.preloadOtherRealms();
     };
-    const ensureLoaded = (callback: () => void) => {
+    const ensureLoaded = (whenDone: () => void) => {
+      const callback = () => this.whenMonsterArtReady(realm.id, whenDone);
       let settled = false;
       const cb = () => {
         if (settled) return;
@@ -681,6 +684,7 @@ export class BattleScene extends Phaser.Scene {
           ? championArtDef(base)
           : base;
     const actor = new MonsterActor(this, def, monster.uid, this.monsterX(), this.monsterGround());
+    if (spriteArtPending(def.id)) this.swapInMonsterArt(def.id, monster.uid);
     actor.setDepth(DEPTH.monster);
     this.positionMonster(actor);
     this.monster = actor;
@@ -691,6 +695,41 @@ export class BattleScene extends Phaser.Scene {
       const c = actor.center();
       this.fx.ring(c.x, this.monsterGround() - 10, actor.accentColor, 0.2, monster.isBoss ? 3 : 1.6, 0.45);
     }
+  }
+
+  /** Calls back once the realm's monster art is in memory, or after a short wait so a slow fetch never stalls the realm change. */
+  private whenMonsterArtReady(realmId: string, callback: () => void): void {
+    if (realmMonsterSpritesReady(this, realmId)) {
+      callback();
+      return;
+    }
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      this.load.off('complete', finish);
+      timeout.remove(false);
+      callback();
+    };
+    const timeout = this.time.delayedCall(4000, finish);
+    this.load.on('complete', finish);
+    queueRealmMonsterSprites(this, realmId);
+    if (!this.load.isLoading()) this.load.start();
+  }
+
+  /** A monster whose painting had not arrived when it spawned is redrawn with the real art as soon as it loads. */
+  private swapInMonsterArt(defId: string, uid: number): void {
+    const key = queueMonsterSpriteFor(this, defId);
+    if (!key) return;
+    this.load.once(`filecomplete-atlas-${key}`, () => {
+      if (!this.monster || this.monster.uid !== uid) return;
+      const live = this.controller.sim.state.monster;
+      if (!live || live.uid !== uid) return;
+      this.monster.destroy();
+      this.monster = null;
+      this.spawnActor(live, false);
+    });
+    if (!this.load.isLoading()) this.load.start();
   }
 
   private retire(actor: MonsterActor): void {

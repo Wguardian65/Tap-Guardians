@@ -18,7 +18,7 @@ export class BootScene extends Phaser.Scene {
     const controller = this.registry.get('controller') as GameController;
     const realm = realmForStage(controller.sim.state.stage);
     queueRealmBackdrop(this, realm);
-    preloadMonsterSprites(this);
+    preloadMonsterSprites(this, realm.id);
     preloadCompanionSprites(this);
     this.load.on('loaderror', (file: Phaser.Loader.File) => {
       console.warn('Failed to load', file.key);

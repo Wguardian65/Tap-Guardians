@@ -8,7 +8,7 @@ import { makeBuildCtx, type BuildCtx } from './features';
 import { golemBlueprint, treantBlueprint } from './golem';
 import { knightBlueprint } from './knight';
 import { serpentBlueprint } from './serpent';
-import { spriteBlueprint, spriteMonsterId } from './sprites';
+import { spriteArtPending, spriteBlueprint, spriteMonsterId } from './sprites';
 import { wraithBlueprint } from './wraith';
 
 const BUILDERS: Record<Archetype, (b: BuildCtx) => RigBlueprint> = {
@@ -50,7 +50,7 @@ export function monsterBlueprint(def: MonsterDef): RigBlueprint {
     for (const t of bp.textures) {
       if (!additive.has(t.key)) t.polish = { color: rgba(def.palette.accent, def.isBoss ? 0.85 : 0.6), blur: def.isBoss ? 20 : 14 };
     }
-    cache.set(def.id, bp);
+    if (!spriteArtPending(def.id)) cache.set(def.id, bp);
   }
   return bp;
 }

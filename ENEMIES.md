@@ -1,6 +1,6 @@
 # Tap Guardians enemy list
 
-Every enemy by zone, for gathering reference art. All monsters currently use temporary procedural art. Each realm lasts 100 stages: stages inside it are fought against its five regular monsters (any of them can also appear as an "Elder" champion boss on stages that are not a multiple of 10), every 10th stage is the realm boss, and stage 100, 200, 300... is a larger "Ascendant" version of the realm boss (Realm Guardian).
+Every enemy by zone, for gathering reference art. All monsters use high-resolution painted art (`public/assets/monsters/hd/`); the procedural art remains only as a load-failure fallback. Each realm lasts 100 stages: stages inside it are fought against its five regular monsters (any of them can also appear as an "Elder" champion boss on stages that are not a multiple of 10), every 10th stage is the realm boss, and stage 100, 200, 300... is a larger "Ascendant" version of the realm boss (Realm Guardian).
 
 "Body type" is the current shape template (beast = four-legged animal, golem = hulking rock/stone body, treant = tree creature, wraith = hooded floating spirit, serpent = long snake body, elemental = floating core with orbiting parts, knight = armoured humanoid). "Features" are the current visual add-ons.
 

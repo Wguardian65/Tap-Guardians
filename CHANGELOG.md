@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.41.0] — 2026-11-29 — High-resolution enemies
+
+### Changed
+
+- Every enemy (60 realm monsters and bosses, the 7 special encounters and Nhal'Zeroth) is now a new high-resolution painting, replacing the low-resolution part sheets that looked soft and blocky when scaled up.
+- Enemies stay animated: each one breathes and sways with an idle tuned to its kind (beasts, golems, treants, wraiths, serpents, elementals, knights, chests), and glowing creatures such as elementals, wraiths and lava or crystal golems pulse with an additive glow. Hit flashes, death and entrance animations are unchanged.
+- Enemy art loads one realm at a time (with the neighbouring realms prefetched), and a tower or special enemy from another realm swaps in its painting as soon as it arrives.
+- The old part-sheet monsters stay in the project behind the `HD_MONSTERS` switch.
+
 ## [0.40.0] — 2026-11-29 — New painted realm backdrops
 
 ### Changed

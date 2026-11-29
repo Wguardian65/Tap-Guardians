@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import type { PartSpec, RigBlueprint } from '../../../rig/types';
+import { MONSTERS } from '../../../../content/monsters';
 import layouts from './layouts.json';
+import hdLayouts from './layouts.hd.json';
 
 export interface LayoutPart {
   name: string;
@@ -33,26 +35,78 @@ export interface SpriteLayout {
   parts: LayoutPart[];
 }
 
-const LAYOUTS = layouts as unknown as Record<string, SpriteLayout>;
-const loaded = new Set<string>();
-const cache = new Map<string, RigBlueprint>();
+/**
+ * Monsters are drawn from one high-resolution painting each, animated as a single rig (breathing, sway, float and
+ * additive glow). Switching this off brings back the original low-resolution part sheets in assets/monsters.
+ */
+export const HD_MONSTERS = true;
 
-/** Monsters drawn from hand-painted part sheets. Everything else uses the procedural archetype art. */
+const LEGACY_LAYOUTS = layouts as unknown as Record<string, SpriteLayout>;
+const HD_LAYOUTS = hdLayouts as unknown as Record<string, SpriteLayout>;
+const LAYOUTS: Record<string, SpriteLayout> = HD_MONSTERS ? { ...LEGACY_LAYOUTS, ...HD_LAYOUTS } : LEGACY_LAYOUTS;
+const cache = new Map<string, RigBlueprint>();
+let textures: Phaser.Textures.TextureManager | null = null;
+
+/** Monsters drawn from painted art. Everything else uses the procedural archetype art. */
 export const SPRITE_MONSTER_IDS: string[] = Object.keys(LAYOUTS);
 
 const atlasKey = (id: string) => `sprite-monster:${id}`;
+const isHd = (id: string) => HD_MONSTERS && id in HD_LAYOUTS;
+const isLoaded = (id: string) => !!textures?.exists(atlasKey(id));
 
-export function preloadMonsterSprites(scene: Phaser.Scene): void {
-  const base = import.meta.env.BASE_URL;
-  for (const id of SPRITE_MONSTER_IDS) {
-    if (scene.textures.exists(atlasKey(id))) continue;
-    scene.load.atlas(atlasKey(id), `${base}assets/monsters/${id}.png`, `${base}assets/monsters/${id}.json`);
-  }
+function queueAtlas(scene: Phaser.Scene, id: string): boolean {
+  textures = scene.textures;
+  if (scene.textures.exists(atlasKey(id))) return false;
+  const base = `${import.meta.env.BASE_URL}assets/monsters/`;
+  if (isHd(id)) scene.load.atlas(atlasKey(id), `${base}hd/${id}.webp`, `${base}hd/${id}.json`);
+  else scene.load.atlas(atlasKey(id), `${base}${id}.png`, `${base}${id}.json`);
+  return true;
 }
 
-/** Records which atlases finished loading so a missing file falls back to the procedural art. */
+/** Art ids shared by every realm's special encounters. */
+const SPECIAL_ART_IDS = ['gilded-mimic', 'crystal-mimic', 'rift-walker', 'mana-wraith', 'time-phantom', 'vault-keeper', 'mimic-chest'];
+
+function realmArtIds(realmId: string): string[] {
+  return MONSTERS.filter((m) => m.realmId === realmId && m.id in LAYOUTS).map((m) => m.id);
+}
+
+/** Queues the art for one realm's monsters (HD art is fetched realm by realm). Returns false when nothing was queued. */
+export function queueRealmMonsterSprites(scene: Phaser.Scene, realmId: string): boolean {
+  let queued = false;
+  for (const id of realmArtIds(realmId)) queued = queueAtlas(scene, id) || queued;
+  return queued;
+}
+
+/** True once every monster of the realm has its art in the texture cache. */
+export function realmMonsterSpritesReady(scene: Phaser.Scene, realmId: string): boolean {
+  return realmArtIds(realmId).every((id) => scene.textures.exists(atlasKey(id)));
+}
+
+/** Queues one monster's art (e.g. a tower enemy from a realm that was not fetched yet). Returns its atlas key, or null. */
+export function queueMonsterSpriteFor(scene: Phaser.Scene, defId: string): string | null {
+  const id = artIdFor(defId);
+  return id && queueAtlas(scene, id) ? atlasKey(id) : null;
+}
+
+/** True when this monster has painted art that is not in memory yet, so a procedural stand-in would be drawn. */
+export function spriteArtPending(defId: string): boolean {
+  const id = artIdFor(defId);
+  return !!id && !isLoaded(id);
+}
+
+/** Queues the art needed at start: the realm being played and the shared special encounters. */
+export function preloadMonsterSprites(scene: Phaser.Scene, realmId?: string): void {
+  textures = scene.textures;
+  if (HD_MONSTERS && realmId) {
+    queueRealmMonsterSprites(scene, realmId);
+    for (const id of SPECIAL_ART_IDS) if (id in LAYOUTS) queueAtlas(scene, id);
+    return;
+  }
+  for (const id of SPRITE_MONSTER_IDS) queueAtlas(scene, id);
+}
+
 export function registerLoadedMonsterSprites(scene: Phaser.Scene): void {
-  for (const id of SPRITE_MONSTER_IDS) if (scene.textures.exists(atlasKey(id))) loaded.add(id);
+  textures = scene.textures;
 }
 
 /** One painted sheet per special kind; every realm's version of that special shares it. */
@@ -66,12 +120,17 @@ const SPECIAL_ART: Record<string, string> = {
   mimicChest: 'mimic-chest',
 };
 
-/** Realm monsters keep their art when promoted to champion or guardian. */
-export function spriteMonsterId(defId: string): string | null {
+/** The art id a monster def draws from; realm monsters keep their art when promoted to champion or guardian. */
+function artIdFor(defId: string): string | null {
   const id = defId.replace(/^(champion|guardian):/, '');
   const special = /^special:([^:]+):/.exec(id);
   const artId = special ? SPECIAL_ART[special[1]] : id;
-  return artId && loaded.has(artId) ? artId : null;
+  return artId && artId in LAYOUTS ? artId : null;
+}
+
+export function spriteMonsterId(defId: string): string | null {
+  const artId = artIdFor(defId);
+  return artId && isLoaded(artId) ? artId : null;
 }
 
 /** Turns an exported layout into a rig blueprint whose parts are frames of one atlas texture. */
@@ -113,7 +172,7 @@ export function layoutBlueprint(layout: SpriteLayout, key: string): RigBlueprint
 
 export function spriteBlueprint(id: string): RigBlueprint | null {
   const layout = LAYOUTS[id];
-  if (!layout || !loaded.has(id)) return null;
+  if (!layout || !isLoaded(id)) return null;
   let bp = cache.get(id);
   if (!bp) {
     bp = layoutBlueprint(layout, atlasKey(id));
