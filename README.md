@@ -100,8 +100,9 @@ npm run dev           # dev server on http://localhost:4317
 | `npm run dev`         | Vite dev server (port 4317) with hot reload                         |
 | `npm run typecheck`   | TypeScript strict type check of the game, tests and configs         |
 | `npm test`            | Vitest unit and gameplay-system tests                               |
-| `npm run test:e2e`    | Playwright browser tests (mobile portrait + desktop, built game)    |
+| `npm run test:e2e`    | Playwright browser tests (mobile portrait + desktop) against an `e2e` build on port 4319 |
 | `npm run build`       | Type check, then production build into `dist/`                     |
+| `npm run build:e2e`   | Build with the read-only test hooks into `dist-e2e/` (published builds leave them out) |
 | `npm run preview`     | Serve the production build on port 4318                             |
 | `npm run check`       | Type check + unit tests + build in one go                           |
 
