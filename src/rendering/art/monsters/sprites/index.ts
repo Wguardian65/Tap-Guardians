@@ -20,6 +20,7 @@ export interface LayoutPart {
   blend?: 'add';
   noFlash?: boolean;
   idle?: PartSpec['idle'];
+  bend?: boolean;
 }
 
 export interface SpriteLayout {
@@ -33,6 +34,7 @@ export interface SpriteLayout {
   center: { x: number; y: number };
   radius: { x: number; y: number };
   parts: LayoutPart[];
+  anchors?: RigBlueprint['anchors'];
 }
 
 /**
@@ -157,6 +159,7 @@ export function layoutBlueprint(layout: SpriteLayout, key: string): RigBlueprint
     if (p.blend) spec.blend = p.blend;
     if (p.noFlash) spec.noFlash = true;
     if (p.idle) spec.idle = p.idle;
+    if (p.bend) spec.bend = true;
     return spec;
   });
   return {
@@ -167,6 +170,7 @@ export function layoutBlueprint(layout: SpriteLayout, key: string): RigBlueprint
     hover: layout.hover,
     center: layout.center,
     radius: layout.radius,
+    anchors: layout.anchors,
   };
 }
 

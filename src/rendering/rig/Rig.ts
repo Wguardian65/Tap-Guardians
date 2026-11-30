@@ -1,6 +1,22 @@
 import Phaser from 'phaser';
 import { ART_SCALE } from '../art/paint';
-import type { IdleSpec, PartSpec, RigBlueprint, TextureDef } from './types';
+import type { AnchorPoint, BendState, IdleBend, IdleSpec, PartSpec, RigBlueprint, TextureDef } from './types';
+
+/** Rows in a bendable figure: enough for a smooth curve, few enough to cost nothing. */
+const BEND_ROWS = 14;
+
+export const STILL_BEND: IdleBend = { sway: 0, swaySpeed: 1, ripple: 0, rippleSpeed: 1, rippleLag: 3, breathe: 0, breatheSpeed: 1 };
+
+interface Strip {
+  rope: Phaser.GameObjects.Rope;
+  /** Rest outline in texture pixels, relative to the strip's own centre. */
+  rest: { x: number; y: number }[];
+  /** Height of the frame in texture pixels, and where the pivot sits in strip space. */
+  height: number;
+  pivotY: number;
+  /** World units per texture pixel. */
+  scale: number;
+}
 
 export function ensureTexture(scene: Phaser.Scene, def: TextureDef): void {
   if (scene.textures.exists(def.key)) return;
@@ -69,6 +85,7 @@ export interface RigPart {
   spec: PartSpec;
   container: Phaser.GameObjects.Container;
   image: Phaser.GameObjects.Image | null;
+  strip: Strip | null;
   baseX: number;
   baseY: number;
   baseRot: number;
@@ -88,6 +105,10 @@ export class Rig {
   readonly blueprint: RigBlueprint;
   private time = Math.random() * 10;
   speed = 1;
+  /** Idle motion of the bendable parts, and what the actor adds to it. */
+  idleBend: IdleBend = STILL_BEND;
+  readonly bend: BendState = { lean: 0, whip: 0, stretch: 0 };
+  private bendPhase = Math.random() * 6.28;
 
   constructor(scene: Phaser.Scene, blueprint: RigBlueprint) {
     this.blueprint = blueprint;
@@ -98,7 +119,11 @@ export class Rig {
       if (!parent) throw new Error(`Rig part ${spec.name} has unknown parent ${spec.parent}`);
       const container = scene.add.container(spec.x, spec.y);
       let image: Phaser.GameObjects.Image | null = null;
-      if (spec.tex) {
+      let strip: Strip | null = null;
+      if (spec.tex && spec.bend && spec.frame !== undefined) {
+        strip = this.makeStrip(scene, spec);
+        container.add(strip.rope);
+      } else if (spec.tex) {
         image = scene.add.image(0, 0, spec.tex, spec.frame);
         image.setOrigin(spec.ox ?? 0.5, spec.oy ?? 0.5);
         image.setScale(spec.imgScale ?? 1 / ART_SCALE);
@@ -118,6 +143,7 @@ export class Rig {
         spec,
         container,
         image,
+        strip,
         baseX: spec.x,
         baseY: spec.y,
         baseRot: spec.rotation ?? 0,
@@ -126,6 +152,20 @@ export class Rig {
         spinAngle: 0,
       });
     }
+  }
+
+  private makeStrip(scene: Phaser.Scene, spec: PartSpec): Strip {
+    const frame = scene.textures.getFrame(spec.tex as string, spec.frame);
+    const scale = spec.imgScale ?? 1 / ART_SCALE;
+    const rope = scene.add.rope(0, 0, spec.tex as string, spec.frame, BEND_ROWS as unknown as Phaser.Types.Math.Vector2Like[], false);
+    rope.setScale(scale);
+    const ox = spec.ox ?? 0.5;
+    const oy = spec.oy ?? 0.5;
+    rope.setPosition((0.5 - ox) * frame.width * scale, (0.5 - oy) * frame.height * scale);
+    if (spec.blend === 'add') rope.setBlendMode(Phaser.BlendModes.ADD);
+    if (spec.alpha !== undefined) rope.setAlpha(spec.alpha);
+    const rest = rope.points.map((p) => ({ x: p.x, y: p.y }));
+    return { rope, rest, height: frame.height, pivotY: (oy - 0.5) * frame.height, scale };
   }
 
   part(name: string): RigPart | undefined {
@@ -168,20 +208,66 @@ export class Rig {
           p.spinAngle += idle.spin * dtSeconds * this.speed;
           rot += p.spinAngle;
         }
-        if (idle.alpha && p.image) {
+        const visual = p.image ?? p.strip?.rope;
+        if (idle.alpha && visual) {
           const base = p.spec.alpha ?? 1;
-          p.image.setAlpha(Math.max(0, Math.min(1, base + Math.sin(t * (idle.alphaSpeed ?? 2) + ph) * idle.alpha)));
+          visual.setAlpha(Math.max(0, Math.min(1, base + Math.sin(t * (idle.alphaSpeed ?? 2) + ph) * idle.alpha)));
         }
       }
       p.container.setPosition(x + p.offset.x, y + p.offset.y);
       p.container.rotation = rot + p.offset.rot;
       p.container.setScale(sx * p.offset.sx, sy * p.offset.sy);
+      if (p.strip) this.shape(p.strip, t);
     }
+  }
+
+  /** Lateral lean (fraction of height) and chest rise at a height fraction `u` above the feet. */
+  private profile(u: number, t: number): { lateral: number; rise: number } {
+    const idle = this.idleBend;
+    const b = this.bend;
+    const ph = this.bendPhase;
+    const sway = (b.lean + idle.sway * Math.sin(t * idle.swaySpeed + ph)) * u ** 1.6;
+    const ripple = (b.whip + idle.ripple * Math.sin(t * idle.rippleSpeed - u * idle.rippleLag + ph * 0.7)) * u ** 2.2;
+    const breath = idle.breathe * Math.sin(t * idle.breatheSpeed + ph * 1.3);
+    return { lateral: sway + ripple, rise: b.stretch + breath };
+  }
+
+  private shape(strip: Strip, t: number): void {
+    const { rope, rest, height, pivotY } = strip;
+    for (let i = 0; i < rest.length; i++) {
+      const u = Math.max(0, Math.min(1, (pivotY - rest[i].y) / height));
+      const { lateral, rise } = this.profile(u, t);
+      const pt = rope.points[i];
+      pt.x = rest[i].x + lateral * height;
+      pt.y = pivotY + (rest[i].y - pivotY) * (1 + rise * Math.min(1, u * 1.6));
+    }
+    rope.dirty = true;
+  }
+
+  /**
+   * Where a point painted at `anchor` (feet-relative world units) currently is inside the rig, after the figure has
+   * leaned and risen. Lets trails, bolts and glows follow a weapon that bends with the body.
+   */
+  bendAnchor(anchor: AnchorPoint, height: number): AnchorPoint {
+    const u = Math.max(0, Math.min(1, -anchor.y / height));
+    const { lateral, rise } = this.profile(u, this.time);
+    return { x: anchor.x + lateral * height, y: anchor.y * (1 + rise * Math.min(1, u * 1.6)) };
+  }
+
+  /** Time the idle motion is at; anchors read it so they stay in step with the strips. */
+  get clock(): number {
+    return this.time;
   }
 
   flash(on: boolean, color = 0xffffff): void {
     for (const p of this.parts.values()) {
-      if (!p.image || p.spec.noFlash) continue;
+      if (p.spec.noFlash) continue;
+      if (p.strip) {
+        p.strip.rope.setTintFill(on);
+        p.strip.rope.setColors(on ? color : 0xffffff);
+        continue;
+      }
+      if (!p.image) continue;
       if (on) p.image.setTintFill(color);
       else p.image.clearTint();
     }
@@ -189,7 +275,13 @@ export class Rig {
 
   tint(color: number | null): void {
     for (const p of this.parts.values()) {
-      if (!p.image || p.spec.noFlash) continue;
+      if (p.spec.noFlash) continue;
+      if (p.strip) {
+        p.strip.rope.setTintFill(false);
+        p.strip.rope.setColors(color ?? 0xffffff);
+        continue;
+      }
+      if (!p.image) continue;
       if (color === null) p.image.clearTint();
       else p.image.setTint(color);
     }

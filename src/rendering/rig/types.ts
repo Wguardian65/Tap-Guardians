@@ -56,6 +56,32 @@ export interface PartSpec {
   flipX?: boolean;
   /** Excluded from hit-flash tinting (glows, auras). */
   noFlash?: boolean;
+  /** Draws the frame as a vertical strip that the rig can bend (lean, sway, billow) instead of a rigid image. */
+  bend?: boolean;
+}
+
+export interface AnchorPoint {
+  x: number;
+  y: number;
+}
+
+/** A soft additive light fixed to a spot on the painting (the orb of a staff, a pair of eyes, a gem). */
+export interface GlowSpec extends AnchorPoint {
+  /** Radius in world units at scale 1. */
+  r: number;
+  color: string;
+  /** Pulses per few seconds; the light breathes at this rate. */
+  speed: number;
+  /** Peak opacity, 0 to 1. */
+  a: number;
+}
+
+/** Points on the figure, in world units relative to its feet, with +x towards the direction the art faces. */
+export interface RigAnchors {
+  tip?: AnchorPoint;
+  tip2?: AnchorPoint;
+  muzzle?: AnchorPoint;
+  glows?: GlowSpec[];
 }
 
 export interface RigBlueprint {
@@ -70,4 +96,30 @@ export interface RigBlueprint {
   center: { x: number; y: number };
   /** Half extents of the body for randomised impact positions. */
   radius: { x: number; y: number };
+  anchors?: RigAnchors;
+}
+
+/** How a bendable rig moves while standing still; every figure gets its own mix so a party never sways in unison. */
+export interface IdleBend {
+  /** Lean of the top of the figure, as a fraction of its height. */
+  sway: number;
+  swaySpeed: number;
+  /** A ripple that travels up the figure, as a fraction of its height (cloth, hair, fur). */
+  ripple: number;
+  rippleSpeed: number;
+  /** Phase lag of the ripple from the feet to the top, in radians. */
+  rippleLag: number;
+  /** Rise and fall of the chest as a fraction of height. */
+  breathe: number;
+  breatheSpeed: number;
+}
+
+/** What an actor adds on top of the idle bend: attacks, hits, celebrations. */
+export interface BendState {
+  /** Sideways lean of the top, as a fraction of height (+ towards the direction the art faces). */
+  lean: number;
+  /** Extra ripple strength, as a fraction of height. */
+  whip: number;
+  /** Extra height, as a fraction of the figure's own (negative crouches). */
+  stretch: number;
 }
