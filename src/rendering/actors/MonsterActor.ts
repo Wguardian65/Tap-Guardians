@@ -4,8 +4,10 @@ import type { MonsterDef } from '../../content/types';
 import { FX } from '../art/fxTextures';
 import { ARCHETYPE_SCALE, monsterBlueprint } from '../art/monsters';
 import { hexToInt } from '../art/paint';
+import { FigureFx, idleBendFor } from '../effects/FigureFx';
 import { Rig } from '../rig/Rig';
 import type { RigBlueprint } from '../rig/types';
+import { COMPANION_STRIKES, fireTime, REST_MOTION, sampleMotion, type CompanionStrike, type Motion, type MotionAnim } from './strikeAnim';
 
 type ActorState = 'entering' | 'idle' | 'dying' | 'leaving' | 'gone';
 
@@ -49,6 +51,8 @@ export interface ActorOptions {
   /** World direction the supplied art faces. Monster art faces left (-1); hero art faces right (1). */
   artDir?: 1 | -1;
   baseScale?: number;
+  /** Gives a painted party member its own sway, lights and drifting particles. */
+  life?: { id: string; accent: number; kind: string };
 }
 
 export class MonsterActor {
@@ -74,6 +78,11 @@ export class MonsterActor {
   private exitT = 0;
   private exitDuration = 0.4;
   private onGone: (() => void) | null = null;
+  private readonly figureFx: FigureFx | null = null;
+  private motionAnim: MotionAnim | null = null;
+  private motionT = 0;
+  private motionFrom: Motion = { ...REST_MOTION };
+  private motion: Motion = { ...REST_MOTION };
 
   constructor(scene: Phaser.Scene, def: MonsterDef, uid: number, x: number, y: number, options: ActorOptions = {}) {
     this.def = def;
@@ -91,7 +100,20 @@ export class MonsterActor {
     this.swingPart = weapon ? this.rig.part(weapon) : undefined;
     this.holder = scene.add.container(x, y, [this.rig.root]);
     this.rig.root.y = -bp.hover;
+    if (options.life && this.rig.part('torso')?.strip) {
+      this.rig.idleBend = idleBendFor(options.life.id, options.life.kind);
+      this.figureFx = new FigureFx(scene, this.rig, options.life.id, options.life.accent);
+    }
     this.applyScale();
+  }
+
+  /** True when this actor is a painted figure that bends, so attacks play as whole-body motion. */
+  get bends(): boolean {
+    return this.figureFx !== null;
+  }
+
+  setReducedEffects(on: boolean): void {
+    this.figureFx?.setReduced(on);
   }
 
   get blueprint() {
@@ -117,6 +139,7 @@ export class MonsterActor {
   setDepth(depth: number): void {
     this.shadow.setDepth(depth - 1);
     this.holder.setDepth(depth);
+    this.figureFx?.setDepth(depth);
   }
 
   /** Shrinks the monster if the battlefield is too short or narrow to show it fully; `maxScale` above 1 lets it grow into spare room. */
@@ -164,6 +187,31 @@ export class MonsterActor {
     if (!this.alive) return;
     this.pulse(strength);
     this.swing.kick(-24 * strength);
+  }
+
+  /** Plays an attack as body motion and returns how many milliseconds pass before the blow lands or the shot leaves. */
+  strikeAs(kind: CompanionStrike, strength = 1): number {
+    if (!this.alive) return 0;
+    if (!this.figureFx) {
+      this.strike(strength);
+      return 100;
+    }
+    const anim = COMPANION_STRIKES[kind];
+    this.motionAnim = anim;
+    this.motionT = 0;
+    this.motionFrom = { ...this.motion };
+    return anim.ms * fireTime(anim);
+  }
+
+  /** World position of the weapon-hand glow or muzzle painted for this figure, if it has one. */
+  muzzle(): { x: number; y: number } | null {
+    const m = this.blueprint.anchors?.muzzle;
+    const torso = this.rig.part('torso');
+    if (!m || !torso) return null;
+    const p = this.rig.bendAnchor(m, this.blueprint.height);
+    const out = { x: 0, y: 0 };
+    torso.container.getWorldTransformMatrix().transformPoint(p.x, p.y, out);
+    return out;
   }
 
   private applyScale(): void {
@@ -235,6 +283,7 @@ export class MonsterActor {
     this.time += dt;
     this.swing.update(dt);
     if (this.swingPart) this.swingPart.offset.rot = this.swing.value;
+    this.playMotion(dt);
     this.rig.update(dt);
     this.knock.update(dt);
     this.squash.update(dt);
@@ -279,11 +328,27 @@ export class MonsterActor {
       if (t >= 1) this.finish();
     }
 
-    root.setPosition(xOff, -bp.hover + hoverBob + yOff);
+    root.setPosition(xOff + this.motion.dx, -bp.hover + hoverBob + yOff + this.motion.dy);
     root.setScale(sx, sy);
-    root.rotation = rot;
+    root.rotation = rot + this.motion.rot;
     this.holder.setAlpha(alpha);
+    this.figureFx?.update(dt, { x: this.holder.x, y: this.holder.y, scale: this.scale }, this.state === 'idle');
     this.shadow.setAlpha(alpha * (bp.hover > 0 ? 0.55 : 0.9));
+  }
+
+  private playMotion(dt: number): void {
+    const anim = this.motionAnim;
+    if (anim) {
+      this.motionT = Math.min(1, this.motionT + (dt * 1000) / anim.ms);
+      this.motion = sampleMotion(anim, this.motionFrom, this.motionT);
+      if (this.motionT >= 1) {
+        this.motionAnim = null;
+        this.motion = { ...REST_MOTION };
+      }
+    }
+    this.rig.bend.lean = this.motion.lean;
+    this.rig.bend.stretch = this.motion.stretch;
+    this.rig.bend.whip = this.motion.whip;
   }
 
   private finish(): void {
@@ -304,6 +369,7 @@ export class MonsterActor {
   }
 
   destroy(): void {
+    this.figureFx?.destroy();
     this.shadow.destroy();
     this.holder.destroy(true);
   }

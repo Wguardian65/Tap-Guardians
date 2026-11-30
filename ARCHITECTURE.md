@@ -103,6 +103,12 @@ tamper-proof. Saves happen on purchases, stage changes, boss results and setting
 - **Rigs.** `Rig` assembles parts into nested Phaser containers and animates them procedurally
   (breathing, sway, bobbing, orbiting, flicker). Actors layer attack, hit, death and entrance
   motion on top through per-part offsets and springs, so rapid taps never accumulate drift.
+- **Bendable painted figures.** A painted Guardian or companion is one image drawn as a vertical
+  Phaser `Rope` (`Rig` part flag `bend`). `rig.idleBend` (sway, ripple, breathing) and `rig.bend`
+  (lean, whip, stretch from the actor) offset each strip row along the body, and
+  `rig.bendAnchor()` follows a painted weapon point on the bent body. `strikeAnim.ts` holds the
+  keyframed whole-body attacks, `FigureFx` adds the glow lights, floor glow and aura particles.
+  Anchors (weapon tip, muzzle, glows) live in the figure's layout JSON.
 - **Effects.** Damage numbers, coins, slash arcs and rings are pooled. Sparks, debris, souls and
   ambient realm particles use Phaser particle emitters. Reduced-effects mode lowers particle counts
   and motion.

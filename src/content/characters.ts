@@ -86,10 +86,15 @@ export function availableCharacters(unlocked: readonly string[] = []): Character
   return CHARACTERS.filter((c) => c.unlock === null || unlocked.includes(c.id));
 }
 
+/** The painted card and portrait set; the earlier pixel-art PNGs stay in place for the switch below. */
+export const HD_CHARACTER_ART = true;
+
 export function characterCardUrl(id: string): string {
-  return `${import.meta.env.BASE_URL}assets/characters/${id}-card.png`;
+  const base = `${import.meta.env.BASE_URL}assets/characters`;
+  return HD_CHARACTER_ART ? `${base}/hd/${id}-card.webp` : `${base}/${id}-card.png`;
 }
 
 export function characterPortraitUrl(id: string): string {
-  return `${import.meta.env.BASE_URL}assets/characters/${id}-portrait.png`;
+  const base = `${import.meta.env.BASE_URL}assets/characters`;
+  return HD_CHARACTER_ART ? `${base}/hd/${id}-portrait.webp` : `${base}/${id}-portrait.png`;
 }

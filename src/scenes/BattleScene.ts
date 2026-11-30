@@ -255,9 +255,11 @@ export class BattleScene extends Phaser.Scene {
       const index = COMPANIONS.indexOf(def);
       const painted = companionBlueprint(def.id);
       const look = HERO_LOOKS[def.id];
-      const options = painted ? { blueprint: painted, artDir: 1 as const, baseScale: 1 } : look ? { blueprint: heroBlueprint(look), artDir: 1 as const, baseScale: 1 } : {};
+      const life = { id: def.id, accent: hexToInt(def.art.palette.accent), kind: def.attack };
+      const options = painted ? { blueprint: painted, artDir: 1 as const, baseScale: 1, life } : look ? { blueprint: heroBlueprint(look), artDir: 1 as const, baseScale: 1 } : {};
       const actor = new MonsterActor(this, companionArtDef(def), -(index + 1), 0, this.groundY, options);
       actor.setDepth(DEPTH.guardian - 1);
+      actor.setReducedEffects(this.controller.settings.reducedEffects);
       actor.enter(0.35, false);
       this.companionActors.set(def.id, actor);
     });
@@ -385,7 +387,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private heroHeight(): number {
-    return Math.max(84, Math.min(this.isRoomy() ? 164 : 138, (this.groundY - this.battleTop) * 0.34));
+    return Math.max(96, Math.min(this.isRoomy() ? 188 : 158, (this.groundY - this.battleTop) * 0.4));
   }
 
   private isRoomy(): boolean {
@@ -401,6 +403,10 @@ export class BattleScene extends Phaser.Scene {
     const actor = this.companionActors.get(companionId);
     const def = COMPANIONS.find((c) => c.id === companionId);
     if (!actor || !def) return;
+    if (actor.bends) {
+      this.paintedCompanionStrike(actor, def);
+      return;
+    }
     actor.strike(def.attack === 'melee' ? 1 : 0.6);
     const tint = actor.accentColor;
     const target = this.monster?.alive ? this.monster.randomImpactPoint() : null;
@@ -425,6 +431,30 @@ export class BattleScene extends Phaser.Scene {
     const magic = def.attack === 'magic';
     if (magic) this.fx.ring(actor.x, from.y, tint, 0.15, 0.9, 0.3);
     this.fireProjectile(from.x + ux * 14, from.y + uy * 10, target.x, target.y, tint, magic);
+  }
+
+  /** A painted party member throws its whole body into the attack; the blow or shot lands when the wind-up ends. */
+  private paintedCompanionStrike(actor: MonsterActor, def: (typeof COMPANIONS)[number]): void {
+    const delay = actor.strikeAs(def.attack);
+    const tint = actor.accentColor;
+    this.time.delayedCall(delay, () => {
+      if (!this.companionActors.has(def.id)) return;
+      const target = this.monster?.alive ? this.monster.randomImpactPoint() : null;
+      if (!target) return;
+      const reduced = this.controller.settings.reducedEffects;
+      if (def.attack === 'melee') {
+        this.allyImpact(target.x, target.y, tint, true);
+        return;
+      }
+      const from = actor.muzzle() ?? actor.center();
+      if (reduced) {
+        this.allyImpact(target.x, target.y, tint, false);
+        return;
+      }
+      const magic = def.attack === 'magic';
+      this.fx.ring(from.x, from.y, tint, magic ? 0.2 : 0.12, magic ? 1.1 : 0.7, 0.3);
+      this.fireProjectile(from.x, from.y, target.x, target.y, tint, magic);
+    });
   }
 
   private allyImpact(x: number, y: number, tint: number, slash: boolean): void {
@@ -535,6 +565,7 @@ export class BattleScene extends Phaser.Scene {
       this.syncAbilityAuras();
     }
     if (this.guardian) this.guardian.reducedEffects = s.reducedEffects;
+    for (const actor of this.companionActors.values()) actor.setReducedEffects(s.reducedEffects);
     this.battlefield?.setReducedEffects(s.reducedEffects);
     if (this.battlefield?.animatedBackgrounds !== s.animatedBackgrounds) {
       this.battlefield?.setAnimatedBackgrounds(s.animatedBackgrounds);

@@ -2,6 +2,17 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.44.0] — 2026-11-30 — Living Guardians and companions
+
+### Changed
+
+- The five Guardians are repainted at high resolution (keeping each hero's face, outfit, weapon and colours) and their cards and portraits use the new paintings. The old pixel-art heroes and cards stay in the project behind the `HD_CHARACTER_ART` switch and the layered part rigs.
+- Every Guardian and companion is drawn on a bendable strip, so the whole body sways, breathes and stretches, with cloaks, hair and robes rippling after the movement instead of the figure sitting still.
+- Attacks use the whole body: a crouch and wind-up, a lunge or recoil on the blow, and a settle. The Guardian cycles through two swings per weapon (axe, spear, daggers, staff, bow); melee companions lunge, archers and casters recoil.
+- Shots and blows land when the wind-up reaches the strike: arrows, orbs and bolts leave from the weapon hand, and weapon trails follow the bending blade.
+- Weapon and aura lights: pulsing glows on staffs, orbs, blades and eyes, a coloured floor glow, and drifting embers, snow, leaves or motes per figure. The Guardian's glow grows as the weapon tier rises. Reduced effects switches the particles off.
+- The Guardian and companions stand about 15% larger.
+
 ## [0.43.0] — 2026-11-30 — Better party and monster positions
 
 ### Changed
