@@ -26,6 +26,14 @@ interface Hooks {
   pointers(): { id: number; active: boolean; down: boolean }[];
   monsterScreenPoint(): { x: number; y: number } | null;
   partyScreenPoints(): { x: number; y: number }[];
+  layoutReport(): {
+    top: number;
+    bottom: number;
+    ground: number;
+    hero: { x: number; y: number; height: number };
+    monster: { x: number; top: number; bottom: number; left: number; right: number } | null;
+    party: { x: number; y: number }[];
+  } | null;
 }
 
 declare global {

@@ -202,6 +202,21 @@ async function start(): Promise<void> {
       const k = rect.width / LOGICAL_WIDTH;
       return { x: rect.left + p.x * k, y: rect.top + p.y * k };
     },
+    layoutReport: () => {
+      const scene = battle();
+      const rect = game.canvas.getBoundingClientRect();
+      const k = rect.width / LOGICAL_WIDTH;
+      const r = scene?.layoutReport();
+      if (!r) return null;
+      const X = (n: number) => rect.left + n * k;
+      const Y = (n: number) => rect.top + n * k;
+      return {
+        top: Y(r.top), bottom: Y(r.bottom), ground: Y(r.ground),
+        hero: { x: X(r.hero.x), y: Y(r.hero.y), height: r.hero.height * k },
+        monster: r.monster && { x: X(r.monster.x), top: Y(r.monster.top), bottom: Y(r.monster.bottom), left: X(r.monster.left), right: X(r.monster.right) },
+        party: r.party.map((p) => ({ x: X(p.x), y: Y(p.y) })),
+      };
+    },
     partyScreenPoints: () => {
       const scene = battle();
       const rect = game.canvas.getBoundingClientRect();

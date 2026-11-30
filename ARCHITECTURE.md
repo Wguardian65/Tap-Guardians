@@ -136,6 +136,7 @@ phones.
 - **Supabase**: implement `StorageAdapter` (or a sibling async adapter) for cloud saves; add
   server-side validation before any competitive or multiplayer feature.
 - **Capacitor**: the build is a static site with relative paths and a web manifest, ready to wrap.
+- **Party layout.** `BattleScene.layout` measures the battlefield between the top HUD and the ability bar. The front row stands `FEET_CLEARANCE_PX` above the bottom (clear of the fold arrow). Below `ROOMY_HEIGHT` (menu open) the party is one row (`PARTY_SLOTS`); at or above it (menu hidden) the companions fan into `ARC_SLOTS`, the Guardian is drawn larger and monsters may grow up to `MONSTER_ROOMY_GROWTH`. `window.__tapGuardians.layoutReport()` returns every position for tests.
 - **Companions** render as extra actors beside the Guardian. Their damage is queued in
   the simulation (`allyQueue`) and applied to the next live monster.
 - **Special monsters** are rolled at spawn (`rollSpecial`), keep a `fleeTimer`, and resolve on kill

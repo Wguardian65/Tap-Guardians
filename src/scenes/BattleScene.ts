@@ -16,7 +16,7 @@ import type { GameController } from '../game/GameController';
 import { CHARACTERS, getCharacter } from '../content/characters';
 import { GuardianActor } from '../rendering/actors/GuardianActor';
 import { MonsterActor } from '../rendering/actors/MonsterActor';
-import { getScene, queueFlatBackdrop, queueRealmBackdrop, realmBackdropReady, SCENE_H, SCENE_W } from '../rendering/art/backgrounds';
+import { getScene, LAYERED_SCENES, queueFlatBackdrop, queueRealmBackdrop, realmBackdropReady, SCENE_H, SCENE_W } from '../rendering/art/backgrounds';
 import { queueMonsterSpriteFor, queueRealmMonsterSprites, realmMonsterSpritesReady, spriteArtPending } from '../rendering/art/monsters/sprites';
 import { FX } from '../rendering/art/fxTextures';
 import { hexToInt } from '../rendering/art/paint';
@@ -39,12 +39,33 @@ const BUFFERED_TAP_TTL_SECONDS = 1.6;
  * Fallback positions for party members whose floating-island perch is blocked by the monster: a front row level
  * with the hero and a back row just behind it, at the foot of the battlefield below the monster's feet.
  */
+/** The fold arrow rises about 23 px above the ability bar, so the party's feet stop this many screen pixels above the bottom of the battlefield. */
+const FEET_CLEARANCE_PX = 26;
+/** How far the front row stands below the ground line the monster's feet are measured from. */
+const FRONT_ROW_DROP = 46;
+/** Battlefield height (world units) from which the menu is hidden: the party fans out in an arc and stands larger. */
+const ROOMY_HEIGHT = 800;
+/** How much larger than its natural size a monster may grow into the spare room when the menu is hidden. */
+const MONSTER_ROOMY_GROWTH = 1.3;
+
 const PARTY_SLOTS: ReadonlyArray<{ x: number; row: 'front' | 'back' }> = [
   { x: 0.27, row: 'front' },
   { x: 0.73, row: 'front' },
   { x: 0.1, row: 'front' },
   { x: 0.9, row: 'front' },
   { x: 0.37, row: 'back' },
+];
+
+/**
+ * Party formation with the menu hidden: the Guardian leads at the centre and the companions fan out behind in an arc,
+ * the outer ones standing further back and a little smaller. `lift` raises their feet above the Guardian's.
+ */
+const ARC_SLOTS: ReadonlyArray<{ x: number; lift: number; size: number; row: number }> = [
+  { x: 0.26, lift: 14, size: 0.96, row: 0 },
+  { x: 0.74, lift: 14, size: 0.96, row: 0 },
+  { x: 0.1, lift: 40, size: 0.88, row: 2 },
+  { x: 0.9, lift: 40, size: 0.88, row: 2 },
+  { x: 0.4, lift: 34, size: 0.84, row: 1 },
 ];
 
 export class BattleScene extends Phaser.Scene {
@@ -63,6 +84,7 @@ export class BattleScene extends Phaser.Scene {
   private viewH = 1280;
   private groundY = 900;
   private battleTop = 200;
+  private battleBottom = 700;
   /** Simulation-paced seconds, so buffered taps expire with the game rather than with a slow frame rate. */
   private tapClock = 0;
   private faults = 0;
@@ -287,9 +309,10 @@ export class BattleScene extends Phaser.Scene {
    * that would make a companion look like it rides the monster, falls back to the foot-of-battlefield rows.
    */
   private layoutCompanions(): void {
-    const frontY = this.groundY + 46;
+    const frontY = this.groundY + FRONT_ROW_DROP;
     const backY = this.groundY + 14;
     const height = this.heroHeight();
+    const roomy = this.isRoomy();
     const party = this.visibleCompanions();
     this.partyOrder = party.map((c) => c.id);
     party.forEach((def, index) => {
@@ -310,12 +333,13 @@ export class BattleScene extends Phaser.Scene {
       const slot = PARTY_SLOTS[index];
       if (!slot) return;
       const front = slot.row === 'front';
-      const sf = front ? 0.95 : 0.8;
+      const arc = roomy ? ARC_SLOTS[index] : undefined;
+      const sf = arc ? arc.size : front ? 0.95 : 0.8;
       actor.setBoost(1);
       actor.setWorldFacing(slot.x < 0.5 ? 1 : -1);
-      actor.setPosition(this.onStageX(this.viewW * slot.x), front ? frontY : backY);
+      actor.setPosition(this.onStageX(this.viewW * (arc ? arc.x : slot.x)), arc ? frontY - arc.lift : front ? frontY : backY);
       actor.fit(height * sf, 150 * sf);
-      actor.setDepth(front ? DEPTH.guardian - 1 : DEPTH.guardian - 3);
+      actor.setDepth(arc ? DEPTH.guardian - 1 - arc.row : front ? DEPTH.guardian - 1 : DEPTH.guardian - 3);
     });
   }
 
@@ -356,12 +380,16 @@ export class BattleScene extends Phaser.Scene {
     this.guardian.setWeaponTier(weaponTier(this.controller.sim.state.guardianLevel), false);
     if (this.viewW > 0) {
       this.guardian.setSize((this.heroHeight() * 1.08) / 240);
-      this.guardian.setPosition(this.viewW * 0.5, this.groundY + 46);
+      this.guardian.setPosition(this.viewW * 0.5, this.groundY + FRONT_ROW_DROP);
     }
   }
 
   private heroHeight(): number {
-    return Math.max(84, Math.min(138, (this.groundY - this.battleTop) * 0.3));
+    return Math.max(84, Math.min(this.isRoomy() ? 164 : 138, (this.groundY - this.battleTop) * 0.34));
+  }
+
+  private isRoomy(): boolean {
+    return this.battleBottom - this.battleTop >= ROOMY_HEIGHT;
   }
 
   private onSpecialDefeated(): void {
@@ -606,6 +634,20 @@ export class BattleScene extends Phaser.Scene {
     return this.monster.center();
   }
 
+  /** Where everything stands, in world units, for tests and tooling. */
+  layoutReport(): { top: number; bottom: number; ground: number; hero: { x: number; y: number; height: number }; monster: { x: number; top: number; bottom: number; left: number; right: number } | null; party: { x: number; y: number }[] } {
+    const m = this.monster;
+    const bp = m?.blueprint;
+    return {
+      top: this.battleTop,
+      bottom: this.battleBottom,
+      ground: this.groundY,
+      hero: { x: this.guardian.x, y: this.guardian.y, height: this.heroHeight() * 1.08 },
+      monster: m && bp ? { x: m.x, bottom: m.y, top: m.y - (bp.height + bp.hover) * m.scale, left: m.x - (bp.width * m.scale) / 2, right: m.x + (bp.width * m.scale) / 2 } : null,
+      party: this.partyWorldPoints(),
+    };
+  }
+
   /** Feet of every companion on the battlefield, in world units. */
   partyWorldPoints(): { x: number; y: number }[] {
     return [...this.companionActors.values()].map((actor) => ({ x: actor.x, y: actor.y }));
@@ -613,6 +655,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Lowest the party can stand before the backdrop would have to zoom in and crop the sides. */
   private maxGroundY(width: number, height: number): number {
+    if (!LAYERED_SCENES) return Number.POSITIVE_INFINITY;
     const groundAt = this.realm?.background.groundAt ?? 0.7;
     const cover = Math.max(width / SCENE_W, height / SCENE_H);
     return groundAt * SCENE_H * cover - 30;
@@ -635,7 +678,8 @@ export class BattleScene extends Phaser.Scene {
     const k = ui.shellWidth > 0 ? w / ui.shellWidth : 1;
     this.battleTop = ui.battleTop * k;
     const battleBottom = Math.max(this.battleTop + 300, ui.battleBottom * k);
-    const floor = battleBottom - Math.min(70, (battleBottom - this.battleTop) * 0.12);
+    this.battleBottom = battleBottom;
+    const floor = battleBottom - FEET_CLEARANCE_PX * k - FRONT_ROW_DROP;
     // The painting only scales enough to cover the screen. Standing any lower would force a zoom
     // that crops the outer companions, which is what hiding the menu used to do.
     this.groundY = Math.min(floor, this.maxGroundY(w, h));
@@ -643,7 +687,7 @@ export class BattleScene extends Phaser.Scene {
     this.abilityFx.layout(w, h);
     this.battlefield.layout(w, h, this.groundY);
     this.guardian.setSize((this.heroHeight() * 1.08) / 240);
-    this.guardian.setPosition(w * 0.5, this.groundY + 46);
+    this.guardian.setPosition(w * 0.5, this.groundY + FRONT_ROW_DROP);
     this.positionMonster(this.monster);
     this.layoutCompanions();
     this.coins.setTarget(ui.goldTarget.x * k, ui.goldTarget.y * k);
@@ -652,9 +696,9 @@ export class BattleScene extends Phaser.Scene {
   private positionMonster(actor: MonsterActor | null): void {
     if (!actor) return;
     actor.setPosition(this.monsterX(), this.monsterGround());
-    const room = Math.max(200, this.monsterGround() - this.battleTop - 36);
+    const room = Math.max(200, this.monsterGround() - this.battleTop - (this.isRoomy() ? 36 : 28));
     const guardian = actor.def.id.startsWith('guardian:');
-    actor.fit(guardian ? room * 1.12 : room, Math.max(300, this.viewW * (guardian ? 0.95 : 0.82)));
+    actor.fit(guardian ? room * 1.12 : room, Math.max(300, this.viewW * (guardian ? 0.95 : 0.82)), this.isRoomy() ? MONSTER_ROOMY_GROWTH : 1);
   }
 
   private monsterX(): number {
@@ -663,7 +707,8 @@ export class BattleScene extends Phaser.Scene {
 
   /** Feet line of the monster: set back from the foreground so the Guardian can stand in front of it. */
   private monsterGround(): number {
-    return this.groundY - Math.max(40, Math.min(78, (this.groundY - this.battleTop) * 0.2));
+    const span = this.groundY - this.battleTop;
+    return this.groundY - (this.isRoomy() ? Math.max(40, Math.min(78, span * 0.2)) : Math.max(24, Math.min(60, span * 0.14)));
   }
 
   private spawnActor(monster: MonsterState, animate: boolean): void {

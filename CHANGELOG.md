@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.43.0] — 2026-11-30 — Better party and monster positions
+
+### Changed
+
+- The Guardian and companions stand clear of the fold arrow with the menu open, so the arrow no longer covers the Guardian's feet.
+- With the menu hidden, the battlefield uses the extra height: the party stands lower and larger, with the companions fanned out behind the Guardian in an arc, and monsters grow up to 30% beyond their usual size to fill the space.
+- With the menu open on short phones, monsters stand a little further back and use more of the room above the party.
+- The battlefield is no longer held up at the painted ground line, now that the layered scenes are off; the party stands at the foot of the battlefield in both modes.
+
 ## [0.42.0] — 2026-11-29 — High-resolution companions
 
 ### Changed

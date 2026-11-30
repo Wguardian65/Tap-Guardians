@@ -119,11 +119,11 @@ export class MonsterActor {
     this.holder.setDepth(depth);
   }
 
-  /** Shrinks the monster if the battlefield is too short or narrow to show it fully. */
-  fit(availableHeight: number, availableWidth: number): void {
+  /** Shrinks the monster if the battlefield is too short or narrow to show it fully; `maxScale` above 1 lets it grow into spare room. */
+  fit(availableHeight: number, availableWidth: number, maxScale = 1): void {
     const h = (this.blueprint.height * this.baseScale + this.blueprint.hover) * this.boost;
     const w = this.blueprint.width * this.baseScale * this.boost;
-    this.fitScale = Math.min(1, availableHeight / h, availableWidth / w);
+    this.fitScale = Math.min(maxScale, availableHeight / h, availableWidth / w);
     this.applyScale();
   }
 

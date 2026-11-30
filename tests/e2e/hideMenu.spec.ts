@@ -68,7 +68,7 @@ test('hiding the menu keeps the party on screen without zooming the battlefield'
   await page.getByTestId('hud-fold').click();
   await expect(page.locator('.bottom-nav')).toBeHidden();
   const after = await monsterPoint(page);
-  expect(Math.abs(after.y - before.y)).toBeLessThan(100);
+  expect(Math.abs(after.y - before.y)).toBeLessThan(260);
   expect(Math.abs(after.x - before.x)).toBeLessThan(40);
 
   const shell = (await page.locator('#shell').boundingBox())!;
@@ -86,4 +86,32 @@ test('hiding the menu keeps the party on screen without zooming the battlefield'
     return { pixels: canvas.width, css: canvas.getBoundingClientRect().width, dpr: window.devicePixelRatio };
   });
   if (density.dpr >= 2) expect(density.pixels).toBeGreaterThanOrEqual(density.css * 1.45);
+});
+
+test('the Guardian and party keep clear of the fold arrow and use the room when the menu is hidden', async ({ page }) => {
+  const seeded = createInitialState(Date.now());
+  for (const def of COMPANIONS.slice(0, 5)) seeded.companions[def.id] = 8;
+  await page.addInitScript((save) => {
+    if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', save);
+  }, encodeSave(seeded));
+  await openGame(page);
+  await expect.poll(async () => (await page.evaluate(() => window.__tapGuardians!.layoutReport()))?.monster ?? null).not.toBeNull();
+
+  const open = (await page.evaluate(() => window.__tapGuardians!.layoutReport()))!;
+  const fold = (await page.getByTestId('hud-fold').boundingBox())!;
+  expect(open.hero.y).toBeLessThan(fold.y + 4);
+  for (const p of open.party) expect(p.y).toBeLessThan(fold.y + 4);
+  expect(open.monster!.top).toBeGreaterThanOrEqual(open.top);
+
+  await page.getByTestId('hud-fold').click();
+  await expect(page.locator('.bottom-nav')).toBeHidden();
+  await page.waitForTimeout(600);
+  const hidden = (await page.evaluate(() => window.__tapGuardians!.layoutReport()))!;
+  const foldHidden = (await page.getByTestId('hud-fold').boundingBox())!;
+  expect(hidden.hero.y).toBeGreaterThan(open.hero.y + 100);
+  expect(hidden.hero.y).toBeLessThan(foldHidden.y + 4);
+  for (const p of hidden.party) expect(p.y).toBeLessThan(foldHidden.y + 4);
+  expect(hidden.monster!.top).toBeGreaterThanOrEqual(hidden.top);
+  expect(hidden.monster!.bottom).toBeLessThan(hidden.hero.y);
+  expect(hidden.monster!.bottom - hidden.monster!.top).toBeGreaterThan(open.monster!.bottom - open.monster!.top);
 });
