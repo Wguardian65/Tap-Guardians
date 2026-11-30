@@ -165,7 +165,8 @@ async function start(): Promise<void> {
     }
   }, 1000);
 
-  // Read-only hooks used by the browser tests. They expose state; they cannot change it.
+  // Read-only hooks for the dev server and the browser tests' `e2e` build; published builds leave them out.
+  if (!import.meta.env.DEV && import.meta.env.MODE !== 'e2e') return;
   const battle = () => game.scene.getScene('battle') as BattleScene | null;
   (window as unknown as { __tapGuardians: unknown }).__tapGuardians = {
     ready: () => Boolean(battle()?.sys.isActive()),
