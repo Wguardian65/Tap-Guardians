@@ -35,38 +35,35 @@ const BARRIER_COLOR: Record<BarrierKind, number> = { crystal: 0x9fe9ff, seal: 0x
 const MAX_BUFFERED_TAPS = 5;
 const BUFFERED_TAP_TTL_SECONDS = 1.6;
 
-/**
- * Fallback positions for party members whose floating-island perch is blocked by the monster: a front row level
- * with the hero and a back row just behind it, at the foot of the battlefield below the monster's feet.
- */
 /** The fold arrow rises about 23 px above the ability bar, so the party's feet stop this many screen pixels above the bottom of the battlefield. */
 const FEET_CLEARANCE_PX = 26;
 /** How far the front row stands below the ground line the monster's feet are measured from. */
 const FRONT_ROW_DROP = 46;
-/** Battlefield height (world units) from which the menu is hidden: the party fans out in an arc and stands larger. */
+/** Battlefield height (world units) from which the menu is hidden: the monster grows into the spare room. */
 const ROOMY_HEIGHT = 800;
 /** How much larger than its natural size a monster may grow into the spare room when the menu is hidden. */
 const MONSTER_ROOMY_GROWTH = 1.3;
 
-const PARTY_SLOTS: ReadonlyArray<{ x: number; row: 'front' | 'back' }> = [
-  { x: 0.27, row: 'front' },
-  { x: 0.73, row: 'front' },
-  { x: 0.1, row: 'front' },
-  { x: 0.9, row: 'front' },
-  { x: 0.37, row: 'back' },
-];
-
 /**
- * Party formation with the menu hidden: the Guardian leads at the centre and the companions fan out behind in an arc,
- * the outer ones standing further back and a little smaller. `lift` raises their feet above the Guardian's.
+ * Party formation when no floating-island perch is usable. The Guardian stands at the centre and companions fan out to
+ * both sides in rings, nearest first. Each ring stands a little further back and smaller than the one before it, so a
+ * companion never covers the Guardian or a neighbour in the ring in front.
  */
-const ARC_SLOTS: ReadonlyArray<{ x: number; lift: number; size: number; row: number }> = [
-  { x: 0.26, lift: 14, size: 0.96, row: 0 },
-  { x: 0.74, lift: 14, size: 0.96, row: 0 },
-  { x: 0.1, lift: 40, size: 0.88, row: 2 },
-  { x: 0.9, lift: 40, size: 0.88, row: 2 },
-  { x: 0.4, lift: 34, size: 0.84, row: 1 },
+const RING_SCALE = [0.96, 0.88, 0.82];
+/** How far each ring's feet sit above the front line, in screen pixels: outer rings stand further back. */
+const RING_LIFT = [0, 12, 30];
+/** Party member index to ring and side of the Guardian. The fifth member takes the single outer slot on the left. */
+const RING_SLOTS: ReadonlyArray<{ ring: number; side: 1 | -1 }> = [
+  { ring: 0, side: 1 },
+  { ring: 0, side: -1 },
+  { ring: 1, side: 1 },
+  { ring: 1, side: -1 },
+  { ring: 2, side: -1 },
 ];
+const PARTY_GAP = 6;
+const PARTY_EDGE = 12;
+/** Half the Guardian's visible width, as a share of its on-screen height (weapon included). */
+const GUARDIAN_HALF_WIDTH = 0.43;
 
 export class BattleScene extends Phaser.Scene {
   private controller!: GameController;
@@ -312,11 +309,10 @@ export class BattleScene extends Phaser.Scene {
    */
   private layoutCompanions(): void {
     const frontY = this.groundY + FRONT_ROW_DROP;
-    const backY = this.groundY + 14;
     const height = this.heroHeight();
-    const roomy = this.isRoomy();
     const party = this.visibleCompanions();
     this.partyOrder = party.map((c) => c.id);
+    const fallback: { actor: MonsterActor; index: number }[] = [];
     party.forEach((def, index) => {
       const actor = this.companionActors.get(def.id);
       if (!actor) return;
@@ -332,17 +328,52 @@ export class BattleScene extends Phaser.Scene {
         return;
       }
       this.perchOffsets.delete(def.id);
-      const slot = PARTY_SLOTS[index];
-      if (!slot) return;
-      const front = slot.row === 'front';
-      const arc = roomy ? ARC_SLOTS[index] : undefined;
-      const sf = arc ? arc.size : front ? 0.95 : 0.8;
-      actor.setBoost(1);
-      actor.setWorldFacing(slot.x < 0.5 ? 1 : -1);
-      actor.setPosition(this.onStageX(this.viewW * (arc ? arc.x : slot.x)), arc ? frontY - arc.lift : front ? frontY : backY);
-      actor.fit(height * sf, 150 * sf);
-      actor.setDepth(arc ? DEPTH.guardian - 1 - arc.row : front ? DEPTH.guardian - 1 : DEPTH.guardian - 3);
+      if (RING_SLOTS[index]) fallback.push({ actor, index });
     });
+    this.layoutRings(fallback, height, frontY);
+  }
+
+  /**
+   * Places the party in rings around the Guardian. Sizes shrink together only when the outer members would otherwise
+   * leave the screen, so the formation keeps its proportions on narrow phones.
+   */
+  private layoutRings(members: { actor: MonsterActor; index: number }[], height: number, frontY: number): void {
+    if (members.length === 0) return;
+    const centre = this.viewW / 2;
+    const guardianHalf = height * 1.08 * GUARDIAN_HALF_WIDTH;
+    const available = centre - PARTY_EDGE;
+    let k = 1;
+    let placed: { actor: MonsterActor; ring: number; side: 1 | -1; offset: number }[] = [];
+    for (let pass = 0; pass < 6; pass++) {
+      placed = [];
+      let reach = 0;
+      let cursor = guardianHalf + PARTY_GAP;
+      for (let ring = 0; ring < RING_SCALE.length; ring++) {
+        const inRing = members.filter((m) => RING_SLOTS[m.index].ring === ring);
+        if (inRing.length === 0) continue;
+        const sf = RING_SCALE[ring] * k;
+        const widths = inRing.map((m) => this.fitCompanion(m.actor, height * sf, sf));
+        inRing.forEach((m, i) => {
+          placed.push({ actor: m.actor, ring, side: RING_SLOTS[m.index].side, offset: cursor + widths[i] / 2 });
+          reach = Math.max(reach, cursor + widths[i]);
+        });
+        cursor += Math.max(...widths) + PARTY_GAP;
+      }
+      if (reach <= available) break;
+      k *= available / reach;
+    }
+    for (const p of placed) {
+      p.actor.setWorldFacing(p.side < 0 ? 1 : -1);
+      p.actor.setPosition(centre + p.side * p.offset, frontY - RING_LIFT[p.ring]);
+      p.actor.setDepth(DEPTH.guardian - 1 - p.ring);
+    }
+  }
+
+  /** Fits a party member to a ring size and returns its on-screen width. */
+  private fitCompanion(actor: MonsterActor, height: number, sf: number): number {
+    actor.setBoost(1);
+    actor.fit(height, 150 * sf);
+    return actor.blueprint.width * actor.scale;
   }
 
   /** A perch behind the monster's feet that sits within its body would make the companion look like it rides the monster. */

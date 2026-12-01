@@ -2,6 +2,12 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.45.1] — 2026-12-01 — Companion spacing
+
+### Changed
+
+- Companions stand in rings either side of the Guardian with the menu open and hidden. Spacing follows their real widths, so none covers the Guardian or the companion in front of it, and the outer ones keep clear of the screen edges.
+
 ## [0.45.0] — 2026-12-01 — Smoother art, better attacks and a first-run tutorial
 
 ### Added
