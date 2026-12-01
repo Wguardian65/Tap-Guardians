@@ -24,6 +24,7 @@ import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
 import { ArcadePanel } from './panels/ArcadePanel';
 import { ArcadeOverlay } from './ArcadeOverlay';
+import { Tutorial } from './Tutorial';
 import { CharacterSelect } from './CharacterSelect';
 import { characterPortraitUrl, getCharacter, DEFAULT_CHARACTER } from '../content/characters';
 import { TowerPanel } from './panels/TowerPanel';
@@ -86,6 +87,7 @@ export class GameUI implements UiBridge {
   private layoutListeners: (() => void)[] = [];
   private refs: Record<string, El> = {};
   private heroSelect!: CharacterSelect;
+  private tutorial!: Tutorial;
   private portraitFor = '';
   private activeTab = 'guardian';
   private panelExpanded = false;
@@ -318,7 +320,14 @@ export class GameUI implements UiBridge {
     this.buildWelcomeDialog();
     this.buildChestDialog();
     this.heroSelect = new CharacterSelect(this.controller);
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.heroSelect.el);
+    this.tutorial = new Tutorial({
+      levelUp: () => r.buyLevels.closest<HTMLElement>('button') ?? r.buyLevels,
+      companionsTab: () => r.nav.querySelector<HTMLElement>('button[data-tab="companions"]'),
+      fold: () => r.hudFold,
+    });
+    this.heroSelect.onFirstChoice = () => this.offerTutorial();
+    if (this.controller.character !== null) this.offerTutorial();
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.heroSelect.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -490,6 +499,7 @@ export class GameUI implements UiBridge {
     r.tapSoundHint = h('p', { class: 'setting-hint tap-sound-hint', id: 'tap-sound-hint', 'aria-live': 'polite' });
     r.saveInfo = h('p', { class: 'save-info', 'data-testid': 'save-info' });
     r.saveNow = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'save-now' }, ['Save now']);
+    r.replayTutorial = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'replay-tutorial' }, ['Replay the tutorial']);
     r.resetBtn = h('button', { class: 'text-btn text-btn--danger', type: 'button', 'data-testid': 'reset-progress' }, ['Reset account']);
     r.statsList = h('dl', { class: 'run-stats' });
     r.closeSettings = h('button', { class: 'icon-btn icon-btn--sm', type: 'button', 'aria-label': 'Close settings', 'data-testid': 'close-settings' }, [
@@ -516,14 +526,14 @@ export class GameUI implements UiBridge {
         h('h3', {}, ['Progress']),
         r.statsList,
         r.saveInfo,
-        h('div', { class: 'dialog-actions' }, [r.saveNow]),
+        h('div', { class: 'dialog-actions' }, [r.replayTutorial, r.saveNow]),
         h('h3', {}, ['Danger zone']),
         h('section', { class: 'danger-zone' }, [
           h('p', {}, ['Start over from the very beginning. This permanently erases your stage, gold, companions, equipment, Rebirths, the skill tree, crystals, achievements and records. Your sound and display settings are kept.']),
           h('div', { class: 'dialog-actions' }, [r.resetBtn]),
         ]),
         h('p', { class: 'fineprint' }, [
-          'Characters, monsters and sound are temporary procedural assets; realm backdrops are AI-generated concept art. See ASSETS.md.',
+          'Heroes, companions, monsters and realm backdrops are AI-generated paintings made for this game; music and sound are generated in the browser. See ASSETS.md.',
         ]),
       ]),
     ]);
@@ -854,6 +864,11 @@ export class GameUI implements UiBridge {
       if (c.saveNow()) this.toast('Progress saved on this device.', 'good');
     });
     r.resetBtn.addEventListener('click', () => this.openReset());
+    r.replayTutorial.addEventListener('click', () => {
+      this.closeSettings();
+      this.refs.tapHint.classList.add('tap-hint--gone');
+      this.tutorial.start(true);
+    });
 
     c.events.on('toast', ({ message, tone }) => this.toast(message, tone));
     c.events.on('settingsChanged', () => this.syncSettings());
@@ -872,7 +887,9 @@ export class GameUI implements UiBridge {
     const ev = this.controller.sim.events;
     ev.on('monsterDamaged', ({ ally }) => {
       this.refreshMonster();
-      if (!ally) this.refs.tapHint.classList.add('tap-hint--gone');
+      if (ally) return;
+      this.refs.tapHint.classList.add('tap-hint--gone');
+      this.tutorial.tapped();
     });
     ev.on('monsterKilled', ({ gold }) => {
       this.refreshMonster();
@@ -993,6 +1010,14 @@ export class GameUI implements UiBridge {
     }
     r.panelBody.append(r.guardianPanel);
     this.refreshGuardian(true);
+  }
+
+  /** A brand-new player gets the coach card once; anyone further along can replay it from Settings. */
+  private offerTutorial(): void {
+    const s = this.controller.sim.state;
+    if (this.tutorial.done || s.stats.taps >= 10 || s.highestStage > 2) return;
+    this.refs.tapHint.classList.add('tap-hint--gone');
+    this.tutorial.start();
   }
 
   private openSettings(): void {

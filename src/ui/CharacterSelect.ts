@@ -17,6 +17,8 @@ export class CharacterSelect {
   private readonly cancel: HTMLButtonElement;
   private selected = '';
   private required = false;
+  /** Runs once the player confirms their very first hero (a new game, or after an account reset). */
+  onFirstChoice: (() => void) | null = null;
 
   private readonly controller: GameController;
 
@@ -54,7 +56,10 @@ export class CharacterSelect {
     this.el = h('div', { class: 'modal modal--center', hidden: '', 'data-testid': 'hero-modal' }, [dialog]);
 
     this.confirm.addEventListener('click', () => {
-      if (this.controller.chooseCharacter(this.selected)) this.close();
+      const first = this.required;
+      if (!this.controller.chooseCharacter(this.selected)) return;
+      this.close();
+      if (first) this.onFirstChoice?.();
     });
     this.cancel.addEventListener('click', () => this.close());
     this.el.addEventListener('click', (e) => {

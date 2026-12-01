@@ -18,6 +18,11 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     launchOptions: { args: gpuArgs },
+    // The first-run tutorial is covered by its own spec; everywhere else it starts as already seen.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: `http://127.0.0.1:${PORT}`, localStorage: [{ name: 'tap-guardians.tutorial-done', value: '1' }] }],
+    },
   },
   projects: [
     {

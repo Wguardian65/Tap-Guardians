@@ -747,3 +747,103 @@
 .hud-bottom--hidden .ability-bar {
   padding-bottom: calc(0.5em + var(--safe-bottom));
 }
+
+/* ---------------------------------------------------------------- First-run tutorial */
+
+.tutorial {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--safe-top) + 10.8em);
+  z-index: 3;
+  width: min(92%, 24em);
+  transform: translateX(-50%);
+  padding: 0.7em 0.9em 0.75em;
+  border-radius: 0.9em;
+  background: var(--glass);
+  box-shadow: var(--hairline), 0 10px 30px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(242, 182, 50, 0.45);
+  /* On short battlefields the card sits over the monster, so taps fall through to it; only the buttons catch them. */
+  pointer-events: none;
+  animation: tut-in 0.3s ease-out;
+}
+
+.tutorial button {
+  pointer-events: auto;
+}
+
+.tutorial[hidden] {
+  display: none;
+}
+
+@keyframes tut-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-8px);
+  }
+}
+
+.tut-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tut-count {
+  color: var(--gold-hi);
+  font-size: 0.78em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tut-skip {
+  padding: 0.2em 0.4em;
+  font-size: 0.85em;
+}
+
+.tut-title {
+  margin: 0.15em 0 0.25em;
+  font-size: 1.1em;
+  color: #fff3d2;
+}
+
+.tut-body {
+  margin: 0;
+  font-size: 0.92em;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.tut-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.6em;
+}
+
+.tut-next {
+  min-width: 7.5em;
+  padding: 0.45em 1em;
+}
+
+.tut-target {
+  border-radius: 0.7em;
+  animation: tut-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes tut-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(255, 214, 102, 0.95), 0 0 10px 2px rgba(242, 182, 50, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(255, 233, 166, 1), 0 0 22px 6px rgba(242, 182, 50, 0.7);
+  }
+}
+
+.reduced-effects .tut-target {
+  animation: none;
+  box-shadow: 0 0 0 2px rgba(255, 214, 102, 0.95);
+}
+
+.reduced-effects .tutorial {
+  animation: none;
+}
