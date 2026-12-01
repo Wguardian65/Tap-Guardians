@@ -96,9 +96,9 @@ export const COMPANION_STRIKES: Record<CompanionStrike, MotionAnim> = {
   melee: {
     ms: 340,
     keys: [
-      { t: 0.24, to: { lean: -0.07, stretch: -0.045, dx: -10, rot: -0.03, whip: 0.01 }, ease: 'out' },
-      { t: 0.46, to: { lean: 0.17, stretch: 0.03, dx: 70, dy: -6, rot: 0.06, whip: 0.05 }, ease: 'in', fire: true },
-      { t: 0.58, to: { lean: 0.12, dx: 60, dy: 0, rot: 0.04, whip: 0.03 }, ease: 'out' },
+      { t: 0.24, to: { lean: -0.04, stretch: -0.045, dx: -10, rot: -0.06, whip: 0.01 }, ease: 'out' },
+      { t: 0.46, to: { lean: 0.08, stretch: 0.03, dx: 48, dy: -12, rot: 0.1, whip: 0.05 }, ease: 'in', fire: true },
+      { t: 0.58, to: { lean: 0.05, dx: 40, dy: -4, rot: 0.06, whip: 0.03 }, ease: 'out' },
       settle,
     ],
   },
@@ -115,7 +115,7 @@ export const COMPANION_STRIKES: Record<CompanionStrike, MotionAnim> = {
     ms: 440,
     keys: [
       { t: 0.34, to: { lean: -0.04, stretch: 0.055, dx: -6, dy: -10, rot: -0.02, whip: 0.04 }, ease: 'out' },
-      { t: 0.52, to: { lean: 0.09, stretch: 0.01, dx: 18, dy: -6, rot: 0.04, whip: 0.07 }, ease: 'in', fire: true },
+      { t: 0.52, to: { lean: 0.06, stretch: 0.01, dx: 16, dy: -6, rot: 0.05, whip: 0.07 }, ease: 'in', fire: true },
       { t: 0.7, to: { lean: 0.04, stretch: 0.02, dx: 8, dy: -4, whip: 0.03 }, ease: 'out' },
       settle,
     ],
@@ -128,18 +128,18 @@ export const GUARDIAN_STRIKES: Record<AttackStyle, MotionAnim[]> = {
     {
       ms: 400,
       keys: [
-        { t: 0.3, to: { lean: -0.12, stretch: 0.04, dx: -14, dy: -4, rot: -0.1, whip: 0.03 }, ease: 'out' },
-        { t: 0.5, to: { lean: 0.26, stretch: -0.03, dx: 52, dy: 4, rot: 0.12, whip: 0.07 }, ease: 'in', fire: true, trail: true },
-        { t: 0.64, to: { lean: 0.2, dx: 44, rot: 0.09, whip: 0.04 }, ease: 'out', trail: true },
+        { t: 0.3, to: { lean: -0.05, stretch: 0.05, dx: -6, dy: -6, rot: -0.14, whip: 0.02 }, ease: 'out' },
+        { t: 0.5, to: { lean: 0.08, stretch: -0.05, dx: 18, dy: 2, rot: 0.16, whip: 0.06 }, ease: 'in', fire: true, trail: true },
+        { t: 0.64, to: { lean: 0.05, stretch: -0.02, dx: 14, dy: 0, rot: 0.1, whip: 0.03 }, ease: 'out', trail: true },
         settle,
       ],
     },
     {
-      ms: 380,
+      ms: 420,
       keys: [
-        { t: 0.28, to: { lean: -0.16, stretch: -0.04, dx: -16, dy: 0, rot: -0.08, whip: 0.02 }, ease: 'out' },
-        { t: 0.48, to: { lean: 0.22, stretch: 0.02, dx: 60, dy: -8, rot: 0.1, whip: 0.08 }, ease: 'in', fire: true, trail: true },
-        { t: 0.62, to: { lean: 0.16, dx: 50, dy: 0, rot: 0.06 }, ease: 'out', trail: true },
+        { t: 0.28, to: { lean: -0.03, stretch: -0.06, dx: -4, dy: 4, rot: -0.06, whip: 0.01 }, ease: 'out' },
+        { t: 0.5, to: { lean: 0.07, stretch: 0.06, dx: 12, dy: -30, rot: 0.12, whip: 0.07 }, ease: 'in', fire: true, trail: true },
+        { t: 0.66, to: { lean: 0.04, stretch: 0.02, dx: 8, dy: -16, rot: 0.06, whip: 0.03 }, ease: 'out', trail: true },
         settle,
       ],
     },
@@ -148,9 +148,18 @@ export const GUARDIAN_STRIKES: Record<AttackStyle, MotionAnim[]> = {
     {
       ms: 340,
       keys: [
-        { t: 0.3, to: { lean: -0.1, stretch: -0.05, dx: -18, rot: -0.07, whip: 0.01 }, ease: 'out' },
-        { t: 0.46, to: { lean: 0.2, stretch: 0.02, dx: 80, dy: -4, rot: 0.07, whip: 0.05 }, ease: 'in', fire: true, trail: true },
-        { t: 0.6, to: { lean: 0.16, dx: 70, rot: 0.05 }, ease: 'out', trail: true },
+        { t: 0.3, to: { lean: -0.05, stretch: -0.03, dx: -14, rot: -0.08, whip: 0.01 }, ease: 'out' },
+        { t: 0.46, to: { lean: 0.08, stretch: 0.04, dx: 34, dy: -10, rot: 0.06, whip: 0.04 }, ease: 'in', fire: true, trail: true },
+        { t: 0.6, to: { lean: 0.05, stretch: 0.02, dx: 28, dy: -6, rot: 0.04 }, ease: 'out', trail: true },
+        settle,
+      ],
+    },
+    {
+      ms: 380,
+      keys: [
+        { t: 0.3, to: { lean: -0.02, stretch: -0.05, dy: 3, rot: -0.04, whip: 0.01 }, ease: 'out' },
+        { t: 0.5, to: { lean: 0.05, stretch: 0.07, dx: 10, dy: -22, rot: 0.04, whip: 0.05 }, ease: 'in', fire: true, trail: true },
+        { t: 0.66, to: { lean: 0.03, stretch: 0.03, dx: 6, dy: -12, rot: 0.02 }, ease: 'out', trail: true },
         settle,
       ],
     },
@@ -159,18 +168,18 @@ export const GUARDIAN_STRIKES: Record<AttackStyle, MotionAnim[]> = {
     {
       ms: 280,
       keys: [
-        { t: 0.25, to: { lean: -0.06, stretch: -0.05, dx: -8, rot: -0.1, whip: 0.01 }, ease: 'out' },
-        { t: 0.45, to: { lean: 0.14, stretch: -0.02, dx: 40, rot: 0.09, whip: 0.05 }, ease: 'in', fire: true, trail: true },
-        { t: 0.62, to: { lean: 0.1, dx: 34, rot: 0.05 }, ease: 'out', trail: true },
+        { t: 0.25, to: { lean: -0.03, stretch: -0.05, dx: -6, rot: -0.12, whip: 0.01 }, ease: 'out' },
+        { t: 0.45, to: { lean: 0.06, stretch: -0.01, dx: 22, dy: -6, rot: 0.12, whip: 0.05 }, ease: 'in', fire: true, trail: true },
+        { t: 0.62, to: { lean: 0.04, dx: 18, dy: -3, rot: 0.06 }, ease: 'out', trail: true },
         settle,
       ],
     },
     {
       ms: 260,
       keys: [
-        { t: 0.24, to: { lean: -0.04, stretch: -0.06, dx: -4, rot: 0.1, whip: 0.01 }, ease: 'out' },
-        { t: 0.44, to: { lean: 0.12, stretch: -0.02, dx: 36, rot: -0.08, whip: 0.05 }, ease: 'in', fire: true, trail: true },
-        { t: 0.6, to: { lean: 0.08, dx: 30, rot: -0.04 }, ease: 'out', trail: true },
+        { t: 0.24, to: { lean: -0.02, stretch: -0.06, dx: -2, rot: 0.12, whip: 0.01 }, ease: 'out' },
+        { t: 0.44, to: { lean: 0.05, stretch: -0.01, dx: 20, dy: -6, rot: -0.1, whip: 0.05 }, ease: 'in', fire: true, trail: true },
+        { t: 0.6, to: { lean: 0.03, dx: 16, dy: -3, rot: -0.05 }, ease: 'out', trail: true },
         settle,
       ],
     },
@@ -179,9 +188,18 @@ export const GUARDIAN_STRIKES: Record<AttackStyle, MotionAnim[]> = {
     {
       ms: 440,
       keys: [
-        { t: 0.34, to: { lean: -0.06, stretch: 0.06, dx: -10, dy: -14, rot: -0.03, whip: 0.05 }, ease: 'out' },
-        { t: 0.52, to: { lean: 0.12, stretch: 0.01, dx: 26, dy: -8, rot: 0.05, whip: 0.08 }, ease: 'in', fire: true },
-        { t: 0.7, to: { lean: 0.05, stretch: 0.02, dx: 12, dy: -4, whip: 0.03 }, ease: 'out' },
+        { t: 0.34, to: { lean: -0.04, stretch: 0.06, dx: -6, dy: -14, rot: -0.05, whip: 0.05 }, ease: 'out' },
+        { t: 0.52, to: { lean: 0.06, stretch: 0.01, dx: 12, dy: -8, rot: 0.06, whip: 0.08 }, ease: 'in', fire: true },
+        { t: 0.7, to: { lean: 0.03, stretch: 0.02, dx: 6, dy: -4, whip: 0.03 }, ease: 'out' },
+        settle,
+      ],
+    },
+    {
+      ms: 460,
+      keys: [
+        { t: 0.38, to: { lean: -0.02, stretch: 0.08, dy: -20, rot: -0.02, whip: 0.06 }, ease: 'out' },
+        { t: 0.54, to: { lean: 0.04, stretch: -0.02, dx: 6, dy: -4, rot: 0.04, whip: 0.1 }, ease: 'in', fire: true },
+        { t: 0.72, to: { lean: 0.02, stretch: 0.01, dy: -2, whip: 0.04 }, ease: 'out' },
         settle,
       ],
     },
@@ -190,9 +208,18 @@ export const GUARDIAN_STRIKES: Record<AttackStyle, MotionAnim[]> = {
     {
       ms: 380,
       keys: [
-        { t: 0.4, to: { lean: -0.06, stretch: 0.02, dx: -14, rot: -0.04, whip: 0.01 }, ease: 'out' },
-        { t: 0.52, to: { lean: 0.07, stretch: 0.0, dx: 6, rot: 0.03, whip: 0.04 }, ease: 'in', fire: true },
-        { t: 0.72, to: { lean: 0.02, dx: -10, whip: 0.02 }, ease: 'out' },
+        { t: 0.4, to: { lean: -0.05, stretch: 0.02, dx: -12, rot: -0.04, whip: 0.01 }, ease: 'out' },
+        { t: 0.52, to: { lean: 0.05, stretch: 0.0, dx: 6, rot: 0.03, whip: 0.04 }, ease: 'in', fire: true },
+        { t: 0.72, to: { lean: 0.02, dx: -8, whip: 0.02 }, ease: 'out' },
+        settle,
+      ],
+    },
+    {
+      ms: 400,
+      keys: [
+        { t: 0.4, to: { lean: -0.02, stretch: -0.06, dx: -6, dy: 5, rot: -0.03, whip: 0.01 }, ease: 'out' },
+        { t: 0.54, to: { lean: 0.04, stretch: -0.04, dx: 4, dy: 4, rot: 0.03, whip: 0.04 }, ease: 'in', fire: true },
+        { t: 0.74, to: { lean: 0.01, stretch: -0.01, dx: -6, dy: 0, whip: 0.02 }, ease: 'out' },
         settle,
       ],
     },

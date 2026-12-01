@@ -117,7 +117,8 @@ export class GuardianActor {
   setDepth(depth: number): void {
     this.shadow.setDepth(depth - 1);
     this.root.setDepth(depth);
-    this.trail.setDepth(depth + 1);
+    // A painted hero's swing arcs across its own face, so its trail passes behind the body.
+    this.trail.setDepth(this.painted ? depth - 0.5 : depth + 1);
     this.figureFx?.setDepth(depth + 0.5);
   }
 
