@@ -3,6 +3,7 @@
 the rig layouts (appended to the companion HD layouts, which share the loader) and the card and portrait images.
 
 Usage: python3 art-src/hd_guardians/build.py SOURCE_DIR [hero-id ...]
+       python3 art-src/hd_guardians/build.py --portraits [hero-id ...]
 SOURCE_DIR holds the generated paintings as g-<id>.jpg on a flat green (or magenta, see MAGENTA) background.
 Each painting was generated from the old pixel-art card as a reference, so the heroes keep their designs.
 The old part-sheet atlases and cards stay in place and are used again if HD_COMPANIONS / HD_CHARACTER_ART are switched off.
@@ -29,13 +30,25 @@ IDS = ['crimson-reaver', 'voidcaller', 'verdant-shade', 'nightbow-ranger', 'fros
 MAGENTA = {'verdant-shade', 'frostward'}
 GLOW = {'voidcaller', 'frostward', 'nightbow-ranger', 'verdant-shade'}
 # Portrait crop: (centre x, top y, side) as fractions of the painting's width/height/height.
+# Measured on each painting so the face sits a little above the centre with the hood or horns in frame.
 PORTRAIT_BOX = {
-    'crimson-reaver': (0.5, 0.0, 0.34),
-    'voidcaller': (0.5, 0.0, 0.34),
-    'verdant-shade': (0.5, 0.0, 0.34),
-    'nightbow-ranger': (0.5, 0.0, 0.34),
-    'frostward': (0.5, 0.0, 0.34),
+    'crimson-reaver': (0.46, 0.0, 0.29),
+    'voidcaller': (0.45, 0.03, 0.29),
+    'verdant-shade': (0.5, 0.0, 0.29),
+    'nightbow-ranger': (0.54, 0.0, 0.29),
+    'frostward': (0.53, 0.17, 0.29),
 }
+
+
+def portrait(im, cid):
+    w, h = im.size
+    cx, top, frac = PORTRAIT_BOX[cid]
+    side = round(h * frac)
+    x0, y0 = round(w * cx - side / 2), round(h * top)
+    crop = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+    crop.paste(im.crop((max(0, x0), y0, min(w, x0 + side), y0 + side)), (max(0, -x0), 0))
+    crop.resize((PORTRAIT, PORTRAIT), Image.LANCZOS).save(
+        CHAR_DIR / f'{cid}-portrait.webp', 'WEBP', quality=90, alpha_quality=100, method=4)
 
 
 def build(ids, src):
@@ -81,17 +94,17 @@ def build(ids, src):
         card.resize((round(card.width * cs), CARD_SIDE), Image.LANCZOS).save(
             CHAR_DIR / f'{cid}-card.webp', 'WEBP', quality=90, alpha_quality=100, method=4)
 
-        cx, top, frac = PORTRAIT_BOX[cid]
-        box_side = round(h * frac)
-        x0 = round(w * cx - box_side / 2)
-        crop = Image.new('RGBA', (box_side, box_side), (0, 0, 0, 0))
-        crop.paste(im.crop((max(0, x0), 0, min(w, x0 + box_side), box_side)), (max(0, -x0), 0))
-        crop.resize((PORTRAIT, PORTRAIT), Image.LANCZOS).save(
-            CHAR_DIR / f'{cid}-portrait.webp', 'WEBP', quality=90, alpha_quality=100, method=4)
+        portrait(im, cid)
         print(cid, f'{w}x{h}', f'-> {width}x{BODY_HEIGHT}')
     OUT_LAYOUTS.write_text(json.dumps(docs, indent=1) + '\n')
 
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    build(args[1:] or IDS, Path(args[0]))
+    if args and args[0] == '--portraits':
+        # Re-crops the portraits from the full-size keyed paintings kept by art-src/hd_mip.
+        full = Path(__file__).resolve().parents[1] / 'hd_mip/full'
+        for cid in args[1:] or IDS:
+            portrait(Image.open(full / f'{cid}.webp').convert('RGBA'), cid)
+    else:
+        build(args[1:] or IDS, Path(args[0]))
