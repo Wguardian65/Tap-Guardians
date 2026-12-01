@@ -17,7 +17,15 @@ export interface GuardianHdLoadout {
   attackEffect?: Item | null;
 }
 
-export type GuardianBodyId = 'plain' | 'dawn' | 'moon' | 'ember' | 'watch' | 'ancient';
+/** Kit id for a dressed armor painting (armed variant id; unarmed appends `-unarmed`). */
+export type GuardianKitId = 'plain' | 'dawn' | 'moon' | 'ember' | 'watch' | 'ancient';
+export type GuardianBodyId =
+  | GuardianKitId
+  | 'dawn-unarmed'
+  | 'moon-unarmed'
+  | 'ember-unarmed'
+  | 'watch-unarmed'
+  | 'ancient-unarmed';
 
 /** Phaser atlas key for a painted Guardian body. */
 export function guardianAtlasKey(body: GuardianBodyId = 'plain'): string {
@@ -40,10 +48,15 @@ const BODY_FRAMES: Record<GuardianBodyId, { x: number; y: number; w: number; h: 
   ember: { x: 6, y: 6, w: 309, h: 500 },
   watch: { x: 86, y: 6, w: 340, h: 500 },
   ancient: { x: 88, y: 6, w: 336, h: 500 },
+  'dawn-unarmed': { x: 97, y: 7, w: 318, h: 499 },
+  'moon-unarmed': { x: 98, y: 6, w: 315, h: 500 },
+  'ember-unarmed': { x: 98, y: 6, w: 315, h: 500 },
+  'watch-unarmed': { x: 91, y: 6, w: 330, h: 500 },
+  'ancient-unarmed': { x: 87, y: 6, w: 337, h: 500 },
 };
 
-/** Armor baseId → painted body that already wears that kit. */
-const ARMOR_BODY: Record<string, GuardianBodyId> = {
+/** Armor baseId → dressed kit (armed/unarmed chosen from the weapon slot). */
+const ARMOR_KIT: Record<string, Exclude<GuardianKitId, 'plain'>> = {
   'dawn-plate': 'dawn',
   'moon-mantle': 'moon',
   'ember-cuirass': 'ember',
@@ -51,21 +64,38 @@ const ARMOR_BODY: Record<string, GuardianBodyId> = {
   'ancient-plate': 'ancient',
 };
 
-const BODY_IDS: GuardianBodyId[] = ['plain', 'dawn', 'moon', 'ember', 'watch', 'ancient'];
+const BODY_IDS: GuardianBodyId[] = [
+  'plain',
+  'dawn',
+  'moon',
+  'ember',
+  'watch',
+  'ancient',
+  'dawn-unarmed',
+  'moon-unarmed',
+  'ember-unarmed',
+  'watch-unarmed',
+  'ancient-unarmed',
+];
 
 const dollImages = new Map<GuardianBodyId, HTMLImageElement>();
 const dollReady = new Set<GuardianBodyId>();
 const dollWaiters: Array<() => void> = [];
 
+function withWeaponVariant(kit: Exclude<GuardianKitId, 'plain'>, loadout: GuardianHdLoadout): GuardianBodyId {
+  // Armed paintings bake a weapon in; use the unarmed twin when the weapon slot is empty.
+  return loadout.weapon ? kit : (`${kit}-unarmed` as GuardianBodyId);
+}
+
 export function guardianBodyForLoadout(loadout: GuardianHdLoadout): GuardianBodyId {
   const armorId = loadout.armor?.baseId;
-  if (armorId && ARMOR_BODY[armorId]) return ARMOR_BODY[armorId];
+  if (armorId && ARMOR_KIT[armorId]) return withWeaponVariant(ARMOR_KIT[armorId], loadout);
   // Fall back to a matching set piece on helm/weapon so partial sets still look dressed.
   for (const item of [loadout.helmet, loadout.weapon]) {
     const setId = item ? getItemBase(item.baseId)?.setId ?? item.setId : null;
-    if (setId === 'dawnforged') return 'dawn';
-    if (setId === 'moonwoven') return 'moon';
-    if (setId === 'emberlord') return 'ember';
+    if (setId === 'dawnforged') return withWeaponVariant('dawn', loadout);
+    if (setId === 'moonwoven') return withWeaponVariant('moon', loadout);
+    if (setId === 'emberlord') return withWeaponVariant('ember', loadout);
   }
   return 'plain';
 }

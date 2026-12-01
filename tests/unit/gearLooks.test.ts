@@ -55,6 +55,11 @@ describe('gear looks', () => {
     expect(full.parts.find((p) => p.name === 'helm')).toBeUndefined();
     expect(full.parts.find((p) => p.name === 'armor')).toBeUndefined();
     expect(full.parts.find((p) => p.name === 'halo')?.tex).toBe('gear:ember-aura');
+
+    // Armor alone uses the unarmed twin so an empty weapon slot does not show a phantom blade.
+    const armorOnly = guardianBlueprint({ armor: fakeItem('dawn-plate', 'armor') });
+    expect(armorOnly.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:dawn-unarmed');
+
     expect(loadoutAttackStyle({ weapon: fakeItem('war-glaive', 'weapon') })).toBe('spear');
     expect(loadoutTrailColor({ attackEffect: fakeItem('void-rift', 'attackEffect') })).toBe(getGearLook('void-rift')!.accent);
   });
