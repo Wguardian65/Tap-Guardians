@@ -8,7 +8,7 @@ import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../conte
 import { getSpecialDef, RANDOM_SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
 import { RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
-import { availableCharacters, getCharacter } from '../content/characters';
+import { getCharacter } from '../content/characters';
 import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { activeSeason } from '../content/seasons';
 import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, type TowerBossAbility, type TowerMode } from '../content/tower';
@@ -1477,8 +1477,9 @@ export class GameSimulation {
   chooseCharacter(id: string): boolean {
     const s = this.state;
     const def = getCharacter(id);
-    if (!def || !availableCharacters().some((c) => c.id === id)) return false;
-    s.cosmetics.character = id;
+    if (!def) return false;
+    // Legacy hero ids resolve to the single Guardian.
+    s.cosmetics.character = def.id;
     this.events.emit('checkpoint', { reason: 'cosmetic' });
     return true;
   }

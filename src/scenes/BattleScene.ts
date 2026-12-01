@@ -16,6 +16,7 @@ import type { GameController } from '../game/GameController';
 import { CHARACTERS, getCharacter } from '../content/characters';
 import { GuardianActor } from '../rendering/actors/GuardianActor';
 import { MonsterActor } from '../rendering/actors/MonsterActor';
+import { loadoutFromEquipped, loadoutTrailColor } from '../rendering/art/guardianArt';
 import { getScene, LAYERED_SCENES, queueFlatBackdrop, queueRealmBackdrop, realmBackdropReady, SCENE_H, SCENE_W } from '../rendering/art/backgrounds';
 import { queueMonsterSpriteFor, queueRealmMonsterSprites, realmMonsterSpritesReady, spriteArtPending } from '../rendering/art/monsters/sprites';
 import { FX } from '../rendering/art/fxTextures';
@@ -65,6 +66,10 @@ const PARTY_EDGE = 12;
 /** Half the Guardian's visible width, as a share of its on-screen height (weapon included). */
 const GUARDIAN_HALF_WIDTH = 0.43;
 
+function SLOTS_KEY(loadout: ReturnType<typeof loadoutFromEquipped>): string {
+  return [loadout.weapon?.uid, loadout.helmet?.uid, loadout.armor?.uid, loadout.aura?.uid, loadout.attackEffect?.uid].map((u) => u ?? '-').join(',');
+}
+
 export class BattleScene extends Phaser.Scene {
   private controller!: GameController;
   private ui!: UiBridge;
@@ -105,6 +110,7 @@ export class BattleScene extends Phaser.Scene {
   private perchOffsets = new Map<string, { x: number; y: number }>();
   private nudges = new Map<MonsterActor, { t: number; tween: Phaser.Tweens.Tween }>();
   private lastHitSoundAt = 0;
+  private heroLoadoutKey = '';
 
   constructor() {
     super('battle');
@@ -194,7 +200,10 @@ export class BattleScene extends Phaser.Scene {
       ev.on('bossRebirth', ({ monster }) => this.onBossRebirth(monster)),
       ev.on('companionStrike', ({ companionId }) => this.onCompanionStrike(companionId)),
       ev.on('companionChanged', () => this.syncCompanions()),
-      ev.on('loadoutChanged', () => this.syncCompanions()),
+      ev.on('loadoutChanged', () => {
+        this.buildHero();
+        this.syncCompanions();
+      }),
       ev.on('specialFound', () => this.onSpecialDefeated()),
       ev.on('towerStarted', () => this.onRunSwapped()),
       ev.on('towerEnded', () => this.onRunSwapped()),
@@ -293,7 +302,9 @@ export class BattleScene extends Phaser.Scene {
     const cosmetics = this.controller.sim.state.cosmetics;
     const skin = cosmetics.weaponSkin ? getExclusiveCosmetic(cosmetics.weaponSkin) : undefined;
     if (skin) return skin.color;
-    return getSlashTrail(cosmetics.equippedTrail)?.color ?? 0xe8fbff;
+    const fromGear = loadoutTrailColor(loadoutFromEquipped(this.controller.sim.state.equipped));
+    if (cosmetics.equippedTrail) return getSlashTrail(cosmetics.equippedTrail)?.color ?? fromGear;
+    return fromGear;
   }
 
   private onRebirthed(stage: number): void {
@@ -402,13 +413,19 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** On-screen height of a party member in the foreground: small, so the monster stays the focus. */
-  /** Creates the hero the player picked, replacing the previous one when they change their mind. */
-  private buildHero(): void {
+  /** Creates the Guardian paper doll for the current loadout. */
+  private buildHero(force = false): void {
     const character = getCharacter(this.controller.character) ?? CHARACTERS[0];
-    if (this.guardian && this.guardian.character.id === character.id) return;
+    const loadout = loadoutFromEquipped(this.controller.sim.state.equipped);
+    const key = SLOTS_KEY(loadout);
+    if (!force && this.guardian && this.guardian.character.id === character.id && this.heroLoadoutKey === key) return;
+    this.heroLoadoutKey = key;
+    const x = this.guardian?.x ?? 150;
+    const y = this.guardian?.y ?? 900;
+    const depth = DEPTH.guardian;
     this.guardian?.destroy();
-    this.guardian = new GuardianActor(this, 150, 900, character);
-    this.guardian.setDepth(DEPTH.guardian);
+    this.guardian = new GuardianActor(this, x, y, character, loadout);
+    this.guardian.setDepth(depth);
     this.guardian.reducedEffects = this.controller.settings.reducedEffects;
     this.guardian.setWeaponTier(weaponTier(this.controller.sim.state.guardianLevel), false);
     if (this.viewW > 0) {

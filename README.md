@@ -10,7 +10,8 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
 
 ## What you can do in this build
 
-- New players get a short four-step tutorial after picking a hero (replay it from Settings).
+- New players get a short four-step tutorial on first launch (replay it from Settings).
+- One Guardian wears plain clothes until you equip gear; the Equipment screen shows a live paper doll.
 - Tap the monster to attack. Every accepted tap swings the Guardian's sword, damages the monster
   immediately, shows a slash, sparks and a floating damage number, makes the monster recoil, and
   plays a sound. Critical hits (6% base chance, x2.5) hit harder and shake the screen. Taps made in

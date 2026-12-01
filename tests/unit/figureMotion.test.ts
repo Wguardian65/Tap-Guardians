@@ -3,8 +3,6 @@ import { CHARACTERS } from '../../src/content/characters';
 import { COMPANIONS } from '../../src/content/companions';
 import { COMPANION_STRIKES, GUARDIAN_STRIKES, REST_MOTION, fireTime, sampleMotion, trailing } from '../../src/rendering/actors/strikeAnim';
 import layouts from '../../src/rendering/art/companions/layouts.hd.json';
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 
 type Layout = { parts: { name: string; bend?: boolean }[]; anchors?: Record<string, unknown> };
 const hd = layouts as unknown as Record<string, Layout>;
@@ -42,21 +40,8 @@ describe('strike animations', () => {
   });
 });
 
-describe('painted guardians', () => {
-  const root = resolve(__dirname, '../../public/assets');
-
-  it('ships a painting, card and portrait with bendable parts and weapon anchors', () => {
-    for (const c of CHARACTERS) {
-      expect(existsSync(`${root}/companions/hd/${c.id}.webp`), c.id).toBe(true);
-      expect(existsSync(`${root}/characters/hd/${c.id}-card.webp`), c.id).toBe(true);
-      expect(existsSync(`${root}/characters/hd/${c.id}-portrait.webp`), c.id).toBe(true);
-      const layout = hd[c.id];
-      expect(layout.parts.find((p) => p.name === 'torso')?.bend, c.id).toBe(true);
-      expect(layout.anchors?.tip, c.id).toBeTruthy();
-    }
-  });
-
-  it('gives every companion weapon anchors too', () => {
+describe('painted companions', () => {
+  it('gives every companion weapon anchors', () => {
     for (const c of COMPANIONS) expect(hd[c.id].anchors, c.id).toBeTruthy();
   });
 });

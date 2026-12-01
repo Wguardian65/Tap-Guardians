@@ -4,7 +4,7 @@ import { ACHIEVEMENTS } from '../../src/content/achievements';
 import { Decimal } from '../../src/core/bignum';
 import { encodeSave } from '../../src/persistence/saveFormat';
 import { createInitialState } from '../../src/simulation/state';
-import { expectTappable, monsterPoint, openGame, openHub, pickHero, snapshot, tapAt, tapMonster, tapUntil } from './helpers';
+import { expectTappable, monsterPoint, openGame, openHub, snapshot, tapAt, tapMonster, tapUntil } from './helpers';
 
 test.describe('battlefield', () => {
   test('loads a portrait battlefield with HUD bound to simulation state', async ({ page }) => {
@@ -190,7 +190,7 @@ test.describe('persistence', () => {
     await expect(page.locator('.toast--warn')).toBeVisible({ timeout: 15_000 });
     await page.waitForFunction(() => window.__tapGuardians?.ready() === true);
     await expect(page.locator('#boot')).toHaveCount(0, { timeout: 5000 });
-    await pickHero(page);
+    await expect(page.getByTestId('hero-modal')).toHaveCount(0);
     const s = await snapshot(page);
     expect(s.stage).toBe(1);
     const keys = await page.evaluate(() => Object.keys(localStorage));
@@ -593,9 +593,9 @@ test.describe('interface', () => {
 
     await page.getByTestId('reset-progress').click();
     await page.getByTestId('confirm-reset').click();
-    await expect(page.locator('.modal:not([hidden])')).toHaveCount(1);
-    await pickHero(page);
-    await expect(page.locator('.modal:not([hidden])')).toHaveCount(0);
+    await expect(page.getByTestId('reset-modal')).toBeHidden();
+    await expect(page.getByTestId('hero-modal')).toHaveCount(0);
+    await expect(page.getByTestId('hero-label')).toHaveText('Guardian');
     const after = await snapshot(page);
     expect(after.stage).toBe(1);
     expect(after.guardianLevel).toBe(1);

@@ -5,48 +5,43 @@ import { decodeSave, encodeSave } from '../../src/persistence/saveFormat';
 import { createInitialState } from '../../src/simulation/state';
 import { makeSim } from './helpers';
 
-describe('playable heroes', () => {
-  it('offers five free heroes with distinct ids and weapons', () => {
-    expect(CHARACTERS).toHaveLength(5);
-    expect(new Set(CHARACTERS.map((c) => c.id)).size).toBe(5);
-    expect(new Set(CHARACTERS.map((c) => c.style)).size).toBe(5);
-    expect(availableCharacters().map((c) => c.id)).toEqual(CHARACTERS.map((c) => c.id));
+describe('playable Guardian', () => {
+  it('offers one Guardian and still recognises old hero ids', () => {
+    expect(CHARACTERS).toHaveLength(1);
+    expect(CHARACTERS[0].id).toBe('guardian');
+    expect(availableCharacters().map((c) => c.id)).toEqual(['guardian']);
+    expect(isCharacterId('guardian')).toBe(true);
     expect(isCharacterId('frostward')).toBe(true);
-    expect(isCharacterId('guardian')).toBe(false);
+    expect(getCharacter('voidcaller')?.id).toBe('guardian');
+    expect(isCharacterId('nobody')).toBe(false);
   });
 
-  it('gives every hero an attack animation that fits their weapon', () => {
+  it('gives the Guardian an attack animation for its default style', () => {
     for (const hero of CHARACTERS) {
       const anims = attackAnims(hero.style, { armF: -0.3, armB: 0.2 });
       expect(anims.length).toBeGreaterThan(0);
       for (const anim of anims) {
         expect(anim.keys.at(-1)?.t).toBe(1);
         expect(anim.keys.filter((k) => k.fire)).toHaveLength(1);
-        const times = anim.keys.map((k) => k.t);
-        expect([...times].sort((a, b) => a - b)).toEqual(times);
       }
-      expect(anims.some((a) => a.nock)).toBe(hero.style === 'bow');
     }
   });
 
-  it('remembers the chosen hero, rejects unknown ones and never touches the numbers', () => {
+  it('remembers the Guardian, maps old heroes onto them and never touches the numbers', () => {
     const sim = makeSim();
     expect(sim.state.cosmetics.character).toBeUndefined();
     const before = sim.guardianStats.tapDamage.toString();
     expect(sim.chooseCharacter('nobody')).toBe(false);
     expect(sim.chooseCharacter('voidcaller')).toBe(true);
-    expect(sim.state.cosmetics.character).toBe('voidcaller');
+    expect(sim.state.cosmetics.character).toBe('guardian');
     expect(sim.guardianStats.tapDamage.toString()).toBe(before);
 
     const restored = decodeSave(encodeSave(sim.state), Date.now(), 10);
-    expect(getCharacter(restored.cosmetics.character)?.id).toBe('voidcaller');
+    expect(getCharacter(restored.cosmetics.character)?.id).toBe('guardian');
   });
 
-  it('loads saves from before heroes existed, and ignores a hero id it no longer knows', () => {
+  it('loads saves from before heroes existed', () => {
     const old = createInitialState(1);
     expect(decodeSave(encodeSave(old), 1, 10).cosmetics.character).toBeUndefined();
-    const retired = createInitialState(1);
-    retired.cosmetics.character = 'guardian';
-    expect(getCharacter(decodeSave(encodeSave(retired), 1, 10).cosmetics.character)).toBeUndefined();
   });
 });

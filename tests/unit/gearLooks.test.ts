@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { ITEM_BASES, SETS } from '../../src/content/equipment';
+import { GEAR_LOOKS, getGearLook, SET_PALETTES } from '../../src/content/gearLooks';
+import { allGearTextures, gearTexture } from '../../src/rendering/art/gearArt';
+import { guardianBlueprint, loadoutAttackStyle, loadoutTrailColor } from '../../src/rendering/art/guardianArt';
+import type { Item } from '../../src/simulation/state';
+
+function fakeItem(baseId: string, slot: Item['slot']): Item {
+  return {
+    uid: 1,
+    baseId,
+    slot,
+    rarity: 0,
+    level: 1,
+    setId: null,
+    primary: { stat: 'tapDamage', value: 1 },
+    secondaries: [],
+    locked: false,
+  };
+}
+
+describe('gear looks', () => {
+  it('gives every item base a look and every set a palette', () => {
+    for (const base of ITEM_BASES) {
+      expect(getGearLook(base.id), base.id).toBeTruthy();
+      expect(getGearLook(base.id)!.slot).toBe(base.slot);
+    }
+    for (const set of SETS) expect(SET_PALETTES[set.id], set.id).toBeTruthy();
+    expect(Object.keys(GEAR_LOOKS).length).toBe(ITEM_BASES.length);
+  });
+
+  it('builds a texture for every look', () => {
+    expect(allGearTextures().length).toBe(ITEM_BASES.length);
+    for (const base of ITEM_BASES) expect(gearTexture(base.id)?.key).toBe(`gear:${base.id}`);
+  });
+
+  it('assembles a plain Guardian and a fully geared one', () => {
+    const plain = guardianBlueprint();
+    expect(plain.parts.some((p) => p.name === 'weapon')).toBe(false);
+    expect(plain.parts.some((p) => p.name === 'helm')).toBe(false);
+    expect(plain.parts.some((p) => p.name === 'halo')).toBe(false);
+    expect(plain.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-torso-plain');
+
+    const full = guardianBlueprint({
+      weapon: fakeItem('dawn-blade', 'weapon'),
+      helmet: fakeItem('dawn-helm', 'helmet'),
+      armor: fakeItem('dawn-plate', 'armor'),
+      aura: fakeItem('ember-aura', 'aura'),
+      attackEffect: fakeItem('azure-arc', 'attackEffect'),
+    });
+    expect(full.parts.find((p) => p.name === 'weapon')?.tex).toBe('gear:dawn-blade');
+    expect(full.parts.find((p) => p.name === 'helm')?.tex).toBe('gear:dawn-helm');
+    expect(full.parts.find((p) => p.name === 'torso')?.tex).toBe('gear:dawn-plate');
+    expect(full.parts.find((p) => p.name === 'halo')?.tex).toBe('gear:ember-aura');
+    expect(loadoutAttackStyle({ weapon: fakeItem('war-glaive', 'weapon') })).toBe('spear');
+    expect(loadoutTrailColor({ attackEffect: fakeItem('void-rift', 'attackEffect') })).toBe(getGearLook('void-rift')!.accent);
+  });
+});

@@ -97,17 +97,25 @@ export class GameController {
   }
 
   get character(): string | null {
-    return getCharacter(this.sim.state.cosmetics.character)?.id ?? null;
+    return getCharacter(this.sim.state.cosmetics.character)?.id ?? getCharacter('guardian')?.id ?? null;
   }
 
+  /** Ensures the single Guardian is selected. Extra hero ids still resolve to the Guardian. */
   chooseCharacter(id: string): boolean {
-    const ok = this.sim.chooseCharacter(id);
+    const ok = this.sim.chooseCharacter(getCharacter(id)?.id ?? 'guardian');
     if (ok) {
       this.audio.play('ui');
-      this.events.emit('characterChanged', { id });
+      this.events.emit('characterChanged', { id: this.character ?? 'guardian' });
       this.saveNow();
     }
     return ok;
+  }
+
+  /** New games and old saves without a hero land on the single Guardian automatically. */
+  ensureGuardian(): void {
+    if (this.character) return;
+    this.sim.chooseCharacter('guardian');
+    this.events.emit('characterChanged', { id: 'guardian' });
   }
 
   setBuyMode(mode: BuyMode): void {
@@ -319,6 +327,7 @@ export class GameController {
     this.sim = new GameSimulation({ state });
     this.wireSimulation();
     this.offlineReport = null;
+    this.ensureGuardian();
     this.events.emit('reset', {});
     this.sim.start();
     this.saveNow();

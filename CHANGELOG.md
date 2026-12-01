@@ -2,6 +2,19 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.46.0] — 2026-12-01 — Equipment paper doll
+
+### Added
+
+- Every equipment base has its own painted look. Equipping a piece puts it on the Guardian; unequipping returns that slot to plain clothes.
+- The Equipment screen shows a live paper-doll Guardian beside the worn slots. Full sets keep their shared palette and bonuses.
+- Gear also appears on the battlefield Guardian. Attack style follows the equipped weapon; slash colour follows attack-effect gear.
+
+### Changed
+
+- There is one playable Guardian for now. The five hero picker is gone; old saves that named a painted hero resolve to the Guardian.
+- The HUD portrait is drawn from the current loadout and opens Equipment.
+
 ## [0.45.1] — 2026-12-01 — Companion spacing
 
 ### Changed

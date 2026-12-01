@@ -103,7 +103,11 @@ tamper-proof. Saves happen on purchases, stage changes, boss results and setting
 - **Rigs.** `Rig` assembles parts into nested Phaser containers and animates them procedurally
   (breathing, sway, bobbing, orbiting, flicker). Actors layer attack, hit, death and entrance
   motion on top through per-part offsets and springs, so rapid taps never accumulate drift.
-- **Bendable painted figures.** A painted Guardian or companion is one image drawn as a vertical
+- **Guardian paper doll.** The player has one Guardian. Unequipped they wear plain clothes from
+  `guardianArt.ts`; each equipped item swaps in a gear texture from `gearArt.ts` / `gearLooks.ts`.
+  The same loadout drives the battlefield actor and the Equipment panel doll. Attack style follows
+  the weapon; slash colour follows attack-effect gear (cosmetics can still override).
+- **Bendable painted figures.** A painted companion is one image drawn as a vertical
   Phaser `Rope` (`Rig` part flag `bend`). `rig.idleBend` (sway, ripple, breathing) and `rig.bend`
   (lean, whip, stretch from the actor) offset each strip row along the body, and
   `rig.bendAnchor()` follows a painted weapon point on the bent body. `strikeAnim.ts` holds the

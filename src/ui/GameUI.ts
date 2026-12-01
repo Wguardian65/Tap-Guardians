@@ -25,8 +25,8 @@ import { ShopPanel } from './panels/ShopPanel';
 import { ArcadePanel } from './panels/ArcadePanel';
 import { ArcadeOverlay } from './ArcadeOverlay';
 import { Tutorial } from './Tutorial';
-import { CharacterSelect } from './CharacterSelect';
-import { characterPortraitUrl, getCharacter, DEFAULT_CHARACTER } from '../content/characters';
+import { getCharacter, DEFAULT_CHARACTER } from '../content/characters';
+import { drawGuardianPortrait, loadoutFromEquipped } from '../rendering/art/guardianArt';
 import { TowerPanel } from './panels/TowerPanel';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { DAILY_QUESTS, WEEKLY_QUESTS } from '../content/quests';
@@ -86,9 +86,8 @@ export class GameUI implements UiBridge {
   private bottom!: El;
   private layoutListeners: (() => void)[] = [];
   private refs: Record<string, El> = {};
-  private heroSelect!: CharacterSelect;
   private tutorial!: Tutorial;
-  private portraitFor = '';
+  private portraitKey = '';
   private activeTab = 'guardian';
   private panelExpanded = false;
   private hudHidden = false;
@@ -319,15 +318,14 @@ export class GameUI implements UiBridge {
     this.buildResetDialog();
     this.buildWelcomeDialog();
     this.buildChestDialog();
-    this.heroSelect = new CharacterSelect(this.controller);
+    this.controller.ensureGuardian();
     this.tutorial = new Tutorial({
       levelUp: () => r.buyLevels.closest<HTMLElement>('button') ?? r.buyLevels,
       companionsTab: () => r.nav.querySelector<HTMLElement>('button[data-tab="companions"]'),
       fold: () => r.hudFold,
     });
-    this.heroSelect.onFirstChoice = () => this.offerTutorial();
-    if (this.controller.character !== null) this.offerTutorial();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.heroSelect.el);
+    this.offerTutorial();
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -410,16 +408,16 @@ export class GameUI implements UiBridge {
 
   private buildGuardianPanel(): void {
     const r = this.refs;
-    const portrait = h('img', { class: 'portrait', alt: '', draggable: 'false' });
+    const portrait = h('canvas', { class: 'portrait', width: '128', height: '128', 'aria-hidden': 'true' }) as HTMLCanvasElement;
     r.portrait = portrait;
     r.changeHero = h(
       'button',
-      { class: 'portrait-frame portrait-btn', type: 'button', 'aria-label': 'Change hero', title: 'Change hero', 'data-testid': 'change-hero' },
-      [portrait, h('span', { class: 'portrait-swap', 'aria-hidden': 'true' }, ['\u21c4'])],
+      { class: 'portrait-frame portrait-btn', type: 'button', 'aria-label': 'Open equipment', title: 'Dress the Guardian', 'data-testid': 'change-hero' },
+      [portrait],
     );
     r.changeHero.addEventListener('click', () => {
       this.controller.audio.play('ui');
-      this.heroSelect.open();
+      this.equipmentScreen.open();
     });
     r.gName = h('span', { class: 'g-hero-name', 'data-testid': 'hero-label' });
     r.gLevel = h('span', { class: 'g-level', 'data-testid': 'guardian-level' });
@@ -1338,11 +1336,18 @@ export class GameUI implements UiBridge {
     const quote = c.sim.quoteGuardian(c.buyMode);
     const hero = getCharacter(c.character) ?? getCharacter(DEFAULT_CHARACTER)!;
     setText(r.gName, hero.name);
-    if (this.portraitFor !== hero.id) {
-      this.portraitFor = hero.id;
-      (r.portrait as HTMLImageElement).src = characterPortraitUrl(hero.id);
+    const loadout = loadoutFromEquipped(s.equipped);
+    const portraitKey = [loadout.helmet?.baseId ?? '-', s.cosmetics.profileBorder ?? ''].join('|');
+    if (this.portraitKey !== portraitKey) {
+      this.portraitKey = portraitKey;
+      const canvas = r.portrait as HTMLCanvasElement;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawGuardianPortrait(ctx, 128, loadout.helmet?.baseId);
+      }
     }
-    setClass(r.portrait, 'portrait-frame--eternity', s.cosmetics.profileBorder === 'eternity-border');
+    setClass(r.changeHero, 'portrait-frame--eternity', s.cosmetics.profileBorder === 'eternity-border');
     setText(r.gLevel, `Lv ${s.guardianLevel}`);
     setText(r.gDamage, `${this.fmt(stats.tapDamage)} damage per tap`);
     setText(r.gMilestone, `Lv ${stats.nextMilestone}: damage x${BALANCE.guardian.milestoneMultiplier}`);

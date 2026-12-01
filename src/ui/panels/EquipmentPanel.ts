@@ -1,8 +1,10 @@
 import { CHEST_TIERS } from '../../content/chests';
 import { RARITIES, SETS, SLOT_INFO, SLOTS, getItemBase, type Slot } from '../../content/equipment';
+import { getGearLook } from '../../content/gearLooks';
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
+import { drawGuardianDoll, loadoutFromEquipped } from '../../rendering/art/guardianArt';
 import { itemName, itemScore, sellValue } from '../../systems/equipment';
 import type { Item, ItemStat } from '../../simulation/state';
 import { h, setText, type El } from '../dom';
@@ -27,11 +29,12 @@ function describeStat(stat: ItemStat): string {
 }
 
 /**
- * The full equipment screen: worn gear and the pack on one page, with chests a tap away.
- * Renders from state and dispatches controller commands through delegated clicks.
+ * Equipment screen: a live paper-doll Guardian that wears every equipped piece, with the pack and chests beside it.
  */
 export class EquipmentPanel {
   readonly el: El;
+  private doll: HTMLCanvasElement;
+  private dollCaption: El;
   private loadout: El;
   private sets: El;
   private filter: HTMLSelectElement;
@@ -41,6 +44,7 @@ export class EquipmentPanel {
   private inventory: El;
   private chests: El;
   private lastKey = '';
+  private dollKey = '';
   private sectionTabs = new Map<Section, HTMLButtonElement>();
   private sectionBodies = new Map<Section, El>();
   private setsFold: El;
@@ -49,6 +53,8 @@ export class EquipmentPanel {
 
   constructor(controller: GameController) {
     this.controller = controller;
+    this.doll = h('canvas', { class: 'equip-doll', width: '280', height: '360', 'data-testid': 'equip-doll' }) as HTMLCanvasElement;
+    this.dollCaption = h('p', { class: 'equip-doll-caption', 'data-testid': 'equip-doll-caption' }, ['Plain clothes — equip gear to dress the Guardian.']);
     this.loadout = h('div', { class: 'loadout', 'data-testid': 'loadout' });
     this.sets = h('ul', { class: 'set-list' });
     this.filter = h('select', { 'aria-label': 'Filter by slot', 'data-testid': 'equip-filter' }, [
@@ -93,9 +99,14 @@ export class EquipmentPanel {
     this.setsFold = h('details', { class: 'sets-fold', 'data-testid': 'sets-fold' }, [this.setsSummary, this.sets]);
 
     const gear = h('section', { class: 'equip-section', 'data-equip-section': 'gear' }, [
-      h('h3', { class: 'sub-head' }, ['Worn']),
-      this.loadout,
-      this.setsFold,
+      h('div', { class: 'equip-stage' }, [
+        h('div', { class: 'equip-doll-wrap' }, [this.doll, this.dollCaption]),
+        h('div', { class: 'equip-stage-side' }, [
+          h('h3', { class: 'sub-head' }, ['Worn']),
+          this.loadout,
+          this.setsFold,
+        ]),
+      ]),
       h('h3', { class: 'sub-head' }, ['Pack']),
       h('div', { class: 'inventory-tools' }, [
         this.filter,
@@ -140,7 +151,6 @@ export class EquipmentPanel {
     for (const [id, body] of this.sectionBodies) body.hidden = id !== section;
   }
 
-  /** A short line for the screen header: how full the pack is, and the gold selling would add to. */
   headline(): string {
     const c = this.controller;
     const s = c.sim.state;
@@ -217,12 +227,38 @@ export class EquipmentPanel {
       sellBelow,
       s.inventory.length,
     ].join('|');
+    this.renderDoll(s.equipped);
     if (key !== this.lastKey) {
       this.lastKey = key;
       this.renderLoadout(s.equipped, fmt);
       this.renderSets(s.equipped);
       this.renderInventory(s.inventory, s.equipped, filterValue, sortValue, fmt);
     }
+  }
+
+  private renderDoll(equipped: Partial<Record<Slot, Item>>): void {
+    const loadout = loadoutFromEquipped(equipped);
+    const key = SLOTS.map((slot) => equipped[slot]?.baseId ?? '-').join('|');
+    if (key === this.dollKey) return;
+    this.dollKey = key;
+    const ctx = this.doll.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, this.doll.width, this.doll.height);
+    const g = ctx.createRadialGradient(140, 200, 20, 140, 180, 160);
+    g.addColorStop(0, 'rgba(80, 50, 120, 0.35)');
+    g.addColorStop(1, 'rgba(10, 6, 20, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, this.doll.width, this.doll.height);
+    drawGuardianDoll(ctx, 320, loadout);
+
+    const worn = SLOTS.map((slot) => equipped[slot]).filter((i): i is Item => !!i);
+    if (worn.length === 0) {
+      setText(this.dollCaption, 'Plain clothes — equip gear to dress the Guardian.');
+      return;
+    }
+    const motifs = worn.map((item) => getGearLook(item.baseId)?.motif ?? itemName(item));
+    const complete = SETS.find((set) => set.slots.every((slot) => equipped[slot]?.setId === set.id));
+    setText(this.dollCaption, complete ? `${complete.name} set complete · ${motifs.join(' · ')}` : motifs.join(' · '));
   }
 
   private renderLoadout(equipped: Partial<Record<Slot, Item>>, fmt: (v: Parameters<typeof formatNumber>[0]) => string): void {
@@ -236,10 +272,11 @@ export class EquipmentPanel {
           ]);
         }
         const rarity = RARITIES[item.rarity];
+        const look = getGearLook(item.baseId);
         return h('button', { type: 'button', class: 'slot', 'data-slot': slot, 'data-action': 'unequip', style: `--rarity: ${rarity.color}`, title: 'Unequip' }, [
           h('span', { class: 'slot-label' }, [SLOT_INFO[slot].label]),
           h('span', { class: 'slot-name' }, [itemName(item)]),
-          h('span', { class: 'slot-stat' }, [describeStat(item.primary)]),
+          h('span', { class: 'slot-stat' }, [look?.motif ?? describeStat(item.primary)]),
           h('span', { class: 'slot-value' }, [`Sells for ${fmt(sellValue(item))}`]),
         ]);
       }),
@@ -252,8 +289,8 @@ export class EquipmentPanel {
     this.sets.replaceChildren(
       ...SETS.map((set) => {
         const worn = set.slots.filter((slot) => equipped[slot]?.setId === set.id).length;
-        const complete = worn === set.slots.length;
-        return h('li', { class: complete ? 'set set--complete' : 'set' }, [
+        const done = worn === set.slots.length;
+        return h('li', { class: done ? 'set set--complete' : 'set' }, [
           h('div', { class: 'set-head' }, [h('span', { class: 'set-name' }, [set.name]), h('span', { class: 'set-count' }, [`${worn}/${set.slots.length}`])]),
           h('p', { class: 'set-lore' }, [set.lore]),
           h('p', { class: 'set-bonus' }, [set.bonuses.map((b) => describeStat(b)).join(' · ')]),
@@ -285,6 +322,7 @@ export class EquipmentPanel {
       ...rows.slice(0, 200).map((item) => {
         const rarity = RARITIES[item.rarity];
         const base = getItemBase(item.baseId);
+        const look = getGearLook(item.baseId);
         const worn = equipped[item.slot];
         let compare = 'No item worn in this slot';
         if (worn) {
@@ -301,7 +339,7 @@ export class EquipmentPanel {
               h('span', { class: 'item-rarity' }, [rarity.label]),
               item.locked ? h('span', { class: 'item-lock' }, ['Locked']) : '',
             ]),
-            h('p', { class: 'item-lore' }, [base?.lore ?? '']),
+            h('p', { class: 'item-lore' }, [look ? `${look.motif}. ${base?.lore ?? ''}` : (base?.lore ?? '')]),
             h('p', { class: 'item-stats' }, [
               h('span', {}, [describeStat(item.primary)]),
               ...item.secondaries.map((s) => h('span', { class: 'item-secondary' }, [describeStat(s)])),

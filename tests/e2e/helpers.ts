@@ -42,20 +42,17 @@ declare global {
   }
 }
 
-/** Opens the game and, unless told otherwise, picks the first hero so the selection screen is out of the way. */
-export async function openGame(page: Page, options: { pickHero?: boolean } = {}): Promise<void> {
+/** Opens the game. The single Guardian is selected automatically; no hero picker. */
+export async function openGame(page: Page, _options: { pickHero?: boolean } = {}): Promise<void> {
   await page.goto('/');
   await page.waitForFunction(() => window.__tapGuardians?.ready() === true);
   await expect(page.locator('#boot')).toHaveCount(0, { timeout: 5000 });
-  if (options.pickHero !== false) await pickHero(page);
+  await expect(page.getByTestId('hero-modal')).toHaveCount(0);
 }
 
-export async function pickHero(page: Page, id?: string): Promise<void> {
-  const modal = page.getByTestId('hero-modal');
-  await expect(modal).toBeVisible();
-  if (id) await page.getByTestId(`hero-${id}`).click();
-  await page.getByTestId('confirm-hero').click();
-  await expect(modal).toBeHidden();
+/** @deprecated Hero select was removed; kept so older specs compile until rewritten. */
+export async function pickHero(_page: Page, _id?: string): Promise<void> {
+  return;
 }
 
 /** Opens one of the pages reached from the menu button in the top bar: Journal, Arcade or Shop. */

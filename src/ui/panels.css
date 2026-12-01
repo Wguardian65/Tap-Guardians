@@ -1605,6 +1605,51 @@
   align-content: start;
 }
 
+.equip-stage {
+  display: grid;
+  grid-template-columns: minmax(10em, 14em) minmax(0, 1fr);
+  gap: 0.8em;
+  align-items: start;
+}
+
+@media (max-width: 40em) {
+  .equip-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+.equip-doll-wrap {
+  display: grid;
+  gap: 0.45em;
+  justify-items: center;
+  padding: 0.6em;
+  border-radius: 1em;
+  background:
+    radial-gradient(ellipse at 50% 70%, rgba(120, 70, 180, 0.22), transparent 65%),
+    linear-gradient(180deg, rgba(30, 18, 48, 0.9), rgba(12, 8, 22, 0.95));
+  border: 1px solid rgba(255, 215, 120, 0.18);
+}
+
+.equip-doll {
+  width: min(100%, 14em);
+  height: auto;
+  image-rendering: auto;
+}
+
+.equip-doll-caption {
+  margin: 0;
+  text-align: center;
+  font-size: 0.82em;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.equip-stage-side {
+  display: grid;
+  gap: 0.55em;
+  align-content: start;
+}
+
 .equip-section {
   display: grid;
   gap: 0.6em;
