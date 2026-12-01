@@ -5,6 +5,7 @@ import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import { drawGuardianDoll, loadoutFromEquipped } from '../../rendering/art/guardianArt';
+import { ensureGearHdImages } from '../../rendering/art/gearHd';
 import { ensureGuardianHdImage } from '../../rendering/art/guardianHd';
 import { itemName, itemScore, sellValue } from '../../systems/equipment';
 import type { Item, ItemStat } from '../../simulation/state';
@@ -55,7 +56,7 @@ export class EquipmentPanel {
   constructor(controller: GameController) {
     this.controller = controller;
     this.doll = h('canvas', { class: 'equip-doll', width: '280', height: '360', 'data-testid': 'equip-doll' }) as HTMLCanvasElement;
-    void ensureGuardianHdImage().then(() => {
+    void Promise.all([ensureGuardianHdImage(), ensureGearHdImages()]).then(() => {
       this.dollKey = '';
       this.update();
     });

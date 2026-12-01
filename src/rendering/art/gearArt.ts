@@ -1,5 +1,6 @@
 import { GEAR_LOOKS, getGearLook, type GearLook } from '../../content/gearLooks';
 import type { TextureDef } from '../rig/types';
+import { GEAR_HD_SIZE, hasPaintedGear, paintedGearImage } from './gearHd';
 import { cel, glow, glowStroke, rgba, shade, type Ctx } from './paint';
 
 export const WEAPON_TEX_W = 100;
@@ -25,6 +26,38 @@ export function gearTexture(baseId: string): TextureDef | null {
   const look = getGearLook(baseId);
   if (!look) return null;
   const key = gearTextureKey(baseId);
+
+  if (look.slot === 'attackEffect') {
+    return { key, w: 128, h: 128, draw: (ctx) => drawTrailIcon(ctx, look) };
+  }
+
+  // Painted HD gear when available (Phaser may also preload the same key as an image).
+  if (hasPaintedGear(baseId)) {
+    const size = GEAR_HD_SIZE[look.slot];
+    return {
+      key,
+      w: size.w,
+      h: size.h,
+      draw: (ctx) => {
+        const img = paintedGearImage(baseId);
+        if (img) {
+          ctx.drawImage(img, 0, 0, size.w, size.h);
+          return;
+        }
+        // Procedural stand-in while the PNG loads.
+        ctx.save();
+        const pw = look.slot === 'weapon' ? WEAPON_TEX_W : look.slot === 'helmet' ? HELM_TEX_W : look.slot === 'armor' ? ARMOR_TEX_W : AURA_TEX_W;
+        const ph = look.slot === 'weapon' ? WEAPON_TEX_H : look.slot === 'helmet' ? HELM_TEX_H : look.slot === 'armor' ? ARMOR_TEX_H : AURA_TEX_H;
+        ctx.translate((size.w - pw) / 2, (size.h - ph) / 2);
+        if (look.slot === 'weapon') drawWeapon(ctx, look);
+        else if (look.slot === 'helmet') drawHelm(ctx, look);
+        else if (look.slot === 'armor') drawArmor(ctx, look);
+        else drawAura(ctx, look);
+        ctx.restore();
+      },
+    };
+  }
+
   switch (look.slot) {
     case 'weapon':
       return { key, w: WEAPON_TEX_W, h: WEAPON_TEX_H, draw: (ctx) => drawWeapon(ctx, look), polish: polishFor(look) };
@@ -34,8 +67,6 @@ export function gearTexture(baseId: string): TextureDef | null {
       return { key, w: ARMOR_TEX_W, h: ARMOR_TEX_H, draw: (ctx) => drawArmor(ctx, look), polish: polishFor(look) };
     case 'aura':
       return { key, w: AURA_TEX_W, h: AURA_TEX_H, draw: (ctx) => drawAura(ctx, look) };
-    case 'attackEffect':
-      return { key, w: 128, h: 128, draw: (ctx) => drawTrailIcon(ctx, look) };
   }
 }
 

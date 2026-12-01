@@ -108,6 +108,9 @@ async function start(): Promise<void> {
         g.registry.set('controller', controller);
         g.registry.set('ui', ui);
         g.registry.set('renderScale', metrics.renderScale);
+        if (import.meta.env.DEV) {
+          (window as unknown as { __TG?: { controller: GameController; game: Phaser.Game } }).__TG = { controller, game: g };
+        }
         const start = g.loop.start.bind(g.loop);
         g.loop.start = (callback) =>
           start(

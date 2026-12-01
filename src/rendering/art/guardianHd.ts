@@ -1,6 +1,7 @@
+import { getItemBase } from '../../content/equipment';
 import type { Item } from '../../simulation/state';
 import type { RigBlueprint, PartSpec } from '../rig/types';
-import { allGearTextures, gearTextureKey, WEAPON_GRIP_Y } from './gearArt';
+import { allGearTextures, gearTextureKey } from './gearArt';
 
 /** Minimal scene surface so unit tests never pull Phaser into Node. */
 type LoadScene = {
@@ -11,13 +12,19 @@ type LoadScene = {
 export interface GuardianHdLoadout {
   weapon?: Item | null;
   helmet?: Item | null;
-  armor?: Item | null;
   aura?: Item | null;
+  armor?: Item | null;
   attackEffect?: Item | null;
 }
 
-/** Phaser atlas key for the painted plain-clothes Guardian. */
-export const GUARDIAN_HD_ATLAS = 'guardian-hd:plain';
+export type GuardianBodyId = 'plain' | 'dawn' | 'moon' | 'ember' | 'watch' | 'ancient';
+
+/** Phaser atlas key for a painted Guardian body. */
+export function guardianAtlasKey(body: GuardianBodyId = 'plain'): string {
+  return `guardian-hd:${body}`;
+}
+
+export const GUARDIAN_HD_ATLAS = guardianAtlasKey('plain');
 export const GUARDIAN_HD_FRAME = 'body';
 
 /** World units per atlas pixel — matches companion HD scale (~250px tall). */
@@ -25,71 +32,103 @@ export const GUARDIAN_HD_IMG_SCALE = 0.5;
 export const GUARDIAN_HD_HEIGHT = 250;
 export const GUARDIAN_HD_WIDTH = 156;
 
-const BODY_FRAME_H = 500;
-const BODY_FRAME_W = 313;
+/** Per-body atlas crop (matches guardian-*.json). */
+const BODY_FRAMES: Record<GuardianBodyId, { x: number; y: number; w: number; h: number }> = {
+  plain: { x: 6, y: 6, w: 313, h: 500 },
+  dawn: { x: 6, y: 6, w: 299, h: 500 },
+  moon: { x: 6, y: 6, w: 311, h: 500 },
+  ember: { x: 6, y: 6, w: 309, h: 500 },
+  watch: { x: 86, y: 6, w: 340, h: 500 },
+  ancient: { x: 88, y: 6, w: 336, h: 500 },
+};
 
-let dollImage: HTMLImageElement | null = null;
-let dollReady = false;
+/** Armor baseId → painted body that already wears that kit. */
+const ARMOR_BODY: Record<string, GuardianBodyId> = {
+  'dawn-plate': 'dawn',
+  'moon-mantle': 'moon',
+  'ember-cuirass': 'ember',
+  'watch-mail': 'watch',
+  'ancient-plate': 'ancient',
+};
+
+const BODY_IDS: GuardianBodyId[] = ['plain', 'dawn', 'moon', 'ember', 'watch', 'ancient'];
+
+const dollImages = new Map<GuardianBodyId, HTMLImageElement>();
+const dollReady = new Set<GuardianBodyId>();
 const dollWaiters: Array<() => void> = [];
 
-/** Public URL for the painted Guardian (PNG for canvas doll; WebP atlas for Phaser). */
-export function guardianHdUrl(ext: 'png' | 'webp' = 'png'): string {
-  return `${import.meta.env.BASE_URL}assets/guardian/hd/guardian-plain.${ext}`;
+export function guardianBodyForLoadout(loadout: GuardianHdLoadout): GuardianBodyId {
+  const armorId = loadout.armor?.baseId;
+  if (armorId && ARMOR_BODY[armorId]) return ARMOR_BODY[armorId];
+  // Fall back to a matching set piece on helm/weapon so partial sets still look dressed.
+  for (const item of [loadout.helmet, loadout.weapon]) {
+    const setId = item ? getItemBase(item.baseId)?.setId ?? item.setId : null;
+    if (setId === 'dawnforged') return 'dawn';
+    if (setId === 'moonwoven') return 'moon';
+    if (setId === 'emberlord') return 'ember';
+  }
+  return 'plain';
+}
+
+export function guardianHdUrl(body: GuardianBodyId = 'plain', ext: 'png' | 'webp' = 'png'): string {
+  return `${import.meta.env.BASE_URL}assets/guardian/hd/guardian-${body}.${ext}`;
 }
 
 export function preloadGuardianHd(scene: LoadScene): void {
-  if (scene.textures.exists(GUARDIAN_HD_ATLAS)) return;
   const base = import.meta.env.BASE_URL;
-  scene.load.atlas(
-    GUARDIAN_HD_ATLAS,
-    `${base}assets/guardian/hd/guardian-plain.webp`,
-    `${base}assets/guardian/hd/guardian-plain.json`,
-  );
+  for (const body of BODY_IDS) {
+    const key = guardianAtlasKey(body);
+    if (scene.textures.exists(key)) continue;
+    scene.load.atlas(key, `${base}assets/guardian/hd/guardian-${body}.webp`, `${base}assets/guardian/hd/guardian-${body}.json`);
+  }
 }
 
-/** Kick off the canvas doll image load (safe to call many times). */
-export function ensureGuardianHdImage(): Promise<HTMLImageElement | null> {
-  if (dollReady && dollImage) return Promise.resolve(dollImage);
-  if (dollImage) {
-    return new Promise((resolve) => dollWaiters.push(() => resolve(dollImage)));
+function loadDollBody(body: GuardianBodyId): Promise<HTMLImageElement | null> {
+  if (dollReady.has(body)) return Promise.resolve(dollImages.get(body) ?? null);
+  const existing = dollImages.get(body);
+  if (existing) {
+    return new Promise((resolve) => dollWaiters.push(() => resolve(dollImages.get(body) ?? null)));
   }
   const img = new Image();
-  dollImage = img;
-  img.decoding = 'async';
-  img.onload = () => {
-    dollReady = true;
-    for (const w of dollWaiters.splice(0)) w();
-  };
-  img.onerror = () => {
-    dollImage = null;
-    dollReady = false;
-    for (const w of dollWaiters.splice(0)) w();
-  };
-  img.src = guardianHdUrl('png');
+  dollImages.set(body, img);
   return new Promise((resolve) => {
-    if (dollReady) resolve(dollImage);
-    else dollWaiters.push(() => resolve(dollImage));
+    img.onload = () => {
+      dollReady.add(body);
+      for (const w of dollWaiters.splice(0)) w();
+      resolve(img);
+    };
+    img.onerror = () => resolve(null);
+    img.decoding = 'async';
+    img.src = guardianHdUrl(body, 'png');
   });
 }
 
-export function guardianHdImage(): HTMLImageElement | null {
-  if (!dollImage) void ensureGuardianHdImage();
-  return dollReady ? dollImage : null;
+/** Kick off canvas doll image loads for every painted body. */
+export function ensureGuardianHdImage(): Promise<HTMLImageElement | null> {
+  return Promise.all(BODY_IDS.map((b) => loadDollBody(b))).then(() => dollImages.get('plain') ?? null);
+}
+
+export function guardianHdImage(body: GuardianBodyId = 'plain'): HTMLImageElement | null {
+  if (!dollImages.has(body)) void loadDollBody(body);
+  return dollReady.has(body) ? dollImages.get(body) ?? null : null;
 }
 
 export function guardianHdReady(scene: LoadScene): boolean {
-  return scene.textures.exists(GUARDIAN_HD_ATLAS);
+  return BODY_IDS.every((b) => scene.textures.exists(guardianAtlasKey(b)));
 }
 
 /**
- * Painted Guardian body with invisible arm/head pivots so attack poses and gear overlays still work.
- * Armor / helm / weapon / aura layer on top of the painting.
+ * Painted Guardian body with invisible arm/head pivots so attack poses still work.
+ * Armor swaps to a fully dressed painting so gear reads as attached; aura (and bare
+ * helm/weapon on plain clothes) still overlay.
  */
 export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBlueprint {
-  const helmTex = loadout.helmet ? gearTextureKey(loadout.helmet.baseId) : null;
-  const weaponTex = loadout.weapon ? gearTextureKey(loadout.weapon.baseId) : null;
+  const body = guardianBodyForLoadout(loadout);
+  const atlas = guardianAtlasKey(body);
+
+  // Armor swaps the whole painted body (gear is baked in). Sheet overlays never seat cleanly
+  // on the painting, so only the aura ring is layered — it reads as magic, not a sticker.
   const auraTex = loadout.aura ? gearTextureKey(loadout.aura.baseId) : null;
-  const armorTex = loadout.armor ? gearTextureKey(loadout.armor.baseId) : null;
 
   const parts: PartSpec[] = [];
 
@@ -98,19 +137,18 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
       name: 'halo',
       tex: auraTex,
       x: 0,
-      y: -130,
-      scale: 0.85,
+      y: -GUARDIAN_HD_HEIGHT * 0.52,
+      scale: 0.42,
       blend: 'add',
-      alpha: 0.72,
+      alpha: 0.78,
       noFlash: true,
-      idle: { spin: 0.28, alpha: 0.14, alphaSpeed: 1.8 },
+      idle: { spin: 0.22, alpha: 0.12, alphaSpeed: 1.6 },
     });
   }
 
-  // Painted full body (feet at origin).
   parts.push({
     name: 'torso',
-    tex: GUARDIAN_HD_ATLAS,
+    tex: atlas,
     frame: GUARDIAN_HD_FRAME,
     imgScale: GUARDIAN_HD_IMG_SCALE,
     x: 0,
@@ -121,10 +159,9 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     idle: { x: 1.2, moveSpeed: 0.9, phase: 0.4 },
   });
 
-  // Soft additive breath on the painting (same trick as HD companions).
   parts.push({
     name: 'glow',
-    tex: GUARDIAN_HD_ATLAS,
+    tex: atlas,
     frame: GUARDIAN_HD_FRAME,
     imgScale: GUARDIAN_HD_IMG_SCALE,
     parent: 'torso',
@@ -138,62 +175,20 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     idle: { alpha: 0.04, alphaSpeed: 1.4 },
   });
 
-  if (armorTex) {
-    parts.push({
-      name: 'armor',
-      tex: armorTex,
-      parent: 'torso',
-      x: 0,
-      y: -GUARDIAN_HD_HEIGHT * 0.52,
-      ox: 0.5,
-      oy: 0.55,
-      scale: 0.72,
-      alpha: 0.96,
-    });
-  }
-
-  // Invisible pivots — attack styles and weapon trails still key off these names.
   parts.push(
     { name: 'cape', tex: null, x: 0, y: -GUARDIAN_HD_HEIGHT * 0.7 },
     { name: 'legBack', tex: null, x: -10, y: -GUARDIAN_HD_HEIGHT * 0.28 },
     { name: 'legFront', tex: null, x: 12, y: -GUARDIAN_HD_HEIGHT * 0.28 },
-    { name: 'armBack', tex: null, x: -34, y: -GUARDIAN_HD_HEIGHT * 0.58, rotation: 0.25 },
+    { name: 'armBack', tex: null, x: -36, y: -GUARDIAN_HD_HEIGHT * 0.42, rotation: 0.18 },
     {
       name: 'head',
       tex: null,
       x: 2,
-      y: -GUARDIAN_HD_HEIGHT * 0.88,
-      idle: { y: 0.6, moveSpeed: 2.0, rot: 0.012, rotSpeed: 1.1, phase: 0.5 },
+      y: -GUARDIAN_HD_HEIGHT * 0.9,
+      idle: { y: 0.5, moveSpeed: 2.0, rot: 0.01, rotSpeed: 1.1, phase: 0.5 },
     },
-    { name: 'armFront', tex: null, x: 38, y: -GUARDIAN_HD_HEIGHT * 0.56, rotation: -0.35 },
+    { name: 'armFront', tex: null, x: 40, y: -GUARDIAN_HD_HEIGHT * 0.38, rotation: -0.12 },
   );
-
-  if (helmTex) {
-    parts.push({
-      name: 'helm',
-      tex: helmTex,
-      parent: 'head',
-      x: 0,
-      y: -18,
-      ox: 0.5,
-      oy: 0.55,
-      scale: 0.7,
-    });
-  }
-
-  if (weaponTex) {
-    parts.push({
-      name: 'weapon',
-      tex: weaponTex,
-      parent: 'armFront',
-      x: 0,
-      y: 58,
-      ox: 0.5,
-      oy: WEAPON_GRIP_Y,
-      rotation: 1.05,
-      scale: 0.92,
-    });
-  }
 
   return {
     textures: [...allGearTextures()],
@@ -213,14 +208,15 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
   };
 }
 
-/** Draw the painted body into a 2D canvas (equipment doll / portrait). */
-export function drawGuardianHdBody(ctx: CanvasRenderingContext2D, size: number): boolean {
-  const img = guardianHdImage();
+/** Draw the painted body for this loadout into a 2D canvas (equipment doll / portrait). */
+export function drawGuardianHdBody(ctx: CanvasRenderingContext2D, size: number, loadout: GuardianHdLoadout = {}): boolean {
+  const body = guardianBodyForLoadout(loadout);
+  const img = guardianHdImage(body);
   if (!img) return false;
+  const frame = BODY_FRAMES[body];
   const scale = size / GUARDIAN_HD_HEIGHT;
-  const frame = { x: 6, y: 6, w: BODY_FRAME_W, h: BODY_FRAME_H };
-  const dw = BODY_FRAME_W * GUARDIAN_HD_IMG_SCALE * scale;
-  const dh = BODY_FRAME_H * GUARDIAN_HD_IMG_SCALE * scale;
+  const dw = frame.w * GUARDIAN_HD_IMG_SCALE * scale;
+  const dh = frame.h * GUARDIAN_HD_IMG_SCALE * scale;
   ctx.drawImage(img, frame.x, frame.y, frame.w, frame.h, -dw / 2, -dh, dw, dh);
   return true;
 }

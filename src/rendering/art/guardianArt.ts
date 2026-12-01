@@ -2,13 +2,8 @@ import { getGearLook } from '../../content/gearLooks';
 import type { Item } from '../../simulation/state';
 import type { Slot } from '../../content/equipment';
 import type { RigBlueprint, TextureDef } from '../rig/types';
-import { allGearTextures, gearTextureKey, WEAPON_GRIP_Y, WEAPON_TEX_H, WEAPON_TEX_W } from './gearArt';
-import {
-  drawGuardianHdBody,
-  ensureGuardianHdImage,
-  guardianHdBlueprint,
-  guardianHdImage,
-} from './guardianHd';
+import { WEAPON_GRIP_Y, WEAPON_TEX_H, WEAPON_TEX_W } from './gearArt';
+import { drawGuardianHdBody, ensureGuardianHdImage, guardianHdBlueprint, guardianHdImage } from './guardianHd';
 import { ART_SCALE, angryEye, cel, glow, glowStroke, limbPath, rgba, shade, type Ctx } from './paint';
 
 /** Kept for companion procedural art that still builds its own swords. */
@@ -531,28 +526,22 @@ function plainHeadTex(): TextureDef {
   };
 }
 
-export function drawGuardianPortrait(ctx: Ctx, size: number, helmId?: string | null): void {
+/** Live portrait of the equipped Guardian — same art as the paper doll, cropped to the bust. */
+export function drawGuardianPortrait(ctx: Ctx, size: number, loadout: GuardianLoadout = {}): void {
   void ensureGuardianHdImage();
-  const img = guardianHdImage();
+  const bust = document.createElement('canvas');
+  bust.width = 360;
+  bust.height = 360;
+  const bctx = bust.getContext('2d');
+  if (!bctx) return;
+  // Draw a tall doll then crop the head/shoulders into the portrait square.
+  drawGuardianDoll(bctx, 360, loadout);
   ctx.save();
-  if (img) {
-    // Crop the upper body / head from the painted atlas frame.
-    const sx = 6 + 70;
-    const sy = 6;
-    const sw = 170;
-    const sh = 170;
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
-  } else {
-    plainHeadTex().draw(ctx);
-  }
-  if (helmId) {
-    const helm = allGearTextures().find((t) => t.key === gearTextureKey(helmId));
-    if (helm) {
-      ctx.translate(size * 0.05, size * 0.02);
-      ctx.scale(size / 200, size / 200);
-      helm.draw(ctx);
-    }
-  }
+  ctx.beginPath();
+  ctx.rect(0, 0, size, size);
+  ctx.clip();
+  // Bust crop: head + shoulders + chest (armor/weapon read clearly in the icon).
+  ctx.drawImage(bust, 55, 5, 250, 250, 0, 0, size, size);
   ctx.restore();
 }
 
@@ -636,8 +625,8 @@ export function drawGuardianDoll(ctx: Ctx, size: number, loadout: GuardianLoadou
   ctx.translate(size * 0.42, size * 0.92);
   ctx.scale(scale, scale);
 
-  // Painted body first (feet at origin).
-  if (!drawGuardianHdBody(ctx, bp.height) && !guardianHdImage()) {
+  // Painted body first (feet at origin); body art swaps with equipped set armor.
+  if (!drawGuardianHdBody(ctx, bp.height, loadout) && !guardianHdImage()) {
     // Image still loading — caller should redraw once ready.
   }
 

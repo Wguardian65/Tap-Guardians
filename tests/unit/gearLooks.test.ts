@@ -49,10 +49,11 @@ describe('gear looks', () => {
       aura: fakeItem('ember-aura', 'aura'),
       attackEffect: fakeItem('azure-arc', 'attackEffect'),
     });
-    expect(full.parts.find((p) => p.name === 'weapon')?.tex).toBe('gear:dawn-blade');
-    expect(full.parts.find((p) => p.name === 'helm')?.tex).toBe('gear:dawn-helm');
-    expect(full.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:plain');
-    expect(full.parts.find((p) => p.name === 'armor')?.tex).toBe('gear:dawn-plate');
+    // Dawn plate swaps to the dressed dawn body; matching set pieces are baked in (no double overlays).
+    expect(full.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:dawn');
+    expect(full.parts.find((p) => p.name === 'weapon')).toBeUndefined();
+    expect(full.parts.find((p) => p.name === 'helm')).toBeUndefined();
+    expect(full.parts.find((p) => p.name === 'armor')).toBeUndefined();
     expect(full.parts.find((p) => p.name === 'halo')?.tex).toBe('gear:ember-aura');
     expect(loadoutAttackStyle({ weapon: fakeItem('war-glaive', 'weapon') })).toBe('spear');
     expect(loadoutTrailColor({ attackEffect: fakeItem('void-rift', 'attackEffect') })).toBe(getGearLook('void-rift')!.accent);

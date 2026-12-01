@@ -26,7 +26,9 @@ import { ArcadePanel } from './panels/ArcadePanel';
 import { ArcadeOverlay } from './ArcadeOverlay';
 import { Tutorial } from './Tutorial';
 import { getCharacter, DEFAULT_CHARACTER } from '../content/characters';
+import { ensureGearHdImages } from '../rendering/art/gearHd';
 import { drawGuardianPortrait, loadoutFromEquipped } from '../rendering/art/guardianArt';
+import { ensureGuardianHdImage } from '../rendering/art/guardianHd';
 import { TowerPanel } from './panels/TowerPanel';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { DAILY_QUESTS, WEEKLY_QUESTS } from '../content/quests';
@@ -135,6 +137,10 @@ export class GameUI implements UiBridge {
     this.shell.append(this.root);
     this.build();
     this.bind();
+    void Promise.all([ensureGuardianHdImage(), ensureGearHdImages()]).then(() => {
+      this.portraitKey = '';
+      this.refreshGuardian(true);
+    });
     const ro = new ResizeObserver(() => this.notifyLayout());
     ro.observe(this.top);
     ro.observe(this.bottom);
@@ -1114,7 +1120,8 @@ export class GameUI implements UiBridge {
     this.refreshMonster();
     this.refreshAbilities();
     if (!this.refs.modal.hidden) this.refreshRunStats();
-    if (this.activeTab === 'guardian') this.refreshGuardian(false);
+    // Portrait tracks loadout even while browsing other tabs / the equipment screen.
+    this.refreshGuardian(false);
     if (this.activeTab === 'companions') this.companionsPanel.update();
     if (this.equipmentScreen.isOpen) {
       this.equipmentPanel.update();
@@ -1337,14 +1344,20 @@ export class GameUI implements UiBridge {
     const hero = getCharacter(c.character) ?? getCharacter(DEFAULT_CHARACTER)!;
     setText(r.gName, hero.name);
     const loadout = loadoutFromEquipped(s.equipped);
-    const portraitKey = [loadout.helmet?.baseId ?? '-', s.cosmetics.profileBorder ?? ''].join('|');
-    if (this.portraitKey !== portraitKey) {
+    const portraitKey = [
+      loadout.weapon?.baseId ?? '-',
+      loadout.helmet?.baseId ?? '-',
+      loadout.armor?.baseId ?? '-',
+      loadout.aura?.baseId ?? '-',
+      s.cosmetics.profileBorder ?? '',
+    ].join('|');
+    if (force || this.portraitKey !== portraitKey) {
       this.portraitKey = portraitKey;
       const canvas = r.portrait as HTMLCanvasElement;
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        drawGuardianPortrait(ctx, 128, loadout.helmet?.baseId);
+        drawGuardianPortrait(ctx, 128, loadout);
       }
     }
     setClass(r.changeHero, 'portrait-frame--eternity', s.cosmetics.profileBorder === 'eternity-border');

@@ -3,6 +3,7 @@ import { realmForStage } from '../content/realms';
 import type { GameController } from '../game/GameController';
 import { fxTextures } from '../rendering/art/fxTextures';
 import { guardianBlueprint } from '../rendering/art/guardianArt';
+import { ensureGearHdImages, preloadGearHd } from '../rendering/art/gearHd';
 import { ensureGuardianHdImage, preloadGuardianHd } from '../rendering/art/guardianHd';
 import { queueRealmBackdrop } from '../rendering/art/backgrounds';
 import { preloadCompanionSprites, registerLoadedCompanionSprites } from '../rendering/art/companions/sprites';
@@ -22,7 +23,9 @@ export class BootScene extends Phaser.Scene {
     preloadMonsterSprites(this, realm.id);
     preloadCompanionSprites(this);
     preloadGuardianHd(this);
+    preloadGearHd(this);
     void ensureGuardianHdImage();
+    void ensureGearHdImages();
     this.load.on('loaderror', (file: Phaser.Loader.File) => {
       console.warn('Failed to load', file.key);
     });
@@ -32,6 +35,7 @@ export class BootScene extends Phaser.Scene {
     registerLoadedMonsterSprites(this);
     registerLoadedCompanionSprites(this);
     for (const t of fxTextures()) ensureTexture(this, t);
+    // Painted gear is already loaded as images; only bake procedural leftovers (attack effects).
     for (const t of guardianBlueprint().textures) ensureTexture(this, t);
     this.scene.start('battle');
   }
