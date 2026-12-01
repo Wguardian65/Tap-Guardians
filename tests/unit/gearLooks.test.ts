@@ -39,7 +39,7 @@ describe('gear looks', () => {
     expect(plain.parts.some((p) => p.name === 'weapon')).toBe(false);
     expect(plain.parts.some((p) => p.name === 'helm')).toBe(false);
     expect(plain.parts.some((p) => p.name === 'halo')).toBe(false);
-    expect(plain.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-torso-plain');
+    expect(plain.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-torso-plain-v7');
 
     const full = guardianBlueprint({
       weapon: fakeItem('dawn-blade', 'weapon'),
