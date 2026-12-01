@@ -98,7 +98,7 @@ async function start(): Promise<void> {
     height: metrics.height,
     backgroundColor: '#0b0812',
     scale: { mode: Phaser.Scale.NONE, zoom: 1 / metrics.dpr },
-    render: { antialias: true, antialiasGL: true, powerPreference: 'high-performance' },
+    render: { antialias: true, antialiasGL: true, mipmapFilter: 'LINEAR_MIPMAP_LINEAR', powerPreference: 'high-performance' },
     input: { activePointers: 4 },
     disableContextMenu: true,
     banner: false,

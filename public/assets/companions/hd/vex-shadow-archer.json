@@ -1,1 +1,33 @@
-{"frames": {"body": {"frame": {"x": 0, "y": 0, "w": 474, "h": 704}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 474, "h": 704}, "sourceSize": {"w": 474, "h": 704}}}, "meta": {"image": "vex-shadow-archer.webp", "format": "RGBA8888", "size": {"w": 474, "h": 704}, "scale": "1"}}
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 345,
+    "h": 512
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 345,
+    "h": 512
+   },
+   "sourceSize": {
+    "w": 345,
+    "h": 512
+   }
+  }
+ },
+ "meta": {
+  "image": "vex-shadow-archer.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 512
+  },
+  "scale": "1"
+ }
+}
