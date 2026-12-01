@@ -39,7 +39,8 @@ describe('gear looks', () => {
     expect(plain.parts.some((p) => p.name === 'weapon')).toBe(false);
     expect(plain.parts.some((p) => p.name === 'helm')).toBe(false);
     expect(plain.parts.some((p) => p.name === 'halo')).toBe(false);
-    expect(plain.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-torso-plain');
+    expect(plain.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:plain');
+    expect(plain.parts.find((p) => p.name === 'torso')?.frame).toBe('body');
 
     const full = guardianBlueprint({
       weapon: fakeItem('dawn-blade', 'weapon'),
@@ -50,7 +51,8 @@ describe('gear looks', () => {
     });
     expect(full.parts.find((p) => p.name === 'weapon')?.tex).toBe('gear:dawn-blade');
     expect(full.parts.find((p) => p.name === 'helm')?.tex).toBe('gear:dawn-helm');
-    expect(full.parts.find((p) => p.name === 'torso')?.tex).toBe('gear:dawn-plate');
+    expect(full.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:plain');
+    expect(full.parts.find((p) => p.name === 'armor')?.tex).toBe('gear:dawn-plate');
     expect(full.parts.find((p) => p.name === 'halo')?.tex).toBe('gear:ember-aura');
     expect(loadoutAttackStyle({ weapon: fakeItem('war-glaive', 'weapon') })).toBe('spear');
     expect(loadoutTrailColor({ attackEffect: fakeItem('void-rift', 'attackEffect') })).toBe(getGearLook('void-rift')!.accent);
