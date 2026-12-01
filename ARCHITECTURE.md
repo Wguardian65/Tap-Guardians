@@ -108,7 +108,12 @@ tamper-proof. Saves happen on purchases, stage changes, boss results and setting
   (lean, whip, stretch from the actor) offset each strip row along the body, and
   `rig.bendAnchor()` follows a painted weapon point on the bent body. `strikeAnim.ts` holds the
   keyframed whole-body attacks, `FigureFx` adds the glow lights, floor glow and aura particles.
-  Anchors (weapon tip, muzzle, glows) live in the figure's layout JSON.
+  Anchors (weapon tip, muzzle, glows) live in the figure's layout JSON. Their atlases are 512x512 so
+  WebGL mipmaps them (`render.mipmapFilter`); non-power-of-two textures keep plain linear filtering.
+- **Test hooks.** `window.__tapGuardians` (read-only state and layout probes) exists only on the dev
+  server and in the `e2e` build mode that Playwright serves on port 4319; published builds drop it.
+- **Tutorial.** `src/ui/Tutorial.ts` is a non-blocking coach card. It reads only UI elements and
+  monster-tap events, and keeps its "seen" flag in its own localStorage key, outside the save file.
 - **Effects.** Damage numbers, coins, slash arcs and rings are pooled. Sparks, debris, souls and
   ambient realm particles use Phaser particle emitters. Reduced-effects mode lowers particle counts
   and motion.

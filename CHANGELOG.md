@@ -2,6 +2,28 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.45.0] — 2026-12-01 — Smoother art, better attacks and a first-run tutorial
+
+### Added
+
+- A short four-step tutorial for new players: tap to strike, level up, hire companions and hide the menu. Each step highlights the button it talks about, taps still reach the monster while the card is open, and it shows once per device. Settings has a "Replay the tutorial" button.
+
+### Changed
+
+- Guardian and companion paintings render smoothly at every size: each one is resampled to a 512 px power-of-two atlas, and the game now builds mipmaps for it, which removes the crunchy, aliased look on phones.
+- Guardian attacks swing in an arc and hop toward the monster with the feet planted, so the body no longer shears sideways like jelly. Every weapon now has two alternating attacks, and melee companions lunge with less bend.
+- The Guardian's weapon trail passes behind the hero, so a swing no longer draws a line across the face.
+- Hero portraits are re-cropped so each face is centred, with the hood, horns or hair in frame.
+- The Settings credits line now describes the painted art.
+
+### Security
+
+- Published builds no longer include the read-only test hooks (`window.__tapGuardians`). The dev server and the browser tests' `e2e` build (`npm run build:e2e`) still have them.
+
+### Fixed
+
+- The Rebirth pacing test pins its clock outside the Lantern Festival, which began on 1 December and doubles special-monster spawns.
+
 ## [0.44.0] — 2026-11-30 — Living Guardians and companions
 
 ### Changed
