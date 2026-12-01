@@ -3,6 +3,12 @@ import type { Item } from '../../simulation/state';
 import type { Slot } from '../../content/equipment';
 import type { RigBlueprint, TextureDef } from '../rig/types';
 import { allGearTextures, gearTextureKey, WEAPON_GRIP_Y, WEAPON_TEX_H, WEAPON_TEX_W } from './gearArt';
+import {
+  drawGuardianHdBody,
+  ensureGuardianHdImage,
+  guardianHdBlueprint,
+  guardianHdImage,
+} from './guardianHd';
 import { ART_SCALE, angryEye, cel, glow, glowStroke, limbPath, rgba, shade, type Ctx } from './paint';
 
 /** Kept for companion procedural art that still builds its own swords. */
@@ -526,16 +532,24 @@ function plainHeadTex(): TextureDef {
 }
 
 export function drawGuardianPortrait(ctx: Ctx, size: number, helmId?: string | null): void {
-  const scale = size / 176;
+  void ensureGuardianHdImage();
+  const img = guardianHdImage();
   ctx.save();
-  ctx.scale(scale, scale);
-  ctx.translate(0, 4);
-  plainHeadTex().draw(ctx);
+  if (img) {
+    // Crop the upper body / head from the painted atlas frame.
+    const sx = 6 + 70;
+    const sy = 6;
+    const sw = 170;
+    const sh = 170;
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, size, size);
+  } else {
+    plainHeadTex().draw(ctx);
+  }
   if (helmId) {
     const helm = allGearTextures().find((t) => t.key === gearTextureKey(helmId));
     if (helm) {
-      ctx.translate(10, 8);
-      ctx.scale(200 / 180, 200 / 180);
+      ctx.translate(size * 0.05, size * 0.02);
+      ctx.scale(size / 200, size / 200);
       helm.draw(ctx);
     }
   }
@@ -575,17 +589,9 @@ export function loadoutAttackStyle(loadout: GuardianLoadout): 'axe' | 'staff' | 
   return weapon?.style ?? 'axe';
 }
 
-/**
- * Assembles the modular Guardian. Empty slots stay plain clothes; equipped pieces swap in their
- * gear textures. Halo / aura only appears when an aura is worn.
- */
-export function guardianBlueprint(loadout: GuardianLoadout = {}): RigBlueprint {
-  const armorTex = loadout.armor ? gearTextureKey(loadout.armor.baseId) : 'guardian-torso-plain-v7';
-  const helmTex = loadout.helmet ? gearTextureKey(loadout.helmet.baseId) : null;
-  const weaponTex = loadout.weapon ? gearTextureKey(loadout.weapon.baseId) : null;
-  const auraTex = loadout.aura ? gearTextureKey(loadout.aura.baseId) : null;
-
-  const textures: TextureDef[] = [
+/** Procedural plain-clothes textures kept as a soft fallback / portrait stand-in. */
+export function proceduralGuardianTextures(): TextureDef[] {
+  return [
     capeTex(),
     legTex('guardian-leg-back', true),
     legTex('guardian-leg-front', false),
@@ -593,82 +599,20 @@ export function guardianBlueprint(loadout: GuardianLoadout = {}): RigBlueprint {
     plainHeadTex(),
     armTex('guardian-arm-back', true),
     armTex('guardian-arm-front', false),
-    ...allGearTextures(),
   ];
-
-  const parts: RigBlueprint['parts'] = [];
-  if (auraTex) {
-    parts.push({
-      name: 'halo',
-      tex: auraTex,
-      x: 0,
-      y: -126,
-      scale: 0.8,
-      blend: 'add',
-      alpha: 0.78,
-      noFlash: true,
-      idle: { spin: 0.28, alpha: 0.14, alphaSpeed: 1.8 },
-    });
-  }
-  parts.push(
-    { name: 'cape', tex: 'guardian-cape-v2', x: -4, y: -168, ox: 0.64, oy: 0.04, idle: { rot: 0.05, rotSpeed: 1.7, sx: 0.04, scaleSpeed: 1.7 } },
-    { name: 'armBack', tex: 'guardian-arm-back-v2', x: -28, y: -148, ox: 0.5, oy: 0.1, rotation: 0.32, idle: { rot: 0.05, rotSpeed: 2.2, phase: 1 } },
-    { name: 'legBack', tex: 'guardian-leg-back-v2', x: -12, y: -88, ox: 0.5, oy: 0.08, rotation: 0.18 },
-    { name: 'legFront', tex: 'guardian-leg-front-v2', x: 14, y: -88, ox: 0.5, oy: 0.08, rotation: -0.16 },
-    // Torso pivot near the belt; high collar cups the jaw.
-    { name: 'torso', tex: armorTex, x: 0, y: -118, ox: 0.5, oy: 0.62, idle: { sy: 0.02, sx: 0.01, scaleSpeed: 2.4 } },
-    // Chin overlaps the throat fill; collar rises beside the jaw.
-    {
-      name: 'head',
-      tex: 'guardian-head-plain-v7',
-      x: 1,
-      y: -138,
-      ox: 0.5,
-      oy: 0.95,
-      scale: 0.86,
-      idle: { y: 0.8, moveSpeed: 2.4, rot: 0.016, rotSpeed: 1.2, phase: 0.6 },
-    },
-  );
-
-  if (helmTex) {
-    parts.push({
-      name: 'helm',
-      tex: helmTex,
-      parent: 'head',
-      x: 0,
-      y: -58,
-      ox: 0.5,
-      oy: 0.55,
-      scale: 0.95,
-    });
-  }
-  parts.push({ name: 'armFront', tex: 'guardian-arm-front-v2', x: 28, y: -150, ox: 0.5, oy: 0.1, rotation: -0.42, idle: { rot: 0.05, rotSpeed: 2.4 } });
-  if (weaponTex) {
-    parts.push({
-      name: 'weapon',
-      tex: weaponTex,
-      parent: 'armFront',
-      x: 0,
-      y: 72,
-      ox: 0.5,
-      oy: WEAPON_GRIP_Y,
-      rotation: 1.15,
-    });
-  }
-
-  return {
-    textures,
-    parts,
-    height: 248,
-    width: 160,
-    hover: 0,
-    center: { x: 0, y: -118 },
-    radius: { x: 44, y: 82 },
-  };
 }
 
-/** Draws the current loadout into a canvas for the Equipment panel paper doll. */
+/**
+ * Assembles the Guardian from the painted HD body plus equipped gear overlays.
+ * Arm/head pivots stay for attack poses even though the body is a single painting.
+ */
+export function guardianBlueprint(loadout: GuardianLoadout = {}): RigBlueprint {
+  return guardianHdBlueprint(loadout);
+}
+
+/** Draws the painted Guardian + equipped gear into the Equipment panel paper doll. */
 export function drawGuardianDoll(ctx: Ctx, size: number, loadout: GuardianLoadout = {}): void {
+  void ensureGuardianHdImage();
   const bp = guardianBlueprint(loadout);
   const scale = size / bp.height;
   const byKey = new Map(bp.textures.map((t) => [t.key, t]));
@@ -692,14 +636,18 @@ export function drawGuardianDoll(ctx: Ctx, size: number, loadout: GuardianLoadou
   ctx.translate(size * 0.42, size * 0.92);
   ctx.scale(scale, scale);
 
+  // Painted body first (feet at origin).
+  if (!drawGuardianHdBody(ctx, bp.height) && !guardianHdImage()) {
+    // Image still loading — caller should redraw once ready.
+  }
+
   for (const part of bp.parts) {
-    if (!part.tex) continue;
+    if (!part.tex || part.tex.startsWith('guardian-hd:')) continue;
     const tex = byKey.get(part.tex);
     if (!tex) continue;
     const pose = world(part.name);
     const ox = part.ox ?? 0.5;
     const oy = part.oy ?? 0.5;
-    // Match Phaser: textures are authored at ART_SCALE pixels per world unit.
     const ps = (part.scale ?? 1) / ART_SCALE;
     ctx.save();
     ctx.translate(pose.x, pose.y);

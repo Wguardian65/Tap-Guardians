@@ -3,6 +3,7 @@ import { realmForStage } from '../content/realms';
 import type { GameController } from '../game/GameController';
 import { fxTextures } from '../rendering/art/fxTextures';
 import { guardianBlueprint } from '../rendering/art/guardianArt';
+import { ensureGuardianHdImage, preloadGuardianHd } from '../rendering/art/guardianHd';
 import { queueRealmBackdrop } from '../rendering/art/backgrounds';
 import { preloadCompanionSprites, registerLoadedCompanionSprites } from '../rendering/art/companions/sprites';
 import { preloadMonsterSprites, registerLoadedMonsterSprites } from '../rendering/art/monsters/sprites';
@@ -20,6 +21,8 @@ export class BootScene extends Phaser.Scene {
     queueRealmBackdrop(this, realm);
     preloadMonsterSprites(this, realm.id);
     preloadCompanionSprites(this);
+    preloadGuardianHd(this);
+    void ensureGuardianHdImage();
     this.load.on('loaderror', (file: Phaser.Loader.File) => {
       console.warn('Failed to load', file.key);
     });

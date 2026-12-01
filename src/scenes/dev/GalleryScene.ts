@@ -9,6 +9,7 @@ import { GuardianActor } from '../../rendering/actors/GuardianActor';
 import { MonsterActor } from '../../rendering/actors/MonsterActor';
 import { fxTextures } from '../../rendering/art/fxTextures';
 import { guardianBlueprint } from '../../rendering/art/guardianArt';
+import { preloadGuardianHd } from '../../rendering/art/guardianHd';
 import { COMPANIONS, companionArtDef } from '../../content/companions';
 import { SPRITE_COMPANION_IDS, companionBlueprint, preloadCompanionSprites, registerLoadedCompanionSprites } from '../../rendering/art/companions/sprites';
 import { preloadMonsterSprites, registerLoadedMonsterSprites } from '../../rendering/art/monsters/sprites';
@@ -29,6 +30,7 @@ export class GalleryScene extends Phaser.Scene {
   preload(): void {
     preloadMonsterSprites(this);
     preloadCompanionSprites(this);
+    preloadGuardianHd(this);
   }
 
   create(): void {

@@ -5,6 +5,7 @@ import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import { drawGuardianDoll, loadoutFromEquipped } from '../../rendering/art/guardianArt';
+import { ensureGuardianHdImage } from '../../rendering/art/guardianHd';
 import { itemName, itemScore, sellValue } from '../../systems/equipment';
 import type { Item, ItemStat } from '../../simulation/state';
 import { h, setText, type El } from '../dom';
@@ -54,6 +55,10 @@ export class EquipmentPanel {
   constructor(controller: GameController) {
     this.controller = controller;
     this.doll = h('canvas', { class: 'equip-doll', width: '280', height: '360', 'data-testid': 'equip-doll' }) as HTMLCanvasElement;
+    void ensureGuardianHdImage().then(() => {
+      this.dollKey = '';
+      this.update();
+    });
     this.dollCaption = h('p', { class: 'equip-doll-caption', 'data-testid': 'equip-doll-caption' }, ['Plain clothes — equip gear to dress the Guardian.']);
     this.loadout = h('div', { class: 'loadout', 'data-testid': 'loadout' });
     this.sets = h('ul', { class: 'set-list' });
