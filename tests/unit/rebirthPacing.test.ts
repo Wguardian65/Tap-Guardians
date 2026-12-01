@@ -14,6 +14,8 @@ import { companionDps, companionRecruitCost, companionUpgradeCost } from '../../
  * Rebirth stage is a long grind, and every Rebirth makes the next run clearly faster, skipping the early game.
  */
 const TAPS_PER_SECOND = 6;
+/** Outside every season, so a running festival (which doubles special monsters) cannot shift the pacing. */
+const OFF_SEASON = Date.parse('2026-06-01T12:00:00Z');
 const STEP = 0.1;
 
 const NODE_WEIGHT: Record<string, number> = {
@@ -119,7 +121,7 @@ function playRun(sim: GameSimulation): { minutes: number; marks: Record<number, 
 }
 
 describe('the grind and the Rebirth payoff (engaged bot)', () => {
-  const sim = new GameSimulation({ rng: createRng(7) });
+  const sim = new GameSimulation({ rng: createRng(7), now: () => OFF_SEASON });
   sim.start();
   const runs: Array<{ minutes: number; marks: Record<number, number> }> = [];
   for (let run = 0; run <= 5; run++) {
