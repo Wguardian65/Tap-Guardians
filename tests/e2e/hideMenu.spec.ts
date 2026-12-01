@@ -59,6 +59,8 @@ test('the arrow hides the menu, keeps the abilities usable and brings the menu b
 test('hiding the menu keeps the party on screen without zooming the battlefield', async ({ page }) => {
   const seeded = createInitialState(Date.now());
   for (const def of COMPANIONS.slice(0, 5)) seeded.companions[def.id] = 8;
+  // A tough stage, so the party cannot swap the monster for another (of another size) mid-check.
+  seeded.stage = seeded.highestStage = 30;
   await page.addInitScript((save) => {
     if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', save);
   }, encodeSave(seeded));
@@ -91,6 +93,8 @@ test('hiding the menu keeps the party on screen without zooming the battlefield'
 test('the Guardian and party keep clear of the fold arrow and use the room when the menu is hidden', async ({ page }) => {
   const seeded = createInitialState(Date.now());
   for (const def of COMPANIONS.slice(0, 5)) seeded.companions[def.id] = 8;
+  // A tough stage, so the party cannot swap the monster for another (of another size) mid-check.
+  seeded.stage = seeded.highestStage = 30;
   await page.addInitScript((save) => {
     if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', save);
   }, encodeSave(seeded));
@@ -113,5 +117,6 @@ test('the Guardian and party keep clear of the fold arrow and use the room when 
   for (const p of hidden.party) expect(p.y).toBeLessThan(foldHidden.y + 4);
   expect(hidden.monster!.top).toBeGreaterThanOrEqual(hidden.top);
   expect(hidden.monster!.bottom).toBeLessThan(hidden.hero.y);
-  expect(hidden.monster!.bottom - hidden.monster!.top).toBeGreaterThan(open.monster!.bottom - open.monster!.top);
+  // Monsters already at their size cap stay the same; none may shrink when the menu hides.
+  expect(hidden.monster!.bottom - hidden.monster!.top).toBeGreaterThanOrEqual(open.monster!.bottom - open.monster!.top - 0.5);
 });

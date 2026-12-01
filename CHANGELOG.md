@@ -23,6 +23,7 @@ All notable changes to Tap Guardians. Dates are in UTC.
 ### Fixed
 
 - The Rebirth pacing test pins its clock outside the Lantern Festival, which began on 1 December and doubles special-monster spawns.
+- The hidden-menu browser tests play a tougher stage, so the party can no longer swap the monster mid-check.
 
 ## [0.44.0] — 2026-11-30 — Living Guardians and companions
 
