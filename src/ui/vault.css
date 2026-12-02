@@ -307,16 +307,85 @@
   animation-delay: 0.28s;
 }
 
+.vault-interior-relic {
+  position: absolute;
+  inset: 18% 16% 28%;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.vault-interior-medal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+  animation: vault-loot-in 0.55s ease 0.2s both;
+}
+
+.vault-interior-medal .vault-loot-swatch {
+  width: 4.2em;
+  height: 4.2em;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--rarity, #fff) 55%, transparent),
+    0 0 28px color-mix(in srgb, var(--trail-color, var(--rarity, #5ee0d0)) 55%, transparent);
+}
+
+.vault-interior-name {
+  font-family: var(--font-title);
+  font-size: 0.72em;
+  letter-spacing: 0.06em;
+  color: #fff6e8;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  max-width: 9em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vault-interior-rarity {
+  font-size: 0.55em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rarity, #ffe8c0);
+}
+
 .vault-interior-copy {
   position: absolute;
-  bottom: 16%;
+  bottom: 12%;
   margin: 0;
   font-family: var(--font-title);
-  font-size: 0.62em;
+  font-size: 0.58em;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #ffe8c0;
   text-shadow: 0 0 10px rgba(94, 224, 208, 0.45);
+  z-index: 2;
+}
+
+.vault-loot-gem {
+  position: absolute;
+  width: 42%;
+  height: 42%;
+  border-radius: 0.15em;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff8e0, color-mix(in srgb, var(--rarity, #5ee0d0) 70%, #1a3a38));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--rarity, #5ee0d0) 50%, transparent);
+  opacity: 0.9;
+}
+
+.vault-loot-swatch--art {
+  background: rgba(8, 10, 14, 0.55);
+}
+
+.vault-loot-art {
+  position: relative;
+  z-index: 1;
+  width: 85%;
+  height: 85%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
 }
 
 /* —— Packs —— */

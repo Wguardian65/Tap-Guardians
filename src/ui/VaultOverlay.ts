@@ -4,6 +4,7 @@ import { VAULT_PACKS, VAULT_SET_SPECS, type VaultSpinCount } from '../content/va
 import { formatBonus, STAT_INFO } from '../content/stats';
 import { formatNumber } from '../core/format';
 import type { GameController } from '../game/GameController';
+import { gearHdUrl, hasPaintedGear } from '../rendering/art/gearHd';
 import { itemName } from '../systems/equipment';
 import type { Item } from '../simulation/state';
 import { h, icon, setText, type El } from './dom';
@@ -54,6 +55,7 @@ export class VaultOverlay {
         h('div', { class: 'vault-glow' }),
         h('div', { class: 'vault-beam', 'aria-hidden': 'true' }),
         h('div', { class: 'vault-beam vault-beam--late', 'aria-hidden': 'true' }),
+        h('div', { class: 'vault-interior-relic', 'data-testid': 'vault-interior-relic' }),
         h('p', { class: 'vault-interior-copy' }, ['Sealed above Divine']),
       ]),
     ]);
@@ -210,6 +212,10 @@ export class VaultOverlay {
   private resetDoor(): void {
     this.door.classList.remove('vault-door--spinning', 'vault-door--open', 'vault-door--reveal');
     this.doorArt.style.removeProperty('--vault-spin');
+    const relic = this.door.querySelector('.vault-interior-relic');
+    if (relic) relic.replaceChildren();
+    const copy = this.door.querySelector('.vault-interior-copy');
+    if (copy) setText(copy as El, 'Sealed above Divine');
   }
 
   private async spin(spins: VaultSpinCount): Promise<void> {
@@ -251,6 +257,7 @@ export class VaultOverlay {
     this.door.classList.remove('vault-door--spinning');
     this.door.classList.add('vault-door--open');
     this.flash.classList.add('vault-flash--burst');
+    this.showInteriorRelic(items[0]!);
     const interior = this.door.querySelector('.vault-interior-copy');
     if (interior) setText(interior as El, items.length === 1 ? 'A relic answers' : `${items.length} relics answer`);
     setText(this.status, 'The Vault opens…');
@@ -261,6 +268,47 @@ export class VaultOverlay {
     this.showReveal(items);
     this.busy = false;
     this.update();
+  }
+
+  private showInteriorRelic(item: Item): void {
+    const host = this.door.querySelector('.vault-interior-relic');
+    if (!host) return;
+    const rarity = RARITIES[item.rarity];
+    const look = getGearLook(item.baseId);
+    const thumb = this.lootThumb(item);
+    host.replaceChildren(
+      h('div', { class: 'vault-interior-medal', style: `--rarity: ${rarity.color}` }, [
+        thumb,
+        h('span', { class: 'vault-interior-name' }, [itemName(item)]),
+        h('span', { class: 'vault-interior-rarity' }, [rarity.label]),
+      ]),
+    );
+    if (look) (host.firstElementChild as HTMLElement | null)?.style.setProperty('--trail-color', look.glow ?? look.secondary);
+  }
+
+  private lootThumb(item: Item): El {
+    const rarity = RARITIES[item.rarity];
+    const look = getGearLook(item.baseId);
+    const slotIcon = SLOT_INFO[item.slot]?.icon ?? 'sword';
+    if (hasPaintedGear(item.baseId)) {
+      const img = h('img', {
+        class: 'vault-loot-art',
+        src: gearHdUrl(item.baseId),
+        alt: '',
+        draggable: 'false',
+      });
+      return h('span', { class: 'vault-loot-swatch vault-loot-swatch--art', style: `--rarity: ${rarity.color}`, 'aria-hidden': 'true' }, [img]);
+    }
+    const swatch = h('span', { class: 'vault-loot-swatch', style: `--rarity: ${rarity.color}`, 'aria-hidden': 'true' }, [
+      h('span', { class: 'vault-loot-swatch-glow' }),
+      h('span', { class: 'vault-loot-gem' }),
+      icon(slotIcon, 'icon vault-loot-icon'),
+    ]);
+    if (look) {
+      swatch.style.background = `linear-gradient(145deg, ${look.primary}, ${look.secondary} 55%, ${look.glow ?? look.metal})`;
+      swatch.style.setProperty('--trail-color', look.glow ?? look.secondary);
+    }
+    return swatch;
   }
 
   private showReveal(items: Item[]): void {
@@ -280,15 +328,6 @@ export class VaultOverlay {
           const base = getItemBase(item.baseId);
           const set = item.setId ? getSetDef(item.setId) : undefined;
           const look = getGearLook(item.baseId);
-          const slotIcon = SLOT_INFO[item.slot]?.icon ?? 'sword';
-          const swatch = h('span', { class: 'vault-loot-swatch', 'aria-hidden': 'true' }, [
-            h('span', { class: 'vault-loot-swatch-glow' }),
-            icon(slotIcon, 'icon vault-loot-icon'),
-          ]);
-          if (look) {
-            swatch.style.background = `linear-gradient(145deg, ${look.primary}, ${look.secondary} 55%, ${look.glow ?? look.metal})`;
-            swatch.style.setProperty('--trail-color', look.glow ?? look.secondary);
-          }
           const card = h(
             'article',
             {
@@ -298,7 +337,7 @@ export class VaultOverlay {
             },
             [
               h('span', { class: 'vault-loot-flare', 'aria-hidden': 'true' }),
-              swatch,
+              this.lootThumb(item),
               h('div', { class: 'vault-loot-body' }, [
                 h('span', { class: 'vault-loot-rarity' }, [rarity.label]),
                 h('h4', {}, [itemName(item)]),
