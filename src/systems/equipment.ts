@@ -64,7 +64,7 @@ export interface ItemRequest {
 export function createItem(req: ItemRequest, rng: Rng): Item {
   const pool = req.baseId
     ? ITEM_BASES.filter((b) => b.id === req.baseId)
-    : ITEM_BASES.filter((b) => !b.reward && (!req.slot || b.slot === req.slot));
+    : ITEM_BASES.filter((b) => !b.reward && !b.lootbox && (!req.slot || b.slot === req.slot));
   const base = pool[Math.floor(rng() * pool.length) % pool.length];
   const rarityIndex = req.rarity ?? rollRarity(rng);
   const rarity = RARITIES[rarityIndex];

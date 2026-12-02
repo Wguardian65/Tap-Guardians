@@ -173,5 +173,7 @@ phones.
   simulation, and the Guardian's slash colour is read from `cosmetics.equippedTrail` on each hit.
   `src/content/crystalShop.ts` defines Realm Exchange offers. `buyCrystalOffer` spends crystals on
   keys, arcade energy, mana, loot and stage skips; crystals persist across rebirth.
+  Relic Vault sets live in `SETS` / `ITEM_BASES` with `vault` / `lootbox` flags; `createItem` excludes
+  them from random rolls. Shop Relic Vault is a showcase only — no real-money path yet.
 - **Equipment, relics, paths and rebirth** contribute to `BonusSources`, which
   `computeBonuses` and `computeModifiers` turn into `StatModifiers`.

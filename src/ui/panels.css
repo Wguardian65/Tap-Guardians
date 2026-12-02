@@ -438,6 +438,17 @@
   font-weight: 700;
 }
 
+.set-badge {
+  font-size: 0.62em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ff9bf0;
+  border: 1px solid rgba(255, 155, 240, 0.45);
+  border-radius: 0.35em;
+  padding: 0.1em 0.4em;
+}
+
 .set-count,
 .set-lore,
 .set-bonus {
@@ -986,6 +997,25 @@
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #ffffff, var(--trail-color, #e8fbff));
   box-shadow: 0 0 12px var(--trail-color, #e8fbff);
+}
+
+.vault-swatch {
+  border-radius: 0.45em;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--trail-color, #ff9bf0) 55%, transparent);
+}
+
+.vault-pieces {
+  margin: 0.35em 0 0;
+  padding-left: 1.1em;
+  font-size: 0.72em;
+  color: var(--muted);
+}
+
+.vault-card .companion-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45em;
+  flex-wrap: wrap;
 }
 
 .shop-heading {

@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.48.0] — 2026-12-02 — Relic Vault sets
+
+### Added
+
+- Three Relic Vault equipment sets (Hollow Sun, Tideglass Reliquary, Bloodglass Covenant): each is five Divine-floor pieces with a unique look and strong set bonuses.
+- Shop Relic Vault showcase previews the sets. Pieces are lootbox-exclusive and never roll from normal chests. Real-money Relic Chests are not enabled.
+
 ## [0.47.0] — 2026-12-02 — Realm Exchange
 
 ### Added

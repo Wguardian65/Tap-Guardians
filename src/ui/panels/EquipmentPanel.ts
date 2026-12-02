@@ -297,7 +297,11 @@ export class EquipmentPanel {
         const worn = set.slots.filter((slot) => equipped[slot]?.setId === set.id).length;
         const done = worn === set.slots.length;
         return h('li', { class: done ? 'set set--complete' : 'set' }, [
-          h('div', { class: 'set-head' }, [h('span', { class: 'set-name' }, [set.name]), h('span', { class: 'set-count' }, [`${worn}/${set.slots.length}`])]),
+          h('div', { class: 'set-head' }, [
+            h('span', { class: 'set-name' }, [set.name]),
+            set.vault ? h('span', { class: 'set-badge' }, ['Vault']) : '',
+            h('span', { class: 'set-count' }, [`${worn}/${set.slots.length}`]),
+          ]),
           h('p', { class: 'set-lore' }, [set.lore]),
           h('p', { class: 'set-bonus' }, [set.bonuses.map((b) => describeStat(b)).join(' · ')]),
         ]);

@@ -1,6 +1,9 @@
 import { EXCLUSIVE_COSMETICS, SLASH_TRAILS, type ExclusiveCosmeticDef, type SlashTrailDef } from '../../content/cosmetics';
 import { CRYSTAL_OFFERS, type CrystalOfferDef } from '../../content/crystalShop';
 import { CHEST_TIERS } from '../../content/chests';
+import { ITEM_BASES, RARITIES, vaultSets, type SetDef } from '../../content/equipment';
+import { SET_PALETTES } from '../../content/gearLooks';
+import { formatBonus, STAT_INFO } from '../../content/stats';
 import { activeSeason, nextSeason, SEASONS, type SeasonDef } from '../../content/seasons';
 import { TOWER_FLOORS, getTowerModeDef } from '../../content/tower';
 import { formatNumber } from '../../core/format';
@@ -72,6 +75,9 @@ export class ShopPanel {
       this.exclusiveRows.set(def.id, refs);
       exclusive.append(refs.root);
     }
+    const vault = h('div', { class: 'trail-list', 'data-testid': 'relic-vault' });
+    for (const set of vaultSets()) vault.append(this.makeVaultRow(set));
+
     this.el = h('div', { class: 'shop-panel', 'data-testid': 'shop-panel' }, [
       h('p', { class: 'panel-intro' }, [
         'Spend Realm Crystals in the Exchange for keys, arcade energy, mana, loot and stage skips. Looks are cosmetics only — no combat numbers. No real money is taken.',
@@ -81,12 +87,49 @@ export class ShopPanel {
       h('h3', { class: 'shop-heading' }, ['Realm Exchange']),
       h('p', { class: 'panel-intro' }, ['Crystals persist through Rebirth. These are the spends that keep them useful every run.']),
       exchange,
+      h('h3', { class: 'shop-heading' }, ['Relic Vault']),
+      h('p', { class: 'panel-intro' }, [
+        'Divine five-piece sets with unique looks. Reserved for future Relic Chests — real-money purchases are not enabled. Pieces never drop from normal loot.',
+      ]),
+      vault,
       h('h3', { class: 'shop-heading' }, ['Looks']),
       h('p', { class: 'panel-intro' }, ["Slash trails change how your Guardian's attack looks. Optional, not the main sink."]),
       list,
       h('h3', { class: 'shop-heading' }, ['Exclusive']),
       h('p', { class: 'panel-intro' }, [`Earned on the first clear of ${EXCLUSIVE_SOURCE}. Never sold.`]),
       exclusive,
+    ]);
+  }
+
+  private makeVaultRow(set: SetDef): El {
+    const palette = SET_PALETTES[set.id];
+    const swatch = h('span', { class: 'trail-swatch vault-swatch', 'aria-hidden': 'true' });
+    if (palette) {
+      swatch.style.setProperty('--trail-color', palette.glow);
+      swatch.style.background = `linear-gradient(135deg, ${palette.primary}, ${palette.secondary} 55%, ${palette.glow})`;
+    }
+    const pieces = ITEM_BASES.filter((b) => b.setId === set.id);
+    const divine = RARITIES.find((r) => r.id === 'divine');
+    const bonuses = set.bonuses.map((b) => `${formatBonus(b.stat, b.value)} ${STAT_INFO[b.stat].label}`).join(' · ');
+    return h('article', { class: 'companion-card trail-card vault-card', 'data-vault-set': set.id }, [
+      swatch,
+      h('div', { class: 'companion-body' }, [
+        h('div', { class: 'companion-head' }, [
+          h('h3', {}, [set.name]),
+          h('span', { class: 'set-badge' }, ['Vault']),
+        ]),
+        h('p', { class: 'companion-lore' }, [set.look ?? set.lore]),
+        h('p', { class: 'companion-lore' }, [set.lore]),
+        h('div', { class: 'task-meta' }, [
+          h('span', { class: 'trail-price' }, [
+            `${pieces.length} pieces · ${divine?.label ?? 'Divine'} floor · ${bonuses}`,
+          ]),
+        ]),
+        h('ul', { class: 'vault-pieces' }, pieces.map((p) => h('li', {}, [p.name]))),
+      ]),
+      h('div', { class: 'trail-actions' }, [
+        h('button', { class: 'companion-action', type: 'button', disabled: 'true' }, ['Coming soon']),
+      ]),
     ]);
   }
 
