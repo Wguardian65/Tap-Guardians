@@ -3,7 +3,7 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 20,
+    "y": 6,
     "w": 354,
     "h": 512
    },
@@ -23,8 +23,8 @@
   "atk_windup": {
    "frame": {
     "x": 366,
-    "y": 25,
-    "w": 352,
+    "y": 11,
+    "w": 351,
     "h": 501
    },
    "rotated": false,
@@ -32,39 +32,39 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 352,
+    "w": 351,
     "h": 501
    },
    "sourceSize": {
-    "w": 352,
+    "w": 351,
     "h": 501
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 724,
+    "x": 723,
     "y": 6,
-    "w": 357,
-    "h": 540
+    "w": 338,
+    "h": 512
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 357,
-    "h": 540
+    "w": 338,
+    "h": 512
    },
    "sourceSize": {
-    "w": 357,
-    "h": 540
+    "w": 338,
+    "h": 512
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 577,
-    "w": 367,
+    "y": 548,
+    "w": 366,
     "h": 464
    },
    "rotated": false,
@@ -72,20 +72,20 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 367,
+    "w": 366,
     "h": 464
    },
    "sourceSize": {
-    "w": 367,
+    "w": 366,
     "h": 464
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 379,
-    "y": 558,
+    "x": 378,
+    "y": 530,
     "w": 350,
-    "h": 502
+    "h": 501
    },
    "rotated": false,
    "trimmed": false,
@@ -93,11 +93,11 @@
     "x": 0,
     "y": 0,
     "w": 350,
-    "h": 502
+    "h": 501
    },
    "sourceSize": {
     "w": 350,
-    "h": 502
+    "h": 501
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "sylvara-thornwarden.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1087,
-   "h": 1066
+   "w": 1067,
+   "h": 1037
   },
   "scale": "1"
  }

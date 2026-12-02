@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 12,
-    "w": 584,
-    "h": 768
+    "y": 6,
+    "w": 420,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 584,
-    "h": 768
+    "w": 420,
+    "h": 552
    },
    "sourceSize": {
-    "w": 584,
-    "h": 768
+    "w": 420,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 596,
-    "y": 34,
-    "w": 583,
-    "h": 724
+    "x": 432,
+    "y": 44,
+    "w": 383,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 583,
-    "h": 724
+    "w": 383,
+    "h": 476
    },
    "sourceSize": {
-    "w": 583,
-    "h": 724
+    "w": 383,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1185,
-    "y": 6,
-    "w": 580,
-    "h": 780
+    "x": 821,
+    "y": 44,
+    "w": 354,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 580,
-    "h": 780
+    "w": 354,
+    "h": 476
    },
    "sourceSize": {
-    "w": 580,
-    "h": 780
+    "w": 354,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 831,
-    "w": 602,
-    "h": 691
+    "y": 570,
+    "w": 415,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 602,
-    "h": 691
+    "w": 415,
+    "h": 476
    },
    "sourceSize": {
-    "w": 602,
-    "h": 691
+    "w": 415,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 614,
-    "y": 798,
-    "w": 579,
-    "h": 757
+    "x": 427,
+    "y": 570,
+    "w": 364,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 579,
-    "h": 757
+    "w": 364,
+    "h": 476
    },
    "sourceSize": {
-    "w": 579,
-    "h": 757
+    "w": 364,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "gilded-golem.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1771,
-   "h": 1561
+   "w": 1181,
+   "h": 1052
   },
   "scale": "1"
  }

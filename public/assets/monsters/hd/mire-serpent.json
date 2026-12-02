@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 13,
-    "w": 768,
-    "h": 599
+    "y": 6,
+    "w": 553,
+    "h": 431
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 599
+    "w": 553,
+    "h": 431
    },
    "sourceSize": {
-    "w": 768,
-    "h": 599
+    "w": 553,
+    "h": 431
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 780,
-    "y": 39,
-    "w": 776,
-    "h": 547
+    "x": 565,
+    "y": 36,
+    "w": 526,
+    "h": 371
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 776,
-    "h": 547
+    "w": 526,
+    "h": 371
    },
    "sourceSize": {
-    "w": 776,
-    "h": 547
+    "w": 526,
+    "h": 371
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1562,
-    "y": 6,
-    "w": 769,
-    "h": 613
+    "x": 1097,
+    "y": 36,
+    "w": 465,
+    "h": 371
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 769,
-    "h": 613
+    "w": 465,
+    "h": 371
    },
    "sourceSize": {
-    "w": 769,
-    "h": 613
+    "w": 465,
+    "h": 371
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 655,
-    "w": 797,
-    "h": 539
+    "y": 449,
+    "w": 549,
+    "h": 371
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 797,
-    "h": 539
+    "w": 549,
+    "h": 371
    },
    "sourceSize": {
-    "w": 797,
-    "h": 539
+    "w": 549,
+    "h": 371
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 809,
-    "y": 631,
-    "w": 761,
-    "h": 588
+    "x": 561,
+    "y": 449,
+    "w": 480,
+    "h": 371
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 761,
-    "h": 588
+    "w": 480,
+    "h": 371
    },
    "sourceSize": {
-    "w": 761,
-    "h": 588
+    "w": 480,
+    "h": 371
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "mire-serpent.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2337,
-   "h": 1225
+   "w": 1568,
+   "h": 826
   },
   "scale": "1"
  }

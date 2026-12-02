@@ -24,7 +24,7 @@
    "frame": {
     "x": 405,
     "y": 20,
-    "w": 394,
+    "w": 393,
     "h": 484
    },
    "rotated": false,
@@ -32,19 +32,19 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 394,
+    "w": 393,
     "h": 484
    },
    "sourceSize": {
-    "w": 394,
+    "w": 393,
     "h": 484
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 805,
+    "x": 804,
     "y": 6,
-    "w": 394,
+    "w": 393,
     "h": 512
    },
    "rotated": false,
@@ -52,11 +52,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 394,
+    "w": 393,
     "h": 512
    },
    "sourceSize": {
-    "w": 394,
+    "w": 393,
     "h": 512
    }
   },
@@ -64,7 +64,7 @@
    "frame": {
     "x": 6,
     "y": 553,
-    "w": 408,
+    "w": 407,
     "h": 458
    },
    "rotated": false,
@@ -72,19 +72,19 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 408,
+    "w": 407,
     "h": 458
    },
    "sourceSize": {
-    "w": 408,
+    "w": 407,
     "h": 458
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 420,
+    "x": 419,
     "y": 530,
-    "w": 391,
+    "w": 390,
     "h": 504
    },
    "rotated": false,
@@ -92,11 +92,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 391,
+    "w": 390,
     "h": 504
    },
    "sourceSize": {
-    "w": 391,
+    "w": 390,
     "h": 504
    }
   }
@@ -105,7 +105,7 @@
   "image": "verdant-shade.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1205,
+   "w": 1203,
    "h": 1040
   },
   "scale": "1"

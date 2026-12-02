@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 35,
-    "w": 558,
-    "h": 768
+    "y": 6,
+    "w": 401,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 558,
-    "h": 768
+    "w": 401,
+    "h": 552
    },
    "sourceSize": {
-    "w": 558,
-    "h": 768
+    "w": 401,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 570,
+    "x": 413,
     "y": 44,
-    "w": 584,
-    "h": 751
+    "w": 370,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 584,
-    "h": 751
+    "w": 370,
+    "h": 476
    },
    "sourceSize": {
-    "w": 584,
-    "h": 751
+    "w": 370,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1160,
-    "y": 6,
-    "w": 564,
-    "h": 827
+    "x": 789,
+    "y": 44,
+    "w": 325,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 564,
-    "h": 827
+    "w": 325,
+    "h": 476
    },
    "sourceSize": {
-    "w": 564,
-    "h": 827
+    "w": 325,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 870,
-    "w": 585,
-    "h": 706
+    "y": 570,
+    "w": 394,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 585,
-    "h": 706
+    "w": 394,
+    "h": 476
    },
    "sourceSize": {
-    "w": 585,
-    "h": 706
+    "w": 394,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 597,
-    "y": 845,
-    "w": 552,
-    "h": 757
+    "x": 406,
+    "y": 570,
+    "w": 347,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 552,
-    "h": 757
+    "w": 347,
+    "h": 476
    },
    "sourceSize": {
-    "w": 552,
-    "h": 757
+    "w": 347,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "seraph-guard.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1730,
-   "h": 1608
+   "w": 1120,
+   "h": 1052
   },
   "scale": "1"
  }

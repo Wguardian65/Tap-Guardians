@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 10,
-    "w": 768,
-    "h": 637
+    "y": 6,
+    "w": 552,
+    "h": 458
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 637
+    "w": 552,
+    "h": 458
    },
    "sourceSize": {
-    "w": 768,
-    "h": 637
+    "w": 552,
+    "h": 458
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 780,
-    "y": 28,
-    "w": 768,
-    "h": 601
+    "x": 564,
+    "y": 38,
+    "w": 503,
+    "h": 394
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 601
+    "w": 503,
+    "h": 394
    },
    "sourceSize": {
-    "w": 768,
-    "h": 601
+    "w": 503,
+    "h": 394
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1554,
-    "y": 6,
-    "w": 761,
-    "h": 646
+    "x": 1073,
+    "y": 38,
+    "w": 464,
+    "h": 394
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 761,
-    "h": 646
+    "w": 464,
+    "h": 394
    },
    "sourceSize": {
-    "w": 761,
-    "h": 646
+    "w": 464,
+    "h": 394
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 691,
-    "w": 792,
-    "h": 571
+    "y": 476,
+    "w": 546,
+    "h": 394
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 792,
-    "h": 571
+    "w": 546,
+    "h": 394
    },
    "sourceSize": {
-    "w": 792,
-    "h": 571
+    "w": 546,
+    "h": 394
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 804,
-    "y": 664,
-    "w": 765,
-    "h": 625
+    "x": 558,
+    "y": 476,
+    "w": 482,
+    "h": 394
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 765,
-    "h": 625
+    "w": 482,
+    "h": 394
    },
    "sourceSize": {
-    "w": 765,
-    "h": 625
+    "w": 482,
+    "h": 394
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "abyssal-emperor.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2321,
-   "h": 1295
+   "w": 1543,
+   "h": 876
   },
   "scale": "1"
  }

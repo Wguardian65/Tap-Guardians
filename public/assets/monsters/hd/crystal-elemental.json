@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 11,
-    "w": 573,
-    "h": 768
+    "y": 6,
+    "w": 412,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 573,
-    "h": 768
+    "w": 412,
+    "h": 552
    },
    "sourceSize": {
-    "w": 573,
-    "h": 768
+    "w": 412,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 585,
-    "y": 27,
-    "w": 565,
-    "h": 736
+    "x": 424,
+    "y": 44,
+    "w": 365,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 565,
-    "h": 736
+    "w": 365,
+    "h": 476
    },
    "sourceSize": {
-    "w": 565,
-    "h": 736
+    "w": 365,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1156,
-    "y": 6,
-    "w": 566,
-    "h": 779
+    "x": 795,
+    "y": 44,
+    "w": 346,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 566,
-    "h": 779
+    "w": 346,
+    "h": 476
    },
    "sourceSize": {
-    "w": 566,
-    "h": 779
+    "w": 346,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 828,
-    "w": 587,
-    "h": 687
+    "y": 570,
+    "w": 407,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 587,
-    "h": 687
+    "w": 407,
+    "h": 476
    },
    "sourceSize": {
-    "w": 587,
-    "h": 687
+    "w": 407,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 599,
-    "y": 797,
-    "w": 567,
-    "h": 749
+    "x": 419,
+    "y": 570,
+    "w": 360,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 567,
-    "h": 749
+    "w": 360,
+    "h": 476
    },
    "sourceSize": {
-    "w": 567,
-    "h": 749
+    "w": 360,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "crystal-elemental.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1728,
-   "h": 1552
+   "w": 1147,
+   "h": 1052
   },
   "scale": "1"
  }

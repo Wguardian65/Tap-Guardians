@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 7,
-    "w": 625,
-    "h": 768
+    "y": 6,
+    "w": 449,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 625,
-    "h": 768
+    "w": 449,
+    "h": 552
    },
    "sourceSize": {
-    "w": 625,
-    "h": 768
+    "w": 449,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 637,
-    "y": 31,
-    "w": 623,
-    "h": 719
+    "x": 461,
+    "y": 44,
+    "w": 412,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 623,
-    "h": 719
+    "w": 412,
+    "h": 476
    },
    "sourceSize": {
-    "w": 623,
-    "h": 719
+    "w": 412,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1266,
-    "y": 6,
-    "w": 610,
-    "h": 770
+    "x": 879,
+    "y": 44,
+    "w": 377,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 610,
-    "h": 770
+    "w": 377,
+    "h": 476
    },
    "sourceSize": {
-    "w": 610,
-    "h": 770
+    "w": 377,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 822,
-    "w": 638,
-    "h": 687
+    "y": 570,
+    "w": 442,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 638,
-    "h": 687
+    "w": 442,
+    "h": 476
    },
    "sourceSize": {
-    "w": 638,
-    "h": 687
+    "w": 442,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 650,
-    "y": 788,
-    "w": 619,
-    "h": 755
+    "x": 454,
+    "y": 570,
+    "w": 390,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 619,
-    "h": 755
+    "w": 390,
+    "h": 476
    },
    "sourceSize": {
-    "w": 619,
-    "h": 755
+    "w": 390,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "frozen-knight.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1882,
-   "h": 1549
+   "w": 1262,
+   "h": 1052
   },
   "scale": "1"
  }

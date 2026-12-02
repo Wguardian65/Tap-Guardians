@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 9,
-    "w": 768,
-    "h": 651
+    "y": 6,
+    "w": 552,
+    "h": 468
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 651
+    "w": 552,
+    "h": 468
    },
    "sourceSize": {
-    "w": 768,
-    "h": 651
+    "w": 552,
+    "h": 468
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 780,
-    "y": 29,
-    "w": 771,
-    "h": 610
+    "x": 564,
+    "y": 38,
+    "w": 509,
+    "h": 403
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 771,
-    "h": 610
+    "w": 509,
+    "h": 403
    },
    "sourceSize": {
-    "w": 771,
-    "h": 610
+    "w": 509,
+    "h": 403
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1557,
-    "y": 6,
-    "w": 784,
-    "h": 657
+    "x": 1079,
+    "y": 38,
+    "w": 481,
+    "h": 403
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 784,
-    "h": 657
+    "w": 481,
+    "h": 403
    },
    "sourceSize": {
-    "w": 784,
-    "h": 657
+    "w": 481,
+    "h": 403
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 702,
-    "w": 805,
-    "h": 583
+    "y": 486,
+    "w": 556,
+    "h": 403
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 805,
-    "h": 583
+    "w": 556,
+    "h": 403
    },
    "sourceSize": {
-    "w": 805,
-    "h": 583
+    "w": 556,
+    "h": 403
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 817,
-    "y": 675,
-    "w": 765,
-    "h": 638
+    "x": 568,
+    "y": 486,
+    "w": 483,
+    "h": 403
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 765,
-    "h": 638
+    "w": 483,
+    "h": 403
    },
    "sourceSize": {
-    "w": 765,
-    "h": 638
+    "w": 483,
+    "h": 403
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "geode-beast.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2347,
-   "h": 1319
+   "w": 1566,
+   "h": 895
   },
   "scale": "1"
  }

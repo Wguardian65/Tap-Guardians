@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 11,
-    "w": 588,
-    "h": 768
+    "y": 6,
+    "w": 423,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 588,
-    "h": 768
+    "w": 423,
+    "h": 552
    },
    "sourceSize": {
-    "w": 588,
-    "h": 768
+    "w": 423,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 600,
-    "y": 34,
-    "w": 599,
-    "h": 722
+    "x": 435,
+    "y": 44,
+    "w": 395,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 599,
-    "h": 722
+    "w": 395,
+    "h": 476
    },
    "sourceSize": {
-    "w": 599,
-    "h": 722
+    "w": 395,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1205,
-    "y": 6,
-    "w": 596,
-    "h": 778
+    "x": 836,
+    "y": 44,
+    "w": 365,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 596,
-    "h": 778
+    "w": 365,
+    "h": 476
    },
    "sourceSize": {
-    "w": 596,
-    "h": 778
+    "w": 365,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 829,
-    "w": 618,
-    "h": 688
+    "y": 570,
+    "w": 428,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 618,
-    "h": 688
+    "w": 428,
+    "h": 476
    },
    "sourceSize": {
-    "w": 618,
-    "h": 688
+    "w": 428,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 630,
-    "y": 796,
-    "w": 590,
-    "h": 755
+    "x": 440,
+    "y": 570,
+    "w": 372,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 590,
-    "h": 755
+    "w": 372,
+    "h": 476
    },
    "sourceSize": {
-    "w": 590,
-    "h": 755
+    "w": 372,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "tomb-knight.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1807,
-   "h": 1557
+   "w": 1207,
+   "h": 1052
   },
   "scale": "1"
  }

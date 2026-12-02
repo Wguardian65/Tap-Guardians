@@ -4,100 +4,100 @@
    "frame": {
     "x": 6,
     "y": 6,
-    "w": 600,
-    "h": 768
+    "w": 431,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 600,
-    "h": 768
+    "w": 431,
+    "h": 552
    },
    "sourceSize": {
-    "w": 600,
-    "h": 768
+    "w": 431,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 612,
-    "y": 27,
-    "w": 598,
-    "h": 725
+    "x": 443,
+    "y": 44,
+    "w": 393,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 598,
-    "h": 725
+    "w": 393,
+    "h": 476
    },
    "sourceSize": {
-    "w": 598,
-    "h": 725
+    "w": 393,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1216,
-    "y": 8,
-    "w": 592,
-    "h": 763
+    "x": 842,
+    "y": 44,
+    "w": 369,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 592,
-    "h": 763
+    "w": 369,
+    "h": 476
    },
    "sourceSize": {
-    "w": 592,
-    "h": 763
+    "w": 369,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 820,
-    "w": 615,
-    "h": 684
+    "y": 570,
+    "w": 428,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 615,
-    "h": 684
+    "w": 428,
+    "h": 476
    },
    "sourceSize": {
-    "w": 615,
-    "h": 684
+    "w": 428,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 627,
-    "y": 786,
-    "w": 598,
-    "h": 753
+    "x": 440,
+    "y": 570,
+    "w": 378,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 598,
-    "h": 753
+    "w": 378,
+    "h": 476
    },
    "sourceSize": {
-    "w": 598,
-    "h": 753
+    "w": 378,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "ash-demon.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1814,
-   "h": 1545
+   "w": 1217,
+   "h": 1052
   },
   "scale": "1"
  }

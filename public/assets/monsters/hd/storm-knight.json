@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 15,
-    "w": 637,
-    "h": 768
+    "y": 6,
+    "w": 458,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 637,
-    "h": 768
+    "w": 458,
+    "h": 552
    },
    "sourceSize": {
-    "w": 637,
-    "h": 768
+    "w": 458,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 649,
-    "y": 42,
-    "w": 641,
-    "h": 715
+    "x": 470,
+    "y": 44,
+    "w": 427,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 641,
-    "h": 715
+    "w": 427,
+    "h": 476
    },
    "sourceSize": {
-    "w": 641,
-    "h": 715
+    "w": 427,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1296,
-    "y": 6,
-    "w": 638,
-    "h": 787
+    "x": 903,
+    "y": 44,
+    "w": 386,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 638,
-    "h": 787
+    "w": 386,
+    "h": 476
    },
    "sourceSize": {
-    "w": 638,
-    "h": 787
+    "w": 386,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 838,
-    "w": 661,
-    "h": 690
+    "y": 570,
+    "w": 456,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 661,
-    "h": 690
+    "w": 456,
+    "h": 476
    },
    "sourceSize": {
-    "w": 661,
-    "h": 690
+    "w": 456,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 673,
-    "y": 805,
-    "w": 636,
-    "h": 756
+    "x": 468,
+    "y": 570,
+    "w": 400,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 636,
-    "h": 756
+    "w": 400,
+    "h": 476
    },
    "sourceSize": {
-    "w": 636,
-    "h": 756
+    "w": 400,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "storm-knight.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1940,
-   "h": 1567
+   "w": 1295,
+   "h": 1052
   },
   "scale": "1"
  }

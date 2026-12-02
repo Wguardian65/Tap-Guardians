@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 11,
-    "w": 768,
-    "h": 545
+    "y": 6,
+    "w": 552,
+    "h": 392
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 545
+    "w": 552,
+    "h": 392
    },
    "sourceSize": {
-    "w": 768,
-    "h": 545
+    "w": 552,
+    "h": 392
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 780,
-    "y": 34,
-    "w": 776,
-    "h": 499
+    "x": 564,
+    "y": 33,
+    "w": 524,
+    "h": 337
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 776,
-    "h": 499
+    "w": 524,
+    "h": 337
    },
    "sourceSize": {
-    "w": 776,
-    "h": 499
+    "w": 524,
+    "h": 337
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1562,
-    "y": 6,
-    "w": 775,
-    "h": 555
+    "x": 1094,
+    "y": 33,
+    "w": 471,
+    "h": 337
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 775,
-    "h": 555
+    "w": 471,
+    "h": 337
    },
    "sourceSize": {
-    "w": 775,
-    "h": 555
+    "w": 471,
+    "h": 337
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 595,
-    "w": 801,
-    "h": 490
+    "y": 410,
+    "w": 551,
+    "h": 337
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 801,
-    "h": 490
+    "w": 551,
+    "h": 337
    },
    "sourceSize": {
-    "w": 801,
-    "h": 490
+    "w": 551,
+    "h": 337
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 813,
-    "y": 573,
-    "w": 765,
-    "h": 535
+    "x": 563,
+    "y": 410,
+    "w": 482,
+    "h": 337
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 765,
-    "h": 535
+    "w": 482,
+    "h": 337
    },
    "sourceSize": {
-    "w": 765,
-    "h": 535
+    "w": 482,
+    "h": 337
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "hollow-wolf.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2343,
-   "h": 1114
+   "w": 1571,
+   "h": 753
   },
   "scale": "1"
  }

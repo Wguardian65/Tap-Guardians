@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 29,
-    "w": 563,
-    "h": 768
+    "y": 6,
+    "w": 405,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 563,
-    "h": 768
+    "w": 405,
+    "h": 552
    },
    "sourceSize": {
-    "w": 563,
-    "h": 768
+    "w": 405,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 575,
-    "y": 56,
-    "w": 583,
-    "h": 713
+    "x": 417,
+    "y": 44,
+    "w": 389,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 583,
-    "h": 713
+    "w": 389,
+    "h": 476
    },
    "sourceSize": {
-    "w": 583,
-    "h": 713
+    "w": 389,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1164,
-    "y": 6,
-    "w": 562,
-    "h": 814
+    "x": 812,
+    "y": 44,
+    "w": 329,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 562,
-    "h": 814
+    "w": 329,
+    "h": 476
    },
    "sourceSize": {
-    "w": 562,
-    "h": 814
+    "w": 329,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 859,
-    "w": 585,
-    "h": 702
+    "y": 570,
+    "w": 397,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 585,
-    "h": 702
+    "w": 397,
+    "h": 476
    },
    "sourceSize": {
-    "w": 585,
-    "h": 702
+    "w": 397,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 597,
-    "y": 832,
-    "w": 556,
-    "h": 757
+    "x": 409,
+    "y": 570,
+    "w": 350,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 556,
-    "h": 757
+    "w": 350,
+    "h": 476
    },
    "sourceSize": {
-    "w": 556,
-    "h": 757
+    "w": 350,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "sun-pharaoh.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1732,
-   "h": 1595
+   "w": 1147,
+   "h": 1052
   },
   "scale": "1"
  }

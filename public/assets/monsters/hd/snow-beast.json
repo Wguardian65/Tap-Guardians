@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 19,
-    "w": 585,
-    "h": 768
+    "y": 6,
+    "w": 420,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 585,
-    "h": 768
+    "w": 420,
+    "h": 552
    },
    "sourceSize": {
-    "w": 585,
-    "h": 768
+    "w": 420,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 597,
-    "y": 51,
-    "w": 579,
-    "h": 705
+    "x": 432,
+    "y": 44,
+    "w": 391,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 579,
-    "h": 705
+    "w": 391,
+    "h": 476
    },
    "sourceSize": {
-    "w": 579,
-    "h": 705
+    "w": 391,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1182,
-    "y": 6,
-    "w": 571,
-    "h": 795
+    "x": 829,
+    "y": 44,
+    "w": 342,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 571,
-    "h": 795
+    "w": 342,
+    "h": 476
    },
    "sourceSize": {
-    "w": 571,
-    "h": 795
+    "w": 342,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 844,
-    "w": 596,
-    "h": 697
+    "y": 570,
+    "w": 407,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 596,
-    "h": 697
+    "w": 407,
+    "h": 476
    },
    "sourceSize": {
-    "w": 596,
-    "h": 697
+    "w": 407,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 608,
-    "y": 813,
-    "w": 578,
-    "h": 760
+    "x": 419,
+    "y": 570,
+    "w": 362,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 578,
-    "h": 760
+    "w": 362,
+    "h": 476
    },
    "sourceSize": {
-    "w": 578,
-    "h": 760
+    "w": 362,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "snow-beast.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1759,
-   "h": 1579
+   "w": 1177,
+   "h": 1052
   },
   "scale": "1"
  }

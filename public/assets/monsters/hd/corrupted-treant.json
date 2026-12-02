@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 13,
-    "w": 522,
-    "h": 768
+    "y": 6,
+    "w": 375,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 522,
-    "h": 768
+    "w": 375,
+    "h": 552
    },
    "sourceSize": {
-    "w": 522,
-    "h": 768
+    "w": 375,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 534,
-    "y": 37,
-    "w": 519,
-    "h": 720
+    "x": 387,
+    "y": 44,
+    "w": 343,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 519,
-    "h": 720
+    "w": 343,
+    "h": 476
    },
    "sourceSize": {
-    "w": 519,
-    "h": 720
+    "w": 343,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1059,
-    "y": 6,
-    "w": 515,
-    "h": 782
+    "x": 736,
+    "y": 44,
+    "w": 313,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 515,
-    "h": 782
+    "w": 313,
+    "h": 476
    },
    "sourceSize": {
-    "w": 515,
-    "h": 782
+    "w": 313,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 834,
-    "w": 535,
-    "h": 687
+    "y": 570,
+    "w": 371,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 535,
-    "h": 687
+    "w": 371,
+    "h": 476
    },
    "sourceSize": {
-    "w": 535,
-    "h": 687
+    "w": 371,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 547,
-    "y": 800,
-    "w": 517,
-    "h": 755
+    "x": 383,
+    "y": 570,
+    "w": 326,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 517,
-    "h": 755
+    "w": 326,
+    "h": 476
    },
    "sourceSize": {
-    "w": 517,
-    "h": 755
+    "w": 326,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "corrupted-treant.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1580,
-   "h": 1561
+   "w": 1055,
+   "h": 1052
   },
   "scale": "1"
  }

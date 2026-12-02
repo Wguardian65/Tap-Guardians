@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 17,
-    "w": 768,
-    "h": 582
+    "y": 6,
+    "w": 553,
+    "h": 419
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 582
+    "w": 553,
+    "h": 419
    },
    "sourceSize": {
-    "w": 768,
-    "h": 582
+    "w": 553,
+    "h": 419
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 780,
-    "y": 39,
-    "w": 770,
-    "h": 537
+    "x": 565,
+    "y": 35,
+    "w": 516,
+    "h": 360
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 770,
-    "h": 537
+    "w": 516,
+    "h": 360
    },
    "sourceSize": {
-    "w": 770,
-    "h": 537
+    "w": 516,
+    "h": 360
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1556,
-    "y": 6,
-    "w": 766,
-    "h": 604
+    "x": 1087,
+    "y": 35,
+    "w": 457,
+    "h": 360
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 766,
-    "h": 604
+    "w": 457,
+    "h": 360
    },
    "sourceSize": {
-    "w": 766,
-    "h": 604
+    "w": 457,
+    "h": 360
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 644,
-    "w": 795,
-    "h": 528
+    "y": 437,
+    "w": 542,
+    "h": 360
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 795,
-    "h": 528
+    "w": 542,
+    "h": 360
    },
    "sourceSize": {
-    "w": 795,
-    "h": 528
+    "w": 542,
+    "h": 360
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 807,
-    "y": 622,
-    "w": 764,
-    "h": 573
+    "x": 554,
+    "y": 437,
+    "w": 480,
+    "h": 360
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 764,
-    "h": 573
+    "w": 480,
+    "h": 360
    },
    "sourceSize": {
-    "w": 764,
-    "h": 573
+    "w": 480,
+    "h": 360
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "leviathan-spawn.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2328,
-   "h": 1201
+   "w": 1550,
+   "h": 803
   },
   "scale": "1"
  }

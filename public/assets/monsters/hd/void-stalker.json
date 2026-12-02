@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 8,
-    "w": 768,
-    "h": 543
+    "y": 6,
+    "w": 552,
+    "h": 390
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 543
+    "w": 552,
+    "h": 390
    },
    "sourceSize": {
-    "w": 768,
-    "h": 543
+    "w": 552,
+    "h": 390
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 780,
-    "y": 28,
-    "w": 768,
-    "h": 503
+    "x": 564,
+    "y": 33,
+    "w": 513,
+    "h": 336
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 503
+    "w": 513,
+    "h": 336
    },
    "sourceSize": {
-    "w": 768,
-    "h": 503
+    "w": 513,
+    "h": 336
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1554,
-    "y": 6,
-    "w": 745,
-    "h": 547
+    "x": 1083,
+    "y": 33,
+    "w": 458,
+    "h": 336
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 745,
-    "h": 547
+    "w": 458,
+    "h": 336
    },
    "sourceSize": {
-    "w": 745,
-    "h": 547
+    "w": 458,
+    "h": 336
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 588,
-    "w": 783,
-    "h": 486
+    "y": 408,
+    "w": 541,
+    "h": 336
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 783,
-    "h": 486
+    "w": 541,
+    "h": 336
    },
    "sourceSize": {
-    "w": 783,
-    "h": 486
+    "w": 541,
+    "h": 336
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 795,
-    "y": 565,
-    "w": 762,
-    "h": 533
+    "x": 553,
+    "y": 408,
+    "w": 480,
+    "h": 336
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 762,
-    "h": 533
+    "w": 480,
+    "h": 336
    },
    "sourceSize": {
-    "w": 762,
-    "h": 533
+    "w": 480,
+    "h": 336
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "void-stalker.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2305,
-   "h": 1104
+   "w": 1547,
+   "h": 750
   },
   "scale": "1"
  }

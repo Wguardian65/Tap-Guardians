@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 12,
-    "w": 768,
-    "h": 695
+    "y": 6,
+    "w": 553,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 695
+    "w": 553,
+    "h": 500
    },
    "sourceSize": {
-    "w": 768,
-    "h": 695
+    "w": 553,
+    "h": 500
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 780,
-    "y": 34,
-    "w": 766,
-    "h": 651
+    "x": 565,
+    "y": 41,
+    "w": 506,
+    "h": 430
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 766,
-    "h": 651
+    "w": 506,
+    "h": 430
    },
    "sourceSize": {
-    "w": 766,
-    "h": 651
+    "w": 506,
+    "h": 430
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1552,
-    "y": 6,
-    "w": 764,
-    "h": 708
+    "x": 1077,
+    "y": 41,
+    "w": 464,
+    "h": 430
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 764,
-    "h": 708
+    "w": 464,
+    "h": 430
    },
    "sourceSize": {
-    "w": 764,
-    "h": 708
+    "w": 464,
+    "h": 430
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 755,
-    "w": 793,
-    "h": 625
+    "y": 518,
+    "w": 546,
+    "h": 430
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 793,
-    "h": 625
+    "w": 546,
+    "h": 430
    },
    "sourceSize": {
-    "w": 793,
-    "h": 625
+    "w": 546,
+    "h": 430
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 805,
-    "y": 726,
-    "w": 763,
-    "h": 683
+    "x": 558,
+    "y": 518,
+    "w": 480,
+    "h": 430
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 763,
-    "h": 683
+    "w": 480,
+    "h": 430
    },
    "sourceSize": {
-    "w": 763,
-    "h": 683
+    "w": 480,
+    "h": 430
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "prism-serpent.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2322,
-   "h": 1415
+   "w": 1547,
+   "h": 954
   },
   "scale": "1"
  }

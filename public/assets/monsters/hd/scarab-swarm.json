@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 8,
-    "w": 757,
-    "h": 768
+    "y": 6,
+    "w": 544,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 757,
-    "h": 768
+    "w": 544,
+    "h": 552
    },
    "sourceSize": {
-    "w": 757,
-    "h": 768
+    "w": 544,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 769,
-    "y": 31,
-    "w": 755,
-    "h": 723
+    "x": 556,
+    "y": 44,
+    "w": 497,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 755,
-    "h": 723
+    "w": 497,
+    "h": 476
    },
    "sourceSize": {
-    "w": 755,
-    "h": 723
+    "w": 497,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1530,
-    "y": 6,
-    "w": 752,
-    "h": 773
+    "x": 1059,
+    "y": 44,
+    "w": 463,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 752,
-    "h": 773
+    "w": 463,
+    "h": 476
    },
    "sourceSize": {
-    "w": 752,
-    "h": 773
+    "w": 463,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 824,
-    "w": 780,
-    "h": 687
+    "y": 570,
+    "w": 540,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 780,
-    "h": 687
+    "w": 540,
+    "h": 476
    },
    "sourceSize": {
-    "w": 780,
-    "h": 687
+    "w": 540,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 792,
-    "y": 791,
-    "w": 751,
-    "h": 753
+    "x": 552,
+    "y": 570,
+    "w": 475,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 751,
-    "h": 753
+    "w": 475,
+    "h": 476
    },
    "sourceSize": {
-    "w": 751,
-    "h": 753
+    "w": 475,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "scarab-swarm.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2288,
-   "h": 1550
+   "w": 1528,
+   "h": 1052
   },
   "scale": "1"
  }

@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 10,
-    "w": 768,
-    "h": 549
+    "y": 6,
+    "w": 553,
+    "h": 395
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 549
+    "w": 553,
+    "h": 395
    },
    "sourceSize": {
-    "w": 768,
-    "h": 549
+    "w": 553,
+    "h": 395
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 780,
+    "x": 565,
     "y": 33,
-    "w": 769,
-    "h": 504
+    "w": 519,
+    "h": 340
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 769,
-    "h": 504
+    "w": 519,
+    "h": 340
    },
    "sourceSize": {
-    "w": 769,
-    "h": 504
+    "w": 519,
+    "h": 340
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1555,
-    "y": 6,
-    "w": 752,
-    "h": 558
+    "x": 1090,
+    "y": 33,
+    "w": 458,
+    "h": 340
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 752,
-    "h": 558
+    "w": 458,
+    "h": 340
    },
    "sourceSize": {
-    "w": 752,
-    "h": 558
+    "w": 458,
+    "h": 340
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 599,
-    "w": 787,
-    "h": 493
+    "y": 413,
+    "w": 543,
+    "h": 340
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 787,
-    "h": 493
+    "w": 543,
+    "h": 340
    },
    "sourceSize": {
-    "w": 787,
-    "h": 493
+    "w": 543,
+    "h": 340
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 799,
-    "y": 576,
-    "w": 762,
-    "h": 539
+    "x": 555,
+    "y": 413,
+    "w": 481,
+    "h": 340
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 762,
-    "h": 539
+    "w": 481,
+    "h": 340
    },
    "sourceSize": {
-    "w": 762,
-    "h": 539
+    "w": 481,
+    "h": 340
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "dune-stalker.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2313,
-   "h": 1121
+   "w": 1554,
+   "h": 759
   },
   "scale": "1"
  }

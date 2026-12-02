@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 20,
-    "w": 492,
-    "h": 768
+    "y": 6,
+    "w": 354,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 492,
-    "h": 768
+    "w": 354,
+    "h": 552
    },
    "sourceSize": {
-    "w": 492,
-    "h": 768
+    "w": 354,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 504,
-    "y": 46,
-    "w": 488,
-    "h": 715
+    "x": 366,
+    "y": 44,
+    "w": 325,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 488,
-    "h": 715
+    "w": 325,
+    "h": 476
    },
    "sourceSize": {
-    "w": 488,
-    "h": 715
+    "w": 325,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 998,
-    "y": 6,
-    "w": 496,
-    "h": 796
+    "x": 697,
+    "y": 44,
+    "w": 297,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 496,
-    "h": 796
+    "w": 297,
+    "h": 476
    },
    "sourceSize": {
-    "w": 496,
-    "h": 796
+    "w": 297,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 845,
-    "w": 511,
-    "h": 698
+    "y": 570,
+    "w": 348,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 511,
-    "h": 698
+    "w": 348,
+    "h": 476
    },
    "sourceSize": {
-    "w": 511,
-    "h": 698
+    "w": 348,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 523,
-    "y": 814,
-    "w": 489,
-    "h": 760
+    "x": 360,
+    "y": 570,
+    "w": 306,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 489,
-    "h": 760
+    "w": 306,
+    "h": 476
    },
    "sourceSize": {
-    "w": 489,
-    "h": 760
+    "w": 306,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "bog-treant.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1500,
-   "h": 1580
+   "w": 1000,
+   "h": 1052
   },
   "scale": "1"
  }

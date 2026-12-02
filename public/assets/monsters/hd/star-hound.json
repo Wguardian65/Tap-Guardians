@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 20,
-    "w": 768,
-    "h": 536
+    "y": 6,
+    "w": 552,
+    "h": 385
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 536
+    "w": 552,
+    "h": 385
    },
    "sourceSize": {
-    "w": 768,
-    "h": 536
+    "w": 552,
+    "h": 385
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 780,
-    "y": 46,
-    "w": 763,
-    "h": 485
+    "x": 564,
+    "y": 32,
+    "w": 522,
+    "h": 332
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 763,
-    "h": 485
+    "w": 522,
+    "h": 332
    },
    "sourceSize": {
-    "w": 763,
-    "h": 485
+    "w": 522,
+    "h": 332
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1549,
-    "y": 6,
-    "w": 741,
-    "h": 565
+    "x": 1092,
+    "y": 32,
+    "w": 435,
+    "h": 332
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 741,
-    "h": 565
+    "w": 435,
+    "h": 332
    },
    "sourceSize": {
-    "w": 741,
-    "h": 565
+    "w": 435,
+    "h": 332
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 603,
-    "w": 778,
-    "h": 490
+    "y": 403,
+    "w": 527,
+    "h": 332
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 778,
-    "h": 490
+    "w": 527,
+    "h": 332
    },
    "sourceSize": {
-    "w": 778,
-    "h": 490
+    "w": 527,
+    "h": 332
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 790,
-    "y": 583,
-    "w": 760,
-    "h": 531
+    "x": 539,
+    "y": 403,
+    "w": 475,
+    "h": 332
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 760,
-    "h": 531
+    "w": 475,
+    "h": 332
    },
    "sourceSize": {
-    "w": 760,
-    "h": 531
+    "w": 475,
+    "h": 332
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "star-hound.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2296,
-   "h": 1120
+   "w": 1533,
+   "h": 741
   },
   "scale": "1"
  }

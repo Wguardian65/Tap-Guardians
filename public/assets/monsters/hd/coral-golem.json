@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 9,
-    "w": 614,
-    "h": 768
+    "y": 6,
+    "w": 441,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 614,
-    "h": 768
+    "w": 441,
+    "h": 552
    },
    "sourceSize": {
-    "w": 614,
-    "h": 768
+    "w": 441,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 626,
-    "y": 35,
-    "w": 615,
-    "h": 716
+    "x": 453,
+    "y": 44,
+    "w": 409,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 615,
-    "h": 716
+    "w": 409,
+    "h": 476
    },
    "sourceSize": {
-    "w": 615,
-    "h": 716
+    "w": 409,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1247,
-    "y": 6,
-    "w": 613,
-    "h": 774
+    "x": 868,
+    "y": 44,
+    "w": 377,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 613,
-    "h": 774
+    "w": 377,
+    "h": 476
    },
    "sourceSize": {
-    "w": 613,
-    "h": 774
+    "w": 377,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 825,
-    "w": 635,
-    "h": 689
+    "y": 570,
+    "w": 439,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 635,
-    "h": 689
+    "w": 439,
+    "h": 476
    },
    "sourceSize": {
-    "w": 635,
-    "h": 689
+    "w": 439,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 647,
-    "y": 792,
-    "w": 608,
-    "h": 756
+    "x": 451,
+    "y": 570,
+    "w": 383,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 608,
-    "h": 756
+    "w": 383,
+    "h": 476
    },
    "sourceSize": {
-    "w": 608,
-    "h": 756
+    "w": 383,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "coral-golem.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1866,
-   "h": 1554
+   "w": 1251,
+   "h": 1052
   },
   "scale": "1"
  }

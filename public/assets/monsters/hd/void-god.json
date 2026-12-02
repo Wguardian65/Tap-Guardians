@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 8,
-    "w": 543,
-    "h": 768
+    "y": 6,
+    "w": 390,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 543,
-    "h": 768
+    "w": 390,
+    "h": 552
    },
    "sourceSize": {
-    "w": 543,
-    "h": 768
+    "w": 390,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 555,
-    "y": 30,
-    "w": 542,
-    "h": 723
+    "x": 402,
+    "y": 44,
+    "w": 357,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 542,
-    "h": 723
+    "w": 357,
+    "h": 476
    },
    "sourceSize": {
-    "w": 542,
-    "h": 723
+    "w": 357,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1103,
-    "y": 6,
-    "w": 539,
-    "h": 772
+    "x": 765,
+    "y": 44,
+    "w": 332,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 539,
-    "h": 772
+    "w": 332,
+    "h": 476
    },
    "sourceSize": {
-    "w": 539,
-    "h": 772
+    "w": 332,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 823,
-    "w": 559,
-    "h": 688
+    "y": 570,
+    "w": 387,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 559,
-    "h": 688
+    "w": 387,
+    "h": 476
    },
    "sourceSize": {
-    "w": 559,
-    "h": 688
+    "w": 387,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 571,
-    "y": 790,
-    "w": 538,
-    "h": 755
+    "x": 399,
+    "y": 570,
+    "w": 339,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 538,
-    "h": 755
+    "w": 339,
+    "h": 476
    },
    "sourceSize": {
-    "w": 538,
-    "h": 755
+    "w": 339,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "void-god.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1648,
-   "h": 1551
+   "w": 1103,
+   "h": 1052
   },
   "scale": "1"
  }

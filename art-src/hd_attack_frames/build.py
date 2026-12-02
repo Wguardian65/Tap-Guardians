@@ -82,14 +82,25 @@ def mesh_warp(im: Image.Image, *, lean: float, stretch: float, shear: float, squ
     return cropped.filter(ImageFilter.UnsharpMask(radius=1.2, percent=80, threshold=2))
 
 
+def fit_height(im: Image.Image, height: int) -> Image.Image:
+    """Scale poses to a target height so atlases stay under the publish size cap."""
+    if im.height == height:
+        return im
+    w = max(1, round(im.width * (height / im.height)))
+    return im.resize((w, height), Image.LANCZOS)
+
+
 def poses_for(body: Image.Image, kind: str) -> dict[str, Image.Image]:
     sign = 1 if kind == 'companion' else -1
+    # Monsters outnumber companions; keep their attack poses smaller than idle.
+    pose_h = body.height if kind == 'companion' else max(256, int(body.height * 0.62))
+    body_out = body if kind == 'companion' else fit_height(body, max(320, int(body.height * 0.72)))
     return {
-        'body': body,
-        'atk_windup': mesh_warp(body, lean=-0.14 * sign, stretch=-0.06, shear=-0.08 * sign, squash=0.04),
-        'atk_strike': mesh_warp(body, lean=0.18 * sign, stretch=0.04, shear=0.22 * sign, squash=-0.02),
-        'atk_impact': mesh_warp(body, lean=0.1 * sign, stretch=-0.02, shear=0.12 * sign, squash=0.16),
-        'atk_recover': mesh_warp(body, lean=0.04 * sign, stretch=0.01, shear=0.04 * sign, squash=0.02),
+        'body': body_out,
+        'atk_windup': fit_height(mesh_warp(body, lean=-0.14 * sign, stretch=-0.06, shear=-0.08 * sign, squash=0.04), pose_h),
+        'atk_strike': fit_height(mesh_warp(body, lean=0.18 * sign, stretch=0.04, shear=0.22 * sign, squash=-0.02), pose_h),
+        'atk_impact': fit_height(mesh_warp(body, lean=0.1 * sign, stretch=-0.02, shear=0.12 * sign, squash=0.16), pose_h),
+        'atk_recover': fit_height(mesh_warp(body, lean=0.04 * sign, stretch=0.01, shear=0.04 * sign, squash=0.02), pose_h),
     }
 
 
@@ -146,10 +157,8 @@ def process_dir(out_dir: Path, kind: str, ids: list[str] | None) -> None:
         poses = poses_for(body, kind)
         webp_name = f'{atlas.stem}.webp'
         sheet, doc = pack(poses, webp_name)
-        sheet.save(out_dir / webp_name, 'WEBP', quality=88, alpha_quality=100, method=4)
-        png = out_dir / f'{atlas.stem}.png'
-        if png.exists():
-            sheet.save(png, 'PNG', optimize=True)
+        quality = 78 if kind == 'companion' else 58
+        sheet.save(out_dir / webp_name, 'WEBP', quality=quality, alpha_quality=85, method=6)
         atlas.write_text(json.dumps(doc, indent=1) + '\n')
         print(atlas.stem, sheet.size, 'frames', list(doc['frames']))
 

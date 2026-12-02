@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 9,
-    "w": 703,
-    "h": 647
+    "y": 6,
+    "w": 505,
+    "h": 465
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 703,
-    "h": 647
+    "w": 505,
+    "h": 465
    },
    "sourceSize": {
-    "w": 703,
-    "h": 647
+    "w": 505,
+    "h": 465
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 715,
-    "y": 30,
-    "w": 690,
-    "h": 606
+    "x": 517,
+    "y": 38,
+    "w": 457,
+    "h": 401
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 690,
-    "h": 606
+    "w": 457,
+    "h": 401
    },
    "sourceSize": {
-    "w": 690,
-    "h": 606
+    "w": 457,
+    "h": 401
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1411,
-    "y": 6,
-    "w": 679,
-    "h": 654
+    "x": 980,
+    "y": 38,
+    "w": 416,
+    "h": 401
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 679,
-    "h": 654
+    "w": 416,
+    "h": 401
    },
    "sourceSize": {
-    "w": 679,
-    "h": 654
+    "w": 416,
+    "h": 401
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 700,
-    "w": 709,
-    "h": 574
+    "y": 483,
+    "w": 495,
+    "h": 401
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 709,
-    "h": 574
+    "w": 495,
+    "h": 401
    },
    "sourceSize": {
-    "w": 709,
-    "h": 574
+    "w": 495,
+    "h": 401
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 721,
-    "y": 672,
-    "w": 692,
-    "h": 630
+    "x": 507,
+    "y": 483,
+    "w": 440,
+    "h": 401
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 692,
-    "h": 630
+    "w": 440,
+    "h": 401
    },
    "sourceSize": {
-    "w": 692,
-    "h": 630
+    "w": 440,
+    "h": 401
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "mimic-chest.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2096,
-   "h": 1308
+   "w": 1402,
+   "h": 890
   },
   "scale": "1"
  }

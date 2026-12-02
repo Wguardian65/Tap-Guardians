@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 22,
-    "w": 541,
-    "h": 768
+    "y": 6,
+    "w": 389,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 541,
-    "h": 768
+    "w": 389,
+    "h": 552
    },
    "sourceSize": {
-    "w": 541,
-    "h": 768
+    "w": 389,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 553,
-    "y": 52,
-    "w": 542,
-    "h": 708
+    "x": 401,
+    "y": 44,
+    "w": 364,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 542,
-    "h": 708
+    "w": 364,
+    "h": 476
    },
    "sourceSize": {
-    "w": 542,
-    "h": 708
+    "w": 364,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1101,
-    "y": 6,
-    "w": 545,
-    "h": 800
+    "x": 771,
+    "y": 44,
+    "w": 324,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 545,
-    "h": 800
+    "w": 324,
+    "h": 476
    },
    "sourceSize": {
-    "w": 545,
-    "h": 800
+    "w": 324,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 848,
-    "w": 563,
-    "h": 699
+    "y": 570,
+    "w": 383,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 563,
-    "h": 699
+    "w": 383,
+    "h": 476
    },
    "sourceSize": {
-    "w": 563,
-    "h": 699
+    "w": 383,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 575,
-    "y": 818,
-    "w": 537,
-    "h": 759
+    "x": 395,
+    "y": 570,
+    "w": 337,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 537,
-    "h": 759
+    "w": 337,
+    "h": 476
    },
    "sourceSize": {
-    "w": 537,
-    "h": 759
+    "w": 337,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "time-phantom.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1652,
-   "h": 1583
+   "w": 1101,
+   "h": 1052
   },
   "scale": "1"
  }

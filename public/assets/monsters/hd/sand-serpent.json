@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 26,
-    "w": 507,
-    "h": 768
+    "y": 6,
+    "w": 364,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 507,
-    "h": 768
+    "w": 364,
+    "h": 552
    },
    "sourceSize": {
-    "w": 507,
-    "h": 768
+    "w": 364,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 519,
-    "y": 58,
-    "w": 516,
-    "h": 704
+    "x": 376,
+    "y": 44,
+    "w": 349,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 516,
-    "h": 704
+    "w": 349,
+    "h": 476
    },
    "sourceSize": {
-    "w": 516,
-    "h": 704
+    "w": 349,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1041,
-    "y": 6,
-    "w": 516,
-    "h": 808
+    "x": 731,
+    "y": 44,
+    "w": 304,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 516,
-    "h": 808
+    "w": 304,
+    "h": 476
    },
    "sourceSize": {
-    "w": 516,
-    "h": 808
+    "w": 304,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 854,
-    "w": 530,
-    "h": 703
+    "y": 570,
+    "w": 359,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 530,
-    "h": 703
+    "w": 359,
+    "h": 476
    },
    "sourceSize": {
-    "w": 530,
-    "h": 703
+    "w": 359,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 542,
-    "y": 826,
-    "w": 500,
-    "h": 760
+    "x": 371,
+    "y": 570,
+    "w": 313,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 500,
-    "h": 760
+    "w": 313,
+    "h": 476
    },
    "sourceSize": {
-    "w": 500,
-    "h": 760
+    "w": 313,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "sand-serpent.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1563,
-   "h": 1592
+   "w": 1041,
+   "h": 1052
   },
   "scale": "1"
  }

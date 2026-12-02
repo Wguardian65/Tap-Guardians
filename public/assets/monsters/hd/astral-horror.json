@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 17,
-    "w": 638,
-    "h": 768
+    "y": 6,
+    "w": 459,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 638,
-    "h": 768
+    "w": 459,
+    "h": 552
    },
    "sourceSize": {
-    "w": 638,
-    "h": 768
+    "w": 459,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 650,
-    "y": 43,
-    "w": 644,
-    "h": 715
+    "x": 471,
+    "y": 44,
+    "w": 429,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 644,
-    "h": 715
+    "w": 429,
+    "h": 476
    },
    "sourceSize": {
-    "w": 644,
-    "h": 715
+    "w": 429,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1300,
-    "y": 6,
-    "w": 639,
-    "h": 790
+    "x": 906,
+    "y": 44,
+    "w": 385,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 639,
-    "h": 790
+    "w": 385,
+    "h": 476
    },
    "sourceSize": {
-    "w": 639,
-    "h": 790
+    "w": 385,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 839,
-    "w": 662,
-    "h": 695
+    "y": 570,
+    "w": 453,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 662,
-    "h": 695
+    "w": 453,
+    "h": 476
    },
    "sourceSize": {
-    "w": 662,
-    "h": 695
+    "w": 453,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 674,
-    "y": 808,
-    "w": 634,
-    "h": 758
+    "x": 465,
+    "y": 570,
+    "w": 398,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 634,
-    "h": 758
+    "w": 398,
+    "h": 476
    },
    "sourceSize": {
-    "w": 634,
-    "h": 758
+    "w": 398,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "astral-horror.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1945,
-   "h": 1572
+   "w": 1297,
+   "h": 1052
   },
   "scale": "1"
  }

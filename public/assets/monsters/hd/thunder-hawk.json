@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 22,
-    "w": 768,
-    "h": 573
+    "y": 6,
+    "w": 552,
+    "h": 412
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 573
+    "w": 552,
+    "h": 412
    },
    "sourceSize": {
-    "w": 768,
-    "h": 573
+    "w": 552,
+    "h": 412
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 780,
-    "y": 24,
-    "w": 767,
-    "h": 569
+    "x": 564,
+    "y": 34,
+    "w": 479,
+    "h": 355
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 767,
-    "h": 569
+    "w": 479,
+    "h": 355
    },
    "sourceSize": {
-    "w": 767,
-    "h": 569
+    "w": 479,
+    "h": 355
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1553,
-    "y": 6,
-    "w": 762,
-    "h": 606
+    "x": 1049,
+    "y": 34,
+    "w": 446,
+    "h": 355
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 762,
-    "h": 606
+    "w": 446,
+    "h": 355
    },
    "sourceSize": {
-    "w": 762,
-    "h": 606
+    "w": 446,
+    "h": 355
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 643,
-    "w": 793,
-    "h": 519
+    "y": 430,
+    "w": 542,
+    "h": 355
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 793,
-    "h": 519
+    "w": 542,
+    "h": 355
    },
    "sourceSize": {
-    "w": 793,
-    "h": 519
+    "w": 542,
+    "h": 355
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 805,
-    "y": 624,
-    "w": 764,
-    "h": 558
+    "x": 554,
+    "y": 430,
+    "w": 486,
+    "h": 355
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 764,
-    "h": 558
+    "w": 486,
+    "h": 355
    },
    "sourceSize": {
-    "w": 764,
-    "h": 558
+    "w": 486,
+    "h": 355
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "thunder-hawk.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2321,
-   "h": 1188
+   "w": 1501,
+   "h": 791
   },
   "scale": "1"
  }

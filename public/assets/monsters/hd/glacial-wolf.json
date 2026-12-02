@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 11,
-    "w": 768,
-    "h": 534
+    "y": 6,
+    "w": 552,
+    "h": 384
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 768,
-    "h": 534
+    "w": 552,
+    "h": 384
    },
    "sourceSize": {
-    "w": 768,
-    "h": 534
+    "w": 552,
+    "h": 384
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 780,
-    "y": 31,
-    "w": 772,
-    "h": 494
+    "x": 564,
+    "y": 32,
+    "w": 517,
+    "h": 331
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 772,
-    "h": 494
+    "w": 517,
+    "h": 331
    },
    "sourceSize": {
-    "w": 772,
-    "h": 494
+    "w": 517,
+    "h": 331
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1558,
-    "y": 6,
-    "w": 777,
-    "h": 545
+    "x": 1087,
+    "y": 32,
+    "w": 472,
+    "h": 331
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 777,
-    "h": 545
+    "w": 472,
+    "h": 331
    },
    "sourceSize": {
-    "w": 777,
-    "h": 545
+    "w": 472,
+    "h": 331
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 585,
-    "w": 801,
-    "h": 481
+    "y": 402,
+    "w": 551,
+    "h": 331
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 801,
-    "h": 481
+    "w": 551,
+    "h": 331
    },
    "sourceSize": {
-    "w": 801,
-    "h": 481
+    "w": 551,
+    "h": 331
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 813,
-    "y": 563,
-    "w": 765,
-    "h": 525
+    "x": 563,
+    "y": 402,
+    "w": 482,
+    "h": 331
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 765,
-    "h": 525
+    "w": 482,
+    "h": 331
    },
    "sourceSize": {
-    "w": 765,
-    "h": 525
+    "w": 482,
+    "h": 331
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "glacial-wolf.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2341,
-   "h": 1094
+   "w": 1565,
+   "h": 739
   },
   "scale": "1"
  }

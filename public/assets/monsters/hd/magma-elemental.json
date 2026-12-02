@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 7,
-    "w": 542,
-    "h": 768
+    "y": 6,
+    "w": 390,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 542,
-    "h": 768
+    "w": 390,
+    "h": 552
    },
    "sourceSize": {
-    "w": 542,
-    "h": 768
+    "w": 390,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 554,
-    "y": 29,
-    "w": 533,
-    "h": 723
+    "x": 402,
+    "y": 44,
+    "w": 351,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 533,
-    "h": 723
+    "w": 351,
+    "h": 476
    },
    "sourceSize": {
-    "w": 533,
-    "h": 723
+    "w": 351,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1093,
-    "y": 6,
-    "w": 531,
-    "h": 770
+    "x": 759,
+    "y": 44,
+    "w": 328,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 531,
-    "h": 770
+    "w": 328,
+    "h": 476
    },
    "sourceSize": {
-    "w": 531,
-    "h": 770
+    "w": 328,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 822,
-    "w": 553,
-    "h": 685
+    "y": 570,
+    "w": 384,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 553,
-    "h": 685
+    "w": 384,
+    "h": 476
    },
    "sourceSize": {
-    "w": 553,
-    "h": 685
+    "w": 384,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 565,
-    "y": 788,
-    "w": 536,
-    "h": 754
+    "x": 396,
+    "y": 570,
+    "w": 338,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 536,
-    "h": 754
+    "w": 338,
+    "h": 476
    },
    "sourceSize": {
-    "w": 536,
-    "h": 754
+    "w": 338,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "magma-elemental.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1630,
-   "h": 1548
+   "w": 1093,
+   "h": 1052
   },
   "scale": "1"
  }

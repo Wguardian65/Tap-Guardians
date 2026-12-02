@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 13,
-    "w": 547,
-    "h": 768
+    "y": 6,
+    "w": 393,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 547,
-    "h": 768
+    "w": 393,
+    "h": 552
    },
    "sourceSize": {
-    "w": 547,
-    "h": 768
+    "w": 393,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 559,
-    "y": 40,
-    "w": 543,
-    "h": 714
+    "x": 405,
+    "y": 44,
+    "w": 362,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 543,
-    "h": 714
+    "w": 362,
+    "h": 476
    },
    "sourceSize": {
-    "w": 543,
-    "h": 714
+    "w": 362,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1108,
-    "y": 6,
-    "w": 532,
-    "h": 782
+    "x": 773,
+    "y": 44,
+    "w": 324,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 532,
-    "h": 782
+    "w": 324,
+    "h": 476
    },
    "sourceSize": {
-    "w": 532,
-    "h": 782
+    "w": 324,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 832,
-    "w": 557,
-    "h": 692
+    "y": 570,
+    "w": 383,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 557,
-    "h": 692
+    "w": 383,
+    "h": 476
    },
    "sourceSize": {
-    "w": 557,
-    "h": 692
+    "w": 383,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 569,
-    "y": 800,
-    "w": 541,
-    "h": 757
+    "x": 395,
+    "y": 570,
+    "w": 340,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 541,
-    "h": 757
+    "w": 340,
+    "h": 476
    },
    "sourceSize": {
-    "w": 541,
-    "h": 757
+    "w": 340,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "vault-keeper.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1646,
-   "h": 1563
+   "w": 1103,
+   "h": 1052
   },
   "scale": "1"
  }

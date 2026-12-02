@@ -3,7 +3,7 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 19,
+    "y": 6,
     "w": 272,
     "h": 512
    },
@@ -23,8 +23,8 @@
   "atk_windup": {
    "frame": {
     "x": 284,
-    "y": 29,
-    "w": 278,
+    "y": 16,
+    "w": 277,
     "h": 492
    },
    "rotated": false,
@@ -32,39 +32,39 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 278,
+    "w": 277,
     "h": 492
    },
    "sourceSize": {
-    "w": 278,
+    "w": 277,
     "h": 492
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 568,
+    "x": 567,
     "y": 6,
-    "w": 278,
-    "h": 538
+    "w": 264,
+    "h": 512
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 278,
-    "h": 538
+    "w": 264,
+    "h": 512
    },
    "sourceSize": {
-    "w": 278,
-    "h": 538
+    "w": 264,
+    "h": 512
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 575,
-    "w": 285,
+    "y": 549,
+    "w": 284,
     "h": 468
    },
    "rotated": false,
@@ -72,19 +72,19 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 285,
+    "w": 284,
     "h": 468
    },
    "sourceSize": {
-    "w": 285,
+    "w": 284,
     "h": 468
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 297,
-    "y": 556,
-    "w": 269,
+    "x": 296,
+    "y": 530,
+    "w": 268,
     "h": 507
    },
    "rotated": false,
@@ -92,11 +92,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 269,
+    "w": 268,
     "h": 507
    },
    "sourceSize": {
-    "w": 269,
+    "w": 268,
     "h": 507
    }
   }
@@ -105,8 +105,8 @@
   "image": "ysolde-glassmaiden.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 852,
-   "h": 1069
+   "w": 837,
+   "h": 1043
   },
   "scale": "1"
  }

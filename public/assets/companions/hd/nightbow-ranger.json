@@ -23,8 +23,8 @@
   "atk_windup": {
    "frame": {
     "x": 390,
-    "y": 21,
-    "w": 379,
+    "y": 20,
+    "w": 378,
     "h": 483
    },
    "rotated": false,
@@ -32,39 +32,39 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 379,
+    "w": 378,
     "h": 483
    },
    "sourceSize": {
-    "w": 379,
+    "w": 378,
     "h": 483
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 775,
+    "x": 774,
     "y": 6,
-    "w": 381,
-    "h": 513
+    "w": 379,
+    "h": 512
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 381,
-    "h": 513
+    "w": 379,
+    "h": 512
    },
    "sourceSize": {
-    "w": 381,
-    "h": 513
+    "w": 379,
+    "h": 512
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 553,
-    "w": 393,
+    "y": 552,
+    "w": 392,
     "h": 459
    },
    "rotated": false,
@@ -72,19 +72,19 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 393,
+    "w": 392,
     "h": 459
    },
    "sourceSize": {
-    "w": 393,
+    "w": 392,
     "h": 459
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 405,
-    "y": 531,
-    "w": 376,
+    "x": 404,
+    "y": 530,
+    "w": 375,
     "h": 504
    },
    "rotated": false,
@@ -92,11 +92,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 376,
+    "w": 375,
     "h": 504
    },
    "sourceSize": {
-    "w": 376,
+    "w": 375,
     "h": 504
    }
   }
@@ -105,8 +105,8 @@
   "image": "nightbow-ranger.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1162,
-   "h": 1041
+   "w": 1159,
+   "h": 1040
   },
   "scale": "1"
  }

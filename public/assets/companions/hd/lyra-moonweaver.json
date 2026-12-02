@@ -3,7 +3,7 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 9,
+    "y": 6,
     "w": 329,
     "h": 512
    },
@@ -23,8 +23,8 @@
   "atk_windup": {
    "frame": {
     "x": 341,
-    "y": 17,
-    "w": 327,
+    "y": 13,
+    "w": 326,
     "h": 497
    },
    "rotated": false,
@@ -32,39 +32,39 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 327,
+    "w": 326,
     "h": 497
    },
    "sourceSize": {
-    "w": 327,
+    "w": 326,
     "h": 497
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 674,
+    "x": 673,
     "y": 6,
-    "w": 320,
-    "h": 519
+    "w": 315,
+    "h": 512
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 320,
-    "h": 519
+    "w": 315,
+    "h": 512
    },
    "sourceSize": {
-    "w": 320,
-    "h": 519
+    "w": 315,
+    "h": 512
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 560,
-    "w": 335,
+    "y": 553,
+    "w": 334,
     "h": 456
    },
    "rotated": false,
@@ -72,19 +72,19 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 335,
+    "w": 334,
     "h": 456
    },
    "sourceSize": {
-    "w": 335,
+    "w": 334,
     "h": 456
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 347,
-    "y": 537,
-    "w": 325,
+    "x": 346,
+    "y": 530,
+    "w": 324,
     "h": 502
    },
    "rotated": false,
@@ -92,11 +92,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 325,
+    "w": 324,
     "h": 502
    },
    "sourceSize": {
-    "w": 325,
+    "w": 324,
     "h": 502
    }
   }
@@ -105,8 +105,8 @@
   "image": "lyra-moonweaver.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1000,
-   "h": 1045
+   "w": 994,
+   "h": 1038
   },
   "scale": "1"
  }

@@ -44,7 +44,7 @@
    "frame": {
     "x": 753,
     "y": 12,
-    "w": 373,
+    "w": 372,
     "h": 500
    },
    "rotated": false,
@@ -52,11 +52,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 373,
+    "w": 372,
     "h": 500
    },
    "sourceSize": {
-    "w": 373,
+    "w": 372,
     "h": 500
    }
   },
@@ -64,27 +64,27 @@
    "frame": {
     "x": 6,
     "y": 554,
-    "w": 383,
-    "h": 446
+    "w": 382,
+    "h": 445
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 383,
-    "h": 446
+    "w": 382,
+    "h": 445
    },
    "sourceSize": {
-    "w": 383,
-    "h": 446
+    "w": 382,
+    "h": 445
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 395,
+    "x": 394,
     "y": 530,
-    "w": 365,
+    "w": 364,
     "h": 494
    },
    "rotated": false,
@@ -92,11 +92,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 365,
+    "w": 364,
     "h": 494
    },
    "sourceSize": {
-    "w": 365,
+    "w": 364,
     "h": 494
    }
   }
@@ -105,7 +105,7 @@
   "image": "nerith-tidecaller.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1132,
+   "w": 1131,
    "h": 1030
   },
   "scale": "1"

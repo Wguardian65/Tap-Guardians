@@ -3,7 +3,7 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 8,
+    "y": 6,
     "w": 390,
     "h": 512
    },
@@ -23,9 +23,9 @@
   "atk_windup": {
    "frame": {
     "x": 402,
-    "y": 25,
+    "y": 23,
     "w": 388,
-    "h": 479
+    "h": 478
    },
    "rotated": false,
    "trimmed": false,
@@ -33,37 +33,37 @@
     "x": 0,
     "y": 0,
     "w": 388,
-    "h": 479
+    "h": 478
    },
    "sourceSize": {
     "w": 388,
-    "h": 479
+    "h": 478
    }
   },
   "atk_strike": {
    "frame": {
     "x": 796,
     "y": 6,
-    "w": 381,
-    "h": 517
+    "w": 378,
+    "h": 512
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 381,
-    "h": 517
+    "w": 378,
+    "h": 512
    },
    "sourceSize": {
-    "w": 381,
-    "h": 517
+    "w": 378,
+    "h": 512
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 557,
+    "y": 552,
     "w": 399,
     "h": 459
    },
@@ -83,9 +83,9 @@
   "atk_recover": {
    "frame": {
     "x": 411,
-    "y": 535,
+    "y": 530,
     "w": 385,
-    "h": 504
+    "h": 503
    },
    "rotated": false,
    "trimmed": false,
@@ -93,11 +93,11 @@
     "x": 0,
     "y": 0,
     "w": 385,
-    "h": 504
+    "h": 503
    },
    "sourceSize": {
     "w": 385,
-    "h": 504
+    "h": 503
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "orin-the-unbroken.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1183,
-   "h": 1045
+   "w": 1180,
+   "h": 1039
   },
   "scale": "1"
  }

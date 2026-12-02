@@ -3,101 +3,101 @@
   "body": {
    "frame": {
     "x": 6,
-    "y": 10,
-    "w": 674,
-    "h": 768
+    "y": 6,
+    "w": 484,
+    "h": 552
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 674,
-    "h": 768
+    "w": 484,
+    "h": 552
    },
    "sourceSize": {
-    "w": 674,
-    "h": 768
+    "w": 484,
+    "h": 552
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 686,
-    "y": 35,
-    "w": 668,
-    "h": 718
+    "x": 496,
+    "y": 44,
+    "w": 443,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 668,
-    "h": 718
+    "w": 443,
+    "h": 476
    },
    "sourceSize": {
-    "w": 668,
-    "h": 718
+    "w": 443,
+    "h": 476
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 1360,
-    "y": 6,
-    "w": 662,
-    "h": 776
+    "x": 945,
+    "y": 44,
+    "w": 406,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 662,
-    "h": 776
+    "w": 406,
+    "h": 476
    },
    "sourceSize": {
-    "w": 662,
-    "h": 776
+    "w": 406,
+    "h": 476
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 828,
-    "w": 691,
-    "h": 686
+    "y": 570,
+    "w": 479,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 691,
-    "h": 686
+    "w": 479,
+    "h": 476
    },
    "sourceSize": {
-    "w": 691,
-    "h": 686
+    "w": 479,
+    "h": 476
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 703,
-    "y": 794,
-    "w": 672,
-    "h": 754
+    "x": 491,
+    "y": 570,
+    "w": 424,
+    "h": 476
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 672,
-    "h": 754
+    "w": 424,
+    "h": 476
    },
    "sourceSize": {
-    "w": 672,
-    "h": 754
+    "w": 424,
+    "h": 476
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "rift-demon.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 2028,
-   "h": 1554
+   "w": 1357,
+   "h": 1052
   },
   "scale": "1"
  }
