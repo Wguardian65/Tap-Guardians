@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ITEM_BASES, SETS } from '../../src/content/equipment';
 import { GEAR_LOOKS, getGearLook, SET_PALETTES } from '../../src/content/gearLooks';
 import { allGearTextures, gearTexture } from '../../src/rendering/art/gearArt';
+import { hasPaintedGear, PAINTED_GEAR_IDS } from '../../src/rendering/art/gearHd';
 import { guardianBlueprint, loadoutAttackStyle, loadoutTrailColor } from '../../src/rendering/art/guardianArt';
 import type { Item } from '../../src/simulation/state';
 
@@ -32,6 +33,15 @@ describe('gear looks', () => {
   it('builds a texture for every look', () => {
     expect(allGearTextures().length).toBe(ITEM_BASES.length);
     for (const base of ITEM_BASES) expect(gearTexture(base.id)?.key).toBe(`gear:${base.id}`);
+  });
+
+  it('only marks shipped PNG bases as painted HD gear', () => {
+    expect(PAINTED_GEAR_IDS.length).toBeGreaterThan(10);
+    for (const id of PAINTED_GEAR_IDS) expect(hasPaintedGear(id)).toBe(true);
+    for (const base of ITEM_BASES.filter((b) => b.lootbox)) {
+      expect(hasPaintedGear(base.id), base.id).toBe(false);
+      expect(gearTexture(base.id)).toBeTruthy();
+    }
   });
 
   it('assembles a plain Guardian and a fully geared one', () => {

@@ -242,12 +242,27 @@
 }
 
 .vault-loot-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.7em;
+  align-items: center;
   padding: 0.75em 0.85em;
   border-radius: 0.65em;
   border: 1px solid color-mix(in srgb, var(--rarity, #ff9bf0) 65%, transparent);
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--rarity, #ff9bf0) 18%, transparent), rgba(12, 10, 14, 0.9));
   animation: vault-loot-in 0.45s ease both;
+}
+
+.vault-loot-swatch {
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 0.45em;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--trail-color, #ff9bf0) 50%, transparent);
+}
+
+.vault-loot-body {
+  min-width: 0;
 }
 
 .vault-loot-card h4 {

@@ -206,6 +206,8 @@ export class VaultOverlay {
     this.phase = 'open';
     this.door.classList.remove('vault-door--spinning');
     this.door.classList.add('vault-door--open');
+    const interior = this.door.querySelector('.vault-interior-copy');
+    if (interior) setText(interior as El, items.length === 1 ? 'Relic claimed' : `${items.length} relics claimed`);
     setText(this.status, 'The Vault opens…');
     await wait(700);
     this.phase = 'reveal';
@@ -226,11 +228,19 @@ export class VaultOverlay {
           const base = getItemBase(item.baseId);
           const set = item.setId ? getSetDef(item.setId) : undefined;
           const look = getGearLook(item.baseId);
+          const swatch = h('span', { class: 'vault-loot-swatch', 'aria-hidden': 'true' });
+          if (look) {
+            swatch.style.background = `linear-gradient(145deg, ${look.primary}, ${look.secondary} 55%, ${look.glow ?? look.metal})`;
+            swatch.style.setProperty('--trail-color', look.glow ?? look.secondary);
+          }
           const card = h('article', { class: 'vault-loot-card', style: `--rarity: ${rarity.color}`, 'data-testid': `vault-loot-${i}` }, [
-            h('span', { class: 'vault-loot-rarity' }, [rarity.label]),
-            h('h4', {}, [itemName(item)]),
-            h('p', {}, [set ? set.name : 'Vault relic']),
-            h('p', { class: 'companion-lore' }, [look?.motif ?? base?.lore ?? '']),
+            swatch,
+            h('div', { class: 'vault-loot-body' }, [
+              h('span', { class: 'vault-loot-rarity' }, [rarity.label]),
+              h('h4', {}, [itemName(item)]),
+              h('p', {}, [set ? set.name : 'Vault relic']),
+              h('p', { class: 'companion-lore' }, [look?.motif ?? base?.lore ?? '']),
+            ]),
           ]);
           card.style.animationDelay = `${i * 120}ms`;
           return card;

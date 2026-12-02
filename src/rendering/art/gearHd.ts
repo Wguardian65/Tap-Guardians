@@ -1,4 +1,3 @@
-import { GEAR_LOOKS } from '../../content/gearLooks';
 import type { Slot } from '../../content/equipment';
 
 /** Canvas sizes for painted gear (match exported PNGs). */
@@ -9,7 +8,37 @@ export const GEAR_HD_SIZE: Record<Exclude<Slot, 'attackEffect'>, { w: number; h:
   aura: { w: 384, h: 384 },
 };
 
-export const PAINTED_GEAR_IDS = Object.keys(GEAR_LOOKS).filter((id) => GEAR_LOOKS[id]?.slot !== 'attackEffect');
+/**
+ * Only bases that have a real PNG under `public/assets/guardian/hd/gear/`.
+ * Vault / lootbox pieces are procedural — do not list them here or Phaser will 404.
+ */
+export const PAINTED_GEAR_IDS = [
+  'ancient-plate',
+  'dawn-blade',
+  'dawn-helm',
+  'dawn-plate',
+  'ember-aura',
+  'ember-brand',
+  'ember-crown',
+  'ember-cuirass',
+  'frost-halo',
+  'gilded-nimbus',
+  'greatsword',
+  'heart-of-eternity',
+  'iron-helm',
+  'moon-circlet',
+  'moon-mantle',
+  'moon-saber',
+  'shardedge',
+  'star-edge',
+  'star-halo',
+  'thronebreaker-crown',
+  'visor',
+  'war-glaive',
+  'watch-mail',
+] as const;
+
+const PAINTED = new Set<string>(PAINTED_GEAR_IDS);
 
 type LoadScene = {
   textures: { exists: (key: string) => boolean };
@@ -24,7 +53,7 @@ export function gearHdUrl(baseId: string): string {
 }
 
 export function hasPaintedGear(baseId: string): boolean {
-  return PAINTED_GEAR_IDS.includes(baseId);
+  return PAINTED.has(baseId);
 }
 
 /** Queue Phaser image loads for painted gear (keys match `gear:${id}`). */
@@ -59,6 +88,7 @@ export function ensureGearHdImages(): Promise<void> {
 }
 
 export function paintedGearImage(baseId: string): HTMLImageElement | null {
+  if (!PAINTED.has(baseId)) return null;
   if (!images.has(baseId)) void ensureGearHdImages();
   return ready.has(baseId) ? images.get(baseId) ?? null : null;
 }
