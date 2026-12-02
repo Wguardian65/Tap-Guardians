@@ -8,7 +8,9 @@ export type AbilityEffect =
   | { kind: 'critChance'; value: number }
   | { kind: 'goldMultiplier'; value: number }
   | { kind: 'attackSpeed'; value: number }
-  | { kind: 'meteors'; value: number };
+  | { kind: 'meteors'; value: number }
+  /** Automatic taps per second while the ability runs. */
+  | { kind: 'autoTap'; value: number };
 
 export type AbilityKind = AbilityEffect['kind'];
 
@@ -60,6 +62,17 @@ export const ABILITIES: AbilityDef[] = [
     durationSeconds: 8,
     effects: [{ kind: 'meteors', base: 1.2, perLevel: 0.08 }],
     icon: 'meteor',
+  },
+  {
+    id: 'spirit-barrage',
+    name: 'Spirit Barrage',
+    description: 'Spirit hands keep tapping the foe for you for a short burst.',
+    unlockLevel: 22,
+    manaCost: 18,
+    cooldownSeconds: 55,
+    durationSeconds: 6,
+    effects: [{ kind: 'autoTap', base: 5, perLevel: 0.12 }],
+    icon: 'haste',
   },
   {
     id: 'frenzy',
@@ -145,5 +158,7 @@ export function describeAbilityEffect(effect: AbilityEffect): string {
       return `+${pct(effect.value)} attack speed`;
     case 'meteors':
       return `Meteors hit for ${x(effect.value)} tap damage`;
+    case 'autoTap':
+      return `Auto-taps ${effect.value.toFixed(1).replace(/\.0$/, '')}/s`;
   }
 }

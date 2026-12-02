@@ -28,6 +28,7 @@ const LOOKS: Record<string, Look> = {
   'fortunes-edge': { title: "FORTUNE'S EDGE!", color: 0x7dff8f, hot: 0xf4ffb8, aura: { tex: FX.star, scale: [0.14, 0.3], speed: [20, 60], gravity: -30, blend: true } },
   'titans-might': { title: "TITAN'S MIGHT!", color: 0xffc23a, hot: 0xffffff, aura: { tex: FX.ember, scale: [0.9, 1.6], speed: [60, 150], gravity: -80, blend: true } },
   'treasure-sense': { title: 'TREASURE SENSE!', color: 0xffd23f, hot: 0xfff3b0, aura: { tex: FX.star, scale: [0.18, 0.38], speed: [20, 70], gravity: 30, blend: true } },
+  'spirit-barrage': { title: 'SPIRIT BARRAGE!', color: 0x6dffb4, hot: 0xe6fff2, aura: { tex: FX.spark, scale: [0.5, 0.9], speed: [60, 140], gravity: 0, blend: true } },
 };
 
 const TITLE_STYLE: Phaser.Types.GameObjects.Text.TextStyle = {
@@ -155,6 +156,7 @@ export class AbilityFx {
         this.meteorStorm(look, stage, rich);
         break;
       case 'quickening':
+      case 'spirit-barrage':
         this.quickening(look, stage, rich);
         break;
       case 'beastcall':

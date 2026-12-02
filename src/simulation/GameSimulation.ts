@@ -1,6 +1,6 @@
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import { rollTapDamage, TapLimiter } from '../combat/combat';
-import { abilityEffectAt, getAbilityDef, type AbilityEffect } from '../content/abilities';
+import { abilityEffectsAt, getAbilityDef, type AbilityEffect } from '../content/abilities';
 import { COMPANIONS, getCompanionDef, type CompanionDef } from '../content/companions';
 import { getArcadeDef, type ArcadeKind } from '../content/arcade';
 import { getPathNode, pathNodeCost } from '../content/paths';
@@ -121,7 +121,7 @@ export interface SimEvents {
   arcadeFinished: ArcadeReward;
   abilityUsed: { abilityId: string };
   abilityEnded: { abilityId: string };
-  abilityPulse: { abilityId: string; damage: Decimal };
+  abilityPulse: { abilityId: string; damage: Decimal; crit?: boolean; kind?: 'meteors' | 'autoTap' };
   abilityLevelled: { abilityId: string; level: number };
   itemFound: { item: Item; overflow: boolean };
   keyFound: { tier: number; total: number };
@@ -407,24 +407,53 @@ export class GameSimulation {
     if (ended) this.invalidate();
   }
 
-  /** Meteor Storm: a hit every `pulseSeconds` while it runs, each worth a multiple of the current tap damage. */
+  /**
+   * Timed hits while an ability runs: Meteor Storm dumps ally damage on a fixed pulse, Spirit Barrage
+   * fires real taps (crits, quests, tap stats) at its auto-tap rate without spending the player's tap budget.
+   */
   private pulseAbility(id: string, runtime: AbilityRuntime, dt: number): void {
     const def = getAbilityDef(id);
-    if (!def || !def.effects.some((effect) => effect.kind === 'meteors')) return;
+    if (!def) return;
+    const effects = abilityEffectsAt(def, runtime.level || 1);
+    const autoTap = effects.find((effect): effect is Extract<AbilityEffect, { kind: 'autoTap' }> => effect.kind === 'autoTap');
+    const meteors = effects.find((effect): effect is Extract<AbilityEffect, { kind: 'meteors' }> => effect.kind === 'meteors');
+    if (!autoTap && !meteors) return;
     const m = this.state.monster;
     if (!m || m.phase !== 'alive') return;
-    const interval = this.cfg.abilities.pulseSeconds;
     let timer = (this.abilityPulses[id] ?? 0) + dt;
+    if (autoTap) {
+      const rate = Math.max(0.5, autoTap.value * (1 + this.derive().bonuses.abilityPower));
+      const interval = 1 / rate;
+      for (let hits = 0; timer >= interval && hits < 20; hits++) {
+        timer -= interval;
+        const result = this.autoTap();
+        if (result) this.events.emit('abilityPulse', { abilityId: id, damage: result.damage, crit: result.crit, kind: 'autoTap' });
+      }
+      this.abilityPulses[id] = timer >= interval ? 0 : timer;
+      return;
+    }
+    const interval = this.cfg.abilities.pulseSeconds;
     const d = this.derive();
-    const effect = abilityEffectAt(def, runtime.level || 1);
-    const multiple = effect.kind === 'meteors' ? effect.value : 0;
+    const multiple = meteors!.value;
     for (let hits = 0; timer >= interval && hits < 10; hits++) {
       timer -= interval;
       const damage = d.guardian.tapDamage.mul(multiple).mul(1 + d.bonuses.abilityPower).floor().max(1);
       this.allyQueue = this.allyQueue.add(damage);
-      this.events.emit('abilityPulse', { abilityId: id, damage });
+      this.events.emit('abilityPulse', { abilityId: id, damage, kind: 'meteors' });
     }
     this.abilityPulses[id] = timer >= interval ? 0 : timer;
+  }
+
+  /** One ability-driven tap: same damage/crit/quest path as a player tap, without the input rate limit. */
+  private autoTap(): TapResult | null {
+    const m = this.state.monster;
+    if (!m || m.phase !== 'alive' || m.hp.lte(0)) return null;
+    const roll = rollTapDamage(this.guardianStats, this.rng);
+    const damage = this.debuffed(roll.damage, 'tap');
+    this.state.stats.taps++;
+    if (roll.crit) this.state.stats.crits++;
+    this.recordQuest('taps', 1);
+    return { ...roll, damage, killed: this.applyDamage(damage, roll.crit) };
   }
 
   private tickCompanions(dt: number): void {

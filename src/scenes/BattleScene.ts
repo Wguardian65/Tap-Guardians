@@ -209,7 +209,7 @@ export class BattleScene extends Phaser.Scene {
       ev.on('towerEnded', () => this.onRunSwapped()),
       ev.on('rebirthed', ({ stage }) => this.onRebirthed(stage)),
       ev.on('abilityUsed', ({ abilityId }) => this.onAbilityUsed(abilityId)),
-      ev.on('abilityPulse', () => this.onAbilityPulse()),
+      ev.on('abilityPulse', (pulse) => this.onAbilityPulse(pulse)),
       ev.on('bossStarted', ({ monster }) => this.onBossStarted(monster)),
       ev.on('bossFailed', ({ reason }) => this.onBossFailed(reason)),
       ev.on('stageAdvanced', (e) => this.onStageAdvanced(e.to, e.realmChanged)),
@@ -590,7 +590,13 @@ export class BattleScene extends Phaser.Scene {
     };
   }
 
-  private onAbilityPulse(): void {
+  private onAbilityPulse(pulse: { abilityId: string; crit?: boolean; kind?: 'meteors' | 'autoTap' }): void {
+    if (pulse.kind === 'autoTap' || pulse.abilityId === 'spirit-barrage') {
+      const impact = this.monster?.alive ? this.monster.randomImpactPoint() : undefined;
+      this.guardian.attack(!!pulse.crit, impact);
+      this.controller.audio.play('swing');
+      return;
+    }
     const center = this.monster?.alive ? this.monster.center() : { x: this.monsterX(), y: this.monsterGround() - 120 };
     this.abilityFx.meteor(this.abilityStage(center, []));
   }

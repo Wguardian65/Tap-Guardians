@@ -21,7 +21,7 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
   press **Fight Boss**, or until auto-challenge retries for you after 5 more defeats.
 - Spend gold on Guardian levels with **x1 / x10 / x100 / MAX**. Every 10 levels multiplies damage,
   and levels 25, 75 and 150 upgrade the sword's look.
-- Five Guardian abilities (Rally Cry, Meteor Storm, Frenzy, Treasure Sense and Titan's Might) are bought with gold in the scrolling list on the Guardian tab. Each one
+- Six Guardian abilities (Rally Cry, Meteor Storm, Spirit Barrage, Frenzy, Treasure Sense and Titan's Might) are bought with gold in the scrolling list on the Guardian tab. Each one
   unlocks at a Guardian level (5 up to 80), starts at level 1 once learned and can be raised to level 100: higher
   levels strengthen the effect, last longer and recharge faster, for a little more mana. A full mana bar pays for one cast of every ability, and it does not refill a second full cast by the time they come off cooldown. Learned abilities appear as
   buttons above the tabs. A Rebirth resets abilities along with the Guardian level.

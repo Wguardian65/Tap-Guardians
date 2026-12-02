@@ -314,6 +314,36 @@ describe('abilities', () => {
     expect(pulses).toBeLessThanOrEqual(Math.ceil(lasts / BALANCE.abilities.pulseSeconds) + 1);
   });
 
+  it('Spirit Barrage auto-taps for its duration', () => {
+    const sim = makeSim();
+    sim.state.guardianLevel = 22;
+    learn(sim, 'spirit-barrage');
+    sim.state.mana = 1000;
+    waitUntilAlive(sim);
+    const tank = sim.state.monster!;
+    tank.maxHp = new Decimal('1e40');
+    tank.hp = tank.maxHp;
+    let pulses = 0;
+    const tapsBefore = sim.state.stats.taps;
+    sim.events.on('abilityPulse', (pulse) => {
+      expect(pulse.kind).toBe('autoTap');
+      pulses++;
+    });
+    expect(sim.useAbility('spirit-barrage')).toBe(true);
+    for (let i = 0; i < 30 * 12; i++) {
+      sim.tick(1 / 30);
+      if (sim.state.monster?.phase === 'alive') sim.state.monster.hp = sim.state.monster.maxHp;
+    }
+    const stats = abilityStatsAt(getAbilityDef('spirit-barrage')!, 1);
+    const rate = abilityEffectAt(getAbilityDef('spirit-barrage')!, 1);
+    expect(rate.kind).toBe('autoTap');
+    const tapsPerSecond = rate.kind === 'autoTap' ? rate.value : 0;
+    const expected = stats.durationSeconds * tapsPerSecond;
+    expect(pulses).toBeGreaterThanOrEqual(Math.floor(expected) - 2);
+    expect(pulses).toBeLessThanOrEqual(Math.ceil(expected) + 2);
+    expect(sim.state.stats.taps - tapsBefore).toBe(pulses);
+  });
+
   it('abilities reset with a Rebirth', () => {
     const sim = makeSim();
     sim.state.guardianLevel = 5;
