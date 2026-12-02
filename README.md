@@ -48,7 +48,8 @@ at stage 101, plus more for every stage past that). The first climb to stage 100
 with the Realm Guardian as a real fight rather than a brick wall. Every Rebirth makes the next run
 faster: stronger permanent damage and gold bonuses, a later starting stage and a purse of
 starting gold, plus more skill points from the tree. A Rebirth is a hard reset: it wipes your equipment, inventory,
-fragments, chest keys and Realm Crystals as well as stage, gold, companions and abilities. You keep only your
+fragments and chest keys as well as stage, gold, companions and abilities. You keep Realm Crystals (for the Shop
+Exchange), and only your
 skill points, every skill you have unlocked, your cosmetics and your records. The tree is locked until your first Rebirth, its upgrades are expensive
 and permanent, and the strongest nodes need several Rebirths. Progress continues offline for up to
 8 hours (companions only; bosses are never fought offline).
@@ -85,8 +86,10 @@ Beyond Reality (75-50%), The Eternal Hunger (50-25%) and Oblivion (25-0%). The f
 mythic Heart of Eternity (never a random drop), the title Conqueror of Eternity, and three exclusive cosmetics that
 are never sold: the Eternity Aura (animated ring around your Guardian), the Eternity Border (animated portrait frame)
 and Oblivion's Edge (a violet slash colour). Exclusive cosmetics are worn from the Shop. The Shop sells cosmetic
-slash trails for Realm Crystals. The Lantern Festival (1 December 2026 to 10 January 2027, UTC) doubles
-the chance of special monsters and is the only time its Lantern Arc can be bought.
+slash trails for Realm Crystals, and the Realm Exchange spends crystals on useful buys — key bundles, arcade
+energy, mana refills, free chest pulls and stage skips. Crystals persist through Rebirth. The Lantern Festival
+(1 December 2026 to 10 January 2027, UTC) doubles the chance of special monsters and is the only time its
+Lantern Arc can be bought.
 
 The menu button in the top bar opens Journal, Arcade, Shop and Guilds; the bottom bar keeps the Guardian, Companions, Equipment, Skills and Tower tabs.
 Guilds and Realm Raids appear as **locked** entries because they need online accounts, which need a

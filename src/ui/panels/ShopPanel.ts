@@ -1,9 +1,11 @@
 import { EXCLUSIVE_COSMETICS, SLASH_TRAILS, type ExclusiveCosmeticDef, type SlashTrailDef } from '../../content/cosmetics';
+import { CRYSTAL_OFFERS, type CrystalOfferDef } from '../../content/crystalShop';
+import { CHEST_TIERS } from '../../content/chests';
 import { activeSeason, nextSeason, SEASONS, type SeasonDef } from '../../content/seasons';
 import { TOWER_FLOORS, getTowerModeDef } from '../../content/tower';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
-import { h, setClass, setText, type El } from '../dom';
+import { h, icon, setClass, setText, type El } from '../dom';
 
 const DAY_MS = 86_400_000;
 
@@ -20,6 +22,12 @@ interface ExclusiveRefs {
   action: HTMLButtonElement;
 }
 
+interface OfferRefs {
+  root: El;
+  price: El;
+  buy: HTMLButtonElement;
+}
+
 function hex(color: number): string {
   return `#${color.toString(16).padStart(6, '0')}`;
 }
@@ -30,12 +38,13 @@ function seasonFor(id: string | null): SeasonDef | undefined {
 
 const EXCLUSIVE_SOURCE = `${getTowerModeDef('hard')?.name ?? 'the Hard Tower'}, floor ${TOWER_FLOORS}`;
 
-/** Cosmetic slash trails bought with Realm Crystals, plus finale rewards. Nothing sold here changes combat numbers. */
+/** Realm Exchange (useful crystal spends) plus cosmetic Looks. */
 export class ShopPanel {
   readonly el: El;
   private controller: GameController;
   private crystals: El;
   private season: El;
+  private offerRows = new Map<string, OfferRefs>();
   private rows = new Map<string, TrailRefs>();
   private exclusiveRows = new Map<string, ExclusiveRefs>();
 
@@ -43,6 +52,14 @@ export class ShopPanel {
     this.controller = controller;
     this.crystals = h('p', { class: 'collection-count', 'data-testid': 'crystal-balance' });
     this.season = h('div', { class: 'season-banner', 'data-testid': 'season-banner' });
+
+    const exchange = h('div', { class: 'trail-list', 'data-testid': 'crystal-exchange' });
+    for (const def of CRYSTAL_OFFERS) {
+      const refs = this.makeOfferRow(def);
+      this.offerRows.set(def.id, refs);
+      exchange.append(refs.root);
+    }
+
     const list = h('div', { class: 'trail-list', 'data-testid': 'trail-list' });
     for (const def of SLASH_TRAILS) {
       const refs = this.makeRow(def);
@@ -57,16 +74,40 @@ export class ShopPanel {
     }
     this.el = h('div', { class: 'shop-panel', 'data-testid': 'shop-panel' }, [
       h('p', { class: 'panel-intro' }, [
-        "Cosmetics only. Trails change how your Guardian's slash looks. Nothing here changes damage, and no real money is taken.",
+        'Spend Realm Crystals in the Exchange for keys, arcade energy, mana, loot and stage skips. Looks are cosmetics only — no combat numbers. No real money is taken.',
       ]),
       this.crystals,
       this.season,
-      h('h3', { class: 'shop-heading' }, ['Slash trails']),
+      h('h3', { class: 'shop-heading' }, ['Realm Exchange']),
+      h('p', { class: 'panel-intro' }, ['Crystals persist through Rebirth. These are the spends that keep them useful every run.']),
+      exchange,
+      h('h3', { class: 'shop-heading' }, ['Looks']),
+      h('p', { class: 'panel-intro' }, ["Slash trails change how your Guardian's attack looks. Optional, not the main sink."]),
       list,
       h('h3', { class: 'shop-heading' }, ['Exclusive']),
       h('p', { class: 'panel-intro' }, [`Earned on the first clear of ${EXCLUSIVE_SOURCE}. Never sold.`]),
       exclusive,
     ]);
+  }
+
+  private makeOfferRow(def: CrystalOfferDef): OfferRefs {
+    const price = h('span', { class: 'trail-price', 'data-testid': `offer-price-${def.id}` });
+    const buy = h('button', { class: 'companion-action', type: 'button', 'data-testid': `buy-offer-${def.id}` }, ['Buy']) as HTMLButtonElement;
+    buy.addEventListener('click', () => {
+      this.controller.buyCrystalOffer(def.id);
+      this.update();
+    });
+    const badge = h('span', { class: 'trail-swatch offer-swatch', 'aria-hidden': 'true' }, [icon('crystal', 'icon')]);
+    const root = h('article', { class: 'companion-card trail-card', 'data-offer': def.id }, [
+      badge,
+      h('div', { class: 'companion-body' }, [
+        h('div', { class: 'companion-head' }, [h('h3', {}, [def.name])]),
+        h('p', { class: 'companion-lore' }, [def.description]),
+        h('div', { class: 'task-meta' }, [price]),
+      ]),
+      h('div', { class: 'trail-actions' }, [buy]),
+    ]);
+    return { root, price, buy };
   }
 
   private makeRow(def: SlashTrailDef): TrailRefs {
@@ -133,6 +174,26 @@ export class ShopPanel {
 
     setText(this.crystals, `Realm Crystals: ${formatNumber(state.realmCrystals)}`);
     this.updateSeason(now, live);
+
+    for (const def of CRYSTAL_OFFERS) {
+      const refs = this.offerRows.get(def.id);
+      if (!refs) continue;
+      const lock = c.sim.crystalOfferLockReason(def.id);
+      const detail =
+        def.kind === 'keys' && def.keyTier !== undefined
+          ? `${def.keyCount ?? 1}× ${CHEST_TIERS[def.keyTier]?.keyName ?? 'Key'}`
+          : def.kind === 'stageSkip'
+            ? `Skip ${def.stages} stages`
+            : def.kind === 'arcadeEnergy'
+              ? 'Full energy'
+              : def.kind === 'mana'
+                ? 'Full mana'
+                : '1 chest pull';
+      if (lock) setText(refs.price, `${def.cost} crystals · ${lock}`);
+      else setText(refs.price, `${def.cost} crystals · ${detail}`);
+      setText(refs.buy, `Buy · ${def.cost}`);
+      refs.buy.disabled = lock !== null;
+    }
 
     for (const def of SLASH_TRAILS) {
       const refs = this.rows.get(def.id);

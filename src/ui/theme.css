@@ -121,6 +121,18 @@
   display: block;
 }
 
+.offer-swatch {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 40% 30%, rgba(127, 231, 255, 0.35), rgba(12, 40, 58, 0.9));
+}
+
+.offer-swatch .icon {
+  width: 1.4em;
+  height: 1.4em;
+  color: #9ef0ff;
+}
+
 .pill-value {
   font-size: 1em;
 }

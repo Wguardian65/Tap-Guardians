@@ -44,7 +44,7 @@ describe('rebirth', () => {
     expect(sim.state.highestStage).toBe(BALANCE.rebirth.stage + 1);
   });
 
-  it('wipes everything owned and keeps only skill points, skills, cosmetics and records', () => {
+  it('wipes run progress but keeps skill points, skills, crystals, cosmetics and records', () => {
     const sim = atRebirthStage({
       fragments: new Decimal(500),
       realmCrystals: new Decimal(77),
@@ -70,7 +70,7 @@ describe('rebirth', () => {
     expect(s.nextItemUid).toBe(1);
     expect(s.fragments.eq(0)).toBe(true);
     expect(s.keys.every((k) => k === 0)).toBe(true);
-    expect(s.realmCrystals.eq(0)).toBe(true);
+    expect(s.realmCrystals.eq(77)).toBe(true);
 
     expect(s.skillPointsEarned).toBe(12 + preview.skillPoints);
     expect(s.paths).toEqual({ 'vanguard-0': 1 });

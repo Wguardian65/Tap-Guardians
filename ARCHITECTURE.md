@@ -171,5 +171,7 @@ phones.
   multiplies the special chance by the active season's multiplier, which reads the injected clock.
   `src/content/cosmetics.ts` defines slash trails. `buySlashTrail` and `equipSlashTrail` live in the
   simulation, and the Guardian's slash colour is read from `cosmetics.equippedTrail` on each hit.
+  `src/content/crystalShop.ts` defines Realm Exchange offers. `buyCrystalOffer` spends crystals on
+  keys, arcade energy, mana, loot and stage skips; crystals persist across rebirth.
 - **Equipment, relics, paths and rebirth** contribute to `BonusSources`, which
   `computeBonuses` and `computeModifiers` turn into `StatModifiers`.

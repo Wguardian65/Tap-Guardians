@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.47.0] — 2026-12-02 — Realm Exchange
+
+### Added
+
+- Realm Exchange in the Shop: spend Realm Crystals on arcade energy, mana, key bundles, a free chest pull, and stage skips.
+- Crystals persist through Rebirth so the Exchange stays useful across runs.
+
+### Changed
+
+- Slash trails remain optional Looks; they are no longer the main crystal sink.
+- Rebirth copy and the crystal HUD tip now say crystals are kept and spent in the Exchange.
+
 ## [0.46.0] — 2026-12-01 — Equipment paper doll
 
 ### Added

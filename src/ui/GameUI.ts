@@ -223,7 +223,7 @@ export class GameUI implements UiBridge {
     r.goldIcon = icon('gold', 'icon icon--currency');
     r.goldPill = h('div', { class: 'pill pill--gold', title: 'Gold' }, [r.goldIcon, r.gold]);
     r.crystals = h('span', { class: 'pill-value', 'data-testid': 'crystals' });
-    const crystalPill = h('div', { class: 'pill pill--crystal', title: 'Realm Crystals: earned from quests, achievements, the Tower, arcade runs and Realm Guardians. Spend them on slash trails in the Shop.' }, [
+    const crystalPill = h('div', { class: 'pill pill--crystal', title: 'Realm Crystals: earned from quests, achievements, the Tower, arcade runs and Realm Guardians. Spend them in the Shop Exchange (keys, energy, skips). They persist through Rebirth.' }, [
       icon('crystal', 'icon icon--currency'),
       r.crystals,
     ]);
@@ -624,12 +624,17 @@ export class GameUI implements UiBridge {
       this.toast(`Defeat the Realm Guardian on stage ${BALANCE.rebirth.stage} to Rebirth.`, 'info');
       return;
     }
-    const kept = ['Your skill points and every Rebirth skill you have unlocked', 'All cosmetics you have earned', 'Your best stage, titles, achievements and records'];
+    const kept = [
+      'Your skill points and every Rebirth skill you have unlocked',
+      'Realm Crystals (spend them in the Shop Exchange)',
+      'All cosmetics you have earned',
+      'Your best stage, titles, achievements and records',
+    ];
     const reset = [
       'Your stage, gold, Guardian level and companions',
       'Learned abilities and their levels, plus mana',
       'All equipment, your inventory and fragments',
-      'Chest keys and Realm Crystals',
+      'Chest keys',
     ];
     const gains = [
       `+${preview.skillPoints} skill points for the Rebirth skill tree (more the higher your stage)`,

@@ -216,6 +216,12 @@ export class GameController {
     return bought;
   }
 
+  buyCrystalOffer(id: string): boolean {
+    const bought = this.sim.buyCrystalOffer(id);
+    this.audio.play(bought ? 'upgrade' : 'denied');
+    return bought;
+  }
+
   equipSlashTrail(id: string): boolean {
     const equipped = this.sim.equipSlashTrail(id);
     this.audio.play(equipped ? 'ui' : 'denied');

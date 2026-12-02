@@ -10,6 +10,7 @@ import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type Ques
 import { RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
 import { getCharacter } from '../content/characters';
 import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
+import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
 import { activeSeason } from '../content/seasons';
 import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, type TowerBossAbility, type TowerMode } from '../content/tower';
 import { getMonsterDef } from '../content/monsters';
@@ -128,6 +129,7 @@ export interface SimEvents {
   itemFound: { item: Item; overflow: boolean };
   keyFound: { tier: number; total: number };
   chestOpened: { tier: number; items: Item[] };
+  crystalPurchased: { offerId: string; cost: number };
   /** Equipment or inventory changed; UI panels re-render from state. */
   loadoutChanged: Record<string, never>;
   /** Fired after any change the save system should checkpoint (purchases, stage clears, boss results). */
@@ -1057,7 +1059,7 @@ export class GameSimulation {
 
   /**
    * Resets the run for skill points. Everything owned is lost (inventory, equipment, fragments,
-   * keys, Realm Crystals). Only skill points, the skill tree, cosmetics and records survive.
+   * keys). Skill points, the skill tree, Realm Crystals, cosmetics and records survive.
    */
   rebirth(): boolean {
     const preview = this.rebirthPreview();
@@ -1079,7 +1081,7 @@ export class GameSimulation {
     s.nextItemUid = 1;
     s.fragments = ZERO;
     s.keys = s.keys.map(() => 0);
-    s.realmCrystals = ZERO;
+    // Realm Crystals persist — they are the Realm Exchange currency across rebirths.
     s.monster = null;
     s.boss = { active: false, timeLeft: 0, duration: 0 };
     this.companionTimers = {};
@@ -1529,6 +1531,90 @@ export class GameSimulation {
     s.cosmetics.owned.push(id);
     this.events.emit('checkpoint', { reason: 'cosmetic' });
     return true;
+  }
+
+  /** Why a Realm Exchange offer cannot be bought right now, or null if it can. */
+  crystalOfferLockReason(id: string): string | null {
+    const def = getCrystalOffer(id);
+    if (!def) return 'Unknown offer.';
+    if (this.state.realmCrystals.lt(def.cost)) return 'Not enough Realm Crystals.';
+    if (def.kind === 'stageSkip') {
+      if (this.state.tower) return 'Leave the Tower first.';
+      const m = this.state.monster;
+      if (m?.isBoss && m.phase !== 'dying') return 'Finish or retreat from the boss first.';
+    }
+    if (def.kind === 'loot') {
+      const room = this.cfg.equipment.inventoryCap - this.state.inventory.length;
+      if (room < (def.lootCount ?? 1)) return 'Inventory is full.';
+    }
+    if (def.kind === 'arcadeEnergy' && this.state.arcade.energy >= this.cfg.arcade.maxEnergy) return 'Arcade energy is already full.';
+    if (def.kind === 'mana' && this.state.mana >= this.derive().maxMana) return 'Mana is already full.';
+    return null;
+  }
+
+  buyCrystalOffer(id: string): boolean {
+    const def = getCrystalOffer(id);
+    if (!def || this.crystalOfferLockReason(id)) return false;
+    const s = this.state;
+    s.realmCrystals = s.realmCrystals.sub(def.cost);
+    this.applyCrystalOffer(def);
+    this.events.emit('crystalPurchased', { offerId: def.id, cost: def.cost });
+    this.events.emit('checkpoint', { reason: 'crystalShop' });
+    return true;
+  }
+
+  private applyCrystalOffer(def: CrystalOfferDef): void {
+    const s = this.state;
+    switch (def.kind) {
+      case 'arcadeEnergy':
+        s.arcade.energy = this.cfg.arcade.maxEnergy;
+        break;
+      case 'mana':
+        s.mana = this.derive().maxMana;
+        break;
+      case 'keys': {
+        const tier = def.keyTier ?? 0;
+        const count = def.keyCount ?? 1;
+        s.keys[tier] = (s.keys[tier] ?? 0) + count;
+        this.events.emit('keyFound', { tier, total: s.keys[tier] });
+        break;
+      }
+      case 'loot': {
+        const tier = def.lootTier ?? 0;
+        const count = def.lootCount ?? 1;
+        const chest = CHEST_TIERS[tier];
+        if (!chest) break;
+        const items: Item[] = [];
+        const itemStage = Math.max(1, s.highestStage);
+        for (let i = 0; i < count; i++) {
+          if (s.inventory.length >= this.cfg.equipment.inventoryCap) break;
+          const item = createItem({ uid: s.nextItemUid++, stage: itemStage, rarity: rollChestRarity(this.rng, chest) }, this.rng);
+          s.inventory.push(item);
+          items.push(item);
+          s.stats.itemsFound++;
+          s.stats.chestsOpened++;
+          if (item.rarity >= 2) s.stats.rareFinds++;
+          if (item.rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
+          this.events.emit('itemFound', { item, overflow: false });
+        }
+        if (items.length) {
+          this.events.emit('chestOpened', { tier, items });
+          this.events.emit('loadoutChanged', {});
+        }
+        break;
+      }
+      case 'stageSkip': {
+        const steps = Math.max(1, def.stages ?? 1);
+        const m = s.monster;
+        if (m && m.phase !== 'dying') {
+          this.events.emit('monsterDespawned', { monster: m, reason: 'replaced' });
+          s.monster = null;
+        }
+        for (let i = 0; i < steps; i++) this.advanceStage();
+        if (!s.monster) this.spawnNext();
+        break;
+      }
+    }
   }
 
   chooseCharacter(id: string): boolean {
