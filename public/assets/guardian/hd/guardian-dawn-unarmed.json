@@ -19,14 +19,94 @@
     "w": 318,
     "h": 499
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 533,
+    "y": 7,
+    "w": 470,
+    "h": 499
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 470,
+    "h": 499
+   },
+   "sourceSize": {
+    "w": 470,
+    "h": 499
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1046,
+    "y": 6,
+    "w": 468,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 468,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 468,
+    "h": 500
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 13,
+    "y": 518,
+    "w": 485,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 485,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 485,
+    "h": 500
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 547,
+    "y": 519,
+    "w": 442,
+    "h": 499
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 442,
+    "h": 499
+   },
+   "sourceSize": {
+    "w": 442,
+    "h": 499
+   }
   }
  },
  "meta": {
   "image": "guardian-dawn-unarmed.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }

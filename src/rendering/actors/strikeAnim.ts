@@ -137,81 +137,84 @@ export const COMPANION_STRIKES: Record<CompanionStrike, MotionAnim> = {
  * The Guardian's attacks. Successive taps cycle through the variants so a long fight never repeats one swing.
  * Forward (`dx`) is remapped toward the monster (up the battlefield) by GuardianActor.
  */
-/** Shared painted swing frames: windup → strike → impact → recover → idle. */
+/**
+ * Painted swing frames with longer readable holds on strike/impact.
+ * Timeline: windup → strike (fire) → impact hold → recover → idle.
+ */
 const swingFrames = (ms: number, motion: MotionKey[]): MotionAnim => ({
   ms,
   keys: [
     { t: 0, to: {}, frame: 'atk_windup' },
     ...motion,
-    { t: 0.88, to: { ...REST_MOTION }, ease: 'out', frame: 'atk_recover' },
+    { t: 0.82, to: { ...REST_MOTION }, ease: 'out', frame: 'atk_recover' },
     { t: 1, to: { ...REST_MOTION }, ease: 'back', frame: 'body' },
   ],
 });
 
 export const GUARDIAN_STRIKES: Record<AttackStyle, MotionAnim[]> = {
   axe: [
-    swingFrames(420, [
-      { t: 0.22, to: { lean: -0.06, stretch: 0.04, dx: -10, dy: -4, rot: -0.12, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
-      { t: 0.4, to: { lean: 0.1, stretch: -0.04, dx: 22, dy: -28, rot: 0.16, whip: 0.05 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
-      { t: 0.58, to: { lean: 0.06, stretch: -0.02, dx: 14, dy: -10, rot: 0.08, whip: 0.03 }, ease: 'out', trail: true, frame: 'atk_impact' },
+    swingFrames(480, [
+      { t: 0.2, to: { lean: -0.06, stretch: 0.04, dx: -10, dy: -4, rot: -0.12, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
+      { t: 0.36, to: { lean: 0.1, stretch: -0.04, dx: 22, dy: -28, rot: 0.16, whip: 0.05 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
+      { t: 0.55, to: { lean: 0.06, stretch: -0.02, dx: 14, dy: -10, rot: 0.08, whip: 0.03 }, ease: 'out', trail: true, frame: 'atk_impact' },
     ]),
-    swingFrames(440, [
-      { t: 0.2, to: { lean: -0.05, stretch: -0.05, dx: -8, dy: 4, rot: -0.08, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
-      { t: 0.4, to: { lean: 0.08, stretch: 0.05, dx: 14, dy: -36, rot: 0.12, whip: 0.05 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
-      { t: 0.6, to: { lean: 0.04, stretch: 0.02, dx: 8, dy: -16, rot: 0.06, whip: 0.03 }, ease: 'out', trail: true, frame: 'atk_impact' },
+    swingFrames(500, [
+      { t: 0.18, to: { lean: -0.05, stretch: -0.05, dx: -8, dy: 4, rot: -0.08, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
+      { t: 0.36, to: { lean: 0.08, stretch: 0.05, dx: 14, dy: -36, rot: 0.12, whip: 0.05 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
+      { t: 0.56, to: { lean: 0.04, stretch: 0.02, dx: 8, dy: -16, rot: 0.06, whip: 0.03 }, ease: 'out', trail: true, frame: 'atk_impact' },
     ]),
-    swingFrames(400, [
-      { t: 0.2, to: { lean: -0.05, stretch: -0.03, dx: -12, dy: 2, rot: 0.08, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
-      { t: 0.38, to: { lean: 0.08, stretch: 0.03, dx: 26, dy: -18, rot: -0.12, whip: 0.05 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
-      { t: 0.56, to: { lean: 0.04, dx: 16, dy: -6, rot: -0.06, whip: 0.02 }, ease: 'out', trail: true, frame: 'atk_impact' },
+    swingFrames(460, [
+      { t: 0.18, to: { lean: -0.05, stretch: -0.03, dx: -12, dy: 2, rot: 0.08, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
+      { t: 0.34, to: { lean: 0.08, stretch: 0.03, dx: 26, dy: -18, rot: -0.12, whip: 0.05 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
+      { t: 0.54, to: { lean: 0.04, dx: 16, dy: -6, rot: -0.06, whip: 0.02 }, ease: 'out', trail: true, frame: 'atk_impact' },
     ]),
   ],
   spear: [
-    swingFrames(380, [
-      { t: 0.22, to: { lean: -0.05, stretch: -0.04, dx: -16, dy: 2, rot: -0.08, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
-      { t: 0.4, to: { lean: 0.1, stretch: 0.05, dx: 36, dy: -20, rot: 0.08, whip: 0.04 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
-      { t: 0.58, to: { lean: 0.05, stretch: 0.02, dx: 24, dy: -8, rot: 0.04, whip: 0.02 }, ease: 'out', trail: true, frame: 'atk_impact' },
+    swingFrames(440, [
+      { t: 0.2, to: { lean: -0.05, stretch: -0.04, dx: -16, dy: 2, rot: -0.08, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
+      { t: 0.36, to: { lean: 0.1, stretch: 0.05, dx: 36, dy: -20, rot: 0.08, whip: 0.04 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
+      { t: 0.55, to: { lean: 0.05, stretch: 0.02, dx: 24, dy: -8, rot: 0.04, whip: 0.02 }, ease: 'out', trail: true, frame: 'atk_impact' },
     ]),
-    swingFrames(400, [
-      { t: 0.22, to: { lean: -0.04, stretch: -0.05, dx: -10, dy: 4, rot: -0.05, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
-      { t: 0.4, to: { lean: 0.08, stretch: 0.06, dx: 14, dy: -28, rot: 0.06, whip: 0.04 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
-      { t: 0.6, to: { lean: 0.04, stretch: 0.02, dx: 8, dy: -12, rot: 0.03 }, ease: 'out', trail: true, frame: 'atk_impact' },
+    swingFrames(460, [
+      { t: 0.2, to: { lean: -0.04, stretch: -0.05, dx: -10, dy: 4, rot: -0.05, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
+      { t: 0.36, to: { lean: 0.08, stretch: 0.06, dx: 14, dy: -28, rot: 0.06, whip: 0.04 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
+      { t: 0.56, to: { lean: 0.04, stretch: 0.02, dx: 8, dy: -12, rot: 0.03 }, ease: 'out', trail: true, frame: 'atk_impact' },
     ]),
   ],
   daggers: [
-    swingFrames(320, [
-      { t: 0.18, to: { lean: -0.04, stretch: -0.05, dx: -8, rot: -0.1, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
-      { t: 0.36, to: { lean: 0.08, dx: 22, dy: -10, rot: 0.1, whip: 0.04 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
-      { t: 0.54, to: { lean: 0.04, dx: 14, dy: -4, rot: 0.05, whip: 0.02 }, ease: 'out', trail: true, frame: 'atk_impact' },
+    swingFrames(360, [
+      { t: 0.16, to: { lean: -0.04, stretch: -0.05, dx: -8, rot: -0.1, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
+      { t: 0.32, to: { lean: 0.08, dx: 22, dy: -10, rot: 0.1, whip: 0.04 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
+      { t: 0.5, to: { lean: 0.04, dx: 14, dy: -4, rot: 0.05, whip: 0.02 }, ease: 'out', trail: true, frame: 'atk_impact' },
     ]),
-    swingFrames(300, [
-      { t: 0.18, to: { lean: -0.03, stretch: -0.05, dx: -4, rot: 0.1, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
-      { t: 0.36, to: { lean: 0.07, dx: 20, dy: -10, rot: -0.1, whip: 0.04 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
-      { t: 0.54, to: { lean: 0.03, dx: 12, dy: -4, rot: -0.05, whip: 0.02 }, ease: 'out', trail: true, frame: 'atk_impact' },
+    swingFrames(340, [
+      { t: 0.16, to: { lean: -0.03, stretch: -0.05, dx: -4, rot: 0.1, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
+      { t: 0.32, to: { lean: 0.07, dx: 20, dy: -10, rot: -0.1, whip: 0.04 }, ease: 'in', fire: true, trail: true, frame: 'atk_strike' },
+      { t: 0.5, to: { lean: 0.03, dx: 12, dy: -4, rot: -0.05, whip: 0.02 }, ease: 'out', trail: true, frame: 'atk_impact' },
     ]),
   ],
   staff: [
-    swingFrames(460, [
-      { t: 0.26, to: { lean: -0.05, stretch: 0.06, dx: -8, dy: -12, rot: -0.06, whip: 0.04 }, ease: 'out', frame: 'atk_windup' },
-      { t: 0.46, to: { lean: 0.08, dx: 14, dy: -10, rot: 0.08, whip: 0.06 }, ease: 'in', fire: true, frame: 'atk_strike' },
-      { t: 0.66, to: { lean: 0.04, stretch: 0.02, dx: 6, dy: -4, whip: 0.03 }, ease: 'out', frame: 'atk_impact' },
+    swingFrames(520, [
+      { t: 0.24, to: { lean: -0.05, stretch: 0.06, dx: -8, dy: -12, rot: -0.06, whip: 0.04 }, ease: 'out', frame: 'atk_windup' },
+      { t: 0.42, to: { lean: 0.08, dx: 14, dy: -10, rot: 0.08, whip: 0.06 }, ease: 'in', fire: true, frame: 'atk_strike' },
+      { t: 0.62, to: { lean: 0.04, stretch: 0.02, dx: 6, dy: -4, whip: 0.03 }, ease: 'out', frame: 'atk_impact' },
     ]),
-    swingFrames(480, [
-      { t: 0.28, to: { lean: -0.04, stretch: 0.08, dy: -18, rot: -0.04, whip: 0.05 }, ease: 'out', frame: 'atk_windup' },
-      { t: 0.48, to: { lean: 0.06, stretch: -0.02, dx: 8, dy: -6, rot: 0.06, whip: 0.08 }, ease: 'in', fire: true, frame: 'atk_strike' },
-      { t: 0.68, to: { lean: 0.03, stretch: 0.01, dy: -2, whip: 0.03 }, ease: 'out', frame: 'atk_impact' },
+    swingFrames(540, [
+      { t: 0.26, to: { lean: -0.04, stretch: 0.08, dy: -18, rot: -0.04, whip: 0.05 }, ease: 'out', frame: 'atk_windup' },
+      { t: 0.44, to: { lean: 0.06, stretch: -0.02, dx: 8, dy: -6, rot: 0.06, whip: 0.08 }, ease: 'in', fire: true, frame: 'atk_strike' },
+      { t: 0.64, to: { lean: 0.03, stretch: 0.01, dy: -2, whip: 0.03 }, ease: 'out', frame: 'atk_impact' },
     ]),
   ],
   bow: [
-    swingFrames(400, [
-      { t: 0.28, to: { lean: -0.06, stretch: 0.02, dx: -12, rot: -0.05, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
-      { t: 0.44, to: { lean: 0.06, dx: 8, dy: -4, rot: 0.04, whip: 0.03 }, ease: 'in', fire: true, frame: 'atk_strike' },
-      { t: 0.66, to: { lean: 0.02, dx: -6, whip: 0.02 }, ease: 'out', frame: 'atk_impact' },
+    swingFrames(460, [
+      { t: 0.26, to: { lean: -0.06, stretch: 0.02, dx: -12, rot: -0.05, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
+      { t: 0.4, to: { lean: 0.06, dx: 8, dy: -4, rot: 0.04, whip: 0.03 }, ease: 'in', fire: true, frame: 'atk_strike' },
+      { t: 0.62, to: { lean: 0.02, dx: -6, whip: 0.02 }, ease: 'out', frame: 'atk_impact' },
     ]),
-    swingFrames(420, [
-      { t: 0.28, to: { lean: -0.04, stretch: -0.05, dx: -8, dy: 4, rot: -0.04, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
-      { t: 0.46, to: { lean: 0.05, stretch: -0.02, dx: 5, dy: 2, rot: 0.04, whip: 0.03 }, ease: 'in', fire: true, frame: 'atk_strike' },
-      { t: 0.68, to: { lean: 0.02, dx: -6, whip: 0.02 }, ease: 'out', frame: 'atk_impact' },
+    swingFrames(480, [
+      { t: 0.26, to: { lean: -0.04, stretch: -0.05, dx: -8, dy: 4, rot: -0.04, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
+      { t: 0.42, to: { lean: 0.05, stretch: -0.02, dx: 5, dy: 2, rot: 0.04, whip: 0.03 }, ease: 'in', fire: true, frame: 'atk_strike' },
+      { t: 0.64, to: { lean: 0.02, dx: -6, whip: 0.02 }, ease: 'out', frame: 'atk_impact' },
     ]),
   ],
 };

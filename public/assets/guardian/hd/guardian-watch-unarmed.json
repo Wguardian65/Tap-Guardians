@@ -19,14 +19,94 @@
     "w": 330,
     "h": 500
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 553,
+    "y": 6,
+    "w": 430,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 430,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 430,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1055,
+    "y": 6,
+    "w": 450,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 450,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 450,
+    "h": 500
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 14,
+    "y": 518,
+    "w": 484,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 484,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 484,
+    "h": 500
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 543,
+    "y": 519,
+    "w": 450,
+    "h": 499
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 450,
+    "h": 499
+   },
+   "sourceSize": {
+    "w": 450,
+    "h": 499
+   }
   }
  },
  "meta": {
   "image": "guardian-watch-unarmed.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }
