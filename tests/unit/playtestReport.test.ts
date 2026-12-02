@@ -12,13 +12,11 @@ import { COMPANIONS } from '../../src/content/companions';
 import { CHEST_TIERS } from '../../src/content/chests';
 import { SLASH_TRAILS } from '../../src/content/cosmetics';
 import { PATH_NODES, pathNodeCost } from '../../src/content/paths';
-import { Decimal } from '../../src/core/bignum';
 import { createRng } from '../../src/core/rng';
 import { monsterHp, bossHp } from '../../src/economy/formulas';
 import { GameSimulation } from '../../src/simulation/GameSimulation';
 import { itemScore } from '../../src/systems/equipment';
 import { companionDps, companionRecruitCost, companionUpgradeCost } from '../../src/systems/companions';
-import { TOWER_FLOORS } from '../../src/content/tower';
 
 const OFF_SEASON = Date.parse('2026-06-01T12:00:00Z');
 const STEP = 0.1;
