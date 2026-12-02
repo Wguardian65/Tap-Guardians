@@ -6,6 +6,7 @@ import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import { drawGuardianDoll, loadoutFromEquipped } from '../../rendering/art/guardianArt';
 import { ensureGearHdImages } from '../../rendering/art/gearHd';
+import { gearThumb } from '../gearThumb';
 import { ensureGuardianHdImage } from '../../rendering/art/guardianHd';
 import { itemName, itemScore, sellValue } from '../../systems/equipment';
 import type { Item, ItemStat } from '../../simulation/state';
@@ -349,6 +350,7 @@ export class EquipmentPanel {
           }
         }
         return h('li', { class: 'item', style: `--rarity: ${rarity.color}`, 'data-testid': `item-${item.uid}` }, [
+          gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--inventory', rarityColor: rarity.color }),
           h('div', { class: 'item-main' }, [
             h('div', { class: 'item-head' }, [
               h('span', { class: 'item-name' }, [itemName(item)]),

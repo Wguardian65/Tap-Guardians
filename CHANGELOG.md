@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.54.0] — 2026-12-02 — Unique gear art pipeline
+
+### Added
+
+- Inventory and Vault set previews show gear thumbnails (painted PNG when available).
+- First three Vault sets painted as unique PNGs: Hollow Sun, Tideglass Reliquary, Bloodglass Covenant (all five pieces each).
+
 ## [0.53.0] — 2026-12-02 — Painted Relic Vault
 
 ### Changed

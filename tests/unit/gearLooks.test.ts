@@ -38,9 +38,10 @@ describe('gear looks', () => {
   it('only marks shipped PNG bases as painted HD gear', () => {
     expect(PAINTED_GEAR_IDS.length).toBeGreaterThan(10);
     for (const id of PAINTED_GEAR_IDS) expect(hasPaintedGear(id)).toBe(true);
-    for (const base of ITEM_BASES.filter((b) => b.lootbox)) {
-      expect(hasPaintedGear(base.id), base.id).toBe(false);
-      expect(gearTexture(base.id)).toBeTruthy();
+    for (const base of ITEM_BASES) {
+      expect(gearTexture(base.id), base.id).toBeTruthy();
+      if (!hasPaintedGear(base.id)) continue;
+      expect(PAINTED_GEAR_IDS.includes(base.id as (typeof PAINTED_GEAR_IDS)[number]), base.id).toBe(true);
     }
   });
 

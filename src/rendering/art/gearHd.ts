@@ -1,26 +1,34 @@
 import type { Slot } from '../../content/equipment';
 
 /** Canvas sizes for painted gear (match exported PNGs). */
-export const GEAR_HD_SIZE: Record<Exclude<Slot, 'attackEffect'>, { w: number; h: number }> = {
+export const GEAR_HD_SIZE: Record<Slot, { w: number; h: number }> = {
   weapon: { w: 180, h: 512 },
   helmet: { w: 256, h: 256 },
   armor: { w: 320, h: 360 },
   aura: { w: 384, h: 384 },
+  attackEffect: { w: 128, h: 128 },
 };
 
 /**
- * Only bases that have a real PNG under `public/assets/guardian/hd/gear/`.
- * Vault / lootbox pieces are procedural — do not list them here or Phaser will 404.
+ * Bases with a real PNG under `public/assets/guardian/hd/gear/`.
+ * Add every new painted piece here or Phaser / inventory thumbs will 404.
  */
 export const PAINTED_GEAR_IDS = [
+  'abyssal-glaive',
   'ancient-plate',
+  'corona-circlet',
+  'corona-slash',
+  'covenant-edge',
+  'crimson-glass-aura',
   'dawn-blade',
   'dawn-helm',
   'dawn-plate',
+  'eclipse-brand',
   'ember-aura',
   'ember-brand',
   'ember-crown',
   'ember-cuirass',
+  'foamwake-trail',
   'frost-halo',
   'gilded-nimbus',
   'greatsword',
@@ -29,10 +37,18 @@ export const PAINTED_GEAR_IDS = [
   'moon-circlet',
   'moon-mantle',
   'moon-saber',
+  'pearl-diadem',
+  'relic-cuirass',
+  'reliquary-halo',
+  'sanctum-slash',
   'shardedge',
+  'solar-wake',
+  'stained-mitre',
   'star-edge',
   'star-halo',
   'thronebreaker-crown',
+  'tideglass-mail',
+  'umbra-plate',
   'visor',
   'war-glaive',
   'watch-mail',

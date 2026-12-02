@@ -27,10 +27,6 @@ export function gearTexture(baseId: string): TextureDef | null {
   if (!look) return null;
   const key = gearTextureKey(baseId);
 
-  if (look.slot === 'attackEffect') {
-    return { key, w: 128, h: 128, draw: (ctx) => drawTrailIcon(ctx, look) };
-  }
-
   // Painted HD gear when available (Phaser may also preload the same key as an image).
   if (hasPaintedGear(baseId)) {
     const size = GEAR_HD_SIZE[look.slot];
@@ -45,6 +41,10 @@ export function gearTexture(baseId: string): TextureDef | null {
           return;
         }
         // Procedural stand-in while the PNG loads.
+        if (look.slot === 'attackEffect') {
+          drawTrailIcon(ctx, look);
+          return;
+        }
         ctx.save();
         const pw = look.slot === 'weapon' ? WEAPON_TEX_W : look.slot === 'helmet' ? HELM_TEX_W : look.slot === 'armor' ? ARMOR_TEX_W : AURA_TEX_W;
         const ph = look.slot === 'weapon' ? WEAPON_TEX_H : look.slot === 'helmet' ? HELM_TEX_H : look.slot === 'armor' ? ARMOR_TEX_H : AURA_TEX_H;
@@ -56,6 +56,10 @@ export function gearTexture(baseId: string): TextureDef | null {
         ctx.restore();
       },
     };
+  }
+
+  if (look.slot === 'attackEffect') {
+    return { key, w: 128, h: 128, draw: (ctx) => drawTrailIcon(ctx, look) };
   }
 
   switch (look.slot) {

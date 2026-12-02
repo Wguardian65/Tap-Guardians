@@ -1,13 +1,13 @@
-import { RARITIES, RARITY_INDEX, SLOT_INFO, getItemBase, getSetDef } from '../content/equipment';
+import { RARITIES, RARITY_INDEX, getItemBase, getSetDef } from '../content/equipment';
 import { getGearLook } from '../content/gearLooks';
 import { VAULT_PACKS, VAULT_SET_SPECS, type VaultSpinCount } from '../content/vaultCatalog';
 import { formatBonus, STAT_INFO } from '../content/stats';
 import { formatNumber } from '../core/format';
 import type { GameController } from '../game/GameController';
-import { gearHdUrl, hasPaintedGear } from '../rendering/art/gearHd';
 import { itemName } from '../systems/equipment';
 import type { Item } from '../simulation/state';
 import { h, icon, setText, type El } from './dom';
+import { gearThumb } from './gearThumb';
 
 type Phase = 'idle' | 'spinning' | 'open' | 'reveal';
 
@@ -190,18 +190,26 @@ export class VaultOverlay {
     for (const set of sorted) {
       const rarity = RARITIES[RARITY_INDEX.get(set.vaultRarity)!];
       const bonuses = set.bonuses.map((b) => `${formatBonus(b.stat, b.value)} ${STAT_INFO[b.stat].label}`).join(' · ');
-      const swatch = h('span', { class: 'vault-set-swatch', 'aria-hidden': 'true' });
-      swatch.style.background = `linear-gradient(145deg, ${set.palette.primary}, ${set.palette.secondary} 52%, ${set.palette.glow})`;
-      swatch.style.setProperty('--set-glow', set.palette.glow);
+      const pieces = h(
+        'div',
+        { class: 'vault-set-pieces' },
+        (['weapon', 'helmet', 'armor', 'aura', 'attackEffect'] as const).map((slot) => {
+          const piece = set.pieces[slot];
+          return h('div', { class: 'vault-set-piece', title: piece.name }, [
+            gearThumb(piece.id, slot, { className: 'gear-thumb gear-thumb--vault', rarityColor: rarity.color }),
+            h('span', { class: 'vault-set-piece-name' }, [piece.name]),
+          ]);
+        }),
+      );
       this.catalog.append(
         h('article', { class: 'vault-set-card', 'data-vault-set': set.id, 'data-rarity': set.vaultRarity }, [
-          swatch,
           h('div', { class: 'vault-set-body' }, [
             h('div', { class: 'vault-set-head' }, [
               h('h4', {}, [set.name]),
               h('span', { class: 'vault-set-rarity', style: `color:${rarity.color};border-color:${rarity.color}` }, [rarity.label]),
             ]),
             h('p', { class: 'vault-set-look' }, [set.look]),
+            pieces,
             h('p', { class: 'vault-set-meta' }, [`5 pieces · ${bonuses}`]),
           ]),
         ]),
@@ -287,28 +295,10 @@ export class VaultOverlay {
   }
 
   private lootThumb(item: Item): El {
-    const rarity = RARITIES[item.rarity];
-    const look = getGearLook(item.baseId);
-    const slotIcon = SLOT_INFO[item.slot]?.icon ?? 'sword';
-    if (hasPaintedGear(item.baseId)) {
-      const img = h('img', {
-        class: 'vault-loot-art',
-        src: gearHdUrl(item.baseId),
-        alt: '',
-        draggable: 'false',
-      });
-      return h('span', { class: 'vault-loot-swatch vault-loot-swatch--art', style: `--rarity: ${rarity.color}`, 'aria-hidden': 'true' }, [img]);
-    }
-    const swatch = h('span', { class: 'vault-loot-swatch', style: `--rarity: ${rarity.color}`, 'aria-hidden': 'true' }, [
-      h('span', { class: 'vault-loot-swatch-glow' }),
-      h('span', { class: 'vault-loot-gem' }),
-      icon(slotIcon, 'icon vault-loot-icon'),
-    ]);
-    if (look) {
-      swatch.style.background = `linear-gradient(145deg, ${look.primary}, ${look.secondary} 55%, ${look.glow ?? look.metal})`;
-      swatch.style.setProperty('--trail-color', look.glow ?? look.secondary);
-    }
-    return swatch;
+    return gearThumb(item.baseId, item.slot, {
+      className: 'gear-thumb gear-thumb--loot',
+      rarityColor: RARITIES[item.rarity].color,
+    });
   }
 
   private showReveal(items: Item[]): void {

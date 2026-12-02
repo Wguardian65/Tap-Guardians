@@ -629,13 +629,43 @@
 
 .vault-set-card {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.7em;
-  align-items: start;
-  padding: 0.7em 0.75em;
+  gap: 0.55em;
+  padding: 0.75em 0.8em;
   border: 1px solid rgba(201, 168, 108, 0.22);
   border-radius: 0.15em;
   background: rgba(10, 14, 18, 0.72);
+}
+
+.vault-set-pieces {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35em;
+  margin-top: 0.35em;
+}
+
+.vault-set-piece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+  min-width: 0;
+}
+
+.vault-set-piece-name {
+  font-size: 0.52em;
+  line-height: 1.2;
+  color: rgba(243, 230, 200, 0.65);
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .vault-set-pieces {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .vault-set-card[data-rarity='absolute'] { border-color: rgba(255, 240, 192, 0.4); }
