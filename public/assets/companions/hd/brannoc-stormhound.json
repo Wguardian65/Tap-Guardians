@@ -2,102 +2,102 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 6,
-    "y": 6,
-    "w": 363,
-    "h": 512
+    "x": 79,
+    "y": 7,
+    "w": 353,
+    "h": 499
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 363,
-    "h": 512
+    "w": 353,
+    "h": 499
    },
    "sourceSize": {
-    "w": 363,
-    "h": 512
+    "w": 353,
+    "h": 499
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 375,
-    "y": 20,
-    "w": 370,
-    "h": 484
+    "x": 518,
+    "y": 44,
+    "w": 500,
+    "h": 462
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 370,
-    "h": 484
+    "w": 500,
+    "h": 462
    },
    "sourceSize": {
-    "w": 370,
-    "h": 484
+    "w": 500,
+    "h": 462
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 751,
-    "y": 8,
-    "w": 366,
-    "h": 508
+    "x": 1030,
+    "y": 70,
+    "w": 500,
+    "h": 436
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 366,
-    "h": 508
+    "w": 500,
+    "h": 436
    },
    "sourceSize": {
-    "w": 366,
-    "h": 508
+    "w": 500,
+    "h": 436
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 553,
-    "w": 378,
-    "h": 454
+    "y": 573,
+    "w": 500,
+    "h": 445
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 378,
-    "h": 454
+    "w": 500,
+    "h": 445
    },
    "sourceSize": {
-    "w": 378,
-    "h": 454
+    "w": 500,
+    "h": 445
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 390,
-    "y": 530,
-    "w": 359,
-    "h": 501
+    "x": 554,
+    "y": 518,
+    "w": 427,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 359,
-    "h": 501
+    "w": 427,
+    "h": 500
    },
    "sourceSize": {
-    "w": 359,
-    "h": 501
+    "w": 427,
+    "h": 500
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "brannoc-stormhound.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1123,
-   "h": 1037
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }

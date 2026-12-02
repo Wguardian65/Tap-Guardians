@@ -12,10 +12,11 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
 
 - New players get a short four-step tutorial on first launch (replay it from Settings).
 - One Guardian wears plain clothes until you equip gear; the Equipment screen shows a live paper doll.
-- Tap the monster to attack. Every accepted tap swings the Guardian's sword, damages the monster
-  immediately, shows a slash, sparks and a floating damage number, makes the monster recoil, and
-  plays a sound. Critical hits (6% base chance, x2.5) hit harder and shake the screen. Taps made in
-  the brief gap between monsters are buffered (up to three) and land on the next one.
+- Tap the monster to attack. Every accepted tap swings the Guardian with painted attack frames,
+  damages the monster immediately, shows a slash, sparks and a floating damage number, makes the
+  monster recoil, and plays a sound. Higher sword tiers flash brighter. Bosses slam onto the field
+  with telegraphs on their abilities. Critical hits (6% base chance, x2.5) hit harder and shake the
+  screen. Taps made in the brief gap between monsters are buffered (up to three) and land on the next one.
 - Defeat 10 regular monsters to bring out the stage boss. Bosses must be beaten within 30 seconds.
   Win and you advance a stage; lose (or press **Retreat**) and you go back to farming until you
   press **Fight Boss**, or until auto-challenge retries for you after 5 more defeats.

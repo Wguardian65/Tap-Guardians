@@ -328,8 +328,9 @@ export const BALANCE: BalanceConfig = {
   },
   simulation: {
     fixedStepSeconds: 1 / 30,
-    maxStepsPerFrame: 8,
-    maxFrameSeconds: 0.25,
+    /** Cap catch-up steps so a long tab-hide on phones does not hitch the frame. */
+    maxStepsPerFrame: 5,
+    maxFrameSeconds: 0.2,
   },
   save: {
     autosaveSeconds: 15,

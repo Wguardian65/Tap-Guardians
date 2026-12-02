@@ -2,102 +2,102 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 6,
+    "x": 97,
     "y": 6,
-    "w": 353,
-    "h": 552
+    "w": 317,
+    "h": 499
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 353,
-    "h": 552
+    "w": 317,
+    "h": 499
    },
    "sourceSize": {
-    "w": 353,
-    "h": 552
+    "w": 317,
+    "h": 499
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 365,
-    "y": 44,
-    "w": 306,
-    "h": 476
+    "x": 555,
+    "y": 6,
+    "w": 425,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 306,
-    "h": 476
+    "w": 425,
+    "h": 500
    },
    "sourceSize": {
-    "w": 306,
-    "h": 476
+    "w": 425,
+    "h": 500
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 677,
-    "y": 44,
-    "w": 298,
-    "h": 476
+    "x": 1030,
+    "y": 51,
+    "w": 500,
+    "h": 455
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 298,
-    "h": 476
+    "w": 500,
+    "h": 455
    },
    "sourceSize": {
-    "w": 298,
-    "h": 476
+    "w": 500,
+    "h": 455
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 570,
-    "w": 352,
-    "h": 476
+    "y": 518,
+    "w": 500,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 352,
-    "h": 476
+    "w": 500,
+    "h": 500
    },
    "sourceSize": {
-    "w": 352,
-    "h": 476
+    "w": 500,
+    "h": 500
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 364,
-    "y": 570,
-    "w": 308,
-    "h": 476
+    "x": 534,
+    "y": 518,
+    "w": 467,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 308,
-    "h": 476
+    "w": 467,
+    "h": 500
    },
    "sourceSize": {
-    "w": 308,
-    "h": 476
+    "w": 467,
+    "h": 500
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "shard-colossus.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 981,
-   "h": 1052
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }

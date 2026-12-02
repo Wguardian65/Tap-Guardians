@@ -87,6 +87,7 @@ export class MonsterActor {
   private boost = 1;
   private enterT = 0;
   private enterDuration = 0.3;
+  private enterBoss = false;
   private exitT = 0;
   private exitDuration = 0.4;
   private onGone: (() => void) | null = null;
@@ -127,6 +128,11 @@ export class MonsterActor {
   /** True when this actor is a painted figure that bends, so attacks play as whole-body motion. */
   get bends(): boolean {
     return this.figureFx !== null;
+  }
+
+  /** True when the atlas includes painted attack / hit frames. */
+  get hasAttackFrames(): boolean {
+    return this.framedAttacks;
   }
 
   setReducedEffects(on: boolean): void {
@@ -209,7 +215,7 @@ export class MonsterActor {
   /** Plays an attack as body motion and returns how many milliseconds pass before the blow lands or the shot leaves. */
   strikeAs(kind: CompanionStrike, strength = 1): number {
     if (!this.alive) return 0;
-    if (!this.figureFx) {
+    if (!this.figureFx && !this.framedAttacks) {
       this.strike(strength);
       return 100;
     }
@@ -264,8 +270,9 @@ export class MonsterActor {
     this.state = 'entering';
     this.enterT = 0;
     this.enterDuration = Math.max(0.12, seconds);
+    this.enterBoss = isBoss;
     this.holder.setAlpha(0);
-    if (isBoss) this.rig.speed = 1.4;
+    if (isBoss) this.rig.speed = 1.55;
   }
 
   hit(crit: boolean, strength = 1): void {
@@ -340,10 +347,11 @@ export class MonsterActor {
       this.enterT += dt;
       const t = Math.min(1, this.enterT / this.enterDuration);
       const back = 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2;
-      sx *= 0.55 + 0.45 * back;
-      sy *= 0.55 + 0.45 * back;
-      yOff = -60 * (1 - t) ** 2;
-      alpha = Math.min(1, t * 2.2);
+      const grow = this.enterBoss ? 0.42 + 0.58 * back : 0.55 + 0.45 * back;
+      sx *= grow;
+      sy *= grow;
+      yOff = -(this.enterBoss ? 140 : 60) * (1 - t) ** 2;
+      alpha = Math.min(1, t * (this.enterBoss ? 1.6 : 2.2));
       if (t >= 1) this.state = 'idle';
     } else if (this.state === 'dying') {
       this.exitT += dt;

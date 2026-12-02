@@ -2,102 +2,102 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 6,
+    "x": 88,
     "y": 6,
-    "w": 345,
-    "h": 512
+    "w": 335,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 345,
-    "h": 512
+    "w": 335,
+    "h": 500
    },
    "sourceSize": {
-    "w": 345,
-    "h": 512
+    "w": 335,
+    "h": 500
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 357,
-    "y": 22,
-    "w": 352,
-    "h": 479
+    "x": 523,
+    "y": 6,
+    "w": 489,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 352,
-    "h": 479
+    "w": 489,
+    "h": 500
    },
    "sourceSize": {
-    "w": 352,
-    "h": 479
+    "w": 489,
+    "h": 500
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 715,
+    "x": 1033,
     "y": 6,
-    "w": 325,
-    "h": 512
+    "w": 494,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 325,
-    "h": 512
+    "w": 494,
+    "h": 500
    },
    "sourceSize": {
-    "w": 325,
-    "h": 512
+    "w": 494,
+    "h": 500
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 548,
-    "w": 359,
-    "h": 470
+    "y": 525,
+    "w": 500,
+    "h": 493
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 359,
-    "h": 470
+    "w": 500,
+    "h": 493
    },
    "sourceSize": {
-    "w": 359,
-    "h": 470
+    "w": 500,
+    "h": 493
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 371,
-    "y": 530,
-    "w": 341,
-    "h": 506
+    "x": 601,
+    "y": 518,
+    "w": 333,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 341,
-    "h": 506
+    "w": 333,
+    "h": 500
    },
    "sourceSize": {
-    "w": 341,
-    "h": 506
+    "w": 333,
+    "h": 500
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "vex-shadow-archer.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1046,
-   "h": 1042
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }

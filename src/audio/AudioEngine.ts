@@ -345,10 +345,12 @@ export class AudioEngine {
         this.noise(t, 0.12, 0.45, 'bandpass', 4200, 900, 0.9);
         this.tone('triangle', 1320 * v, t, 0.004, 0.18, 0.35, bus);
         this.tone('triangle', 1980 * v, t + 0.01, 0.004, 0.1, 0.3, bus);
+        this.tone('sine', 880 * v, t + 0.02, 0.003, 0.12, 0.22, bus);
         break;
       case 'death':
         this.noise(t, 0.4, 0.4, 'lowpass', 1800 * v, 120, 2);
         this.tone('sawtooth', 220 * v, t, 0.01, 0.12, 0.35, bus, 60);
+        this.tone('triangle', 110 * v, t + 0.04, 0.02, 0.1, 0.45, bus, 40);
         break;
       case 'coin': {
         if (t - this.lastCoin < 0.09) return;

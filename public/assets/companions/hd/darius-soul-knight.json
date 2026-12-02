@@ -2,102 +2,102 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 6,
+    "x": 97,
     "y": 6,
-    "w": 327,
-    "h": 512
+    "w": 318,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 327,
-    "h": 512
+    "w": 318,
+    "h": 500
    },
    "sourceSize": {
-    "w": 327,
-    "h": 512
+    "w": 318,
+    "h": 500
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 339,
-    "y": 21,
-    "w": 325,
-    "h": 482
+    "x": 530,
+    "y": 6,
+    "w": 476,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 325,
-    "h": 482
+    "w": 476,
+    "h": 500
    },
    "sourceSize": {
-    "w": 325,
-    "h": 482
+    "w": 476,
+    "h": 500
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 670,
-    "y": 7,
-    "w": 327,
-    "h": 510
+    "x": 1030,
+    "y": 14,
+    "w": 500,
+    "h": 492
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 327,
-    "h": 510
+    "w": 500,
+    "h": 492
    },
    "sourceSize": {
-    "w": 327,
-    "h": 510
+    "w": 500,
+    "h": 492
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 553,
-    "w": 338,
-    "h": 454
+    "y": 533,
+    "w": 500,
+    "h": 485
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 338,
-    "h": 454
+    "w": 500,
+    "h": 485
    },
    "sourceSize": {
-    "w": 338,
-    "h": 454
+    "w": 500,
+    "h": 485
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 350,
-    "y": 530,
-    "w": 324,
-    "h": 501
+    "x": 529,
+    "y": 518,
+    "w": 477,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 324,
-    "h": 501
+    "w": 477,
+    "h": 500
    },
    "sourceSize": {
-    "w": 324,
-    "h": 501
+    "w": 477,
+    "h": 500
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "darius-soul-knight.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1003,
-   "h": 1037
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }

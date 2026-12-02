@@ -2,102 +2,102 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 6,
+    "x": 63,
     "y": 6,
-    "w": 398,
-    "h": 512
+    "w": 386,
+    "h": 499
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 398,
-    "h": 512
+    "w": 386,
+    "h": 499
    },
    "sourceSize": {
-    "w": 398,
-    "h": 512
+    "w": 386,
+    "h": 499
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 410,
-    "y": 10,
-    "w": 396,
-    "h": 503
+    "x": 518,
+    "y": 7,
+    "w": 500,
+    "h": 499
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 396,
-    "h": 503
+    "w": 500,
+    "h": 499
    },
    "sourceSize": {
-    "w": 396,
-    "h": 503
+    "w": 500,
+    "h": 499
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 812,
-    "y": 6,
-    "w": 387,
-    "h": 512
+    "x": 1030,
+    "y": 52,
+    "w": 500,
+    "h": 454
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 387,
-    "h": 512
+    "w": 500,
+    "h": 454
    },
    "sourceSize": {
-    "w": 387,
-    "h": 512
+    "w": 500,
+    "h": 454
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 552,
-    "w": 408,
-    "h": 459
+    "y": 520,
+    "w": 500,
+    "h": 498
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 408,
-    "h": 459
+    "w": 500,
+    "h": 498
    },
    "sourceSize": {
-    "w": 408,
-    "h": 459
+    "w": 500,
+    "h": 498
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 420,
-    "y": 530,
-    "w": 394,
-    "h": 503
+    "x": 533,
+    "y": 518,
+    "w": 470,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 394,
-    "h": 503
+    "w": 470,
+    "h": 500
    },
    "sourceSize": {
-    "w": 394,
-    "h": 503
+    "w": 470,
+    "h": 500
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "morrigan-void-regent.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1205,
-   "h": 1039
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }

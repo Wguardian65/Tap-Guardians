@@ -2,102 +2,102 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 6,
-    "y": 6,
-    "w": 272,
-    "h": 512
+    "x": 125,
+    "y": 7,
+    "w": 262,
+    "h": 498
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 272,
-    "h": 512
+    "w": 262,
+    "h": 498
    },
    "sourceSize": {
-    "w": 272,
-    "h": 512
+    "w": 262,
+    "h": 498
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 284,
-    "y": 16,
-    "w": 277,
-    "h": 492
+    "x": 561,
+    "y": 6,
+    "w": 414,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 277,
-    "h": 492
+    "w": 414,
+    "h": 500
    },
    "sourceSize": {
-    "w": 277,
-    "h": 492
+    "w": 414,
+    "h": 500
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 567,
-    "y": 6,
-    "w": 264,
-    "h": 512
+    "x": 1030,
+    "y": 12,
+    "w": 500,
+    "h": 494
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 264,
-    "h": 512
+    "w": 500,
+    "h": 494
    },
    "sourceSize": {
-    "w": 264,
-    "h": 512
+    "w": 500,
+    "h": 494
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 549,
-    "w": 284,
-    "h": 468
+    "y": 523,
+    "w": 500,
+    "h": 495
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 284,
-    "h": 468
+    "w": 500,
+    "h": 495
    },
    "sourceSize": {
-    "w": 284,
-    "h": 468
+    "w": 500,
+    "h": 495
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 296,
-    "y": 530,
-    "w": 268,
-    "h": 507
+    "x": 567,
+    "y": 518,
+    "w": 401,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 268,
-    "h": 507
+    "w": 401,
+    "h": 500
    },
    "sourceSize": {
-    "w": 268,
-    "h": 507
+    "w": 401,
+    "h": 500
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "ysolde-glassmaiden.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 837,
-   "h": 1043
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }

@@ -265,13 +265,32 @@ export class GuardianActor {
 
   private flash(at: Point, size: number): void {
     if (this.reducedEffects) return;
+    const tierBoost = 1 + Math.max(0, this.tier) * 0.18;
     const glow = this.scene.add
       .image(at.x, at.y, FX.soft)
       .setBlendMode(Phaser.BlendModes.ADD)
       .setTint(this.tint())
       .setDepth(this.root.depth + 2)
-      .setScale(0.7 * size * this.root.scaleX);
+      .setScale(0.7 * size * this.root.scaleX * tierBoost);
     this.scene.tweens.add({ targets: glow, scale: glow.scale * 2.6, alpha: 0, duration: 210, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
+    if (this.tier >= 1) {
+      const spark = this.scene.add
+        .image(at.x, at.y, FX.spark)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setTint(this.tint())
+        .setDepth(this.root.depth + 3)
+        .setScale(0.35 * this.root.scaleX * tierBoost)
+        .setAlpha(0.95);
+      this.scene.tweens.add({
+        targets: spark,
+        scale: spark.scale * 2.2,
+        alpha: 0,
+        angle: 90 + this.tier * 20,
+        duration: 180 + this.tier * 40,
+        ease: 'Quad.easeOut',
+        onComplete: () => spark.destroy(),
+      });
+    }
   }
 
   private launch(from: Point, arrow: boolean): void {

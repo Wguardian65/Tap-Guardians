@@ -2,102 +2,102 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 6,
+    "x": 62,
     "y": 6,
-    "w": 428,
-    "h": 552
+    "w": 387,
+    "h": 499
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 428,
-    "h": 552
+    "w": 387,
+    "h": 499
    },
    "sourceSize": {
-    "w": 428,
-    "h": 552
+    "w": 387,
+    "h": 499
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 440,
-    "y": 44,
-    "w": 396,
-    "h": 476
+    "x": 537,
+    "y": 6,
+    "w": 462,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 396,
-    "h": 476
+    "w": 462,
+    "h": 500
    },
    "sourceSize": {
-    "w": 396,
-    "h": 476
+    "w": 462,
+    "h": 500
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 842,
-    "y": 44,
-    "w": 367,
-    "h": 476
+    "x": 1034,
+    "y": 6,
+    "w": 491,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 367,
-    "h": 476
+    "w": 491,
+    "h": 500
    },
    "sourceSize": {
-    "w": 367,
-    "h": 476
+    "w": 491,
+    "h": 500
    }
   },
   "atk_impact": {
    "frame": {
-    "x": 6,
-    "y": 570,
-    "w": 436,
-    "h": 476
+    "x": 8,
+    "y": 518,
+    "w": 495,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 436,
-    "h": 476
+    "w": 495,
+    "h": 500
    },
    "sourceSize": {
-    "w": 436,
-    "h": 476
+    "w": 495,
+    "h": 500
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 448,
-    "y": 570,
-    "w": 376,
-    "h": 476
+    "x": 540,
+    "y": 518,
+    "w": 455,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 376,
-    "h": 476
+    "w": 455,
+    "h": 500
    },
    "sourceSize": {
-    "w": 376,
-    "h": 476
+    "w": 455,
+    "h": 500
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "fallen-archon.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1215,
-   "h": 1052
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }

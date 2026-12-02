@@ -2,102 +2,102 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 6,
-    "y": 6,
-    "w": 368,
-    "h": 512
+    "x": 77,
+    "y": 7,
+    "w": 358,
+    "h": 499
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 368,
-    "h": 512
+    "w": 358,
+    "h": 499
    },
    "sourceSize": {
-    "w": 368,
-    "h": 512
+    "w": 358,
+    "h": 499
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 380,
-    "y": 8,
-    "w": 367,
-    "h": 507
+    "x": 518,
+    "y": 46,
+    "w": 500,
+    "h": 460
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 367,
-    "h": 507
+    "w": 500,
+    "h": 460
    },
    "sourceSize": {
-    "w": 367,
-    "h": 507
+    "w": 500,
+    "h": 460
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 753,
-    "y": 12,
-    "w": 372,
-    "h": 500
+    "x": 1030,
+    "y": 37,
+    "w": 500,
+    "h": 469
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 372,
-    "h": 500
+    "w": 500,
+    "h": 469
    },
    "sourceSize": {
-    "w": 372,
-    "h": 500
+    "w": 500,
+    "h": 469
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 554,
-    "w": 382,
-    "h": 445
+    "y": 564,
+    "w": 500,
+    "h": 454
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 382,
-    "h": 445
+    "w": 500,
+    "h": 454
    },
    "sourceSize": {
-    "w": 382,
-    "h": 445
+    "w": 500,
+    "h": 454
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 394,
-    "y": 530,
-    "w": 364,
-    "h": 494
+    "x": 557,
+    "y": 518,
+    "w": 422,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 364,
-    "h": 494
+    "w": 422,
+    "h": 500
    },
    "sourceSize": {
-    "w": 364,
-    "h": 494
+    "w": 422,
+    "h": 500
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "nerith-tidecaller.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1131,
-   "h": 1030
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }

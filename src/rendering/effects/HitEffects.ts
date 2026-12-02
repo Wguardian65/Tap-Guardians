@@ -131,6 +131,42 @@ export class HitEffects {
     this.ring(x, y, accent, 0.2, big ? 3 : 1.8, big ? 0.6 : 0.4);
   }
 
+  /** Boss slam onto the field: ground rings + rising souls. */
+  bossEntrance(x: number, groundY: number, accent: number): void {
+    const k = this.reducedEffects ? 0.4 : 1;
+    this.ring(x, groundY, accent, 0.35, 4.2, 0.85);
+    this.ring(x, groundY, 0xffffff, 0.2, 2.4, 0.45);
+    this.debris.particleTint = accent;
+    this.debris.explode(Math.round(22 * k), x, groundY - 20);
+    this.souls.particleTint = accent;
+    this.souls.explode(Math.round(18 * k), x, groundY - 40);
+    this.glows.particleTint = accent;
+    this.glows.explode(Math.round(10 * k), x, groundY - 30);
+  }
+
+  /** Short cast telegraph around a boss before an ability lands. */
+  telegraph(x: number, y: number, tint: number, heavy = false): void {
+    const k = this.reducedEffects ? 0.45 : 1;
+    this.ring(x, y, tint, 0.25, heavy ? 3.6 : 2.2, heavy ? 0.7 : 0.4);
+    this.glows.particleTint = tint;
+    this.glows.explode(Math.round((heavy ? 8 : 4) * k), x, y);
+    if (!this.reducedEffects) {
+      this.sparks.particleTint = tint;
+      this.sparks.explode(Math.round((heavy ? 16 : 8) * k), x, y);
+    }
+  }
+
+  /** Extra sparks when a high-tier weapon lands a blow. */
+  weaponBurst(x: number, y: number, tint: number, tier: number): void {
+    if (this.reducedEffects || tier < 1) return;
+    const n = 4 + tier * 3;
+    this.sparks.particleTint = tint;
+    this.sparks.explode(n, x, y);
+    this.glows.particleTint = tint;
+    this.glows.explode(1 + tier, x, y);
+    if (tier >= 2) this.ring(x, y, tint, 0.12, 0.85 + tier * 0.15, 0.22);
+  }
+
   update(dt: number): void {
     for (const pool of [this.slashes, this.rings]) {
       for (const s of pool) {

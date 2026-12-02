@@ -33,6 +33,22 @@ const DEPTH = { monster: 22, guardian: 30, fx: 40, numbers: 50 };
 
 const BARRIER_COLOR: Record<BarrierKind, number> = { crystal: 0x9fe9ff, seal: 0xffd76a, shadow: 0x7a4cff };
 
+/** Cast-tell colours for Tower finale abilities. */
+const BOSS_ABILITY_TINT: Record<string, number> = {
+  'kings-wrath': 0xff6a3d,
+  'royal-judgment': 0xffd76a,
+  'unbroken-will': 0xffe8b0,
+  'shattered-dominion': 0x9fe9ff,
+  'soul-tax': 0xb07cff,
+  'reality-collapse': 0x7a4cff,
+  'temporal-prison': 0x6dffb4,
+  'companion-banishment': 0xff5a8a,
+  'devourer-of-magic': 0x59e6ff,
+  'primordial-seal': 0xffd23f,
+  'echoes-of-oblivion': 0x8a6bff,
+  'eternal-rebirth': 0xd4a0ff,
+};
+
 const MAX_BUFFERED_TAPS = 5;
 const BUFFERED_TAP_TTL_SECONDS = 1.6;
 
@@ -194,7 +210,7 @@ export class BattleScene extends Phaser.Scene {
       ev.on('monsterKilled', ({ monster }) => this.onKilled(monster)),
       ev.on('monsterDespawned', ({ monster }) => this.onDespawned(monster)),
       ev.on('bossPhase', ({ monster, index }) => this.onBossPhase(monster, index)),
-      ev.on('bossAbility', ({ monster, phase }) => this.onBossAbility(monster, phase)),
+      ev.on('bossAbility', ({ monster, ability, phase }) => this.onBossAbility(monster, ability, phase)),
       ev.on('bossBlocked', ({ monster, source, kind }) => this.onBossBlocked(monster, source, kind)),
       ev.on('bossBarrierBroken', ({ monster, kind }) => this.onBarrierBroken(monster, kind)),
       ev.on('bossRebirth', ({ monster }) => this.onBossRebirth(monster)),
@@ -832,7 +848,14 @@ export class BattleScene extends Phaser.Scene {
     actor.enter(animate ? monster.phaseTimer || seconds : 0.12, monster.isBoss);
     if (animate && !this.controller.settings.reducedEffects) {
       const c = actor.center();
-      this.fx.ring(c.x, this.monsterGround() - 10, actor.accentColor, 0.2, monster.isBoss ? 3 : 1.6, 0.45);
+      if (monster.isBoss) {
+        this.fx.bossEntrance(c.x, this.monsterGround(), actor.accentColor);
+        this.shake(monster.ascendant ? 520 : 360, monster.ascendant ? 0.012 : 0.007);
+        this.cameras.main.flash(monster.ascendant ? 320 : 180, 255, 200, 140, false);
+        this.controller.audio.play('discovery');
+      } else {
+        this.fx.ring(c.x, this.monsterGround() - 10, actor.accentColor, 0.2, 1.6, 0.45);
+      }
     }
   }
 
@@ -936,8 +959,10 @@ export class BattleScene extends Phaser.Scene {
     actor.hit(crit, ally ? 0.45 : 1);
     if (!ally) {
       const angle = -35 + Math.random() * 70 + (Math.random() < 0.5 ? 0 : 180);
-      this.fx.slash(p.x, p.y, angle, crit, this.slashColor());
+      const slash = this.slashColor();
+      this.fx.slash(p.x, p.y, angle, crit, slash);
       this.fx.impact(p.x, p.y, crit, tint);
+      this.fx.weaponBurst(p.x, p.y, slash, weaponTier(this.controller.sim.state.guardianLevel));
     }
     if (this.controller.settings.damageNumbers) {
       this.numbers.spawn(p.x, p.y - 30, formatNumber(amountStr, { notation: this.controller.settings.notation }), crit);
@@ -996,17 +1021,24 @@ export class BattleScene extends Phaser.Scene {
     const actor = this.bossActor(monster);
     if (!actor || index === 0) return;
     const c = actor.center();
-    this.fx.ring(c.x, c.y, actor.accentColor, 0.3, 3.2, 0.7);
-    this.shake(index === 2 ? 700 : 400, index === 2 ? 0.012 : 0.008);
-    this.cameras.main.flash(260, 255, 120, 90, false);
+    this.fx.telegraph(c.x, c.y, actor.accentColor, true);
+    this.fx.ring(c.x, c.y, actor.accentColor, 0.3, 3.6, 0.75);
+    this.shake(index >= 2 ? 720 : 420, index >= 2 ? 0.014 : 0.009);
+    this.cameras.main.flash(280, 255, 120, 90, false);
+    this.controller.audio.play('ability');
+    if (actor.hasAttackFrames || actor.bends) actor.strikeAs('melee', 1.2);
   }
 
-  private onBossAbility(monster: MonsterState, phase: number): void {
+  private onBossAbility(monster: MonsterState, ability: { kind: string; name: string }, phase: number): void {
     const actor = this.bossActor(monster);
     if (!actor) return;
     const c = actor.center();
-    this.fx.ring(c.x, c.y, 0xff7a5c, 0.2, 2.4, 0.4);
-    if (phase >= 2) this.shake(180, 0.004);
+    const tint = BOSS_ABILITY_TINT[ability.kind] ?? 0xff7a5c;
+    this.fx.telegraph(c.x, c.y - 20, tint, phase >= 2);
+    if (phase >= 2) this.shake(220, 0.005);
+    this.controller.audio.play('hit');
+    if (actor.bends || actor.hasAttackFrames) actor.strikeAs('magic', 0.9);
+    this.ui.banner(ability.name, 'Boss ability', 'boss');
   }
 
   private onBossBlocked(monster: MonsterState, source: 'barrier' | 'shield', kind?: BarrierKind): void {

@@ -2,102 +2,102 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 6,
-    "y": 6,
-    "w": 366,
-    "h": 512
+    "x": 78,
+    "y": 7,
+    "w": 355,
+    "h": 499
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 366,
-    "h": 512
+    "w": 355,
+    "h": 499
    },
    "sourceSize": {
-    "w": 366,
-    "h": 512
+    "w": 355,
+    "h": 499
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 378,
-    "y": 19,
-    "w": 366,
-    "h": 486
+    "x": 518,
+    "y": 7,
+    "w": 500,
+    "h": 499
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 366,
-    "h": 486
+    "w": 500,
+    "h": 499
    },
    "sourceSize": {
-    "w": 366,
-    "h": 486
+    "w": 500,
+    "h": 499
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 750,
-    "y": 10,
-    "w": 368,
-    "h": 504
+    "x": 1030,
+    "y": 26,
+    "w": 500,
+    "h": 480
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 368,
-    "h": 504
+    "w": 500,
+    "h": 480
    },
    "sourceSize": {
-    "w": 368,
-    "h": 504
+    "w": 500,
+    "h": 480
    }
   },
   "atk_impact": {
    "frame": {
     "x": 6,
-    "y": 554,
-    "w": 380,
-    "h": 453
+    "y": 530,
+    "w": 500,
+    "h": 488
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 380,
-    "h": 453
+    "w": 500,
+    "h": 488
    },
    "sourceSize": {
-    "w": 380,
-    "h": 453
+    "w": 500,
+    "h": 488
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 392,
-    "y": 530,
-    "w": 362,
-    "h": 501
+    "x": 558,
+    "y": 518,
+    "w": 420,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 362,
-    "h": 501
+    "w": 420,
+    "h": 500
    },
    "sourceSize": {
-    "w": 362,
-    "h": 501
+    "w": 420,
+    "h": 500
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "thorne-iron-sentinel.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1124,
-   "h": 1037
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }

@@ -32,12 +32,13 @@ locked and labelled with the phase they arrive in.
 
 ## Phase 2 — Visual Polish (in progress)
 
-- Guardian, companion and monster HD bodies now play painted attack / hit frame cycles (windup → strike → impact → recover) on top of bend motion.
+- Guardian, companion and key boss HD bodies play painted attack / hit frame cycles from 2×2 AI contact sheets (windup → strike → impact → recover).
+- Boss entrances slam in with ground rings; Tower abilities get coloured telegraphs and cast poses.
+- Weapon-tier flash/spark bursts scale with Guardian sword tier; crit/death SFX slightly richer.
+- Ability bar transitions and reduced-motion CSS; sim catch-up capped for phone hitch recovery.
 - Replace remaining procedural fallbacks where HD is off; keep the `RigBlueprint` / actor interface.
-- Weapon effects per sword tier, more particle variety, boss-specific entrances.
 - Recorded or professionally designed sound effects and music to replace the synthesized set.
-- Interface transitions and production UI art (frames, icons, currency art).
-- Real-device performance pass on iPhone.
+- Production UI art (frames, icons, currency art) and a dedicated iPhone device pass still open.
 
 ## Phase 3 — Progression (done)
 

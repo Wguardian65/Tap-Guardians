@@ -2,102 +2,102 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 6,
+    "x": 82,
     "y": 6,
-    "w": 384,
-    "h": 552
+    "w": 347,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 384,
-    "h": 552
+    "w": 347,
+    "h": 500
    },
    "sourceSize": {
-    "w": 384,
-    "h": 552
+    "w": 347,
+    "h": 500
    }
   },
   "atk_windup": {
    "frame": {
-    "x": 396,
-    "y": 44,
-    "w": 346,
-    "h": 476
+    "x": 552,
+    "y": 6,
+    "w": 431,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 346,
-    "h": 476
+    "w": 431,
+    "h": 500
    },
    "sourceSize": {
-    "w": 346,
-    "h": 476
+    "w": 431,
+    "h": 500
    }
   },
   "atk_strike": {
    "frame": {
-    "x": 748,
-    "y": 44,
-    "w": 325,
-    "h": 476
+    "x": 1044,
+    "y": 6,
+    "w": 472,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 325,
-    "h": 476
+    "w": 472,
+    "h": 500
    },
    "sourceSize": {
-    "w": 325,
-    "h": 476
+    "w": 472,
+    "h": 500
    }
   },
   "atk_impact": {
    "frame": {
-    "x": 6,
-    "y": 570,
-    "w": 381,
-    "h": 476
+    "x": 8,
+    "y": 518,
+    "w": 496,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 381,
-    "h": 476
+    "w": 496,
+    "h": 500
    },
    "sourceSize": {
-    "w": 381,
-    "h": 476
+    "w": 496,
+    "h": 500
    }
   },
   "atk_recover": {
    "frame": {
-    "x": 393,
-    "y": 570,
-    "w": 334,
-    "h": 476
+    "x": 535,
+    "y": 518,
+    "w": 466,
+    "h": 500
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 334,
-    "h": 476
+    "w": 466,
+    "h": 500
    },
    "sourceSize": {
-    "w": 334,
-    "h": 476
+    "w": 466,
+    "h": 500
    }
   }
  },
@@ -105,8 +105,8 @@
   "image": "blight-queen.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 1079,
-   "h": 1052
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }
