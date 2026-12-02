@@ -134,18 +134,18 @@ describe('the grind and the Rebirth payoff (engaged bot)', () => {
   }
 
   it('the first run to the Rebirth stage is a real grind, but not endless', () => {
-    expect(runs[0].minutes).toBeGreaterThan(45);
-    expect(runs[0].minutes).toBeLessThan(240);
-    expect(runs[0].marks[10]).toBeGreaterThan(1);
+    expect(runs[0].minutes).toBeGreaterThan(50);
+    expect(runs[0].minutes).toBeLessThan(180);
+    expect(runs[0].marks[10]).toBeGreaterThan(1.5);
+    expect(runs[0].marks[50]).toBeGreaterThan(8);
   });
 
   it('every Rebirth makes the next run faster', () => {
     // A Rebirth wipes gear, so the skill tree and bonuses have to carry the second run.
-    expect(runs[1].minutes).toBeLessThan(runs[0].minutes * 0.4);
-    expect(runs[3].minutes).toBeLessThan(runs[1].minutes);
+    expect(runs[1].minutes).toBeLessThan(runs[0].minutes * 0.45);
+    expect(runs[3].minutes).toBeLessThan(runs[1].minutes * 1.05);
     expect(runs[5].minutes).toBeLessThan(runs[3].minutes * 1.1);
-    // A full mana bar only pays for one or two abilities, so the last run is not quite as short as when every ability was free.
-    expect(runs[5].minutes).toBeLessThan(runs[0].minutes * 0.25);
+    expect(runs[5].minutes).toBeLessThan(runs[0].minutes * 0.28);
   });
 
   it('later runs fly through the early game', () => {

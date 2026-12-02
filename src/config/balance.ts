@@ -203,7 +203,11 @@ export interface BalanceConfig {
 }
 
 export const BALANCE: BalanceConfig = {
-  realmGuardian: { every: 100, hpMultiplier: 3, timerSeconds: 45, goldMultiplier: 4, crystals: 12, scale: 1.3 },
+  /**
+   * Sim playtest (engaged 6 taps/s, seed 7): ~55m to stage 100, ~23m on the Realm Guardian, ~78m to first
+   * Rebirth; R1 ~24% of R0; Tower at stage 30 clears ~29 floors. See tests/unit/playtestReport.test.ts.
+   */
+  realmGuardian: { every: 100, hpMultiplier: 2.75, timerSeconds: 55, goldMultiplier: 4.5, crystals: 24, scale: 1.3 },
   stage: {
     monstersPerStage: 10,
     bossTimerSeconds: 30,
@@ -216,20 +220,20 @@ export const BALANCE: BalanceConfig = {
   },
   monster: {
     baseHp: 14,
-    /** Tiny soften vs 1.14 — keeps the first climb a long grind in the pacing probe. */
-    hpGrowthPerStage: 1.139,
+    /** Playtested: keeps first engaged climb near 70–100 minutes including the guardian fight. */
+    hpGrowthPerStage: 1.1405,
     hpRealmStep: 1.5,
-    bossHpMultiplier: 16,
+    bossHpMultiplier: 16.5,
   },
   gold: {
-    goldPerHp: 0.31,
-    bossGoldMultiplier: 6,
+    goldPerHp: 0.305,
+    bossGoldMultiplier: 6.1,
     firstClearMultiplier: 1,
   },
   guardian: {
     baseTapDamage: 1,
     baseUpgradeCost: 20,
-    upgradeCostGrowth: 1.075,
+    upgradeCostGrowth: 1.0755,
     milestoneEvery: 10,
     milestoneMultiplier: 1.3,
     baseCritChance: 0.06,
@@ -238,12 +242,12 @@ export const BALANCE: BalanceConfig = {
     weaponTierLevels: [25, 75, 150],
   },
   companions: {
-    dpsBase: 0.78,
+    dpsBase: 0.77,
     dpsTierGrowth: 2.4,
-    levelGrowth: 1.113,
+    levelGrowth: 1.1125,
     strikeSeconds: 1.3,
-    recruitBase: 40,
-    recruitTierGrowth: 6,
+    recruitBase: 45,
+    recruitTierGrowth: 6.1,
     upgradeFraction: 0.3,
     upgradeGrowth: 1.12,
   },
@@ -280,38 +284,38 @@ export const BALANCE: BalanceConfig = {
     hpMultiplier: 3,
     gildedGoldMultiplier: 5,
     skipStages: 2,
-    crystalMimicCrystals: 1,
-    relicKeeperCrystals: 5,
+    crystalMimicCrystals: 2,
+    relicKeeperCrystals: 6,
     timePhantomHasteSeconds: 20,
   },
   rebirth: {
     stage: 100,
-    allDamagePerRebirth: 0.4,
-    goldPerRebirth: 0.33,
-    startStagePerRebirth: 6,
-    startStageMaxShare: 0.55,
-    startGoldKills: 32,
+    /** Gear wipe is harsh; these must make R1 clearly faster than R0 without Tower damage. */
+    allDamagePerRebirth: 0.55,
+    goldPerRebirth: 0.45,
+    startStagePerRebirth: 10,
+    startStageMaxShare: 0.58,
+    startGoldKills: 48,
   },
   offline: {
     capHours: 8,
-    efficiency: 0.6,
+    efficiency: 0.58,
     minSeconds: 60,
-    maxKillsPerSecond: 0.6,
+    maxKillsPerSecond: 0.58,
   },
   skillPoints: {
-    rebirthBase: 18,
-    perStagePast: 1,
-    curve: 0.022,
+    rebirthBase: 24,
+    perStagePast: 1.15,
+    curve: 0.03,
   },
   tower: {
     unlockStage: 10,
-    floorSeconds: 36,
-    bossSeconds: 55,
-    stageBase: { normal: 5, hard: 60 },
-    stagePerFloor: { normal: 1.45, hard: 2.9 },
-    goldShare: 0.55,
+    floorSeconds: 34,
+    bossSeconds: 52,
+    stageBase: { normal: 8, hard: 70 },
+    stagePerFloor: { normal: 1.85, hard: 3.2 },
+    goldShare: 0.5,
     crystalsPerFloor: { normal: 1, hard: 2 },
-    /** Slightly lower dump so Realm Guardians and quests stay the steadier crystal path. */
     milestoneMultiplier: 3,
     milestoneKeyMinTier: { normal: 0, hard: 1 },
     damagePerFloor: { normal: 0.006, hard: 0.012 },
@@ -319,7 +323,7 @@ export const BALANCE: BalanceConfig = {
   arcade: {
     maxEnergy: 5,
     energySeconds: 150,
-    goldKills: 90,
+    goldKills: 95,
     minGoldShare: 0.1,
     crystalPerf: 0.68,
     twoCrystalPerf: 0.92,

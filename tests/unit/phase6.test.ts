@@ -73,8 +73,9 @@ describe('slash trail shop', () => {
   it('buys with Realm Crystals once and then equips', () => {
     const game = sim({ state: withRun() });
     game.state.realmCrystals = new Decimal(100);
+    const cost = getSlashTrail('ember-arc')!.cost;
     expect(game.buySlashTrail('ember-arc')).toBe(true);
-    expect(game.state.realmCrystals.eq(60)).toBe(true);
+    expect(game.state.realmCrystals.eq(100 - cost)).toBe(true);
     expect(game.buySlashTrail('ember-arc')).toBe(false);
     expect(game.equipSlashTrail('ember-arc')).toBe(true);
     expect(game.state.cosmetics.equippedTrail).toBe('ember-arc');

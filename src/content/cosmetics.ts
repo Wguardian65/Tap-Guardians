@@ -26,7 +26,7 @@ export const SLASH_TRAILS: SlashTrailDef[] = [
     name: 'Ember Arc',
     description: 'A trail of sparks left by a blade still hot from the forge.',
     color: 0xff7a2e,
-    cost: 40,
+    cost: 25,
     season: null,
   },
   {
@@ -34,7 +34,7 @@ export const SLASH_TRAILS: SlashTrailDef[] = [
     name: 'Frost Arc',
     description: 'Cold light that hangs in the air for a moment after each swing.',
     color: 0x7fd6ff,
-    cost: 60,
+    cost: 45,
     season: null,
   },
   {
@@ -42,7 +42,7 @@ export const SLASH_TRAILS: SlashTrailDef[] = [
     name: 'Void Arc',
     description: 'A dark violet crescent edged with a thin ring of light.',
     color: 0xb38cff,
-    cost: 90,
+    cost: 75,
     season: null,
   },
   {
@@ -50,7 +50,7 @@ export const SLASH_TRAILS: SlashTrailDef[] = [
     name: 'Gilded Arc',
     description: 'Gold leaf that scatters with every strike.',
     color: 0xffd76a,
-    cost: 150,
+    cost: 120,
     season: null,
   },
   {
@@ -58,7 +58,7 @@ export const SLASH_TRAILS: SlashTrailDef[] = [
     name: 'Lantern Arc',
     description: 'A warm lantern glow, sold only during the Lantern Festival.',
     color: 0xffb347,
-    cost: 60,
+    cost: 40,
     season: 'lantern-festival',
   },
 ];

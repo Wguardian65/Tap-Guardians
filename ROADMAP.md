@@ -69,7 +69,7 @@ Not in Phase 3: familiars, rebirth, relics and paths (Phase 4); achievements and
 | Familiars               | Done   | 10 familiars from boss eggs (25% per boss, always on milestone bosses); equip one for an active strike and a passive bonus |
 | Offline progress        | Done   | Companion and familiar kills only, never bosses; capped at 8 hours plus relic and path bonuses; welcome-back summary; saved immediately so it cannot be credited twice |
 | Save format version 3   | Done   | Migration from version 2 adds shards, rebirths, relics, familiars, eggs and paths |
-| Balance                 | Tuned (live pass) | First-climb HP/gold softened; Rebirth damage/gold/skill points and offline efficiency raised; still wants device playtesting |
+| Balance                 | Tuned (sim playtest) | Engaged bot: ~78m to first Rebirth (guardian ~23m), R1 ~24% of R0; Tower at stage 30 clears ~29 floors; crystal shop reachable mid-first-run |
 
 Not in Phase 4: achievements, quests and the Journal (Phase 5); Realm Trials, Void Trials and seasonal
 events (Phase 6).
@@ -99,7 +99,7 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Seasonal events                     | Done (one season) | Lantern Festival, 1 Dec 2026 to 10 Jan 2027 (UTC): special monsters twice as likely and the Lantern Arc sold. Further seasons are entries in `src/content/seasons.ts`. Seasonal monsters and equipment are not built |
 | Cosmetic shop                       | Done             | Six slash trails for Realm Crystals. Cosmetics only; no combat effect |
 | Save format version 5               | Done             | Migration from version 4 adds trial state, trial records, the last trial result and cosmetics |
-| Balance                             | Tuned (live pass) | Tower floors get more time and a gentler stage curve; milestone crystal dump cut to 3× so quests/guardians stay central; arcade crystal thresholds eased. Trials and cosmetics still want live playtesting |
+| Balance                             | Tuned (sim playtest) | Tower stage curve hardened so stage-30 clears land near floor 30; cosmetic trail costs lowered; achievement/quest crystals bumped. Device playtesting still welcome |
 | Accounts and cloud saves (Supabase) | Not built        | Needs a server and server-side validation before any competitive feature |
 | Guilds and Realm Raids              | Not built        | Need accounts and a server. The tab stays locked and says so |
 | Real-money purchases                | Not built        | Disabled until explicitly approved |

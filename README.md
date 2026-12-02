@@ -44,8 +44,9 @@ Companions, equipment and the Rebirth skill tree are playable. Recruited compani
 gather in a small party (up to the six highest-tier recruits are drawn; all of them still fight) at the foot of the battlefield (monster large and centred above, Guardian in the middle of the party) and attack the monster on their own: melee allies lunge and slash,
 ranged and magic allies fire projectiles. Rebirth is done from the Skills screen (the tab appears once stage 100 is reached) but only after you defeat the
 stage 100 Realm Guardian, so reaching stage 100 is not enough. It earns skill points for the Rebirth skill tree (15 points
-at stage 101, plus more for every stage past that). The first climb to stage 100 is meant to be a long grind. Every Rebirth
-makes the next run faster: stronger permanent damage and gold bonuses, a later starting stage and a purse of
+at stage 101, plus more for every stage past that). The first climb to stage 100 is a long session (about 70–90 minutes of engaged tapping in sims),
+with the Realm Guardian as a real fight rather than a brick wall. Every Rebirth makes the next run
+faster: stronger permanent damage and gold bonuses, a later starting stage and a purse of
 starting gold, plus more skill points from the tree. A Rebirth is a hard reset: it wipes your equipment, inventory,
 fragments, chest keys and Realm Crystals as well as stage, gold, companions and abilities. You keep only your
 skill points, every skill you have unlocked, your cosmetics and your records. The tree is locked until your first Rebirth, its upgrades are expensive
