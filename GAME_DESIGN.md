@@ -793,7 +793,7 @@ Avoid forced advertisements, intrusive pop-ups and aggressive pay-to-win mechani
 
 Do not enable real-money purchases until a proper payment and platform compliance system has been implemented.
 
-**Relic Vault (lootbox UI live; paid IAP later):** Sixteen Divine five-piece exclusive sets live in `vaultCatalog.ts`. The Vault UI lets players buy 1/3/5 spins of the door lock for Realm Crystals and receive random vault pieces. Those pieces must never drop from free play. Real-money Relic Chest checkout stays disabled until payments and compliance are ready; crystal pricing is the temporary stand-in.
+**Relic Vault (lootbox UI live; paid IAP later):** Twenty five-piece exclusive sets live in `vaultCatalog.ts`, five each at Ascendant, Primordial, Eternal and Absolute — four rarities above Divine that never drop from free play. The Vault UI lets players buy 1/3/5 spins for Realm Crystals. Real-money Relic Chest checkout stays disabled until payments and compliance are ready; crystal pricing is the temporary stand-in.
 
 ## 24. Sound and Music
 

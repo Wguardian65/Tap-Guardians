@@ -1,5 +1,5 @@
 import { CHEST_TIERS } from '../../content/chests';
-import { RARITIES, SETS, SLOT_INFO, SLOTS, getItemBase, type Slot } from '../../content/equipment';
+import { RARITIES, RARITY_INDEX, SETS, SLOT_INFO, SLOTS, getItemBase, type Slot } from '../../content/equipment';
 import { getGearLook } from '../../content/gearLooks';
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
@@ -299,7 +299,13 @@ export class EquipmentPanel {
         return h('li', { class: done ? 'set set--complete' : 'set' }, [
           h('div', { class: 'set-head' }, [
             h('span', { class: 'set-name' }, [set.name]),
-            set.vault ? h('span', { class: 'set-badge' }, ['Vault']) : '',
+            set.vault
+              ? h(
+                  'span',
+                  { class: 'set-badge' },
+                  [set.vaultRarity ? RARITIES[RARITY_INDEX.get(set.vaultRarity)!]?.label ?? 'Vault' : 'Vault'],
+                )
+              : '',
             h('span', { class: 'set-count' }, [`${worn}/${set.slots.length}`]),
           ]),
           h('p', { class: 'set-lore' }, [set.lore]),

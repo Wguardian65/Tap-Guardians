@@ -83,10 +83,12 @@ describe('opening chests', () => {
     expect(best(4).top).toBeGreaterThan(best(0).top);
   });
 
-  it('keeps the rarest rarity very unlikely even in the best chest', () => {
+  it('keeps divine very unlikely even in the best chest, and vault rarities impossible', () => {
     const t = CHEST_TIERS[CHEST_TIERS.length - 1];
     const total = t.rarityWeights.reduce((a, b) => a + b, 0);
-    expect(t.rarityWeights[t.rarityWeights.length - 1] / total).toBeLessThan(0.03);
+    const divineIndex = 6;
+    expect(t.rarityWeights[divineIndex] / total).toBeLessThan(0.03);
+    expect(t.rarityWeights.slice(divineIndex + 1).every((w) => w === 0)).toBe(true);
   });
 
   it('loses keys in a Rebirth', () => {

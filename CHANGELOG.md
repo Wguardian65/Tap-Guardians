@@ -2,6 +2,14 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.50.0] — 2026-12-02 — Vault rarities above Divine
+
+### Added
+
+- Four rarities above Divine: Ascendant, Primordial, Eternal, Absolute (Vault-only; never from free chests).
+- Four more Vault sets (Solargrave, Deepmere Crown, Crownglass Regalia, Riftborn) for twenty total — five sets per Vault rarity.
+- Vault pulls now roll those ultra rarities instead of Divine.
+
 ## [0.49.0] — 2026-12-02 — Relic Vault spins
 
 ### Added

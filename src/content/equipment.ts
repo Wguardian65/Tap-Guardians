@@ -39,7 +39,16 @@ export const RARITIES: Rarity[] = [
   { id: 'legendary', label: 'Legendary', color: '#ffc94a', primaryMultiplier: 7, secondaries: 2, weight: 12, sellMultiplier: 300 },
   { id: 'mythic', label: 'Mythic', color: '#ff4f5e', primaryMultiplier: 12, secondaries: 3, weight: 3, sellMultiplier: 1400 },
   { id: 'divine', label: 'Divine', color: '#ff9bf0', primaryMultiplier: 25, secondaries: 3, weight: 1, sellMultiplier: 8000 },
+  // Relic Vault only — weight 0 so they never roll from free play.
+  { id: 'ascendant', label: 'Ascendant', color: '#7dffc8', primaryMultiplier: 42, secondaries: 3, weight: 0, sellMultiplier: 22_000 },
+  { id: 'primordial', label: 'Primordial', color: '#5ad0ff', primaryMultiplier: 70, secondaries: 4, weight: 0, sellMultiplier: 55_000 },
+  { id: 'eternal', label: 'Eternal', color: '#ffb45a', primaryMultiplier: 110, secondaries: 4, weight: 0, sellMultiplier: 140_000 },
+  { id: 'absolute', label: 'Absolute', color: '#fff0c0', primaryMultiplier: 175, secondaries: 4, weight: 0, sellMultiplier: 350_000 },
 ];
+
+/** Vault-exclusive rarities above Divine. */
+export const VAULT_RARITY_IDS = ['ascendant', 'primordial', 'eternal', 'absolute'] as const;
+export type VaultRarityId = (typeof VAULT_RARITY_IDS)[number];
 
 export const RARITY_INDEX = new Map(RARITIES.map((r, i) => [r.id, i]));
 
@@ -124,12 +133,14 @@ export interface SetDef {
   /** Active while every slot in `slots` holds an item from this set. */
   bonuses: SetBonus[];
   /**
-   * Relic Vault set. Pieces only come from a future Relic Chest (lootbox).
-   * Shown in the Shop as a preview; real-money purchases are not enabled.
+   * Relic Vault set. Pieces only come from Vault spins (lootbox).
+   * Real-money Relic Chests are not enabled yet.
    */
   vault?: boolean;
   /** Short blurb for the Vault showcase card. */
   look?: string;
+  /** Fixed Vault rarity for every piece in this set (always above Divine). */
+  vaultRarity?: VaultRarityId;
 }
 
 export const SETS: SetDef[] = [

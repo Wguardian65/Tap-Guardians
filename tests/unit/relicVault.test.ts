@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { ITEM_BASES, RARITY_INDEX, SETS, vaultSets } from '../../src/content/equipment';
+import { ITEM_BASES, RARITY_INDEX, VAULT_RARITY_IDS, vaultSets } from '../../src/content/equipment';
 import { SET_PALETTES, getGearLook } from '../../src/content/gearLooks';
+import { VAULT_SET_SPECS, vaultSetsForRarity } from '../../src/content/vaultCatalog';
 import { createRng } from '../../src/core/rng';
 import { createItem } from '../../src/systems/equipment';
 
 describe('Relic Vault sets', () => {
-  it('defines sixteen full five-piece vault sets with looks and palettes', () => {
+  it('defines twenty full five-piece vault sets with looks and palettes', () => {
     const vault = vaultSets();
-    expect(vault).toHaveLength(16);
+    expect(vault).toHaveLength(20);
+    expect(VAULT_SET_SPECS).toHaveLength(20);
     for (const set of vault) {
       expect(set.vault).toBe(true);
+      expect(VAULT_RARITY_IDS.includes(set.vaultRarity!)).toBe(true);
       expect(set.slots).toEqual(['weapon', 'helmet', 'armor', 'aura', 'attackEffect']);
       expect(set.bonuses.length).toBeGreaterThanOrEqual(2);
       expect(SET_PALETTES[set.id], set.id).toBeTruthy();
@@ -24,6 +27,12 @@ describe('Relic Vault sets', () => {
     }
   });
 
+  it('assigns exactly five sets to each rarity above Divine', () => {
+    for (const rarity of VAULT_RARITY_IDS) {
+      expect(vaultSetsForRarity(rarity), rarity).toHaveLength(5);
+    }
+  });
+
   it('never rolls vault pieces from the normal loot pool', () => {
     const rng = createRng(42);
     for (let i = 0; i < 400; i++) {
@@ -31,15 +40,16 @@ describe('Relic Vault sets', () => {
       const base = ITEM_BASES.find((b) => b.id === item.baseId)!;
       expect(base.lootbox).toBeFalsy();
       expect(base.reward).toBeFalsy();
+      expect(item.rarity).toBeLessThan(RARITY_INDEX.get('ascendant')!);
     }
   });
 
-  it('can still create a vault piece when baseId is forced (future Relic Chest)', () => {
-    const divine = RARITY_INDEX.get('divine')!;
-    const item = createItem({ uid: 1, stage: 50, baseId: 'eclipse-brand', rarity: divine }, createRng(1));
+  it('can create a vault piece at its assigned ultra rarity', () => {
+    const rarity = RARITY_INDEX.get('primordial')!;
+    const item = createItem({ uid: 1, stage: 50, baseId: 'eclipse-brand', rarity }, createRng(1));
     expect(item.baseId).toBe('eclipse-brand');
     expect(item.setId).toBe('hollow-sun');
-    expect(item.rarity).toBe(divine);
-    expect(SETS.find((s) => s.id === 'hollow-sun')?.vault).toBe(true);
+    expect(item.rarity).toBe(rarity);
+    expect(item.rarity).toBeGreaterThan(RARITY_INDEX.get('divine')!);
   });
 });

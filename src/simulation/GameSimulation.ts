@@ -7,11 +7,11 @@ import { getPathNode, pathNodeCost } from '../content/paths';
 import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../content/achievements';
 import { getSpecialDef, RANDOM_SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
-import { RARITIES, RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
+import { RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
 import { getCharacter } from '../content/characters';
 import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
-import { getVaultPack, vaultLootPool, type VaultSpinCount } from '../content/vaultCatalog';
+import { getVaultPack, rollVaultPiece, type VaultSpinCount } from '../content/vaultCatalog';
 import { activeSeason } from '../content/seasons';
 import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, type TowerBossAbility, type TowerMode } from '../content/tower';
 import { getMonsterDef } from '../content/monsters';
@@ -1577,23 +1577,22 @@ export class GameSimulation {
   }
 
   /**
-   * Spends crystals for a Relic Vault pack and grants that many random Divine vault pieces.
+   * Spends crystals for a Relic Vault pack and grants that many random Vault pieces
+   * (Ascendant / Primordial / Eternal / Absolute — always above Divine).
    * Temporary crystal pricing until real-money Relic Chests are enabled.
    */
   buyVaultSpins(spins: VaultSpinCount): Item[] | null {
     const pack = getVaultPack(spins);
     if (!pack || this.vaultPackLockReason(spins)) return null;
-    const pool = vaultLootPool();
-    if (pool.length === 0) return null;
     const s = this.state;
-    const divine = RARITY_INDEX.get('divine') ?? RARITIES.length - 1;
     s.realmCrystals = s.realmCrystals.sub(pack.cost);
     const items: Item[] = [];
     const stage = Math.max(1, s.highestStage);
     for (let i = 0; i < pack.spins; i++) {
       if (s.inventory.length >= this.cfg.equipment.inventoryCap) break;
-      const base = pool[Math.floor(this.rng() * pool.length) % pool.length];
-      const item = createItem({ uid: s.nextItemUid++, stage, baseId: base.id, rarity: divine }, this.rng);
+      const roll = rollVaultPiece(this.rng);
+      const rarity = RARITY_INDEX.get(roll.vaultRarity) ?? RARITY_INDEX.get('ascendant')!;
+      const item = createItem({ uid: s.nextItemUid++, stage, baseId: roll.baseId, rarity }, this.rng);
       item.locked = true;
       s.inventory.push(item);
       items.push(item);

@@ -99,7 +99,7 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Seasonal events                     | Done (one season) | Lantern Festival, 1 Dec 2026 to 10 Jan 2027 (UTC): special monsters twice as likely and the Lantern Arc sold. Further seasons are entries in `src/content/seasons.ts`. Seasonal monsters and equipment are not built |
 | Cosmetic shop                       | Done             | Six slash trails for Realm Crystals. Cosmetics only; no combat effect |
 | Realm Exchange                      | Done             | Crystal sink: arcade refill, mana surge, key bundles, fortune pull, stage skips. Crystals persist through Rebirth; trails stay optional Looks |
-| Relic Vault                         | Playable (crystals) | Sixteen Divine five-piece sets. Vault UI spins the lock for 1/3/5 pulls. Crystal-priced for now; real-money Relic Chest checkout not built. Pieces never drop from free loot |
+| Relic Vault                         | Playable (crystals) | Twenty five-piece sets across Ascendant / Primordial / Eternal / Absolute (above Divine). Vault UI spins for 1/3/5 pulls. Crystal-priced for now; real-money checkout not built |
 | Save format version 5               | Done             | Migration from version 4 adds trial state, trial records, the last trial result and cosmetics |
 | Balance                             | Tuned (sim playtest) | Tower stage curve hardened so stage-30 clears land near floor 30; cosmetic trail costs lowered; achievement/quest crystals bumped. Device playtesting still welcome |
 | Accounts and cloud saves (Supabase) | Not built        | Needs a server and server-side validation before any competitive feature |

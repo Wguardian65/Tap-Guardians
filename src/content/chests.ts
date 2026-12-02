@@ -15,7 +15,7 @@ export interface ChestTierDef {
 /**
  * Keys drop from monsters and are tiered: higher tiers are far rarer. Each tier needs a set number of keys to open
  * one chest, and better chests roll better equipment rarities.
- * Rarity order: common, uncommon, rare, epic, legendary, mythic, divine.
+ * Rarity order: common … divine, then Vault-only Ascendant–Absolute (always weight 0 here).
  */
 export const CHEST_TIERS: ChestTierDef[] = [
   {
@@ -25,7 +25,7 @@ export const CHEST_TIERS: ChestTierDef[] = [
     color: '#c58a4a',
     keysRequired: 3,
     keyWeight: 78,
-    rarityWeights: [620, 280, 85, 14, 1, 0, 0],
+    rarityWeights: [620, 280, 85, 14, 1, 0, 0, 0, 0, 0, 0],
     blurb: 'Mostly common gear. A lucky key can turn up something rare.',
   },
   {
@@ -35,7 +35,7 @@ export const CHEST_TIERS: ChestTierDef[] = [
     color: '#d9824a',
     keysRequired: 5,
     keyWeight: 16,
-    rarityWeights: [300, 400, 220, 70, 9, 1, 0],
+    rarityWeights: [300, 400, 220, 70, 9, 1, 0, 0, 0, 0, 0],
     blurb: 'Uncommon gear is the norm and epics are within reach.',
   },
   {
@@ -45,7 +45,7 @@ export const CHEST_TIERS: ChestTierDef[] = [
     color: '#c7d3e0',
     keysRequired: 8,
     keyWeight: 4.8,
-    rarityWeights: [0, 300, 450, 200, 45, 5, 0],
+    rarityWeights: [0, 300, 450, 200, 45, 5, 0, 0, 0, 0, 0],
     blurb: 'Always rare or better, with a real chance at legendary.',
   },
   {
@@ -55,7 +55,7 @@ export const CHEST_TIERS: ChestTierDef[] = [
     color: '#ffc94a',
     keysRequired: 12,
     keyWeight: 1.1,
-    rarityWeights: [0, 0, 350, 450, 170, 28, 2],
+    rarityWeights: [0, 0, 350, 450, 170, 28, 2, 0, 0, 0, 0],
     blurb: 'Epic gear is likely, legendary and mythic are on the table.',
   },
   {
@@ -65,8 +65,8 @@ export const CHEST_TIERS: ChestTierDef[] = [
     color: '#ff9bf0',
     keysRequired: 20,
     keyWeight: 0.1,
-    rarityWeights: [0, 0, 0, 400, 450, 135, 15],
-    blurb: 'The rarest vault. Legendary or better is the usual find and divine gear is possible.',
+    rarityWeights: [0, 0, 0, 400, 450, 135, 15, 0, 0, 0, 0],
+    blurb: 'The rarest free vault. Legendary or better is the usual find and divine gear is possible. Ascendant and above never drop here.',
   },
 ];
 

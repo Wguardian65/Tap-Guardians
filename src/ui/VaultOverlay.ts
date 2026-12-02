@@ -1,4 +1,4 @@
-import { RARITIES, getItemBase, getSetDef } from '../content/equipment';
+import { RARITIES, RARITY_INDEX, getItemBase, getSetDef } from '../content/equipment';
 import { getGearLook } from '../content/gearLooks';
 import { VAULT_PACKS, VAULT_SET_SPECS, type VaultSpinCount } from '../content/vaultCatalog';
 import { formatBonus, STAT_INFO } from '../content/stats';
@@ -83,14 +83,16 @@ export class VaultOverlay {
         h('header', { class: 'screen-head' }, [back, h('h2', { class: 'screen-title', id: 'vault-screen-title' }, ['Relic Vault']), this.crystals]),
         h('div', { class: 'vault-body' }, [
           h('p', { class: 'vault-intro' }, [
-            'Spin the lock to open the Vault. Each pull grants one random Divine piece from the Relic sets. Paid with Realm Crystals for now — real-money Relic Chests are not enabled.',
+            'Spin the lock to open the Vault. Each pull grants one random piece from exclusive sets above Divine — Ascendant, Primordial, Eternal or Absolute. Paid with Realm Crystals for now — real-money Relic Chests are not enabled.',
           ]),
           this.status,
           h('div', { class: 'vault-stage' }, [this.door]),
           this.packs,
           this.reveal,
           h('h3', { class: 'shop-heading' }, ['Vault Collection']),
-          h('p', { class: 'panel-intro' }, [`${VAULT_SET_SPECS.length} exclusive five-piece sets. Pieces never drop outside the Vault.`]),
+          h('p', { class: 'panel-intro' }, [
+            `${VAULT_SET_SPECS.length} exclusive five-piece sets (five per Vault rarity). Pieces never drop outside the Vault.`,
+          ]),
           this.catalog,
         ]),
       ],
@@ -144,18 +146,24 @@ export class VaultOverlay {
   }
 
   private buildCatalog(): void {
-    for (const set of VAULT_SET_SPECS) {
+    const order = ['absolute', 'eternal', 'primordial', 'ascendant'] as const;
+    const sorted = [...VAULT_SET_SPECS].sort((a, b) => order.indexOf(a.vaultRarity) - order.indexOf(b.vaultRarity) || a.name.localeCompare(b.name));
+    for (const set of sorted) {
+      const rarity = RARITIES[RARITY_INDEX.get(set.vaultRarity)!];
       const bonuses = set.bonuses.map((b) => `${formatBonus(b.stat, b.value)} ${STAT_INFO[b.stat].label}`).join(' · ');
       const swatch = h('span', { class: 'trail-swatch vault-swatch', 'aria-hidden': 'true' });
-      swatch.style.setProperty('--trail-color', set.palette.glow);
+      swatch.style.setProperty('--trail-color', rarity.color);
       swatch.style.background = `linear-gradient(135deg, ${set.palette.primary}, ${set.palette.secondary} 55%, ${set.palette.glow})`;
       this.catalog.append(
         h('article', { class: 'companion-card trail-card vault-card', 'data-vault-set': set.id }, [
           swatch,
           h('div', { class: 'companion-body' }, [
-            h('div', { class: 'companion-head' }, [h('h3', {}, [set.name]), h('span', { class: 'set-badge' }, ['Vault'])]),
+            h('div', { class: 'companion-head' }, [
+              h('h3', {}, [set.name]),
+              h('span', { class: 'set-badge', style: `color:${rarity.color};border-color:${rarity.color}` }, [rarity.label]),
+            ]),
             h('p', { class: 'companion-lore' }, [set.look]),
-            h('div', { class: 'task-meta' }, [h('span', { class: 'trail-price' }, [`5 pieces · Divine · ${bonuses}`])]),
+            h('div', { class: 'task-meta' }, [h('span', { class: 'trail-price' }, [`5 pieces · ${rarity.label} · ${bonuses}`])]),
           ]),
         ]),
       );

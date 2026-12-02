@@ -85,7 +85,7 @@ export class ShopPanel {
       h('div', { class: 'companion-body' }, [
         h('div', { class: 'companion-head' }, [h('h3', {}, ['Relic Vault']), h('span', { class: 'set-badge' }, ['Vault'])]),
         h('p', { class: 'companion-lore' }, [
-          'Spin the vault lock for random Divine pieces from exclusive five-piece sets. Buy 1, 3 or 5 spins. Real-money Relic Chests are not enabled — spins use Realm Crystals.',
+          'Spin the vault lock for exclusive sets above Divine — Ascendant, Primordial, Eternal and Absolute. Buy 1, 3 or 5 spins. Real-money Relic Chests are not enabled — spins use Realm Crystals.',
         ]),
         h('div', { class: 'task-meta' }, [this.vaultCount]),
       ]),
@@ -195,7 +195,7 @@ export class ShopPanel {
     const live = activeSeason(now);
 
     setText(this.crystals, `Realm Crystals: ${formatNumber(state.realmCrystals)}`);
-    setText(this.vaultCount, `${vaultSets().length} exclusive sets · Divine floor`);
+    setText(this.vaultCount, `${vaultSets().length} exclusive sets · above Divine`);
     this.updateSeason(now, live);
 
     for (const def of CRYSTAL_OFFERS) {
