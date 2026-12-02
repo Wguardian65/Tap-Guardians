@@ -9,11 +9,13 @@ import {
   GUARDIAN_STRIKES,
   REST_MOTION,
   fireTime,
+  frameAt,
   sampleMotion,
   trailing,
   type Motion,
   type MotionAnim,
 } from './strikeAnim';
+import { GUARDIAN_HD_FRAME } from '../art/guardianHd';
 
 const TRAIL_LIFE_MS = 220;
 const CRIT_COLOR = 0xffc04a;
@@ -60,6 +62,8 @@ export class GuardianActor {
   private baseY = 0;
   private bodyScale = 1;
   private idleMul = 1;
+  private poseFrame = GUARDIAN_HD_FRAME;
+  private readonly framedAttacks: boolean;
 
   get reducedEffects(): boolean {
     return this.effectsReduced;
@@ -83,6 +87,7 @@ export class GuardianActor {
     this.strikes = GUARDIAN_STRIKES[style];
     this.baseIdle = idleBendFor(character.id, style);
     this.rig.idleBend = { ...this.baseIdle };
+    this.framedAttacks = this.rig.hasFrame('torso', 'atk_strike');
     this.trail = scene.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
   }
 
@@ -302,18 +307,27 @@ export class GuardianActor {
   /** Maps strike-space forward (dx) toward the monster above the Guardian. */
   private applyRoot(): void {
     const s = this.bodyScale || 1;
-    // Prefer vertical commitment toward the monster; keep a little lateral weight shift.
-    const ox = this.motion.dx * 0.45 * s;
-    const oy = (this.motion.dy - Math.abs(this.motion.dx) * 0.95) * s;
+    // Painted frames already show the pose — root motion is a lighter weight transfer.
+    const framed = this.framedAttacks && this.poseFrame !== GUARDIAN_HD_FRAME;
+    const move = framed ? 0.45 : 1;
+    const ox = this.motion.dx * 0.45 * s * move;
+    const oy = (this.motion.dy - Math.abs(this.motion.dx) * 0.95) * s * move;
     this.root.setPosition(this.baseX + ox, this.baseY + this.hop + oy);
-    this.root.rotation = this.motion.rot;
+    this.root.rotation = this.motion.rot * (framed ? 0.28 : 1);
     // Impact punch: stretch the whole figure briefly around the fire key.
     const fire = this.motionAnim ? fireTime(this.motionAnim) : 1;
     const punch =
       this.motionAnim && this.fired && this.motionT < fire + 0.18
-        ? 1 + Math.max(0, 0.14 - Math.abs(this.motionT - fire) * 0.7)
+        ? 1 + Math.max(0, (framed ? 0.08 : 0.14) - Math.abs(this.motionT - fire) * 0.7)
         : 1;
     this.root.setScale(s * (2 - punch), s * punch);
+  }
+
+  private setPoseFrame(frame: string): void {
+    if (frame === this.poseFrame) return;
+    if (!this.rig.setPartFrame('torso', frame)) return;
+    this.rig.setPartFrame('glow', frame);
+    this.poseFrame = frame;
   }
 
   private playMotion(dt: number, now: number): void {
@@ -326,9 +340,13 @@ export class GuardianActor {
     }
     this.motionT = Math.min(1, this.motionT + (dt * 1000) / anim.ms);
     this.motion = sampleMotion(anim, this.motionFrom, this.motionT);
-    this.rig.bend.lean = this.motion.lean;
-    this.rig.bend.stretch = this.motion.stretch;
-    this.rig.bend.whip = this.motion.whip;
+    // Painted attack frames already carry the pose — keep bend as a light weight accent only.
+    const framed = this.framedAttacks ? frameAt(anim, this.motionT) : null;
+    const bendScale = framed && framed !== GUARDIAN_HD_FRAME ? 0.22 : 1;
+    this.rig.bend.lean = this.motion.lean * bendScale;
+    this.rig.bend.stretch = this.motion.stretch * bendScale;
+    this.rig.bend.whip = this.motion.whip * bendScale;
+    if (framed) this.setPoseFrame(framed);
     if (trailing(anim, this.motionT)) this.recordTrail(now);
     if (!this.fired && this.motionT >= fireTime(anim)) this.strike();
     if (this.nock) this.placeNock();
@@ -338,6 +356,7 @@ export class GuardianActor {
       this.rig.bend.lean = 0;
       this.rig.bend.stretch = 0;
       this.rig.bend.whip = 0;
+      this.setPoseFrame(GUARDIAN_HD_FRAME);
       this.hideNock();
     }
   }

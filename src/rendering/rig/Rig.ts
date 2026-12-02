@@ -103,6 +103,7 @@ export class Rig {
   readonly root: Phaser.GameObjects.Container;
   readonly parts = new Map<string, RigPart>();
   readonly blueprint: RigBlueprint;
+  private readonly scene: Phaser.Scene;
   private time = Math.random() * 10;
   speed = 1;
   /** Idle motion of the bendable parts, and what the actor adds to it. */
@@ -111,6 +112,7 @@ export class Rig {
   private bendPhase = Math.random() * 6.28;
 
   constructor(scene: Phaser.Scene, blueprint: RigBlueprint) {
+    this.scene = scene;
     this.blueprint = blueprint;
     for (const t of blueprint.textures) ensureTexture(scene, t);
     this.root = scene.add.container(0, 0);
@@ -170,6 +172,35 @@ export class Rig {
 
   part(name: string): RigPart | undefined {
     return this.parts.get(name);
+  }
+
+  /** True when the part's atlas includes this frame name. */
+  hasFrame(name: string, frame: string): boolean {
+    const part = this.parts.get(name);
+    if (!part?.spec.tex) return false;
+    return this.scene.textures.exists(part.spec.tex) && this.scene.textures.get(part.spec.tex).has(frame);
+  }
+
+  /**
+   * Swaps a part onto another atlas frame (painted attack poses). Rebuilds bend strips so the
+   * new silhouette keeps correct feet pivots.
+   */
+  setPartFrame(name: string, frame: string): boolean {
+    const part = this.parts.get(name);
+    if (!part?.spec.tex || part.spec.frame === frame) return false;
+    if (!this.hasFrame(name, frame)) return false;
+    part.spec.frame = frame;
+    if (part.strip) {
+      part.strip.rope.destroy();
+      part.strip = this.makeStrip(this.scene, part.spec);
+      part.container.add(part.strip.rope);
+      return true;
+    }
+    if (part.image) {
+      part.image.setFrame(frame);
+      return true;
+    }
+    return false;
   }
 
   update(dtSeconds: number): void {

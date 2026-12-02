@@ -19,14 +19,94 @@
     "w": 336,
     "h": 500
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 518,
+    "y": 14,
+    "w": 500,
+    "h": 492
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 500,
+    "h": 492
+   },
+   "sourceSize": {
+    "w": 500,
+    "h": 492
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1030,
+    "y": 36,
+    "w": 500,
+    "h": 470
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 500,
+    "h": 470
+   },
+   "sourceSize": {
+    "w": 500,
+    "h": 470
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 551,
+    "w": 499,
+    "h": 467
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 499,
+    "h": 467
+   },
+   "sourceSize": {
+    "w": 499,
+    "h": 467
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 532,
+    "y": 518,
+    "w": 472,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 472,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 472,
+    "h": 500
+   }
   }
  },
  "meta": {
   "image": "guardian-ancient.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1536,
+   "h": 1024
   },
   "scale": "1"
  }

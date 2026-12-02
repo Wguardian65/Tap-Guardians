@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS } from '../../src/content/characters';
 import { COMPANIONS } from '../../src/content/companions';
-import { COMPANION_STRIKES, GUARDIAN_STRIKES, REST_MOTION, fireTime, sampleMotion, trailing } from '../../src/rendering/actors/strikeAnim';
+import { COMPANION_STRIKES, GUARDIAN_STRIKES, REST_MOTION, fireTime, frameAt, sampleMotion, trailing } from '../../src/rendering/actors/strikeAnim';
 import layouts from '../../src/rendering/art/companions/layouts.hd.json';
 
 type Layout = { parts: { name: string; bend?: boolean }[]; anchors?: Record<string, unknown> };
@@ -37,6 +37,14 @@ describe('strike animations', () => {
 
   it('gives every guardian style at least one attack', () => {
     for (const c of CHARACTERS) expect(GUARDIAN_STRIKES[c.style].length, c.id).toBeGreaterThan(0);
+  });
+
+  it('plays painted attack frames through a guardian swing', () => {
+    const swing = GUARDIAN_STRIKES.axe[0];
+    expect(frameAt(swing, 0)).toBe('atk_windup');
+    expect(frameAt(swing, fireTime(swing))).toBe('atk_strike');
+    expect(frameAt(swing, 0.9)).toBe('atk_recover');
+    expect(frameAt(swing, 1)).toBe('body');
   });
 });
 
