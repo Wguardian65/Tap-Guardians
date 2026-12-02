@@ -146,5 +146,5 @@ Most of these rare monsters borrow the silhouette of a regular monster in the zo
 | Mana Wraith | Restores all mana | #1c4f6b / #6ef0ff | A thin figure of blue flame that feeds on the magic in the air and gives some back. |
 | Time Phantom | Companions strike faster for a while | #4a4f66 / #ffd36b | Clocks stop around it, and everything near it seems to move twice as fast. |
 | Mimic Chest | A huge pile of extra gold (30x). Very rare, can appear in every zone, and is drawn as a toothy treasure chest tinted to the zone | #7a4a24 / #ffd45a | A treasure chest that bites. It hoards every coin it has ever swallowed, so make it cough them up before it runs off. |
-| Vault Keeper | A haul of Realm Crystals | #5a2a18 / #ffdf7a | The last guardian of the vault. It guards nothing now except the rewards it still carries. |
+| Vault Keeper | A rare Realm Crystal | #5a2a18 / #ffdf7a | The last guardian of the vault. It guards nothing now except the rewards it still carries. |
 
