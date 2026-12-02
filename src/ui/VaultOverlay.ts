@@ -1,4 +1,4 @@
-import { RARITIES, RARITY_INDEX, getItemBase, getSetDef } from '../content/equipment';
+import { RARITIES, RARITY_INDEX, SLOT_INFO, getItemBase, getSetDef } from '../content/equipment';
 import { getGearLook } from '../content/gearLooks';
 import { VAULT_PACKS, VAULT_SET_SPECS, type VaultSpinCount } from '../content/vaultCatalog';
 import { formatBonus, STAT_INFO } from '../content/stats';
@@ -286,7 +286,11 @@ export class VaultOverlay {
           const base = getItemBase(item.baseId);
           const set = item.setId ? getSetDef(item.setId) : undefined;
           const look = getGearLook(item.baseId);
-          const swatch = h('span', { class: 'vault-loot-swatch', 'aria-hidden': 'true' });
+          const slotIcon = SLOT_INFO[item.slot]?.icon ?? 'sword';
+          const swatch = h('span', { class: 'vault-loot-swatch', 'aria-hidden': 'true' }, [
+            h('span', { class: 'vault-loot-swatch-glow' }),
+            icon(slotIcon, 'icon vault-loot-icon'),
+          ]);
           if (look) {
             swatch.style.background = `linear-gradient(145deg, ${look.primary}, ${look.secondary} 55%, ${look.glow ?? look.metal})`;
             swatch.style.setProperty('--trail-color', look.glow ?? look.secondary);

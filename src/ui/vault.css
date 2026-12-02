@@ -7,7 +7,8 @@
   --vault-teal: #5ee0d0;
   --vault-teal-dim: rgba(94, 224, 208, 0.35);
   --vault-cream: #f3e6c8;
-  position: relative;
+  /* Keep .screen's absolute inset cover — do not set position:relative here. */
+  z-index: 28;
   overflow: hidden;
   background:
     radial-gradient(ellipse 90% 55% at 50% -10%, rgba(94, 224, 208, 0.16), transparent 55%),
@@ -202,7 +203,7 @@
 
 .vault-door {
   position: relative;
-  width: min(72vw, 17em);
+  width: min(58vw, 14.5em);
   aspect-ratio: 1;
   perspective: 1100px;
 }
@@ -625,11 +626,34 @@
 }
 
 .vault-loot-swatch {
-  width: 3em;
-  height: 3em;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.35em;
+  height: 3.35em;
   border-radius: 0.2em;
-  border: 1px solid color-mix(in srgb, var(--rarity, #ff9bf0) 50%, transparent);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--trail-color, #ff9bf0) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rarity, #ff9bf0) 55%, transparent);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 0 18px color-mix(in srgb, var(--trail-color, #ff9bf0) 45%, transparent);
+  overflow: hidden;
+}
+
+.vault-loot-swatch-glow {
+  position: absolute;
+  inset: -30%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--rarity, #fff) 45%, transparent), transparent 65%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.vault-loot-icon {
+  position: relative;
+  z-index: 1;
+  width: 1.45em;
+  height: 1.45em;
+  color: #fff8e8;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
 }
 
 .vault-loot-body {
