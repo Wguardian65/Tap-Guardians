@@ -56,7 +56,7 @@ export class TowerPanel {
 
     this.el = h('div', { class: 'trials-panel tower-panel', 'data-testid': 'tower-panel' }, [
       h('p', { class: 'panel-intro', 'data-testid': 'tower-summary' }, [
-        'Climb the Tower with your Guardian, companions and abilities. Each floor is one enemy against the clock. Clear a floor for the first time to earn Realm Crystals and a permanent damage bonus. Your main run is paused while you climb and picks up where you left it.',
+        'Climb the Tower with your Guardian, companions and abilities. Each floor is one enemy against the clock. First clears grant a permanent damage bonus; Realm Crystals only drop on every tenth floor and the finales. Your main run is paused while you climb and picks up where you left it.',
       ]),
       list,
       h('section', { class: 'journal-section' }, [h('h3', {}, ['Last climb']), this.lastResult]),

@@ -60,7 +60,7 @@ export const SPECIALS: SpecialDef[] = [
   {
     id: 'relicKeeper',
     name: 'Vault Keeper',
-    reward: 'A haul of Realm Crystals',
+    reward: 'A rare Realm Crystal',
     lore: 'The last guardian of the vault. It guards nothing now except the rewards it still carries.',
     palette: { primary: '#5a2a18', secondary: '#e0b070', dark: '#2a120a', accent: '#ffdf7a', eye: '#fff5d6' },
     scale: 1.12,
