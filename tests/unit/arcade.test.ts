@@ -308,7 +308,8 @@ describe('arcade rewards and energy', () => {
     const weak = sim.finishArcade('strike', 0.3);
     expect(weak.crystals).toBe(0);
     expect(sim.state.gold.gte(before.add(weak.gold))).toBe(true);
-    expect(sim.finishArcade('strike', 0.75).crystals).toBe(1);
+    expect(sim.finishArcade('strike', 0.75).crystals).toBe(0);
+    expect(sim.finishArcade('strike', 0.95).crystals).toBe(1);
     const flawless = sim.finishArcade('strike', 1);
     expect(flawless.crystals).toBe(2);
     expect(sim.state.arcade.best.strike).toBe(100);

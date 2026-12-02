@@ -14,20 +14,20 @@ export interface QuestDef {
 
 /** Three daily quests are active each UTC day, chosen in a fixed rotation through this pool. */
 export const DAILY_QUESTS: QuestDef[] = [
-  { id: 'daily-kills-60', name: 'Monster Patrol', description: 'Defeat 60 monsters', kind: 'kills', target: 60, crystals: 3 },
-  { id: 'daily-taps-800', name: 'Warm-Up Strikes', description: 'Attack 800 times', kind: 'taps', target: 800, crystals: 3 },
-  { id: 'daily-boss-1', name: 'Boss Hunt', description: 'Defeat 1 boss', kind: 'bosses', target: 1, crystals: 4 },
-  { id: 'daily-special-1', name: 'Spot the Rare', description: 'Defeat 1 special monster', kind: 'specials', target: 1, crystals: 4 },
-  { id: 'daily-upgrade-10', name: 'Sharpen the Blade', description: 'Buy Guardian upgrades 10 times', kind: 'upgrades', target: 10, crystals: 3 },
-  { id: 'daily-kills-120', name: 'Long Watch', description: 'Defeat 120 monsters', kind: 'kills', target: 120, crystals: 5 },
+  { id: 'daily-kills-60', name: 'Monster Patrol', description: 'Defeat 60 monsters', kind: 'kills', target: 60, crystals: 1 },
+  { id: 'daily-taps-800', name: 'Warm-Up Strikes', description: 'Attack 800 times', kind: 'taps', target: 800, crystals: 1 },
+  { id: 'daily-boss-1', name: 'Boss Hunt', description: 'Defeat 1 boss', kind: 'bosses', target: 1, crystals: 1 },
+  { id: 'daily-special-1', name: 'Spot the Rare', description: 'Defeat 1 special monster', kind: 'specials', target: 1, crystals: 1 },
+  { id: 'daily-upgrade-10', name: 'Sharpen the Blade', description: 'Buy Guardian upgrades 10 times', kind: 'upgrades', target: 10, crystals: 1 },
+  { id: 'daily-kills-120', name: 'Long Watch', description: 'Defeat 120 monsters', kind: 'kills', target: 120, crystals: 1 },
 ];
 
 /** Three weekly quests are active each UTC week (Monday to Sunday), rotating through this pool. */
 export const WEEKLY_QUESTS: QuestDef[] = [
-  { id: 'weekly-kills-800', name: 'Weekly Campaign', description: 'Defeat 800 monsters', kind: 'kills', target: 800, crystals: 24 },
-  { id: 'weekly-boss-7', name: 'Boss Gauntlet', description: 'Defeat 7 bosses', kind: 'bosses', target: 7, crystals: 30 },
-  { id: 'weekly-taps-8000', name: 'Endless Blows', description: 'Attack 8,000 times', kind: 'taps', target: 8000, crystals: 20 },
-  { id: 'weekly-special-5', name: 'Rare Hunter', description: 'Defeat 5 special monsters', kind: 'specials', target: 5, crystals: 30 },
+  { id: 'weekly-kills-800', name: 'Weekly Campaign', description: 'Defeat 800 monsters', kind: 'kills', target: 800, crystals: 3 },
+  { id: 'weekly-boss-7', name: 'Boss Gauntlet', description: 'Defeat 7 bosses', kind: 'bosses', target: 7, crystals: 4 },
+  { id: 'weekly-taps-8000', name: 'Endless Blows', description: 'Attack 8,000 times', kind: 'taps', target: 8000, crystals: 3 },
+  { id: 'weekly-special-5', name: 'Rare Hunter', description: 'Defeat 5 special monsters', kind: 'specials', target: 5, crystals: 4 },
 ];
 
 export const ACTIVE_QUEST_COUNT = 3;

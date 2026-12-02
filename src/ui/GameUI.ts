@@ -232,7 +232,7 @@ export class GameUI implements UiBridge {
     r.goldIcon = icon('gold', 'icon icon--currency');
     r.goldPill = h('div', { class: 'pill pill--gold', title: 'Gold' }, [r.goldIcon, r.gold]);
     r.crystals = h('span', { class: 'pill-value', 'data-testid': 'crystals' });
-    const crystalPill = h('div', { class: 'pill pill--crystal', title: 'Realm Crystals: earned from quests, achievements, the Tower, arcade runs and Realm Guardians. Spend them in the Shop Exchange (keys, energy, skips). They persist through Rebirth.' }, [
+    const crystalPill = h('div', { class: 'pill pill--crystal', title: 'Realm Crystals: scarce — tiny rewards from quests, achievements, Tower milestones and finales, rare specials, near-perfect arcade runs and Realm Guardians. Spend them in the Shop Exchange and Relic Vault. They persist through Rebirth.' }, [
       icon('crystal', 'icon icon--currency'),
       r.crystals,
     ]);

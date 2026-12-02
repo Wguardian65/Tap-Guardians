@@ -121,7 +121,7 @@ export interface BalanceConfig {
     hpMultiplier: number;
     gildedGoldMultiplier: number;
     skipStages: number;
-    /** Realm Crystals dropped by a crystal mimic, per stage divided by ten. */
+    /** Realm Crystals dropped by a crystal mimic (flat; kept rare). */
     crystalMimicCrystals: number;
     relicKeeperCrystals: number;
     timePhantomHasteSeconds: number;
@@ -164,9 +164,10 @@ export interface BalanceConfig {
     stagePerFloor: Record<'normal' | 'hard', number>;
     /** Share of the matching stage's gold a floor kill pays, every time. */
     goldShare: number;
-    /** Realm Crystals for the first clear of a floor. Every tenth floor pays milestoneMultiplier times as much. */
+    /** Realm Crystals for the first clear of a normal floor (0 keeps crystals rare). */
     crystalsPerFloor: Record<'normal' | 'hard', number>;
-    milestoneMultiplier: number;
+    /** Realm Crystals for the first clear of every tenth (milestone) floor. */
+    milestoneCrystals: Record<'normal' | 'hard', number>;
     /** Lowest chest key tier a milestone floor can pay on its first clear. */
     milestoneKeyMinTier: Record<'normal' | 'hard', number>;
     /** Permanent all-damage bonus for every floor cleared, per mode. */
@@ -207,7 +208,7 @@ export const BALANCE: BalanceConfig = {
    * Sim playtest (engaged 6 taps/s, seed 7): ~55m to stage 100, ~23m on the Realm Guardian, ~78m to first
    * Rebirth; R1 ~24% of R0; Tower at stage 30 clears ~29 floors. See tests/unit/playtestReport.test.ts.
    */
-  realmGuardian: { every: 100, hpMultiplier: 2.75, timerSeconds: 55, goldMultiplier: 4.5, crystals: 24, scale: 1.3 },
+  realmGuardian: { every: 100, hpMultiplier: 2.75, timerSeconds: 55, goldMultiplier: 4.5, crystals: 2, scale: 1.3 },
   stage: {
     monstersPerStage: 10,
     bossTimerSeconds: 30,
@@ -284,8 +285,8 @@ export const BALANCE: BalanceConfig = {
     hpMultiplier: 3,
     gildedGoldMultiplier: 5,
     skipStages: 2,
-    crystalMimicCrystals: 2,
-    relicKeeperCrystals: 6,
+    crystalMimicCrystals: 1,
+    relicKeeperCrystals: 1,
     timePhantomHasteSeconds: 20,
   },
   rebirth: {
@@ -315,8 +316,8 @@ export const BALANCE: BalanceConfig = {
     stageBase: { normal: 8, hard: 70 },
     stagePerFloor: { normal: 1.85, hard: 3.2 },
     goldShare: 0.5,
-    crystalsPerFloor: { normal: 1, hard: 2 },
-    milestoneMultiplier: 3,
+    crystalsPerFloor: { normal: 0, hard: 0 },
+    milestoneCrystals: { normal: 1, hard: 1 },
     milestoneKeyMinTier: { normal: 0, hard: 1 },
     damagePerFloor: { normal: 0.006, hard: 0.012 },
   },
@@ -325,8 +326,8 @@ export const BALANCE: BalanceConfig = {
     energySeconds: 150,
     goldKills: 95,
     minGoldShare: 0.1,
-    crystalPerf: 0.68,
-    twoCrystalPerf: 0.92,
+    crystalPerf: 0.94,
+    twoCrystalPerf: 0.995,
   },
   input: {
     maxTapsPerSecond: 20,

@@ -225,7 +225,7 @@ describe('full-game playtest report', () => {
         rebirthGold: BALANCE.rebirth.goldPerRebirth,
         skillBase: BALANCE.skillPoints.rebirthBase,
         towerFloorSec: BALANCE.tower.floorSeconds,
-        towerMilestone: BALANCE.tower.milestoneMultiplier,
+        towerMilestoneCrystals: BALANCE.tower.milestoneCrystals,
         realmGuardianCrystals: BALANCE.realmGuardian.crystals,
       },
       curve: curveSnapshot(),

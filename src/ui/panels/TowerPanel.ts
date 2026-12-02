@@ -86,7 +86,9 @@ export class TowerPanel {
     const finale = TOWER_FINALES[mode];
     const rules = [
       `Time per floor: ${tw.floorSeconds}s, ${tw.bossSeconds}s on realm boss floors and ${finale.seconds}s on floor ${TOWER_FLOORS}.`,
-      `First clear of a floor: ${tw.crystalsPerFloor[mode]} Realm Crystals, ${tw.crystalsPerFloor[mode] * tw.milestoneMultiplier} on every tenth floor, plus a chest key.`,
+      tw.crystalsPerFloor[mode] > 0
+        ? `First clear of a floor: ${tw.crystalsPerFloor[mode]} Realm Crystals (${tw.milestoneCrystals[mode]} on every tenth floor), plus a chest key.`
+        : `First clear of a floor: a chest key. Realm Crystals only on every tenth floor (${tw.milestoneCrystals[mode]}).`,
       `Every floor cleared adds ${PERCENT(tw.damagePerFloor[mode])} permanent all damage.`,
       finaleRewardLine(finale),
       'Run out of time and the climb ends. You can start again from your next floor.',

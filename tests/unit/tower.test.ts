@@ -194,7 +194,7 @@ describe('climbing', () => {
     const crystals = game.state.realmCrystals;
     climb(game, 1);
     expect(game.state.keys.reduce((a, b) => a + b, 0)).toBe(keys + 1);
-    expect(game.state.realmCrystals.sub(crystals).eq(BALANCE.tower.crystalsPerFloor.normal * BALANCE.tower.milestoneMultiplier)).toBe(true);
+    expect(game.state.realmCrystals.sub(crystals).eq(BALANCE.tower.milestoneCrystals.normal)).toBe(true);
   });
 
   it('adds a permanent damage bonus for every floor cleared', () => {
@@ -282,7 +282,7 @@ describe('the hundredth floor', () => {
       expect(killFloor(game)).toBe(true);
       const paid = game.state.realmCrystals.sub(crystals);
       const rewards = TOWER_FINALES[mode].rewards;
-      expect(paid.eq(BALANCE.tower.crystalsPerFloor[mode] * BALANCE.tower.milestoneMultiplier + rewards.crystals)).toBe(true);
+      expect(paid.eq(BALANCE.tower.milestoneCrystals[mode] + rewards.crystals)).toBe(true);
       expect(game.state.towers[mode].best).toBe(TOWER_FLOORS);
       expect(game.state.towers[mode].clears).toBe(1);
 

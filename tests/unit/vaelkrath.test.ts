@@ -280,7 +280,7 @@ describe('the first Vaelkrath defeat', () => {
     expect(game.startTower('normal')).toBe(true);
     expect(killFloor(game)).toBe(true);
 
-    const floorCrystals = BALANCE.tower.crystalsPerFloor.normal * BALANCE.tower.milestoneMultiplier;
+    const floorCrystals = BALANCE.tower.milestoneCrystals.normal;
     expect(game.state.realmCrystals.sub(crystals).eq(floorCrystals + rewards.crystals)).toBe(true);
     expect(game.state.keys.reduce((a, b) => a + b, 0)).toBe(keysBefore + rewards.keys);
     expect(game.state.inventory.length).toBe(items + 1);

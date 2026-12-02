@@ -32,7 +32,7 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
   Endless Void, Gilded Dunes, Stormspire, Venom Marsh, Celestial Citadel), each with its own backdrop, particles, music key, five monsters and a boss. Every
   realm lasts 100 stages (1000 in all) and every stage within it has its own look and monster lineup, with
   an Elder boss every 10 stages. The last stage of each realm (100, 200, 300 and so on) is a Realm Guardian: a
-  larger, tougher "Ascendant" boss with 45 seconds on the clock that guarantees Realm Crystals. Beating
+  larger, tougher "Ascendant" boss with 45 seconds on the clock that pays a small handful of rare Realm Crystals. Beating
   it opens the next realm. After stage 1000 the realms repeat at higher difficulty.
 - Settings: music and effects volume, music style (realm themes, chiptune, orchestral, synthwave, lo-fi, cathedral organ, calm, music box), a track picker for 16 composed songs, and a Real recordings style with 8 CC0 tracks, coin sound switch, auto boss challenge, screen shake, reduced effects, damage
   numbers, number format (letters `1.5aa` or scientific `1.5e33`), manual save and a full account reset
@@ -65,12 +65,12 @@ in time. Companions now number 12 and there are four equipment sets.
 The Tower tab holds two climbs of 100 floors each: Normal (unlocks at stage 10) and Hard (unlocks
 once Normal floor 100 falls). Every floor is one enemy from a different realm, fought against a timer
 with your main Guardian, companions and abilities; the lineup walks all ten realms and then repeats,
-and floor 100 is a finale boss. The first clear of a floor pays Realm Crystals and a permanent damage
-bonus, every tenth floor adds a chest key, and the climb is not saved: run out of time and you simply
+and floor 100 is a finale boss. The first clear of a floor pays a permanent damage bonus; Realm Crystals only drop on
+every tenth floor (and the finales). Every tenth floor also adds a chest key. The climb is not saved: run out of time and you simply
 start again from your next floor. Your main run is paused meanwhile. The Normal finale is Vaelkrath,
 The Thronebreaker (HD painted attack frames), a three-phase boss with five abilities (King's Wrath, Shattered Dominion, Soul Tax,
 Royal Judgment, Unbroken Will) and a Last Stand below 15% health, six unique abilities in all. It has five times
-the health of floor 99's monster, a 120-second clock, casts every 10 to 15 seconds and a Very Hard rating. Defeating him the first time pays 300
+the health of floor 99's monster, a 120-second clock, casts every 10 to 15 seconds and a Very Hard rating. Defeating him the first time pays 25
 Realm Crystals, 5 chest keys, the locked mythic Thronebreaker's Crown (never a random
 drop) and the title The Thronebreaker, shown in the Journal, and unlocks Hard. The Hard finale is Nhal'Zeroth
 (working name), a four-phase boss with seven abilities and a last stand, The End of All Things, below 10% health,
@@ -81,7 +81,7 @@ frozen for 3 seconds), Companion Banishment (one random companion cannot strike 
 of Magic (drains 35% of mana), Primordial Seal (four seals that each take five hits), Echoes of Oblivion (three
 shadows that take three hits each; each living shadow drains 2% of mana every 4 seconds), and Eternal Rebirth
 (restores 10% health once, on the first lethal blow in the Oblivion phase). Its phases are The Awakening (100-75%),
-Beyond Reality (75-50%), The Eternal Hunger (50-25%) and Oblivion (25-0%). The first clear pays 900 Realm Crystals,
+Beyond Reality (75-50%), The Eternal Hunger (50-25%) and Oblivion (25-0%). The first clear pays 60 Realm Crystals,
 10 chest keys, the locked
 mythic Heart of Eternity (never a random drop), the title Conqueror of Eternity, and three exclusive cosmetics that
 are never sold: the Eternity Aura (animated ring around your Guardian), the Eternity Border (animated portrait frame)

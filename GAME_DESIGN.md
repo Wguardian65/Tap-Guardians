@@ -621,7 +621,7 @@ Implement the following primary resources:
 
 **Gold:** Used for Guardian upgrades, companion recruitment and run-based progression.
 
-**Realm Crystals:** Rare premium currency earned through achievements, events and special rewards. Spent in the Realm Exchange (keys, arcade energy, mana, loot, stage skips) and optionally on cosmetic Looks. Crystals persist through Rebirth.
+**Realm Crystals:** Scarce premium currency — tiny payouts from quests, achievements, rare specials, Tower milestones/finales and near-perfect arcade runs. Spent in the Realm Exchange (keys, arcade energy, mana, loot, stage skips), Relic Vault spins, and optionally on cosmetic Looks. Crystals persist through Rebirth.
 
 **Ancient Shards:** Permanent resource earned through Rebirth.
 

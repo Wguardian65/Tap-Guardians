@@ -750,7 +750,7 @@ export class GameSimulation {
       case 'mimicChest':
         break;
       case 'crystalMimic':
-        s.realmCrystals = s.realmCrystals.add(sp.crystalMimicCrystals * Math.max(1, Math.floor(stage / 10)));
+        s.realmCrystals = s.realmCrystals.add(sp.crystalMimicCrystals);
         this.grantKey(this.cfg.keys.crystalMimicMinTier);
         break;
       case 'riftWalker':
@@ -1327,8 +1327,8 @@ export class GameSimulation {
 
   /** Realm Crystals paid the first time a floor is cleared, not counting the finale's extra. */
   towerFloorCrystals(mode: TowerMode, floor: number): number {
-    const base = this.cfg.tower.crystalsPerFloor[mode];
-    return towerFloorDef(mode, floor).milestone ? base * this.cfg.tower.milestoneMultiplier : base;
+    if (towerFloorDef(mode, floor).milestone) return this.cfg.tower.milestoneCrystals[mode];
+    return this.cfg.tower.crystalsPerFloor[mode];
   }
 
   /** The permanent all-damage bonus a mode currently grants. */

@@ -24,16 +24,16 @@ const sumValues = (record: Record<string, number>) => Object.values(record).redu
 const countKeys = (record: Record<string, unknown>) => Object.keys(record).length;
 
 const FAMILIES: Family[] = [
-  { key: 'kills', name: 'Monster Hunter', describe: (t) => `Defeat ${t.toLocaleString('en-US')} monsters`, targets: [100, 1000, 10000], crystals: [8, 25, 100], metric: (s) => s.stats.kills },
-  { key: 'taps', name: 'Relentless Hand', describe: (t) => `Perform ${t.toLocaleString('en-US')} attacks`, targets: [1000, 10000, 100000], crystals: [8, 25, 100], metric: (s) => s.stats.taps },
-  { key: 'bosses', name: 'Bane of Bosses', describe: (t) => `Defeat ${t} boss${t === 1 ? '' : 'es'}`, targets: [1, 50, 500], crystals: [8, 30, 150], metric: (s) => s.stats.bossesDefeated },
-  { key: 'stage', name: 'Ever Onward', describe: (t) => `Reach Stage ${t}`, targets: [25, 100, 250], crystals: [10, 35, 150], metric: (s) => s.highestStage },
-  { key: 'companions', name: 'Gathered Guard', describe: (t) => `Recruit ${t} companion${t === 1 ? '' : 's'}`, targets: [1, 5, 12], crystals: [8, 20, 60], metric: (s) => countKeys(s.companions) },
-  { key: 'legendary', name: 'Legend Seeker', describe: (t) => `Discover ${t} Legendary or better item${t === 1 ? '' : 's'}`, targets: [1, 10, 50], crystals: [12, 40, 200], metric: (s) => s.stats.legendaryFinds },
-  { key: 'rebirth', name: 'Born Again', describe: (t) => `Complete ${t} Rebirth${t === 1 ? '' : 's'}`, targets: [1, 5, 20], crystals: [15, 45, 200], metric: (s) => s.rebirths },
-  { key: 'specials', name: 'Rare Sight', describe: (t) => `Defeat ${t} special monster${t === 1 ? '' : 's'}`, targets: [1, 10, 50], crystals: [8, 30, 120], metric: (s) => s.stats.specialsDefeated },
-  { key: 'paths', name: 'Skill Seeker', describe: (t) => `Buy ${t} Rebirth skill level${t === 1 ? '' : 's'}`, targets: [1, 40, 150], crystals: [8, 30, 120], metric: (s) => sumValues(s.paths) },
-  { key: 'quests', name: 'Dutiful Guardian', describe: (t) => `Complete ${t} quest${t === 1 ? '' : 's'}`, targets: [10, 50, 200], crystals: [12, 45, 150], metric: (s) => s.stats.questsCompleted },
+  { key: 'kills', name: 'Monster Hunter', describe: (t) => `Defeat ${t.toLocaleString('en-US')} monsters`, targets: [100, 1000, 10000], crystals: [1, 3, 8], metric: (s) => s.stats.kills },
+  { key: 'taps', name: 'Relentless Hand', describe: (t) => `Perform ${t.toLocaleString('en-US')} attacks`, targets: [1000, 10000, 100000], crystals: [1, 3, 8], metric: (s) => s.stats.taps },
+  { key: 'bosses', name: 'Bane of Bosses', describe: (t) => `Defeat ${t} boss${t === 1 ? '' : 'es'}`, targets: [1, 50, 500], crystals: [1, 4, 10], metric: (s) => s.stats.bossesDefeated },
+  { key: 'stage', name: 'Ever Onward', describe: (t) => `Reach Stage ${t}`, targets: [25, 100, 250], crystals: [2, 5, 12], metric: (s) => s.highestStage },
+  { key: 'companions', name: 'Gathered Guard', describe: (t) => `Recruit ${t} companion${t === 1 ? '' : 's'}`, targets: [1, 5, 12], crystals: [1, 3, 6], metric: (s) => countKeys(s.companions) },
+  { key: 'legendary', name: 'Legend Seeker', describe: (t) => `Discover ${t} Legendary or better item${t === 1 ? '' : 's'}`, targets: [1, 10, 50], crystals: [2, 5, 12], metric: (s) => s.stats.legendaryFinds },
+  { key: 'rebirth', name: 'Born Again', describe: (t) => `Complete ${t} Rebirth${t === 1 ? '' : 's'}`, targets: [1, 5, 20], crystals: [3, 8, 15], metric: (s) => s.rebirths },
+  { key: 'specials', name: 'Rare Sight', describe: (t) => `Defeat ${t} special monster${t === 1 ? '' : 's'}`, targets: [1, 10, 50], crystals: [1, 4, 10], metric: (s) => s.stats.specialsDefeated },
+  { key: 'paths', name: 'Skill Seeker', describe: (t) => `Buy ${t} Rebirth skill level${t === 1 ? '' : 's'}`, targets: [1, 40, 150], crystals: [1, 4, 10], metric: (s) => sumValues(s.paths) },
+  { key: 'quests', name: 'Dutiful Guardian', describe: (t) => `Complete ${t} quest${t === 1 ? '' : 's'}`, targets: [10, 50, 200], crystals: [2, 5, 12], metric: (s) => s.stats.questsCompleted },
 ];
 
 export const ACHIEVEMENTS: AchievementDef[] = FAMILIES.flatMap((f) =>

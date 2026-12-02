@@ -2,6 +2,14 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.51.0] — 2026-12-02 — Rare Realm Crystals
+
+### Changed
+
+- Realm Crystals are scarce again: Guardian/mimic/keeper drops, quests, achievements, arcade payouts and tower finales all pay far less.
+- Tower floors no longer pay crystals on every clear — only every tenth floor (1 crystal) plus the finale bounty (Vaelkrath 25, Nhal'Zeroth 60).
+- Crystal mimics pay a flat 1 crystal (no stage scaling).
+
 ## [0.50.0] — 2026-12-02 — Vault rarities above Divine
 
 ### Added
