@@ -83,9 +83,9 @@ export class ShopPanel {
     const vaultHero = h('article', { class: 'companion-card trail-card vault-hero', 'data-testid': 'relic-vault' }, [
       h('span', { class: 'trail-swatch vault-swatch', 'aria-hidden': 'true' }),
       h('div', { class: 'companion-body' }, [
-        h('div', { class: 'companion-head' }, [h('h3', {}, ['Relic Vault']), h('span', { class: 'set-badge' }, ['Vault'])]),
+        h('div', { class: 'companion-head' }, [h('h3', {}, ['Relic Vault']), h('span', { class: 'set-badge' }, ['Above Divine'])]),
         h('p', { class: 'companion-lore' }, [
-          'Spin the vault lock for exclusive sets above Divine — Ascendant, Primordial, Eternal and Absolute. Buy 1, 3 or 5 spins. Real-money Relic Chests are not enabled — spins use Realm Crystals.',
+          'A sealed chamber of exclusive sets — Ascendant through Absolute. Spin the lock for 1, 3 or 5 pulls. Paid with Realm Crystals for now.',
         ]),
         h('div', { class: 'task-meta' }, [this.vaultCount]),
       ]),

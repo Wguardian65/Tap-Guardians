@@ -11,7 +11,7 @@ import { h, icon, setText, type El } from './dom';
 type Phase = 'idle' | 'spinning' | 'open' | 'reveal';
 
 /**
- * Full-screen Relic Vault: pick a 1/3/5 pack, spin the vault dial, open the door, reveal Divine gear.
+ * Full-screen Relic Vault: pick a 1/3/5 pack, spin the vault dial, open the door, reveal Vault-rarity gear.
  * Crystal costs stand in until real-money Relic Chests are enabled.
  */
 export class VaultOverlay {
@@ -25,39 +25,60 @@ export class VaultOverlay {
   private packs: El;
   private reveal: El;
   private catalog: El;
+  private flash: El;
   private phase: Phase = 'idle';
   private busy = false;
 
   constructor(controller: GameController) {
     this.controller = controller;
-    this.crystals = h('span', { class: 'screen-meta', 'data-testid': 'vault-crystals' });
+    this.crystals = h('span', { class: 'vault-crystal-pill', 'data-testid': 'vault-crystals' });
     this.status = h('p', { class: 'vault-status', 'data-testid': 'vault-status' });
+    this.flash = h('div', { class: 'vault-flash', 'aria-hidden': 'true' });
+
     this.dial = h('div', { class: 'vault-dial', 'aria-hidden': 'true' }, [
+      h('span', { class: 'vault-dial-ring' }),
       h('span', { class: 'vault-dial-mark' }),
       h('span', { class: 'vault-dial-mark' }),
       h('span', { class: 'vault-dial-mark' }),
       h('span', { class: 'vault-dial-mark' }),
-      h('span', { class: 'vault-dial-center' }),
+      h('span', { class: 'vault-dial-mark vault-dial-mark--thin' }),
+      h('span', { class: 'vault-dial-mark vault-dial-mark--thin' }),
+      h('span', { class: 'vault-dial-mark vault-dial-mark--thin' }),
+      h('span', { class: 'vault-dial-mark vault-dial-mark--thin' }),
+      h('span', { class: 'vault-dial-center' }, [h('span', { class: 'vault-dial-jewel' })]),
     ]);
-    this.handle = h('div', { class: 'vault-handle', 'aria-hidden': 'true' });
+    this.handle = h('div', { class: 'vault-handle', 'aria-hidden': 'true' }, [h('span', { class: 'vault-handle-knob' })]);
     this.door = h('div', { class: 'vault-door', 'data-testid': 'vault-door' }, [
+      h('div', { class: 'vault-door-rim', 'aria-hidden': 'true' }),
       h('div', { class: 'vault-door-face' }, [
-        h('div', { class: 'vault-bolts' }, [h('span'), h('span'), h('span'), h('span')]),
+        h('div', { class: 'vault-face-sheen', 'aria-hidden': 'true' }),
+        h('div', { class: 'vault-bolts' }, [h('span'), h('span'), h('span'), h('span'), h('span'), h('span'), h('span'), h('span')]),
         this.dial,
         this.handle,
         h('p', { class: 'vault-door-label' }, ['RELIC VAULT']),
       ]),
       h('div', { class: 'vault-interior', 'aria-hidden': 'true' }, [
         h('div', { class: 'vault-glow' }),
-        h('p', { class: 'vault-interior-copy' }, ['Divine relics sealed within']),
+        h('div', { class: 'vault-beam', 'aria-hidden': 'true' }),
+        h('div', { class: 'vault-beam vault-beam--late', 'aria-hidden': 'true' }),
+        h('p', { class: 'vault-interior-copy' }, ['Sealed above Divine']),
       ]),
     ]);
+
     this.packs = h('div', { class: 'vault-packs', 'data-testid': 'vault-packs' });
     for (const pack of VAULT_PACKS) {
+      const featured = pack.spins === 5;
       const btn = h(
         'button',
-        { class: 'vault-pack-btn', type: 'button', 'data-spins': String(pack.spins), 'data-testid': `vault-pack-${pack.spins}` },
+        {
+          class: featured ? 'vault-pack-btn vault-pack-btn--featured' : 'vault-pack-btn',
+          type: 'button',
+          'data-spins': String(pack.spins),
+          'data-testid': `vault-pack-${pack.spins}`,
+        },
         [
+          featured ? h('span', { class: 'vault-pack-tag' }, ['Best rate']) : h('span', { class: 'vault-pack-tag vault-pack-tag--empty' }, ['\u00a0']),
+          h('span', { class: 'vault-pack-count' }, [String(pack.spins)]),
           h('span', { class: 'vault-pack-label' }, [pack.label]),
           h('span', { class: 'vault-pack-cost' }, [`${pack.cost} crystals`]),
           h('span', { class: 'vault-pack-blurb' }, [pack.blurb]),
@@ -66,34 +87,53 @@ export class VaultOverlay {
       btn.addEventListener('click', () => void this.spin(pack.spins));
       this.packs.append(btn);
     }
+
     this.reveal = h('div', { class: 'vault-reveal', hidden: '', 'data-testid': 'vault-reveal' });
     this.catalog = h('div', { class: 'vault-catalog', 'data-testid': 'vault-catalog' });
     this.buildCatalog();
 
-    const back = h('button', { class: 'screen-back', type: 'button', 'aria-label': 'Leave the Vault', 'data-testid': 'vault-back' }, [
+    const back = h('button', { class: 'screen-back vault-back', type: 'button', 'aria-label': 'Leave the Vault', 'data-testid': 'vault-back' }, [
       icon('close', 'icon icon--sm'),
-      h('span', {}, ['Back']),
+      h('span', {}, ['Leave']),
     ]) as HTMLButtonElement;
     back.addEventListener('click', () => this.close());
+
+    const motes = h(
+      'div',
+      { class: 'vault-motes', 'aria-hidden': 'true' },
+      Array.from({ length: 12 }, (_, i) => h('span', { class: `vault-mote vault-mote--${(i % 4) + 1}` })),
+    );
 
     this.el = h(
       'section',
       { class: 'screen vault-screen', hidden: '', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'vault-screen-title', 'data-testid': 'vault-modal' },
       [
-        h('header', { class: 'screen-head' }, [back, h('h2', { class: 'screen-title', id: 'vault-screen-title' }, ['Relic Vault']), this.crystals]),
+        this.flash,
+        h('div', { class: 'vault-atmosphere', 'aria-hidden': 'true' }, [
+          h('div', { class: 'vault-haze vault-haze--top' }),
+          h('div', { class: 'vault-haze vault-haze--floor' }),
+          h('div', { class: 'vault-grid' }),
+          motes,
+        ]),
+        h('header', { class: 'screen-head vault-head' }, [back, h('h2', { class: 'screen-title vault-title-sr', id: 'vault-screen-title' }, ['Relic Vault']), this.crystals]),
         h('div', { class: 'vault-body' }, [
-          h('p', { class: 'vault-intro' }, [
-            'Spin the lock to open the Vault. Each pull grants one random piece from exclusive sets above Divine — Ascendant, Primordial, Eternal or Absolute. Paid with Realm Crystals for now — real-money Relic Chests are not enabled.',
+          h('div', { class: 'vault-hero' }, [
+            h('p', { class: 'vault-brand' }, ['Relic Vault']),
+            h('p', { class: 'vault-tagline' }, [
+              'Exclusive sets above Divine — Ascendant, Primordial, Eternal, Absolute.',
+            ]),
+            h('div', { class: 'vault-stage' }, [this.door]),
+            this.status,
+            this.packs,
           ]),
-          this.status,
-          h('div', { class: 'vault-stage' }, [this.door]),
-          this.packs,
           this.reveal,
-          h('h3', { class: 'shop-heading' }, ['Vault Collection']),
-          h('p', { class: 'panel-intro' }, [
-            `${VAULT_SET_SPECS.length} exclusive five-piece sets (five per Vault rarity). Pieces never drop outside the Vault.`,
+          h('section', { class: 'vault-collection' }, [
+            h('h3', { class: 'vault-section-title' }, ['Vault Collection']),
+            h('p', { class: 'vault-section-copy' }, [
+              `${VAULT_SET_SPECS.length} exclusive five-piece sets. Never drop outside the Vault.`,
+            ]),
+            this.catalog,
           ]),
-          this.catalog,
         ]),
       ],
     );
@@ -115,6 +155,7 @@ export class VaultOverlay {
     this.resetDoor();
     this.reveal.hidden = true;
     this.reveal.replaceChildren();
+    this.flash.classList.remove('vault-flash--burst');
     this.phase = 'idle';
     this.busy = false;
     this.el.hidden = false;
@@ -141,7 +182,7 @@ export class VaultOverlay {
       if (cost) setText(cost as El, lock && !this.busy ? lock : `${pack.cost} crystals`);
     }
     if (!this.busy) {
-      setText(this.status, this.phase === 'reveal' ? 'Take your relics — or spin again.' : 'Choose a pack and spin the lock.');
+      setText(this.status, this.phase === 'reveal' ? 'Claimed. Spin again when you are ready.' : 'Choose a pack. Spin the seal.');
     }
   }
 
@@ -151,19 +192,19 @@ export class VaultOverlay {
     for (const set of sorted) {
       const rarity = RARITIES[RARITY_INDEX.get(set.vaultRarity)!];
       const bonuses = set.bonuses.map((b) => `${formatBonus(b.stat, b.value)} ${STAT_INFO[b.stat].label}`).join(' · ');
-      const swatch = h('span', { class: 'trail-swatch vault-swatch', 'aria-hidden': 'true' });
-      swatch.style.setProperty('--trail-color', rarity.color);
-      swatch.style.background = `linear-gradient(135deg, ${set.palette.primary}, ${set.palette.secondary} 55%, ${set.palette.glow})`;
+      const swatch = h('span', { class: 'vault-set-swatch', 'aria-hidden': 'true' });
+      swatch.style.background = `linear-gradient(145deg, ${set.palette.primary}, ${set.palette.secondary} 52%, ${set.palette.glow})`;
+      swatch.style.setProperty('--set-glow', set.palette.glow);
       this.catalog.append(
-        h('article', { class: 'companion-card trail-card vault-card', 'data-vault-set': set.id }, [
+        h('article', { class: 'vault-set-card', 'data-vault-set': set.id, 'data-rarity': set.vaultRarity }, [
           swatch,
-          h('div', { class: 'companion-body' }, [
-            h('div', { class: 'companion-head' }, [
-              h('h3', {}, [set.name]),
-              h('span', { class: 'set-badge', style: `color:${rarity.color};border-color:${rarity.color}` }, [rarity.label]),
+          h('div', { class: 'vault-set-body' }, [
+            h('div', { class: 'vault-set-head' }, [
+              h('h4', {}, [set.name]),
+              h('span', { class: 'vault-set-rarity', style: `color:${rarity.color};border-color:${rarity.color}` }, [rarity.label]),
             ]),
-            h('p', { class: 'companion-lore' }, [set.look]),
-            h('div', { class: 'task-meta' }, [h('span', { class: 'trail-price' }, [`5 pieces · ${rarity.label} · ${bonuses}`])]),
+            h('p', { class: 'vault-set-look' }, [set.look]),
+            h('p', { class: 'vault-set-meta' }, [`5 pieces · ${bonuses}`]),
           ]),
         ]),
       );
@@ -171,7 +212,7 @@ export class VaultOverlay {
   }
 
   private resetDoor(): void {
-    this.door.classList.remove('vault-door--spinning', 'vault-door--open');
+    this.door.classList.remove('vault-door--spinning', 'vault-door--open', 'vault-door--reveal');
     this.dial.style.removeProperty('--vault-spin');
     this.handle.style.removeProperty('--vault-handle');
   }
@@ -189,15 +230,16 @@ export class VaultOverlay {
     this.phase = 'spinning';
     this.reveal.hidden = true;
     this.reveal.replaceChildren();
+    this.flash.classList.remove('vault-flash--burst');
     this.resetDoor();
     this.update();
-    setText(this.status, 'Spinning the lock…');
+    setText(this.status, 'The seal turns…');
     this.door.classList.add('vault-door--spinning');
-    const turns = 4 + Math.floor(Math.random() * 3);
+    const turns = 5 + Math.floor(Math.random() * 3);
     this.dial.style.setProperty('--vault-spin', `${turns * 360}deg`);
-    this.handle.style.setProperty('--vault-handle', `${90 + turns * 20}deg`);
+    this.handle.style.setProperty('--vault-handle', `${110 + turns * 18}deg`);
     this.controller.audio.play('ui');
-    await wait(1600);
+    await wait(1750);
     if (this.el.hidden) {
       this.busy = false;
       return;
@@ -214,11 +256,14 @@ export class VaultOverlay {
     this.phase = 'open';
     this.door.classList.remove('vault-door--spinning');
     this.door.classList.add('vault-door--open');
+    this.flash.classList.add('vault-flash--burst');
     const interior = this.door.querySelector('.vault-interior-copy');
-    if (interior) setText(interior as El, items.length === 1 ? 'Relic claimed' : `${items.length} relics claimed`);
+    if (interior) setText(interior as El, items.length === 1 ? 'A relic answers' : `${items.length} relics answer`);
     setText(this.status, 'The Vault opens…');
-    await wait(700);
+    this.controller.audio.play('discovery');
+    await wait(780);
     this.phase = 'reveal';
+    this.door.classList.add('vault-door--reveal');
     this.showReveal(items);
     this.busy = false;
     this.update();
@@ -226,8 +271,13 @@ export class VaultOverlay {
 
   private showReveal(items: Item[]): void {
     this.reveal.hidden = false;
+    const topRarity = Math.max(...items.map((i) => i.rarity));
+    const topLabel = RARITIES[topRarity]?.label ?? 'Vault';
     this.reveal.replaceChildren(
-      h('h3', { class: 'shop-heading' }, [items.length === 1 ? 'Relic claimed' : `${items.length} relics claimed`]),
+      h('div', { class: 'vault-reveal-banner' }, [
+        h('p', { class: 'vault-reveal-kicker' }, ['From the Vault']),
+        h('h3', { class: 'vault-reveal-title' }, [items.length === 1 ? `${topLabel} relic` : `${items.length} relics · ${topLabel}`]),
+      ]),
       h(
         'div',
         { class: 'vault-reveal-grid' },
@@ -241,20 +291,30 @@ export class VaultOverlay {
             swatch.style.background = `linear-gradient(145deg, ${look.primary}, ${look.secondary} 55%, ${look.glow ?? look.metal})`;
             swatch.style.setProperty('--trail-color', look.glow ?? look.secondary);
           }
-          const card = h('article', { class: 'vault-loot-card', style: `--rarity: ${rarity.color}`, 'data-testid': `vault-loot-${i}` }, [
-            swatch,
-            h('div', { class: 'vault-loot-body' }, [
-              h('span', { class: 'vault-loot-rarity' }, [rarity.label]),
-              h('h4', {}, [itemName(item)]),
-              h('p', {}, [set ? set.name : 'Vault relic']),
-              h('p', { class: 'companion-lore' }, [look?.motif ?? base?.lore ?? '']),
-            ]),
-          ]);
-          card.style.animationDelay = `${i * 120}ms`;
+          const card = h(
+            'article',
+            {
+              class: `vault-loot-card vault-loot-card--${rarity.id}`,
+              style: `--rarity: ${rarity.color}`,
+              'data-testid': `vault-loot-${i}`,
+            },
+            [
+              h('span', { class: 'vault-loot-flare', 'aria-hidden': 'true' }),
+              swatch,
+              h('div', { class: 'vault-loot-body' }, [
+                h('span', { class: 'vault-loot-rarity' }, [rarity.label]),
+                h('h4', {}, [itemName(item)]),
+                h('p', { class: 'vault-loot-set' }, [set ? set.name : 'Vault relic']),
+                h('p', { class: 'vault-loot-motif' }, [look?.motif ?? base?.lore ?? '']),
+              ]),
+            ],
+          );
+          card.style.animationDelay = `${120 + i * 140}ms`;
           return card;
         }),
       ),
     );
+    this.reveal.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 }
 

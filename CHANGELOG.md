@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.52.0] — 2026-12-02 — Relic Vault presentation
+
+### Changed
+
+- Relic Vault screen: chamber atmosphere, richer door lock, ceremonial open flash, featured pack CTAs, and rarity-forward reveal cards.
+- Shop Relic Vault entrance restyled to match the chamber look.
+
 ## [0.51.0] — 2026-12-02 — Rare Realm Crystals
 
 ### Changed
