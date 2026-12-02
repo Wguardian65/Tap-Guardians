@@ -3,15 +3,20 @@ import type { CharacterDef } from '../../content/characters';
 import { FX } from '../art/fxTextures';
 import { guardianBlueprint, loadoutAttackStyle, type GuardianLoadout } from '../art/guardianArt';
 import { companionAtlasKey, companionHasFrame } from '../art/companions/sprites';
+import { idleBendFor } from '../effects/FigureFx';
 import { Rig, type RigPart } from '../rig/Rig';
-import { attackAnims, idleAt, IDLE_PROFILES, REST_POSE, type Anim, type IdleOffsets, type Pose } from './attackStyles';
+import {
+  GUARDIAN_STRIKES,
+  REST_MOTION,
+  fireTime,
+  sampleMotion,
+  trailing,
+  type Motion,
+  type MotionAnim,
+} from './strikeAnim';
 
-const TRAIL_LIFE_MS = 190;
+const TRAIL_LIFE_MS = 220;
 const CRIT_COLOR = 0xffc04a;
-
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
-const easeIn = (t: number) => t * t;
-const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 interface Point {
   x: number;
@@ -23,8 +28,8 @@ interface TrailPoint extends Point {
 }
 
 /**
- * The player's Guardian: a modular paper-doll that wears equipped gear. Attacks follow the weapon's style
- * (axe chop, spear thrust, …). Poses come from attackStyles.ts; the weapon trail follows the real tip.
+ * The player's Guardian: a painted figure that throws its whole body into each tap.
+ * Attacks come from GUARDIAN_STRIKES (bend + lunge + tip), cycling variants so swings stay fresh.
  */
 export class GuardianActor {
   readonly root: Phaser.GameObjects.Container;
@@ -32,20 +37,16 @@ export class GuardianActor {
   readonly character: CharacterDef;
   private readonly scene: Phaser.Scene;
   private readonly shadow: Phaser.GameObjects.Image;
-  private readonly anims: Anim[];
+  private readonly strikes: MotionAnim[];
   private readonly matrix = new Phaser.GameObjects.Components.TransformMatrix();
   private readonly trail: Phaser.GameObjects.Graphics;
-  private readonly trailPoints: TrailPoint[][] = [[], []];
-  private readonly restArmF: number;
-  private readonly restArmB: number;
+  private readonly trailPoints: TrailPoint[] = [];
   private nock: Phaser.GameObjects.Image | null = null;
   private attackIndex = 0;
-  private anim: Anim | null = null;
-  private animT = 0;
-  private from: Pose;
-  private pose: Pose;
-  private idleTime = Math.random() * 20;
-  private idleAmount = 1;
+  private motionAnim: MotionAnim | null = null;
+  private motionT = 0;
+  private motionFrom: Motion = { ...REST_MOTION };
+  private motion: Motion = { ...REST_MOTION };
   private fired = false;
   private crit = false;
   private target: Point | null = null;
@@ -54,6 +55,11 @@ export class GuardianActor {
   private tier = -1;
   private effectsReduced = false;
   private readonly loadout: GuardianLoadout;
+  private readonly baseIdle;
+  private baseX = 0;
+  private baseY = 0;
+  private bodyScale = 1;
+  private idleMul = 1;
 
   get reducedEffects(): boolean {
     return this.effectsReduced;
@@ -67,37 +73,39 @@ export class GuardianActor {
     this.scene = scene;
     this.character = character;
     this.loadout = loadout;
+    this.baseX = x;
+    this.baseY = y;
     this.shadow = scene.add.image(x, y, FX.shadow).setScale(0.75, 0.6).setAlpha(0.85);
     this.rig = new Rig(scene, guardianBlueprint(loadout));
     this.root = this.rig.root;
     this.root.setPosition(x, y);
-    this.restArmF = this.rig.part('armFront')?.baseRot ?? -0.3;
-    this.restArmB = this.rig.part('armBack')?.baseRot ?? 0.2;
     const style = loadoutAttackStyle(loadout);
-    this.anims = attackAnims(style, { armF: this.restArmF, armB: this.restArmB });
+    this.strikes = GUARDIAN_STRIKES[style];
+    this.baseIdle = idleBendFor(character.id, style);
+    this.rig.idleBend = { ...this.baseIdle };
     this.trail = scene.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
-    this.from = { ...REST_POSE, armF: this.restArmF, armB: this.restArmB };
-    this.pose = { ...this.from };
-    this.applyPose(this.pose);
   }
 
   /** Uniformly scales the hero and its ground shadow. */
   setSize(scale: number): void {
+    this.bodyScale = scale;
     this.root.setScale(scale);
     this.shadow.setScale(0.75 * scale, 0.6 * scale);
   }
 
   setPosition(x: number, y: number): void {
-    this.root.setPosition(x, y);
+    this.baseX = x;
+    this.baseY = y;
     this.shadow.setPosition(x, y);
+    this.applyRoot();
   }
 
   get x(): number {
-    return this.root.x;
+    return this.baseX;
   }
 
   get y(): number {
-    return this.root.y;
+    return this.baseY;
   }
 
   setDepth(depth: number): void {
@@ -117,45 +125,25 @@ export class GuardianActor {
   celebrate(): void {
     this.hopVel = -260;
     if (this.reducedEffects) return;
-    const ring = this.scene.add.image(this.x, this.y - 120, FX.ring).setBlendMode(Phaser.BlendModes.ADD).setTint(this.character.accent).setScale(0.2).setDepth(this.root.depth + 1);
+    const ring = this.scene.add.image(this.baseX, this.baseY - 120, FX.ring).setBlendMode(Phaser.BlendModes.ADD).setTint(this.character.accent).setScale(0.2).setDepth(this.root.depth + 1);
     this.scene.tweens.add({ targets: ring, scale: 1.4, alpha: 0, duration: 520, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
   }
 
   /** Starts an attack. Returns immediately; the hit itself is resolved by the simulation. */
   attack(crit: boolean, target?: Point): void {
-    const anim = this.anims[this.attackIndex % this.anims.length];
+    const anim = this.strikes[this.attackIndex % this.strikes.length];
     this.attackIndex++;
-    this.anim = anim;
-    this.animT = 0;
+    this.motionAnim = anim;
+    this.motionT = 0;
+    this.motionFrom = { ...this.motion };
     this.fired = false;
     this.crit = crit;
     this.target = target ?? null;
-    this.from = this.currentPose();
-    if (anim.nock) this.showNock();
+    if (this.style() === 'bow') this.showNock();
   }
 
-  private currentPose(): Pose {
-    return { ...this.pose };
-  }
-
-  private poseAt(anim: Anim, t: number): Pose {
-    let prev: Pose = this.from;
-    let prevT = 0;
-    for (const key of anim.keys) {
-      if (t <= key.t) {
-        const u = (t - prevT) / Math.max(1e-4, key.t - prevT);
-        const k = key.ease === 'out' ? easeOut(u) : key.ease === 'in' ? easeIn(u) : easeInOut(u);
-        const out = { ...prev };
-        for (const name of Object.keys(prev) as (keyof Pose)[]) {
-          const to = key.pose[name];
-          if (to !== undefined) out[name] = prev[name] + (to - prev[name]) * k;
-        }
-        return out;
-      }
-      prev = { ...prev, ...key.pose };
-      prevT = key.t;
-    }
-    return prev;
+  private style() {
+    return loadoutAttackStyle(this.loadout);
   }
 
   private toWorld(part: RigPart | undefined, x: number, y: number): Point | null {
@@ -165,11 +153,23 @@ export class GuardianActor {
     return out;
   }
 
-  private style() {
-    return loadoutAttackStyle(this.loadout);
+  /** Tip of the painted swing — muzzle anchor when present, otherwise the upper torso. */
+  private swingTip(): Point | null {
+    const muzzle = this.rig.blueprint.anchors?.muzzle;
+    const torso = this.rig.part('torso');
+    if (muzzle && torso) {
+      const p = this.rig.bendAnchor(muzzle, this.rig.blueprint.height);
+      return this.toWorld(torso, p.x, p.y);
+    }
+    const weapon = this.rig.part('weapon');
+    const img = weapon?.image;
+    if (weapon && img) {
+      return this.toWorld(weapon, 0, -img.displayHeight * img.originY);
+    }
+    if (torso) return this.toWorld(torso, 18, -this.rig.blueprint.height * 0.62);
+    return null;
   }
 
-  /** End of the arm (the hand), found from the arm sprite's own length. */
   private hand(name: 'armFront' | 'armBack'): Point | null {
     const part = this.rig.part(name);
     const img = part?.image;
@@ -177,7 +177,6 @@ export class GuardianActor {
     return this.toWorld(part, 0, img.displayHeight * (1 - img.originY));
   }
 
-  /** Business end of a weapon: the top of the sprite, except daggers, which are drawn blade-down. */
   private tip(name: 'weapon' | 'weapon2'): Point | null {
     const part = this.rig.part(name);
     const img = part?.image;
@@ -192,34 +191,30 @@ export class GuardianActor {
 
   private recordTrail(now: number): void {
     if (this.style() === 'bow') return;
-    const tips = [this.tip('weapon'), this.style() === 'daggers' ? this.tip('weapon2') : null];
-    tips.forEach((p, i) => {
-      if (p) this.trailPoints[i].push({ x: p.x, y: p.y, at: now });
-    });
+    const p = this.swingTip();
+    if (p) this.trailPoints.push({ x: p.x, y: p.y, at: now });
   }
 
   private drawTrail(now: number): void {
     const g = this.trail;
     g.clear();
     const widthScale = this.root.scaleX * (1 + Math.max(0, this.tier) * 0.12);
-    const soft = this.reducedEffects ? 0.25 : 0.5;
-    for (const pts of this.trailPoints) {
-      while (pts.length > 0 && now - pts[0].at > TRAIL_LIFE_MS) pts.shift();
-      for (let i = 1; i < pts.length; i++) {
-        const a = pts[i - 1];
-        const b = pts[i];
-        const fade = 1 - (now - b.at) / TRAIL_LIFE_MS;
-        if (fade <= 0) continue;
-        g.lineStyle(16 * widthScale * fade, this.tint(), soft * fade);
-        g.lineBetween(a.x, a.y, b.x, b.y);
-        g.lineStyle(5 * widthScale * fade, 0xffffff, 0.9 * fade);
-        g.lineBetween(a.x, a.y, b.x, b.y);
-      }
+    const soft = this.reducedEffects ? 0.28 : 0.55;
+    while (this.trailPoints.length > 0 && now - this.trailPoints[0].at > TRAIL_LIFE_MS) this.trailPoints.shift();
+    for (let i = 1; i < this.trailPoints.length; i++) {
+      const a = this.trailPoints[i - 1];
+      const b = this.trailPoints[i];
+      const fade = 1 - (now - b.at) / TRAIL_LIFE_MS;
+      if (fade <= 0) continue;
+      g.lineStyle(18 * widthScale * fade, this.tint(), soft * fade);
+      g.lineBetween(a.x, a.y, b.x, b.y);
+      g.lineStyle(6 * widthScale * fade, 0xffffff, 0.92 * fade);
+      g.lineBetween(a.x, a.y, b.x, b.y);
     }
   }
 
   private projectileScale(): number {
-    return (this.rig.part('weapon')?.spec.imgScale ?? 1) * this.root.scaleX;
+    return (this.rig.part('weapon')?.spec.imgScale ?? 0.5) * this.root.scaleX;
   }
 
   private showNock(): void {
@@ -236,36 +231,30 @@ export class GuardianActor {
     this.nock = null;
   }
 
-  /** Keeps a nocked arrow between the drawing hand and the bow. */
   private placeNock(): void {
     const nock = this.nock;
-    const back = this.hand('armBack');
-    const bow = this.toWorld(this.rig.part('weapon'), 0, 0);
-    if (!nock || !back || !bow) return;
-    const angle = Math.atan2(bow.y - back.y, bow.x - back.x);
+    const tip = this.swingTip();
+    const back = this.hand('armBack') ?? tip;
+    if (!nock || !tip || !back) return;
+    const angle = Math.atan2(tip.y - back.y, tip.x - back.x);
     const half = nock.displayWidth * 0.5;
     nock.setRotation(angle);
     nock.setPosition(back.x + Math.cos(angle) * half, back.y + Math.sin(angle) * half);
     nock.setVisible(true);
   }
 
-  /** The moment the blow lands: ranged styles let go of their shot. */
   private strike(): void {
     this.fired = true;
     const style = this.style();
+    const from = this.swingTip();
+    if (from) this.flash(from, style === 'staff' ? 1.15 : 0.75);
     if (style === 'bow') {
-      const from = this.nock?.visible ? { x: this.nock.x, y: this.nock.y } : this.hand('armBack');
+      const start = this.nock?.visible ? { x: this.nock.x, y: this.nock.y } : this.hand('armBack') ?? from;
       this.hideNock();
-      if (from) this.launch(from, true);
+      if (start) this.launch(start, true);
     } else if (style === 'staff') {
-      const from = this.tip('weapon');
-      if (from) {
-        this.flash(from, 1.1);
-        this.launch(from, false);
-      }
-    } else if (style === 'spear') {
-      const from = this.tip('weapon');
-      if (from) this.flash(from, 0.8);
+      const tip = this.tip('weapon') ?? from;
+      if (tip) this.launch(tip, false);
     }
   }
 
@@ -276,13 +265,13 @@ export class GuardianActor {
       .setBlendMode(Phaser.BlendModes.ADD)
       .setTint(this.tint())
       .setDepth(this.root.depth + 2)
-      .setScale(0.6 * size * this.root.scaleX);
-    this.scene.tweens.add({ targets: glow, scale: glow.scale * 2.4, alpha: 0, duration: 200, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
+      .setScale(0.7 * size * this.root.scaleX);
+    this.scene.tweens.add({ targets: glow, scale: glow.scale * 2.6, alpha: 0, duration: 210, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
   }
 
   private launch(from: Point, arrow: boolean): void {
     const scale = this.root.scaleX;
-    const to = this.target ?? { x: from.x + 380 * scale, y: from.y - 40 * scale };
+    const to = this.target ?? { x: from.x + 40 * scale, y: from.y - 360 * scale };
     const angle = Math.atan2(to.y - from.y, to.x - from.x);
     const hasFrame = companionHasFrame(this.character.id, 'proj');
     const bolt = hasFrame
@@ -310,14 +299,63 @@ export class GuardianActor {
     });
   }
 
+  /** Maps strike-space forward (dx) toward the monster above the Guardian. */
+  private applyRoot(): void {
+    const s = this.bodyScale || 1;
+    // Prefer vertical commitment toward the monster; keep a little lateral weight shift.
+    const ox = this.motion.dx * 0.45 * s;
+    const oy = (this.motion.dy - Math.abs(this.motion.dx) * 0.95) * s;
+    this.root.setPosition(this.baseX + ox, this.baseY + this.hop + oy);
+    this.root.rotation = this.motion.rot;
+    // Impact punch: stretch the whole figure briefly around the fire key.
+    const fire = this.motionAnim ? fireTime(this.motionAnim) : 1;
+    const punch =
+      this.motionAnim && this.fired && this.motionT < fire + 0.18
+        ? 1 + Math.max(0, 0.14 - Math.abs(this.motionT - fire) * 0.7)
+        : 1;
+    this.root.setScale(s * (2 - punch), s * punch);
+  }
+
+  private playMotion(dt: number, now: number): void {
+    const anim = this.motionAnim;
+    if (!anim) {
+      this.rig.bend.lean = 0;
+      this.rig.bend.stretch = 0;
+      this.rig.bend.whip = 0;
+      return;
+    }
+    this.motionT = Math.min(1, this.motionT + (dt * 1000) / anim.ms);
+    this.motion = sampleMotion(anim, this.motionFrom, this.motionT);
+    this.rig.bend.lean = this.motion.lean;
+    this.rig.bend.stretch = this.motion.stretch;
+    this.rig.bend.whip = this.motion.whip;
+    if (trailing(anim, this.motionT)) this.recordTrail(now);
+    if (!this.fired && this.motionT >= fireTime(anim)) this.strike();
+    if (this.nock) this.placeNock();
+    if (this.motionT >= 1) {
+      this.motionAnim = null;
+      this.motion = { ...REST_MOTION };
+      this.rig.bend.lean = 0;
+      this.rig.bend.stretch = 0;
+      this.rig.bend.whip = 0;
+      this.hideNock();
+    }
+  }
+
   update(dt: number): void {
     const now = this.scene.time.now;
+    this.playMotion(dt, now);
+    const calm = this.motionAnim ? 0 : 1;
+    this.idleMul += (calm - this.idleMul) * Math.min(1, dt * 10);
+    // Freeze idle sway during a strike so the wind-up and snap stay readable.
+    this.rig.idleBend = {
+      ...this.baseIdle,
+      sway: this.baseIdle.sway * this.idleMul,
+      ripple: this.baseIdle.ripple * this.idleMul,
+      breathe: this.baseIdle.breathe * Math.max(0.3, this.idleMul),
+    };
     this.rig.update(dt);
-    this.idleTime += dt;
-    const calm = this.anim ? 0.15 : 1;
-    this.idleAmount += (calm - this.idleAmount) * Math.min(1, dt * 8);
-    if (this.anim) this.playAnim(dt, now);
-    this.applyPose(this.pose);
+    this.applyRoot();
     this.drawTrail(now);
     if (this.hop < 0 || this.hopVel < 0) {
       this.hopVel += 1400 * dt;
@@ -326,87 +364,8 @@ export class GuardianActor {
         this.hop = 0;
         this.hopVel = 0;
       }
+      this.applyRoot();
     }
-    this.root.y = this.shadow.y + this.hop;
-  }
-
-  private playAnim(dt: number, now: number): void {
-    const anim = this.anim;
-    if (!anim) return;
-    this.animT = Math.min(1, this.animT + (dt * 1000) / anim.ms);
-    const t = this.animT;
-    this.pose = this.poseAt(anim, t);
-    const strikeAt = anim.keys.find((k) => k.fire)?.t ?? 1;
-    if (anim.keys.some((k, i) => k.trail && t <= k.t && t >= (anim.keys[i - 1]?.t ?? 0))) this.recordTrail(now);
-    if (!this.fired && t >= strikeAt) this.strike();
-    if (this.nock) this.placeNock();
-    if (t >= 1) {
-      this.anim = null;
-      this.from = { ...REST_POSE, armF: this.restArmF, armB: this.restArmB };
-      this.pose = { ...this.from };
-      this.hideNock();
-    }
-  }
-
-  /**
-   * Keeps a foot planted while the hips move: the leg follows the body's rise and fall by stretching, leans back
-   * under a sideways shift, and lifts off the ground for a moment when it is its turn to shuffle.
-   */
-  private moveLeg(leg: RigPart | undefined, lunge: number, shift: number, drop: number, lift: number, stride: number): void {
-    if (!leg) return;
-    const len = Math.max(40, (leg.image?.displayHeight ?? 100) * leg.baseScale);
-    leg.offset.x = lunge * 0.8 + shift;
-    leg.offset.y = drop;
-    leg.offset.sy = Math.max(0.6, (len - drop - lift) / len);
-    leg.offset.rot = stride + shift / len - lift * 0.02;
-  }
-
-  private applyPose(pose: Pose): void {
-    const armF = this.rig.part('armFront');
-    const armB = this.rig.part('armBack');
-    const torso = this.rig.part('torso');
-    const head = this.rig.part('head');
-    const cape = this.rig.part('cape');
-    const quiver = this.rig.part('quiver');
-    const legFront = this.rig.part('legFront');
-    const legBack = this.rig.part('legBack');
-    const weapon = this.rig.part('weapon');
-    const weapon2 = this.rig.part('weapon2');
-    const idle: IdleOffsets = idleAt(IDLE_PROFILES[loadoutAttackStyle(this.loadout)], this.idleTime, this.idleAmount);
-    const lunge = pose.lunge + idle.shiftX;
-    const dip = Math.min(14, Math.abs(pose.lean) * 70);
-    const bodyY = idle.torsoY + dip;
-    if (armF) {
-      armF.offset.rot = pose.armF + idle.armF - armF.baseRot;
-      armF.offset.y = idle.armY + dip;
-    }
-    if (armB) {
-      armB.offset.rot = pose.armB + idle.armB - armB.baseRot;
-      armB.offset.y = idle.armY + dip;
-    }
-    if (weapon) weapon.offset.rot = pose.wpn + idle.wpn;
-    if (weapon2) weapon2.offset.rot = pose.wpn2 + idle.wpn2;
-    for (const p of [armF, armB, torso, head, cape, quiver]) if (p) p.offset.x = lunge;
-    this.moveLeg(legFront, pose.lunge, idle.shiftX, bodyY, idle.liftF, -pose.lunge * 0.012);
-    this.moveLeg(legBack, pose.lunge, idle.shiftX, bodyY, idle.liftB, pose.lunge * 0.008);
-    if (torso) {
-      torso.offset.rot = pose.lean + idle.torsoRot;
-      torso.offset.y = bodyY;
-    }
-    if (quiver) {
-      quiver.offset.rot = pose.lean + idle.torsoRot;
-      quiver.offset.y = bodyY;
-    }
-    if (head) {
-      head.offset.rot = pose.lean * 0.6 + idle.headRot;
-      head.offset.y = idle.headY + dip;
-    }
-    if (cape) {
-      cape.offset.rot = -pose.lean * 1.5 - pose.lunge * 0.004 + idle.cape;
-      cape.offset.y = idle.capeY + dip;
-    }
-    const eyes = this.rig.part('eyes')?.image;
-    if (eyes) eyes.setAlpha(0.65 + 0.35 * Math.sin(this.idleTime * 2.1));
   }
 
   destroy(): void {

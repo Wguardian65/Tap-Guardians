@@ -253,9 +253,15 @@ export class MonsterActor {
 
   hit(crit: boolean, strength = 1): void {
     if (!this.alive) return;
-    this.knock.kick((crit ? 420 : 240) * strength);
-    this.squash.kick((crit ? -5.5 : -3.2) * strength);
-    this.flashTimer = crit ? 0.08 : 0.05;
+    this.knock.kick((crit ? 620 : 360) * strength);
+    this.squash.kick((crit ? -7.5 : -4.6) * strength);
+    // Painted bodies flinch with a quick reverse lean so hits read as body impact, not a bob.
+    if (this.figureFx) {
+      this.rig.bend.lean = (crit ? -0.12 : -0.07) * strength;
+      this.rig.bend.whip = (crit ? 0.08 : 0.045) * strength;
+      this.rig.bend.stretch = (crit ? -0.05 : -0.03) * strength;
+    }
+    this.flashTimer = crit ? 0.1 : 0.06;
     this.rig.flash(true);
   }
 
@@ -299,8 +305,14 @@ export class MonsterActor {
     let sy = 1 + sq * 0.5;
     let alpha = 1;
     let yOff = 0;
-    let xOff = this.knock.value * 0.07;
-    let rot = this.knock.value * 0.0009;
+    let xOff = this.knock.value * 0.1;
+    let rot = this.knock.value * 0.00135;
+    // Ease hit flinch bend back to rest so the body does not stay twisted.
+    if (!this.motionAnim && this.figureFx) {
+      this.rig.bend.lean *= Math.max(0, 1 - dt * 7);
+      this.rig.bend.whip *= Math.max(0, 1 - dt * 7);
+      this.rig.bend.stretch *= Math.max(0, 1 - dt * 7);
+    }
 
     if (this.state === 'entering') {
       this.enterT += dt;
