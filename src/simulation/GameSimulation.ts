@@ -7,10 +7,11 @@ import { getPathNode, pathNodeCost } from '../content/paths';
 import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../content/achievements';
 import { getSpecialDef, RANDOM_SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
-import { RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
+import { RARITIES, RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
 import { getCharacter } from '../content/characters';
 import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
+import { getVaultPack, vaultLootPool, type VaultSpinCount } from '../content/vaultCatalog';
 import { activeSeason } from '../content/seasons';
 import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, type TowerBossAbility, type TowerMode } from '../content/tower';
 import { getMonsterDef } from '../content/monsters';
@@ -130,6 +131,8 @@ export interface SimEvents {
   keyFound: { tier: number; total: number };
   chestOpened: { tier: number; items: Item[] };
   crystalPurchased: { offerId: string; cost: number };
+  /** Relic Vault pack opened; items were added to inventory. */
+  vaultOpened: { spins: number; cost: number; items: Item[] };
   /** Equipment or inventory changed; UI panels re-render from state. */
   loadoutChanged: Record<string, never>;
   /** Fired after any change the save system should checkpoint (purchases, stage clears, boss results). */
@@ -1561,6 +1564,48 @@ export class GameSimulation {
     this.events.emit('crystalPurchased', { offerId: def.id, cost: def.cost });
     this.events.emit('checkpoint', { reason: 'crystalShop' });
     return true;
+  }
+
+  /** Why a Relic Vault pack cannot be bought right now, or null if it can. */
+  vaultPackLockReason(spins: VaultSpinCount): string | null {
+    const pack = getVaultPack(spins);
+    if (!pack) return 'Unknown pack.';
+    if (this.state.realmCrystals.lt(pack.cost)) return 'Not enough Realm Crystals.';
+    const room = this.cfg.equipment.inventoryCap - this.state.inventory.length;
+    if (room < pack.spins) return `Need ${pack.spins} free inventory slot${pack.spins === 1 ? '' : 's'}.`;
+    return null;
+  }
+
+  /**
+   * Spends crystals for a Relic Vault pack and grants that many random Divine vault pieces.
+   * Temporary crystal pricing until real-money Relic Chests are enabled.
+   */
+  buyVaultSpins(spins: VaultSpinCount): Item[] | null {
+    const pack = getVaultPack(spins);
+    if (!pack || this.vaultPackLockReason(spins)) return null;
+    const pool = vaultLootPool();
+    if (pool.length === 0) return null;
+    const s = this.state;
+    const divine = RARITY_INDEX.get('divine') ?? RARITIES.length - 1;
+    s.realmCrystals = s.realmCrystals.sub(pack.cost);
+    const items: Item[] = [];
+    const stage = Math.max(1, s.highestStage);
+    for (let i = 0; i < pack.spins; i++) {
+      if (s.inventory.length >= this.cfg.equipment.inventoryCap) break;
+      const base = pool[Math.floor(this.rng() * pool.length) % pool.length];
+      const item = createItem({ uid: s.nextItemUid++, stage, baseId: base.id, rarity: divine }, this.rng);
+      item.locked = true;
+      s.inventory.push(item);
+      items.push(item);
+      s.stats.itemsFound++;
+      if (item.rarity >= 2) s.stats.rareFinds++;
+      if (item.rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
+      this.events.emit('itemFound', { item, overflow: false });
+    }
+    this.events.emit('vaultOpened', { spins: pack.spins, cost: pack.cost, items });
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'vault' });
+    return items;
   }
 
   private applyCrystalOffer(def: CrystalOfferDef): void {

@@ -5,9 +5,9 @@ import { createRng } from '../../src/core/rng';
 import { createItem } from '../../src/systems/equipment';
 
 describe('Relic Vault sets', () => {
-  it('defines three full five-piece vault sets with looks and palettes', () => {
+  it('defines sixteen full five-piece vault sets with looks and palettes', () => {
     const vault = vaultSets();
-    expect(vault).toHaveLength(3);
+    expect(vault).toHaveLength(16);
     for (const set of vault) {
       expect(set.vault).toBe(true);
       expect(set.slots).toEqual(['weapon', 'helmet', 'armor', 'aura', 'attackEffect']);

@@ -1,4 +1,5 @@
 import type { StatKey } from './stats';
+import { buildVaultItemBases, buildVaultSets } from './vaultCatalog';
 
 export const SLOTS = ['weapon', 'helmet', 'armor', 'aura', 'attackEffect'] as const;
 export type Slot = (typeof SLOTS)[number];
@@ -100,25 +101,7 @@ export const ITEM_BASES: ItemBase[] = [
   { id: 'star-edge', name: 'Starweave Edge', slot: 'weapon', setId: 'starweave', lore: 'A thin blade that hums with the sound of distant stars.' },
   { id: 'star-halo', name: 'Starweave Halo', slot: 'aura', setId: 'starweave', lore: 'Tiny points of light circle the wearer like a slow constellation.' },
   { id: 'star-trail', name: 'Starweave Trail', slot: 'attackEffect', setId: 'starweave', lore: 'Each swing leaves a silver thread that lingers until the next.' },
-
-  // —— Relic Vault (lootbox-exclusive; Divine floor when granted) ——
-  { id: 'eclipse-brand', name: 'Eclipse Brand', slot: 'weapon', setId: 'hollow-sun', lootbox: true, lore: 'A black-gold greatblade that drinks the noon and returns it as a corona.' },
-  { id: 'corona-circlet', name: 'Corona Circlet', slot: 'helmet', setId: 'hollow-sun', lootbox: true, lore: 'A ring of living fire that never quite touches the brow.' },
-  { id: 'umbra-plate', name: 'Umbra Plate', slot: 'armor', setId: 'hollow-sun', lootbox: true, lore: 'Night-forged plates etched with a sun that refuses to rise.' },
-  { id: 'solar-wake', name: 'Solar Wake', slot: 'aura', setId: 'hollow-sun', lootbox: true, lore: 'A hollow sun hangs behind the shoulders and burns without heat.' },
-  { id: 'corona-slash', name: 'Corona Slash', slot: 'attackEffect', setId: 'hollow-sun', lootbox: true, lore: 'Each swing leaves a golden crescent that fades into eclipse.' },
-
-  { id: 'abyssal-glaive', name: 'Abyssal Glaive', slot: 'weapon', setId: 'tideglass', lootbox: true, lore: 'Tideglass haft, pearl edge — it sings when deep water is near.' },
-  { id: 'pearl-diadem', name: 'Pearl Diadem', slot: 'helmet', setId: 'tideglass', lootbox: true, lore: 'Seven pearls, each holding a different depth of the sea.' },
-  { id: 'tideglass-mail', name: 'Tideglass Mail', slot: 'armor', setId: 'tideglass', lootbox: true, lore: 'Translucent scales that catch light like stained cathedral windows underwater.' },
-  { id: 'reliquary-halo', name: 'Reliquary Halo', slot: 'aura', setId: 'tideglass', lootbox: true, lore: 'Bioluminescent motes orbit like lantern fish around a sunken shrine.' },
-  { id: 'foamwake-trail', name: 'Foamwake Trail', slot: 'attackEffect', setId: 'tideglass', lootbox: true, lore: 'A ribbon of seafoam and silver that hangs in the air after every cut.' },
-
-  { id: 'covenant-edge', name: 'Covenant Edge', slot: 'weapon', setId: 'bloodglass', lootbox: true, lore: 'Crimson glass blade sealed with a vow that has never been spoken aloud.' },
-  { id: 'stained-mitre', name: 'Stained Mitre', slot: 'helmet', setId: 'bloodglass', lootbox: true, lore: 'A high helm of shattered rose windows that still remember the prayer.' },
-  { id: 'relic-cuirass', name: 'Relic Cuirass', slot: 'armor', setId: 'bloodglass', lootbox: true, lore: 'Faceted bloodglass plates that glow when a promise is kept.' },
-  { id: 'crimson-glass-aura', name: 'Crimson Glass Aura', slot: 'aura', setId: 'bloodglass', lootbox: true, lore: 'Shards of sanctuary light circle the wearer without cutting them.' },
-  { id: 'sanctum-slash', name: 'Sanctum Slash', slot: 'attackEffect', setId: 'bloodglass', lootbox: true, lore: 'Each swing paints a stained-glass arc that briefly holds a saint\'s face.' },
+  ...buildVaultItemBases(),
 ];
 
 const BASE_BY_ID = new Map(ITEM_BASES.map((b) => [b.id, b]));
@@ -190,45 +173,7 @@ export const SETS: SetDef[] = [
       { stat: 'abilityDuration', value: 0.08 },
     ],
   },
-  {
-    id: 'hollow-sun',
-    name: 'Hollow Sun',
-    lore: 'Armour of the king who crowned himself with an eclipse and never saw daylight again.',
-    look: 'Black-gold eclipse plates, living corona helm, and a hollow sun that burns without heat.',
-    vault: true,
-    slots: ['weapon', 'helmet', 'armor', 'aura', 'attackEffect'],
-    bonuses: [
-      { stat: 'allDamage', value: 0.18 },
-      { stat: 'tapDamage', value: 0.4 },
-      { stat: 'critDamage', value: 0.75 },
-    ],
-  },
-  {
-    id: 'tideglass',
-    name: 'Tideglass Reliquary',
-    lore: 'Salvaged from a cathedral that sank with its choir still singing.',
-    look: 'Pearl and teal tideglass, bioluminescent motes, seafoam trails after every swing.',
-    vault: true,
-    slots: ['weapon', 'helmet', 'armor', 'aura', 'attackEffect'],
-    bonuses: [
-      { stat: 'companionDamage', value: 0.35 },
-      { stat: 'goldGain', value: 0.2 },
-      { stat: 'manaRegen', value: 0.15 },
-    ],
-  },
-  {
-    id: 'bloodglass',
-    name: 'Bloodglass Covenant',
-    lore: 'Sworn in shattered rose windows. The glass remembers every vow; the blade enforces them.',
-    look: 'Crimson stained-glass facets, a high mitre of rose light, and sanctum arcs on the swing.',
-    vault: true,
-    slots: ['weapon', 'helmet', 'armor', 'aura', 'attackEffect'],
-    bonuses: [
-      { stat: 'attackSpeed', value: 0.12 },
-      { stat: 'abilityPower', value: 0.25 },
-      { stat: 'critChance', value: 0.05 },
-    ],
-  },
+  ...buildVaultSets(),
 ];
 
 export function getSetDef(id: string): SetDef | undefined {

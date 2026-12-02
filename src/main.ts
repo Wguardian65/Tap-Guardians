@@ -4,6 +4,7 @@ import '@fontsource/lilita-one/400.css';
 import './ui/styles.css';
 import './ui/panels.css';
 import './ui/arcade.css';
+import './ui/vault.css';
 import './ui/theme.css';
 
 import Phaser from 'phaser';

@@ -24,6 +24,7 @@ import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
 import { ArcadePanel } from './panels/ArcadePanel';
 import { ArcadeOverlay } from './ArcadeOverlay';
+import { VaultOverlay } from './VaultOverlay';
 import { Tutorial } from './Tutorial';
 import { getCharacter, DEFAULT_CHARACTER } from '../content/characters';
 import { ensureGearHdImages } from '../rendering/art/gearHd';
@@ -106,6 +107,7 @@ export class GameUI implements UiBridge {
   private towerPanel: TowerPanel;
   private arcadePanel: ArcadePanel;
   private arcadeOverlay: ArcadeOverlay;
+  private vaultOverlay: VaultOverlay;
   private equipmentScreen: ScreenOverlay;
   private pathsScreen: ScreenOverlay;
   private journalScreen: ScreenOverlay;
@@ -128,8 +130,9 @@ export class GameUI implements UiBridge {
     this.journalPanel = new JournalPanel(controller);
     this.towerPanel = new TowerPanel(controller);
     this.arcadeOverlay = new ArcadeOverlay(controller);
+    this.vaultOverlay = new VaultOverlay(controller);
     this.arcadePanel = new ArcadePanel(controller, (kind) => this.arcadeOverlay.open(kind));
-    this.shopPanel = new ShopPanel(controller);
+    this.shopPanel = new ShopPanel(controller, () => this.openVault());
     this.journalScreen = new ScreenOverlay({ id: 'journal', title: 'Journal' }, this.journalPanel.el, { onOpen: () => this.journalPanel.update() });
     this.arcadeScreen = new ScreenOverlay({ id: 'arcade', title: 'Arcade' }, this.arcadePanel.el, { onOpen: () => this.arcadePanel.update() });
     this.shopScreen = new ScreenOverlay({ id: 'shop', title: 'Shop' }, this.shopPanel.el, { onOpen: () => this.shopPanel.update() });
@@ -147,6 +150,12 @@ export class GameUI implements UiBridge {
     ro.observe(this.shell);
     requestAnimationFrame((t) => this.frame(t));
     if (controller.offlineReport) this.openWelcome(controller.offlineReport);
+  }
+
+  private openVault(): void {
+    this.setHub(false);
+    this.shopScreen.close();
+    this.vaultOverlay.open();
   }
 
   // ---------------------------------------------------------------- UiBridge
@@ -331,7 +340,7 @@ export class GameUI implements UiBridge {
       fold: () => r.hudFold,
     });
     this.offerTutorial();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -1151,6 +1160,7 @@ export class GameUI implements UiBridge {
       this.shopPanel.update();
       this.shopScreen.setMeta(this.shopPanel.headline());
     }
+    if (this.vaultOverlay.isOpen) this.vaultOverlay.update();
     if (this.activeTab === 'tower') this.towerPanel.update();
     if (t - this.journalNavAt >= 500) {
       this.journalNavAt = t;

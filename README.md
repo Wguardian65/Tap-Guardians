@@ -87,11 +87,11 @@ mythic Heart of Eternity (never a random drop), the title Conqueror of Eternity,
 are never sold: the Eternity Aura (animated ring around your Guardian), the Eternity Border (animated portrait frame)
 and Oblivion's Edge (a violet slash colour). Exclusive cosmetics are worn from the Shop. The Shop sells cosmetic
 slash trails for Realm Crystals, and the Realm Exchange spends crystals on useful buys — key bundles, arcade
-energy, mana refills, free chest pulls and stage skips. Crystals persist through Rebirth. The Relic Vault
-showcases three Divine five-piece sets (Hollow Sun, Tideglass Reliquary, Bloodglass Covenant) reserved for a
-future real-money Relic Chest; purchases are not enabled and those pieces never drop from normal loot. The
-Lantern Festival (1 December 2026 to 10 January 2027, UTC) doubles the chance of special monsters and is the
-only time its Lantern Arc can be bought.
+energy, mana refills, free chest pulls and stage skips. Crystals persist through Rebirth. The Relic Vault holds
+sixteen Divine five-piece sets; enter it from the Shop, spin the lock, and open 1, 3 or 5 pulls for Realm
+Crystals (real-money Relic Chests are not enabled). Vault pieces never drop from normal loot. The Lantern
+Festival (1 December 2026 to 10 January 2027, UTC) doubles the chance of special monsters and is the only time
+its Lantern Arc can be bought.
 
 The menu button in the top bar opens Journal, Arcade, Shop and Guilds; the bottom bar keeps the Guardian, Companions, Equipment, Skills and Tower tabs.
 Guilds and Realm Raids appear as **locked** entries because they need online accounts, which need a

@@ -1,9 +1,7 @@
 import { EXCLUSIVE_COSMETICS, SLASH_TRAILS, type ExclusiveCosmeticDef, type SlashTrailDef } from '../../content/cosmetics';
 import { CRYSTAL_OFFERS, type CrystalOfferDef } from '../../content/crystalShop';
 import { CHEST_TIERS } from '../../content/chests';
-import { ITEM_BASES, RARITIES, vaultSets, type SetDef } from '../../content/equipment';
-import { SET_PALETTES } from '../../content/gearLooks';
-import { formatBonus, STAT_INFO } from '../../content/stats';
+import { vaultSets } from '../../content/equipment';
 import { activeSeason, nextSeason, SEASONS, type SeasonDef } from '../../content/seasons';
 import { TOWER_FLOORS, getTowerModeDef } from '../../content/tower';
 import { formatNumber } from '../../core/format';
@@ -41,20 +39,24 @@ function seasonFor(id: string | null): SeasonDef | undefined {
 
 const EXCLUSIVE_SOURCE = `${getTowerModeDef('hard')?.name ?? 'the Hard Tower'}, floor ${TOWER_FLOORS}`;
 
-/** Realm Exchange (useful crystal spends) plus cosmetic Looks. */
+/** Realm Exchange (useful crystal spends) plus cosmetic Looks and the Relic Vault entrance. */
 export class ShopPanel {
   readonly el: El;
   private controller: GameController;
   private crystals: El;
   private season: El;
+  private vaultCount: El;
   private offerRows = new Map<string, OfferRefs>();
   private rows = new Map<string, TrailRefs>();
   private exclusiveRows = new Map<string, ExclusiveRefs>();
+  private onEnterVault: () => void;
 
-  constructor(controller: GameController) {
+  constructor(controller: GameController, onEnterVault: () => void = () => {}) {
     this.controller = controller;
+    this.onEnterVault = onEnterVault;
     this.crystals = h('p', { class: 'collection-count', 'data-testid': 'crystal-balance' });
     this.season = h('div', { class: 'season-banner', 'data-testid': 'season-banner' });
+    this.vaultCount = h('span', { class: 'trail-price', 'data-testid': 'vault-set-count' });
 
     const exchange = h('div', { class: 'trail-list', 'data-testid': 'crystal-exchange' });
     for (const def of CRYSTAL_OFFERS) {
@@ -75,8 +77,20 @@ export class ShopPanel {
       this.exclusiveRows.set(def.id, refs);
       exclusive.append(refs.root);
     }
-    const vault = h('div', { class: 'trail-list', 'data-testid': 'relic-vault' });
-    for (const set of vaultSets()) vault.append(this.makeVaultRow(set));
+
+    const enterVault = h('button', { class: 'companion-action vault-enter-btn', type: 'button', 'data-testid': 'enter-vault' }, ['Enter the Vault']) as HTMLButtonElement;
+    enterVault.addEventListener('click', () => this.onEnterVault());
+    const vaultHero = h('article', { class: 'companion-card trail-card vault-hero', 'data-testid': 'relic-vault' }, [
+      h('span', { class: 'trail-swatch vault-swatch', 'aria-hidden': 'true' }),
+      h('div', { class: 'companion-body' }, [
+        h('div', { class: 'companion-head' }, [h('h3', {}, ['Relic Vault']), h('span', { class: 'set-badge' }, ['Vault'])]),
+        h('p', { class: 'companion-lore' }, [
+          'Spin the vault lock for random Divine pieces from exclusive five-piece sets. Buy 1, 3 or 5 spins. Real-money Relic Chests are not enabled — spins use Realm Crystals.',
+        ]),
+        h('div', { class: 'task-meta' }, [this.vaultCount]),
+      ]),
+      h('div', { class: 'trail-actions' }, [enterVault]),
+    ]);
 
     this.el = h('div', { class: 'shop-panel', 'data-testid': 'shop-panel' }, [
       h('p', { class: 'panel-intro' }, [
@@ -88,48 +102,13 @@ export class ShopPanel {
       h('p', { class: 'panel-intro' }, ['Crystals persist through Rebirth. These are the spends that keep them useful every run.']),
       exchange,
       h('h3', { class: 'shop-heading' }, ['Relic Vault']),
-      h('p', { class: 'panel-intro' }, [
-        'Divine five-piece sets with unique looks. Reserved for future Relic Chests — real-money purchases are not enabled. Pieces never drop from normal loot.',
-      ]),
-      vault,
+      vaultHero,
       h('h3', { class: 'shop-heading' }, ['Looks']),
       h('p', { class: 'panel-intro' }, ["Slash trails change how your Guardian's attack looks. Optional, not the main sink."]),
       list,
       h('h3', { class: 'shop-heading' }, ['Exclusive']),
       h('p', { class: 'panel-intro' }, [`Earned on the first clear of ${EXCLUSIVE_SOURCE}. Never sold.`]),
       exclusive,
-    ]);
-  }
-
-  private makeVaultRow(set: SetDef): El {
-    const palette = SET_PALETTES[set.id];
-    const swatch = h('span', { class: 'trail-swatch vault-swatch', 'aria-hidden': 'true' });
-    if (palette) {
-      swatch.style.setProperty('--trail-color', palette.glow);
-      swatch.style.background = `linear-gradient(135deg, ${palette.primary}, ${palette.secondary} 55%, ${palette.glow})`;
-    }
-    const pieces = ITEM_BASES.filter((b) => b.setId === set.id);
-    const divine = RARITIES.find((r) => r.id === 'divine');
-    const bonuses = set.bonuses.map((b) => `${formatBonus(b.stat, b.value)} ${STAT_INFO[b.stat].label}`).join(' · ');
-    return h('article', { class: 'companion-card trail-card vault-card', 'data-vault-set': set.id }, [
-      swatch,
-      h('div', { class: 'companion-body' }, [
-        h('div', { class: 'companion-head' }, [
-          h('h3', {}, [set.name]),
-          h('span', { class: 'set-badge' }, ['Vault']),
-        ]),
-        h('p', { class: 'companion-lore' }, [set.look ?? set.lore]),
-        h('p', { class: 'companion-lore' }, [set.lore]),
-        h('div', { class: 'task-meta' }, [
-          h('span', { class: 'trail-price' }, [
-            `${pieces.length} pieces · ${divine?.label ?? 'Divine'} floor · ${bonuses}`,
-          ]),
-        ]),
-        h('ul', { class: 'vault-pieces' }, pieces.map((p) => h('li', {}, [p.name]))),
-      ]),
-      h('div', { class: 'trail-actions' }, [
-        h('button', { class: 'companion-action', type: 'button', disabled: 'true' }, ['Coming soon']),
-      ]),
     ]);
   }
 
@@ -216,6 +195,7 @@ export class ShopPanel {
     const live = activeSeason(now);
 
     setText(this.crystals, `Realm Crystals: ${formatNumber(state.realmCrystals)}`);
+    setText(this.vaultCount, `${vaultSets().length} exclusive sets · Divine floor`);
     this.updateSeason(now, live);
 
     for (const def of CRYSTAL_OFFERS) {

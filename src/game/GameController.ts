@@ -9,6 +9,7 @@ import type { QuestPeriodId } from '../content/quests';
 import { getCharacter } from '../content/characters';
 import type { ArcadeKind } from '../content/arcade';
 import type { TowerMode } from '../content/tower';
+import type { VaultSpinCount } from '../content/vaultCatalog';
 import type { StorageAdapter } from '../persistence/storage';
 import { GameSimulation, type ArcadeReward, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
 import { createInitialState, type Item, type Settings } from '../simulation/state';
@@ -220,6 +221,12 @@ export class GameController {
     const bought = this.sim.buyCrystalOffer(id);
     this.audio.play(bought ? 'upgrade' : 'denied');
     return bought;
+  }
+
+  buyVaultSpins(spins: VaultSpinCount): Item[] | null {
+    const items = this.sim.buyVaultSpins(spins);
+    this.audio.play(items ? 'discovery' : 'denied');
+    return items;
   }
 
   equipSlashTrail(id: string): boolean {

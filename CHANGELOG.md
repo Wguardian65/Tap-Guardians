@@ -2,6 +2,14 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.49.0] — 2026-12-02 — Relic Vault spins
+
+### Added
+
+- Sixteen Relic Vault Divine five-piece sets (Hollow Sun through Meteorwake).
+- Relic Vault screen: spin the door lock, open the vault, reveal random Divine vault gear. Packs of 1, 3 or 5 spins, paid with Realm Crystals for now.
+- Shop “Enter the Vault” opens the vault UI. Pieces never drop from normal loot. Real-money Relic Chests are still not enabled.
+
 ## [0.48.0] — 2026-12-02 — Relic Vault sets
 
 ### Added

@@ -793,7 +793,7 @@ Avoid forced advertisements, intrusive pop-ups and aggressive pay-to-win mechani
 
 Do not enable real-money purchases until a proper payment and platform compliance system has been implemented.
 
-**Relic Vault (planned paid loot):** Three Divine five-piece sets — Hollow Sun (eclipse / black-gold), Tideglass Reliquary (pearl / seafoam cathedral glass), Bloodglass Covenant (crimson stained glass) — are defined as lootbox-exclusive content. They must never drop from free play. Relic Chests and checkout stay disabled until payments and compliance are ready; the Shop may only showcase them as Coming soon.
+**Relic Vault (lootbox UI live; paid IAP later):** Sixteen Divine five-piece exclusive sets live in `vaultCatalog.ts`. The Vault UI lets players buy 1/3/5 spins of the door lock for Realm Crystals and receive random vault pieces. Those pieces must never drop from free play. Real-money Relic Chest checkout stays disabled until payments and compliance are ready; crystal pricing is the temporary stand-in.
 
 ## 24. Sound and Music
 
