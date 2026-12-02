@@ -2,8 +2,8 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 0,
-    "y": 0,
+    "x": 6,
+    "y": 6,
     "w": 363,
     "h": 512
    },
@@ -19,14 +19,94 @@
     "w": 363,
     "h": 512
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 375,
+    "y": 19,
+    "w": 372,
+    "h": 485
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 372,
+    "h": 485
+   },
+   "sourceSize": {
+    "w": 372,
+    "h": 485
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 753,
+    "y": 7,
+    "w": 368,
+    "h": 509
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 368,
+    "h": 509
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 509
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 553,
+    "w": 380,
+    "h": 455
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 380,
+    "h": 455
+   },
+   "sourceSize": {
+    "w": 380,
+    "h": 455
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 392,
+    "y": 530,
+    "w": 361,
+    "h": 502
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 361,
+    "h": 502
+   },
+   "sourceSize": {
+    "w": 361,
+    "h": 502
+   }
   }
  },
  "meta": {
   "image": "brannoc-stormhound.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1127,
+   "h": 1038
   },
   "scale": "1"
  }

@@ -98,39 +98,45 @@ export function frameAt(anim: MotionAnim, t: number): string | null {
   return frame;
 }
 
-const settle: MotionKey = { t: 1, to: { ...REST_MOTION }, ease: 'back' };
-
 /** What a companion does when its turn to strike comes round. */
 export type CompanionStrike = 'melee' | 'ranged' | 'magic';
 
+const companionSwing = (ms: number, motion: MotionKey[]): MotionAnim => ({
+  ms,
+  keys: [
+    { t: 0, to: {}, frame: 'atk_windup' },
+    ...motion,
+    { t: 0.82, to: { ...REST_MOTION }, ease: 'out', frame: 'atk_recover' },
+    { t: 1, to: { ...REST_MOTION }, ease: 'back', frame: 'body' },
+  ],
+});
+
 export const COMPANION_STRIKES: Record<CompanionStrike, MotionAnim> = {
-  melee: {
-    ms: 380,
-    keys: [
-      { t: 0.18, to: { lean: -0.07, stretch: -0.07, dx: -16, dy: 4, rot: -0.1, whip: 0.02 }, ease: 'out' },
-      { t: 0.38, to: { lean: 0.14, stretch: 0.05, dx: 64, dy: -18, rot: 0.16, whip: 0.09 }, ease: 'in', fire: true },
-      { t: 0.55, to: { lean: 0.08, stretch: 0.01, dx: 48, dy: -6, rot: 0.08, whip: 0.04 }, ease: 'out' },
-      settle,
-    ],
-  },
-  ranged: {
-    ms: 340,
-    keys: [
-      { t: 0.22, to: { lean: -0.08, stretch: 0.03, dx: -16, dy: -2, rot: -0.05, whip: 0.02 }, ease: 'out' },
-      { t: 0.4, to: { lean: 0.1, stretch: -0.01, dx: 12, dy: -8, rot: 0.05, whip: 0.06 }, ease: 'in', fire: true },
-      { t: 0.62, to: { lean: 0.03, dx: -10, dy: -2, whip: 0.02 }, ease: 'out' },
-      settle,
-    ],
-  },
-  magic: {
-    ms: 460,
-    keys: [
-      { t: 0.28, to: { lean: -0.06, stretch: 0.09, dx: -8, dy: -16, rot: -0.04, whip: 0.06 }, ease: 'out' },
-      { t: 0.48, to: { lean: 0.1, stretch: 0.0, dx: 22, dy: -10, rot: 0.08, whip: 0.11 }, ease: 'in', fire: true },
-      { t: 0.68, to: { lean: 0.05, stretch: 0.03, dx: 10, dy: -4, whip: 0.04 }, ease: 'out' },
-      settle,
-    ],
-  },
+  melee: companionSwing(420, [
+    { t: 0.18, to: { lean: -0.07, stretch: -0.07, dx: -16, dy: 4, rot: -0.1, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
+    { t: 0.38, to: { lean: 0.14, stretch: 0.05, dx: 64, dy: -18, rot: 0.16, whip: 0.09 }, ease: 'in', fire: true, frame: 'atk_strike' },
+    { t: 0.55, to: { lean: 0.08, stretch: 0.01, dx: 48, dy: -6, rot: 0.08, whip: 0.04 }, ease: 'out', frame: 'atk_impact' },
+  ]),
+  ranged: companionSwing(380, [
+    { t: 0.22, to: { lean: -0.08, stretch: 0.03, dx: -16, dy: -2, rot: -0.05, whip: 0.02 }, ease: 'out', frame: 'atk_windup' },
+    { t: 0.4, to: { lean: 0.1, stretch: -0.01, dx: 12, dy: -8, rot: 0.05, whip: 0.06 }, ease: 'in', fire: true, frame: 'atk_strike' },
+    { t: 0.62, to: { lean: 0.03, dx: -10, dy: -2, whip: 0.02 }, ease: 'out', frame: 'atk_impact' },
+  ]),
+  magic: companionSwing(480, [
+    { t: 0.28, to: { lean: -0.06, stretch: 0.09, dx: -8, dy: -16, rot: -0.04, whip: 0.06 }, ease: 'out', frame: 'atk_windup' },
+    { t: 0.48, to: { lean: 0.1, stretch: 0.0, dx: 22, dy: -10, rot: 0.08, whip: 0.11 }, ease: 'in', fire: true, frame: 'atk_strike' },
+    { t: 0.68, to: { lean: 0.05, stretch: 0.03, dx: 10, dy: -4, whip: 0.04 }, ease: 'out', frame: 'atk_impact' },
+  ]),
+};
+
+/** Short painted flinch when a monster takes a hit. */
+export const MONSTER_HIT: MotionAnim = {
+  ms: 280,
+  keys: [
+    { t: 0, to: { lean: -0.08, stretch: -0.04, dx: -10, whip: 0.05 }, frame: 'atk_impact' },
+    { t: 0.45, to: { lean: -0.03, stretch: -0.01, dx: -4, whip: 0.02 }, ease: 'out', frame: 'atk_recover' },
+    { t: 1, to: { ...REST_MOTION }, ease: 'back', frame: 'body' },
+  ],
 };
 
 /**

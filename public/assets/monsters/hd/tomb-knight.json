@@ -1,1 +1,113 @@
-{"frames": {"body": {"frame": {"x": 0, "y": 0, "w": 588, "h": 768}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 588, "h": 768}, "sourceSize": {"w": 588, "h": 768}}}, "meta": {"image": "tomb-knight.webp", "format": "RGBA8888", "size": {"w": 588, "h": 768}, "scale": "1"}}
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 6,
+    "y": 11,
+    "w": 588,
+    "h": 768
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 588,
+    "h": 768
+   },
+   "sourceSize": {
+    "w": 588,
+    "h": 768
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 600,
+    "y": 34,
+    "w": 599,
+    "h": 722
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 599,
+    "h": 722
+   },
+   "sourceSize": {
+    "w": 599,
+    "h": 722
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1205,
+    "y": 6,
+    "w": 596,
+    "h": 778
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 596,
+    "h": 778
+   },
+   "sourceSize": {
+    "w": 596,
+    "h": 778
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 829,
+    "w": 618,
+    "h": 688
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 618,
+    "h": 688
+   },
+   "sourceSize": {
+    "w": 618,
+    "h": 688
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 630,
+    "y": 796,
+    "w": 590,
+    "h": 755
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 590,
+    "h": 755
+   },
+   "sourceSize": {
+    "w": 590,
+    "h": 755
+   }
+  }
+ },
+ "meta": {
+  "image": "tomb-knight.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1807,
+   "h": 1557
+  },
+  "scale": "1"
+ }
+}

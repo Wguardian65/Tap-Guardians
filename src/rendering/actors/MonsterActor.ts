@@ -7,7 +7,19 @@ import { hexToInt } from '../art/paint';
 import { FigureFx, idleBendFor } from '../effects/FigureFx';
 import { Rig } from '../rig/Rig';
 import type { RigBlueprint } from '../rig/types';
-import { COMPANION_STRIKES, fireTime, REST_MOTION, sampleMotion, type CompanionStrike, type Motion, type MotionAnim } from './strikeAnim';
+import {
+  COMPANION_STRIKES,
+  fireTime,
+  frameAt,
+  MONSTER_HIT,
+  REST_MOTION,
+  sampleMotion,
+  type CompanionStrike,
+  type Motion,
+  type MotionAnim,
+} from './strikeAnim';
+
+const IDLE_FRAME = 'body';
 
 type ActorState = 'entering' | 'idle' | 'dying' | 'leaving' | 'gone';
 
@@ -83,6 +95,9 @@ export class MonsterActor {
   private motionT = 0;
   private motionFrom: Motion = { ...REST_MOTION };
   private motion: Motion = { ...REST_MOTION };
+  private readonly framePart: string | null;
+  private readonly framedAttacks: boolean;
+  private poseFrame = IDLE_FRAME;
 
   constructor(scene: Phaser.Scene, def: MonsterDef, uid: number, x: number, y: number, options: ActorOptions = {}) {
     this.def = def;
@@ -98,6 +113,8 @@ export class MonsterActor {
     this.rig = new Rig(scene, bp);
     const weapon = this.rig.part('weapon')?.spec.parent;
     this.swingPart = weapon ? this.rig.part(weapon) : undefined;
+    this.framePart = this.rig.part('torso') ? 'torso' : this.rig.part('body') ? 'body' : null;
+    this.framedAttacks = Boolean(this.framePart && this.rig.hasFrame(this.framePart, 'atk_strike'));
     this.holder = scene.add.container(x, y, [this.rig.root]);
     this.rig.root.y = -bp.hover;
     if (options.life && this.rig.part('torso')?.strip) {
@@ -261,6 +278,11 @@ export class MonsterActor {
       this.rig.bend.whip = (crit ? 0.08 : 0.045) * strength;
       this.rig.bend.stretch = (crit ? -0.05 : -0.03) * strength;
     }
+    if (this.framedAttacks && !this.motionAnim) {
+      this.motionAnim = MONSTER_HIT;
+      this.motionT = 0;
+      this.motionFrom = { ...this.motion };
+    }
     this.flashTimer = crit ? 0.1 : 0.06;
     this.rig.flash(true);
   }
@@ -348,15 +370,38 @@ export class MonsterActor {
     this.shadow.setAlpha(alpha * (bp.hover > 0 ? 0.55 : 0.9));
   }
 
+  private setPoseFrame(frame: string): void {
+    if (!this.framePart || frame === this.poseFrame) return;
+    if (!this.rig.setPartFrame(this.framePart, frame)) return;
+    this.rig.setPartFrame('glow', frame);
+    this.poseFrame = frame;
+  }
+
   private playMotion(dt: number): void {
     const anim = this.motionAnim;
     if (anim) {
       this.motionT = Math.min(1, this.motionT + (dt * 1000) / anim.ms);
       this.motion = sampleMotion(anim, this.motionFrom, this.motionT);
+      const framed = this.framedAttacks ? frameAt(anim, this.motionT) : null;
+      const bendScale = framed && framed !== IDLE_FRAME ? 0.28 : 1;
+      this.rig.bend.lean = this.motion.lean * bendScale;
+      this.rig.bend.stretch = this.motion.stretch * bendScale;
+      this.rig.bend.whip = this.motion.whip * bendScale;
+      if (framed) this.setPoseFrame(framed);
+      // Soften root travel when the painting already shows the pose.
+      const move = framed && framed !== IDLE_FRAME ? 0.55 : 1;
+      this.motion = {
+        ...this.motion,
+        dx: this.motion.dx * move,
+        dy: this.motion.dy * move,
+        rot: this.motion.rot * (framed && framed !== IDLE_FRAME ? 0.35 : 1),
+      };
       if (this.motionT >= 1) {
         this.motionAnim = null;
         this.motion = { ...REST_MOTION };
+        this.setPoseFrame(IDLE_FRAME);
       }
+      return;
     }
     this.rig.bend.lean = this.motion.lean;
     this.rig.bend.stretch = this.motion.stretch;

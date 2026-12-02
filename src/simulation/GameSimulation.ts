@@ -122,6 +122,8 @@ export interface SimEvents {
   abilityUsed: { abilityId: string };
   abilityEnded: { abilityId: string };
   abilityPulse: { abilityId: string; damage: Decimal; crit?: boolean; kind?: 'meteors' | 'autoTap' };
+  /** Idle auto-tap setting fired a real tap. */
+  autoTapped: { damage: Decimal; crit: boolean };
   abilityLevelled: { abilityId: string; level: number };
   itemFound: { item: Item; overflow: boolean };
   keyFound: { tier: number; total: number };
@@ -174,6 +176,7 @@ export class GameSimulation {
   private allyQueue: Decimal = ZERO;
   /** Seconds since the last hit of each running damage-over-time ability. Not saved. */
   private abilityPulses: Record<string, number> = {};
+  private idleAutoTapTimer = 0;
 
   constructor(options: { state?: GameState; cfg?: BalanceConfig; rng?: Rng; now?: () => number } = {}) {
     this.cfg = options.cfg ?? BALANCE;
@@ -277,6 +280,7 @@ export class GameSimulation {
     this.limiter.refill(dt);
     this.tickMana(dt);
     this.tickAbilities(dt);
+    this.tickIdleAutoTap(dt);
     const haste = this.hasteSeconds > 0 ? 2 : 1;
     this.hasteSeconds = Math.max(0, this.hasteSeconds - dt);
     this.tickCompanions(dt * haste);
@@ -405,6 +409,24 @@ export class GameSimulation {
       }
     }
     if (ended) this.invalidate();
+  }
+
+  /** Settings toggle: keep swinging for the player while a monster is up. */
+  private tickIdleAutoTap(dt: number): void {
+    if (!this.state.settings.autoTap) {
+      this.idleAutoTapTimer = 0;
+      return;
+    }
+    const rate = this.cfg.input.autoTapPerSecond;
+    if (!(rate > 0)) return;
+    const interval = 1 / rate;
+    this.idleAutoTapTimer += dt;
+    for (let hits = 0; this.idleAutoTapTimer >= interval && hits < 12; hits++) {
+      this.idleAutoTapTimer -= interval;
+      const result = this.autoTap();
+      if (result) this.events.emit('autoTapped', { damage: result.damage, crit: result.crit });
+    }
+    if (this.idleAutoTapTimer >= interval) this.idleAutoTapTimer = 0;
   }
 
   /**
@@ -920,6 +942,12 @@ export class GameSimulation {
     s.farmKillsSinceFail = 0;
     this.spawnBoss();
     return true;
+  }
+
+  setAutoTap(enabled: boolean): void {
+    this.state.settings.autoTap = enabled;
+    this.idleAutoTapTimer = 0;
+    this.events.emit('checkpoint', { reason: 'settings' });
   }
 
   setAutoBoss(enabled: boolean): void {

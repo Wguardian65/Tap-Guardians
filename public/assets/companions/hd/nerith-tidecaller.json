@@ -2,8 +2,8 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 0,
-    "y": 0,
+    "x": 6,
+    "y": 6,
     "w": 368,
     "h": 512
    },
@@ -19,14 +19,94 @@
     "w": 368,
     "h": 512
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 380,
+    "y": 8,
+    "w": 367,
+    "h": 507
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 367,
+    "h": 507
+   },
+   "sourceSize": {
+    "w": 367,
+    "h": 507
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 753,
+    "y": 12,
+    "w": 373,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 373,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 373,
+    "h": 500
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 554,
+    "w": 383,
+    "h": 446
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 383,
+    "h": 446
+   },
+   "sourceSize": {
+    "w": 383,
+    "h": 446
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 395,
+    "y": 530,
+    "w": 365,
+    "h": 494
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 365,
+    "h": 494
+   },
+   "sourceSize": {
+    "w": 365,
+    "h": 494
+   }
   }
  },
  "meta": {
   "image": "nerith-tidecaller.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1132,
+   "h": 1030
   },
   "scale": "1"
  }

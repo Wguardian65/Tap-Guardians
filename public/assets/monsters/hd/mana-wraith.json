@@ -1,1 +1,113 @@
-{"frames": {"body": {"frame": {"x": 0, "y": 0, "w": 475, "h": 768}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 475, "h": 768}, "sourceSize": {"w": 475, "h": 768}}}, "meta": {"image": "mana-wraith.webp", "format": "RGBA8888", "size": {"w": 475, "h": 768}, "scale": "1"}}
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 6,
+    "y": 6,
+    "w": 475,
+    "h": 768
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 475,
+    "h": 768
+   },
+   "sourceSize": {
+    "w": 475,
+    "h": 768
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 487,
+    "y": 30,
+    "w": 472,
+    "h": 720
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 472,
+    "h": 720
+   },
+   "sourceSize": {
+    "w": 472,
+    "h": 720
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 965,
+    "y": 6,
+    "w": 471,
+    "h": 768
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 471,
+    "h": 768
+   },
+   "sourceSize": {
+    "w": 471,
+    "h": 768
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 820,
+    "w": 488,
+    "h": 687
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 488,
+    "h": 687
+   },
+   "sourceSize": {
+    "w": 488,
+    "h": 687
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 500,
+    "y": 786,
+    "w": 470,
+    "h": 755
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 470,
+    "h": 755
+   },
+   "sourceSize": {
+    "w": 470,
+    "h": 755
+   }
+  }
+ },
+ "meta": {
+  "image": "mana-wraith.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1442,
+   "h": 1547
+  },
+  "scale": "1"
+ }
+}

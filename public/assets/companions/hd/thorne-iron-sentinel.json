@@ -2,8 +2,8 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 0,
-    "y": 0,
+    "x": 6,
+    "y": 6,
     "w": 366,
     "h": 512
    },
@@ -19,14 +19,94 @@
     "w": 366,
     "h": 512
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 378,
+    "y": 19,
+    "w": 366,
+    "h": 486
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 366,
+    "h": 486
+   },
+   "sourceSize": {
+    "w": 366,
+    "h": 486
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 750,
+    "y": 10,
+    "w": 368,
+    "h": 504
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 368,
+    "h": 504
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 504
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 554,
+    "w": 380,
+    "h": 453
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 380,
+    "h": 453
+   },
+   "sourceSize": {
+    "w": 380,
+    "h": 453
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 392,
+    "y": 530,
+    "w": 362,
+    "h": 501
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 362,
+    "h": 501
+   },
+   "sourceSize": {
+    "w": 362,
+    "h": 501
+   }
   }
  },
  "meta": {
   "image": "thorne-iron-sentinel.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1124,
+   "h": 1037
   },
   "scale": "1"
  }

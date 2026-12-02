@@ -522,6 +522,7 @@ export class GameUI implements UiBridge {
         h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Tap sound']), r.tapSounds, r.tapSoundHint]),
         h('h3', {}, ['Gameplay & effects']),
         toggle('autoBoss', 'Auto boss challenge', 'Challenge the boss automatically when ready'),
+        toggle('autoTap', 'Auto tap', 'Keep tapping for you while a monster is alive'),
         toggle('screenShake', 'Screen shake', 'Shake on critical hits and boss events'),
         toggle('reducedEffects', 'Reduce effects', 'Fewer particles and calmer motion'),
         toggle('animatedBackgrounds', 'Animated backgrounds', 'Moving scenery. Turn off if the game runs slowly'),
@@ -826,6 +827,7 @@ export class GameUI implements UiBridge {
       if (!key) return;
       if (input.type === 'checkbox') c.updateSettings({ [key]: input.checked } as Partial<Settings>);
       if (key === 'autoBoss') c.sim.setAutoBoss(input.checked);
+      if (key === 'autoTap') c.sim.setAutoTap(input.checked);
     });
     r.modal.addEventListener('input', (e) => {
       const input = e.target as HTMLInputElement;

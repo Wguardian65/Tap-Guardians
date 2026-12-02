@@ -2,8 +2,8 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 0,
-    "y": 0,
+    "x": 6,
+    "y": 7,
     "w": 364,
     "h": 512
    },
@@ -19,14 +19,94 @@
     "w": 364,
     "h": 512
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 376,
+    "y": 24,
+    "w": 361,
+    "h": 479
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 361,
+    "h": 479
+   },
+   "sourceSize": {
+    "w": 361,
+    "h": 479
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 743,
+    "y": 6,
+    "w": 363,
+    "h": 515
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 363,
+    "h": 515
+   },
+   "sourceSize": {
+    "w": 363,
+    "h": 515
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 555,
+    "w": 376,
+    "h": 458
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 376,
+    "h": 458
+   },
+   "sourceSize": {
+    "w": 376,
+    "h": 458
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 388,
+    "y": 533,
+    "w": 360,
+    "h": 503
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 360,
+    "h": 503
+   },
+   "sourceSize": {
+    "w": 360,
+    "h": 503
+   }
   }
  },
  "meta": {
   "image": "kael-bladeborn.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1112,
+   "h": 1042
   },
   "scale": "1"
  }

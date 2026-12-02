@@ -23,7 +23,9 @@ event and a cosmetic shop. See [`GAME_DESIGN.md`](GAME_DESIGN.md) for the full m
   and levels 25, 75 and 150 upgrade the sword's look.
 - Six Guardian abilities (Rally Cry, Meteor Storm, Spirit Barrage, Frenzy, Treasure Sense and Titan's Might) are bought with gold in the scrolling list on the Guardian tab. Each one
   unlocks at a Guardian level (5 up to 80), starts at level 1 once learned and can be raised to level 100: higher
-  levels strengthen the effect, last longer and recharge faster, for a little more mana. A full mana bar pays for one cast of every ability, and it does not refill a second full cast by the time they come off cooldown. Learned abilities appear as
+  levels strengthen the effect, last longer and recharge faster, for a little more mana. Spirit Barrage taps for you
+  for several seconds and makes those taps hit harder; Settings also has an Auto tap toggle for steady idle swings.
+  A full mana bar pays for one cast of every ability, and it does not refill a second full cast by the time they come off cooldown. Learned abilities appear as
   buttons above the tabs. A Rebirth resets abilities along with the Guardian level.
 - Travel through ten realms (Hollowwood, Crystal Expanse, Frostveil, Ashen Wastes, Drowned Kingdom,
   Endless Void, Gilded Dunes, Stormspire, Venom Marsh, Celestial Citadel), each with its own backdrop, particles, music key, five monsters and a boss. Every

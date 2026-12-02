@@ -1,1 +1,113 @@
-{"frames": {"body": {"frame": {"x": 0, "y": 0, "w": 739, "h": 768}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 739, "h": 768}, "sourceSize": {"w": 739, "h": 768}}}, "meta": {"image": "nightmare-beast.webp", "format": "RGBA8888", "size": {"w": 739, "h": 768}, "scale": "1"}}
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 6,
+    "y": 6,
+    "w": 739,
+    "h": 768
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 739,
+    "h": 768
+   },
+   "sourceSize": {
+    "w": 739,
+    "h": 768
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 751,
+    "y": 19,
+    "w": 734,
+    "h": 742
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 734,
+    "h": 742
+   },
+   "sourceSize": {
+    "w": 734,
+    "h": 742
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1491,
+    "y": 10,
+    "w": 722,
+    "h": 760
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 722,
+    "h": 760
+   },
+   "sourceSize": {
+    "w": 722,
+    "h": 760
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 820,
+    "w": 750,
+    "h": 679
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 750,
+    "h": 679
+   },
+   "sourceSize": {
+    "w": 750,
+    "h": 679
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 762,
+    "y": 786,
+    "w": 730,
+    "h": 747
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 730,
+    "h": 747
+   },
+   "sourceSize": {
+    "w": 730,
+    "h": 747
+   }
+  }
+ },
+ "meta": {
+  "image": "nightmare-beast.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 2219,
+   "h": 1539
+  },
+  "scale": "1"
+ }
+}

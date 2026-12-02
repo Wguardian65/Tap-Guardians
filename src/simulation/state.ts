@@ -30,6 +30,8 @@ export interface Settings {
   /** Sound played on each tap or hit. */
   tapSound: TapSound;
   autoBoss: boolean;
+  /** Keep tapping for the player while a monster is alive. */
+  autoTap: boolean;
   /** The chime that plays as each coin is collected. */
   coinSound: boolean;
 }
@@ -48,6 +50,7 @@ export function defaultSettings(): Settings {
     musicTrack: DEFAULT_MUSIC_TRACK,
     tapSound: DEFAULT_TAP_SOUND,
     autoBoss: true,
+    autoTap: false,
   };
 }
 

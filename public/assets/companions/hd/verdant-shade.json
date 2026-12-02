@@ -2,8 +2,8 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 0,
-    "y": 0,
+    "x": 6,
+    "y": 6,
     "w": 393,
     "h": 512
    },
@@ -19,14 +19,94 @@
     "w": 393,
     "h": 512
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 405,
+    "y": 20,
+    "w": 394,
+    "h": 484
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 394,
+    "h": 484
+   },
+   "sourceSize": {
+    "w": 394,
+    "h": 484
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 805,
+    "y": 6,
+    "w": 394,
+    "h": 512
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 394,
+    "h": 512
+   },
+   "sourceSize": {
+    "w": 394,
+    "h": 512
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 553,
+    "w": 408,
+    "h": 458
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 408,
+    "h": 458
+   },
+   "sourceSize": {
+    "w": 408,
+    "h": 458
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 420,
+    "y": 530,
+    "w": 391,
+    "h": 504
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 391,
+    "h": 504
+   },
+   "sourceSize": {
+    "w": 391,
+    "h": 504
+   }
   }
  },
  "meta": {
   "image": "verdant-shade.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1205,
+   "h": 1040
   },
   "scale": "1"
  }

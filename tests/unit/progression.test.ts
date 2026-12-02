@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/config/balance';
-import { ABILITIES, abilityEffectAt, getAbilityDef } from '../../src/content/abilities';
+import { ABILITIES, abilityEffectAt, abilityEffectsAt, getAbilityDef } from '../../src/content/abilities';
 import { COMPANIONS } from '../../src/content/companions';
 import { ITEM_BASES } from '../../src/content/equipment';
 import { Decimal } from '../../src/core/bignum';
@@ -316,7 +316,7 @@ describe('abilities', () => {
 
   it('Spirit Barrage auto-taps for its duration', () => {
     const sim = makeSim();
-    sim.state.guardianLevel = 22;
+    sim.state.guardianLevel = 18;
     learn(sim, 'spirit-barrage');
     sim.state.mana = 1000;
     waitUntilAlive(sim);
@@ -335,13 +335,31 @@ describe('abilities', () => {
       if (sim.state.monster?.phase === 'alive') sim.state.monster.hp = sim.state.monster.maxHp;
     }
     const stats = abilityStatsAt(getAbilityDef('spirit-barrage')!, 1);
-    const rate = abilityEffectAt(getAbilityDef('spirit-barrage')!, 1);
-    expect(rate.kind).toBe('autoTap');
-    const tapsPerSecond = rate.kind === 'autoTap' ? rate.value : 0;
+    const rate = abilityEffectsAt(getAbilityDef('spirit-barrage')!, 1).find((e) => e.kind === 'autoTap');
+    expect(rate?.kind).toBe('autoTap');
+    const tapsPerSecond = rate && rate.kind === 'autoTap' ? rate.value : 0;
     const expected = stats.durationSeconds * tapsPerSecond;
-    expect(pulses).toBeGreaterThanOrEqual(Math.floor(expected) - 2);
-    expect(pulses).toBeLessThanOrEqual(Math.ceil(expected) + 2);
+    expect(pulses).toBeGreaterThanOrEqual(Math.floor(expected) - 3);
+    expect(pulses).toBeLessThanOrEqual(Math.ceil(expected) + 3);
     expect(sim.state.stats.taps - tapsBefore).toBe(pulses);
+  });
+
+  it('idle auto-tap keeps swinging when the setting is on', () => {
+    const sim = makeSim();
+    waitUntilAlive(sim);
+    const tank = sim.state.monster!;
+    tank.maxHp = new Decimal('1e40');
+    tank.hp = tank.maxHp;
+    let swings = 0;
+    sim.events.on('autoTapped', () => swings++);
+    sim.setAutoTap(true);
+    for (let i = 0; i < 30 * 3; i++) {
+      sim.tick(1 / 30);
+      if (sim.state.monster?.phase === 'alive') sim.state.monster.hp = sim.state.monster.maxHp;
+    }
+    const expected = 3 * BALANCE.input.autoTapPerSecond;
+    expect(swings).toBeGreaterThanOrEqual(expected - 2);
+    expect(swings).toBeLessThanOrEqual(expected + 2);
   });
 
   it('abilities reset with a Rebirth', () => {

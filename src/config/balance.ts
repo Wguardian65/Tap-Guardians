@@ -188,6 +188,8 @@ export interface BalanceConfig {
   input: {
     /** Taps per second above this are ignored, to blunt autoclickers and accidental double dispatch. */
     maxTapsPerSecond: number;
+    /** Idle auto-tap rate when the setting is on (does not spend the player tap budget). */
+    autoTapPerSecond: number;
   };
   simulation: {
     fixedStepSeconds: number;
@@ -238,7 +240,7 @@ export const BALANCE: BalanceConfig = {
     dpsBase: 0.78,
     dpsTierGrowth: 2.4,
     levelGrowth: 1.113,
-    strikeSeconds: 1.4,
+    strikeSeconds: 1.3,
     recruitBase: 40,
     recruitTierGrowth: 6,
     upgradeFraction: 0.3,
@@ -247,16 +249,16 @@ export const BALANCE: BalanceConfig = {
   abilities: {
     manaBase: 100,
     manaPerLevel: 0.15,
-    regenBase: 0.45,
-    regenPerLevel: 0.001,
+    regenBase: 0.55,
+    regenPerLevel: 0.0012,
     maxLevel: 100,
     learnCostLevels: 20,
     levelCostStep: 6,
-    durationPerLevel: 0.01,
-    cooldownPerLevel: 0.003,
-    cooldownFloor: 0.6,
+    durationPerLevel: 0.012,
+    cooldownPerLevel: 0.0035,
+    cooldownFloor: 0.55,
     manaCostPerLevel: 0.004,
-    pulseSeconds: 0.5,
+    pulseSeconds: 0.45,
   },
   equipment: {
     inventoryCap: 150,
@@ -283,32 +285,32 @@ export const BALANCE: BalanceConfig = {
   },
   rebirth: {
     stage: 100,
-    allDamagePerRebirth: 0.3,
-    goldPerRebirth: 0.25,
-    startStagePerRebirth: 4,
-    startStageMaxShare: 0.5,
-    startGoldKills: 20,
+    allDamagePerRebirth: 0.35,
+    goldPerRebirth: 0.28,
+    startStagePerRebirth: 5,
+    startStageMaxShare: 0.55,
+    startGoldKills: 24,
   },
   offline: {
     capHours: 8,
-    efficiency: 0.5,
+    efficiency: 0.55,
     minSeconds: 60,
-    maxKillsPerSecond: 0.5,
+    maxKillsPerSecond: 0.55,
   },
   skillPoints: {
-    rebirthBase: 15,
+    rebirthBase: 16,
     perStagePast: 1,
     curve: 0.02,
   },
   tower: {
     unlockStage: 10,
-    floorSeconds: 30,
-    bossSeconds: 45,
+    floorSeconds: 32,
+    bossSeconds: 50,
     stageBase: { normal: 5, hard: 60 },
     stagePerFloor: { normal: 1.5, hard: 3 },
     goldShare: 0.5,
     crystalsPerFloor: { normal: 1, hard: 2 },
-    milestoneMultiplier: 5,
+    milestoneMultiplier: 4,
     milestoneKeyMinTier: { normal: 0, hard: 1 },
     damagePerFloor: { normal: 0.005, hard: 0.01 },
   },
@@ -322,6 +324,7 @@ export const BALANCE: BalanceConfig = {
   },
   input: {
     maxTapsPerSecond: 20,
+    autoTapPerSecond: 4,
   },
   simulation: {
     fixedStepSeconds: 1 / 30,

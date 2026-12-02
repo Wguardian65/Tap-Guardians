@@ -30,11 +30,10 @@ Not in Phase 1 (by design): companions, equipment, abilities and mana, familiars
 paths, offline progress, accounts, cloud saves, quests, guilds, shop. Their tabs are visible but
 locked and labelled with the phase they arrive in.
 
-## Phase 2 — Visual Polish (next)
+## Phase 2 — Visual Polish (in progress)
 
-- Replace procedural placeholder characters and monsters with original production artwork
-  (painted sprites or skeletal animation), keeping the `RigBlueprint` / actor interface.
-- Richer character and monster animation (anticipation, follow-through, more attack variety).
+- Guardian, companion and monster HD bodies now play painted attack / hit frame cycles (windup → strike → impact → recover) on top of bend motion.
+- Replace remaining procedural fallbacks where HD is off; keep the `RigBlueprint` / actor interface.
 - Weapon effects per sword tier, more particle variety, boss-specific entrances.
 - Recorded or professionally designed sound effects and music to replace the synthesized set.
 - Interface transitions and production UI art (frames, icons, currency art).
@@ -68,7 +67,7 @@ Not in Phase 3: familiars, rebirth, relics and paths (Phase 4); achievements and
 | Familiars               | Done   | 10 familiars from boss eggs (25% per boss, always on milestone bosses); equip one for an active strike and a passive bonus |
 | Offline progress        | Done   | Companion and familiar kills only, never bosses; capped at 8 hours plus relic and path bonuses; welcome-back summary; saved immediately so it cannot be credited twice |
 | Save format version 3   | Done   | Migration from version 2 adds shards, rebirths, relics, familiars, eggs and paths |
-| Balance                 | Untuned | Familiar, relic, path, rebirth and offline numbers are first estimates and need simulation and playtesting |
+| Balance                 | Tuned (first pass) | Rebirth bonuses, start stage, skill points and offline efficiency nudged up after pacing probes; still wants live playtesting |
 
 Not in Phase 4: achievements, quests and the Journal (Phase 5); Realm Trials, Void Trials and seasonal
 events (Phase 6).
@@ -98,7 +97,7 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Seasonal events                     | Done (one season) | Lantern Festival, 1 Dec 2026 to 10 Jan 2027 (UTC): special monsters twice as likely and the Lantern Arc sold. Further seasons are entries in `src/content/seasons.ts`. Seasonal monsters and equipment are not built |
 | Cosmetic shop                       | Done             | Six slash trails for Realm Crystals. Cosmetics only; no combat effect |
 | Save format version 5               | Done             | Migration from version 4 adds trial state, trial records, the last trial result and cosmetics |
-| Balance                             | Untuned          | Trial lengths, crystal rewards, the Void multipliers and trail prices are first estimates. A headless probe that taps 6 times a second and buys the most levels each second reached stage 50 in a 15-minute Realm Trial (15 crystals) and stage 43 in a 10-minute Void Trial (24 crystals), so rewards look generous and need playtesting |
+| Balance                             | Tuned (first pass) | Tower floor timers lengthened slightly and milestone crystal multipliers cut from 5× to 4×; ability regen/cooldown curve improved. Trials and cosmetics still want live playtesting |
 | Accounts and cloud saves (Supabase) | Not built        | Needs a server and server-side validation before any competitive feature |
 | Guilds and Realm Raids              | Not built        | Need accounts and a server. The tab stays locked and says so |
 | Real-money purchases                | Not built        | Disabled until explicitly approved |

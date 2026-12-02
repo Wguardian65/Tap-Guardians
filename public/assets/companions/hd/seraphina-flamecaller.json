@@ -2,8 +2,8 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 0,
-    "y": 0,
+    "x": 6,
+    "y": 6,
     "w": 359,
     "h": 512
    },
@@ -19,14 +19,94 @@
     "w": 359,
     "h": 512
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 371,
+    "y": 14,
+    "w": 352,
+    "h": 496
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 352,
+    "h": 496
+   },
+   "sourceSize": {
+    "w": 352,
+    "h": 496
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 729,
+    "y": 17,
+    "w": 350,
+    "h": 490
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 350,
+    "h": 490
+   },
+   "sourceSize": {
+    "w": 350,
+    "h": 490
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 555,
+    "w": 361,
+    "h": 448
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 361,
+    "h": 448
+   },
+   "sourceSize": {
+    "w": 361,
+    "h": 448
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 373,
+    "y": 530,
+    "w": 354,
+    "h": 498
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 354,
+    "h": 498
+   },
+   "sourceSize": {
+    "w": 354,
+    "h": 498
+   }
   }
  },
  "meta": {
   "image": "seraphina-flamecaller.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1085,
+   "h": 1034
   },
   "scale": "1"
  }

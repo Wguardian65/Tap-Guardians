@@ -2,8 +2,8 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 0,
-    "y": 0,
+    "x": 6,
+    "y": 29,
     "w": 359,
     "h": 512
    },
@@ -19,14 +19,94 @@
     "w": 359,
     "h": 512
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 371,
+    "y": 57,
+    "w": 367,
+    "h": 456
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 367,
+    "h": 456
+   },
+   "sourceSize": {
+    "w": 367,
+    "h": 456
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 744,
+    "y": 6,
+    "w": 363,
+    "h": 558
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 363,
+    "h": 558
+   },
+   "sourceSize": {
+    "w": 363,
+    "h": 558
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 593,
+    "w": 375,
+    "h": 478
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 375,
+    "h": 478
+   },
+   "sourceSize": {
+    "w": 375,
+    "h": 478
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 387,
+    "y": 576,
+    "w": 357,
+    "h": 513
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 357,
+    "h": 513
+   },
+   "sourceSize": {
+    "w": 357,
+    "h": 513
+   }
   }
  },
  "meta": {
   "image": "frostward.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1113,
+   "h": 1095
   },
   "scale": "1"
  }

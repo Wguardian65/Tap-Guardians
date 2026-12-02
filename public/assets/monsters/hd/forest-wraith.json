@@ -1,1 +1,113 @@
-{"frames": {"body": {"frame": {"x": 0, "y": 0, "w": 482, "h": 768}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 482, "h": 768}, "sourceSize": {"w": 482, "h": 768}}}, "meta": {"image": "forest-wraith.webp", "format": "RGBA8888", "size": {"w": 482, "h": 768}, "scale": "1"}}
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 6,
+    "y": 14,
+    "w": 482,
+    "h": 768
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 482,
+    "h": 768
+   },
+   "sourceSize": {
+    "w": 482,
+    "h": 768
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 494,
+    "y": 44,
+    "w": 480,
+    "h": 709
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 480,
+    "h": 709
+   },
+   "sourceSize": {
+    "w": 480,
+    "h": 709
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 980,
+    "y": 6,
+    "w": 478,
+    "h": 785
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 478,
+    "h": 785
+   },
+   "sourceSize": {
+    "w": 478,
+    "h": 785
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 835,
+    "w": 496,
+    "h": 694
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 496,
+    "h": 694
+   },
+   "sourceSize": {
+    "w": 496,
+    "h": 694
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 508,
+    "y": 803,
+    "w": 476,
+    "h": 758
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 476,
+    "h": 758
+   },
+   "sourceSize": {
+    "w": 476,
+    "h": 758
+   }
+  }
+ },
+ "meta": {
+  "image": "forest-wraith.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1464,
+   "h": 1567
+  },
+  "scale": "1"
+ }
+}

@@ -1,1 +1,113 @@
-{"frames": {"body": {"frame": {"x": 0, "y": 0, "w": 491, "h": 768}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 491, "h": 768}, "sourceSize": {"w": 491, "h": 768}}}, "meta": {"image": "shard-colossus.webp", "format": "RGBA8888", "size": {"w": 491, "h": 768}, "scale": "1"}}
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 6,
+    "y": 6,
+    "w": 491,
+    "h": 768
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 491,
+    "h": 768
+   },
+   "sourceSize": {
+    "w": 491,
+    "h": 768
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 503,
+    "y": 15,
+    "w": 482,
+    "h": 750
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 482,
+    "h": 750
+   },
+   "sourceSize": {
+    "w": 482,
+    "h": 750
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 991,
+    "y": 6,
+    "w": 480,
+    "h": 768
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 480,
+    "h": 768
+   },
+   "sourceSize": {
+    "w": 480,
+    "h": 768
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 822,
+    "w": 501,
+    "h": 678
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 501,
+    "h": 678
+   },
+   "sourceSize": {
+    "w": 501,
+    "h": 678
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 513,
+    "y": 786,
+    "w": 485,
+    "h": 750
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 485,
+    "h": 750
+   },
+   "sourceSize": {
+    "w": 485,
+    "h": 750
+   }
+  }
+ },
+ "meta": {
+  "image": "shard-colossus.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1477,
+   "h": 1542
+  },
+  "scale": "1"
+ }
+}

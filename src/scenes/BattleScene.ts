@@ -210,6 +210,7 @@ export class BattleScene extends Phaser.Scene {
       ev.on('rebirthed', ({ stage }) => this.onRebirthed(stage)),
       ev.on('abilityUsed', ({ abilityId }) => this.onAbilityUsed(abilityId)),
       ev.on('abilityPulse', (pulse) => this.onAbilityPulse(pulse)),
+      ev.on('autoTapped', ({ crit }) => this.onAutoTapped(crit)),
       ev.on('bossStarted', ({ monster }) => this.onBossStarted(monster)),
       ev.on('bossFailed', ({ reason }) => this.onBossFailed(reason)),
       ev.on('stageAdvanced', (e) => this.onStageAdvanced(e.to, e.realmChanged)),
@@ -592,13 +593,21 @@ export class BattleScene extends Phaser.Scene {
 
   private onAbilityPulse(pulse: { abilityId: string; crit?: boolean; kind?: 'meteors' | 'autoTap' }): void {
     if (pulse.kind === 'autoTap' || pulse.abilityId === 'spirit-barrage') {
-      const impact = this.monster?.alive ? this.monster.randomImpactPoint() : undefined;
-      this.guardian.attack(!!pulse.crit, impact);
-      this.controller.audio.play('swing');
+      this.playAutoSwing(!!pulse.crit);
       return;
     }
     const center = this.monster?.alive ? this.monster.center() : { x: this.monsterX(), y: this.monsterGround() - 120 };
     this.abilityFx.meteor(this.abilityStage(center, []));
+  }
+
+  private onAutoTapped(crit: boolean): void {
+    this.playAutoSwing(crit);
+  }
+
+  private playAutoSwing(crit: boolean): void {
+    const impact = this.monster?.alive ? this.monster.randomImpactPoint() : undefined;
+    this.guardian.attack(crit, impact);
+    this.controller.audio.play('swing');
   }
 
   private syncAbilityAuras(): void {

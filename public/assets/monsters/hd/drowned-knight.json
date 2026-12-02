@@ -1,1 +1,113 @@
-{"frames": {"body": {"frame": {"x": 0, "y": 0, "w": 422, "h": 768}, "rotated": false, "trimmed": false, "spriteSourceSize": {"x": 0, "y": 0, "w": 422, "h": 768}, "sourceSize": {"w": 422, "h": 768}}}, "meta": {"image": "drowned-knight.webp", "format": "RGBA8888", "size": {"w": 422, "h": 768}, "scale": "1"}}
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 6,
+    "y": 6,
+    "w": 422,
+    "h": 768
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 422,
+    "h": 768
+   },
+   "sourceSize": {
+    "w": 422,
+    "h": 768
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 434,
+    "y": 15,
+    "w": 419,
+    "h": 749
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 419,
+    "h": 749
+   },
+   "sourceSize": {
+    "w": 419,
+    "h": 749
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 859,
+    "y": 21,
+    "w": 412,
+    "h": 737
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 412,
+    "h": 737
+   },
+   "sourceSize": {
+    "w": 412,
+    "h": 737
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 824,
+    "w": 427,
+    "h": 669
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 427,
+    "h": 669
+   },
+   "sourceSize": {
+    "w": 427,
+    "h": 669
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 439,
+    "y": 786,
+    "w": 415,
+    "h": 746
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 415,
+    "h": 746
+   },
+   "sourceSize": {
+    "w": 415,
+    "h": 746
+   }
+  }
+ },
+ "meta": {
+  "image": "drowned-knight.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1277,
+   "h": 1538
+  },
+  "scale": "1"
+ }
+}

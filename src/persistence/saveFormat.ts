@@ -537,6 +537,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     musicTrack: isMusicTrackId(raw.musicTrack) ? raw.musicTrack : d.musicTrack,
     tapSound: isTapSound(raw.tapSound) ? raw.tapSound : d.tapSound,
     autoBoss: flag(raw.autoBoss, d.autoBoss),
+    autoTap: flag(raw.autoTap, d.autoTap),
   };
 }
 

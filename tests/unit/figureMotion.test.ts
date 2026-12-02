@@ -46,6 +46,16 @@ describe('strike animations', () => {
     expect(frameAt(swing, 0.9)).toBe('atk_recover');
     expect(frameAt(swing, 1)).toBe('body');
   });
+
+  it('plays painted attack frames through companion strikes', () => {
+    for (const kind of ['melee', 'ranged', 'magic'] as const) {
+      const swing = COMPANION_STRIKES[kind];
+      expect(frameAt(swing, 0)).toBe('atk_windup');
+      expect(frameAt(swing, fireTime(swing))).toBe('atk_strike');
+      expect(frameAt(swing, 0.9)).toBe('atk_recover');
+      expect(frameAt(swing, 1)).toBe('body');
+    }
+  });
 });
 
 describe('painted companions', () => {

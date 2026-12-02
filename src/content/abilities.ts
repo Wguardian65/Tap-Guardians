@@ -66,12 +66,15 @@ export const ABILITIES: AbilityDef[] = [
   {
     id: 'spirit-barrage',
     name: 'Spirit Barrage',
-    description: 'Spirit hands keep tapping the foe for you for a short burst.',
-    unlockLevel: 22,
-    manaCost: 18,
-    cooldownSeconds: 55,
-    durationSeconds: 6,
-    effects: [{ kind: 'autoTap', base: 5, perLevel: 0.12 }],
+    description: 'Spirit hands keep tapping the foe for you, and each of those taps hits harder.',
+    unlockLevel: 18,
+    manaCost: 17,
+    cooldownSeconds: 48,
+    durationSeconds: 8,
+    effects: [
+      { kind: 'autoTap', base: 6.5, perLevel: 0.15 },
+      { kind: 'tapMultiplier', base: 1.25, perLevel: 0.015 },
+    ],
     icon: 'haste',
   },
   {

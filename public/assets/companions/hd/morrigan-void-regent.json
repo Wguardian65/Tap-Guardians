@@ -2,8 +2,8 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 0,
-    "y": 0,
+    "x": 6,
+    "y": 8,
     "w": 398,
     "h": 512
    },
@@ -19,14 +19,94 @@
     "w": 398,
     "h": 512
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 410,
+    "y": 12,
+    "w": 396,
+    "h": 503
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 396,
+    "h": 503
+   },
+   "sourceSize": {
+    "w": 396,
+    "h": 503
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 812,
+    "y": 6,
+    "w": 390,
+    "h": 516
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 390,
+    "h": 516
+   },
+   "sourceSize": {
+    "w": 390,
+    "h": 516
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 556,
+    "w": 408,
+    "h": 459
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 408,
+    "h": 459
+   },
+   "sourceSize": {
+    "w": 408,
+    "h": 459
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 420,
+    "y": 534,
+    "w": 394,
+    "h": 503
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 394,
+    "h": 503
+   },
+   "sourceSize": {
+    "w": 394,
+    "h": 503
+   }
   }
  },
  "meta": {
   "image": "morrigan-void-regent.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1208,
+   "h": 1043
   },
   "scale": "1"
  }

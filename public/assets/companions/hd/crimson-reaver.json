@@ -2,8 +2,8 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 0,
-    "y": 0,
+    "x": 6,
+    "y": 23,
     "w": 423,
     "h": 512
    },
@@ -19,14 +19,94 @@
     "w": 423,
     "h": 512
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 435,
+    "y": 36,
+    "w": 438,
+    "h": 487
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 438,
+    "h": 487
+   },
+   "sourceSize": {
+    "w": 438,
+    "h": 487
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 879,
+    "y": 6,
+    "w": 434,
+    "h": 547
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 434,
+    "h": 547
+   },
+   "sourceSize": {
+    "w": 434,
+    "h": 547
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 583,
+    "w": 447,
+    "h": 472
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 447,
+    "h": 472
+   },
+   "sourceSize": {
+    "w": 447,
+    "h": 472
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 459,
+    "y": 565,
+    "w": 423,
+    "h": 509
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 423,
+    "h": 509
+   },
+   "sourceSize": {
+    "w": 423,
+    "h": 509
+   }
   }
  },
  "meta": {
   "image": "crimson-reaver.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1319,
+   "h": 1080
   },
   "scale": "1"
  }

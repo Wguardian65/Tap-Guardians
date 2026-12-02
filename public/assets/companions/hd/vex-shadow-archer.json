@@ -2,8 +2,8 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 0,
-    "y": 0,
+    "x": 6,
+    "y": 24,
     "w": 345,
     "h": 512
    },
@@ -19,14 +19,94 @@
     "w": 345,
     "h": 512
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 357,
+    "y": 40,
+    "w": 352,
+    "h": 479
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 352,
+    "h": 479
+   },
+   "sourceSize": {
+    "w": 352,
+    "h": 479
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 715,
+    "y": 6,
+    "w": 348,
+    "h": 548
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 348,
+    "h": 548
+   },
+   "sourceSize": {
+    "w": 348,
+    "h": 548
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 584,
+    "w": 359,
+    "h": 470
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 359,
+    "h": 470
+   },
+   "sourceSize": {
+    "w": 359,
+    "h": 470
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 371,
+    "y": 566,
+    "w": 341,
+    "h": 506
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 341,
+    "h": 506
+   },
+   "sourceSize": {
+    "w": 341,
+    "h": 506
+   }
   }
  },
  "meta": {
   "image": "vex-shadow-archer.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1069,
+   "h": 1078
   },
   "scale": "1"
  }
