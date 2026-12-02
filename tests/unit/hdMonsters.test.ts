@@ -7,12 +7,18 @@ import layouts from '../../src/rendering/art/monsters/sprites/layouts.hd.json';
 const root = resolve(__dirname, '../../public/assets/monsters/hd');
 
 describe('high-resolution monsters', () => {
-  it('has a painting for every monster except the legacy-art ones', () => {
+  it('has a painting for every monster', () => {
     const ids = Object.keys(layouts);
     expect(ids.length).toBeGreaterThanOrEqual(68);
     for (const def of Object.values(MONSTERS)) {
-      if (def.id === 'vaelkrath') continue;
       expect(ids, def.id).toContain(def.id);
+    }
+  });
+
+  it('ships Vaelkrath with painted attack frames', () => {
+    const atlas = JSON.parse(readFileSync(`${root}/vaelkrath.json`, 'utf8'));
+    for (const name of ['body', 'atk_windup', 'atk_strike', 'atk_impact', 'atk_recover']) {
+      expect(Object.keys(atlas.frames)).toContain(name);
     }
   });
 

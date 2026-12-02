@@ -203,7 +203,7 @@ export interface BalanceConfig {
 }
 
 export const BALANCE: BalanceConfig = {
-  realmGuardian: { every: 100, hpMultiplier: 3, timerSeconds: 45, goldMultiplier: 4, crystals: 10, scale: 1.3 },
+  realmGuardian: { every: 100, hpMultiplier: 3, timerSeconds: 45, goldMultiplier: 4, crystals: 12, scale: 1.3 },
   stage: {
     monstersPerStage: 10,
     bossTimerSeconds: 30,
@@ -216,12 +216,13 @@ export const BALANCE: BalanceConfig = {
   },
   monster: {
     baseHp: 14,
-    hpGrowthPerStage: 1.14,
+    /** Tiny soften vs 1.14 — keeps the first climb a long grind in the pacing probe. */
+    hpGrowthPerStage: 1.139,
     hpRealmStep: 1.5,
     bossHpMultiplier: 16,
   },
   gold: {
-    goldPerHp: 0.3,
+    goldPerHp: 0.31,
     bossGoldMultiplier: 6,
     firstClearMultiplier: 1,
   },
@@ -285,42 +286,43 @@ export const BALANCE: BalanceConfig = {
   },
   rebirth: {
     stage: 100,
-    allDamagePerRebirth: 0.35,
-    goldPerRebirth: 0.28,
-    startStagePerRebirth: 5,
+    allDamagePerRebirth: 0.4,
+    goldPerRebirth: 0.33,
+    startStagePerRebirth: 6,
     startStageMaxShare: 0.55,
-    startGoldKills: 24,
+    startGoldKills: 32,
   },
   offline: {
     capHours: 8,
-    efficiency: 0.55,
+    efficiency: 0.6,
     minSeconds: 60,
-    maxKillsPerSecond: 0.55,
+    maxKillsPerSecond: 0.6,
   },
   skillPoints: {
-    rebirthBase: 16,
+    rebirthBase: 18,
     perStagePast: 1,
-    curve: 0.02,
+    curve: 0.022,
   },
   tower: {
     unlockStage: 10,
-    floorSeconds: 32,
-    bossSeconds: 50,
+    floorSeconds: 36,
+    bossSeconds: 55,
     stageBase: { normal: 5, hard: 60 },
-    stagePerFloor: { normal: 1.5, hard: 3 },
-    goldShare: 0.5,
+    stagePerFloor: { normal: 1.45, hard: 2.9 },
+    goldShare: 0.55,
     crystalsPerFloor: { normal: 1, hard: 2 },
-    milestoneMultiplier: 4,
+    /** Slightly lower dump so Realm Guardians and quests stay the steadier crystal path. */
+    milestoneMultiplier: 3,
     milestoneKeyMinTier: { normal: 0, hard: 1 },
-    damagePerFloor: { normal: 0.005, hard: 0.01 },
+    damagePerFloor: { normal: 0.006, hard: 0.012 },
   },
   arcade: {
     maxEnergy: 5,
     energySeconds: 150,
     goldKills: 90,
     minGoldShare: 0.1,
-    crystalPerf: 0.7,
-    twoCrystalPerf: 0.95,
+    crystalPerf: 0.68,
+    twoCrystalPerf: 0.92,
   },
   input: {
     maxTapsPerSecond: 20,

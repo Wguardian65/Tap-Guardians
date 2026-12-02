@@ -45,8 +45,8 @@ gather in a small party (up to the six highest-tier recruits are drawn; all of t
 ranged and magic allies fire projectiles. Rebirth is done from the Skills screen (the tab appears once stage 100 is reached) but only after you defeat the
 stage 100 Realm Guardian, so reaching stage 100 is not enough. It earns skill points for the Rebirth skill tree (15 points
 at stage 101, plus more for every stage past that). The first climb to stage 100 is meant to be a long grind. Every Rebirth
-makes the next run faster: permanent damage and gold bonuses, a later starting stage and a purse of
-starting gold, plus the skill tree. A Rebirth is a hard reset: it wipes your equipment, inventory,
+makes the next run faster: stronger permanent damage and gold bonuses, a later starting stage and a purse of
+starting gold, plus more skill points from the tree. A Rebirth is a hard reset: it wipes your equipment, inventory,
 fragments, chest keys and Realm Crystals as well as stage, gold, companions and abilities. You keep only your
 skill points, every skill you have unlocked, your cosmetics and your records. The tree is locked until your first Rebirth, its upgrades are expensive
 and permanent, and the strongest nodes need several Rebirths. Progress continues offline for up to
@@ -66,7 +66,7 @@ with your main Guardian, companions and abilities; the lineup walks all ten real
 and floor 100 is a finale boss. The first clear of a floor pays Realm Crystals and a permanent damage
 bonus, every tenth floor adds a chest key, and the climb is not saved: run out of time and you simply
 start again from your next floor. Your main run is paused meanwhile. The Normal finale is Vaelkrath,
-The Thronebreaker, a three-phase boss with five abilities (King's Wrath, Shattered Dominion, Soul Tax,
+The Thronebreaker (HD painted attack frames), a three-phase boss with five abilities (King's Wrath, Shattered Dominion, Soul Tax,
 Royal Judgment, Unbroken Will) and a Last Stand below 15% health, six unique abilities in all. It has five times
 the health of floor 99's monster, a 120-second clock, casts every 10 to 15 seconds and a Very Hard rating. Defeating him the first time pays 300
 Realm Crystals, 5 chest keys, the locked mythic Thronebreaker's Crown (never a random

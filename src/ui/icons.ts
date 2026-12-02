@@ -2,6 +2,10 @@
 const svg = (body: string, extra = '') =>
   `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" ${extra}>${body}</svg>`;
 
+/** Painted currency icons under public/assets/ui. */
+const uiImg = (file: string) =>
+  `<img src="${import.meta.env.BASE_URL}assets/ui/${file}.webp" alt="" width="24" height="24" draggable="false" decoding="async" />`;
+
 export const ICONS = {
   guardian: svg(
     '<path fill="currentColor" d="M12 2c4.4 0 7 3 7 7v4.5c0 3.6-3 6.9-7 8.5-4-1.6-7-4.9-7-8.5V9c0-4 2.6-7 7-7Z" opacity=".25"/><path fill="currentColor" d="M12 3.5c3.6 0 5.6 2.4 5.6 5.6V12H6.4V9.1c0-3.2 2-5.6 5.6-5.6Zm-5.4 9.8h10.8c-.4 2.8-2.6 5.2-5.4 6.5-2.8-1.3-5-3.7-5.4-6.5ZM9 9.6h6v1.2H9z"/>',
@@ -27,15 +31,9 @@ export const ICONS = {
   shop: svg(
     '<path fill="currentColor" d="M9 4.2c.4-1 1.7-1.7 3-1.7s2.6.7 3 1.7l-1.2 1.6h-3.6z" opacity=".75"/><path fill="currentColor" d="M8.4 6.4h7.2c2.9 2.2 4.9 5.8 4.9 9.3 0 3.2-3.8 5.3-8.5 5.3s-8.5-2.1-8.5-5.3c0-3.5 2-7.1 4.9-9.3Z"/><path fill="#0d0912" opacity=".4" d="M11.2 11h1.6v6h-1.6z"/>',
   ),
-  gold: svg(
-    '<circle cx="12" cy="12" r="9" fill="#f2b632"/><circle cx="12" cy="12" r="9" fill="none" stroke="#7a4a08" stroke-width="1.4"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#ffe9a0" stroke-width="1.4"/><path fill="#ffe9a0" d="M8.5 8.4a5 5 0 0 1 4-2.1v1.4a3.7 3.7 0 0 0-3 1.6z"/>',
-  ),
-  crystal: svg(
-    '<path fill="#6ff3ff" d="m12 2 6 6.5L12 22 6 8.5z"/><path fill="#c6fbff" d="M12 2 6 8.5h12z" opacity=".8"/><path fill="#2a8fb0" d="M12 22 18 8.5h-6z" opacity=".6"/><path fill="none" stroke="#0b3a4a" stroke-width="1.1" d="m12 2 6 6.5L12 22 6 8.5z"/>',
-  ),
-  key: svg(
-    '<circle cx="8" cy="8.5" r="4.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path fill="currentColor" d="M11.2 11.6 20.5 21l-1.7 1.7-1.7-1.7-1.3 1.3-1.6-1.6 1.3-1.3-1.2-1.2-1.3 1.3L9.6 13.2z" opacity=".95"/>',
-  ),
+  gold: uiImg('gold'),
+  crystal: uiImg('crystal'),
+  key: uiImg('key'),
   settings: svg(
     '<path fill="currentColor" d="m13.8 2 .5 2.4c.7.2 1.3.6 1.9 1l2.3-.8 1.8 3.1-1.8 1.6a7 7 0 0 1 0 2.2l1.8 1.6-1.8 3.1-2.3-.8c-.6.4-1.2.8-1.9 1l-.5 2.6h-3.6l-.5-2.6c-.7-.2-1.3-.6-1.9-1l-2.3.8-1.8-3.1 1.8-1.6a7 7 0 0 1 0-2.2L3.7 7.7l1.8-3.1 2.3.8c.6-.4 1.2-.8 1.9-1L10.2 2Zm-1.8 6.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z"/>',
   ),

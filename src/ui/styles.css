@@ -832,9 +832,13 @@ input:focus-visible {
   flex: none;
   border-radius: 0.7em;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 35%, #4a3570, #1b1228);
-  border: 2px solid var(--gold);
-  box-shadow: 0 0 12px rgba(242, 182, 50, 0.25);
+  background:
+    radial-gradient(circle at 50% 35%, #4a3570, #1b1228) padding-box,
+    linear-gradient(160deg, #ffe9a6, #f2b632 35%, #7a4a08 68%, #ffe9a6) border-box;
+  border: 2.5px solid transparent;
+  box-shadow:
+    0 0 12px rgba(242, 182, 50, 0.3),
+    inset 0 0 0 1px rgba(255, 233, 166, 0.25);
 }
 
 .portrait {

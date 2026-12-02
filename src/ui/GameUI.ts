@@ -1290,25 +1290,31 @@ export class GameUI implements UiBridge {
     const fight = m?.fight;
     const finale = m?.tower?.finale ? TOWER_FINALES[m.tower.mode].fight : null;
     setClass(r.fightStatus, 'hidden', !fight || !finale);
-    if (!fight || !finale) return;
+    if (!fight || !finale) {
+      r.fightStatus.replaceChildren();
+      return;
+    }
     const parts = [`Phase ${fight.phase + 1}: ${finale.phases[fight.phase].name}`];
     const barrier = fight.barrier;
     if (barrier) {
       const noun = BARRIER_NOUN[barrier.kind];
-      parts.push(`${barrier.count} ${barrier.count === 1 ? noun : `${noun}s`} (${barrier.hitsEach - barrier.hits} hits to break)`);
+      parts.push(`${barrier.count} ${barrier.count === 1 ? noun : `${noun}s`} (${barrier.hitsEach - barrier.hits} hits)`);
     }
     if (fight.shield.gt(0)) parts.push(`Shield ${this.fmt(fight.shield.ceil())}`);
-    if (fight.wrathTimer > 0) parts.push(`King's Wrath ${Math.ceil(fight.wrathTimer)}s`);
-    if (fight.judgmentTimer > 0) parts.push(`Royal Judgment ${Math.ceil(fight.judgmentTimer)}s`);
-    if (fight.realityTimer > 0) parts.push(`Reality Collapse ${Math.ceil(fight.realityTimer)}s`);
-    if (fight.prisonTimer > 0) parts.push(`Temporal Prison ${Math.ceil(fight.prisonTimer)}s`);
+    if (fight.wrathTimer > 0) parts.push(`Wrath ${Math.ceil(fight.wrathTimer)}s`);
+    if (fight.judgmentTimer > 0) parts.push(`Judgment ${Math.ceil(fight.judgmentTimer)}s`);
+    if (fight.realityTimer > 0) parts.push(`Collapse ${Math.ceil(fight.realityTimer)}s`);
+    if (fight.prisonTimer > 0) parts.push(`Prison ${Math.ceil(fight.prisonTimer)}s`);
     if (fight.banishTimer > 0 && fight.banishedCompanion) {
-      const name = COMPANIONS.find((c) => c.id === fight.banishedCompanion)?.name ?? 'Companion';
-      parts.push(`${name} banished ${Math.ceil(fight.banishTimer)}s`);
+      const name = COMPANIONS.find((c) => c.id === fight.banishedCompanion)?.name ?? 'Ally';
+      parts.push(`${name} ${Math.ceil(fight.banishTimer)}s`);
     }
-    if (!fight.rebirthUsed && finale.abilities.some((a) => a.kind === 'eternal-rebirth' && fight.phase >= a.fromPhase)) parts.push('Eternal Rebirth ready');
+    if (!fight.rebirthUsed && finale.abilities.some((a) => a.kind === 'eternal-rebirth' && fight.phase >= a.fromPhase)) parts.push('Rebirth ready');
     if (fight.lastStand) parts.push(finale.lastStand.name);
-    setText(r.fightStatus, parts.join(' · '));
+    const next = parts.map((text) => h('span', { class: 'fight-chip' }, [text]));
+    const prev = Array.from(r.fightStatus.children).map((el) => el.textContent ?? '');
+    if (prev.length === next.length && prev.every((t, i) => t === parts[i])) return;
+    r.fightStatus.replaceChildren(...next);
   }
 
   private refreshMonster(): void {

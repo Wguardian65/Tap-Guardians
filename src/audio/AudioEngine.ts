@@ -134,28 +134,33 @@ export class AudioEngine {
   private tapHit(t: number, bus: AudioNode, v: number): void {
     switch (this.tapSound) {
       case 'soft':
-        this.tone('sine', 190 * v, t, 0.004, 0.32, 0.1, bus, 95);
-        this.noise(t, 0.04, 0.05, 'lowpass', 900, 300, 0.7);
+        this.tone('sine', 210 * v, t, 0.003, 0.38, 0.11, bus, 88);
+        this.tone('triangle', 420 * v, t, 0.002, 0.12, 0.08, bus, 180);
+        this.noise(t, 0.045, 0.07, 'lowpass', 1100, 280, 0.8);
         break;
       case 'wood':
-        this.tone('triangle', 640 * v, t, 0.002, 0.3, 0.05, bus, 340);
-        this.noise(t, 0.025, 0.12, 'bandpass', 1800, 1200, 2.5);
+        this.tone('triangle', 680 * v, t, 0.002, 0.34, 0.055, bus, 300);
+        this.tone('sine', 160 * v, t, 0.002, 0.18, 0.09, bus, 70);
+        this.noise(t, 0.03, 0.16, 'bandpass', 1900, 900, 2.2);
         break;
       case 'pop':
-        this.tone('sine', 360 * v, t, 0.002, 0.3, 0.07, bus, 880 * v);
+        this.tone('sine', 380 * v, t, 0.002, 0.34, 0.06, bus, 980 * v);
+        this.noise(t, 0.02, 0.08, 'bandpass', 2400, 800, 1.4);
         break;
       case 'chime': {
         const notes = [659.25, 783.99, 880, 987.77, 1174.66];
         const f = notes[Math.floor(Math.random() * notes.length)];
-        this.tone('sine', f, t, 0.003, 0.14, 0.22, bus);
-        this.tone('sine', f * 2, t, 0.003, 0.04, 0.14, bus);
+        this.tone('sine', f, t, 0.003, 0.16, 0.26, bus);
+        this.tone('sine', f * 2, t, 0.003, 0.05, 0.16, bus);
+        this.tone('triangle', f * 0.5, t, 0.004, 0.06, 0.2, bus);
         break;
       }
       case 'none':
         break;
       default:
-        this.tone('sine', 150 * v, t, 0.003, 0.55, 0.09, bus, 55);
-        this.noise(t, 0.05, 0.3, 'highpass', 3000, 1200, 0.7);
+        this.tone('sine', 160 * v, t, 0.002, 0.6, 0.1, bus, 48);
+        this.tone('triangle', 520 * v, t, 0.002, 0.16, 0.07, bus, 220);
+        this.noise(t, 0.055, 0.34, 'highpass', 3200, 900, 0.75);
     }
   }
 
@@ -332,7 +337,12 @@ export class AudioEngine {
     const v = this.vary();
     switch (name) {
       case 'swing':
-        if (this.tapSound === 'classic') this.noise(t, 0.09, 0.25, 'bandpass', 2600 * v, 700, 1.2);
+        if (this.tapSound === 'classic') {
+          this.noise(t, 0.1, 0.28, 'bandpass', 2800 * v, 650, 1.15);
+          this.tone('triangle', 180 * v, t, 0.004, 0.08, 0.08, bus, 90);
+        } else if (this.tapSound !== 'none' && this.tapSound !== 'chime') {
+          this.noise(t, 0.06, 0.1, 'bandpass', 2200 * v, 900, 1.1);
+        }
         break;
       case 'hit': {
         if (t - this.lastHit < 0.03) return;
@@ -341,61 +351,73 @@ export class AudioEngine {
         break;
       }
       case 'crit':
-        this.tone('sine', 120 * v, t, 0.003, 0.8, 0.16, bus, 40);
-        this.noise(t, 0.12, 0.45, 'bandpass', 4200, 900, 0.9);
-        this.tone('triangle', 1320 * v, t, 0.004, 0.18, 0.35, bus);
-        this.tone('triangle', 1980 * v, t + 0.01, 0.004, 0.1, 0.3, bus);
-        this.tone('sine', 880 * v, t + 0.02, 0.003, 0.12, 0.22, bus);
+        this.tone('sine', 110 * v, t, 0.003, 0.85, 0.18, bus, 36);
+        this.noise(t, 0.14, 0.5, 'bandpass', 4600, 700, 0.95);
+        this.tone('triangle', 1320 * v, t, 0.003, 0.22, 0.38, bus);
+        this.tone('triangle', 1980 * v, t + 0.012, 0.003, 0.14, 0.32, bus);
+        this.tone('sine', 990 * v, t + 0.02, 0.003, 0.14, 0.24, bus);
+        this.noise(t + 0.02, 0.08, 0.18, 'highpass', 5000, 1800, 0.8);
         break;
       case 'death':
-        this.noise(t, 0.4, 0.4, 'lowpass', 1800 * v, 120, 2);
-        this.tone('sawtooth', 220 * v, t, 0.01, 0.12, 0.35, bus, 60);
-        this.tone('triangle', 110 * v, t + 0.04, 0.02, 0.1, 0.45, bus, 40);
+        this.noise(t, 0.48, 0.46, 'lowpass', 2000 * v, 90, 2.2);
+        this.tone('sawtooth', 200 * v, t, 0.012, 0.16, 0.4, bus, 48);
+        this.tone('triangle', 98 * v, t + 0.05, 0.02, 0.14, 0.55, bus, 32);
+        this.tone('sine', 60 * v, t, 0.01, 0.35, 0.35, bus, 28);
         break;
       case 'coin': {
         if (t - this.lastCoin < 0.09) return;
         this.lastCoin = t;
         const base = 1568 * this.vary(0.04);
-        this.tone('sine', base, t, 0.002, 0.09, 0.07, bus);
-        this.tone('sine', base * 1.335, t + 0.05, 0.002, 0.07, 0.12, bus);
+        this.tone('sine', base, t, 0.002, 0.11, 0.08, bus);
+        this.tone('sine', base * 1.335, t + 0.045, 0.002, 0.09, 0.13, bus);
+        this.tone('triangle', base * 0.5, t, 0.003, 0.04, 0.1, bus);
         break;
       }
       case 'upgrade':
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone('triangle', f, t + i * 0.045, 0.005, 0.2, 0.18, bus));
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone('triangle', f, t + i * 0.042, 0.005, 0.22, 0.2, bus));
+        this.noise(t + 0.05, 0.2, 0.08, 'highpass', 1800, 5000, 1);
         break;
       case 'ability':
-        [392, 523.25, 783.99].forEach((f, i) => this.tone('sine', f, t + i * 0.05, 0.01, 0.22, 0.35, bus));
-        this.noise(t, 0.4, 0.12, 'highpass', 2400, 6000, 1);
+        [349.23, 440, 554.37, 783.99].forEach((f, i) => this.tone('sine', f, t + i * 0.045, 0.01, 0.2, 0.38, bus));
+        this.noise(t, 0.45, 0.16, 'highpass', 2200, 7000, 1.1);
+        this.tone('triangle', 220, t, 0.02, 0.12, 0.5, bus, 110);
         break;
       case 'discovery':
-        [659.25, 830.61, 987.77, 1318.5].forEach((f, i) => this.tone('triangle', f, t + i * 0.07, 0.008, 0.2, 0.3, bus));
+        [659.25, 830.61, 987.77, 1318.5].forEach((f, i) => this.tone('triangle', f, t + i * 0.065, 0.008, 0.22, 0.32, bus));
+        this.tone('sine', 523.25, t, 0.02, 0.1, 0.55, bus);
         break;
       case 'companion':
-        this.tone('triangle', 440, t, 0.005, 0.15, 0.2, bus);
-        this.tone('triangle', 660, t + 0.08, 0.005, 0.15, 0.25, bus);
+        this.tone('triangle', 466, t, 0.005, 0.18, 0.22, bus);
+        this.tone('triangle', 698, t + 0.07, 0.005, 0.16, 0.26, bus);
+        this.noise(t, 0.08, 0.06, 'bandpass', 1800, 700, 1.2);
         break;
       case 'bossAppear':
-        this.tone('sawtooth', 55, t, 0.08, 0.35, 1.3, bus, 41);
-        this.tone('sawtooth', 82.4, t, 0.08, 0.25, 1.2, bus, 61);
-        this.noise(t, 1.2, 0.35, 'lowpass', 600, 80, 3);
-        this.tone('sine', 70, t, 0.005, 0.9, 0.5, bus, 30);
+        this.tone('sawtooth', 48, t, 0.1, 0.42, 1.45, bus, 34);
+        this.tone('sawtooth', 72, t, 0.1, 0.3, 1.35, bus, 52);
+        this.noise(t, 1.35, 0.42, 'lowpass', 700, 60, 3.2);
+        this.tone('sine', 62, t, 0.005, 1.0, 0.55, bus, 26);
+        this.tone('triangle', 311, t + 0.25, 0.02, 0.12, 0.7, bus);
         break;
       case 'bossFail':
-        [392, 349.23, 293.66, 246.94].forEach((f, i) => this.tone('triangle', f, t + i * 0.13, 0.01, 0.2, 0.3, bus));
+        [392, 349.23, 293.66, 246.94, 196].forEach((f, i) => this.tone('triangle', f, t + i * 0.12, 0.012, 0.22, 0.32, bus));
+        this.noise(t + 0.1, 0.5, 0.15, 'lowpass', 400, 80, 2);
         break;
       case 'stageClear':
-        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone('square', f, t + i * 0.07, 0.005, 0.07, 0.25, bus));
-        [261.63, 392].forEach((f) => this.tone('triangle', f, t, 0.01, 0.15, 0.7, bus));
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone('square', f, t + i * 0.065, 0.005, 0.08, 0.28, bus));
+        [261.63, 392, 523.25].forEach((f, i) => this.tone('triangle', f, t + i * 0.03, 0.012, 0.16, 0.75, bus));
+        this.noise(t + 0.15, 0.25, 0.1, 'highpass', 2000, 6000, 1);
         break;
       case 'realm':
-        this.noise(t, 1.2, 0.25, 'bandpass', 300, 5000, 2);
-        [0, 7, 12, 19].forEach((n, i) => this.tone('sine', midiToHz(this.style.rootMidi + 24 + n), t + i * 0.12, 0.02, 0.12, 0.9, bus));
+        this.noise(t, 1.3, 0.28, 'bandpass', 280, 5200, 2.1);
+        [0, 7, 12, 19, 24].forEach((n, i) => this.tone('sine', midiToHz(this.style.rootMidi + 24 + n), t + i * 0.11, 0.02, 0.13, 0.95, bus));
         break;
       case 'ui':
-        this.tone('sine', 880 * v, t, 0.002, 0.08, 0.05, bus);
+        this.tone('sine', 920 * v, t, 0.002, 0.09, 0.055, bus);
+        this.tone('triangle', 1380 * v, t, 0.002, 0.03, 0.04, bus);
         break;
       case 'denied':
-        this.tone('square', 180, t, 0.004, 0.06, 0.12, bus, 140);
+        this.tone('square', 170, t, 0.004, 0.07, 0.14, bus, 120);
+        this.tone('square', 140, t + 0.07, 0.004, 0.05, 0.12, bus, 100);
         break;
     }
   }
