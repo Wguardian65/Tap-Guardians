@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.53.0] — 2026-12-02 — Painted Relic Vault
+
+### Changed
+
+- Relic Vault uses painted chamber and vault-door art instead of flat CSS shapes; the door spins and swings open on a pull.
+- Shop Relic Vault entrance shows the painted door thumbnail.
+
 ## [0.52.0] — 2026-12-02 — Relic Vault presentation
 
 ### Changed

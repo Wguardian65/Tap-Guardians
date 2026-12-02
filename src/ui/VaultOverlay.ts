@@ -10,8 +10,11 @@ import { h, icon, setText, type El } from './dom';
 
 type Phase = 'idle' | 'spinning' | 'open' | 'reveal';
 
+const DOOR_SRC = '/assets/ui/relic-vault-door-cut.webp';
+const CHAMBER_SRC = '/assets/ui/relic-vault-chamber.webp';
+
 /**
- * Full-screen Relic Vault: pick a 1/3/5 pack, spin the vault dial, open the door, reveal Vault-rarity gear.
+ * Full-screen Relic Vault: painted vault door, spin the seal, open, reveal Vault-rarity gear.
  * Crystal costs stand in until real-money Relic Chests are enabled.
  */
 export class VaultOverlay {
@@ -20,8 +23,7 @@ export class VaultOverlay {
   private crystals: El;
   private status: El;
   private door: El;
-  private dial: El;
-  private handle: El;
+  private doorArt: HTMLImageElement;
   private packs: El;
   private reveal: El;
   private catalog: El;
@@ -35,27 +37,18 @@ export class VaultOverlay {
     this.status = h('p', { class: 'vault-status', 'data-testid': 'vault-status' });
     this.flash = h('div', { class: 'vault-flash', 'aria-hidden': 'true' });
 
-    this.dial = h('div', { class: 'vault-dial', 'aria-hidden': 'true' }, [
-      h('span', { class: 'vault-dial-ring' }),
-      h('span', { class: 'vault-dial-mark' }),
-      h('span', { class: 'vault-dial-mark' }),
-      h('span', { class: 'vault-dial-mark' }),
-      h('span', { class: 'vault-dial-mark' }),
-      h('span', { class: 'vault-dial-mark vault-dial-mark--thin' }),
-      h('span', { class: 'vault-dial-mark vault-dial-mark--thin' }),
-      h('span', { class: 'vault-dial-mark vault-dial-mark--thin' }),
-      h('span', { class: 'vault-dial-mark vault-dial-mark--thin' }),
-      h('span', { class: 'vault-dial-center' }, [h('span', { class: 'vault-dial-jewel' })]),
-    ]);
-    this.handle = h('div', { class: 'vault-handle', 'aria-hidden': 'true' }, [h('span', { class: 'vault-handle-knob' })]);
+    this.doorArt = h('img', {
+      class: 'vault-door-art',
+      src: DOOR_SRC,
+      alt: '',
+      draggable: 'false',
+      'aria-hidden': 'true',
+    }) as HTMLImageElement;
+
     this.door = h('div', { class: 'vault-door', 'data-testid': 'vault-door' }, [
-      h('div', { class: 'vault-door-rim', 'aria-hidden': 'true' }),
       h('div', { class: 'vault-door-face' }, [
-        h('div', { class: 'vault-face-sheen', 'aria-hidden': 'true' }),
-        h('div', { class: 'vault-bolts' }, [h('span'), h('span'), h('span'), h('span'), h('span'), h('span'), h('span'), h('span')]),
-        this.dial,
-        this.handle,
-        h('p', { class: 'vault-door-label' }, ['RELIC VAULT']),
+        this.doorArt,
+        h('div', { class: 'vault-door-shine', 'aria-hidden': 'true' }),
       ]),
       h('div', { class: 'vault-interior', 'aria-hidden': 'true' }, [
         h('div', { class: 'vault-glow' }),
@@ -110,9 +103,9 @@ export class VaultOverlay {
       [
         this.flash,
         h('div', { class: 'vault-atmosphere', 'aria-hidden': 'true' }, [
+          h('img', { class: 'vault-chamber-bg', src: CHAMBER_SRC, alt: '', draggable: 'false' }),
           h('div', { class: 'vault-haze vault-haze--top' }),
           h('div', { class: 'vault-haze vault-haze--floor' }),
-          h('div', { class: 'vault-grid' }),
           motes,
         ]),
         h('header', { class: 'screen-head vault-head' }, [back, h('h2', { class: 'screen-title vault-title-sr', id: 'vault-screen-title' }, ['Relic Vault']), this.crystals]),
@@ -122,7 +115,10 @@ export class VaultOverlay {
             h('p', { class: 'vault-tagline' }, [
               'Exclusive sets above Divine — Ascendant, Primordial, Eternal, Absolute.',
             ]),
-            h('div', { class: 'vault-stage' }, [this.door]),
+            h('div', { class: 'vault-stage' }, [
+              h('img', { class: 'vault-stage-chamber', src: CHAMBER_SRC, alt: '', draggable: 'false', 'aria-hidden': 'true' }),
+              this.door,
+            ]),
             this.status,
             this.packs,
           ]),
@@ -213,8 +209,7 @@ export class VaultOverlay {
 
   private resetDoor(): void {
     this.door.classList.remove('vault-door--spinning', 'vault-door--open', 'vault-door--reveal');
-    this.dial.style.removeProperty('--vault-spin');
-    this.handle.style.removeProperty('--vault-handle');
+    this.doorArt.style.removeProperty('--vault-spin');
   }
 
   private async spin(spins: VaultSpinCount): Promise<void> {
@@ -236,10 +231,9 @@ export class VaultOverlay {
     setText(this.status, 'The seal turns…');
     this.door.classList.add('vault-door--spinning');
     const turns = 5 + Math.floor(Math.random() * 3);
-    this.dial.style.setProperty('--vault-spin', `${turns * 360}deg`);
-    this.handle.style.setProperty('--vault-handle', `${110 + turns * 18}deg`);
+    this.doorArt.style.setProperty('--vault-spin', `${turns * 360}deg`);
     this.controller.audio.play('ui');
-    await wait(1750);
+    await wait(1850);
     if (this.el.hidden) {
       this.busy = false;
       return;
@@ -261,7 +255,7 @@ export class VaultOverlay {
     if (interior) setText(interior as El, items.length === 1 ? 'A relic answers' : `${items.length} relics answer`);
     setText(this.status, 'The Vault opens…');
     this.controller.audio.play('discovery');
-    await wait(780);
+    await wait(820);
     this.phase = 'reveal';
     this.door.classList.add('vault-door--reveal');
     this.showReveal(items);
