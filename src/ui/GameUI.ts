@@ -1390,6 +1390,7 @@ export class GameUI implements UiBridge {
       loadout.helmet?.baseId ?? '-',
       loadout.armor?.baseId ?? '-',
       loadout.aura?.baseId ?? '-',
+      loadout.attackEffect?.baseId ?? '-',
       s.cosmetics.profileBorder ?? '',
     ].join('|');
     if (force || this.portraitKey !== portraitKey) {

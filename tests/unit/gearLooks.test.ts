@@ -3,7 +3,14 @@ import { ITEM_BASES, SETS } from '../../src/content/equipment';
 import { GEAR_LOOKS, getGearLook, SET_PALETTES } from '../../src/content/gearLooks';
 import { allGearTextures, gearTexture } from '../../src/rendering/art/gearArt';
 import { hasPaintedGear, PAINTED_GEAR_IDS } from '../../src/rendering/art/gearHd';
-import { guardianBlueprint, loadoutAttackStyle, loadoutTrailColor } from '../../src/rendering/art/guardianArt';
+import {
+  DOLL_FIT,
+  DOLL_ORIGIN_X,
+  DOLL_ORIGIN_Y,
+  guardianBlueprint,
+  loadoutAttackStyle,
+  loadoutTrailColor,
+} from '../../src/rendering/art/guardianArt';
 import type { Item } from '../../src/simulation/state';
 
 function fakeItem(baseId: string, slot: Item['slot']): Item {
@@ -73,5 +80,12 @@ describe('gear looks', () => {
 
     expect(loadoutAttackStyle({ weapon: fakeItem('war-glaive', 'weapon') })).toBe('spear');
     expect(loadoutTrailColor({ attackEffect: fakeItem('void-rift', 'attackEffect') })).toBe(getGearLook('void-rift')!.accent);
+  });
+
+  it('keeps the doll origin centred for portrait and equipment frames', () => {
+    expect(DOLL_ORIGIN_X).toBe(0.5);
+    expect(DOLL_ORIGIN_Y).toBeGreaterThan(0.9);
+    expect(DOLL_FIT).toBeGreaterThan(0.8);
+    expect(DOLL_FIT).toBeLessThan(1);
   });
 });

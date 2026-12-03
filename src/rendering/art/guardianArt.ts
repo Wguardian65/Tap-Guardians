@@ -529,21 +529,43 @@ function plainHeadTex(): TextureDef {
 /** Live portrait of the equipped Guardian — same art as the paper doll, cropped to the bust. */
 export function drawGuardianPortrait(ctx: Ctx, size: number, loadout: GuardianLoadout = {}): void {
   void ensureGuardianHdImage();
+  const dollSize = 480;
   const bust = document.createElement('canvas');
-  bust.width = 360;
-  bust.height = 360;
+  bust.width = dollSize;
+  bust.height = dollSize;
   const bctx = bust.getContext('2d');
   if (!bctx) return;
-  // Draw a tall doll then crop the head/shoulders into the portrait square.
-  drawGuardianDoll(bctx, 360, loadout);
+  drawGuardianDoll(bctx, dollSize, loadout);
+
+  // Match drawGuardianDoll placement: feet at (cx, feetY), body scaled by DOLL_FIT.
+  const cx = dollSize * DOLL_ORIGIN_X;
+  const feetY = dollSize * DOLL_ORIGIN_Y;
+  const bodyH = dollSize * DOLL_FIT;
+  const headY = feetY - bodyH * 0.88;
+  // Head + shoulders + upper chest, square and centered on the figure.
+  const crop = bodyH * 0.52;
+  const sx = Math.max(0, Math.min(dollSize - crop, cx - crop * 0.5));
+  const sy = Math.max(0, Math.min(dollSize - crop, headY - crop * 0.1));
+
   ctx.save();
+  ctx.clearRect(0, 0, size, size);
+  const bg = ctx.createRadialGradient(size * 0.5, size * 0.42, size * 0.1, size * 0.5, size * 0.5, size * 0.7);
+  bg.addColorStop(0, 'rgba(74, 53, 112, 0.55)');
+  bg.addColorStop(1, 'rgba(18, 10, 32, 0.95)');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, size, size);
   ctx.beginPath();
   ctx.rect(0, 0, size, size);
   ctx.clip();
-  // Bust crop: head + shoulders + chest (armor/weapon read clearly in the icon).
-  ctx.drawImage(bust, 55, 5, 250, 250, 0, 0, size, size);
+  ctx.drawImage(bust, sx, sy, crop, crop, 0, 0, size, size);
   ctx.restore();
 }
+
+/** Horizontal / vertical origin for the painted body inside a doll canvas (fractions of size). */
+export const DOLL_ORIGIN_X = 0.5;
+export const DOLL_ORIGIN_Y = 0.96;
+/** Uniform shrink so helm and boots stay inside the frame. */
+export const DOLL_FIT = 0.9;
 
 export interface GuardianLoadout {
   weapon?: Item | null;
@@ -622,8 +644,15 @@ export function drawGuardianDoll(ctx: Ctx, size: number, loadout: GuardianLoadou
   };
 
   ctx.save();
-  ctx.translate(size * 0.42, size * 0.92);
-  ctx.scale(scale, scale);
+  // Keep the figure centred; slight shrink so helm / boots stay inside the frame.
+  const originX = typeof (ctx.canvas as HTMLCanvasElement | undefined)?.width === 'number' && ctx.canvas.width > 0
+    ? ctx.canvas.width * DOLL_ORIGIN_X
+    : size * DOLL_ORIGIN_X;
+  const originY = typeof (ctx.canvas as HTMLCanvasElement | undefined)?.height === 'number' && ctx.canvas.height > 0
+    ? ctx.canvas.height * DOLL_ORIGIN_Y
+    : size * DOLL_ORIGIN_Y;
+  ctx.translate(originX, originY);
+  ctx.scale(scale * DOLL_FIT, scale * DOLL_FIT);
 
   // Painted body first (feet at origin); body art swaps with equipped set armor.
   if (!drawGuardianHdBody(ctx, bp.height, loadout) && !guardianHdImage()) {
