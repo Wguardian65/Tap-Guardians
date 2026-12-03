@@ -545,10 +545,10 @@ export function drawGuardianPortrait(ctx: Ctx, size: number, loadout: GuardianLo
   const feetY = dollSize * DOLL_ORIGIN_Y;
   const bodyH = dollSize * DOLL_FIT;
   const headY = feetY - bodyH * 0.88;
-  // Tight bust: helm with headroom through upper chest (not hips).
-  const crop = bodyH * 0.4;
+  // Tight bust: helm with clear headroom through upper chest (not hips).
+  const crop = bodyH * 0.42;
   const sx = Math.max(0, Math.min(dollSize - crop, cx - crop * 0.5));
-  const sy = Math.max(0, Math.min(dollSize - crop, headY - crop * 0.22));
+  const sy = Math.max(0, Math.min(dollSize - crop, headY - crop * 0.34));
 
   ctx.save();
   ctx.clearRect(0, 0, size, size);
