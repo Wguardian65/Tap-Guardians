@@ -100,7 +100,7 @@ export function guardianBodyForLoadout(loadout: GuardianHdLoadout): GuardianBody
   return 'plain';
 }
 
-export function guardianHdUrl(body: GuardianBodyId = 'plain', ext: 'png' | 'webp' = 'png'): string {
+export function guardianHdUrl(body: GuardianBodyId = 'plain', ext: 'png' | 'webp' = 'webp'): string {
   return `${import.meta.env.BASE_URL}assets/guardian/hd/guardian-${body}.${ext}`;
 }
 
