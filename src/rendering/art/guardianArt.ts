@@ -3,7 +3,7 @@ import type { Item } from '../../simulation/state';
 import type { Slot } from '../../content/equipment';
 import type { RigBlueprint, TextureDef } from '../rig/types';
 import { WEAPON_GRIP_Y, WEAPON_TEX_H, WEAPON_TEX_W } from './gearArt';
-import { drawGuardianHdBody, ensureGuardianHdImage, guardianHdBlueprint, guardianHdImage } from './guardianHd';
+import { drawGuardianHdBody, ensureGuardianHdImage, guardianHdBlueprint } from './guardianHd';
 import { ART_SCALE, angryEye, cel, glow, glowStroke, limbPath, rgba, shade, type Ctx } from './paint';
 
 /** Kept for companion procedural art that still builds its own swords. */
@@ -526,26 +526,29 @@ function plainHeadTex(): TextureDef {
   };
 }
 
-/** Live portrait of the equipped Guardian — same art as the paper doll, cropped to the bust. */
-export function drawGuardianPortrait(ctx: Ctx, size: number, loadout: GuardianLoadout = {}): void {
+/**
+ * Live portrait of the equipped Guardian — bust crop of the paper doll.
+ * Returns false when the painted body is still loading so the caller can retry.
+ */
+export function drawGuardianPortrait(ctx: Ctx, size: number, loadout: GuardianLoadout = {}): boolean {
   void ensureGuardianHdImage();
   const dollSize = 480;
   const bust = document.createElement('canvas');
   bust.width = dollSize;
   bust.height = dollSize;
   const bctx = bust.getContext('2d');
-  if (!bctx) return;
-  drawGuardianDoll(bctx, dollSize, loadout);
+  if (!bctx) return false;
+  const painted = drawGuardianDoll(bctx, dollSize, loadout);
 
   // Match drawGuardianDoll placement: feet at (cx, feetY), body scaled by DOLL_FIT.
   const cx = dollSize * DOLL_ORIGIN_X;
   const feetY = dollSize * DOLL_ORIGIN_Y;
   const bodyH = dollSize * DOLL_FIT;
   const headY = feetY - bodyH * 0.88;
-  // Head + shoulders + upper chest, square and centered on the figure.
-  const crop = bodyH * 0.52;
+  // Tight bust: helm with headroom through upper chest (not hips).
+  const crop = bodyH * 0.4;
   const sx = Math.max(0, Math.min(dollSize - crop, cx - crop * 0.5));
-  const sy = Math.max(0, Math.min(dollSize - crop, headY - crop * 0.1));
+  const sy = Math.max(0, Math.min(dollSize - crop, headY - crop * 0.22));
 
   ctx.save();
   ctx.clearRect(0, 0, size, size);
@@ -559,6 +562,7 @@ export function drawGuardianPortrait(ctx: Ctx, size: number, loadout: GuardianLo
   ctx.clip();
   ctx.drawImage(bust, sx, sy, crop, crop, 0, 0, size, size);
   ctx.restore();
+  return painted;
 }
 
 /** Horizontal / vertical origin for the painted body inside a doll canvas (fractions of size). */
@@ -622,7 +626,7 @@ export function guardianBlueprint(loadout: GuardianLoadout = {}): RigBlueprint {
 }
 
 /** Draws the painted Guardian + equipped gear into the Equipment panel paper doll. */
-export function drawGuardianDoll(ctx: Ctx, size: number, loadout: GuardianLoadout = {}): void {
+export function drawGuardianDoll(ctx: Ctx, size: number, loadout: GuardianLoadout = {}): boolean {
   void ensureGuardianHdImage();
   const bp = guardianBlueprint(loadout);
   const scale = size / bp.height;
@@ -655,9 +659,7 @@ export function drawGuardianDoll(ctx: Ctx, size: number, loadout: GuardianLoadou
   ctx.scale(scale * DOLL_FIT, scale * DOLL_FIT);
 
   // Painted body first (feet at origin); body art swaps with equipped set armor.
-  if (!drawGuardianHdBody(ctx, bp.height, loadout) && !guardianHdImage()) {
-    // Image still loading — caller should redraw once ready.
-  }
+  const painted = drawGuardianHdBody(ctx, bp.height, loadout);
 
   for (const part of bp.parts) {
     if (!part.tex || part.tex.startsWith('guardian-hd:')) continue;
@@ -678,4 +680,5 @@ export function drawGuardianDoll(ctx: Ctx, size: number, loadout: GuardianLoadou
     ctx.restore();
   }
   ctx.restore();
+  return painted;
 }

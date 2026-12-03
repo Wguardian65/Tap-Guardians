@@ -1394,12 +1394,13 @@ export class GameUI implements UiBridge {
       s.cosmetics.profileBorder ?? '',
     ].join('|');
     if (force || this.portraitKey !== portraitKey) {
-      this.portraitKey = portraitKey;
       const canvas = r.portrait as HTMLCanvasElement;
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        drawGuardianPortrait(ctx, 128, loadout);
+        // Only lock the key once the painted body actually drew — otherwise keep retrying each frame.
+        if (drawGuardianPortrait(ctx, 128, loadout)) this.portraitKey = portraitKey;
+        else this.portraitKey = '';
       }
     }
     setClass(r.changeHero, 'portrait-frame--eternity', s.cosmetics.profileBorder === 'eternity-border');

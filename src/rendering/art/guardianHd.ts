@@ -113,21 +113,45 @@ export function preloadGuardianHd(scene: LoadScene): void {
   }
 }
 
+function finishDollWaiters(): void {
+  for (const w of dollWaiters.splice(0)) w();
+}
+
 function loadDollBody(body: GuardianBodyId): Promise<HTMLImageElement | null> {
   if (dollReady.has(body)) return Promise.resolve(dollImages.get(body) ?? null);
   const existing = dollImages.get(body);
   if (existing) {
-    return new Promise((resolve) => dollWaiters.push(() => resolve(dollImages.get(body) ?? null)));
+    // Cached decode can finish before a second waiter attaches — treat complete images as ready.
+    if (existing.complete && existing.naturalWidth > 0) {
+      dollReady.add(body);
+      return Promise.resolve(existing);
+    }
+    return new Promise((resolve) => {
+      const done = () => resolve(dollReady.has(body) ? dollImages.get(body) ?? null : null);
+      dollWaiters.push(done);
+      existing.addEventListener(
+        'load',
+        () => {
+          dollReady.add(body);
+          finishDollWaiters();
+        },
+        { once: true },
+      );
+      existing.addEventListener('error', () => finishDollWaiters(), { once: true });
+    });
   }
   const img = new Image();
   dollImages.set(body, img);
   return new Promise((resolve) => {
     img.onload = () => {
       dollReady.add(body);
-      for (const w of dollWaiters.splice(0)) w();
+      finishDollWaiters();
       resolve(img);
     };
-    img.onerror = () => resolve(null);
+    img.onerror = () => {
+      finishDollWaiters();
+      resolve(null);
+    };
     img.decoding = 'async';
     // Bodies ship as WebP atlases; requesting .png hits the SPA HTML fallback and blankens the doll.
     img.src = guardianHdUrl(body, 'webp');

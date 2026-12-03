@@ -261,7 +261,6 @@ export class EquipmentPanel {
     const loadout = loadoutFromEquipped(equipped);
     const key = SLOTS.map((slot) => equipped[slot]?.baseId ?? '-').join('|') + '|' + SLOTS.map((slot) => equipped[slot]?.rarity ?? '-').join(',');
     if (key === this.dollKey) return;
-    this.dollKey = key;
     const ctx = this.doll.getContext('2d');
     if (!ctx) return;
     ctx.clearRect(0, 0, this.doll.width, this.doll.height);
@@ -274,7 +273,9 @@ export class EquipmentPanel {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, this.doll.width, this.doll.height);
     // Match the canvas box so the figure stays centred (not drawn for a wider square than we have).
-    drawGuardianDoll(ctx, Math.min(this.doll.width, this.doll.height), loadout);
+    const painted = drawGuardianDoll(ctx, Math.min(this.doll.width, this.doll.height), loadout);
+    // Retry next frame until the WebP body is ready (same race as the HUD portrait).
+    this.dollKey = painted ? key : '';
 
     for (const id of RARITIES.map((r) => `equip-doll-wrap--fx-${r.id}`)) {
       setClass(this.dollWrap, id, false);
