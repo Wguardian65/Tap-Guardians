@@ -402,6 +402,21 @@
   letter-spacing: 0.08em;
 }
 
+.slot-body {
+  display: flex;
+  gap: 0.45em;
+  align-items: center;
+  min-width: 0;
+}
+
+.slot-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08em;
+  min-width: 0;
+  flex: 1;
+}
+
 .slot-name {
   font-size: 0.78em;
   font-weight: 700;
@@ -414,6 +429,12 @@
 .slot-stat {
   font-size: 0.7em;
   font-family: var(--font-num);
+}
+
+.gear-thumb--worn {
+  width: 2.6em;
+  height: 2.6em;
+  flex-shrink: 0;
 }
 
 .set-list {

@@ -282,9 +282,14 @@ export class EquipmentPanel {
         const look = getGearLook(item.baseId);
         return h('button', { type: 'button', class: 'slot', 'data-slot': slot, 'data-action': 'unequip', style: `--rarity: ${rarity.color}`, title: 'Unequip' }, [
           h('span', { class: 'slot-label' }, [SLOT_INFO[slot].label]),
-          h('span', { class: 'slot-name' }, [itemName(item)]),
-          h('span', { class: 'slot-stat' }, [look?.motif ?? describeStat(item.primary)]),
-          h('span', { class: 'slot-value' }, [`Sells for ${fmt(sellValue(item))}`]),
+          h('div', { class: 'slot-body' }, [
+            gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--worn', rarityColor: rarity.color }),
+            h('div', { class: 'slot-copy' }, [
+              h('span', { class: 'slot-name' }, [itemName(item)]),
+              h('span', { class: 'slot-stat' }, [look?.motif ?? describeStat(item.primary)]),
+              h('span', { class: 'slot-value' }, [`Sells for ${fmt(sellValue(item))}`]),
+            ]),
+          ]),
         ]);
       }),
     );

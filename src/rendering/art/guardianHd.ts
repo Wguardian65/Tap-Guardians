@@ -129,7 +129,8 @@ function loadDollBody(body: GuardianBodyId): Promise<HTMLImageElement | null> {
     };
     img.onerror = () => resolve(null);
     img.decoding = 'async';
-    img.src = guardianHdUrl(body, 'png');
+    // Bodies ship as WebP atlases; requesting .png hits the SPA HTML fallback and blankens the doll.
+    img.src = guardianHdUrl(body, 'webp');
   });
 }
 
