@@ -36,8 +36,10 @@ import { DAILY_QUESTS, WEEKLY_QUESTS } from '../content/quests';
 import { getSpecialDef } from '../content/specials';
 import { CHEST_TIERS } from '../content/chests';
 import { RARITIES } from '../content/equipment';
+import { rarityFx } from '../content/rarityFx';
 import { formatBonus, STAT_INFO } from '../content/stats';
 import { itemName } from '../systems/equipment';
+import { gearThumb } from './gearThumb';
 import type { Item } from '../simulation/state';
 import { TOWER_FLOORS, TOWER_FINALES, getTowerModeDef } from '../content/tower';
 import { getTitleDef } from '../content/titles';
@@ -730,13 +732,29 @@ export class GameUI implements UiBridge {
     r.chestBody.replaceChildren(
       ...[...items]
         .sort((a, b) => b.rarity - a.rarity)
-        .map((item, idx) =>
-          h('div', { class: `reveal-item ${item.rarity === best ? 'reveal-item--best' : ''}`, 'data-testid': 'chest-result', style: `--rarity: ${RARITIES[item.rarity].color}; --delay: ${Math.min(idx, 12) * 70}ms` }, [
-            h('span', { class: 'reveal-rarity' }, [RARITIES[item.rarity].label]),
-            h('span', { class: 'reveal-name' }, [itemName(item)]),
-            h('span', { class: 'reveal-stat' }, [`${formatBonus(item.primary.stat, item.primary.value)} ${STAT_INFO[item.primary.stat].label}`]),
-          ]),
-        ),
+        .map((item, idx) => {
+          const fx = rarityFx(item.rarity);
+          return h(
+            'div',
+            {
+              class: `reveal-item reveal-item--${fx.className} ${item.rarity === best ? 'reveal-item--best' : ''}`,
+              'data-testid': 'chest-result',
+              style: `--rarity: ${RARITIES[item.rarity].color}; --fx-glow: ${fx.glow}; --delay: ${Math.min(idx, 12) * 70}ms`,
+            },
+            [
+              gearThumb(item.baseId, item.slot, {
+                className: 'gear-thumb gear-thumb--loot',
+                rarityColor: RARITIES[item.rarity].color,
+                rarity: item.rarity,
+              }),
+              h('div', { class: 'reveal-copy' }, [
+                h('span', { class: 'reveal-rarity' }, [RARITIES[item.rarity].label]),
+                h('span', { class: 'reveal-name' }, [itemName(item)]),
+                h('span', { class: 'reveal-stat' }, [`${formatBonus(item.primary.stat, item.primary.value)} ${STAT_INFO[item.primary.stat].label}`]),
+              ]),
+            ],
+          );
+        }),
     );
     r.chestModal.hidden = false;
     r.chestClose.focus();

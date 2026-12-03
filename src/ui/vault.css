@@ -668,10 +668,33 @@
   }
 }
 
-.vault-set-card[data-rarity='absolute'] { border-color: rgba(255, 240, 192, 0.4); }
-.vault-set-card[data-rarity='eternal'] { border-color: rgba(255, 180, 90, 0.35); }
-.vault-set-card[data-rarity='primordial'] { border-color: rgba(90, 208, 255, 0.35); }
-.vault-set-card[data-rarity='ascendant'] { border-color: rgba(125, 255, 200, 0.3); }
+.vault-set-card[data-rarity='absolute'] {
+  border-color: rgba(255, 240, 192, 0.55);
+  box-shadow: 0 0 22px rgba(255, 240, 192, 0.18), inset 0 0 28px rgba(255, 240, 192, 0.08);
+}
+.vault-set-card[data-rarity='eternal'] {
+  border-color: rgba(255, 180, 90, 0.5);
+  box-shadow: 0 0 18px rgba(255, 180, 90, 0.16), inset 0 0 22px rgba(255, 180, 90, 0.07);
+}
+.vault-set-card[data-rarity='primordial'] {
+  border-color: rgba(90, 208, 255, 0.48);
+  box-shadow: 0 0 16px rgba(90, 208, 255, 0.15), inset 0 0 20px rgba(90, 208, 255, 0.07);
+}
+.vault-set-card[data-rarity='ascendant'] {
+  border-color: rgba(125, 255, 200, 0.42);
+  box-shadow: 0 0 14px rgba(125, 255, 200, 0.12), inset 0 0 16px rgba(125, 255, 200, 0.06);
+}
+
+.vault-loot-card--absolute,
+.vault-loot-card--eternal,
+.vault-loot-card--primordial,
+.vault-loot-card--divine,
+.vault-loot-card--mythic,
+.vault-loot-card--legendary {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--rarity, #fff) 35%, transparent),
+    0 0 24px color-mix(in srgb, var(--rarity, #fff) 28%, transparent);
+}
 
 .vault-set-swatch {
   width: 2.5em;

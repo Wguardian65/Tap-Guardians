@@ -1,6 +1,7 @@
 import { CHEST_TIERS } from '../../content/chests';
 import { RARITIES, RARITY_INDEX, SETS, SLOT_INFO, SLOTS, getItemBase, type Slot } from '../../content/equipment';
 import { getGearLook } from '../../content/gearLooks';
+import { maxRarityIndex, rarityFx } from '../../content/rarityFx';
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
@@ -10,7 +11,7 @@ import { gearThumb } from '../gearThumb';
 import { ensureGuardianHdImage } from '../../rendering/art/guardianHd';
 import { itemName, itemScore, sellValue } from '../../systems/equipment';
 import type { Item, ItemStat } from '../../simulation/state';
-import { h, setText, type El } from '../dom';
+import { h, setClass, setText, type El } from '../dom';
 
 type SortKey = 'newest' | 'rarity' | 'power';
 type Section = 'gear' | 'chests';
@@ -29,6 +30,17 @@ function signed(stat: ItemStat['stat'], value: number): string {
 
 function describeStat(stat: ItemStat): string {
   return `${formatBonus(stat.stat, stat.value)} ${STAT_INFO[stat.stat].label}`;
+}
+
+function hexAlpha(hex: string, alpha: number): string {
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  const n = Number.parseInt(full.slice(0, 6), 16);
+  if (!Number.isFinite(n)) return `rgba(128, 80, 192, ${alpha})`;
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
 /**
@@ -52,6 +64,7 @@ export class EquipmentPanel {
   private sectionBodies = new Map<Section, El>();
   private setsFold: El;
   private setsSummary: El;
+  private dollWrap: El;
   private controller: GameController;
 
   constructor(controller: GameController) {
@@ -62,6 +75,7 @@ export class EquipmentPanel {
       this.update();
     });
     this.dollCaption = h('p', { class: 'equip-doll-caption', 'data-testid': 'equip-doll-caption' }, ['Plain clothes — equip gear to dress the Guardian.']);
+    this.dollWrap = h('div', { class: 'equip-doll-wrap' }, [this.doll, this.dollCaption]);
     this.loadout = h('div', { class: 'loadout', 'data-testid': 'loadout' });
     this.sets = h('ul', { class: 'set-list' });
     this.filter = h('select', { 'aria-label': 'Filter by slot', 'data-testid': 'equip-filter' }, [
@@ -107,7 +121,7 @@ export class EquipmentPanel {
 
     const gear = h('section', { class: 'equip-section', 'data-equip-section': 'gear' }, [
       h('div', { class: 'equip-stage' }, [
-        h('div', { class: 'equip-doll-wrap' }, [this.doll, this.dollCaption]),
+        this.dollWrap,
         h('div', { class: 'equip-stage-side' }, [
           h('h3', { class: 'sub-head' }, ['Worn']),
           this.loadout,
@@ -245,18 +259,33 @@ export class EquipmentPanel {
 
   private renderDoll(equipped: Partial<Record<Slot, Item>>): void {
     const loadout = loadoutFromEquipped(equipped);
-    const key = SLOTS.map((slot) => equipped[slot]?.baseId ?? '-').join('|');
+    const key = SLOTS.map((slot) => equipped[slot]?.baseId ?? '-').join('|') + '|' + SLOTS.map((slot) => equipped[slot]?.rarity ?? '-').join(',');
     if (key === this.dollKey) return;
     this.dollKey = key;
     const ctx = this.doll.getContext('2d');
     if (!ctx) return;
     ctx.clearRect(0, 0, this.doll.width, this.doll.height);
+    const best = maxRarityIndex(SLOTS.map((slot) => equipped[slot]));
+    const fx = rarityFx(best);
+    const tint = RARITIES[best]?.color ?? '#8050c0';
     const g = ctx.createRadialGradient(140, 200, 20, 140, 180, 160);
-    g.addColorStop(0, 'rgba(80, 50, 120, 0.35)');
+    g.addColorStop(0, hexAlpha(tint, 0.18 + fx.glow * 0.28));
     g.addColorStop(1, 'rgba(10, 6, 20, 0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, this.doll.width, this.doll.height);
     drawGuardianDoll(ctx, 320, loadout);
+
+    for (const id of RARITIES.map((r) => `equip-doll-wrap--fx-${r.id}`)) {
+      setClass(this.dollWrap, id, false);
+    }
+    if (best >= 4) {
+      setClass(this.dollWrap, `equip-doll-wrap--fx-${fx.id}`, true);
+      this.dollWrap.style.setProperty('--doll-fx', tint);
+      this.dollWrap.style.setProperty('--fx-glow', String(fx.glow));
+    } else {
+      this.dollWrap.style.removeProperty('--doll-fx');
+      this.dollWrap.style.removeProperty('--fx-glow');
+    }
 
     const worn = SLOTS.map((slot) => equipped[slot]).filter((i): i is Item => !!i);
     if (worn.length === 0) {
@@ -283,7 +312,7 @@ export class EquipmentPanel {
         return h('button', { type: 'button', class: 'slot', 'data-slot': slot, 'data-action': 'unequip', style: `--rarity: ${rarity.color}`, title: 'Unequip' }, [
           h('span', { class: 'slot-label' }, [SLOT_INFO[slot].label]),
           h('div', { class: 'slot-body' }, [
-            gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--worn', rarityColor: rarity.color }),
+            gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--worn', rarityColor: rarity.color, rarity: item.rarity }),
             h('div', { class: 'slot-copy' }, [
               h('span', { class: 'slot-name' }, [itemName(item)]),
               h('span', { class: 'slot-stat' }, [look?.motif ?? describeStat(item.primary)]),
@@ -354,8 +383,9 @@ export class EquipmentPanel {
             compare = `Worn: ${describeStat(worn.primary)}`;
           }
         }
-        return h('li', { class: 'item', style: `--rarity: ${rarity.color}`, 'data-testid': `item-${item.uid}` }, [
-          gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--inventory', rarityColor: rarity.color }),
+        const fx = rarityFx(item.rarity);
+        return h('li', { class: `item item--${fx.className}`, style: `--rarity: ${rarity.color}; --fx-glow: ${fx.glow}`, 'data-testid': `item-${item.uid}` }, [
+          gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--inventory', rarityColor: rarity.color, rarity: item.rarity }),
           h('div', { class: 'item-main' }, [
             h('div', { class: 'item-head' }, [
               h('span', { class: 'item-name' }, [itemName(item)]),

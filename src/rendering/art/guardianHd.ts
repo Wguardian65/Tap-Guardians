@@ -164,16 +164,18 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
   const parts: PartSpec[] = [];
 
   if (auraTex) {
+    const auraRarity = loadout.aura?.rarity ?? 0;
+    const glowBoost = Math.min(1, Math.max(0, auraRarity) / 10);
     parts.push({
       name: 'halo',
       tex: auraTex,
       x: 0,
       y: -GUARDIAN_HD_HEIGHT * 0.52,
-      scale: 0.42,
+      scale: 0.42 + glowBoost * 0.14,
       blend: 'add',
-      alpha: 0.78,
+      alpha: 0.72 + glowBoost * 0.22,
       noFlash: true,
-      idle: { spin: 0.22, alpha: 0.12, alphaSpeed: 1.6 },
+      idle: { spin: 0.22 + glowBoost * 0.18, alpha: 0.1 + glowBoost * 0.12, alphaSpeed: 1.5 + glowBoost },
     });
   }
 

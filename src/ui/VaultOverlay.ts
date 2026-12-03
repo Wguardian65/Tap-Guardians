@@ -196,7 +196,7 @@ export class VaultOverlay {
         (['weapon', 'helmet', 'armor', 'aura', 'attackEffect'] as const).map((slot) => {
           const piece = set.pieces[slot];
           return h('div', { class: 'vault-set-piece', title: piece.name }, [
-            gearThumb(piece.id, slot, { className: 'gear-thumb gear-thumb--vault', rarityColor: rarity.color }),
+            gearThumb(piece.id, slot, { className: 'gear-thumb gear-thumb--vault', rarityColor: rarity.color, rarity: set.vaultRarity }),
             h('span', { class: 'vault-set-piece-name' }, [piece.name]),
           ]);
         }),
@@ -298,6 +298,7 @@ export class VaultOverlay {
     return gearThumb(item.baseId, item.slot, {
       className: 'gear-thumb gear-thumb--loot',
       rarityColor: RARITIES[item.rarity].color,
+      rarity: item.rarity,
     });
   }
 

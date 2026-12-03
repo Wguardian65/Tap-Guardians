@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import type { CharacterDef } from '../../content/characters';
+import { RARITIES } from '../../content/equipment';
+import { maxRarityIndex, rarityFx, type RarityFx } from '../../content/rarityFx';
 import { FX } from '../art/fxTextures';
 import { guardianBlueprint, loadoutAttackStyle, type GuardianLoadout } from '../art/guardianArt';
 import { companionAtlasKey, companionHasFrame } from '../art/companions/sprites';
@@ -19,6 +21,13 @@ import { GUARDIAN_HD_FRAME } from '../art/guardianHd';
 
 const TRAIL_LIFE_MS = 220;
 const CRIT_COLOR = 0xffc04a;
+
+function parseHexColor(hex: string, fallback: number): number {
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  const n = Number.parseInt(full.slice(0, 6), 16);
+  return Number.isFinite(n) ? n : fallback;
+}
 
 interface Point {
   x: number;
@@ -57,6 +66,9 @@ export class GuardianActor {
   private tier = -1;
   private effectsReduced = false;
   private readonly loadout: GuardianLoadout;
+  private readonly gearFx: RarityFx;
+  private readonly gearTint: number;
+  private auraEmitter: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
   private readonly baseIdle;
   private baseX = 0;
   private baseY = 0;
@@ -71,12 +83,16 @@ export class GuardianActor {
 
   set reducedEffects(on: boolean) {
     this.effectsReduced = on;
+    if (this.auraEmitter) this.auraEmitter.emitting = !on && this.gearFx.auraParticles > 0;
   }
 
   constructor(scene: Phaser.Scene, x: number, y: number, character: CharacterDef, loadout: GuardianLoadout = {}) {
     this.scene = scene;
     this.character = character;
     this.loadout = loadout;
+    const best = maxRarityIndex([loadout.weapon, loadout.helmet, loadout.armor, loadout.aura, loadout.attackEffect]);
+    this.gearFx = rarityFx(best);
+    this.gearTint = parseHexColor(RARITIES[best]?.color ?? '', character.accent);
     this.baseX = x;
     this.baseY = y;
     this.shadow = scene.add.image(x, y, FX.shadow).setScale(0.75, 0.6).setAlpha(0.85);
@@ -89,6 +105,26 @@ export class GuardianActor {
     this.rig.idleBend = { ...this.baseIdle };
     this.framedAttacks = this.rig.hasFrame('torso', 'atk_strike');
     this.trail = scene.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
+    this.spawnRarityAura();
+  }
+
+  /** Soft rising motes for high-rarity loadouts. */
+  private spawnRarityAura(): void {
+    const count = this.gearFx.auraParticles;
+    if (count <= 0) return;
+    this.auraEmitter = this.scene.add
+      .particles(this.baseX, this.baseY - 90, FX.spark, {
+        lifespan: { min: 900, max: 1600 },
+        speedY: { min: -(18 + count * 4), max: -8 },
+        speedX: { min: -(22 + count * 2), max: 22 + count * 2 },
+        scale: { start: 0.16 + count * 0.02, end: 0 },
+        alpha: { start: 0.5 + this.gearFx.glow * 0.4, end: 0 },
+        frequency: Math.max(70, 240 - count * 20),
+        blendMode: Phaser.BlendModes.ADD,
+        tint: this.gearTint,
+        emitting: !this.effectsReduced,
+      })
+      .setDepth(this.root.depth + 0.5);
   }
 
   /** Uniformly scales the hero and its ground shadow. */
@@ -102,6 +138,7 @@ export class GuardianActor {
     this.baseX = x;
     this.baseY = y;
     this.shadow.setPosition(x, y);
+    this.auraEmitter?.setPosition(x, y - 90);
     this.applyRoot();
   }
 
@@ -117,6 +154,7 @@ export class GuardianActor {
     this.shadow.setDepth(depth - 1);
     this.root.setDepth(depth);
     this.trail.setDepth(depth + 1);
+    this.auraEmitter?.setDepth(depth + 0.5);
   }
 
   /** A higher weapon tier only cheers; the blade on screen comes from equipped gear. */
@@ -191,7 +229,8 @@ export class GuardianActor {
   }
 
   private tint(): number {
-    return this.crit ? CRIT_COLOR : this.character.accent;
+    if (this.crit) return CRIT_COLOR;
+    return this.gearFx.glow >= 0.45 ? this.gearTint : this.character.accent;
   }
 
   private recordTrail(now: number): void {
@@ -203,13 +242,14 @@ export class GuardianActor {
   private drawTrail(now: number): void {
     const g = this.trail;
     g.clear();
-    const widthScale = this.root.scaleX * (1 + Math.max(0, this.tier) * 0.12);
-    const soft = this.reducedEffects ? 0.28 : 0.55;
-    while (this.trailPoints.length > 0 && now - this.trailPoints[0].at > TRAIL_LIFE_MS) this.trailPoints.shift();
+    const widthScale = this.root.scaleX * (1 + Math.max(0, this.tier) * 0.12) * this.gearFx.trailWidth;
+    const soft = (this.reducedEffects ? 0.28 : 0.55) * (0.85 + this.gearFx.glow * 0.35);
+    const life = TRAIL_LIFE_MS + Math.round(this.gearFx.glow * 90);
+    while (this.trailPoints.length > 0 && now - this.trailPoints[0].at > life) this.trailPoints.shift();
     for (let i = 1; i < this.trailPoints.length; i++) {
       const a = this.trailPoints[i - 1];
       const b = this.trailPoints[i];
-      const fade = 1 - (now - b.at) / TRAIL_LIFE_MS;
+      const fade = 1 - (now - b.at) / life;
       if (fade <= 0) continue;
       g.lineStyle(18 * widthScale * fade, this.tint(), soft * fade);
       g.lineBetween(a.x, a.y, b.x, b.y);
@@ -265,7 +305,7 @@ export class GuardianActor {
 
   private flash(at: Point, size: number): void {
     if (this.reducedEffects) return;
-    const tierBoost = 1 + Math.max(0, this.tier) * 0.18;
+    const tierBoost = (1 + Math.max(0, this.tier) * 0.18) * this.gearFx.strikeBoost;
     const glow = this.scene.add
       .image(at.x, at.y, FX.soft)
       .setBlendMode(Phaser.BlendModes.ADD)
@@ -273,7 +313,7 @@ export class GuardianActor {
       .setDepth(this.root.depth + 2)
       .setScale(0.7 * size * this.root.scaleX * tierBoost);
     this.scene.tweens.add({ targets: glow, scale: glow.scale * 2.6, alpha: 0, duration: 210, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
-    if (this.tier >= 1) {
+    if (this.tier >= 1 || this.gearFx.sparks) {
       const spark = this.scene.add
         .image(at.x, at.y, FX.spark)
         .setBlendMode(Phaser.BlendModes.ADD)
@@ -285,10 +325,27 @@ export class GuardianActor {
         targets: spark,
         scale: spark.scale * 2.2,
         alpha: 0,
-        angle: 90 + this.tier * 20,
-        duration: 180 + this.tier * 40,
+        angle: 90 + this.tier * 20 + this.gearFx.glow * 40,
+        duration: 180 + this.tier * 40 + this.gearFx.glow * 60,
         ease: 'Quad.easeOut',
         onComplete: () => spark.destroy(),
+      });
+    }
+    if (this.gearFx.corona) {
+      const ring = this.scene.add
+        .image(at.x, at.y, FX.ring)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setTint(this.gearTint)
+        .setDepth(this.root.depth + 1.5)
+        .setScale(0.15 * this.root.scaleX * this.gearFx.strikeBoost)
+        .setAlpha(0.75);
+      this.scene.tweens.add({
+        targets: ring,
+        scale: ring.scale * 3.2,
+        alpha: 0,
+        duration: 280 + this.gearFx.glow * 120,
+        ease: 'Cubic.easeOut',
+        onComplete: () => ring.destroy(),
       });
     }
   }
@@ -408,6 +465,8 @@ export class GuardianActor {
 
   destroy(): void {
     this.hideNock();
+    this.auraEmitter?.destroy();
+    this.auraEmitter = null;
     this.trail.destroy();
     this.shadow.destroy();
     this.rig.destroy();
