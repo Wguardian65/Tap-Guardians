@@ -716,7 +716,8 @@ export function drawGuardianDoll(ctx: Ctx, size: number, loadout: GuardianLoadou
     const pose = world(part.name);
     const ox = part.ox ?? 0.5;
     const oy = part.oy ?? 0.5;
-    const ps = (part.scale ?? 1) / ART_SCALE;
+    // Match Phaser Rig: image scale (imgScale) times container scale.
+    const ps = (part.imgScale ?? 1 / ART_SCALE) * (part.scale ?? 1);
     ctx.save();
     ctx.translate(pose.x, pose.y);
     ctx.rotate(pose.rot);

@@ -2,6 +2,12 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.56.2] — 2026-12-07 — Wearable gear on the Guardian
+
+### Fixed
+
+- Equipped gear no longer floats as inventory icon sheets on the Guardian. Set armor uses the dressed body paintings; other pieces use procedural wearable overlays anchored to the head, chest and weapon hand in battle, portrait and Equipment.
+
 ## [0.56.1] — 2026-12-07 — Centre plain Guardian canvas art
 
 ### Fixed

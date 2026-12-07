@@ -38,7 +38,8 @@ describe('gear looks', () => {
   });
 
   it('builds a texture for every look', () => {
-    expect(allGearTextures().length).toBe(ITEM_BASES.length);
+    // Inventory HD/procedural textures plus separate wearable overlays.
+    expect(allGearTextures().length).toBeGreaterThanOrEqual(ITEM_BASES.length);
     for (const base of ITEM_BASES) expect(gearTexture(base.id)?.key).toBe(`gear:${base.id}`);
   });
 
@@ -55,7 +56,7 @@ describe('gear looks', () => {
   it('assembles a plain Guardian and a fully geared one', () => {
     const plain = guardianBlueprint();
     expect(plain.parts.some((p) => p.name === 'weapon')).toBe(false);
-    expect(plain.parts.some((p) => p.name === 'helm')).toBe(false);
+    expect(plain.parts.some((p) => p.name === 'helmet')).toBe(false);
     expect(plain.parts.some((p) => p.name === 'halo')).toBe(false);
     expect(plain.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:plain');
     expect(plain.parts.find((p) => p.name === 'torso')?.frame).toBe('body');
@@ -67,16 +68,36 @@ describe('gear looks', () => {
       aura: fakeItem('ember-aura', 'aura'),
       attackEffect: fakeItem('azure-arc', 'attackEffect'),
     });
-    // Dawn plate swaps to the dressed dawn body; matching set pieces are baked in (no double overlays).
+    // Matching Dawnforged set swaps to the dressed dawn body; set pieces are baked in.
     expect(full.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:dawn');
     expect(full.parts.find((p) => p.name === 'weapon')).toBeUndefined();
-    expect(full.parts.find((p) => p.name === 'helm')).toBeUndefined();
+    expect(full.parts.find((p) => p.name === 'helmet')).toBeUndefined();
     expect(full.parts.find((p) => p.name === 'armor')).toBeUndefined();
-    expect(full.parts.find((p) => p.name === 'halo')?.tex).toBe('gear:ember-aura');
+    expect(full.parts.find((p) => p.name === 'halo')?.tex).toBe('gear-wear:ember-aura');
 
     // Armor alone uses the unarmed twin so an empty weapon slot does not show a phantom blade.
     const armorOnly = guardianBlueprint({ armor: fakeItem('dawn-plate', 'armor') });
     expect(armorOnly.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:dawn-unarmed');
+
+    // Kit armor with a foreign weapon keeps the dressed body unarmed and overlays the blade.
+    const mixedWeapon = guardianBlueprint({
+      armor: fakeItem('dawn-plate', 'armor'),
+      weapon: fakeItem('greatsword', 'weapon'),
+    });
+    expect(mixedWeapon.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:dawn-unarmed');
+    expect(mixedWeapon.parts.find((p) => p.name === 'weapon')?.tex).toBe('gear-wear:greatsword');
+    expect(mixedWeapon.parts.find((p) => p.name === 'weapon')?.parent).toBe('torso');
+
+    // Non-kit gear wears procedural overlays on plain clothes (not inventory HD icons).
+    const plainLoad = guardianBlueprint({
+      helmet: fakeItem('iron-helm', 'helmet'),
+      weapon: fakeItem('greatsword', 'weapon'),
+      armor: fakeItem('ossuary-plate', 'armor'),
+    });
+    expect(plainLoad.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:plain');
+    expect(plainLoad.parts.find((p) => p.name === 'helmet')?.tex).toBe('gear-wear:iron-helm');
+    expect(plainLoad.parts.find((p) => p.name === 'weapon')?.tex).toBe('gear-wear:greatsword');
+    expect(plainLoad.parts.find((p) => p.name === 'armor')?.tex).toBe('gear-wear:ossuary-plate');
 
     expect(loadoutAttackStyle({ weapon: fakeItem('war-glaive', 'weapon') })).toBe('spear');
     expect(loadoutTrailColor({ attackEffect: fakeItem('void-rift', 'attackEffect') })).toBe(getGearLook('void-rift')!.accent);
