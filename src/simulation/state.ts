@@ -207,6 +207,10 @@ export interface Cosmetics {
   guardianAura?: string;
   profileBorder?: string;
   weaponSkin?: string;
+  /** Relic Vault cosmetic looks unlocked (item base ids). Cosmetic only — no combat power. */
+  vaultLooks?: string[];
+  /** Per-slot Vault cosmetic look currently worn over normal gear. */
+  slotLooks?: Partial<Record<Slot, string>>;
 }
 
 export interface Stats {

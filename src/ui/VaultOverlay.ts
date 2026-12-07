@@ -1,11 +1,9 @@
 import { RARITIES, RARITY_INDEX, getItemBase, getSetDef } from '../content/equipment';
 import { getGearLook } from '../content/gearLooks';
 import { VAULT_PACKS, VAULT_SET_SPECS, type VaultSpinCount } from '../content/vaultCatalog';
-import { formatBonus, STAT_INFO } from '../content/stats';
 import { formatNumber } from '../core/format';
 import type { GameController } from '../game/GameController';
-import { itemName } from '../systems/equipment';
-import type { Item } from '../simulation/state';
+import type { VaultDrop } from '../simulation/GameSimulation';
 import { h, icon, setText, type El } from './dom';
 import { gearThumb } from './gearThumb';
 
@@ -15,8 +13,8 @@ const DOOR_SRC = '/assets/ui/relic-vault-door-cut.webp';
 const CHAMBER_SRC = '/assets/ui/relic-vault-chamber.webp';
 
 /**
- * Full-screen Relic Vault: painted vault door, spin the seal, open, reveal Vault-rarity gear.
- * Crystal costs stand in until real-money Relic Chests are enabled.
+ * Full-screen Relic Vault: painted vault door, spin the seal, unlock cosmetic looks.
+ * Crystal costs stand in until real-money Relic Chests are enabled. Cosmetics only — no combat power.
  */
 export class VaultOverlay {
   readonly el: El;
@@ -37,15 +35,12 @@ export class VaultOverlay {
     this.crystals = h('span', { class: 'vault-crystal-pill', 'data-testid': 'vault-crystals' });
     this.status = h('p', { class: 'vault-status', 'data-testid': 'vault-status' });
     this.flash = h('div', { class: 'vault-flash', 'aria-hidden': 'true' });
-
     this.doorArt = h('img', {
       class: 'vault-door-art',
       src: DOOR_SRC,
       alt: '',
       draggable: 'false',
-      'aria-hidden': 'true',
     }) as HTMLImageElement;
-
     this.door = h('div', { class: 'vault-door', 'data-testid': 'vault-door' }, [
       h('div', { class: 'vault-door-face' }, [
         this.doorArt,
@@ -59,7 +54,6 @@ export class VaultOverlay {
         h('p', { class: 'vault-interior-copy' }, ['Sealed above Divine']),
       ]),
     ]);
-
     this.packs = h('div', { class: 'vault-packs', 'data-testid': 'vault-packs' });
     for (const pack of VAULT_PACKS) {
       const featured = pack.spins === 5;
@@ -72,31 +66,28 @@ export class VaultOverlay {
           'data-testid': `vault-pack-${pack.spins}`,
         },
         [
-          featured ? h('span', { class: 'vault-pack-tag' }, ['Best rate']) : h('span', { class: 'vault-pack-tag vault-pack-tag--empty' }, ['\u00a0']),
-          h('span', { class: 'vault-pack-count' }, [String(pack.spins)]),
           h('span', { class: 'vault-pack-label' }, [pack.label]),
-          h('span', { class: 'vault-pack-cost' }, [`${pack.cost} crystals`]),
           h('span', { class: 'vault-pack-blurb' }, [pack.blurb]),
+          h('span', { class: 'vault-pack-cost' }, [`${pack.cost} crystals`]),
         ],
-      ) as HTMLButtonElement;
+      );
       btn.addEventListener('click', () => void this.spin(pack.spins));
       this.packs.append(btn);
     }
-
     this.reveal = h('div', { class: 'vault-reveal', hidden: '', 'data-testid': 'vault-reveal' });
     this.catalog = h('div', { class: 'vault-catalog', 'data-testid': 'vault-catalog' });
     this.buildCatalog();
 
     const back = h('button', { class: 'screen-back vault-back', type: 'button', 'aria-label': 'Leave the Vault', 'data-testid': 'vault-back' }, [
       icon('close', 'icon icon--sm'),
-      h('span', {}, ['Leave']),
-    ]) as HTMLButtonElement;
+      'Back',
+    ]);
     back.addEventListener('click', () => this.close());
 
     const motes = h(
       'div',
       { class: 'vault-motes', 'aria-hidden': 'true' },
-      Array.from({ length: 12 }, (_, i) => h('span', { class: `vault-mote vault-mote--${(i % 4) + 1}` })),
+      Array.from({ length: 12 }, (_, i) => h('i', { class: `vault-mote vault-mote--${(i % 4) + 1}` })),
     );
 
     this.el = h(
@@ -115,7 +106,7 @@ export class VaultOverlay {
           h('div', { class: 'vault-hero' }, [
             h('p', { class: 'vault-brand' }, ['Relic Vault']),
             h('p', { class: 'vault-tagline' }, [
-              'Exclusive sets above Divine — Ascendant, Primordial, Eternal, Absolute.',
+              'Cosmetic looks above Divine — Ascendant, Primordial, Eternal, Absolute. No combat power.',
             ]),
             h('div', { class: 'vault-stage' }, [
               h('img', { class: 'vault-stage-chamber', src: CHAMBER_SRC, alt: '', draggable: 'false', 'aria-hidden': 'true' }),
@@ -128,7 +119,7 @@ export class VaultOverlay {
           h('section', { class: 'vault-collection' }, [
             h('h3', { class: 'vault-section-title' }, ['Vault Collection']),
             h('p', { class: 'vault-section-copy' }, [
-              `${VAULT_SET_SPECS.length} exclusive five-piece sets. Never drop outside the Vault.`,
+              `${VAULT_SET_SPECS.length} exclusive five-piece cosmetic sets. Wear them over normal gear in Equipment.`,
             ]),
             this.catalog,
           ]),
@@ -182,6 +173,7 @@ export class VaultOverlay {
     if (!this.busy) {
       setText(this.status, this.phase === 'reveal' ? 'Claimed. Spin again when you are ready.' : 'Choose a pack. Spin the seal.');
     }
+    this.refreshOwnedMarks();
   }
 
   private buildCatalog(): void {
@@ -189,13 +181,12 @@ export class VaultOverlay {
     const sorted = [...VAULT_SET_SPECS].sort((a, b) => order.indexOf(a.vaultRarity) - order.indexOf(b.vaultRarity) || a.name.localeCompare(b.name));
     for (const set of sorted) {
       const rarity = RARITIES[RARITY_INDEX.get(set.vaultRarity)!];
-      const bonuses = set.bonuses.map((b) => `${formatBonus(b.stat, b.value)} ${STAT_INFO[b.stat].label}`).join(' · ');
       const pieces = h(
         'div',
         { class: 'vault-set-pieces' },
         (['weapon', 'helmet', 'armor', 'aura', 'attackEffect'] as const).map((slot) => {
           const piece = set.pieces[slot];
-          return h('div', { class: 'vault-set-piece', title: piece.name }, [
+          return h('div', { class: 'vault-set-piece', title: piece.name, 'data-vault-piece': piece.id }, [
             gearThumb(piece.id, slot, { className: 'gear-thumb gear-thumb--vault', rarityColor: rarity.color, rarity: set.vaultRarity }),
             h('span', { class: 'vault-set-piece-name' }, [piece.name]),
           ]);
@@ -210,10 +201,17 @@ export class VaultOverlay {
             ]),
             h('p', { class: 'vault-set-look' }, [set.look]),
             pieces,
-            h('p', { class: 'vault-set-meta' }, [`5 pieces · ${bonuses}`]),
+            h('p', { class: 'vault-set-meta' }, ['5 cosmetic pieces · no combat bonuses']),
           ]),
         ]),
       );
+    }
+  }
+
+  private refreshOwnedMarks(): void {
+    const owned = new Set(this.controller.sim.state.cosmetics.vaultLooks ?? []);
+    for (const el of this.catalog.querySelectorAll<HTMLElement>('[data-vault-piece]')) {
+      el.classList.toggle('vault-set-piece--owned', owned.has(el.dataset.vaultPiece ?? ''));
     }
   }
 
@@ -252,8 +250,8 @@ export class VaultOverlay {
       this.busy = false;
       return;
     }
-    const items = this.controller.buyVaultSpins(spins);
-    if (!items || items.length === 0) {
+    const drops = this.controller.buyVaultSpins(spins);
+    if (!drops || drops.length === 0) {
       this.busy = false;
       this.phase = 'idle';
       this.resetDoor();
@@ -265,60 +263,60 @@ export class VaultOverlay {
     this.door.classList.remove('vault-door--spinning');
     this.door.classList.add('vault-door--open');
     this.flash.classList.add('vault-flash--burst');
-    this.showInteriorRelic(items[0]!);
+    this.showInteriorRelic(drops[0]!);
     const interior = this.door.querySelector('.vault-interior-copy');
-    if (interior) setText(interior as El, items.length === 1 ? 'A relic answers' : `${items.length} relics answer`);
+    if (interior) setText(interior as El, drops.length === 1 ? 'A look answers' : `${drops.length} looks answer`);
     setText(this.status, 'The Vault opens…');
     this.controller.audio.play('discovery');
     await wait(820);
     this.phase = 'reveal';
     this.door.classList.add('vault-door--reveal');
-    this.showReveal(items);
+    this.showReveal(drops);
     this.busy = false;
     this.update();
   }
 
-  private showInteriorRelic(item: Item): void {
+  private showInteriorRelic(drop: VaultDrop): void {
     const host = this.door.querySelector('.vault-interior-relic');
     if (!host) return;
-    const rarity = RARITIES[item.rarity];
-    const look = getGearLook(item.baseId);
-    const thumb = this.lootThumb(item);
+    const rarity = RARITIES[drop.rarity];
+    const look = getGearLook(drop.baseId);
+    const thumb = this.lootThumb(drop);
     host.replaceChildren(
       h('div', { class: 'vault-interior-medal', style: `--rarity: ${rarity.color}` }, [
         thumb,
-        h('span', { class: 'vault-interior-name' }, [itemName(item)]),
+        h('span', { class: 'vault-interior-name' }, [drop.name]),
         h('span', { class: 'vault-interior-rarity' }, [rarity.label]),
       ]),
     );
     if (look) (host.firstElementChild as HTMLElement | null)?.style.setProperty('--trail-color', look.glow ?? look.secondary);
   }
 
-  private lootThumb(item: Item): El {
-    return gearThumb(item.baseId, item.slot, {
+  private lootThumb(drop: VaultDrop): El {
+    return gearThumb(drop.baseId, drop.slot, {
       className: 'gear-thumb gear-thumb--loot',
-      rarityColor: RARITIES[item.rarity].color,
-      rarity: item.rarity,
+      rarityColor: RARITIES[drop.rarity].color,
+      rarity: drop.rarity,
     });
   }
 
-  private showReveal(items: Item[]): void {
+  private showReveal(drops: VaultDrop[]): void {
     this.reveal.hidden = false;
-    const topRarity = Math.max(...items.map((i) => i.rarity));
+    const topRarity = Math.max(...drops.map((i) => i.rarity));
     const topLabel = RARITIES[topRarity]?.label ?? 'Vault';
     this.reveal.replaceChildren(
       h('div', { class: 'vault-reveal-banner' }, [
-        h('p', { class: 'vault-reveal-kicker' }, ['From the Vault']),
-        h('h3', { class: 'vault-reveal-title' }, [items.length === 1 ? `${topLabel} relic` : `${items.length} relics · ${topLabel}`]),
+        h('p', { class: 'vault-reveal-kicker' }, ['Cosmetic unlocked']),
+        h('h3', { class: 'vault-reveal-title' }, [drops.length === 1 ? `${topLabel} look` : `${drops.length} looks · ${topLabel}`]),
       ]),
       h(
         'div',
         { class: 'vault-reveal-grid' },
-        items.map((item, i) => {
-          const rarity = RARITIES[item.rarity];
-          const base = getItemBase(item.baseId);
-          const set = item.setId ? getSetDef(item.setId) : undefined;
-          const look = getGearLook(item.baseId);
+        drops.map((drop, i) => {
+          const rarity = RARITIES[drop.rarity];
+          const base = getItemBase(drop.baseId);
+          const set = drop.setId ? getSetDef(drop.setId) : undefined;
+          const look = getGearLook(drop.baseId);
           const card = h(
             'article',
             {
@@ -328,12 +326,16 @@ export class VaultOverlay {
             },
             [
               h('span', { class: 'vault-loot-flare', 'aria-hidden': 'true' }),
-              this.lootThumb(item),
+              this.lootThumb(drop),
               h('div', { class: 'vault-loot-body' }, [
-                h('span', { class: 'vault-loot-rarity' }, [rarity.label]),
-                h('h4', {}, [itemName(item)]),
-                h('p', { class: 'vault-loot-set' }, [set ? set.name : 'Vault relic']),
-                h('p', { class: 'vault-loot-motif' }, [look?.motif ?? base?.lore ?? '']),
+                h('span', { class: 'vault-loot-rarity' }, [drop.duplicate ? `${rarity.label} · Duplicate` : rarity.label]),
+                h('h4', {}, [drop.name]),
+                h('p', { class: 'vault-loot-set' }, [set ? set.name : 'Vault look']),
+                h('p', { class: 'vault-loot-motif' }, [
+                  drop.duplicate
+                    ? 'Already owned — +1 crystal returned.'
+                    : (look?.motif ?? base?.lore ?? 'Cosmetic only — equip it from Equipment.'),
+                ]),
               ]),
             ],
           );

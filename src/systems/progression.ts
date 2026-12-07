@@ -8,16 +8,29 @@ export function effectiveLevel(level: number, every: number): number {
 }
 
 /**
- * Rebirth opens once the Realm Guardian on the Rebirth stage has been defeated. Beating it is what moves a run past
- * that stage, so standing on the stage, or losing to its Guardian, is not enough.
+ * Stage that must be cleared for the next Rebirth: 100 for the first, 200 for the second, 300 for the third, …
+ * Clearing means standing past that stage (the Realm Guardian there has been beaten).
  */
-export function rebirthGuardianBeaten(stage: number, cfg: BalanceConfig = BALANCE): boolean {
-  return Math.floor(stage) > cfg.rebirth.stage;
+export function rebirthRequiredStage(rebirthsCompleted: number, cfg: BalanceConfig = BALANCE): number {
+  const n = Math.max(0, Math.floor(rebirthsCompleted));
+  return cfg.rebirth.stage * (n + 1);
 }
 
-/** Skill points one Rebirth grants at `stage`: a flat amount for the earliest Rebirth, plus more the further past that you got. */
-export function skillPointsForRebirth(stage: number, cfg: BalanceConfig = BALANCE): number {
-  const past = Math.max(0, Math.floor(stage) - (cfg.rebirth.stage + 1));
+/**
+ * Rebirth opens once the Realm Guardian on the required stage has been defeated. Beating it is what moves a run past
+ * that stage, so standing on the stage, or losing to its Guardian, is not enough.
+ */
+export function rebirthGuardianBeaten(stage: number, rebirthsCompleted = 0, cfg: BalanceConfig = BALANCE): boolean {
+  return Math.floor(stage) > rebirthRequiredStage(rebirthsCompleted, cfg);
+}
+
+/**
+ * Skill points one Rebirth grants at `stage`: a small flat amount, plus a little more for each stage past this
+ * Rebirth's gate. Tuned so deep pushes help, but filling the skill tree still takes many Rebirths.
+ */
+export function skillPointsForRebirth(stage: number, rebirthsCompleted = 0, cfg: BalanceConfig = BALANCE): number {
+  const gate = rebirthRequiredStage(rebirthsCompleted, cfg);
+  const past = Math.max(0, Math.floor(stage) - (gate + 1));
   const sp = cfg.skillPoints;
   return Math.max(0, Math.floor(sp.rebirthBase + past * sp.perStagePast + past * past * sp.curve));
 }

@@ -2,6 +2,21 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.55.0] — 2026-12-07 — Balance, companions buy modes, Vault cosmetics
+
+### Added
+
+- Companion upgrades use the same ×1 / ×5 / ×100 / Max buy modes as the Guardian.
+- Relic Vault unlocks cosmetic looks (not combat gear). Equipment slots can wear a Vault look over normal gear.
+- Vault armor / weapon / helm sheets layer onto the Guardian in battle, portrait, and Equipment doll.
+
+### Changed
+
+- Realm Crystal income cut again (Guardian 1, weeklies/achievements/tower finales nerfed).
+- Rebirth skill points are much scarcer; skill trees are deeper and cost more.
+- Each Rebirth raises the next gate by 100 stages (100 → 200 → 300 …).
+- Vault set bonuses removed — cosmetics only (anti pay-to-win). Save v17 migrates old Vault items into looks.
+
 ## [0.54.0] — 2026-12-02 — Unique gear art pipeline
 
 ### Added

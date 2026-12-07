@@ -118,10 +118,13 @@ export class PathsPanel {
       const extra = preview.startStage > 1 ? ` You restart on stage ${preview.startStage} with a head start of gold.` : '';
       setText(
         this.rebirthSummary,
-        `Reset stage, gold, Guardian level and companions to earn ${preview.skillPoints} skill points. Push to a higher stage first for more. Equipment, inventory, keys and crystals are lost. Skill points, the skill tree and cosmetics are kept.${extra}`,
+        `Reset stage, gold, Guardian level and companions to earn ${preview.skillPoints} skill points. Push to a higher stage first for more. Equipment, inventory and keys are lost. Skill points, the skill tree, Realm Crystals and cosmetics are kept.${extra}`,
       );
     } else {
-      setText(this.rebirthSummary, `Defeat the Realm Guardian on stage ${BALANCE.rebirth.stage} to Rebirth for skill points. You are on stage ${s.stage}.`);
+      setText(
+        this.rebirthSummary,
+        `Defeat the Realm Guardian on stage ${preview.requiredStage} to Rebirth for skill points. Each Rebirth raises the gate by ${BALANCE.rebirth.stage} stages. You are on stage ${s.stage}.`,
+      );
     }
     this.rebirthBtn.disabled = !preview.allowed;
     setClass(this.rebirthBtn, 'buy-btn--ready', preview.allowed);
@@ -132,8 +135,8 @@ export class PathsPanel {
     if (!treeOpen) {
       this.lockedCard.replaceChildren(
         h('h3', {}, ['Rebirth Skill Tree']),
-        h('p', {}, [`Your first Rebirth unlocks a skill tree of permanent bonuses that you keep through every Rebirth. Defeat the Realm Guardian on stage ${BALANCE.rebirth.stage} to Rebirth. You are on stage ${s.stage}.`]),
-        h('p', {}, [`A Rebirth grants ${sp.rebirthBase} skill points, plus more for every stage you push past stage ${BALANCE.rebirth.stage + 1}. Upgrades are expensive, so every run goes further than the last.`]),
+        h('p', {}, [`Your first Rebirth unlocks a skill tree of permanent bonuses that you keep through every Rebirth. Defeat the Realm Guardian on stage ${preview.requiredStage} to Rebirth. You are on stage ${s.stage}.`]),
+        h('p', {}, [`A Rebirth grants ${sp.rebirthBase} skill points at the gate, plus a little more for each stage past it. Skill trees are deep — expect many Rebirths to finish them. After each Rebirth the next gate is ${BALANCE.rebirth.stage} stages higher.`]),
         h('p', { class: 'tree-locked-now' }, [preview.allowed ? `Rebirth now for ${preview.skillPoints} skill points.` : 'Keep climbing.']),
       );
       return;
@@ -145,7 +148,7 @@ export class PathsPanel {
       `${available} skill point${available === 1 ? '' : 's'} available. Bonuses are permanent. ` +
         (preview.allowed
           ? `Rebirth now for +${preview.skillPoints} points, or push deeper for more.`
-          : `Defeat the Realm Guardian on stage ${BALANCE.rebirth.stage} to Rebirth: ${sp.rebirthBase} points at stage ${BALANCE.rebirth.stage + 1}, more for every stage past it.`),
+          : `Defeat the Realm Guardian on stage ${preview.requiredStage} to Rebirth: ${sp.rebirthBase} points at the gate, more for every stage past it.`),
     );
 
     const readyPaths = new Set<string>();

@@ -20,42 +20,35 @@ describe('Relic Vault spins', () => {
     expect(VAULT_SET_SPECS).toHaveLength(20);
   });
 
-  it('grants locked pieces above Divine and spends crystals', () => {
+  it('unlocks cosmetic looks above Divine and spends crystals', () => {
     const game = richSim(200);
     const before = game.state.realmCrystals;
-    const items = game.buyVaultSpins(3);
-    expect(items).toHaveLength(3);
-    expect(game.state.realmCrystals.eq(before.sub(120))).toBe(true);
+    const drops = game.buyVaultSpins(3);
+    expect(drops).toHaveLength(3);
+    expect(game.state.realmCrystals.lte(before.sub(120 - 3))).toBe(true);
+    expect(game.state.realmCrystals.gte(before.sub(120))).toBe(true);
     const divine = RARITY_INDEX.get('divine')!;
-    for (const item of items!) {
-      expect(item.rarity).toBeGreaterThan(divine);
-      expect(VAULT_RARITY_IDS.some((id) => RARITY_INDEX.get(id) === item.rarity)).toBe(true);
-      expect(item.locked).toBe(true);
-      expect(game.state.inventory.some((i) => i.uid === item.uid)).toBe(true);
+    for (const drop of drops!) {
+      expect(drop.rarity).toBeGreaterThan(divine);
+      expect(VAULT_RARITY_IDS.some((id) => RARITY_INDEX.get(id) === drop.rarity)).toBe(true);
+      expect(game.state.cosmetics.vaultLooks).toContain(drop.baseId);
     }
+    expect(game.state.inventory.some((i) => drops!.some((d) => d.baseId === i.baseId))).toBe(false);
   });
 
-  it('refuses spins without crystals or inventory room', () => {
+  it('refuses spins without crystals', () => {
     const poor = richSim(10);
     expect(poor.vaultPackLockReason(1)).toMatch(/crystals/i);
     expect(poor.buyVaultSpins(1)).toBeNull();
+  });
 
-    const full = richSim(500);
-    const cap = full.cfg.equipment.inventoryCap;
-    while (full.state.inventory.length < cap) {
-      full.state.inventory.push({
-        uid: full.state.nextItemUid++,
-        baseId: 'greatsword',
-        slot: 'weapon',
-        rarity: 0,
-        level: 1,
-        primary: { stat: 'tapDamage', value: 1 },
-        secondaries: [],
-        setId: null,
-        locked: false,
-      });
-    }
-    expect(full.vaultPackLockReason(1)).toMatch(/inventory/i);
-    expect(full.buyVaultSpins(1)).toBeNull();
+  it('lets a look be worn over a gear slot without granting power', () => {
+    const game = richSim(200);
+    const drops = game.buyVaultSpins(1);
+    expect(drops).toHaveLength(1);
+    const drop = drops![0]!;
+    expect(game.setSlotLook(drop.slot, drop.baseId)).toBe(true);
+    expect(game.state.cosmetics.slotLooks?.[drop.slot]).toBe(drop.baseId);
+    expect(game.bonuses.allDamage).toBe(0);
   });
 });

@@ -7,6 +7,7 @@ import { PATH_NODES, pathNodeCost } from '../../src/content/paths';
 import { GameSimulation } from '../../src/simulation/GameSimulation';
 import { itemScore } from '../../src/systems/equipment';
 import { companionDps, companionRecruitCost, companionUpgradeCost } from '../../src/systems/companions';
+import { rebirthRequiredStage } from '../../src/systems/progression';
 
 /**
  * An engaged bot plays the real simulation through several Rebirths: steady tapping, companions, gear,
@@ -92,13 +93,14 @@ function manageGear(sim: GameSimulation) {
   if (s.inventory.length > 100) sim.sellUnlocked(3);
 }
 
-/** Plays until the Rebirth stage; returns the minutes it took and when the early stage marks were passed. */
-function playRun(sim: GameSimulation): { minutes: number; marks: Record<number, number> } {
+/** Plays until the next Rebirth gate; returns the minutes it took and when the early stage marks were passed. */
+function playRun(sim: GameSimulation): { minutes: number; marks: Record<number, number>; gate: number } {
   const marks: Record<number, number> = {};
   let tapDebt = 0;
   let spendClock = 0;
+  const gate = rebirthRequiredStage(sim.state.rebirths, sim.cfg);
   sim.setAutoBoss(true);
-  for (let t = 0; t < 12 * 3600; t += STEP) {
+  for (let t = 0; t < 18 * 3600; t += STEP) {
     sim.tick(STEP);
     tapDebt += STEP * TAPS_PER_SECOND;
     while (tapDebt >= 1) {
@@ -115,42 +117,47 @@ function playRun(sim: GameSimulation): { minutes: number; marks: Record<number, 
       if (sim.state.bossFailed && sim.canChallengeBoss && sim.state.farmKillsSinceFail >= 3) sim.challengeBoss();
     }
     for (const mark of [10, 25, 50]) if (marks[mark] === undefined && sim.state.stage >= mark) marks[mark] = t / 60;
-    if (sim.state.stage > sim.cfg.rebirth.stage) return { minutes: t / 60, marks };
+    if (sim.state.stage > gate) return { minutes: t / 60, marks, gate };
   }
-  throw new Error(`Never reached the Rebirth stage (stuck on stage ${sim.state.stage})`);
+  throw new Error(`Never reached Rebirth gate ${gate} (stuck on stage ${sim.state.stage})`);
 }
 
 describe('the grind and the Rebirth payoff (engaged bot)', () => {
   const sim = new GameSimulation({ rng: createRng(7), now: () => OFF_SEASON });
   sim.start();
-  const runs: Array<{ minutes: number; marks: Record<number, number> }> = [];
-  for (let run = 0; run <= 5; run++) {
+  // Three climbs is enough to prove the rising gate and early-game speedup without a multi-hour sim.
+  const runs: Array<{ minutes: number; marks: Record<number, number>; gate: number }> = [];
+  for (let run = 0; run <= 2; run++) {
     runs.push(playRun(sim));
-    sim.rebirth();
+    expect(sim.rebirth()).toBe(true);
     spendSkillPoints(sim);
   }
   if (process.env.PACING_REPORT) {
-    runs.forEach((r, i) => console.log(`run ${i}: stage 10 ${r.marks[10]?.toFixed(1)}m, 25 ${r.marks[25]?.toFixed(1)}m, 50 ${r.marks[50]?.toFixed(1)}m, 100 ${r.minutes.toFixed(1)}m`));
+    runs.forEach((r, i) =>
+      console.log(
+        `run ${i}: gate ${r.gate}, stage 10 ${r.marks[10]?.toFixed(1)}m, 25 ${r.marks[25]?.toFixed(1)}m, 50 ${r.marks[50]?.toFixed(1)}m, gate ${r.minutes.toFixed(1)}m`,
+      ),
+    );
   }
 
   it('the first run to the Rebirth stage is a real grind, but not endless', () => {
+    expect(runs[0].gate).toBe(100);
     expect(runs[0].minutes).toBeGreaterThan(50);
     expect(runs[0].minutes).toBeLessThan(180);
     expect(runs[0].marks[10]).toBeGreaterThan(1.5);
     expect(runs[0].marks[50]).toBeGreaterThan(8);
   });
 
-  it('every Rebirth makes the next run faster', () => {
-    // A Rebirth wipes gear, so the skill tree and bonuses have to carry the second run.
-    expect(runs[1].minutes).toBeLessThan(runs[0].minutes * 0.45);
-    expect(runs[3].minutes).toBeLessThan(runs[1].minutes * 1.05);
-    expect(runs[5].minutes).toBeLessThan(runs[3].minutes * 1.1);
-    expect(runs[5].minutes).toBeLessThan(runs[0].minutes * 0.28);
+  it('raises the Rebirth gate each run while early stages get faster', () => {
+    expect(runs.map((r) => r.gate)).toEqual([100, 200, 300]);
+    // Gear wipe hurts run 2; by run 3 the skill tree should clearly beat the first climb's early stages.
+    expect(runs[2].marks[25] ?? 0).toBeLessThan((runs[0].marks[25] ?? 1) * 0.7);
+    expect(runs[2].marks[50] ?? runs[2].minutes).toBeLessThan((runs[0].marks[50] ?? runs[0].minutes) * 0.75);
   });
 
   it('later runs fly through the early game', () => {
     expect(runs[0].marks[25]).toBeGreaterThan(3);
-    expect(runs[4].marks[25]).toBeLessThan(runs[0].marks[25] * 0.5);
-    expect(runs[5].marks[10]).toBeLessThan(0.2);
+    expect(runs[2].marks[25] ?? 0).toBeLessThan(runs[0].marks[25]! * 0.55);
+    expect(runs[2].marks[10] ?? 0).toBeLessThan(0.5);
   });
 });

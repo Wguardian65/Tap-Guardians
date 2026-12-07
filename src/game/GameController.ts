@@ -154,7 +154,7 @@ export class GameController {
   }
 
   upgradeCompanion(id: string): boolean {
-    const ok = this.sim.upgradeCompanion(id);
+    const ok = this.sim.upgradeCompanion(id, this.buyMode);
     this.audio.play(ok ? 'upgrade' : 'denied');
     return ok;
   }
@@ -223,7 +223,7 @@ export class GameController {
     return bought;
   }
 
-  buyVaultSpins(spins: VaultSpinCount): Item[] | null {
+  buyVaultSpins(spins: VaultSpinCount) {
     const items = this.sim.buyVaultSpins(spins);
     this.audio.play(items ? 'discovery' : 'denied');
     return items;
@@ -245,6 +245,13 @@ export class GameController {
     const removed = this.sim.unequipExclusiveCosmetic(kind);
     this.audio.play(removed ? 'ui' : 'denied');
     return removed;
+  }
+
+  setSlotLook(slot: Slot, baseId: string | null): boolean {
+    const ok = this.sim.setSlotLook(slot, baseId);
+    this.audio.play(ok ? 'ui' : 'denied');
+    if (ok) this.saveNow();
+    return ok;
   }
 
   dismissOfflineReport(): void {

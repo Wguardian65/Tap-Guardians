@@ -132,8 +132,8 @@ export function maxAffordableLevels(level: number, gold: Decimal, cfg: BalanceCo
   return guardianCostForLevels(level, n, cfg).lte(gold) ? n : 0;
 }
 
-export type BuyMode = 1 | 10 | 100 | 'max';
-export const BUY_MODES: BuyMode[] = [1, 10, 100, 'max'];
+export type BuyMode = 1 | 5 | 100 | 'max';
+export const BUY_MODES: BuyMode[] = [1, 5, 100, 'max'];
 
 export interface PurchaseQuote {
   levels: number;

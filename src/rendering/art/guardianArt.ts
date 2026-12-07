@@ -1,6 +1,6 @@
 import { getGearLook } from '../../content/gearLooks';
 import type { Item } from '../../simulation/state';
-import type { Slot } from '../../content/equipment';
+import { SLOTS, type Slot } from '../../content/equipment';
 import type { RigBlueprint, TextureDef } from '../rig/types';
 import { WEAPON_GRIP_Y, WEAPON_TEX_H, WEAPON_TEX_W } from './gearArt';
 import { drawGuardianHdBody, ensureGuardianHdImage, guardianHdBlueprint } from './guardianHd';
@@ -577,15 +577,39 @@ export interface GuardianLoadout {
   armor?: Item | null;
   aura?: Item | null;
   attackEffect?: Item | null;
+  /** When true, always use the plain body so vault cosmetic sheets can layer on top. */
+  forcePlain?: boolean;
 }
 
-export function loadoutFromEquipped(equipped: Partial<Record<Slot, Item>>): GuardianLoadout {
+export function loadoutFromEquipped(
+  equipped: Partial<Record<Slot, Item>>,
+  slotLooks: Partial<Record<Slot, string>> = {},
+): GuardianLoadout {
+  const hasVaultLook = SLOTS.some((slot) => !!slotLooks[slot]);
+  const slot = (s: Slot): Item | null => {
+    const lookId = slotLooks[s];
+    const item = equipped[s] ?? null;
+    if (!lookId) return item;
+    if (item) return { ...item, baseId: lookId };
+    return {
+      uid: 0,
+      baseId: lookId,
+      slot: s,
+      rarity: 7,
+      level: 1,
+      primary: { stat: 'tapDamage', value: 0 },
+      secondaries: [],
+      setId: null,
+      locked: true,
+    };
+  };
   return {
-    weapon: equipped.weapon ?? null,
-    helmet: equipped.helmet ?? null,
-    armor: equipped.armor ?? null,
-    aura: equipped.aura ?? null,
-    attackEffect: equipped.attackEffect ?? null,
+    weapon: slot('weapon'),
+    helmet: slot('helmet'),
+    armor: slot('armor'),
+    aura: slot('aura'),
+    attackEffect: slot('attackEffect'),
+    forcePlain: hasVaultLook,
   };
 }
 

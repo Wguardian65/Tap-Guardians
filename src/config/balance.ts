@@ -208,7 +208,7 @@ export const BALANCE: BalanceConfig = {
    * Sim playtest (engaged 6 taps/s, seed 7): ~55m to stage 100, ~23m on the Realm Guardian, ~78m to first
    * Rebirth; R1 ~24% of R0; Tower at stage 30 clears ~29 floors. See tests/unit/playtestReport.test.ts.
    */
-  realmGuardian: { every: 100, hpMultiplier: 2.75, timerSeconds: 55, goldMultiplier: 4.5, crystals: 2, scale: 1.3 },
+  realmGuardian: { every: 100, hpMultiplier: 2.75, timerSeconds: 55, goldMultiplier: 4.5, crystals: 1, scale: 1.3 },
   stage: {
     monstersPerStage: 10,
     bossTimerSeconds: 30,
@@ -305,9 +305,12 @@ export const BALANCE: BalanceConfig = {
     maxKillsPerSecond: 0.58,
   },
   skillPoints: {
-    rebirthBase: 24,
-    perStagePast: 1.15,
-    curve: 0.03,
+    /** Flat points for Rebirthing right at the gate — trees take many Rebirths to finish. */
+    rebirthBase: 4,
+    /** Extra points per stage past this Rebirth's gate. */
+    perStagePast: 0.04,
+    /** Mild quadratic so deep pushes help without flooding the tree. */
+    curve: 0.00002,
   },
   tower: {
     unlockStage: 10,

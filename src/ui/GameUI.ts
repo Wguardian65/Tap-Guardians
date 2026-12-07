@@ -572,7 +572,7 @@ export class GameUI implements UiBridge {
       const gained = this.controller.rebirthPreview();
       this.closeRebirth();
       if (!this.controller.rebirth()) {
-        this.toast(`Defeat the Realm Guardian on stage ${BALANCE.rebirth.stage} first.`, 'warn');
+        this.toast(`Defeat the Realm Guardian on stage ${gained.requiredStage} first.`, 'warn');
         return;
       }
       this.banner('Rebirth', `+${gained.skillPoints} skill points · Rebirth ${before + 1}`, 'realm');
@@ -632,7 +632,7 @@ export class GameUI implements UiBridge {
     }
     const preview = this.controller.rebirthPreview();
     if (!preview.allowed) {
-      this.toast(`Defeat the Realm Guardian on stage ${BALANCE.rebirth.stage} to Rebirth.`, 'info');
+      this.toast(`Defeat the Realm Guardian on stage ${preview.requiredStage} to Rebirth.`, 'info');
       return;
     }
     const kept = [
@@ -1384,7 +1384,7 @@ export class GameUI implements UiBridge {
     const quote = c.sim.quoteGuardian(c.buyMode);
     const hero = getCharacter(c.character) ?? getCharacter(DEFAULT_CHARACTER)!;
     setText(r.gName, hero.name);
-    const loadout = loadoutFromEquipped(s.equipped);
+    const loadout = loadoutFromEquipped(s.equipped, s.cosmetics.slotLooks);
     const portraitKey = [
       loadout.weapon?.baseId ?? '-',
       loadout.helmet?.baseId ?? '-',

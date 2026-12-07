@@ -89,7 +89,7 @@ describe('rebirth', () => {
     expect(preview.startStage).toBe(1 + rb.startStagePerRebirth);
     expect(preview.startGold.eq(monsterGold(preview.startStage).mul(rb.startGoldKills))).toBe(true);
     sim.rebirth();
-    Object.assign(sim.state, { stage: BALANCE.rebirth.stage + 1 });
+    Object.assign(sim.state, { stage: rb.stage * 2 + 1, highestStage: rb.stage * 2 + 1 });
     expect(sim.rebirthPreview().startStage).toBe(1 + 2 * rb.startStagePerRebirth);
   });
 
@@ -119,15 +119,22 @@ describe('rebirth', () => {
 
 describe('rebirth skill tree', () => {
   it('a rebirth grants a base amount of skill points at the rebirth stage', () => {
-    expect(skillPointsForRebirth(BALANCE.rebirth.stage)).toBe(BALANCE.skillPoints.rebirthBase);
+    expect(skillPointsForRebirth(BALANCE.rebirth.stage + 1)).toBe(BALANCE.skillPoints.rebirthBase);
     expect(skillPointsForRebirth(BALANCE.rebirth.stage - 20)).toBe(BALANCE.skillPoints.rebirthBase);
   });
 
-  it('skill points grow faster the further past the rebirth stage you rebirth', () => {
-    const at = (past: number) => skillPointsForRebirth(BALANCE.rebirth.stage + past);
-    expect(at(10)).toBeGreaterThan(at(0));
-    expect(at(30)).toBeGreaterThan(at(10));
-    expect(at(40) - at(30)).toBeGreaterThan(at(10) - at(0));
+  it('skill points grow the further past the rebirth gate you push', () => {
+    const at = (past: number) => skillPointsForRebirth(BALANCE.rebirth.stage + 1 + past);
+    expect(at(100)).toBeGreaterThan(at(0));
+    expect(at(500)).toBeGreaterThan(at(100));
+  });
+
+  it('raises the Rebirth gate by 100 stages after each Rebirth', () => {
+    const sim = atRebirthStage();
+    expect(sim.rebirthPreview().requiredStage).toBe(BALANCE.rebirth.stage);
+    sim.rebirth();
+    expect(sim.rebirthPreview().requiredStage).toBe(BALANCE.rebirth.stage * 2);
+    expect(sim.rebirthPreview().allowed).toBe(false);
   });
 
   it('rebirth credits the skill points for the stage it happened at', () => {
@@ -144,7 +151,8 @@ describe('rebirth skill tree', () => {
     const sim = atRebirthStage();
     sim.rebirth();
     expect(sim.upgradePathNode('vanguard-0')).toBe(true);
-    Object.assign(sim.state, { stage: BALANCE.rebirth.stage + 1, highestStage: BALANCE.rebirth.stage + 1 });
+    // Second Rebirth needs stage 200 cleared (gate rises by 100 each time).
+    Object.assign(sim.state, { stage: BALANCE.rebirth.stage * 2 + 1, highestStage: BALANCE.rebirth.stage * 2 + 1 });
     sim.rebirth();
     expect(sim.state.skillPointsEarned).toBe(2 * BALANCE.skillPoints.rebirthBase);
     expect(sim.state.paths).toEqual({ 'vanguard-0': 1 });
@@ -331,7 +339,7 @@ describe('save format v3', () => {
     expect(restored.rebirths).toBe(0);
     expect(restored.paths).toEqual({});
     expect(restored.stats.offlineKills).toBe(0);
-    expect(SAVE_VERSION).toBe(16);
+    expect(SAVE_VERSION).toBe(17);
   });
 
   it('migrates a v6 save: relics and shards become skill points and retired gear stats are kept on live stats', () => {

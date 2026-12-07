@@ -319,7 +319,7 @@ export class BattleScene extends Phaser.Scene {
     const cosmetics = this.controller.sim.state.cosmetics;
     const skin = cosmetics.weaponSkin ? getExclusiveCosmetic(cosmetics.weaponSkin) : undefined;
     if (skin) return skin.color;
-    const fromGear = loadoutTrailColor(loadoutFromEquipped(this.controller.sim.state.equipped));
+    const fromGear = loadoutTrailColor(loadoutFromEquipped(this.controller.sim.state.equipped, this.controller.sim.state.cosmetics.slotLooks));
     if (cosmetics.equippedTrail) return getSlashTrail(cosmetics.equippedTrail)?.color ?? fromGear;
     return fromGear;
   }
@@ -433,7 +433,7 @@ export class BattleScene extends Phaser.Scene {
   /** Creates the Guardian paper doll for the current loadout. */
   private buildHero(force = false): void {
     const character = getCharacter(this.controller.character) ?? CHARACTERS[0];
-    const loadout = loadoutFromEquipped(this.controller.sim.state.equipped);
+    const loadout = loadoutFromEquipped(this.controller.sim.state.equipped, this.controller.sim.state.cosmetics.slotLooks);
     const key = SLOTS_KEY(loadout);
     if (!force && this.guardian && this.guardian.character.id === character.id && this.heroLoadoutKey === key) return;
     this.heroLoadoutKey = key;

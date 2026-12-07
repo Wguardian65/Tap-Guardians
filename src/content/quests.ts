@@ -24,10 +24,10 @@ export const DAILY_QUESTS: QuestDef[] = [
 
 /** Three weekly quests are active each UTC week (Monday to Sunday), rotating through this pool. */
 export const WEEKLY_QUESTS: QuestDef[] = [
-  { id: 'weekly-kills-800', name: 'Weekly Campaign', description: 'Defeat 800 monsters', kind: 'kills', target: 800, crystals: 3 },
-  { id: 'weekly-boss-7', name: 'Boss Gauntlet', description: 'Defeat 7 bosses', kind: 'bosses', target: 7, crystals: 4 },
-  { id: 'weekly-taps-8000', name: 'Endless Blows', description: 'Attack 8,000 times', kind: 'taps', target: 8000, crystals: 3 },
-  { id: 'weekly-special-5', name: 'Rare Hunter', description: 'Defeat 5 special monsters', kind: 'specials', target: 5, crystals: 4 },
+  { id: 'weekly-kills-800', name: 'Weekly Campaign', description: 'Defeat 800 monsters', kind: 'kills', target: 800, crystals: 1 },
+  { id: 'weekly-boss-7', name: 'Boss Gauntlet', description: 'Defeat 7 bosses', kind: 'bosses', target: 7, crystals: 2 },
+  { id: 'weekly-taps-8000', name: 'Endless Blows', description: 'Attack 8,000 times', kind: 'taps', target: 8000, crystals: 1 },
+  { id: 'weekly-special-5', name: 'Rare Hunter', description: 'Defeat 5 special monsters', kind: 'specials', target: 5, crystals: 2 },
 ];
 
 export const ACTIVE_QUEST_COUNT = 3;

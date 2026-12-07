@@ -87,14 +87,14 @@ const SPECS: PathSpec[] = [
  * Costs rise steeply with every level, and the late nodes cost far more, so a full tree takes many Rebirths.
  */
 const LAYOUT: Array<{ baseCost: number; costGrowth: number; maxLevel: number; requires: number[]; rebirths: number }> = [
-  { baseCost: 4, costGrowth: 1.3, maxLevel: 10, requires: [], rebirths: 1 },
-  { baseCost: 5, costGrowth: 1.3, maxLevel: 10, requires: [0], rebirths: 1 },
-  { baseCost: 5, costGrowth: 1.3, maxLevel: 10, requires: [0], rebirths: 1 },
-  { baseCost: 16, costGrowth: 1.34, maxLevel: 8, requires: [1], rebirths: 1 },
-  { baseCost: 16, costGrowth: 1.34, maxLevel: 8, requires: [2], rebirths: 1 },
-  { baseCost: 45, costGrowth: 1.38, maxLevel: 6, requires: [3, 4], rebirths: 2 },
-  { baseCost: 130, costGrowth: 1.45, maxLevel: 5, requires: [5], rebirths: 4 },
-  { baseCost: 350, costGrowth: 1.55, maxLevel: 3, requires: [6], rebirths: 7 },
+  { baseCost: 5, costGrowth: 1.32, maxLevel: 25, requires: [], rebirths: 1 },
+  { baseCost: 6, costGrowth: 1.32, maxLevel: 25, requires: [0], rebirths: 1 },
+  { baseCost: 6, costGrowth: 1.32, maxLevel: 25, requires: [0], rebirths: 1 },
+  { baseCost: 18, costGrowth: 1.36, maxLevel: 20, requires: [1], rebirths: 2 },
+  { baseCost: 18, costGrowth: 1.36, maxLevel: 20, requires: [2], rebirths: 2 },
+  { baseCost: 55, costGrowth: 1.4, maxLevel: 15, requires: [3, 4], rebirths: 4 },
+  { baseCost: 160, costGrowth: 1.48, maxLevel: 12, requires: [5], rebirths: 7 },
+  { baseCost: 420, costGrowth: 1.58, maxLevel: 8, requires: [6], rebirths: 12 },
 ];
 
 /** Every node gives this much more per level than its listed value. */

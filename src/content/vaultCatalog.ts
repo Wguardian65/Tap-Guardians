@@ -402,8 +402,27 @@ export function buildVaultSets(): SetDef[] {
     vault: true,
     vaultRarity: set.vaultRarity,
     slots: [...VAULT_SLOTS],
-    bonuses: set.bonuses,
+    /** Vault sets are cosmetic-only — no combat bonuses (anti pay-to-win). */
+    bonuses: [],
   }));
+}
+
+/** True when a base id belongs to a Relic Vault cosmetic set. */
+export function isVaultCosmeticId(baseId: string): boolean {
+  return VAULT_SET_SPECS.some((set) => VAULT_SLOTS.some((slot) => set.pieces[slot].id === baseId));
+}
+
+export function vaultPieceSlot(baseId: string): Slot | null {
+  for (const set of VAULT_SET_SPECS) {
+    for (const slot of VAULT_SLOTS) {
+      if (set.pieces[slot].id === baseId) return slot;
+    }
+  }
+  return null;
+}
+
+export function vaultLooksForSlot(slot: Slot): string[] {
+  return VAULT_SET_SPECS.map((set) => set.pieces[slot].id);
 }
 
 /** Pull odds across Vault rarities (Ascendant most common, Absolute rarest). */

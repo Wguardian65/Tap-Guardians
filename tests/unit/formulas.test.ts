@@ -113,12 +113,13 @@ describe('guardian purchase costs', () => {
 
   it('quotes fixed bulk purchases with affordability', () => {
     const level = 10;
-    const cost10 = guardianCostForLevels(level, 10);
-    expect(quoteGuardianPurchase(level, cost10, 10)).toMatchObject({ levels: 10, affordable: true });
-    expect(quoteGuardianPurchase(level, cost10.sub(1), 10).affordable).toBe(false);
+    const cost5 = guardianCostForLevels(level, 5);
+    expect(quoteGuardianPurchase(level, cost5, 5)).toMatchObject({ levels: 5, affordable: true });
+    expect(quoteGuardianPurchase(level, cost5.sub(1), 5).affordable).toBe(false);
     const q100 = quoteGuardianPurchase(level, new Decimal(0), 100);
     expect(q100.levels).toBe(100);
     expect(q100.cost.eq(guardianCostForLevels(level, 100))).toBe(true);
+    expect(q100.affordable).toBe(false);
   });
 
   it('max mode shows the next level cost when nothing is affordable', () => {

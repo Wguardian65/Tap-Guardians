@@ -15,6 +15,8 @@ export interface GuardianHdLoadout {
   aura?: Item | null;
   armor?: Item | null;
   attackEffect?: Item | null;
+  /** Vault cosmetics force the plain body so painted gear sheets can layer. */
+  forcePlain?: boolean;
 }
 
 /** Kit id for a dressed armor painting (armed variant id; unarmed appends `-unarmed`). */
@@ -88,6 +90,8 @@ function withWeaponVariant(kit: Exclude<GuardianKitId, 'plain'>, loadout: Guardi
 }
 
 export function guardianBodyForLoadout(loadout: GuardianHdLoadout): GuardianBodyId {
+  // Vault cosmetics force the plain body so painted gear sheets can layer cleanly.
+  if (loadout.forcePlain) return 'plain';
   const armorId = loadout.armor?.baseId;
   if (armorId && ARMOR_KIT[armorId]) return withWeaponVariant(ARMOR_KIT[armorId], loadout);
   // Fall back to a matching set piece on helm/weapon so partial sets still look dressed.
@@ -180,10 +184,12 @@ export function guardianHdReady(scene: LoadScene): boolean {
 export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBlueprint {
   const body = guardianBodyForLoadout(loadout);
   const atlas = guardianAtlasKey(body);
+  const overlayGear = body === 'plain';
 
-  // Armor swaps the whole painted body (gear is baked in). Sheet overlays never seat cleanly
-  // on the painting, so only the aura ring is layered — it reads as magic, not a sticker.
   const auraTex = loadout.aura ? gearTextureKey(loadout.aura.baseId) : null;
+  const armorTex = overlayGear && loadout.armor ? gearTextureKey(loadout.armor.baseId) : null;
+  const helmTex = overlayGear && loadout.helmet ? gearTextureKey(loadout.helmet.baseId) : null;
+  const weaponTex = overlayGear && loadout.weapon ? gearTextureKey(loadout.weapon.baseId) : null;
 
   const parts: PartSpec[] = [];
 
@@ -216,6 +222,19 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     idle: { x: 1.2, moveSpeed: 0.9, phase: 0.4 },
   });
 
+  if (armorTex) {
+    parts.push({
+      name: 'armor',
+      tex: armorTex,
+      parent: 'torso',
+      x: 0,
+      y: -GUARDIAN_HD_HEIGHT * 0.48,
+      ox: 0.5,
+      oy: 0.55,
+      scale: 0.58,
+    });
+  }
+
   parts.push({
     name: 'glow',
     tex: atlas,
@@ -246,6 +265,33 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     },
     { name: 'armFront', tex: null, x: 40, y: -GUARDIAN_HD_HEIGHT * 0.38, rotation: -0.12 },
   );
+
+  if (helmTex) {
+    parts.push({
+      name: 'helmet',
+      tex: helmTex,
+      parent: 'head',
+      x: 0,
+      y: -8,
+      ox: 0.5,
+      oy: 0.72,
+      scale: 0.48,
+    });
+  }
+
+  if (weaponTex) {
+    parts.push({
+      name: 'weapon',
+      tex: weaponTex,
+      parent: 'armFront',
+      x: 4,
+      y: 78,
+      ox: 0.5,
+      oy: 0.86,
+      scale: 0.52,
+      rotation: -0.15,
+    });
+  }
 
   return {
     textures: [...allGearTextures()],

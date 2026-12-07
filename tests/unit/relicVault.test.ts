@@ -14,7 +14,7 @@ describe('Relic Vault sets', () => {
       expect(set.vault).toBe(true);
       expect(VAULT_RARITY_IDS.includes(set.vaultRarity!)).toBe(true);
       expect(set.slots).toEqual(['weapon', 'helmet', 'armor', 'aura', 'attackEffect']);
-      expect(set.bonuses.length).toBeGreaterThanOrEqual(2);
+      expect(set.bonuses.length).toBe(0);
       expect(SET_PALETTES[set.id], set.id).toBeTruthy();
       const pieces = ITEM_BASES.filter((b) => b.setId === set.id);
       expect(pieces).toHaveLength(5);
@@ -44,12 +44,14 @@ describe('Relic Vault sets', () => {
     }
   });
 
-  it('can create a vault piece at its assigned ultra rarity', () => {
+  it('can create a vault piece at its assigned ultra rarity with zero combat stats', () => {
     const rarity = RARITY_INDEX.get('primordial')!;
     const item = createItem({ uid: 1, stage: 50, baseId: 'eclipse-brand', rarity }, createRng(1));
     expect(item.baseId).toBe('eclipse-brand');
     expect(item.setId).toBe('hollow-sun');
     expect(item.rarity).toBe(rarity);
     expect(item.rarity).toBeGreaterThan(RARITY_INDEX.get('divine')!);
+    expect(item.primary.value).toBe(0);
+    expect(item.secondaries).toEqual([]);
   });
 });

@@ -112,7 +112,7 @@ describe("Nhal'Zeroth content", () => {
 
   it('pays the rewards the player was promised', () => {
     expect(HARD.rewards).toMatchObject({
-      crystals: 60,
+      crystals: 8,
       keys: 10,
       artifact: { baseId: 'heart-of-eternity', rarity: 'mythic' },
       title: 'conqueror-of-eternity',

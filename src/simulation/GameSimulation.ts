@@ -7,7 +7,7 @@ import { getPathNode, pathNodeCost } from '../content/paths';
 import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../content/achievements';
 import { getSpecialDef, RANDOM_SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
-import { RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
+import { getItemBase, RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
 import { getCharacter } from '../content/characters';
 import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
@@ -35,10 +35,18 @@ import {
   type StatModifiers,
 } from '../economy/formulas';
 import { abilityLevelCost, abilityStatsAt } from '../systems/abilities';
-import { canRecruit, companionDps, companionRecruitCost, companionUpgradeCost, MAX_SHOWN_COMPANIONS, shownCompanions } from '../systems/companions';
+import {
+  canRecruit,
+  companionDps,
+  companionRecruitCost,
+  quoteCompanionPurchase,
+  MAX_SHOWN_COMPANIONS,
+  shownCompanions,
+} from '../systems/companions';
 import {
   offlineCapSeconds,
   rebirthGuardianBeaten,
+  rebirthRequiredStage,
   skillPointsForRebirth,
   skillPointsSpent,
 } from '../systems/progression';
@@ -84,11 +92,23 @@ export interface ArcadeReward {
   newBest: boolean;
 }
 
+/** One Relic Vault pull — unlocks a cosmetic look, never combat gear. */
+export interface VaultDrop {
+  baseId: string;
+  slot: Slot;
+  setId: string;
+  rarity: number;
+  duplicate: boolean;
+  name: string;
+}
+
 export interface RebirthPreview {
   allowed: boolean;
   skillPoints: number;
   startStage: number;
   startGold: Decimal;
+  /** Stage that must be cleared before this Rebirth opens (100, 200, 300, …). */
+  requiredStage: number;
 }
 
 export interface SimEvents {
@@ -132,7 +152,7 @@ export interface SimEvents {
   chestOpened: { tier: number; items: Item[] };
   crystalPurchased: { offerId: string; cost: number };
   /** Relic Vault pack opened; items were added to inventory. */
-  vaultOpened: { spins: number; cost: number; items: Item[] };
+  vaultOpened: { spins: number; cost: number; drops: VaultDrop[] };
   /** Equipment or inventory changed; UI panels re-render from state. */
   loadoutChanged: Record<string, never>;
   /** Fired after any change the save system should checkpoint (purchases, stage clears, boss results). */
@@ -1026,17 +1046,24 @@ export class GameSimulation {
     return true;
   }
 
-  upgradeCompanion(id: string): boolean {
+  upgradeCompanion(id: string, mode: BuyMode = 1): boolean {
     const def = getCompanionDef(id);
     const s = this.state;
     const level = s.companions[id];
     if (!def || !level) return false;
-    const cost = companionUpgradeCost(def, level, this.cfg);
-    if (s.gold.lt(cost)) return false;
-    s.gold = s.gold.sub(cost);
-    s.companions[id] = level + 1;
-    this.companionChanged(id, level + 1, true, 'upgrade');
+    const quote = quoteCompanionPurchase(def, level, s.gold, mode, this.cfg);
+    if (!quote.affordable || quote.levels <= 0) return false;
+    s.gold = s.gold.sub(quote.cost);
+    s.companions[id] = level + quote.levels;
+    this.companionChanged(id, level + quote.levels, true, 'upgrade');
     return true;
+  }
+
+  quoteCompanionUpgrade(id: string, mode: BuyMode): PurchaseQuote | null {
+    const def = getCompanionDef(id);
+    const level = this.state.companions[id];
+    if (!def || !level) return null;
+    return quoteCompanionPurchase(def, level, this.state.gold, mode, this.cfg);
   }
 
   private companionChanged(id: string, level: number, recruited: boolean, reason: string): void {
@@ -1052,12 +1079,18 @@ export class GameSimulation {
 
   rebirthPreview(): RebirthPreview {
     const s = this.state;
-    const allowed = rebirthGuardianBeaten(s.stage, this.cfg) && !s.tower;
+    const allowed = rebirthGuardianBeaten(s.stage, s.rebirths, this.cfg) && !s.tower;
     const rb = this.cfg.rebirth;
     const headStart = Math.min((s.rebirths + 1) * rb.startStagePerRebirth, Math.floor(s.highestStage * rb.startStageMaxShare));
     const startStage = Math.max(1, Math.min(1 + Math.floor(this.derive().bonuses.startStage + headStart), s.highestStage));
     const startGold = rb.startGoldKills > 0 ? monsterGold(startStage, 1, this.cfg).mul(rb.startGoldKills) : ZERO;
-    return { allowed, skillPoints: skillPointsForRebirth(s.stage, this.cfg), startStage, startGold };
+    return {
+      allowed,
+      skillPoints: skillPointsForRebirth(s.stage, s.rebirths, this.cfg),
+      startStage,
+      startGold,
+      requiredStage: rebirthRequiredStage(s.rebirths, this.cfg),
+    };
   }
 
   /**
@@ -1168,7 +1201,16 @@ export class GameSimulation {
     const s = this.state;
     const index = s.inventory.findIndex((i) => i.uid === uid);
     if (index < 0) return false;
-    const [item] = s.inventory.splice(index, 1);
+    const item = s.inventory[index]!;
+    // Vault pieces are cosmetics — unlock the look instead of wearing them as gear.
+    if (getItemBase(item.baseId)?.lootbox) {
+      this.unlockVaultLook(item.baseId);
+      s.inventory.splice(index, 1);
+      this.events.emit('loadoutChanged', {});
+      this.events.emit('checkpoint', { reason: 'vaultCosmetic' });
+      return true;
+    }
+    s.inventory.splice(index, 1);
     const previous = s.equipped[item.slot];
     if (previous) s.inventory.push(previous);
     s.equipped[item.slot] = item;
@@ -1571,40 +1613,74 @@ export class GameSimulation {
     const pack = getVaultPack(spins);
     if (!pack) return 'Unknown pack.';
     if (this.state.realmCrystals.lt(pack.cost)) return 'Not enough Realm Crystals.';
-    const room = this.cfg.equipment.inventoryCap - this.state.inventory.length;
-    if (room < pack.spins) return `Need ${pack.spins} free inventory slot${pack.spins === 1 ? '' : 's'}.`;
     return null;
   }
 
+  /** Unlocks a Vault cosmetic look. Returns true when it was new. */
+  unlockVaultLook(baseId: string): boolean {
+    const s = this.state;
+    s.cosmetics.vaultLooks ??= [];
+    if (s.cosmetics.vaultLooks.includes(baseId)) return false;
+    s.cosmetics.vaultLooks.push(baseId);
+    return true;
+  }
+
+  /** Wear a Vault cosmetic over a gear slot. Pass null to clear. */
+  setSlotLook(slot: Slot, baseId: string | null): boolean {
+    const s = this.state;
+    if (baseId === null) {
+      if (!s.cosmetics.slotLooks?.[slot]) return false;
+      delete s.cosmetics.slotLooks[slot];
+      this.events.emit('loadoutChanged', {});
+      this.events.emit('checkpoint', { reason: 'cosmetic' });
+      return true;
+    }
+    const base = getItemBase(baseId);
+    if (!base?.lootbox || base.slot !== slot) return false;
+    if (!(s.cosmetics.vaultLooks ?? []).includes(baseId)) return false;
+    s.cosmetics.slotLooks ??= {};
+    s.cosmetics.slotLooks[slot] = baseId;
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'cosmetic' });
+    return true;
+  }
+
   /**
-   * Spends crystals for a Relic Vault pack and grants that many random Vault pieces
-   * (Ascendant / Primordial / Eternal / Absolute — always above Divine).
+   * Spends crystals for a Relic Vault pack and unlocks that many random Vault cosmetics
+   * (Ascendant / Primordial / Eternal / Absolute — always above Divine). Cosmetic only.
    * Temporary crystal pricing until real-money Relic Chests are enabled.
    */
-  buyVaultSpins(spins: VaultSpinCount): Item[] | null {
+  buyVaultSpins(spins: VaultSpinCount): VaultDrop[] | null {
     const pack = getVaultPack(spins);
     if (!pack || this.vaultPackLockReason(spins)) return null;
     const s = this.state;
     s.realmCrystals = s.realmCrystals.sub(pack.cost);
-    const items: Item[] = [];
-    const stage = Math.max(1, s.highestStage);
+    const drops: VaultDrop[] = [];
     for (let i = 0; i < pack.spins; i++) {
-      if (s.inventory.length >= this.cfg.equipment.inventoryCap) break;
       const roll = rollVaultPiece(this.rng);
       const rarity = RARITY_INDEX.get(roll.vaultRarity) ?? RARITY_INDEX.get('ascendant')!;
-      const item = createItem({ uid: s.nextItemUid++, stage, baseId: roll.baseId, rarity }, this.rng);
-      item.locked = true;
-      s.inventory.push(item);
-      items.push(item);
+      const base = getItemBase(roll.baseId);
+      const fresh = this.unlockVaultLook(roll.baseId);
+      if (!fresh) {
+        // Soft cushion for duplicates — a single crystal back.
+        s.realmCrystals = s.realmCrystals.add(1);
+      }
+      drops.push({
+        baseId: roll.baseId,
+        slot: base?.slot ?? 'weapon',
+        setId: roll.setId,
+        rarity,
+        duplicate: !fresh,
+        name: base?.name ?? roll.baseId,
+      });
       s.stats.itemsFound++;
-      if (item.rarity >= 2) s.stats.rareFinds++;
-      if (item.rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
-      this.events.emit('itemFound', { item, overflow: false });
+      if (rarity >= 2) s.stats.rareFinds++;
+      if (rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
     }
-    this.events.emit('vaultOpened', { spins: pack.spins, cost: pack.cost, items });
+    this.events.emit('vaultOpened', { spins: pack.spins, cost: pack.cost, drops });
     this.events.emit('loadoutChanged', {});
     this.events.emit('checkpoint', { reason: 'vault' });
-    return items;
+    return drops;
   }
 
   private applyCrystalOffer(def: CrystalOfferDef): void {

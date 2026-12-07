@@ -2,7 +2,7 @@ import { COMPANIONS, companionPortraitUrl, type CompanionDef } from '../../conte
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
-import { canRecruit, companionPassive, companionRecruitCost, companionUpgradeCost, MAX_SHOWN_COMPANIONS, milestonesReached, shownCompanions } from '../../systems/companions';
+import { canRecruit, companionPassive, companionRecruitCost, MAX_SHOWN_COMPANIONS, milestonesReached, quoteCompanionPurchase, shownCompanions } from '../../systems/companions';
 import { h, setClass, setText, type El } from '../dom';
 
 interface CardRefs {
@@ -109,7 +109,7 @@ export class CompanionsPanel {
     const shownIds = new Set(shown.map((d) => d.id));
     setText(
       this.summary,
-      `${recruitedCount} of ${COMPANIONS.length} recruited. Each companion strikes on its own, seen or not. ${shown.length} of ${MAX_SHOWN_COMPANIONS} are on the battlefield; use On the field to pick who.`,
+      `${recruitedCount} of ${COMPANIONS.length} recruited. Each companion strikes on its own, seen or not. ${shown.length} of ${MAX_SHOWN_COMPANIONS} are on the battlefield; use On the field to pick who. Companion upgrades use the same ×1 / ×5 / ×100 / Max amount as the Guardian.`,
     );
 
     for (const def of COMPANIONS) {
@@ -144,12 +144,23 @@ export class CompanionsPanel {
       refs.show.title = refs.show.disabled ? `Hide one of the ${MAX_SHOWN_COMPANIONS} shown companions first.` : onField ? 'Hide from the battlefield' : 'Show on the battlefield';
       setClass(refs.show, 'companion-show--on', onField);
 
-      const cost = recruited ? companionUpgradeCost(def, level, c.sim.cfg) : companionRecruitCost(def, c.sim.cfg);
-      const affordable = s.gold.gte(cost);
-      setText(refs.actionLabel, recruited ? `Upgrade to ${level + 1}` : 'Recruit');
-      setText(refs.cost, formatNumber(cost, { notation: c.settings.notation }));
-      refs.action.disabled = !unlocked || !affordable;
-      setClass(refs.action, 'companion-action--ready', unlocked && affordable);
+      if (recruited) {
+        const quote = quoteCompanionPurchase(def, level, s.gold, c.buyMode, c.sim.cfg);
+        const label = c.buyMode === 'max'
+          ? (quote.affordable ? `Upgrade ×${quote.levels}` : 'Upgrade Max')
+          : `Upgrade ×${quote.levels}`;
+        setText(refs.actionLabel, label);
+        setText(refs.cost, formatNumber(quote.cost, { notation: c.settings.notation }));
+        refs.action.disabled = !quote.affordable;
+        setClass(refs.action, 'companion-action--ready', quote.affordable);
+      } else {
+        const cost = companionRecruitCost(def, c.sim.cfg);
+        const affordable = s.gold.gte(cost);
+        setText(refs.actionLabel, 'Recruit');
+        setText(refs.cost, formatNumber(cost, { notation: c.settings.notation }));
+        refs.action.disabled = !unlocked || !affordable;
+        setClass(refs.action, 'companion-action--ready', unlocked && affordable);
+      }
     }
   }
 }

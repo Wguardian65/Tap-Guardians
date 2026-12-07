@@ -34,7 +34,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -167,6 +167,10 @@ export function toSaveData(state: GameState): SaveDataV8 {
       ...(state.cosmetics.guardianAura ? { guardianAura: state.cosmetics.guardianAura } : {}),
       ...(state.cosmetics.profileBorder ? { profileBorder: state.cosmetics.profileBorder } : {}),
       ...(state.cosmetics.weaponSkin ? { weaponSkin: state.cosmetics.weaponSkin } : {}),
+      ...(state.cosmetics.vaultLooks?.length ? { vaultLooks: [...state.cosmetics.vaultLooks] } : {}),
+      ...(state.cosmetics.slotLooks && Object.keys(state.cosmetics.slotLooks).length
+        ? { slotLooks: { ...state.cosmetics.slotLooks } }
+        : {}),
     },
     rebirths: state.rebirths,
     keys: [...state.keys],
@@ -403,6 +407,42 @@ export const MIGRATIONS: Record<number, Migration> = {
       return out;
     };
     return { ...data, abilities: fold(data.abilities) };
+  },
+  /**
+   * Relic Vault gear became cosmetics-only. Existing vault items move into vaultLooks and leave the pack
+   * so they no longer grant combat power.
+   */
+  16: (data) => {
+    const cosmetics: Record<string, unknown> = isObj(data.cosmetics)
+      ? { ...data.cosmetics }
+      : { owned: [DEFAULT_SLASH_TRAIL], equippedTrail: DEFAULT_SLASH_TRAIL };
+    const existingLooks = Array.isArray(cosmetics.vaultLooks)
+      ? cosmetics.vaultLooks.filter((id: unknown): id is string => typeof id === 'string')
+      : [];
+    const looks = new Set<string>(existingLooks);
+    const keepItem = (raw: unknown): boolean => {
+      if (!isObj(raw) || typeof raw.baseId !== 'string') return true;
+      const base = getItemBase(raw.baseId);
+      if (!base?.lootbox) return true;
+      looks.add(base.id);
+      return false;
+    };
+    const inventory = Array.isArray(data.inventory) ? data.inventory.filter(keepItem) : [];
+    const equippedRaw = isObj(data.equipped) ? data.equipped : {};
+    const equipped: Record<string, unknown> = {};
+    for (const [slot, item] of Object.entries(equippedRaw)) {
+      if (keepItem(item)) equipped[slot] = item;
+    }
+    return {
+      ...data,
+      inventory,
+      equipped,
+      cosmetics: {
+        ...cosmetics,
+        vaultLooks: [...looks],
+        slotLooks: isObj(cosmetics.slotLooks) ? cosmetics.slotLooks : {},
+      },
+    };
   },
 };
 
@@ -719,6 +759,18 @@ function decodeCosmetics(raw: unknown): Cosmetics {
   const guardianAura = wear('guardianAura');
   const profileBorder = wear('profileBorder');
   const weaponSkin = wear('weaponSkin');
+  const vaultLooks = Array.isArray(raw.vaultLooks)
+    ? [...new Set(raw.vaultLooks.filter((id): id is string => typeof id === 'string' && !!getItemBase(id)?.lootbox))]
+    : [];
+  const slotLooks: Partial<Record<Slot, string>> = {};
+  if (isObj(raw.slotLooks)) {
+    for (const slot of SLOTS) {
+      const id = raw.slotLooks[slot];
+      if (typeof id !== 'string') continue;
+      const base = getItemBase(id);
+      if (base?.lootbox && base.slot === slot && vaultLooks.includes(id)) slotLooks[slot] = id;
+    }
+  }
   return {
     owned,
     equippedTrail: raw.equippedTrail,
@@ -728,6 +780,8 @@ function decodeCosmetics(raw: unknown): Cosmetics {
     ...(guardianAura ? { guardianAura } : {}),
     ...(profileBorder ? { profileBorder } : {}),
     ...(weaponSkin ? { weaponSkin } : {}),
+    ...(vaultLooks.length ? { vaultLooks } : {}),
+    ...(Object.keys(slotLooks).length ? { slotLooks } : {}),
   };
 }
 

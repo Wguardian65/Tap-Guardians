@@ -384,13 +384,29 @@
   color: var(--text);
   font: inherit;
   text-align: left;
-  cursor: pointer;
 }
 
 .slot--empty {
-  cursor: default;
   border-style: dashed;
   border-color: rgba(255, 255, 255, 0.15);
+}
+
+.slot-cosmetic,
+.slot-cosmetic-hint {
+  width: 100%;
+  margin-top: 0.15em;
+  font: inherit;
+  font-size: 0.68em;
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.35em;
+  padding: 0.25em 0.35em;
+}
+
+.slot-cosmetic-hint {
+  border-style: dashed;
+  color: var(--muted);
 }
 
 .slot-label,
@@ -407,6 +423,13 @@
   gap: 0.45em;
   align-items: center;
   min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .slot-copy {

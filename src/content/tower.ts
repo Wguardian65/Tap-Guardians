@@ -194,7 +194,7 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
     hpMultiplier: 5,
     seconds: 120,
     rewards: {
-      crystals: 25,
+      crystals: 5,
       keys: 5,
       artifact: { baseId: 'thronebreaker-crown', rarity: 'mythic' },
       title: 'the-thronebreaker',
@@ -233,7 +233,7 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
     hpMultiplier: 12,
     seconds: 180,
     rewards: {
-      crystals: 60,
+      crystals: 8,
       keys: 10,
       artifact: { baseId: 'heart-of-eternity', rarity: 'mythic' },
       title: 'conqueror-of-eternity',

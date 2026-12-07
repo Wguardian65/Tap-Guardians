@@ -25,9 +25,11 @@ describe('Rebirth needs the Realm Guardian defeated', () => {
   });
 
   it('is only satisfied once the run is past the Rebirth stage', () => {
-    expect(rebirthGuardianBeaten(STAGE - 1)).toBe(false);
-    expect(rebirthGuardianBeaten(STAGE)).toBe(false);
-    expect(rebirthGuardianBeaten(STAGE + 1)).toBe(true);
+    expect(rebirthGuardianBeaten(STAGE - 1, 0)).toBe(false);
+    expect(rebirthGuardianBeaten(STAGE, 0)).toBe(false);
+    expect(rebirthGuardianBeaten(STAGE + 1, 0)).toBe(true);
+    expect(rebirthGuardianBeaten(STAGE * 2, 1)).toBe(false);
+    expect(rebirthGuardianBeaten(STAGE * 2 + 1, 1)).toBe(true);
   });
 
   it('stays locked on the Rebirth stage, through the regular monsters and while the Guardian is alive', () => {

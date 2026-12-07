@@ -81,6 +81,21 @@ export function createItem(req: ItemRequest, rng: Rng): Item {
     secondaries.push({ stat, value: (SECONDARY_BASE[stat] ?? 0) * Math.sqrt(rarity.primaryMultiplier) * scale });
   }
 
+  // Vault / lootbox bases are cosmetic shells — never grant combat stats.
+  if (base.lootbox) {
+    return {
+      uid: req.uid,
+      baseId: base.id,
+      slot: base.slot,
+      rarity: rarityIndex,
+      level: Math.max(1, req.stage),
+      primary: { stat: slotInfo.primary, value: 0 },
+      secondaries: [],
+      setId: base.setId,
+      locked: true,
+    };
+  }
+
   return {
     uid: req.uid,
     baseId: base.id,

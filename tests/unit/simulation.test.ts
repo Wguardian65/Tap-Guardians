@@ -166,10 +166,10 @@ describe('guardian upgrades', () => {
     const sim = makeSim();
     sim.state.gold = new Decimal(1_000_000);
     const dmgBefore = sim.guardianStats.tapDamage;
-    const quote = sim.buyGuardianLevels(10)!;
-    expect(quote.levels).toBe(10);
-    expect(sim.state.guardianLevel).toBe(11);
-    expect(sim.state.gold.eq(new Decimal(1_000_000).sub(guardianCostForLevels(1, 10)))).toBe(true);
+    const quote = sim.buyGuardianLevels(5)!;
+    expect(quote.levels).toBe(5);
+    expect(sim.state.guardianLevel).toBe(6);
+    expect(sim.state.gold.eq(new Decimal(1_000_000).sub(guardianCostForLevels(1, 5)))).toBe(true);
     expect(sim.guardianStats.tapDamage.gt(dmgBefore)).toBe(true);
   });
 
@@ -190,15 +190,15 @@ describe('guardian upgrades', () => {
     expect(sim.quoteGuardian(1).affordable).toBe(false);
   });
 
-  it('supports buy 1 / 10 / 100', () => {
+  it('supports buy 1 / 5 / 100', () => {
     const sim = makeSim();
     sim.state.gold = new Decimal('1e30');
     sim.buyGuardianLevels(1);
     expect(sim.state.guardianLevel).toBe(2);
-    sim.buyGuardianLevels(10);
-    expect(sim.state.guardianLevel).toBe(12);
+    sim.buyGuardianLevels(5);
+    expect(sim.state.guardianLevel).toBe(7);
     sim.buyGuardianLevels(100);
-    expect(sim.state.guardianLevel).toBe(112);
+    expect(sim.state.guardianLevel).toBe(107);
   });
 });
 

@@ -2,7 +2,7 @@ import { BALANCE, type BalanceConfig } from '../config/balance';
 import { abilityEffectsAt, getAbilityDef, type AbilityEffect } from '../content/abilities';
 import { COMPANIONS } from '../content/companions';
 import { PATH_NODES } from '../content/paths';
-import { getSetDef, type Slot } from '../content/equipment';
+import { getItemBase, getSetDef, type Slot } from '../content/equipment';
 import { emptyBonuses, type Bonuses } from '../content/stats';
 import { Decimal } from '../core/bignum';
 import { neutralModifiers, type StatModifiers } from '../economy/formulas';
@@ -30,6 +30,8 @@ export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE):
 
   for (const item of Object.values(src.equipped)) {
     if (!item) continue;
+    // Vault / lootbox pieces are cosmetic-only and never contribute combat power.
+    if (getItemBase(item.baseId)?.lootbox) continue;
     add(item.primary.stat, item.primary.value);
     for (const s of item.secondaries) add(s.stat, s.value);
   }
@@ -37,7 +39,9 @@ export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE):
   const setIds = new Set(Object.values(src.equipped).map((i) => i?.setId).filter((id): id is string => !!id));
   for (const setId of setIds) {
     if (!isSetComplete(setId, src.equipped)) continue;
-    for (const bonus of getSetDef(setId)?.bonuses ?? []) add(bonus.stat, bonus.value);
+    const def = getSetDef(setId);
+    if (!def || def.vault) continue;
+    for (const bonus of def.bonuses) add(bonus.stat, bonus.value);
   }
 
   for (const def of COMPANIONS) {

@@ -1,6 +1,7 @@
 import { CHEST_TIERS } from '../../content/chests';
-import { RARITIES, RARITY_INDEX, SETS, SLOT_INFO, SLOTS, getItemBase, type Slot } from '../../content/equipment';
+import { RARITIES, SETS, SLOT_INFO, SLOTS, getItemBase, type Slot } from '../../content/equipment';
 import { getGearLook } from '../../content/gearLooks';
+import { VAULT_SET_SPECS } from '../../content/vaultCatalog';
 import { maxRarityIndex, rarityFx } from '../../content/rarityFx';
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
@@ -12,6 +13,10 @@ import { ensureGuardianHdImage } from '../../rendering/art/guardianHd';
 import { itemName, itemScore, sellValue } from '../../systems/equipment';
 import type { Item, ItemStat } from '../../simulation/state';
 import { h, setClass, setText, type El } from '../dom';
+
+function vaultLooksForSlot(slot: Slot): Array<{ id: string; name: string }> {
+  return VAULT_SET_SPECS.map((set) => ({ id: set.pieces[slot].id, name: set.pieces[slot].name }));
+}
 
 type SortKey = 'newest' | 'rarity' | 'power';
 type Section = 'gear' | 'chests';
@@ -155,6 +160,7 @@ export class EquipmentPanel {
     this.showSection('gear');
 
     this.el.addEventListener('click', (e) => this.onClick(e));
+    this.el.addEventListener('change', (e) => this.onClick(e));
     this.filter.addEventListener('change', () => this.invalidate());
     this.sort.addEventListener('change', () => this.invalidate());
     this.sellBelow.addEventListener('change', () => this.invalidate());
@@ -192,6 +198,13 @@ export class EquipmentPanel {
       const tier = Number((openOne ?? openAll)!.dataset[openOne ? 'chestOpen' : 'chestAll']);
       const items = this.controller.openChest(tier, openOne ? 1 : 1000);
       if (items.length === 0) this.controller.events.emit('toast', { message: 'Not enough keys, or your pack is full.', tone: 'warn' });
+      return;
+    }
+    const cosmetic = target.closest<HTMLSelectElement>('select[data-slot-look]');
+    if (cosmetic) {
+      const slot = cosmetic.dataset.slotLook as Slot;
+      const value = cosmetic.value;
+      this.controller.setSlotLook(slot, value ? value : null);
       return;
     }
     const action = target.closest<HTMLElement>('[data-action]');
@@ -240,26 +253,34 @@ export class EquipmentPanel {
     const filterValue = this.filter.value;
     const sortValue = this.sort.value as SortKey;
     const sellBelow = this.sellBelow.value;
+    const slotLooks = s.cosmetics.slotLooks ?? {};
     const key = [
       s.inventory.map((i) => `${i.uid}${i.locked ? 'L' : ''}`).join(','),
       SLOTS.map((slot) => s.equipped[slot]?.uid ?? '-').join(','),
+      SLOTS.map((slot) => slotLooks[slot] ?? '-').join(','),
+      (s.cosmetics.vaultLooks ?? []).join(','),
       filterValue,
       sortValue,
       sellBelow,
       s.inventory.length,
     ].join('|');
-    this.renderDoll(s.equipped);
+    this.renderDoll(s.equipped, slotLooks);
     if (key !== this.lastKey) {
       this.lastKey = key;
-      this.renderLoadout(s.equipped, fmt);
+      this.renderLoadout(s.equipped, slotLooks, s.cosmetics.vaultLooks ?? [], fmt);
       this.renderSets(s.equipped);
       this.renderInventory(s.inventory, s.equipped, filterValue, sortValue, fmt);
     }
   }
 
-  private renderDoll(equipped: Partial<Record<Slot, Item>>): void {
-    const loadout = loadoutFromEquipped(equipped);
-    const key = SLOTS.map((slot) => equipped[slot]?.baseId ?? '-').join('|') + '|' + SLOTS.map((slot) => equipped[slot]?.rarity ?? '-').join(',');
+  private renderDoll(equipped: Partial<Record<Slot, Item>>, slotLooks: Partial<Record<Slot, string>>): void {
+    const loadout = loadoutFromEquipped(equipped, slotLooks);
+    const key =
+      SLOTS.map((slot) => equipped[slot]?.baseId ?? '-').join('|') +
+      '|' +
+      SLOTS.map((slot) => equipped[slot]?.rarity ?? '-').join(',') +
+      '|' +
+      SLOTS.map((slot) => slotLooks[slot] ?? '-').join(',');
     if (key === this.dollKey) return;
     const ctx = this.doll.getContext('2d');
     if (!ctx) return;
@@ -289,60 +310,82 @@ export class EquipmentPanel {
       this.dollWrap.style.removeProperty('--fx-glow');
     }
 
-    const worn = SLOTS.map((slot) => equipped[slot]).filter((i): i is Item => !!i);
+    const worn = SLOTS.map((slot) => loadout[slot]).filter((i): i is Item => !!i);
     if (worn.length === 0) {
       setText(this.dollCaption, 'Plain clothes — equip gear to dress the Guardian.');
       return;
     }
     const motifs = worn.map((item) => getGearLook(item.baseId)?.motif ?? itemName(item));
-    const complete = SETS.find((set) => set.slots.every((slot) => equipped[slot]?.setId === set.id));
+    const complete = SETS.find((set) => !set.vault && set.slots.every((slot) => equipped[slot]?.setId === set.id));
     setText(this.dollCaption, complete ? `${complete.name} set complete · ${motifs.join(' · ')}` : motifs.join(' · '));
   }
 
-  private renderLoadout(equipped: Partial<Record<Slot, Item>>, fmt: (v: Parameters<typeof formatNumber>[0]) => string): void {
+  private renderLoadout(
+    equipped: Partial<Record<Slot, Item>>,
+    slotLooks: Partial<Record<Slot, string>>,
+    vaultLooks: string[],
+    fmt: (v: Parameters<typeof formatNumber>[0]) => string,
+  ): void {
+    const owned = new Set(vaultLooks);
     this.loadout.replaceChildren(
       ...SLOTS.map((slot) => {
         const item = equipped[slot];
+        const cosmeticId = slotLooks[slot];
+        const displayId = cosmeticId ?? item?.baseId;
+        const options = vaultLooksForSlot(slot).filter((p) => owned.has(p.id));
+        const cosmeticSelect =
+          options.length > 0
+            ? h(
+                'select',
+                {
+                  class: 'slot-cosmetic',
+                  'data-slot-look': slot,
+                  'aria-label': `${SLOT_INFO[slot].label} cosmetic`,
+                  'data-testid': `slot-look-${slot}`,
+                },
+                [
+                  h('option', { value: '' }, ['No cosmetic']),
+                  ...options.map((p) => h('option', { value: p.id, ...(cosmeticId === p.id ? { selected: '' } : {}) }, [p.name])),
+                ],
+              )
+            : h('span', { class: 'slot-cosmetic-hint' }, ['Vault cosmetics unlock looks for this slot.']);
+
         if (!item) {
           return h('div', { class: 'slot slot--empty', 'data-slot': slot }, [
             h('span', { class: 'slot-label' }, [SLOT_INFO[slot].label]),
             h('span', { class: 'slot-empty' }, ['Empty']),
+            cosmeticSelect,
           ]);
         }
         const rarity = RARITIES[item.rarity];
-        const look = getGearLook(item.baseId);
-        return h('button', { type: 'button', class: 'slot', 'data-slot': slot, 'data-action': 'unequip', style: `--rarity: ${rarity.color}`, title: 'Unequip' }, [
+        const look = getGearLook(displayId ?? item.baseId);
+        return h('div', { class: 'slot', 'data-slot': slot, style: `--rarity: ${rarity.color}` }, [
           h('span', { class: 'slot-label' }, [SLOT_INFO[slot].label]),
-          h('div', { class: 'slot-body' }, [
-            gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--worn', rarityColor: rarity.color, rarity: item.rarity }),
+          h('button', { type: 'button', class: 'slot-body', 'data-action': 'unequip', 'data-slot': slot, title: 'Unequip' }, [
+            gearThumb(displayId ?? item.baseId, item.slot, { className: 'gear-thumb gear-thumb--worn', rarityColor: rarity.color, rarity: item.rarity }),
             h('div', { class: 'slot-copy' }, [
               h('span', { class: 'slot-name' }, [itemName(item)]),
               h('span', { class: 'slot-stat' }, [look?.motif ?? describeStat(item.primary)]),
               h('span', { class: 'slot-value' }, [`Sells for ${fmt(sellValue(item))}`]),
             ]),
           ]),
+          cosmeticSelect,
         ]);
       }),
     );
   }
 
   private renderSets(equipped: Partial<Record<Slot, Item>>): void {
-    const complete = SETS.filter((set) => set.slots.every((slot) => equipped[slot]?.setId === set.id)).length;
-    setText(this.setsSummary, `Set bonuses · ${complete} of ${SETS.length} complete`);
+    const combatSets = SETS.filter((set) => !set.vault);
+    const complete = combatSets.filter((set) => set.slots.every((slot) => equipped[slot]?.setId === set.id)).length;
+    setText(this.setsSummary, `Set bonuses · ${complete} of ${combatSets.length} complete`);
     this.sets.replaceChildren(
-      ...SETS.map((set) => {
+      ...combatSets.map((set) => {
         const worn = set.slots.filter((slot) => equipped[slot]?.setId === set.id).length;
         const done = worn === set.slots.length;
         return h('li', { class: done ? 'set set--complete' : 'set' }, [
           h('div', { class: 'set-head' }, [
             h('span', { class: 'set-name' }, [set.name]),
-            set.vault
-              ? h(
-                  'span',
-                  { class: 'set-badge' },
-                  [set.vaultRarity ? RARITIES[RARITY_INDEX.get(set.vaultRarity)!]?.label ?? 'Vault' : 'Vault'],
-                )
-              : '',
             h('span', { class: 'set-count' }, [`${worn}/${set.slots.length}`]),
           ]),
           h('p', { class: 'set-lore' }, [set.lore]),
@@ -402,7 +445,9 @@ export class EquipmentPanel {
             h('p', { class: 'item-compare' }, [compare]),
           ]),
           h('div', { class: 'item-actions' }, [
-            h('button', { type: 'button', class: 'mini-btn', 'data-action': 'equip', 'data-uid': String(item.uid), 'data-testid': `equip-${item.uid}` }, ['Equip']),
+            h('button', { type: 'button', class: 'mini-btn', 'data-action': 'equip', 'data-uid': String(item.uid), 'data-testid': `equip-${item.uid}` }, [
+              getItemBase(item.baseId)?.lootbox ? 'Unlock look' : 'Equip',
+            ]),
             h('button', { type: 'button', class: 'mini-btn', 'data-action': 'sell', 'data-uid': String(item.uid), ...(item.locked ? { disabled: '' } : {}) }, [`Sell ${fmt(sellValue(item))}`]),
             h('button', { type: 'button', class: 'mini-btn', 'data-action': 'lock', 'data-uid': String(item.uid) }, [item.locked ? 'Unlock' : 'Lock']),
           ]),
