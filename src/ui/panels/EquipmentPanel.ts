@@ -429,24 +429,27 @@ export class EquipmentPanel {
           }
         }
         const fx = rarityFx(item.rarity);
+        const cosmetic = !!base?.lootbox;
         return h('li', { class: `item item--${fx.className}`, style: `--rarity: ${rarity.color}; --fx-glow: ${fx.glow}`, 'data-testid': `item-${item.uid}` }, [
           gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--inventory', rarityColor: rarity.color, rarity: item.rarity }),
           h('div', { class: 'item-main' }, [
             h('div', { class: 'item-head' }, [
               h('span', { class: 'item-name' }, [itemName(item)]),
-              h('span', { class: 'item-rarity' }, [rarity.label]),
+              h('span', { class: 'item-rarity' }, [cosmetic ? `${rarity.label} · Cosmetic` : rarity.label]),
               item.locked ? h('span', { class: 'item-lock' }, ['Locked']) : '',
             ]),
             h('p', { class: 'item-lore' }, [look ? `${look.motif}. ${base?.lore ?? ''}` : (base?.lore ?? '')]),
             h('p', { class: 'item-stats' }, [
-              h('span', {}, [describeStat(item.primary)]),
-              ...item.secondaries.map((s) => h('span', { class: 'item-secondary' }, [describeStat(s)])),
+              cosmetic
+                ? h('span', {}, ['Cosmetic only — no combat stats. Unlock the look, then wear it on this slot.'])
+                : h('span', {}, [describeStat(item.primary)]),
+              ...(cosmetic ? [] : item.secondaries.map((s) => h('span', { class: 'item-secondary' }, [describeStat(s)]))),
             ]),
-            h('p', { class: 'item-compare' }, [compare]),
+            h('p', { class: 'item-compare' }, [cosmetic ? 'Vault looks never grant power.' : compare]),
           ]),
           h('div', { class: 'item-actions' }, [
             h('button', { type: 'button', class: 'mini-btn', 'data-action': 'equip', 'data-uid': String(item.uid), 'data-testid': `equip-${item.uid}` }, [
-              getItemBase(item.baseId)?.lootbox ? 'Unlock look' : 'Equip',
+              cosmetic ? 'Unlock look' : 'Equip',
             ]),
             h('button', { type: 'button', class: 'mini-btn', 'data-action': 'sell', 'data-uid': String(item.uid), ...(item.locked ? { disabled: '' } : {}) }, [`Sell ${fmt(sellValue(item))}`]),
             h('button', { type: 'button', class: 'mini-btn', 'data-action': 'lock', 'data-uid': String(item.uid) }, [item.locked ? 'Unlock' : 'Lock']),

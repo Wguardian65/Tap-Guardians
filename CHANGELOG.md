@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.55.1] — 2026-12-07 — Strip leftover Vault gear stats
+
+### Fixed
+
+- Any Relic Vault pieces still in the pack or worn are converted to cosmetic looks on load (save v18) and never grant combat stats.
+- Equipment list labels Vault leftovers as cosmetic-only.
+
 ## [0.55.0] — 2026-12-07 — Balance, companions buy modes, Vault cosmetics
 
 ### Added

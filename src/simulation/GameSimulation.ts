@@ -12,6 +12,7 @@ import { getCharacter } from '../content/characters';
 import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
 import { getVaultPack, rollVaultPiece, type VaultSpinCount } from '../content/vaultCatalog';
+import { sanitizeVaultCosmetics } from '../persistence/saveFormat';
 import { activeSeason } from '../content/seasons';
 import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, type TowerBossAbility, type TowerMode } from '../content/tower';
 import { getMonsterDef } from '../content/monsters';
@@ -206,6 +207,7 @@ export class GameSimulation {
   constructor(options: { state?: GameState; cfg?: BalanceConfig; rng?: Rng; now?: () => number } = {}) {
     this.cfg = options.cfg ?? BALANCE;
     this.state = options.state ?? createInitialState();
+    sanitizeVaultCosmetics(this.state);
     this.clock = options.now ?? Date.now;
     this.rng = options.rng ?? createRng((this.clock() ^ 0x9e3779b9) >>> 0);
     this.limiter = new TapLimiter(this.cfg.input.maxTapsPerSecond);

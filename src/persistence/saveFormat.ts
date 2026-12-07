@@ -34,7 +34,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 17;
+export const SAVE_VERSION = 18;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -444,7 +444,39 @@ export const MIGRATIONS: Record<number, Migration> = {
       },
     };
   },
+  /** Re-strip any Vault gear that still lingered after the cosmetics-only change. */
+  17: (data) => MIGRATIONS[16]!(data),
 };
+
+/**
+ * Always convert leftover Vault / lootbox gear into cosmetic looks and strip combat power.
+ * Safe to run on every load so older browser sessions cannot keep pay-to-win Vault stats.
+ */
+export function sanitizeVaultCosmetics(state: GameState): void {
+  const looks = new Set(state.cosmetics.vaultLooks ?? []);
+  const take = (item: Item | undefined | null): boolean => {
+    if (!item) return false;
+    const base = getItemBase(item.baseId);
+    if (!base?.lootbox) return false;
+    looks.add(base.id);
+    return true;
+  };
+  state.inventory = state.inventory.filter((item) => !take(item));
+  for (const slot of SLOTS) {
+    if (take(state.equipped[slot] ?? null)) delete state.equipped[slot];
+  }
+  if (looks.size > 0) state.cosmetics.vaultLooks = [...looks];
+  else delete state.cosmetics.vaultLooks;
+  if (state.cosmetics.slotLooks) {
+    for (const slot of SLOTS) {
+      const id = state.cosmetics.slotLooks[slot];
+      if (!id) continue;
+      const base = getItemBase(id);
+      if (!base?.lootbox || base.slot !== slot || !looks.has(id)) delete state.cosmetics.slotLooks[slot];
+    }
+    if (Object.keys(state.cosmetics.slotLooks).length === 0) delete state.cosmetics.slotLooks;
+  }
+}
 
 /** Crystals paid back for each egg that was still unhatched when familiars were removed. */
 const EGG_REFUND_CRYSTALS = 5;
@@ -854,5 +886,6 @@ export function decodeSave(
   state.createdAt = finite(data.createdAt, 'createdAt');
   const uids = [...state.inventory, ...Object.values(state.equipped)].map((i) => i?.uid ?? 0);
   state.nextItemUid = Math.max(int(data.nextItemUid, 'nextItemUid', 1), ...uids.map((u) => u + 1));
+  sanitizeVaultCosmetics(state);
   return state;
 }
