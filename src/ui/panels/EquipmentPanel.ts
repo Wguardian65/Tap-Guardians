@@ -502,7 +502,7 @@ export class EquipmentPanel {
       return b.uid - a.uid;
     });
 
-    this.inventoryHead.textContent = `${collection.length} owned · ${inventory.length} of ${cap} pack slots free for new drops. Locked items are never sold.`;
+    this.inventoryHead.textContent = `${collection.length} owned · ${inventory.length} of ${cap} pack slots used. Locked items are never sold.`;
 
     if (rows.length === 0) {
       this.inventory.replaceChildren(

@@ -2,6 +2,12 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.56.3] — 2026-12-07 — Equipment collection copy
+
+### Fixed
+
+- Collection line says pack slots *used*, not “free”.
+
 ## [0.56.2] — 2026-12-07 — Wearable gear on the Guardian
 
 ### Fixed

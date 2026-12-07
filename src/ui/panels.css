@@ -2307,6 +2307,10 @@
   gap: 0.45em;
 }
 
+.screen .item-list .empty-note {
+  grid-column: 1 / -1;
+}
+
 .screen .loadout {
   grid-template-columns: repeat(auto-fill, minmax(10em, 1fr));
 }
