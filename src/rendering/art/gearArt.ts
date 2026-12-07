@@ -17,42 +17,11 @@ export function gearTextureKey(baseId: string): string {
   return `gear:${baseId}`;
 }
 
-/** Body-worn gear uses a separate key so inventory HD icons are never stretched onto the doll. */
-export function wearableGearTextureKey(baseId: string): string {
-  return `gear-wear:${baseId}`;
-}
-
-/** Every gear texture the Guardian and Equipment doll may need (inventory + wearable). */
+/** Every gear texture the Guardian and Equipment doll may need (painted HD + procedural leftovers). */
 export function allGearTextures(): TextureDef[] {
-  const ids = Object.keys(GEAR_LOOKS);
-  const out: TextureDef[] = [];
-  for (const id of ids) {
-    const inv = gearTexture(id);
-    if (inv) out.push(inv);
-    const wear = wearableGearTexture(id);
-    if (wear) out.push(wear);
-  }
-  return out;
-}
-
-/**
- * Procedural textures sized for wearing on the Guardian.
- * Inventory HD product shots stay on `gear:` keys and are not used for body attach.
- */
-export function wearableGearTexture(baseId: string): TextureDef | null {
-  const look = getGearLook(baseId);
-  if (!look || look.slot === 'attackEffect') return null;
-  const key = wearableGearTextureKey(baseId);
-  switch (look.slot) {
-    case 'weapon':
-      return { key, w: WEAPON_TEX_W, h: WEAPON_TEX_H, draw: (ctx) => drawWeapon(ctx, look), polish: polishFor(look) };
-    case 'helmet':
-      return { key, w: HELM_TEX_W, h: HELM_TEX_H, draw: (ctx) => drawHelm(ctx, look), polish: polishFor(look) };
-    case 'armor':
-      return { key, w: ARMOR_TEX_W, h: ARMOR_TEX_H, draw: (ctx) => drawArmor(ctx, look), polish: polishFor(look) };
-    case 'aura':
-      return { key, w: AURA_TEX_W, h: AURA_TEX_H, draw: (ctx) => drawAura(ctx, look) };
-  }
+  return Object.keys(GEAR_LOOKS)
+    .map((id) => gearTexture(id))
+    .filter((t): t is TextureDef => !!t);
 }
 
 export function gearTexture(baseId: string): TextureDef | null {

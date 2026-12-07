@@ -2,6 +2,14 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.56.4] — 2026-12-07 — Restore worn HD gear art
+
+### Fixed
+
+- Equipped gear uses the painted HD inventory art again (procedural wear stubs removed).
+- Set pieces swap to dressed Guardian paintings so armor/helm/weapon look worn; other pieces
+  attach to head / chest / weapon-hand sockets at body scale instead of giant floating icons.
+
 ## [0.56.3] — 2026-12-07 — Equipment collection copy
 
 ### Fixed

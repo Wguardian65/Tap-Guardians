@@ -1,7 +1,8 @@
 import { getItemBase } from '../../content/equipment';
 import type { Item } from '../../simulation/state';
 import type { RigBlueprint, PartSpec } from '../rig/types';
-import { allGearTextures, wearableGearTextureKey } from './gearArt';
+import { allGearTextures, gearTextureKey } from './gearArt';
+import { GEAR_HD_SIZE } from './gearHd';
 
 /** Minimal scene surface so unit tests never pull Phaser into Node. */
 type LoadScene = {
@@ -61,13 +62,26 @@ export const BODY_FRAMES: Record<GuardianBodyId, { x: number; y: number; w: numb
   'ancient-unarmed': { x: 87, y: 6, w: 337, h: 500 },
 };
 
-/** Armor baseId → dressed kit (armed/unarmed chosen from the weapon slot). */
+/** Armor baseId → dressed kit (armed/unarmed chosen from the weapon / helm slots). */
 const ARMOR_KIT: Record<string, Exclude<GuardianKitId, 'plain'>> = {
   'dawn-plate': 'dawn',
   'moon-mantle': 'moon',
   'ember-cuirass': 'ember',
   'watch-mail': 'watch',
   'ancient-plate': 'ancient',
+};
+
+/** Set id → dressed kit for partial set wear (helm / weapon alone still looks geared). */
+const SET_KIT: Record<string, Exclude<GuardianKitId, 'plain'>> = {
+  dawnforged: 'dawn',
+  moonwoven: 'moon',
+  emberlord: 'ember',
+};
+
+const KIT_SET: Partial<Record<Exclude<GuardianKitId, 'plain'>, string>> = {
+  dawn: 'dawnforged',
+  moon: 'moonwoven',
+  ember: 'emberlord',
 };
 
 const BODY_IDS: GuardianBodyId[] = [
@@ -88,33 +102,82 @@ const dollImages = new Map<GuardianBodyId, HTMLImageElement>();
 const dollReady = new Set<GuardianBodyId>();
 const dollWaiters: Array<() => void> = [];
 
+function itemSetId(item: Item | null | undefined): string | null {
+  if (!item) return null;
+  return getItemBase(item.baseId)?.setId ?? item.setId ?? null;
+}
+
+function kitFromItem(item: Item | null | undefined): Exclude<GuardianKitId, 'plain'> | null {
+  const setId = itemSetId(item);
+  return setId ? (SET_KIT[setId] ?? null) : null;
+}
+
 function withWeaponVariant(kit: Exclude<GuardianKitId, 'plain'>, loadout: GuardianHdLoadout): GuardianBodyId {
-  // Armed paintings bake a weapon in; use the unarmed twin when the weapon slot is empty
-  // or when the worn weapon is not from the same set (so it can overlay instead).
-  if (!loadout.weapon) return `${kit}-unarmed` as GuardianBodyId;
-  const armorSet = loadout.armor ? getItemBase(loadout.armor.baseId)?.setId ?? loadout.armor.setId : null;
-  const weaponSet = getItemBase(loadout.weapon.baseId)?.setId ?? loadout.weapon.setId;
-  if (armorSet && weaponSet === armorSet) return kit;
+  // Armed paintings bake matching helm + weapon. Prefer them whenever the worn helm or
+  // weapon belongs to this kit so set pieces read as worn instead of floating stickers.
+  const kitSet = KIT_SET[kit];
+  if (!kitSet) {
+    // Watch / Ancient have no set ids — keep the unarmed twin and overlay the real weapon art.
+    return `${kit}-unarmed` as GuardianBodyId;
+  }
+  const weaponMatches = itemSetId(loadout.weapon) === kitSet;
+  const helmMatches = itemSetId(loadout.helmet) === kitSet;
+  if (weaponMatches || helmMatches) return kit;
   return `${kit}-unarmed` as GuardianBodyId;
 }
 
 export function guardianBodyForLoadout(loadout: GuardianHdLoadout): GuardianBodyId {
-  // Vault cosmetics force plain clothes so wearable overlays can show the chosen look.
+  // Vault cosmetics force plain clothes so sheet overlays can show the chosen look.
   if (loadout.forcePlain) return 'plain';
   const armorId = loadout.armor?.baseId;
   if (armorId && ARMOR_KIT[armorId]) return withWeaponVariant(ARMOR_KIT[armorId], loadout);
+  // Partial sets: a matching helm or weapon still swaps to the dressed painting.
+  for (const item of [loadout.helmet, loadout.weapon]) {
+    const kit = kitFromItem(item);
+    if (kit) return withWeaponVariant(kit, loadout);
+  }
   return 'plain';
 }
 
 /**
- * Wearable attachment points on the painted plain body (world units, feet at origin).
- * Uses procedural gear textures (not inventory HD icons), sized to sit on head / chest / hand.
+ * Attachment points for painted HD gear sheets (`gear:${id}` from preload).
+ * imgScale is world-units-per-texture-pixel so 256–512px icons sit on the ~250px body
+ * instead of covering half the figure.
  */
 export const GEAR_ATTACH = {
-  armor: { x: 1, y: -GUARDIAN_HD_HEIGHT * 0.56, ox: 0.5, oy: 0.42, imgScale: 0.48 },
-  helmet: { x: 7, y: -GUARDIAN_HD_HEIGHT * 0.88, ox: 0.5, oy: 0.82, imgScale: 0.34 },
-  weapon: { x: 40, y: -GUARDIAN_HD_HEIGHT * 0.32, ox: 0.5, oy: 0.9, imgScale: 0.5, rotation: -0.2 },
-  aura: { x: 0, y: -GUARDIAN_HD_HEIGHT * 0.55, ox: 0.5, oy: 0.5, imgScale: 0.42 },
+  armor: {
+    parent: 'torso' as const,
+    x: 2,
+    y: -GUARDIAN_HD_HEIGHT * 0.62,
+    ox: 0.5,
+    oy: 0.38,
+    imgScale: 88 / GEAR_HD_SIZE.armor.h,
+  },
+  helmet: {
+    parent: 'head' as const,
+    x: 4,
+    y: 8,
+    ox: 0.54,
+    oy: 0.56,
+    imgScale: 46 / GEAR_HD_SIZE.helmet.h,
+  },
+  weapon: {
+    parent: 'armFront' as const,
+    x: 8,
+    y: 50,
+    ox: 0.5,
+    oy: 0.9,
+    imgScale: 138 / GEAR_HD_SIZE.weapon.h,
+    rotation: -0.16,
+  },
+  aura: {
+    parent: null,
+    x: 0,
+    y: -GUARDIAN_HD_HEIGHT * 0.52,
+    ox: 0.5,
+    oy: 0.5,
+    imgScale: 148 / GEAR_HD_SIZE.aura.h,
+  },
 } as const;
 
 export function guardianHdUrl(body: GuardianBodyId = 'plain', ext: 'png' | 'webp' = 'webp'): string {
@@ -191,25 +254,25 @@ export function guardianHdReady(scene: LoadScene): boolean {
 
 /**
  * Painted Guardian body with invisible arm/head pivots so attack poses still work.
- * Matching set armor swaps to a dressed painting; otherwise HD gear overlays sit on
- * the plain body at torso-relative anchors so the pieces read as worn.
+ * Matching set kits swap to dressed paintings (gear baked in). Everything else layers
+ * the real HD inventory art on head / chest / weapon-hand sockets at body scale.
  */
 export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBlueprint {
   const body = guardianBodyForLoadout(loadout);
   const atlas = guardianAtlasKey(body);
-  const kitBody = body !== 'plain';
-  // Kit paintings bake matching gear. Overlay wearable procedural art on plain clothes,
-  // and still overlay a mismatched weapon onto an unarmed kit body.
-  const overlayArmor = !kitBody && !!loadout.armor;
-  const overlayHelm = !kitBody && !!loadout.helmet;
-  const overlayWeapon =
-    (!!loadout.weapon && !kitBody) ||
-    (!!loadout.weapon && typeof body === 'string' && body.endsWith('-unarmed'));
+  const armedKit = body !== 'plain' && !body.endsWith('-unarmed');
+  const unarmedKit = body.endsWith('-unarmed');
 
-  const auraTex = loadout.aura ? wearableGearTextureKey(loadout.aura.baseId) : null;
-  const armorTex = overlayArmor && loadout.armor ? wearableGearTextureKey(loadout.armor.baseId) : null;
-  const helmTex = overlayHelm && loadout.helmet ? wearableGearTextureKey(loadout.helmet.baseId) : null;
-  const weaponTex = overlayWeapon && loadout.weapon ? wearableGearTextureKey(loadout.weapon.baseId) : null;
+  // Armed kit paintings already include matching helm + weapon. Overlay HD sheets for
+  // plain clothes, unarmed kits (mismatched weapon / non-kit armor), and auras always.
+  const overlayArmor = body === 'plain' && !!loadout.armor && !ARMOR_KIT[loadout.armor.baseId];
+  const overlayHelm = !!loadout.helmet && !armedKit;
+  const overlayWeapon = !!loadout.weapon && (body === 'plain' || unarmedKit);
+
+  const auraTex = loadout.aura ? gearTextureKey(loadout.aura.baseId) : null;
+  const armorTex = overlayArmor && loadout.armor ? gearTextureKey(loadout.armor.baseId) : null;
+  const helmTex = overlayHelm && loadout.helmet ? gearTextureKey(loadout.helmet.baseId) : null;
+  const weaponTex = overlayWeapon && loadout.weapon ? gearTextureKey(loadout.weapon.baseId) : null;
 
   const parts: PartSpec[] = [];
 
@@ -225,7 +288,7 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
       y: attach.y,
       ox: attach.ox,
       oy: attach.oy,
-      imgScale: attach.imgScale + glowBoost * 0.06,
+      imgScale: attach.imgScale + glowBoost * 0.05,
       blend: 'add',
       alpha: 0.72 + glowBoost * 0.22,
       noFlash: true,
@@ -262,7 +325,7 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     idle: { alpha: 0.04, alphaSpeed: 1.4 },
   });
 
-  // Invisible sockets kept for attack poses / trails.
+  // Invisible sockets kept for attack poses / trails / gear anchors.
   parts.push(
     { name: 'cape', tex: null, x: 0, y: -GUARDIAN_HD_HEIGHT * 0.7 },
     { name: 'legBack', tex: null, x: -10, y: -GUARDIAN_HD_HEIGHT * 0.28 },
@@ -278,13 +341,12 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     { name: 'armFront', tex: null, x: 36, y: -GUARDIAN_HD_HEIGHT * 0.38, rotation: -0.12 },
   );
 
-  // Gear overlays on the painted torso so HD sheets sit on head / chest / weapon hand.
   if (armorTex) {
     const attach = GEAR_ATTACH.armor;
     parts.push({
       name: 'armor',
       tex: armorTex,
-      parent: 'torso',
+      parent: attach.parent,
       x: attach.x,
       y: attach.y,
       ox: attach.ox,
@@ -298,7 +360,7 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     parts.push({
       name: 'helmet',
       tex: helmTex,
-      parent: 'torso',
+      parent: attach.parent,
       x: attach.x,
       y: attach.y,
       ox: attach.ox,
@@ -312,7 +374,7 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     parts.push({
       name: 'weapon',
       tex: weaponTex,
-      parent: 'torso',
+      parent: attach.parent,
       x: attach.x,
       y: attach.y,
       ox: attach.ox,
@@ -321,6 +383,9 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
       rotation: attach.rotation,
     });
   }
+
+  const tipX = 36 + GEAR_ATTACH.weapon.x;
+  const tipY = -GUARDIAN_HD_HEIGHT * 0.38 + GEAR_ATTACH.weapon.y - GEAR_HD_SIZE.weapon.h * GEAR_ATTACH.weapon.imgScale * 0.7;
 
   return {
     textures: [...allGearTextures()],
@@ -332,7 +397,7 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     radius: { x: 48, y: GUARDIAN_HD_HEIGHT * 0.34 },
     anchors: {
       muzzle: { x: 0, y: -GUARDIAN_HD_HEIGHT * 0.55 },
-      tip: { x: GEAR_ATTACH.weapon.x, y: -GUARDIAN_HD_HEIGHT * 0.72 },
+      tip: { x: tipX, y: tipY },
       glows: [
         { x: -8, y: -GUARDIAN_HD_HEIGHT * 0.9, r: 10, color: '#6ff3ff', speed: 1.6, a: 0.35 },
         { x: 10, y: -GUARDIAN_HD_HEIGHT * 0.9, r: 10, color: '#6ff3ff', speed: 1.6, a: 0.35 },

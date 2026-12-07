@@ -73,31 +73,37 @@ describe('gear looks', () => {
     expect(full.parts.find((p) => p.name === 'weapon')).toBeUndefined();
     expect(full.parts.find((p) => p.name === 'helmet')).toBeUndefined();
     expect(full.parts.find((p) => p.name === 'armor')).toBeUndefined();
-    expect(full.parts.find((p) => p.name === 'halo')?.tex).toBe('gear-wear:ember-aura');
+    expect(full.parts.find((p) => p.name === 'halo')?.tex).toBe('gear:ember-aura');
 
     // Armor alone uses the unarmed twin so an empty weapon slot does not show a phantom blade.
     const armorOnly = guardianBlueprint({ armor: fakeItem('dawn-plate', 'armor') });
     expect(armorOnly.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:dawn-unarmed');
 
-    // Kit armor with a foreign weapon keeps the dressed body unarmed and overlays the blade.
+    // Kit armor with a foreign weapon keeps the dressed body unarmed and overlays the HD blade.
     const mixedWeapon = guardianBlueprint({
       armor: fakeItem('dawn-plate', 'armor'),
       weapon: fakeItem('greatsword', 'weapon'),
     });
     expect(mixedWeapon.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:dawn-unarmed');
-    expect(mixedWeapon.parts.find((p) => p.name === 'weapon')?.tex).toBe('gear-wear:greatsword');
-    expect(mixedWeapon.parts.find((p) => p.name === 'weapon')?.parent).toBe('torso');
+    expect(mixedWeapon.parts.find((p) => p.name === 'weapon')?.tex).toBe('gear:greatsword');
+    expect(mixedWeapon.parts.find((p) => p.name === 'weapon')?.parent).toBe('armFront');
 
-    // Non-kit gear wears procedural overlays on plain clothes (not inventory HD icons).
+    // Matching helm alone still swaps to the dressed armed painting (helm is baked in).
+    const helmOnly = guardianBlueprint({ helmet: fakeItem('dawn-helm', 'helmet') });
+    expect(helmOnly.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:dawn');
+    expect(helmOnly.parts.find((p) => p.name === 'helmet')).toBeUndefined();
+
+    // Non-kit gear wears the painted HD inventory art on plain clothes.
     const plainLoad = guardianBlueprint({
       helmet: fakeItem('iron-helm', 'helmet'),
       weapon: fakeItem('greatsword', 'weapon'),
       armor: fakeItem('ossuary-plate', 'armor'),
     });
     expect(plainLoad.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:plain');
-    expect(plainLoad.parts.find((p) => p.name === 'helmet')?.tex).toBe('gear-wear:iron-helm');
-    expect(plainLoad.parts.find((p) => p.name === 'weapon')?.tex).toBe('gear-wear:greatsword');
-    expect(plainLoad.parts.find((p) => p.name === 'armor')?.tex).toBe('gear-wear:ossuary-plate');
+    expect(plainLoad.parts.find((p) => p.name === 'helmet')?.tex).toBe('gear:iron-helm');
+    expect(plainLoad.parts.find((p) => p.name === 'helmet')?.parent).toBe('head');
+    expect(plainLoad.parts.find((p) => p.name === 'weapon')?.tex).toBe('gear:greatsword');
+    expect(plainLoad.parts.find((p) => p.name === 'armor')?.tex).toBe('gear:ossuary-plate');
 
     expect(loadoutAttackStyle({ weapon: fakeItem('war-glaive', 'weapon') })).toBe('spear');
     expect(loadoutTrailColor({ attackEffect: fakeItem('void-rift', 'attackEffect') })).toBe(getGearLook('void-rift')!.accent);
