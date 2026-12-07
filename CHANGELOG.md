@@ -2,6 +2,12 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.56.1] — 2026-12-07 — Centre plain Guardian canvas art
+
+### Fixed
+
+- Plain Guardian doll / HUD portrait used the wrong atlas crop (`x: 6` instead of `x: 99`), so only the left half of the body showed. Canvas crops now match the HD atlas JSON.
+
 ## [0.56.0] — 2026-12-07 — Companion buy modes + Equipment dresser
 
 ### Added

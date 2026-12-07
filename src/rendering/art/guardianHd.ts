@@ -42,9 +42,13 @@ export const GUARDIAN_HD_IMG_SCALE = 0.5;
 export const GUARDIAN_HD_HEIGHT = 250;
 export const GUARDIAN_HD_WIDTH = 156;
 
-/** Per-body atlas crop (matches guardian-*.json). */
-const BODY_FRAMES: Record<GuardianBodyId, { x: number; y: number; w: number; h: number }> = {
-  plain: { x: 6, y: 6, w: 313, h: 500 },
+/**
+ * Per-body atlas crop for the canvas doll / HUD portrait.
+ * Must match `body.frame` in `public/assets/guardian/hd/guardian-*.json`.
+ * (Phaser battle actors already read those JSON atlases directly.)
+ */
+export const BODY_FRAMES: Record<GuardianBodyId, { x: number; y: number; w: number; h: number }> = {
+  plain: { x: 99, y: 6, w: 313, h: 500 },
   dawn: { x: 6, y: 6, w: 299, h: 500 },
   moon: { x: 6, y: 6, w: 311, h: 500 },
   ember: { x: 6, y: 6, w: 309, h: 500 },

@@ -548,10 +548,11 @@ export function drawGuardianPortrait(ctx: Ctx, size: number, loadout: GuardianLo
 
   // Match drawGuardianDoll canvas-fit placement so the face stays centred in the HUD tile.
   const layout = dollLayout(dollSize, dollSize, dollSize);
-  const headY = layout.feetY - layout.bodyH * 0.82;
-  const crop = layout.bodyH * 0.48;
+  // Face sits high on the painted body; keep shoulders in frame without drifting sideways.
+  const headY = layout.feetY - layout.bodyH * 0.86;
+  const crop = layout.bodyH * 0.5;
   const sx = Math.max(0, Math.min(dollSize - crop, layout.cx - crop * 0.5));
-  const sy = Math.max(0, Math.min(dollSize - crop, headY - crop * 0.28));
+  const sy = Math.max(0, Math.min(dollSize - crop, headY - crop * 0.22));
 
   ctx.save();
   ctx.clearRect(0, 0, size, size);
