@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.56.0] — 2026-12-07 — Companion buy modes + Equipment dresser
+
+### Added
+
+- Companions tab has its own ×1 / ×5 / ×100 / Max upgrade amount control (shared with the Guardian).
+- Equipment dresser: slot pins around a larger paper-doll Guardian, selected-slot detail, and a full collection list that includes worn gear.
+
+### Fixed
+
+- Guardian portrait and Equipment doll stay framed inside their panels (tighter fit, more headroom).
+- Equipment collection shows every owned piece, including what is currently worn on the Guardian.
+
 ## [0.55.2] — 2026-12-07 — Vault images and phone scroll
 
 ### Fixed

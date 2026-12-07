@@ -105,8 +105,9 @@ tamper-proof. Saves happen on purchases, stage changes, boss results and setting
   motion on top through per-part offsets and springs, so rapid taps never accumulate drift.
 - **Guardian paper doll.** The player has one Guardian. Unequipped they wear plain clothes from
   `guardianArt.ts`; each equipped item swaps in a gear texture from `gearArt.ts` / `gearLooks.ts`.
-  The same loadout drives the battlefield actor and the Equipment panel doll. Attack style follows
-  the weapon; slash colour follows attack-effect gear (cosmetics can still override).
+  The same loadout drives the battlefield actor and the Equipment dresser (slot pins around a
+  centred doll, selected-slot detail, full owned collection including worn pieces). Attack style
+  follows the weapon; slash colour follows attack-effect gear (cosmetics can still override).
 - **Bendable painted figures.** A painted companion is one image drawn as a vertical
   Phaser `Rope` (`Rig` part flag `bend`). `rig.idleBend` (sway, ripple, breathing) and `rig.bend`
   (lean, whip, stretch from the actor) offset each strip row along the body, and

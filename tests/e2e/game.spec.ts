@@ -124,8 +124,8 @@ test.describe('progression', () => {
 
     await page.getByTestId('buy-mode-max').click();
     await expect(page.getByTestId('buy-mode-max')).toHaveAttribute('aria-checked', 'true');
-    await page.getByTestId('buy-mode-10').click();
-    await expect(page.getByTestId('buy-guardian')).toContainText('+10');
+    await page.getByTestId('buy-mode-5').click();
+    await expect(page.getByTestId('buy-guardian')).toContainText('+5');
   });
 
   test('boss: retreat returns to farming, challenge again, victory advances the stage', async ({ page }) => {

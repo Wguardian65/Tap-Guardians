@@ -1,6 +1,7 @@
 import { COMPANIONS, companionPortraitUrl, type CompanionDef } from '../../content/companions';
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
+import { BUY_MODES, type BuyMode } from '../../economy/formulas';
 import type { GameController } from '../../game/GameController';
 import { canRecruit, companionPassive, companionRecruitCost, MAX_SHOWN_COMPANIONS, milestonesReached, quoteCompanionPurchase, shownCompanions } from '../../systems/companions';
 import { h, setClass, setText, type El } from '../dom';
@@ -25,11 +26,29 @@ export class CompanionsPanel {
   readonly el: El;
   private cards = new Map<string, CardRefs>();
   private summary: El;
+  private buyModes: El;
   private controller: GameController;
 
   constructor(controller: GameController) {
     this.controller = controller;
     this.summary = h('p', { class: 'panel-intro', 'data-testid': 'companion-summary' });
+    this.buyModes = h('div', { class: 'segmented companion-buy-modes', role: 'radiogroup', 'aria-label': 'Companion upgrade amount', 'data-testid': 'companion-buy-modes' });
+    for (const mode of BUY_MODES) {
+      this.buyModes.append(
+        h('button', { type: 'button', role: 'radio', 'data-mode': String(mode), 'data-testid': `companion-buy-mode-${mode}` }, [
+          mode === 'max' ? 'MAX' : `×${mode}`,
+        ]),
+      );
+    }
+    this.buyModes.addEventListener('click', (e) => {
+      const btn = (e.target as El).closest<HTMLButtonElement>('button[data-mode]');
+      if (!btn) return;
+      const raw = btn.dataset.mode!;
+      this.controller.setBuyMode((raw === 'max' ? 'max' : Number(raw)) as BuyMode);
+      this.controller.audio.play('ui');
+      this.update();
+    });
+
     const list = h('div', { class: 'companion-list' });
     for (const def of COMPANIONS) {
       const card = this.buildCard(def);
@@ -51,6 +70,10 @@ export class CompanionsPanel {
     });
     this.el = h('div', { class: 'companions-panel', 'data-testid': 'companions-panel' }, [
       this.summary,
+      h('div', { class: 'companion-toolbar' }, [
+        h('span', { class: 'companion-toolbar-label' }, ['Upgrade amount']),
+        this.buyModes,
+      ]),
       list,
     ]);
   }
@@ -109,8 +132,12 @@ export class CompanionsPanel {
     const shownIds = new Set(shown.map((d) => d.id));
     setText(
       this.summary,
-      `${recruitedCount} of ${COMPANIONS.length} recruited. Each companion strikes on its own, seen or not. ${shown.length} of ${MAX_SHOWN_COMPANIONS} are on the battlefield; use On the field to pick who. Companion upgrades use the same ×1 / ×5 / ×100 / Max amount as the Guardian.`,
+      `${recruitedCount} of ${COMPANIONS.length} recruited. Each companion strikes on its own, seen or not. ${shown.length} of ${MAX_SHOWN_COMPANIONS} are on the battlefield; use On the field to pick who.`,
     );
+
+    for (const btn of this.buyModes.querySelectorAll<HTMLButtonElement>('button')) {
+      btn.setAttribute('aria-checked', String(btn.dataset.mode === String(c.buyMode)));
+    }
 
     for (const def of COMPANIONS) {
       const refs = this.cards.get(def.id);

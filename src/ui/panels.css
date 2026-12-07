@@ -191,6 +191,32 @@
   color: var(--gold-hi);
 }
 
+.companion-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding: 0.35em 0.45em;
+  border-radius: 0.65em;
+  background: rgba(12, 8, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.companion-toolbar-label {
+  font-size: 0.72em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.companion-buy-modes {
+  flex: 1;
+  min-width: 0;
+  max-width: 16em;
+  margin-left: auto;
+}
+
 .companion-list {
   display: flex;
   flex-direction: column;
@@ -1912,6 +1938,203 @@
   align-content: start;
 }
 
+.equip-dresser {
+  display: grid;
+  gap: 0.75em;
+  align-content: start;
+}
+
+.equip-hero-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65em;
+  align-items: stretch;
+  padding: 0.55em;
+  border-radius: 1.1em;
+  background:
+    radial-gradient(ellipse at 42% 58%, rgba(120, 70, 180, 0.28), transparent 58%),
+    linear-gradient(180deg, rgba(36, 22, 58, 0.95), rgba(10, 6, 18, 0.98));
+  border: 1px solid rgba(255, 215, 120, 0.2);
+}
+
+.equip-pins {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.4em;
+  min-width: 4.8em;
+  padding: 0.15em 0;
+}
+
+.equip-pin {
+  display: grid;
+  grid-template-columns: 2.6em 1fr;
+  align-items: center;
+  gap: 0.35em;
+  width: 100%;
+  padding: 0.28em 0.4em 0.28em 0.28em;
+  border-radius: 0.7em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 8, 22, 0.72);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.equip-pin--selected {
+  border-color: color-mix(in srgb, var(--rarity, var(--gold-hi)) 70%, white);
+  background: radial-gradient(ellipse at 20% 40%, color-mix(in srgb, var(--rarity, var(--gold)) 28%, transparent), rgba(20, 12, 34, 0.92));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rarity, var(--gold-hi)) 35%, transparent);
+}
+
+.equip-pin--vacant {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.equip-pin-label {
+  font-size: 0.66em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  color: var(--muted);
+}
+
+.equip-pin--selected .equip-pin-label {
+  color: var(--gold-hi);
+}
+
+.equip-pin-empty {
+  display: grid;
+  place-items: center;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 0.5em;
+  background: rgba(255, 255, 255, 0.05);
+  font-family: var(--font-title);
+  font-size: 0.95em;
+  color: var(--muted);
+}
+
+.gear-thumb--pin {
+  width: 2.4em;
+  height: 2.4em;
+}
+
+.equip-detail-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.65em;
+  align-items: start;
+  padding: 0.7em 0.8em;
+  border-radius: 0.9em;
+  border: 1px solid color-mix(in srgb, var(--rarity, rgba(255, 255, 255, 0.16)) 55%, transparent);
+  background: rgba(16, 10, 28, 0.9);
+}
+
+.equip-detail-card--empty {
+  grid-template-columns: 1fr;
+}
+
+.equip-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 0.7em;
+  align-items: baseline;
+}
+
+.equip-detail-slot {
+  font-size: 0.68em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.equip-detail-state,
+.equip-detail-rarity {
+  font-size: 0.72em;
+  color: var(--rarity, var(--gold-hi));
+}
+
+.equip-detail-name {
+  margin: 0.15em 0 0.25em;
+  font-family: var(--font-title);
+  font-size: 1em;
+  font-weight: 800;
+  color: var(--rarity, var(--text));
+}
+
+.equip-detail-copy,
+.equip-detail-meta,
+.equip-detail-stats {
+  margin: 0;
+  font-size: 0.78em;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.equip-detail-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em 0.7em;
+  color: var(--text);
+  font-family: var(--font-num);
+}
+
+.gear-thumb--detail {
+  width: 3.4em;
+  height: 3.4em;
+}
+
+.item--worn {
+  border-color: color-mix(in srgb, var(--rarity, var(--gold)) 45%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--rarity, var(--gold)) 14%, transparent), rgba(15, 11, 22, 0.8));
+}
+
+.item--slot-focus {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold-hi) 35%, transparent);
+}
+
+.item-worn-badge {
+  font-size: 0.62em;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0c0814;
+  background: var(--gold-hi);
+  border-radius: 0.35em;
+  padding: 0.12em 0.4em;
+}
+
+@media (max-width: 40em) {
+  .equip-hero-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .equip-pins {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .equip-pin {
+    width: auto;
+    flex: 1 1 5.5em;
+    max-width: 8em;
+    grid-template-columns: 2.2em 1fr;
+  }
+
+  .equip-detail-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .equip-detail-card > .mini-btn {
+    grid-column: 1 / -1;
+  }
+}
+
 .equip-stage {
   display: grid;
   grid-template-columns: minmax(10em, 14em) minmax(0, 1fr);
@@ -1930,13 +2153,15 @@
   display: grid;
   gap: 0.45em;
   justify-items: center;
-  padding: 0.6em;
-  border-radius: 1em;
+  align-content: center;
+  min-height: 18em;
+  padding: 0.35em 0.45em 0.55em;
+  border-radius: 0.9em;
   background:
     radial-gradient(ellipse at 50% 70%, rgba(120, 70, 180, 0.22), transparent 65%),
-    linear-gradient(180deg, rgba(30, 18, 48, 0.9), rgba(12, 8, 22, 0.95));
-  border: 1px solid rgba(255, 215, 120, 0.18);
-  overflow: hidden;
+    linear-gradient(180deg, rgba(30, 18, 48, 0.55), rgba(12, 8, 22, 0.35));
+  border: 0;
+  overflow: visible;
 }
 
 .equip-doll-wrap--fx-legendary::before,
@@ -1960,9 +2185,11 @@
 .equip-doll {
   position: relative;
   z-index: 1;
-  width: min(100%, 14em);
+  width: min(100%, 18em);
+  max-height: 24em;
   height: auto;
   image-rendering: auto;
+  object-fit: contain;
 }
 
 .equip-doll-caption {

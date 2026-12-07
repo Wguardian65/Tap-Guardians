@@ -425,7 +425,7 @@ export class GameUI implements UiBridge {
 
   private buildGuardianPanel(): void {
     const r = this.refs;
-    const portrait = h('canvas', { class: 'portrait', width: '128', height: '128', 'aria-hidden': 'true' }) as HTMLCanvasElement;
+    const portrait = h('canvas', { class: 'portrait', width: '160', height: '160', 'aria-hidden': 'true' }) as HTMLCanvasElement;
     r.portrait = portrait;
     r.changeHero = h(
       'button',
@@ -1399,7 +1399,7 @@ export class GameUI implements UiBridge {
       if (ctx) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         // Only lock the key once the painted body actually drew — otherwise keep retrying each frame.
-        if (drawGuardianPortrait(ctx, 128, loadout)) this.portraitKey = portraitKey;
+        if (drawGuardianPortrait(ctx, 160, loadout)) this.portraitKey = portraitKey;
         else this.portraitKey = '';
       }
     }

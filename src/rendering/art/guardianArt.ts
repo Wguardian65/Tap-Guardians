@@ -3,7 +3,13 @@ import type { Item } from '../../simulation/state';
 import { SLOTS, type Slot } from '../../content/equipment';
 import type { RigBlueprint, TextureDef } from '../rig/types';
 import { WEAPON_GRIP_Y, WEAPON_TEX_H, WEAPON_TEX_W } from './gearArt';
-import { drawGuardianHdBody, ensureGuardianHdImage, guardianHdBlueprint } from './guardianHd';
+import {
+  drawGuardianHdBody,
+  ensureGuardianHdImage,
+  GUARDIAN_HD_HEIGHT,
+  GUARDIAN_HD_WIDTH,
+  guardianHdBlueprint,
+} from './guardianHd';
 import { ART_SCALE, angryEye, cel, glow, glowStroke, limbPath, rgba, shade, type Ctx } from './paint';
 
 /** Kept for companion procedural art that still builds its own swords. */
@@ -540,15 +546,12 @@ export function drawGuardianPortrait(ctx: Ctx, size: number, loadout: GuardianLo
   if (!bctx) return false;
   const painted = drawGuardianDoll(bctx, dollSize, loadout);
 
-  // Match drawGuardianDoll placement: feet at (cx, feetY), body scaled by DOLL_FIT.
-  const cx = dollSize * DOLL_ORIGIN_X;
-  const feetY = dollSize * DOLL_ORIGIN_Y;
-  const bodyH = dollSize * DOLL_FIT;
-  const headY = feetY - bodyH * 0.88;
-  // Tight bust: helm with clear headroom through upper chest (not hips).
-  const crop = bodyH * 0.42;
-  const sx = Math.max(0, Math.min(dollSize - crop, cx - crop * 0.5));
-  const sy = Math.max(0, Math.min(dollSize - crop, headY - crop * 0.34));
+  // Match drawGuardianDoll canvas-fit placement so the face stays centred in the HUD tile.
+  const layout = dollLayout(dollSize, dollSize, dollSize);
+  const headY = layout.feetY - layout.bodyH * 0.82;
+  const crop = layout.bodyH * 0.48;
+  const sx = Math.max(0, Math.min(dollSize - crop, layout.cx - crop * 0.5));
+  const sy = Math.max(0, Math.min(dollSize - crop, headY - crop * 0.28));
 
   ctx.save();
   ctx.clearRect(0, 0, size, size);
@@ -567,9 +570,32 @@ export function drawGuardianPortrait(ctx: Ctx, size: number, loadout: GuardianLo
 
 /** Horizontal / vertical origin for the painted body inside a doll canvas (fractions of size). */
 export const DOLL_ORIGIN_X = 0.5;
-export const DOLL_ORIGIN_Y = 0.96;
-/** Uniform shrink so helm and boots stay inside the frame. */
-export const DOLL_FIT = 0.9;
+/** Feet sit above the bottom edge so boots are not clipped. */
+export const DOLL_ORIGIN_Y = 0.92;
+/** Uniform shrink so helm, aura and boots stay inside the frame. */
+export const DOLL_FIT = 0.82;
+
+/** Shared placement for paper-doll and bust crops. */
+export function dollLayout(canvasW: number, canvasH: number, preferredSize: number): {
+  cx: number;
+  feetY: number;
+  bodyH: number;
+  scale: number;
+} {
+  const pad = 0.06;
+  const usableW = canvasW * (1 - pad * 2);
+  const usableH = canvasH * (DOLL_ORIGIN_Y - pad);
+  const scaleBySize = preferredSize / GUARDIAN_HD_HEIGHT;
+  const scaleByW = usableW / GUARDIAN_HD_WIDTH;
+  const scaleByH = usableH / GUARDIAN_HD_HEIGHT;
+  const scale = Math.min(scaleBySize, scaleByW, scaleByH) * DOLL_FIT;
+  return {
+    cx: canvasW * DOLL_ORIGIN_X,
+    feetY: canvasH * DOLL_ORIGIN_Y,
+    bodyH: GUARDIAN_HD_HEIGHT * scale,
+    scale,
+  };
+}
 
 export interface GuardianLoadout {
   weapon?: Item | null;
@@ -653,7 +679,6 @@ export function guardianBlueprint(loadout: GuardianLoadout = {}): RigBlueprint {
 export function drawGuardianDoll(ctx: Ctx, size: number, loadout: GuardianLoadout = {}): boolean {
   void ensureGuardianHdImage();
   const bp = guardianBlueprint(loadout);
-  const scale = size / bp.height;
   const byKey = new Map(bp.textures.map((t) => [t.key, t]));
   const byName = new Map(bp.parts.map((p) => [p.name, p]));
 
@@ -671,16 +696,14 @@ export function drawGuardianDoll(ctx: Ctx, size: number, loadout: GuardianLoadou
     };
   };
 
+  const canvasW = typeof ctx.canvas?.width === 'number' && ctx.canvas.width > 0 ? ctx.canvas.width : size;
+  const canvasH = typeof ctx.canvas?.height === 'number' && ctx.canvas.height > 0 ? ctx.canvas.height : size;
+  const layout = dollLayout(canvasW, canvasH, size);
+
   ctx.save();
-  // Keep the figure centred; slight shrink so helm / boots stay inside the frame.
-  const originX = typeof (ctx.canvas as HTMLCanvasElement | undefined)?.width === 'number' && ctx.canvas.width > 0
-    ? ctx.canvas.width * DOLL_ORIGIN_X
-    : size * DOLL_ORIGIN_X;
-  const originY = typeof (ctx.canvas as HTMLCanvasElement | undefined)?.height === 'number' && ctx.canvas.height > 0
-    ? ctx.canvas.height * DOLL_ORIGIN_Y
-    : size * DOLL_ORIGIN_Y;
-  ctx.translate(originX, originY);
-  ctx.scale(scale * DOLL_FIT, scale * DOLL_FIT);
+  // Keep the figure centred with headroom so helm / aura / boots stay inside the frame.
+  ctx.translate(layout.cx, layout.feetY);
+  ctx.scale(layout.scale, layout.scale);
 
   // Painted body first (feet at origin); body art swaps with equipped set armor.
   const painted = drawGuardianHdBody(ctx, bp.height, loadout);
