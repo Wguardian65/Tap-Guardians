@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.55.2] — 2026-12-07 — Vault images and phone scroll
+
+### Fixed
+
+- Relic Vault door/chamber art uses the app base URL so images load on the published host.
+- Vault collection scrolls on phones (`touch-action: pan-y`); gear thumbs load eagerly so they appear in the list.
+
 ## [0.55.1] — 2026-12-07 — Strip leftover Vault gear stats
 
 ### Fixed

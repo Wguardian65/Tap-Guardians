@@ -124,7 +124,12 @@
   z-index: 1;
   flex: 1;
   min-height: 0;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  /* Body uses touch-action: none for the battle canvas; re-enable vertical pan here. */
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   gap: 1.1em;

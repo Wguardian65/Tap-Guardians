@@ -9,8 +9,8 @@ import { gearThumb } from './gearThumb';
 
 type Phase = 'idle' | 'spinning' | 'open' | 'reveal';
 
-const DOOR_SRC = '/assets/ui/relic-vault-door-cut.webp';
-const CHAMBER_SRC = '/assets/ui/relic-vault-chamber.webp';
+const DOOR_SRC = `${import.meta.env.BASE_URL}assets/ui/relic-vault-door-cut.webp`;
+const CHAMBER_SRC = `${import.meta.env.BASE_URL}assets/ui/relic-vault-chamber.webp`;
 
 /**
  * Full-screen Relic Vault: painted vault door, spin the seal, unlock cosmetic looks.
@@ -102,7 +102,7 @@ export class VaultOverlay {
           motes,
         ]),
         h('header', { class: 'screen-head vault-head' }, [back, h('h2', { class: 'screen-title vault-title-sr', id: 'vault-screen-title' }, ['Relic Vault']), this.crystals]),
-        h('div', { class: 'vault-body' }, [
+        h('div', { class: 'vault-body', 'data-scroll': '' }, [
           h('div', { class: 'vault-hero' }, [
             h('p', { class: 'vault-brand' }, ['Relic Vault']),
             h('p', { class: 'vault-tagline' }, [
@@ -187,7 +187,12 @@ export class VaultOverlay {
         (['weapon', 'helmet', 'armor', 'aura', 'attackEffect'] as const).map((slot) => {
           const piece = set.pieces[slot];
           return h('div', { class: 'vault-set-piece', title: piece.name, 'data-vault-piece': piece.id }, [
-            gearThumb(piece.id, slot, { className: 'gear-thumb gear-thumb--vault', rarityColor: rarity.color, rarity: set.vaultRarity }),
+            gearThumb(piece.id, slot, {
+              className: 'gear-thumb gear-thumb--vault',
+              rarityColor: rarity.color,
+              rarity: set.vaultRarity,
+              eager: true,
+            }),
             h('span', { class: 'vault-set-piece-name' }, [piece.name]),
           ]);
         }),

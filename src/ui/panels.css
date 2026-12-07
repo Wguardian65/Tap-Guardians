@@ -1896,6 +1896,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   padding: 0.7em 0.8em calc(var(--safe-bottom) + 1em);
   width: 100%;
   max-width: 64em;

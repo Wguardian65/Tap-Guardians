@@ -9,6 +9,8 @@ export interface GearThumbOpts {
   rarityColor?: string;
   /** Rarity index into `RARITIES`, or a rarity id string. Drives glow / sparks / corona. */
   rarity?: number | string;
+  /** Prefer eager load inside scroll panels where lazy intersection can miss on phones. */
+  eager?: boolean;
 }
 
 /** Inventory / Vault preview thumbnail for a gear base. */
@@ -47,7 +49,14 @@ export function gearThumb(baseId: string, slot: Slot, opts: GearThumbOpts = {}):
   if (hasPaintedGear(baseId)) {
     return h('span', { class: `${cls} gear-thumb--art`, style, 'data-rarity': fx.id, 'aria-hidden': 'true' }, [
       ...layers,
-      h('img', { class: 'gear-thumb-img', src: gearHdUrl(baseId), alt: '', draggable: 'false', loading: 'lazy' }),
+      h('img', {
+        class: 'gear-thumb-img',
+        src: gearHdUrl(baseId),
+        alt: '',
+        draggable: 'false',
+        loading: opts.eager ? 'eager' : 'lazy',
+        decoding: 'async',
+      }),
     ]);
   }
   const slotIcon = SLOT_INFO[slot]?.icon ?? 'sword';
