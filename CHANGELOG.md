@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.56.5] — 2026-12-07 — Battle Guardian body visible again
+
+### Fixed
+
+- Battle Guardian body no longer disappears when gear is equipped (torso uses a solid atlas
+  image instead of a bend rope that dropped the figure while helm/weapon still drew).
+
 ## [0.56.4] — 2026-12-07 — Restore worn HD gear art
 
 ### Fixed

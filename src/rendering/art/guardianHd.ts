@@ -296,6 +296,8 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     });
   }
 
+  // Solid atlas images (not bend ropes): with HD gear overlays the rope path was dropping the
+  // body in battle while helm/weapon images still drew, leaving floating gear.
   parts.push({
     name: 'torso',
     tex: atlas,
@@ -305,7 +307,6 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     y: 0,
     ox: 0.5,
     oy: 1.0,
-    bend: true,
     idle: { x: 1.2, moveSpeed: 0.9, phase: 0.4 },
   });
 
