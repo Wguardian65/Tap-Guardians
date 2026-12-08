@@ -3,6 +3,7 @@ import { ITEM_BASES, SETS } from '../../src/content/equipment';
 import { GEAR_LOOKS, getGearLook, SET_PALETTES } from '../../src/content/gearLooks';
 import { allGearTextures, gearTexture } from '../../src/rendering/art/gearArt';
 import { hasPaintedGear, PAINTED_GEAR_IDS } from '../../src/rendering/art/gearHd';
+import { hasPaintedArmorBody } from '../../src/rendering/art/guardianHd';
 import {
   DOLL_FIT,
   DOLL_ORIGIN_X,
@@ -93,10 +94,15 @@ describe('gear looks', () => {
     expect(helmOnly.parts.find((p) => p.name === 'helmet')).toBeUndefined();
 
     // Gear without worn art stays off the body (plain clothes) instead of floating inventory icons.
+    // Any armor that has neither a kit painting nor its own painted body will do; once every armor is
+    // painted, the armor check is skipped.
+    const unpainted = ITEM_BASES.find(
+      (b) => b.slot === 'armor' && !hasPaintedArmorBody(b.id) && !['dawn-plate', 'moon-mantle', 'ember-cuirass', 'watch-mail', 'ancient-plate'].includes(b.id),
+    );
     const plainLoad = guardianBlueprint({
       helmet: fakeItem('iron-helm', 'helmet'),
       weapon: fakeItem('greatsword', 'weapon'),
-      armor: fakeItem('ossuary-plate', 'armor'),
+      ...(unpainted ? { armor: fakeItem(unpainted.id, 'armor') } : {}),
     });
     expect(plainLoad.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:plain');
     expect(plainLoad.parts.find((p) => p.name === 'helmet')).toBeUndefined();
