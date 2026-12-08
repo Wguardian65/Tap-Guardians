@@ -32,6 +32,8 @@ Rules for every image in this chat:
 - Background: one perfectly flat solid colour as stated (no gradient, floor, shadow or vignette).
 - No text, labels, numbers, logos, watermark or frame inside any image.
 - Original designs only, not copied from any existing game.
+- ONE image per reply, always at the full size stated. Never combine several images into a collage,
+  preview grid or contact sheet, and never shrink an image to fit more in.
 - Higher rarity must look clearly cooler. Rarity tiers:
 - Normal: Normal drop gear. Hand-forged and battle-worn, believable metal, leather and cloth, with one clear signature detail so it is recognisable. Handsome but grounded: no big glow, no floating parts. (The game adds rarity glow on top, so the art itself stays clean.)
 - Reward: Boss trophy, one of a kind. Treat it like a Divine relic: heavy, ancient, menacing and clearly more important than anything that drops from a chest.
@@ -82,6 +84,8 @@ Rules for every image in this chat:
 - Background: one perfectly flat solid colour as stated (no gradient, floor, shadow or vignette).
 - No text, labels, numbers, logos, watermark or frame inside any image.
 - Original designs only, not copied from any existing game.
+- ONE image per reply, always at the full size stated. Never combine several images into a collage,
+  preview grid or contact sheet, and never shrink an image to fit more in.
 - Higher rarity must look clearly cooler. Rarity tiers:
 - Normal: Normal drop gear. Hand-forged and battle-worn, believable metal, leather and cloth, with one clear signature detail so it is recognisable. Handsome but grounded: no big glow, no floating parts. (The game adds rarity glow on top, so the art itself stays clean.)
 - Reward: Boss trophy, one of a kind. Treat it like a Divine relic: heavy, ancient, menacing and clearly more important than anything that drops from a chest.
@@ -132,6 +136,8 @@ Rules for every image in this chat:
 - Background: one perfectly flat solid colour as stated (no gradient, floor, shadow or vignette).
 - No text, labels, numbers, logos, watermark or frame inside any image.
 - Original designs only, not copied from any existing game.
+- ONE image per reply, always at the full size stated. Never combine several images into a collage,
+  preview grid or contact sheet, and never shrink an image to fit more in.
 - Higher rarity must look clearly cooler. Rarity tiers:
 - Normal: Normal drop gear. Hand-forged and battle-worn, believable metal, leather and cloth, with one clear signature detail so it is recognisable. Handsome but grounded: no big glow, no floating parts. (The game adds rarity glow on top, so the art itself stays clean.)
 - Reward: Boss trophy, one of a kind. Treat it like a Divine relic: heavy, ancient, menacing and clearly more important than anything that drops from a chest.
@@ -182,6 +188,8 @@ Rules for every image in this chat:
 - Background: one perfectly flat solid colour as stated (no gradient, floor, shadow or vignette).
 - No text, labels, numbers, logos, watermark or frame inside any image.
 - Original designs only, not copied from any existing game.
+- ONE image per reply, always at the full size stated. Never combine several images into a collage,
+  preview grid or contact sheet, and never shrink an image to fit more in.
 - Higher rarity must look clearly cooler. Rarity tiers:
 - Normal: Normal drop gear. Hand-forged and battle-worn, believable metal, leather and cloth, with one clear signature detail so it is recognisable. Handsome but grounded: no big glow, no floating parts. (The game adds rarity glow on top, so the art itself stays clean.)
 - Reward: Boss trophy, one of a kind. Treat it like a Divine relic: heavy, ancient, menacing and clearly more important than anything that drops from a chest.
@@ -232,6 +240,8 @@ Rules for every image in this chat:
 - Background: one perfectly flat solid colour as stated (no gradient, floor, shadow or vignette).
 - No text, labels, numbers, logos, watermark or frame inside any image.
 - Original designs only, not copied from any existing game.
+- ONE image per reply, always at the full size stated. Never combine several images into a collage,
+  preview grid or contact sheet, and never shrink an image to fit more in.
 - Higher rarity must look clearly cooler. Rarity tiers:
 - Normal: Normal drop gear. Hand-forged and battle-worn, believable metal, leather and cloth, with one clear signature detail so it is recognisable. Handsome but grounded: no big glow, no floating parts. (The game adds rarity glow on top, so the art itself stays clean.)
 - Reward: Boss trophy, one of a kind. Treat it like a Divine relic: heavy, ancient, menacing and clearly more important than anything that drops from a chest.
@@ -282,6 +292,8 @@ Rules for every image in this chat:
 - Background: one perfectly flat solid colour as stated (no gradient, floor, shadow or vignette).
 - No text, labels, numbers, logos, watermark or frame inside any image.
 - Original designs only, not copied from any existing game.
+- ONE image per reply, always at the full size stated. Never combine several images into a collage,
+  preview grid or contact sheet, and never shrink an image to fit more in.
 - Higher rarity must look clearly cooler. Rarity tiers:
 - Normal: Normal drop gear. Hand-forged and battle-worn, believable metal, leather and cloth, with one clear signature detail so it is recognisable. Handsome but grounded: no big glow, no floating parts. (The game adds rarity glow on top, so the art itself stays clean.)
 - Reward: Boss trophy, one of a kind. Treat it like a Divine relic: heavy, ancient, menacing and clearly more important than anything that drops from a chest.
@@ -355,6 +367,8 @@ Rules for every image in this chat:
 - Background: one perfectly flat solid colour as stated (no gradient, floor, shadow or vignette).
 - No text, labels, numbers, logos, watermark or frame inside any image.
 - Original designs only, not copied from any existing game.
+- ONE image per reply, always at the full size stated. Never combine several images into a collage,
+  preview grid or contact sheet, and never shrink an image to fit more in.
 - Higher rarity must look clearly cooler. Rarity tiers:
 - Normal: Normal drop gear. Hand-forged and battle-worn, believable metal, leather and cloth, with one clear signature detail so it is recognisable. Handsome but grounded: no big glow, no floating parts. (The game adds rarity glow on top, so the art itself stays clean.)
 - Reward: Boss trophy, one of a kind. Treat it like a Divine relic: heavy, ancient, menacing and clearly more important than anything that drops from a chest.
@@ -427,6 +441,8 @@ Rules for every image in this chat:
 - Background: one perfectly flat solid colour as stated (no gradient, floor, shadow or vignette).
 - No text, labels, numbers, logos, watermark or frame inside any image.
 - Original designs only, not copied from any existing game.
+- ONE image per reply, always at the full size stated. Never combine several images into a collage,
+  preview grid or contact sheet, and never shrink an image to fit more in.
 - Higher rarity must look clearly cooler. Rarity tiers:
 - Normal: Normal drop gear. Hand-forged and battle-worn, believable metal, leather and cloth, with one clear signature detail so it is recognisable. Handsome but grounded: no big glow, no floating parts. (The game adds rarity glow on top, so the art itself stays clean.)
 - Reward: Boss trophy, one of a kind. Treat it like a Divine relic: heavy, ancient, menacing and clearly more important than anything that drops from a chest.
@@ -498,6 +514,8 @@ Rules for every image in this chat:
 - Background: one perfectly flat solid colour as stated (no gradient, floor, shadow or vignette).
 - No text, labels, numbers, logos, watermark or frame inside any image.
 - Original designs only, not copied from any existing game.
+- ONE image per reply, always at the full size stated. Never combine several images into a collage,
+  preview grid or contact sheet, and never shrink an image to fit more in.
 - Higher rarity must look clearly cooler. Rarity tiers:
 - Normal: Normal drop gear. Hand-forged and battle-worn, believable metal, leather and cloth, with one clear signature detail so it is recognisable. Handsome but grounded: no big glow, no floating parts. (The game adds rarity glow on top, so the art itself stays clean.)
 - Reward: Boss trophy, one of a kind. Treat it like a Divine relic: heavy, ancient, menacing and clearly more important than anything that drops from a chest.

@@ -345,6 +345,8 @@ Rules for every image in this chat:
 - Background: one perfectly flat solid colour as stated (no gradient, floor, shadow or vignette).
 - No text, labels, numbers, logos, watermark or frame inside any image.
 - Original designs only, not copied from any existing game.
+- ONE image per reply, always at the full size stated. Never combine several images into a collage,
+  preview grid or contact sheet, and never shrink an image to fit more in.
 - Higher rarity must look clearly cooler. Rarity tiers:
 ''' + TIER_SUMMARY
 

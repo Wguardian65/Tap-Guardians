@@ -606,6 +606,8 @@ export interface GuardianLoadout {
   attackEffect?: Item | null;
   /** When true, always use the plain body so vault cosmetic sheets can layer on top. */
   forcePlain?: boolean;
+  /** Set while the painted armor body is still downloading. */
+  paintedBodyPending?: boolean;
 }
 
 export function loadoutFromEquipped(

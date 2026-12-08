@@ -2,6 +2,22 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.57.0] — 2026-12-08 — Worn armor paintings
+
+### Added
+
+- Armor can now have its own painting of the Guardian wearing it, in his standing pose and all four
+  attack poses. First one: **Permafrost Plate** (Frostvein). It shows whether the piece is worn gear or
+  a Relic Vault look, and downloads only when equipped.
+- Art pipeline in `art-src/gear_art/`: ChatGPT prompt packs for every gear piece (`PROMPTS.md`,
+  `BATCHES.md`), `build_armor.py` to key and pack armor paintings, `slice_sheets.py` for six-piece sheets.
+
+### Changed
+
+- Inventory icons are no longer pasted onto the Guardian's head, chest or hand; they never looked worn.
+  Gear without worn art stays off his body (the five original armor sets and auras still show) until its
+  painting arrives. Weapons return gripped in his hand in a later update.
+
 ## [0.56.5] — 2026-12-07 — Battle Guardian body visible again
 
 ### Fixed
