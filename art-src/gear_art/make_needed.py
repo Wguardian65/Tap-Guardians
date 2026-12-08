@@ -46,6 +46,12 @@ for slot, tier, item, set_info in mp.pieces:
         have_standing = (INCOMING / f"armor-{item['id']}.webp").exists()
         armor_needed.append((tier, item, set_info, have_standing))
 
+part_a = '; '.join(filter(None, [
+    (f"{len(set_sheets)} Relic Vault sets, one picture per set with all five pieces "
+     f"({', '.join(s['name'] for s in set_sheets)})") if set_sheets else '',
+    ', '.join(f"{p['name']} ({s['name']} set)" for _, s, p in singles),
+])) or 'nothing'
+
 out: list[str] = []
 w = out.append
 w('# Tap Guardians: art still needed\n')
@@ -55,9 +61,7 @@ n_armor = sum(1 if have else 2 for *_, have in armor_needed)
 w(f'''
 **Total: {n_icons + n_armor} images** in {len(mp.chunks(armor_needed, mp.ARMOR_PER_CHAT)) + 1} ChatGPT chats.
 
-- **Part A, inventory art ({n_icons} images):** {len(set_sheets)} Relic Vault sets whose previews were pixel art or
-  poster crops ({', '.join(s['name'] for s in set_sheets)}){', plus ' + ', '.join(p['name'] for _, _, p in singles) if singles else ''}.
-  One picture per set, all five pieces on a plain background.
+- **Part A, inventory art ({n_icons} image{'s' if n_icons != 1 else ''}):** {part_a}.
 - **Part B, armor worn by the Guardian ({n_armor} images):** {len(armor_needed)} armors. Each needs him standing in it
   and his four attack poses in it (Cinder Harness only needs the attack poses).
 
@@ -96,7 +100,10 @@ for s in set_sheets:
         lines.append(f"  - {SLOT_WORD[slot]}: {p['name']}: {p['motif']}. {p['lore']}")
 for slot, s, p in singles:
     lines.append(f"\n{mp.FILE_PREFIX[slot]}-{p['id']}.png: one {SLOT_WORD[slot]} only, {p['name']} from the {s['name']} set "
-                 f"({s['rarity'].title()} tier): {p['motif']}. {p['lore']} {s['look']} Square 1024x1024.")
+                 f"({s['rarity'].title()} tier): {p['motif']}. {p['lore']} {s['look']}"
+                 + (" It is LIGHT ONLY: a soft glowing ring of light and motes, brightest at the rim. Despite the "
+                    "name it is not cloth, not a cape or cloak, and not an object." if slot == 'aura' else '')
+                 + " Square 1024x1024.")
 
 w(f'\n---\n\n## Chat 1: Vault inventory art ({n_icons} images)\n')
 w(mp.block(f'''

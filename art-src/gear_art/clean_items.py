@@ -36,7 +36,11 @@ ACCEPT_SOURCES = {'sheet_crop'}
 TIP_DOWN: set[str] = {
     'greatsword', 'moon-saber', 'ember-brand', 'star-edge', 'coilbrand', 'brine-cutlass',
     'eclipse-brand', 'covenant-edge', 'cinder-edge',
+    # Corrected Eternal / Absolute art (remaining-art patch).
+    'petal-rapier', 'grave-sunblade', 'regalia-sceptre', 'rift-edge',
 }
+# Corrected art that still does not match its item: kept on current art.
+PATCH_REJECT = {'twilight-mantle': 'depicts a cape, not the umber glow the aura describes'}
 
 
 def match_ids(manifest: dict) -> dict[str, dict]:
@@ -217,7 +221,60 @@ def main(root: Path, review: Path | None) -> None:
         sheet.convert('RGB').save(review)
 
 
+def main_patch(root: Path, review: Path | None) -> None:
+    """Already-transparent corrected art (remaining-art-manifest.json): no matting, just tidy and fit."""
+    manifest = json.loads((root / 'remaining-art-manifest.json').read_text())
+    by_name = {(b['slot'], b['name']): b for b in GEAR['bases']}
+    report = json.loads((HERE / 'clean_report.json').read_text())
+    accepted = {a['id'] for a in report['accepted']}
+    tiles = []
+    for item in manifest['items']:
+        if item['source'] != 'corrected artwork':
+            continue  # the other 76 are already cleaned from the full-size sheets
+        base = by_name[(SLOT.get(item['slot'], item['slot']), item['name'])]
+        if base['id'] in PATCH_REJECT:
+            print(base['id'], 'kept on current art:', PATCH_REJECT[base['id']])
+            continue
+        im = Image.open(root / item['path']).convert('RGBA')
+        slot = base['slot']
+        if slot in ('aura', 'attackEffect'):
+            sprite = fit(largest(im, keep_ratio=0.0005), SIZE[slot], 'centre', pad=4)
+        elif slot == 'weapon':
+            sprite = fit(upright(largest(im), base['id']), SIZE[slot], 'bottom')
+        else:
+            sprite = fit(largest(im), SIZE[slot], 'centre')
+        save_small(sprite, OUT / f"{base['id']}.png")
+        tiles.append((base, sprite))
+        if base['id'] not in accepted:
+            report['accepted'].append({'id': base['id'], 'name': base['name'], 'slot': slot, 'tier': item['tier'],
+                                       'source': 'corrected artwork'})
+            accepted.add(base['id'])
+        report['rejected'] = [r for r in report['rejected'] if r['id'] != base['id']]
+    for rid, why in PATCH_REJECT.items():
+        for r in report['rejected']:
+            if r['id'] == rid:
+                r['why'], r['notes'] = 'wrong_subject', why
+    (HERE / 'clean_report.json').write_text(json.dumps(report, indent=1) + '\n')
+    print(f"patch: {len(tiles)} sprites; now accepted {len(report['accepted'])}, rejected {len(report['rejected'])}")
+    if review:
+        cols, cw, ch = 10, 200, 280
+        rows = (len(tiles) + cols - 1) // cols
+        sheet = Image.new('RGBA', (cols * cw, rows * ch), (0, 0, 0, 0))
+        for k, (base, sp) in enumerate(tiles):
+            x, y = (k % cols) * cw, (k // cols) * ch
+            tile = Image.new('RGBA', (cw, ch), ((70, 60, 90, 255) if k % 2 else (95, 110, 95, 255)))
+            t = sp.copy()
+            t.thumbnail((cw - 10, ch - 10))
+            tile.alpha_composite(t, ((cw - t.width) // 2, (ch - t.height) // 2))
+            sheet.alpha_composite(tile, (x, y))
+        sheet.convert('RGB').save(review)
+
+
 if __name__ == '__main__':
+    if len(sys.argv) > 2 and sys.argv[1] == '--patch':
+        a = sys.argv[2:]
+        main_patch(Path(a[0]), Path(a[a.index('--review') + 1]) if '--review' in a else None)
+        sys.exit(0)
     args = sys.argv[1:]
     rv = Path(args[args.index('--review') + 1]) if '--review' in args else None
     main(Path(args[0]), rv)
