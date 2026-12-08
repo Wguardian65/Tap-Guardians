@@ -18,6 +18,5 @@ export const FLAT_AURA_IDS: ReadonlySet<string> = new Set([
   'star-halo',
   'starfall-halo',
   'tear-nimbus',
-  'twilight-mantle',
   'venom-mist',
 ]);

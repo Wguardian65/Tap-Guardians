@@ -40,7 +40,7 @@ TIP_DOWN: set[str] = {
     'petal-rapier', 'grave-sunblade', 'regalia-sceptre', 'rift-edge',
 }
 # Corrected art that still does not match its item: kept on current art.
-PATCH_REJECT = {'twilight-mantle': 'depicts a cape, not the umber glow the aura describes'}
+PATCH_REJECT = {'twilight-mantle': 'depicts a cape; replaced by incoming/aura-twilight-mantle.png'}
 
 
 def match_ids(manifest: dict) -> dict[str, dict]:

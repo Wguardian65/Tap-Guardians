@@ -805,15 +805,14 @@
    "slot": "attackEffect",
    "tier": "Absolute",
    "source": "corrected artwork"
-  }
- ],
- "rejected": [
+  },
   {
    "id": "twilight-mantle",
    "name": "Twilight Mantle",
+   "slot": "aura",
    "tier": "Eternal",
-   "why": "wrong_subject",
-   "notes": "depicts a cape, not the umber glow the aura describes"
+   "source": "owner single image"
   }
- ]
+ ],
+ "rejected": []
 }

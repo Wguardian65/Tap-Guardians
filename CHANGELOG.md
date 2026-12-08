@@ -19,7 +19,7 @@ All notable changes to Tap Guardians. Dates are in UTC.
   `art-src/gear_art/ART_STATUS.md` lists every piece.
 - Corrected painted art for the Eternal and Absolute sets and Solar Wake (50 pieces, from the owner's
   remaining-art patch), straightened and fitted the same way. 126 of 127 pieces now have the new art;
-  Twilight Mantle keeps its current art until it is redrawn as a glow.
+  Twilight Mantle got its own redrawn glow, so all 127 pieces now use the new art.
 
 ### Changed
 
