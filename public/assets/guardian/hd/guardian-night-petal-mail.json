@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 106,
+    "y": 6,
+    "w": 299,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 299,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 299,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 594,
+    "y": 166,
+    "w": 347,
+    "h": 340
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 347,
+    "h": 340
+   },
+   "sourceSize": {
+    "w": 347,
+    "h": 340
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1103,
+    "y": 168,
+    "w": 353,
+    "h": 338
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 353,
+    "h": 338
+   },
+   "sourceSize": {
+    "w": 353,
+    "h": 338
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 100,
+    "y": 727,
+    "w": 312,
+    "h": 291
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 312,
+    "h": 291
+   },
+   "sourceSize": {
+    "w": 312,
+    "h": 291
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 594,
+    "y": 727,
+    "w": 347,
+    "h": 291
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 347,
+    "h": 291
+   },
+   "sourceSize": {
+    "w": 347,
+    "h": 291
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-night-petal-mail.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

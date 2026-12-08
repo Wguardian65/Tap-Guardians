@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 108,
+    "y": 6,
+    "w": 296,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 296,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 296,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 594,
+    "y": 162,
+    "w": 347,
+    "h": 344
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 347,
+    "h": 344
+   },
+   "sourceSize": {
+    "w": 347,
+    "h": 344
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1102,
+    "y": 159,
+    "w": 356,
+    "h": 347
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 356,
+    "h": 347
+   },
+   "sourceSize": {
+    "w": 356,
+    "h": 347
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 81,
+    "y": 711,
+    "w": 350,
+    "h": 307
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 350,
+    "h": 307
+   },
+   "sourceSize": {
+    "w": 350,
+    "h": 307
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 594,
+    "y": 716,
+    "w": 348,
+    "h": 302
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 348,
+    "h": 302
+   },
+   "sourceSize": {
+    "w": 348,
+    "h": 302
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-meteor-plate.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 92,
+    "y": 6,
+    "w": 327,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 327,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 327,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 558,
+    "y": 56,
+    "w": 419,
+    "h": 450
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 419,
+    "h": 450
+   },
+   "sourceSize": {
+    "w": 419,
+    "h": 450
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1060,
+    "y": 56,
+    "w": 440,
+    "h": 450
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 440,
+    "h": 450
+   },
+   "sourceSize": {
+    "w": 440,
+    "h": 450
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 34,
+    "y": 560,
+    "w": 444,
+    "h": 458
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 444,
+    "h": 458
+   },
+   "sourceSize": {
+    "w": 444,
+    "h": 458
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 549,
+    "y": 558,
+    "w": 438,
+    "h": 460
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 438,
+    "h": 460
+   },
+   "sourceSize": {
+    "w": 438,
+    "h": 460
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-tideglass-mail.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

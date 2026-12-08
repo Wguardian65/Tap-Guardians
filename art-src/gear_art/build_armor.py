@@ -30,15 +30,30 @@ ORIGINALS = HERE / 'originals'
 REGISTRY = ROOT / 'src/rendering/art/guardianArmorBodies.ts'
 
 
+# Attack head size / standing head size in the source paintings, for sheets drawn at a different
+# scale from the standing picture (measured by eye with a pixel ruler; default rule otherwise).
+ATTACK_HEAD_RATIO = {'nave-plate': 0.58, 'night-petal-mail': 0.58, 'meteor-plate': 0.58}
+
+
 def bg_mode(im: Image.Image) -> str:
-    """'green' or 'magenta' from the corner colour."""
+    """'green', 'magenta', or 'other' (a plain grey or dark backdrop) from the corner colour."""
     r, g, b = im.convert('RGB').getpixel((3, 3))
-    return 'green' if g > r and g > b else 'magenta'
+    if g > 180 and r < 90 and b < 90:
+        return 'green'
+    if r > 180 and b > 180 and g < 90:
+        return 'magenta'
+    return 'other'
 
 
 def keyed(im: Image.Image, tmp: Path) -> Image.Image:
+    mode = bg_mode(im)
+    if mode == 'other':
+        # Not a chroma key: cut the backdrop the way gear art is cut (gradient-aware, soft rim).
+        sys.path.insert(0, str(HERE))
+        from clean_items import matte_solid
+        return matte_solid(im)
     im.convert('RGB').save(tmp)
-    return key(str(tmp), bg_mode(im))
+    return key(str(tmp), mode)
 
 
 def quadrants(sheet: Image.Image) -> list[Image.Image]:
@@ -90,6 +105,12 @@ def build(base_id: str, stand: Path, attacks: Path) -> dict:
     # Match the standing figure: the most upright attack pose (feet planted wide) stands about 92% as
     # tall as the idle pose, so the Guardian does not swell when he swings.
     common = min(common, FRAME_H * 0.92 / max(p.height for p in poses))
+    # Sheets whose four poses are all deep crouches break that rule; for those, match head size:
+    # attack scale = standing scale x (standing head / attack head), measured in the source images.
+    if base_id in ATTACK_HEAD_RATIO:
+        body_scale = min((CELL - pad * 2) / body.width, FRAME_H / body.height)
+        common = min(min((CELL - pad * 2) / p.width, FRAME_H / p.height) for p in poses)
+        common = min(common, body_scale / ATTACK_HEAD_RATIO[base_id])
     cells = {'body': pack_pose(body)}
     for name, p in zip(NAMES, poses):
         cells[name] = place(p, common, pad)

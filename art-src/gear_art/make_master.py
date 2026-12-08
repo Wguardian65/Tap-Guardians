@@ -23,14 +23,14 @@ for tier, item, set_info, have_standing in mn.armor_needed:
         lines.append(f"{n}. {name}.png (background {bg}) STANDING. {look} Silhouette: {mp.ARMOR_SHAPE[tier]}")
     n += 1
     lines.append(f"{n}. {name}-attacks.png (background {bg}) ATTACKS of the same armour."
-                 + (" Match the Cinder Harness standing picture I attached." if have_standing else ''))
+                 + (f" Match the {item['name']} standing picture I attached." if have_standing else ''))
 
 tiers = '\n'.join(f'- {t.title()}: {mp.TIER[t]}' for t in ('ascendant', 'primordial', 'eternal', 'absolute'))
 text = f'''You are painting game art for my mobile fantasy game, Tap Guardians. I attached reference images of
 the main character, the Guardian: a young man with dark blue-black hair with glowing cyan streaks,
 glowing cyan eyes, a purple coat, a long tattered purple cape and brown boots. Image 1 is his standing
-pose. Image 2 is his four attack poses in a 2x2 grid. (Image 3, if attached, is him already wearing
-Cinder Harness.)
+pose. Image 2 is his four attack poses in a 2x2 grid. (Any further attached images show him already standing in an armour from
+the list: paint that armour's attacks to match it exactly.)
 
 You will paint {n} images, ONE per reply, in the order of the list below. Before each image write one
 line with its file name. Then stop and wait until I type "next". If I type "redo", paint the same one
@@ -39,8 +39,13 @@ again, fixing what I say.
 Every image: repaint the Guardian wearing the listed armour. It replaces his purple coat and covers
 chest, shoulders, arms, waist and legs, with matching gauntlets, greaves, boots and a cape or tassets
 in the same design, worn and fitted to his body.
-- Keep him exactly the same person: same face, hair, cyan eyes, build. Bare head (no helmet). Empty
-  fists (no weapon, no shield).
+- Keep him exactly the same person: same face, cyan eyes, build. His hair is ALWAYS dark blue-black
+  with glowing cyan streaks, never purple or any other colour. Bare head (no helmet). Empty fists
+  (no weapon, no shield, no staff, no spell in his hand).
+- Every armour must look clearly different from every other armour in this list: its own shapes,
+  materials and colours as described. Never reuse or recolour another armour's design.
+- The standing picture and the attacks picture of one armour must show the identical armour: same
+  colours, materials and details. Do not make the attack version darker or simpler.
 - STANDING images: same pose and framing as reference image 1, full body head to boots, portrait 1024x1536.
 - ATTACKS images: the same armoured Guardian in the four poses of reference image 2, same 2x2 layout
   (top-left wind-up, top-right strike, bottom-left impact, bottom-right recover), each figure fully
