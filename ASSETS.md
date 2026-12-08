@@ -33,7 +33,10 @@ from Tap Titans or any other commercial game.
 
 ## Source sheets
 
-The supplied part sheets (`art-src/sheets/` for monsters, `art-src/bg-sheets/` for realm scenes, `art-src/companion-sheets/` for companions) are
+Gear pipeline sources (`art-src/gear_art/{incoming,originals,clean}/`, Guardian reference PNGs) and
+`art-src/hd_mip/full/` are not tracked on the main branch so publishes stay under the host size limit;
+rebuild scripts and status docs in `art-src/gear_art/` remain. The supplied part sheets
+(`art-src/sheets/` for monsters, `art-src/bg-sheets/` for realm scenes, `art-src/companion-sheets/` for companions) are
 not tracked on the main branch so the app stays small to publish and download. They are kept on the branch
 `cursor/art-sources-26d7` and in earlier commits. To rebuild atlases, restore them with
 `git checkout cursor/art-sources-26d7 -- art-src/sheets art-src/bg-sheets art-src/companion-sheets && git reset -q art-src/sheets art-src/bg-sheets art-src/companion-sheets`.

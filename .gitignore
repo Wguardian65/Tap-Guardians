@@ -42,3 +42,9 @@ art-src/sheets/
 art-src/bg-sheets/
 art-src/companion-sheets/
 art-src/familiar-sheets/
+# Gear pipeline sources (shipped atlases live under public/assets/guardian/hd/)
+art-src/gear_art/incoming/
+art-src/gear_art/originals/
+art-src/gear_art/clean/
+art-src/gear_art/guardian-reference-*.png
+art-src/hd_mip/full/
