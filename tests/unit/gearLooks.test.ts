@@ -86,7 +86,12 @@ describe('gear looks', () => {
       weapon: fakeItem('greatsword', 'weapon'),
     });
     expect(mixedWeapon.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:dawn-unarmed');
-    expect(mixedWeapon.parts.find((p) => p.name === 'weapon')).toBeUndefined();
+    // ...and the equipped weapon is held in its fist, behind the body, following every painted frame.
+    const held = mixedWeapon.parts.find((p) => p.name === 'weapon');
+    expect(held?.tex).toBe('gear:greatsword');
+    expect(held?.parent).toBe('torso');
+    expect(held?.behind).toBe(true);
+    expect(Object.keys(held?.frameAnchors ?? {}).sort()).toEqual(['atk_impact', 'atk_recover', 'atk_strike', 'atk_windup', 'body']);
 
     // Matching helm alone still swaps to the dressed armed painting (helm is baked in).
     const helmOnly = guardianBlueprint({ helmet: fakeItem('dawn-helm', 'helmet') });
@@ -106,7 +111,7 @@ describe('gear looks', () => {
     });
     expect(plainLoad.parts.find((p) => p.name === 'torso')?.tex).toBe('guardian-hd:plain');
     expect(plainLoad.parts.find((p) => p.name === 'helmet')).toBeUndefined();
-    expect(plainLoad.parts.find((p) => p.name === 'weapon')).toBeUndefined();
+    expect(plainLoad.parts.find((p) => p.name === 'weapon')?.tex).toBe('gear:greatsword');
     expect(plainLoad.parts.find((p) => p.name === 'armor')).toBeUndefined();
 
     expect(loadoutAttackStyle({ weapon: fakeItem('war-glaive', 'weapon') })).toBe('spear');

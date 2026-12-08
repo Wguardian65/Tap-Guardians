@@ -708,28 +708,34 @@ export function drawGuardianDoll(ctx: Ctx, size: number, loadout: GuardianLoadou
   ctx.translate(layout.cx, layout.feetY);
   ctx.scale(layout.scale, layout.scale);
 
-  // Painted body first (feet at origin); body art swaps with equipped set armor.
-  const painted = drawGuardianHdBody(ctx, bp.height, loadout);
+  // Parts marked `behind` (the held weapon) go under the painted body, the rest on top, as in the rig.
+  const drawParts = (behind: boolean): void => {
+    for (const part of bp.parts) {
+      if (!part.tex || part.tex.startsWith('guardian-hd:')) continue;
+      if (!!part.behind !== behind) continue;
+      const tex = byKey.get(part.tex);
+      if (!tex) continue;
+      const pose = world(part.name);
+      const ox = part.ox ?? 0.5;
+      const oy = part.oy ?? 0.5;
+      // Match Phaser Rig: image scale (imgScale) times container scale.
+      const ps = (part.imgScale ?? 1 / ART_SCALE) * (part.scale ?? 1);
+      ctx.save();
+      ctx.translate(pose.x, pose.y);
+      ctx.rotate(pose.rot);
+      ctx.scale(ps, ps);
+      ctx.translate(-tex.w * ox, -tex.h * oy);
+      if (part.blend === 'add') ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = part.alpha ?? 1;
+      tex.draw(ctx);
+      ctx.restore();
+    }
+  };
 
-  for (const part of bp.parts) {
-    if (!part.tex || part.tex.startsWith('guardian-hd:')) continue;
-    const tex = byKey.get(part.tex);
-    if (!tex) continue;
-    const pose = world(part.name);
-    const ox = part.ox ?? 0.5;
-    const oy = part.oy ?? 0.5;
-    // Match Phaser Rig: image scale (imgScale) times container scale.
-    const ps = (part.imgScale ?? 1 / ART_SCALE) * (part.scale ?? 1);
-    ctx.save();
-    ctx.translate(pose.x, pose.y);
-    ctx.rotate(pose.rot);
-    ctx.scale(ps, ps);
-    ctx.translate(-tex.w * ox, -tex.h * oy);
-    if (part.blend === 'add') ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = part.alpha ?? 1;
-    tex.draw(ctx);
-    ctx.restore();
-  }
+  drawParts(true);
+  // Painted body (feet at origin); body art swaps with equipped set armor.
+  const painted = drawGuardianHdBody(ctx, bp.height, loadout);
+  drawParts(false);
   ctx.restore();
   return painted;
 }

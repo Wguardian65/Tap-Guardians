@@ -198,6 +198,11 @@ export class GuardianActor {
 
   /** Tip of the painted swing — muzzle anchor when present, otherwise the upper torso. */
   private swingTip(): Point | null {
+    // A weapon held in the painted fist (it moves with each frame): the trail follows its blade tip.
+    const held = this.rig.part('weapon');
+    if (held?.image && held.spec.frameAnchors) {
+      return this.toWorld(held, 0, -held.image.displayHeight * held.image.originY);
+    }
     const muzzle = this.rig.blueprint.anchors?.muzzle;
     const torso = this.rig.part('torso');
     if (muzzle && torso) {

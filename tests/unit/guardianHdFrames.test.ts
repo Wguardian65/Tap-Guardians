@@ -47,6 +47,25 @@ describe('painted armor bodies', () => {
     const parts = guardianHdBlueprint({ armor, helmet, weapon }).parts.map((p) => p.name);
     expect(parts).not.toContain('armor');
     expect(parts).not.toContain('helmet');
-    expect(parts).not.toContain('weapon');
+    // The weapon is held in the painted fist, not pasted.
+    expect(parts).toContain('weapon');
+  });
+
+  it('maps a weapon grip in every frame of every body that does not paint its own weapon', async () => {
+    const { PAINTED_ARMOR_BODIES } = await import('../../src/rendering/art/guardianArmorBodies');
+    const { GUARDIAN_GRIPS } = await import('../../src/rendering/art/guardianGrips');
+    const needGrips = ['plain', ...['dawn', 'moon', 'ember', 'watch', 'ancient'].map((k) => `${k}-unarmed`), ...Object.keys(PAINTED_ARMOR_BODIES)];
+    for (const body of needGrips) {
+      const grips = GUARDIAN_GRIPS[body];
+      expect(grips, `${body}: add it to art-src/gear_art/grips.json and run grips.py`).toBeTruthy();
+      for (const frame of ['body', 'atk_windup', 'atk_strike', 'atk_impact', 'atk_recover']) {
+        const g = grips[frame];
+        expect(g, `${body} ${frame}`).toBeTruthy();
+        // Inside the figure's reach: the fist is above the feet and within a body width of centre.
+        expect(g.y, `${body} ${frame}`).toBeLessThan(0);
+        expect(g.y, `${body} ${frame}`).toBeGreaterThan(-260);
+        expect(Math.abs(g.x), `${body} ${frame}`).toBeLessThan(140);
+      }
+    }
   });
 });
