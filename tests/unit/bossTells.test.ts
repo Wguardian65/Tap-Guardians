@@ -15,10 +15,18 @@ function bossWithTells(bossTells = true): GameSimulation {
   });
   const sim = new GameSimulation({ state: createInitialState(), cfg, rng: createRng(3), bossTells });
   sim.start();
-  for (let i = 0; i < cfg.stage.monstersPerStage; i++) killCurrent(sim);
-  waitUntilAlive(sim);
-  expect(sim.state.monster!.isBoss).toBe(true);
+  reachBoss(sim);
   return sim;
+}
+
+/** Kills monsters until the stage boss is up. A special that runs away does not count as a kill, so count bosses, not kills. */
+function reachBoss(sim: GameSimulation): void {
+  for (let i = 0; i < 60; i++) {
+    waitUntilAlive(sim);
+    if (sim.state.monster!.isBoss) return;
+    killCurrent(sim);
+  }
+  throw new Error('No stage boss');
 }
 
 /** Ticks until the boss winds up; returns seconds waited. */
@@ -44,8 +52,7 @@ describe('boss tells', () => {
     });
     const sim = new GameSimulation({ state: createInitialState(), cfg, rng: createRng(3), bossTells: true });
     sim.start();
-    for (let i = 0; i < cfg.stage.monstersPerStage; i++) killCurrent(sim);
-    waitUntilAlive(sim);
+    reachBoss(sim);
     for (let t = 0; t < 30; t += 0.05) sim.tick(0.05);
     expect(sim.state.highestStage).toBeLessThan(cfg.bossTells.unlockStage);
     expect(sim.bossTell).toBeNull();
