@@ -9,7 +9,7 @@ glowing cyan eyes, a purple coat, a long tattered purple cape and brown boots. I
 pose. Image 2 is his four attack poses in a 2x2 grid. (Any further attached images show him already standing in an armour from
 the list: paint that armour's attacks to match it exactly.)
 
-You will paint 9 images, ONE per reply, in the order of the list below. Before each image write one
+You will paint 8 images, ONE per reply, in the order of the list below. Before each image write one
 line with its file name. Then stop and wait until I type "next". If I type "redo", paint the same one
 again, fixing what I say.
 
@@ -38,15 +38,14 @@ in the same design, worn and fitted to his body.
 - Absolute: Relic Vault, ABSOLUTE tier, the rarest look in the whole game. Breathtaking and impossible: materials that bend light, cosmic or reality-tearing detail, a commanding oversized silhouette, yet still clearly something he wears or wields. The single coolest thing a player can own.
 
 The list:
-1. armor-char-plate-attacks.png (background #00FF00) ATTACKS of the same armour. Match the Char Plate standing picture I attached.
-2. armor-solargrave-plate.png (background #00FF00) STANDING. Solargrave Plate (Absolute): White-ash solar plate, sepulchre helm, and pale fire that refuses to warm. Bleached plates etched with a funeral sun. Colours #f0e8d8, #fff8f0, #a09070, #ffe8a0. Silhouette: Great pauldrons, crown-like collar and a flowing elemental cape: the biggest silhouette in the game.
-3. armor-solargrave-plate-attacks.png (background #00FF00) ATTACKS of the same armour.
-4. armor-abyss-lamellar.png (background #00FF00) STANDING. Abyss Lamellar (Absolute): Abyssal crown-glass, pressure-dark mail, and a wake of silent deep water. Dark scales that drink light like deep water. Colours #1a3858, #70b8e0, #2a4860, #40a0d0. Silhouette: Great pauldrons, crown-like collar and a flowing elemental cape: the biggest silhouette in the game.
-5. armor-abyss-lamellar-attacks.png (background #00FF00) ATTACKS of the same armour.
-6. armor-regalia-cuirass.png (background #00FF00) STANDING. Regalia Cuirass (Absolute): Amber crown-glass facets, royal mitre, and regal sparks on every swing. Faceted amber plates that ring like goblets when struck. Colours #e0a040, #fff0c8, #8a6020, #ffd060. Silhouette: Great pauldrons, crown-like collar and a flowing elemental cape: the biggest silhouette in the game.
-7. armor-regalia-cuirass-attacks.png (background #00FF00) ATTACKS of the same armour.
-8. armor-rift-plate.png (background #FF00FF) STANDING. Rift Plate (Absolute): Fractured teal-black plate, rift helm, and tears in the air after every cut. Plates that do not quite line up, as if measured in two worlds. Colours #102030, #60e0d0, #203848, #40d8c8. Silhouette: Great pauldrons, crown-like collar and a flowing elemental cape: the biggest silhouette in the game.
-9. armor-rift-plate-attacks.png (background #FF00FF) ATTACKS of the same armour.
+1. armor-solargrave-plate.png (background #00FF00) STANDING. Solargrave Plate (Absolute): White-ash solar plate, sepulchre helm, and pale fire that refuses to warm. Bleached plates etched with a funeral sun. Colours #f0e8d8, #fff8f0, #a09070, #ffe8a0. Silhouette: Great pauldrons, crown-like collar and a flowing elemental cape: the biggest silhouette in the game.
+2. armor-solargrave-plate-attacks.png (background #00FF00) ATTACKS of the same armour.
+3. armor-abyss-lamellar.png (background #00FF00) STANDING. Abyss Lamellar (Absolute): Abyssal crown-glass, pressure-dark mail, and a wake of silent deep water. Dark scales that drink light like deep water. Colours #1a3858, #70b8e0, #2a4860, #40a0d0. Silhouette: Great pauldrons, crown-like collar and a flowing elemental cape: the biggest silhouette in the game.
+4. armor-abyss-lamellar-attacks.png (background #00FF00) ATTACKS of the same armour.
+5. armor-regalia-cuirass.png (background #00FF00) STANDING. Regalia Cuirass (Absolute): Amber crown-glass facets, royal mitre, and regal sparks on every swing. Faceted amber plates that ring like goblets when struck. Colours #e0a040, #fff0c8, #8a6020, #ffd060. Silhouette: Great pauldrons, crown-like collar and a flowing elemental cape: the biggest silhouette in the game.
+6. armor-regalia-cuirass-attacks.png (background #00FF00) ATTACKS of the same armour.
+7. armor-rift-plate.png (background #FF00FF) STANDING. Rift Plate (Absolute): Fractured teal-black plate, rift helm, and tears in the air after every cut. Plates that do not quite line up, as if measured in two worlds. Colours #102030, #60e0d0, #203848, #40d8c8. Silhouette: Great pauldrons, crown-like collar and a flowing elemental cape: the biggest silhouette in the game.
+8. armor-rift-plate-attacks.png (background #FF00FF) ATTACKS of the same armour.
 
 Start now with image 1.
 ```

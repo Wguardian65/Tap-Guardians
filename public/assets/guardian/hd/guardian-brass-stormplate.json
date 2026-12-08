@@ -4,7 +4,7 @@
    "frame": {
     "x": 91,
     "y": 6,
-    "w": 329,
+    "w": 330,
     "h": 500
    },
    "rotated": false,
@@ -12,11 +12,11 @@
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 329,
+    "w": 330,
     "h": 500
    },
    "sourceSize": {
-    "w": 329,
+    "w": 330,
     "h": 500
    }
   },
@@ -42,22 +42,22 @@
   },
   "atk_strike": {
    "frame": {
-    "x": 1039,
-    "y": 68,
-    "w": 482,
-    "h": 438
+    "x": 1038,
+    "y": 69,
+    "w": 483,
+    "h": 437
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 482,
-    "h": 438
+    "w": 483,
+    "h": 437
    },
    "sourceSize": {
-    "w": 482,
-    "h": 438
+    "w": 483,
+    "h": 437
    }
   },
   "atk_impact": {
@@ -83,9 +83,9 @@
   "atk_recover": {
    "frame": {
     "x": 559,
-    "y": 563,
+    "y": 566,
     "w": 417,
-    "h": 455
+    "h": 452
    },
    "rotated": false,
    "trimmed": false,
@@ -93,11 +93,11 @@
     "x": 0,
     "y": 0,
     "w": 417,
-    "h": 455
+    "h": 452
    },
    "sourceSize": {
     "w": 417,
-    "h": 455
+    "h": 452
    }
   }
  },

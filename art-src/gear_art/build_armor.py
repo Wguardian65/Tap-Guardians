@@ -32,7 +32,7 @@ REGISTRY = ROOT / 'src/rendering/art/guardianArmorBodies.ts'
 
 # Attack head size / standing head size in the source paintings, for sheets drawn at a different
 # scale from the standing picture (measured by eye with a pixel ruler; default rule otherwise).
-ATTACK_HEAD_RATIO = {'nave-plate': 0.58, 'night-petal-mail': 0.58, 'meteor-plate': 0.58, 'umbra-plate': 0.52}
+ATTACK_HEAD_RATIO = {'nave-plate': 0.58, 'night-petal-mail': 0.58, 'meteor-plate': 0.58, 'umbra-plate': 0.52, 'char-plate': 0.47}
 
 
 def bg_mode(im: Image.Image) -> str:
@@ -100,7 +100,12 @@ def key_green_unmix(im: Image.Image) -> Image.Image:
     bg = np.median(border, axis=0)
     bg_excess = bg[1] - max(bg[0], bg[2])
     excess = rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])
-    alpha = 1.0 - np.clip(excess / bg_excess, 0, 1)
+    # Greenness by amount (bright glows over the screen) and by tint (darker green floor shadows
+    # ChatGPT sometimes paints): whichever says "more background" wins.
+    ratio = excess / np.maximum(rgb[..., 1], 1)
+    bg_ratio = bg_excess / max(bg[1], 1)
+    green = np.maximum(excess / bg_excess, np.where(rgb[..., 1] > 40, ratio / bg_ratio, 0))
+    alpha = 1.0 - np.clip(green, 0, 1)
     alpha = np.clip((alpha - 0.04) / 0.96, 0, 1)  # floor the faint noise in the screen
     a = alpha[..., None]
     fg = np.where(a > 0.02, (rgb - (1 - a) * bg) / np.maximum(a, 0.02), rgb)
