@@ -8,6 +8,9 @@ packs body + four attack poses into public/assets/guardian/hd/guardian-<baseId>.
 (the same atlas layout as the other Guardian bodies), keeps a compressed original in
 art-src/gear_art/originals/, and rewrites src/rendering/art/guardianArmorBodies.ts so the
 game knows which armors have a painted body.
+
+After adding a new armor body, add its weapon fist for each frame to grips.json and run grips.py
+(a unit test fails until every painted body has grips).
 """
 from __future__ import annotations
 

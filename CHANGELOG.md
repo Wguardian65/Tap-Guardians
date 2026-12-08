@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.58.0] — 2026-12-08 — Weapons held in his hand
+
+### Added
+
+- The equipped weapon is back on the Guardian, held in his fist in every painted pose: standing, wind-up,
+  strike, impact and recover, for the plain body, the five original sets (when the weapon is not part of
+  the set's own painting) and all 16 painted armors. It is drawn just behind the body so his fingers
+  close over the handle, its angle follows the forearm, and the swing trail follows the blade tip.
+- Fist positions are read off each frame and kept in `art-src/gear_art/grips.json`; `grips.py` writes
+  `src/rendering/art/guardianGrips.ts`. A test fails if a painted body has no grip for a frame.
+- Rig parts can carry a pose per frame of their parent (`PartSpec.frameAnchors`).
+
 ## [0.57.1] — 2026-12-08 — More worn armor
 
 ### Added

@@ -48,6 +48,11 @@ export interface PartSpec {
   parent?: string;
   /** Render behind the parent's own image instead of on top. */
   behind?: boolean;
+  /**
+   * Pose per atlas frame of the parent, in world units: when the parent switches frame (painted attack
+   * poses), this part moves to that frame's spot and angle, e.g. a held weapon following the fist.
+   */
+  frameAnchors?: Record<string, { x: number; y: number; rot: number }>;
   idle?: IdleSpec;
   blend?: 'add';
   alpha?: number;

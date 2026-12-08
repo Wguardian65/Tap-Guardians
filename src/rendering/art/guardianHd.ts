@@ -5,6 +5,7 @@ import { allGearTextures, gearTextureKey } from './gearArt';
 import { GEAR_HD_SIZE } from './gearHd';
 import { FLAT_AURA_IDS } from './gearArtMeta';
 import { PAINTED_ARMOR_BODIES } from './guardianArmorBodies';
+import { GUARDIAN_GRIPS, type Grip } from './guardianGrips';
 
 /** Minimal scene surface so unit tests never pull Phaser into Node. */
 type LoadScene = {
@@ -179,14 +180,18 @@ export const GEAR_ATTACH = {
     oy: 0.56,
     imgScale: 46 / GEAR_HD_SIZE.helmet.h,
   },
+  /**
+   * Held weapon: gripped in the painted fist of each frame (`GUARDIAN_GRIPS`), drawn just behind the
+   * body so the fingers close over the handle. The grip sits 12% up from the bottom of the sprite.
+   */
   weapon: {
-    parent: 'armFront' as const,
-    x: 8,
-    y: 50,
+    parent: 'torso' as const,
+    x: 0,
+    y: 0,
     ox: 0.5,
-    oy: 0.9,
-    imgScale: 138 / GEAR_HD_SIZE.weapon.h,
-    rotation: -0.16,
+    oy: 0.88,
+    imgScale: 130 / GEAR_HD_SIZE.weapon.h,
+    rotation: 0,
   },
   aura: {
     parent: null,
@@ -312,12 +317,14 @@ export function guardianHdReady(scene: LoadScene): boolean {
 export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBlueprint {
   const body = guardianBodyForLoadout(loadout);
   const atlas = guardianAtlasKey(body);
-  // Inventory icons are never pasted onto the body any more: they were painted front-on, not worn,
-  // so they always looked stuck on. Armor shows only through painted bodies; helmets and held weapons
-  // get their own worn art (art-src/gear_art). Auras are light effects and still glow behind him.
+  // Inventory icons are never pasted onto the body: they were painted front-on, not worn, so they always
+  // looked stuck on. Armor shows through painted bodies; helmets wait for worn art (art-src/gear_art);
+  // the weapon is held in the painted fist of every frame. Auras are light and still glow behind him.
   const overlayArmor = false;
   const overlayHelm = false;
-  const overlayWeapon = false;
+  // Weapons are held: only bodies with a fist mapped for every frame (armed kits paint their own).
+  const grips: Record<string, Grip> | undefined = GUARDIAN_GRIPS[body];
+  const overlayWeapon = !!grips;
 
   const auraTex = loadout.aura ? gearTextureKey(loadout.aura.baseId) : null;
   const armorTex = overlayArmor && loadout.armor ? gearTextureKey(loadout.armor.baseId) : null;
@@ -425,23 +432,29 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     });
   }
 
-  if (weaponTex) {
+  const rest = grips?.[GUARDIAN_HD_FRAME];
+  if (weaponTex && grips && rest) {
     const attach = GEAR_ATTACH.weapon;
     parts.push({
       name: 'weapon',
       tex: weaponTex,
       parent: attach.parent,
-      x: attach.x,
-      y: attach.y,
+      behind: true,
+      x: rest.x,
+      y: rest.y,
       ox: attach.ox,
       oy: attach.oy,
       imgScale: attach.imgScale,
-      rotation: attach.rotation,
+      rotation: rest.rot,
+      frameAnchors: grips,
     });
   }
 
-  const tipX = 36 + GEAR_ATTACH.weapon.x;
-  const tipY = -GUARDIAN_HD_HEIGHT * 0.38 + GEAR_ATTACH.weapon.y - GEAR_HD_SIZE.weapon.h * GEAR_ATTACH.weapon.imgScale * 0.7;
+  // Trail and bolt anchor: the blade tip of the resting grip, or the front fist when empty-handed.
+  const bladeLen = GEAR_HD_SIZE.weapon.h * GEAR_ATTACH.weapon.imgScale * GEAR_ATTACH.weapon.oy * 0.85;
+  const hold = rest ?? { x: 44, y: -GUARDIAN_HD_HEIGHT * 0.5, rot: 0.2 };
+  const tipX = hold.x + Math.sin(hold.rot) * bladeLen;
+  const tipY = hold.y - Math.cos(hold.rot) * bladeLen;
 
   return {
     textures: [...allGearTextures()],

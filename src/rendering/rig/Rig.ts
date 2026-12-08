@@ -194,13 +194,27 @@ export class Rig {
       part.strip.rope.destroy();
       part.strip = this.makeStrip(this.scene, part.spec);
       part.container.add(part.strip.rope);
+      this.followFrame(name, frame);
       return true;
     }
     if (part.image) {
       part.image.setFrame(frame);
+      this.followFrame(name, frame);
       return true;
     }
     return false;
+  }
+
+  /** Moves children that carry a pose for this frame of their parent (see PartSpec.frameAnchors). */
+  private followFrame(parent: string, frame: string): void {
+    for (const child of this.parts.values()) {
+      if (child.spec.parent !== parent) continue;
+      const anchor = child.spec.frameAnchors?.[frame];
+      if (!anchor) continue;
+      child.baseX = anchor.x;
+      child.baseY = anchor.y;
+      child.baseRot = anchor.rot;
+    }
   }
 
   update(dtSeconds: number): void {
