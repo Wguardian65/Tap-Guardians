@@ -1,0 +1,818 @@
+{
+ "accepted": [
+  {
+   "id": "greatsword",
+   "name": "Greatsword",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "war-glaive",
+   "name": "War Glaive",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "shardedge",
+   "name": "Shardedge",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "dawn-blade",
+   "name": "Dawnforged Blade",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "moon-saber",
+   "name": "Moonwoven Saber",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "ember-brand",
+   "name": "Emberlord Brand",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "star-edge",
+   "name": "Starweave Edge",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "iron-helm",
+   "name": "Iron Helm",
+   "slot": "helmet",
+   "tier": "Normal"
+  },
+  {
+   "id": "visor",
+   "name": "Ashen Visor",
+   "slot": "helmet",
+   "tier": "Normal"
+  },
+  {
+   "id": "dawn-helm",
+   "name": "Dawnforged Helm",
+   "slot": "helmet",
+   "tier": "Normal"
+  },
+  {
+   "id": "moon-circlet",
+   "name": "Moonwoven Circlet",
+   "slot": "helmet",
+   "tier": "Normal"
+  },
+  {
+   "id": "ember-crown",
+   "name": "Emberlord Crown",
+   "slot": "helmet",
+   "tier": "Normal"
+  },
+  {
+   "id": "thronebreaker-crown",
+   "name": "Thronebreaker's Crown",
+   "slot": "helmet",
+   "tier": "Normal"
+  },
+  {
+   "id": "ancient-plate",
+   "name": "Ancient Plate",
+   "slot": "armor",
+   "tier": "Normal"
+  },
+  {
+   "id": "watch-mail",
+   "name": "Mail of the Watch",
+   "slot": "armor",
+   "tier": "Normal"
+  },
+  {
+   "id": "dawn-plate",
+   "name": "Dawnforged Plate",
+   "slot": "armor",
+   "tier": "Normal"
+  },
+  {
+   "id": "moon-mantle",
+   "name": "Moonwoven Mantle",
+   "slot": "armor",
+   "tier": "Normal"
+  },
+  {
+   "id": "ember-cuirass",
+   "name": "Emberlord Cuirass",
+   "slot": "armor",
+   "tier": "Normal"
+  },
+  {
+   "id": "ember-aura",
+   "name": "Ember Aura",
+   "slot": "aura",
+   "tier": "Normal"
+  },
+  {
+   "id": "frost-halo",
+   "name": "Frost Halo",
+   "slot": "aura",
+   "tier": "Normal"
+  },
+  {
+   "id": "gilded-nimbus",
+   "name": "Gilded Nimbus",
+   "slot": "aura",
+   "tier": "Normal"
+  },
+  {
+   "id": "star-halo",
+   "name": "Starweave Halo",
+   "slot": "aura",
+   "tier": "Normal"
+  },
+  {
+   "id": "heart-of-eternity",
+   "name": "Heart of Eternity",
+   "slot": "aura",
+   "tier": "Normal"
+  },
+  {
+   "id": "azure-arc",
+   "name": "Azure Arc Trail",
+   "slot": "attackEffect",
+   "tier": "Normal"
+  },
+  {
+   "id": "storm-streak",
+   "name": "Storm Streak",
+   "slot": "attackEffect",
+   "tier": "Normal"
+  },
+  {
+   "id": "void-rift",
+   "name": "Void Rift Trail",
+   "slot": "attackEffect",
+   "tier": "Normal"
+  },
+  {
+   "id": "star-trail",
+   "name": "Starweave Trail",
+   "slot": "attackEffect",
+   "tier": "Normal"
+  },
+  {
+   "id": "rime-cleaver",
+   "name": "Rime Cleaver",
+   "slot": "weapon",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "glacier-crown",
+   "name": "Glacier Crown",
+   "slot": "helmet",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "permafrost-plate",
+   "name": "Permafrost Plate",
+   "slot": "armor",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "blizzard-wake",
+   "name": "Blizzard Wake",
+   "slot": "aura",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "rime-arc",
+   "name": "Rime Arc",
+   "slot": "attackEffect",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "coilbrand",
+   "name": "Coilbrand",
+   "slot": "weapon",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "ash-mask",
+   "name": "Ash Mask",
+   "slot": "helmet",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "cinder-harness",
+   "name": "Cinder Harness",
+   "slot": "armor",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "forge-halo",
+   "name": "Forge Halo",
+   "slot": "aura",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "ember-coil-trail",
+   "name": "Ember Coil Trail",
+   "slot": "attackEffect",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "thornlance",
+   "name": "Thornlance",
+   "slot": "weapon",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "briar-circlet",
+   "name": "Briar Circlet",
+   "slot": "helmet",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "thicket-mail",
+   "name": "Thicket Mail",
+   "slot": "armor",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "saplight-halo",
+   "name": "Saplight Halo",
+   "slot": "aura",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "petal-wake",
+   "name": "Petal Wake",
+   "slot": "attackEffect",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "storm-maul",
+   "name": "Storm Maul",
+   "slot": "weapon",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "lightning-crest",
+   "name": "Lightning Crest",
+   "slot": "helmet",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "brass-stormplate",
+   "name": "Brass Stormplate",
+   "slot": "armor",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "charge-nimbus",
+   "name": "Charge Nimbus",
+   "slot": "aura",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "aftershock-trail",
+   "name": "Aftershock Trail",
+   "slot": "attackEffect",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "brine-cutlass",
+   "name": "Brine Cutlass",
+   "slot": "weapon",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "admiral-bicorne",
+   "name": "Admiral Bicorne",
+   "slot": "helmet",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "salt-coat",
+   "name": "Salt Coat",
+   "slot": "armor",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "spray-nimbus",
+   "name": "Spray Nimbus",
+   "slot": "aura",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "brine-wake",
+   "name": "Brine Wake",
+   "slot": "attackEffect",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "eclipse-brand",
+   "name": "Eclipse Brand",
+   "slot": "weapon",
+   "tier": "Primordial"
+  },
+  {
+   "id": "corona-circlet",
+   "name": "Corona Circlet",
+   "slot": "helmet",
+   "tier": "Primordial"
+  },
+  {
+   "id": "umbra-plate",
+   "name": "Umbra Plate",
+   "slot": "armor",
+   "tier": "Primordial"
+  },
+  {
+   "id": "corona-slash",
+   "name": "Corona Slash",
+   "slot": "attackEffect",
+   "tier": "Primordial"
+  },
+  {
+   "id": "abyssal-glaive",
+   "name": "Abyssal Glaive",
+   "slot": "weapon",
+   "tier": "Primordial"
+  },
+  {
+   "id": "pearl-diadem",
+   "name": "Pearl Diadem",
+   "slot": "helmet",
+   "tier": "Primordial"
+  },
+  {
+   "id": "tideglass-mail",
+   "name": "Tideglass Mail",
+   "slot": "armor",
+   "tier": "Primordial"
+  },
+  {
+   "id": "reliquary-halo",
+   "name": "Reliquary Halo",
+   "slot": "aura",
+   "tier": "Primordial"
+  },
+  {
+   "id": "foamwake-trail",
+   "name": "Foamwake Trail",
+   "slot": "attackEffect",
+   "tier": "Primordial"
+  },
+  {
+   "id": "covenant-edge",
+   "name": "Covenant Edge",
+   "slot": "weapon",
+   "tier": "Primordial"
+  },
+  {
+   "id": "stained-mitre",
+   "name": "Stained Mitre",
+   "slot": "helmet",
+   "tier": "Primordial"
+  },
+  {
+   "id": "relic-cuirass",
+   "name": "Relic Cuirass",
+   "slot": "armor",
+   "tier": "Primordial"
+  },
+  {
+   "id": "crimson-glass-aura",
+   "name": "Crimson Glass Aura",
+   "slot": "aura",
+   "tier": "Primordial"
+  },
+  {
+   "id": "sanctum-slash",
+   "name": "Sanctum Slash",
+   "slot": "attackEffect",
+   "tier": "Primordial"
+  },
+  {
+   "id": "scale-fang",
+   "name": "Scale Fang",
+   "slot": "weapon",
+   "tier": "Primordial"
+  },
+  {
+   "id": "wyrm-horns",
+   "name": "Wyrm Horns",
+   "slot": "helmet",
+   "tier": "Primordial"
+  },
+  {
+   "id": "scale-glass-mail",
+   "name": "Scale-Glass Mail",
+   "slot": "armor",
+   "tier": "Primordial"
+  },
+  {
+   "id": "venom-mist",
+   "name": "Venom Mist",
+   "slot": "aura",
+   "tier": "Primordial"
+  },
+  {
+   "id": "glassfang-trail",
+   "name": "Glassfang Trail",
+   "slot": "attackEffect",
+   "tier": "Primordial"
+  },
+  {
+   "id": "cinder-edge",
+   "name": "Cinder Edge",
+   "slot": "weapon",
+   "tier": "Primordial"
+  },
+  {
+   "id": "ash-veil",
+   "name": "Ash Veil",
+   "slot": "helmet",
+   "tier": "Primordial"
+  },
+  {
+   "id": "char-plate",
+   "name": "Char Plate",
+   "slot": "armor",
+   "tier": "Primordial"
+  },
+  {
+   "id": "emberdust-halo",
+   "name": "Emberdust Halo",
+   "slot": "aura",
+   "tier": "Primordial"
+  },
+  {
+   "id": "ash-slash",
+   "name": "Ash Slash",
+   "slot": "attackEffect",
+   "tier": "Primordial"
+  },
+  {
+   "id": "solar-wake",
+   "name": "Solar Wake",
+   "slot": "aura",
+   "tier": "Primordial",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "relic-fluteblade",
+   "name": "Relic Fluteblade",
+   "slot": "weapon",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "choir-mask",
+   "name": "Choir Mask",
+   "slot": "helmet",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "ossuary-plate",
+   "name": "Ossuary Plate",
+   "slot": "armor",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "requiem-halo",
+   "name": "Requiem Halo",
+   "slot": "aura",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "hymn-slash",
+   "name": "Hymn Slash",
+   "slot": "attackEffect",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "sultan-scimitar",
+   "name": "Sultan Scimitar",
+   "slot": "weapon",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "veil-helm",
+   "name": "Veil Helm",
+   "slot": "helmet",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "dune-lamellar",
+   "name": "Dune Lamellar",
+   "slot": "armor",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "heat-haze",
+   "name": "Heat Haze",
+   "slot": "aura",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "mirage-cut",
+   "name": "Mirage Cut",
+   "slot": "attackEffect",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "spire-pike",
+   "name": "Spire Pike",
+   "slot": "weapon",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "dusk-helm",
+   "name": "Dusk Helm",
+   "slot": "helmet",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "gloam-plate",
+   "name": "Gloam Plate",
+   "slot": "armor",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "gloaming-arc",
+   "name": "Gloaming Arc",
+   "slot": "attackEffect",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "bell-hammer",
+   "name": "Bell Hammer",
+   "slot": "weapon",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "cantor-helm",
+   "name": "Cantor Helm",
+   "slot": "helmet",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "nave-plate",
+   "name": "Nave Plate",
+   "slot": "armor",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "resonant-halo",
+   "name": "Resonant Halo",
+   "slot": "aura",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "peal-trail",
+   "name": "Peal Trail",
+   "slot": "attackEffect",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "petal-rapier",
+   "name": "Petal Rapier",
+   "slot": "weapon",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "bloom-helm",
+   "name": "Bloom Helm",
+   "slot": "helmet",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "night-petal-mail",
+   "name": "Night-Petal Mail",
+   "slot": "armor",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "pollen-halo",
+   "name": "Pollen Halo",
+   "slot": "aura",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "nightbloom-arc",
+   "name": "Nightbloom Arc",
+   "slot": "attackEffect",
+   "tier": "Eternal",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "fall-hammer",
+   "name": "Fall Hammer",
+   "slot": "weapon",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "crater-helm",
+   "name": "Crater Helm",
+   "slot": "helmet",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "meteor-plate",
+   "name": "Meteor Plate",
+   "slot": "armor",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "starfall-halo",
+   "name": "Starfall Halo",
+   "slot": "aura",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "meteor-slash",
+   "name": "Meteor Slash",
+   "slot": "attackEffect",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "grave-sunblade",
+   "name": "Grave Sunblade",
+   "slot": "weapon",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "sepulchre-helm",
+   "name": "Sepulchre Helm",
+   "slot": "helmet",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "solargrave-plate",
+   "name": "Solargrave Plate",
+   "slot": "armor",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "last-noon",
+   "name": "Last Noon",
+   "slot": "aura",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "ashen-solar-arc",
+   "name": "Ashen Solar Arc",
+   "slot": "attackEffect",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "mere-trident",
+   "name": "Mere Trident",
+   "slot": "weapon",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "pressure-crown",
+   "name": "Pressure Crown",
+   "slot": "helmet",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "abyss-lamellar",
+   "name": "Abyss Lamellar",
+   "slot": "armor",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "silent-depth",
+   "name": "Silent Depth",
+   "slot": "aura",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "deepwake-arc",
+   "name": "Deepwake Arc",
+   "slot": "attackEffect",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "regalia-sceptre",
+   "name": "Regalia Sceptre",
+   "slot": "weapon",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "glass-mitre",
+   "name": "Glass Mitre",
+   "slot": "helmet",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "regalia-cuirass",
+   "name": "Regalia Cuirass",
+   "slot": "armor",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "royal-corona",
+   "name": "Royal Corona",
+   "slot": "aura",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "crownglass-arc",
+   "name": "Crownglass Arc",
+   "slot": "attackEffect",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "rift-edge",
+   "name": "Rift Edge",
+   "slot": "weapon",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "fracture-helm",
+   "name": "Fracture Helm",
+   "slot": "helmet",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "rift-plate",
+   "name": "Rift Plate",
+   "slot": "armor",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "tear-nimbus",
+   "name": "Tear Nimbus",
+   "slot": "aura",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "rift-slash",
+   "name": "Rift Slash",
+   "slot": "attackEffect",
+   "tier": "Absolute",
+   "source": "corrected artwork"
+  },
+  {
+   "id": "twilight-mantle",
+   "name": "Twilight Mantle",
+   "slot": "aura",
+   "tier": "Eternal",
+   "source": "owner single image"
+  }
+ ],
+ "rejected": []
+}

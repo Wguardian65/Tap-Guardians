@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 91,
+    "y": 6,
+    "w": 330,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 330,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 330,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 547,
+    "y": 49,
+    "w": 442,
+    "h": 457
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 442,
+    "h": 457
+   },
+   "sourceSize": {
+    "w": 442,
+    "h": 457
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1039,
+    "y": 71,
+    "w": 481,
+    "h": 435
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 481,
+    "h": 435
+   },
+   "sourceSize": {
+    "w": 481,
+    "h": 435
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 23,
+    "y": 641,
+    "w": 465,
+    "h": 377
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 465,
+    "h": 377
+   },
+   "sourceSize": {
+    "w": 465,
+    "h": 377
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 560,
+    "y": 562,
+    "w": 415,
+    "h": 452
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 415,
+    "h": 452
+   },
+   "sourceSize": {
+    "w": 415,
+    "h": 452
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-brass-stormplate.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

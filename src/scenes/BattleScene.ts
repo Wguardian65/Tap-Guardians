@@ -17,6 +17,7 @@ import { CHARACTERS, getCharacter } from '../content/characters';
 import { GuardianActor } from '../rendering/actors/GuardianActor';
 import { MonsterActor } from '../rendering/actors/MonsterActor';
 import { loadoutFromEquipped, loadoutTrailColor } from '../rendering/art/guardianArt';
+import { guardianBodyForLoadout, loadGuardianBody } from '../rendering/art/guardianHd';
 import { getScene, LAYERED_SCENES, queueFlatBackdrop, queueRealmBackdrop, realmBackdropReady, SCENE_H, SCENE_W } from '../rendering/art/backgrounds';
 import { queueMonsterSpriteFor, queueRealmMonsterSprites, realmMonsterSpritesReady, spriteArtPending } from '../rendering/art/monsters/sprites';
 import { FX } from '../rendering/art/fxTextures';
@@ -83,7 +84,10 @@ const PARTY_EDGE = 12;
 const GUARDIAN_HALF_WIDTH = 0.43;
 
 function SLOTS_KEY(loadout: ReturnType<typeof loadoutFromEquipped>): string {
-  return [loadout.weapon?.uid, loadout.helmet?.uid, loadout.armor?.uid, loadout.aura?.uid, loadout.attackEffect?.uid].map((u) => u ?? '-').join(',');
+  // Base ids too: a Vault look keeps the worn item's uid but changes what the Guardian wears.
+  return [loadout.weapon, loadout.helmet, loadout.armor, loadout.aura, loadout.attackEffect]
+    .map((i) => (i ? `${i.uid}:${i.baseId}` : '-'))
+    .join(',');
 }
 
 export class BattleScene extends Phaser.Scene {
@@ -434,7 +438,10 @@ export class BattleScene extends Phaser.Scene {
   private buildHero(force = false): void {
     const character = getCharacter(this.controller.character) ?? CHARACTERS[0];
     const loadout = loadoutFromEquipped(this.controller.sim.state.equipped, this.controller.sim.state.cosmetics.slotLooks);
-    const key = SLOTS_KEY(loadout);
+    // Painted armor bodies download on demand; show the fallback body until this one arrives.
+    const body = guardianBodyForLoadout(loadout);
+    if (!loadGuardianBody(this, body, () => this.scene.isActive() && this.buildHero(true))) loadout.paintedBodyPending = true;
+    const key = SLOTS_KEY(loadout) + (loadout.paintedBodyPending ? '|pending' : '');
     if (!force && this.guardian && this.guardian.character.id === character.id && this.heroLoadoutKey === key) return;
     this.heroLoadoutKey = key;
     const x = this.guardian?.x ?? 150;

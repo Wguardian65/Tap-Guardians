@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 105,
+    "y": 6,
+    "w": 302,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 302,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 302,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 560,
+    "y": 50,
+    "w": 415,
+    "h": 456
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 415,
+    "h": 456
+   },
+   "sourceSize": {
+    "w": 415,
+    "h": 456
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1044,
+    "y": 75,
+    "w": 471,
+    "h": 431
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 471,
+    "h": 431
+   },
+   "sourceSize": {
+    "w": 471,
+    "h": 431
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 26,
+    "y": 631,
+    "w": 460,
+    "h": 383
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 460,
+    "h": 383
+   },
+   "sourceSize": {
+    "w": 460,
+    "h": 383
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 564,
+    "y": 562,
+    "w": 407,
+    "h": 452
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 407,
+    "h": 452
+   },
+   "sourceSize": {
+    "w": 407,
+    "h": 452
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-thicket-mail.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

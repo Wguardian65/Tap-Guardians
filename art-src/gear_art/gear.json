@@ -1,0 +1,2371 @@
+{
+ "bases": [
+  {
+   "id": "greatsword",
+   "name": "Greatsword",
+   "slot": "weapon",
+   "set": null,
+   "lore": "Heavy enough to split a door and the thing behind it.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "war-glaive",
+   "name": "War Glaive",
+   "slot": "weapon",
+   "set": null,
+   "lore": "Issued to the last wardens of the Frostveil.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "shardedge",
+   "name": "Shardedge",
+   "slot": "weapon",
+   "set": null,
+   "lore": "Cut from a living crystal and never fully dulled.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "dawn-blade",
+   "name": "Dawnforged Blade",
+   "slot": "weapon",
+   "set": "dawnforged",
+   "lore": "Hammered at first light and quenched in river water.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "moon-saber",
+   "name": "Moonwoven Saber",
+   "slot": "weapon",
+   "set": "moonwoven",
+   "lore": "Its edge shimmers when the moon is hidden.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "iron-helm",
+   "name": "Iron Helm",
+   "slot": "helmet",
+   "set": null,
+   "lore": "Dented, dependable and warm to the touch.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "visor",
+   "name": "Ashen Visor",
+   "slot": "helmet",
+   "set": null,
+   "lore": "Eye slits that glow faintly in the dark.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "dawn-helm",
+   "name": "Dawnforged Helm",
+   "slot": "helmet",
+   "set": "dawnforged",
+   "lore": "A crest of sunlight worn over the brow.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "moon-circlet",
+   "name": "Moonwoven Circlet",
+   "slot": "helmet",
+   "set": "moonwoven",
+   "lore": "Silver thread that hums with a lullaby.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "ancient-plate",
+   "name": "Ancient Plate",
+   "slot": "armor",
+   "set": null,
+   "lore": "Pre-shatter steel, older than any kingdom.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "watch-mail",
+   "name": "Mail of the Watch",
+   "slot": "armor",
+   "set": null,
+   "lore": "Rings still bearing the sigils of the gatehouse.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "dawn-plate",
+   "name": "Dawnforged Plate",
+   "slot": "armor",
+   "set": "dawnforged",
+   "lore": "Every plate was cut with a prayer.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "moon-mantle",
+   "name": "Moonwoven Mantle",
+   "slot": "armor",
+   "set": "moonwoven",
+   "lore": "Light falls through it like water through reeds.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "ember-aura",
+   "name": "Ember Aura",
+   "slot": "aura",
+   "set": null,
+   "lore": "A halo of warm embers that never burn out.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "frost-halo",
+   "name": "Frost Halo",
+   "slot": "aura",
+   "set": null,
+   "lore": "Cold enough to make the air ring.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "gilded-nimbus",
+   "name": "Gilded Nimbus",
+   "slot": "aura",
+   "set": null,
+   "lore": "Gold dust drifts from it, though no one has found the source.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "azure-arc",
+   "name": "Azure Arc Trail",
+   "slot": "attackEffect",
+   "set": null,
+   "lore": "A cyan arc left hanging in the air after each swing.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "storm-streak",
+   "name": "Storm Streak",
+   "slot": "attackEffect",
+   "set": null,
+   "lore": "Thunder follows the blade a heartbeat late.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "void-rift",
+   "name": "Void Rift Trail",
+   "slot": "attackEffect",
+   "set": null,
+   "lore": "Each swing tears a hairline of starless dark.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "ember-brand",
+   "name": "Emberlord Brand",
+   "slot": "weapon",
+   "set": "emberlord",
+   "lore": "The blade is always warm, even in the rain.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "ember-crown",
+   "name": "Emberlord Crown",
+   "slot": "helmet",
+   "set": "emberlord",
+   "lore": "Three flames rest on the brow and never flicker.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "heart-of-eternity",
+   "name": "Heart of Eternity",
+   "slot": "aura",
+   "set": null,
+   "lore": "A heart that beats once for every age that has ended. It has never stopped.",
+   "reward": true,
+   "vault": false
+  },
+  {
+   "id": "thronebreaker-crown",
+   "name": "Thronebreaker's Crown",
+   "slot": "helmet",
+   "set": null,
+   "lore": "Taken from the brow of Vaelkrath. Its iron still remembers the weight of every king it broke.",
+   "reward": true,
+   "vault": false
+  },
+  {
+   "id": "ember-cuirass",
+   "name": "Emberlord Cuirass",
+   "slot": "armor",
+   "set": "emberlord",
+   "lore": "Scorched plates that cool only when the lord rests.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "star-edge",
+   "name": "Starweave Edge",
+   "slot": "weapon",
+   "set": "starweave",
+   "lore": "A thin blade that hums with the sound of distant stars.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "star-halo",
+   "name": "Starweave Halo",
+   "slot": "aura",
+   "set": "starweave",
+   "lore": "Tiny points of light circle the wearer like a slow constellation.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "star-trail",
+   "name": "Starweave Trail",
+   "slot": "attackEffect",
+   "set": "starweave",
+   "lore": "Each swing leaves a silver thread that lingers until the next.",
+   "reward": false,
+   "vault": false
+  },
+  {
+   "id": "eclipse-brand",
+   "name": "Eclipse Brand",
+   "slot": "weapon",
+   "set": "hollow-sun",
+   "lore": "A black-gold greatblade that drinks the noon and returns it as a corona.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "corona-circlet",
+   "name": "Corona Circlet",
+   "slot": "helmet",
+   "set": "hollow-sun",
+   "lore": "A ring of living fire that never quite touches the brow.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "umbra-plate",
+   "name": "Umbra Plate",
+   "slot": "armor",
+   "set": "hollow-sun",
+   "lore": "Night-forged plates etched with a sun that refuses to rise.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "solar-wake",
+   "name": "Solar Wake",
+   "slot": "aura",
+   "set": "hollow-sun",
+   "lore": "A hollow sun hangs behind the shoulders and burns without heat.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "corona-slash",
+   "name": "Corona Slash",
+   "slot": "attackEffect",
+   "set": "hollow-sun",
+   "lore": "Each swing leaves a golden crescent that fades into eclipse.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "abyssal-glaive",
+   "name": "Abyssal Glaive",
+   "slot": "weapon",
+   "set": "tideglass",
+   "lore": "Tideglass haft, pearl edge — it sings when deep water is near.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "pearl-diadem",
+   "name": "Pearl Diadem",
+   "slot": "helmet",
+   "set": "tideglass",
+   "lore": "Seven pearls, each holding a different depth of the sea.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "tideglass-mail",
+   "name": "Tideglass Mail",
+   "slot": "armor",
+   "set": "tideglass",
+   "lore": "Translucent scales that catch light like stained cathedral windows underwater.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "reliquary-halo",
+   "name": "Reliquary Halo",
+   "slot": "aura",
+   "set": "tideglass",
+   "lore": "Bioluminescent motes orbit like lantern fish around a sunken shrine.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "foamwake-trail",
+   "name": "Foamwake Trail",
+   "slot": "attackEffect",
+   "set": "tideglass",
+   "lore": "A ribbon of seafoam and silver that hangs in the air after every cut.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "covenant-edge",
+   "name": "Covenant Edge",
+   "slot": "weapon",
+   "set": "bloodglass",
+   "lore": "Crimson glass blade sealed with a vow that has never been spoken aloud.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "stained-mitre",
+   "name": "Stained Mitre",
+   "slot": "helmet",
+   "set": "bloodglass",
+   "lore": "A high helm of shattered rose windows that still remember the prayer.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "relic-cuirass",
+   "name": "Relic Cuirass",
+   "slot": "armor",
+   "set": "bloodglass",
+   "lore": "Faceted bloodglass plates that glow when a promise is kept.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "crimson-glass-aura",
+   "name": "Crimson Glass Aura",
+   "slot": "aura",
+   "set": "bloodglass",
+   "lore": "Shards of sanctuary light circle the wearer without cutting them.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "sanctum-slash",
+   "name": "Sanctum Slash",
+   "slot": "attackEffect",
+   "set": "bloodglass",
+   "lore": "Each swing paints a stained-glass arc that briefly holds a saint's face.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "rime-cleaver",
+   "name": "Rime Cleaver",
+   "slot": "weapon",
+   "set": "frostvein",
+   "lore": "A cleaver of clear ice with a steel spine that never frosts over.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "glacier-crown",
+   "name": "Glacier Crown",
+   "slot": "helmet",
+   "set": "frostvein",
+   "lore": "Spines of blue ice that hum when the wind rises.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "permafrost-plate",
+   "name": "Permafrost Plate",
+   "slot": "armor",
+   "set": "frostvein",
+   "lore": "Plates sealed with living frost that crackle on every step.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "blizzard-wake",
+   "name": "Blizzard Wake",
+   "slot": "aura",
+   "set": "frostvein",
+   "lore": "A slow swirl of snow that never settles on the ground.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "rime-arc",
+   "name": "Rime Arc",
+   "slot": "attackEffect",
+   "set": "frostvein",
+   "lore": "Each swing throws a crescent of glittering frost.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "coilbrand",
+   "name": "Coilbrand",
+   "slot": "weapon",
+   "set": "cindercoil",
+   "lore": "A blade wrapped in copper wire that glows hotter with every kill.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "ash-mask",
+   "name": "Ash Mask",
+   "slot": "helmet",
+   "set": "cindercoil",
+   "lore": "A faceplate of cooled slag with eye slits of living ember.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "cinder-harness",
+   "name": "Cinder Harness",
+   "slot": "armor",
+   "set": "cindercoil",
+   "lore": "Coiled plates that shed sparks when the wearer runs.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "forge-halo",
+   "name": "Forge Halo",
+   "slot": "aura",
+   "set": "cindercoil",
+   "lore": "A ring of hammer-sparks that never quite die.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "ember-coil-trail",
+   "name": "Ember Coil Trail",
+   "slot": "attackEffect",
+   "set": "cindercoil",
+   "lore": "A helix of orange sparks left hanging after the swing.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "thornlance",
+   "name": "Thornlance",
+   "slot": "weapon",
+   "set": "briarthorn",
+   "lore": "A spear of braided briar with a tip of green glass.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "briar-circlet",
+   "name": "Briar Circlet",
+   "slot": "helmet",
+   "set": "briarthorn",
+   "lore": "A crown of living thorns that never prick the wearer.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "thicket-mail",
+   "name": "Thicket Mail",
+   "slot": "armor",
+   "set": "briarthorn",
+   "lore": "Woven vines that harden when struck and bloom when resting.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "saplight-halo",
+   "name": "Saplight Halo",
+   "slot": "aura",
+   "set": "briarthorn",
+   "lore": "Soft green motes drift like pollen around the shoulders.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "petal-wake",
+   "name": "Petal Wake",
+   "slot": "attackEffect",
+   "set": "briarthorn",
+   "lore": "Each cut scatters luminous petals that fade into moss.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "storm-maul",
+   "name": "Storm Maul",
+   "slot": "weapon",
+   "set": "thunderwake",
+   "lore": "A brass-headed maul that cracks with every delayed thunder.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "lightning-crest",
+   "name": "Lightning Crest",
+   "slot": "helmet",
+   "set": "thunderwake",
+   "lore": "A helm whose plume is a frozen fork of lightning.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "brass-stormplate",
+   "name": "Brass Stormplate",
+   "slot": "armor",
+   "set": "thunderwake",
+   "lore": "Hammered brass that smells of rain before the clouds arrive.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "charge-nimbus",
+   "name": "Charge Nimbus",
+   "slot": "aura",
+   "set": "thunderwake",
+   "lore": "Static lifts the hair and sparks jump between the pauldrons.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "aftershock-trail",
+   "name": "Aftershock Trail",
+   "slot": "attackEffect",
+   "set": "thunderwake",
+   "lore": "A pale flash, then the boom — always a step late.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "relic-fluteblade",
+   "name": "Relic Fluteblade",
+   "slot": "weapon",
+   "set": "bonechoir",
+   "lore": "A slender blade that whistles a minor key when swung.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "choir-mask",
+   "name": "Choir Mask",
+   "slot": "helmet",
+   "set": "bonechoir",
+   "lore": "A bone mask with three mouths that never move, yet sing.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "ossuary-plate",
+   "name": "Ossuary Plate",
+   "slot": "armor",
+   "set": "bonechoir",
+   "lore": "Ribbed ivory plates bound with quiet silver wire.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "requiem-halo",
+   "name": "Requiem Halo",
+   "slot": "aura",
+   "set": "bonechoir",
+   "lore": "Pale notes of light circle like a score written in air.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "hymn-slash",
+   "name": "Hymn Slash",
+   "slot": "attackEffect",
+   "set": "bonechoir",
+   "lore": "Each swing leaves a staff of glowing notes that fade in tempo.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "sultan-scimitar",
+   "name": "Sultan Scimitar",
+   "slot": "weapon",
+   "set": "mirage-sultan",
+   "lore": "A curved blade that looks longer than it is in the heat.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "veil-helm",
+   "name": "Veil Helm",
+   "slot": "helmet",
+   "set": "mirage-sultan",
+   "lore": "Gold filigree and a silk veil that never stirs in the wind.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "dune-lamellar",
+   "name": "Dune Lamellar",
+   "slot": "armor",
+   "set": "mirage-sultan",
+   "lore": "Overlapping scales the colour of late-afternoon sand.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "heat-haze",
+   "name": "Heat Haze",
+   "slot": "aura",
+   "set": "mirage-sultan",
+   "lore": "The air warps around the wearer like a mirage on the road.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "mirage-cut",
+   "name": "Mirage Cut",
+   "slot": "attackEffect",
+   "set": "mirage-sultan",
+   "lore": "Two trails appear — only one is real.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "spire-pike",
+   "name": "Spire Pike",
+   "slot": "weapon",
+   "set": "gloamspire",
+   "lore": "A long pike tipped with amber that catches the last light.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "dusk-helm",
+   "name": "Dusk Helm",
+   "slot": "helmet",
+   "set": "gloamspire",
+   "lore": "A tall helm like a tower window facing west.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "gloam-plate",
+   "name": "Gloam Plate",
+   "slot": "armor",
+   "set": "gloamspire",
+   "lore": "Stone-and-bronze plates the colour of evening walls.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "twilight-mantle",
+   "name": "Twilight Mantle",
+   "slot": "aura",
+   "set": "gloamspire",
+   "lore": "A soft umber glow that shortens every shadow.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "gloaming-arc",
+   "name": "Gloaming Arc",
+   "slot": "attackEffect",
+   "set": "gloamspire",
+   "lore": "A low amber arc that fades into blue night.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "bell-hammer",
+   "name": "Bell Hammer",
+   "slot": "weapon",
+   "set": "ironhymn",
+   "lore": "A warhammer cast from a cracked cathedral bell.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "cantor-helm",
+   "name": "Cantor Helm",
+   "slot": "helmet",
+   "set": "ironhymn",
+   "lore": "Iron cheeks etched with a hymn only smiths can read.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "nave-plate",
+   "name": "Nave Plate",
+   "slot": "armor",
+   "set": "ironhymn",
+   "lore": "Broad plates like church doors, hinged with prayer locks.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "resonant-halo",
+   "name": "Resonant Halo",
+   "slot": "aura",
+   "set": "ironhymn",
+   "lore": "A low tone you feel in the ribs more than hear.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "peal-trail",
+   "name": "Peal Trail",
+   "slot": "attackEffect",
+   "set": "ironhymn",
+   "lore": "Each swing leaves a ringing silhouette of the hammer.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "scale-fang",
+   "name": "Scale Fang",
+   "slot": "weapon",
+   "set": "wyrmglass",
+   "lore": "A curved fang of green glass that never loses its edge.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "wyrm-horns",
+   "name": "Wyrm Horns",
+   "slot": "helmet",
+   "set": "wyrmglass",
+   "lore": "A helm crowned with two glass horns that drip faint light.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "scale-glass-mail",
+   "name": "Scale-Glass Mail",
+   "slot": "armor",
+   "set": "wyrmglass",
+   "lore": "Overlapping wyrm scales sealed under clear green glaze.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "venom-mist",
+   "name": "Venom Mist",
+   "slot": "aura",
+   "set": "wyrmglass",
+   "lore": "A soft green haze that smells of ozone and old coin.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "glassfang-trail",
+   "name": "Glassfang Trail",
+   "slot": "attackEffect",
+   "set": "wyrmglass",
+   "lore": "A jagged green slash that looks sharp enough to cut light.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "cinder-edge",
+   "name": "Cinder Edge",
+   "slot": "weapon",
+   "set": "ashenwake",
+   "lore": "A blackened blade that sheds pale ash when drawn.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "ash-veil",
+   "name": "Ash Veil",
+   "slot": "helmet",
+   "set": "ashenwake",
+   "lore": "A helm wrapped in cloth that never stops smoking gently.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "char-plate",
+   "name": "Char Plate",
+   "slot": "armor",
+   "set": "ashenwake",
+   "lore": "Scorched plates that flake like bark when struck hard.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "emberdust-halo",
+   "name": "Emberdust Halo",
+   "slot": "aura",
+   "set": "ashenwake",
+   "lore": "Fine grey ash orbits, punctured by tiny orange sparks.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "ash-slash",
+   "name": "Ash Slash",
+   "slot": "attackEffect",
+   "set": "ashenwake",
+   "lore": "A pale grey arc that collapses into falling ash.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "brine-cutlass",
+   "name": "Brine Cutlass",
+   "slot": "weapon",
+   "set": "saltforge",
+   "lore": "A cutlass crusted with white salt that never washes off.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "admiral-bicorne",
+   "name": "Admiral Bicorne",
+   "slot": "helmet",
+   "set": "saltforge",
+   "lore": "A formal bicorne stiffened with brine and wire.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "salt-coat",
+   "name": "Salt Coat",
+   "slot": "armor",
+   "set": "saltforge",
+   "lore": "Naval coat-armour bleached pale by years of dry spray.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "spray-nimbus",
+   "name": "Spray Nimbus",
+   "slot": "aura",
+   "set": "saltforge",
+   "lore": "A fine mist of salt water that never quite falls.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "brine-wake",
+   "name": "Brine Wake",
+   "slot": "attackEffect",
+   "set": "saltforge",
+   "lore": "A white spray arc that tastes of the sea.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "petal-rapier",
+   "name": "Petal Rapier",
+   "slot": "weapon",
+   "set": "nightbloom",
+   "lore": "A thin rapier whose guard is a closed night blossom.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "bloom-helm",
+   "name": "Bloom Helm",
+   "slot": "helmet",
+   "set": "nightbloom",
+   "lore": "Petals fold into a helm that opens when mana is high.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "night-petal-mail",
+   "name": "Night-Petal Mail",
+   "slot": "armor",
+   "set": "nightbloom",
+   "lore": "Layered indigo petals that rustle without wind.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "pollen-halo",
+   "name": "Pollen Halo",
+   "slot": "aura",
+   "set": "nightbloom",
+   "lore": "Soft violet pollen drifts and never settles.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "nightbloom-arc",
+   "name": "Nightbloom Arc",
+   "slot": "attackEffect",
+   "set": "nightbloom",
+   "lore": "A violet petal-arc that smells faintly of rain.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "fall-hammer",
+   "name": "Fall Hammer",
+   "slot": "weapon",
+   "set": "meteorwake",
+   "lore": "A short hammer dense enough to bend the floorboards.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "crater-helm",
+   "name": "Crater Helm",
+   "slot": "helmet",
+   "set": "meteorwake",
+   "lore": "A helm dimpled like impact glass, warm at the brow.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "meteor-plate",
+   "name": "Meteor Plate",
+   "slot": "armor",
+   "set": "meteorwake",
+   "lore": "Pitted iron plates flecked with quiet star-metal.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "starfall-halo",
+   "name": "Starfall Halo",
+   "slot": "aura",
+   "set": "meteorwake",
+   "lore": "Tiny falling sparks that vanish before they touch ground.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "meteor-slash",
+   "name": "Meteor Slash",
+   "slot": "attackEffect",
+   "set": "meteorwake",
+   "lore": "A bright streak that ends in a silent flash.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "grave-sunblade",
+   "name": "Grave Sunblade",
+   "slot": "weapon",
+   "set": "solargrave",
+   "lore": "A pale blade that casts a shadow toward the light.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "sepulchre-helm",
+   "name": "Sepulchre Helm",
+   "slot": "helmet",
+   "set": "solargrave",
+   "lore": "A helm of white ash with a sunburst sealed behind glass.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "solargrave-plate",
+   "name": "Solargrave Plate",
+   "slot": "armor",
+   "set": "solargrave",
+   "lore": "Bleached plates etched with a funeral sun.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "last-noon",
+   "name": "Last Noon",
+   "slot": "aura",
+   "set": "solargrave",
+   "lore": "A cold corona that brightens when the wearer stands still.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "ashen-solar-arc",
+   "name": "Ashen Solar Arc",
+   "slot": "attackEffect",
+   "set": "solargrave",
+   "lore": "A white-gold crescent that leaves ash in the air.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "mere-trident",
+   "name": "Mere Trident",
+   "slot": "weapon",
+   "set": "deepmere",
+   "lore": "Three tines of deep-glass that never drip, yet are always wet.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "pressure-crown",
+   "name": "Pressure Crown",
+   "slot": "helmet",
+   "set": "deepmere",
+   "lore": "A circlet that feels heavier the longer it is worn.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "abyss-lamellar",
+   "name": "Abyss Lamellar",
+   "slot": "armor",
+   "set": "deepmere",
+   "lore": "Dark scales that drink light like deep water.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "silent-depth",
+   "name": "Silent Depth",
+   "slot": "aura",
+   "set": "deepmere",
+   "lore": "A sphere of pressure around the wearer; sound arrives late.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "deepwake-arc",
+   "name": "Deepwake Arc",
+   "slot": "attackEffect",
+   "set": "deepmere",
+   "lore": "A dark blue slash that leaves a trail of still water.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "regalia-sceptre",
+   "name": "Regalia Sceptre",
+   "slot": "weapon",
+   "set": "crownglass",
+   "lore": "A sceptre-blade of amber glass capped with a sealed crown.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "glass-mitre",
+   "name": "Glass Mitre",
+   "slot": "helmet",
+   "set": "crownglass",
+   "lore": "A tall mitre of crownglass that refracts every nearby flame.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "regalia-cuirass",
+   "name": "Regalia Cuirass",
+   "slot": "armor",
+   "set": "crownglass",
+   "lore": "Faceted amber plates that ring like goblets when struck.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "royal-corona",
+   "name": "Royal Corona",
+   "slot": "aura",
+   "set": "crownglass",
+   "lore": "A thin amber ring that never quite sits level.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "crownglass-arc",
+   "name": "Crownglass Arc",
+   "slot": "attackEffect",
+   "set": "crownglass",
+   "lore": "An amber slash that briefly shows a crown in the air.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "rift-edge",
+   "name": "Rift Edge",
+   "slot": "weapon",
+   "set": "riftborn",
+   "lore": "A blade that looks unfinished because the missing half is elsewhere.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "fracture-helm",
+   "name": "Fracture Helm",
+   "slot": "helmet",
+   "set": "riftborn",
+   "lore": "A helm cracked along a glowing seam that never widens.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "rift-plate",
+   "name": "Rift Plate",
+   "slot": "armor",
+   "set": "riftborn",
+   "lore": "Plates that do not quite line up, as if measured in two worlds.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "tear-nimbus",
+   "name": "Tear Nimbus",
+   "slot": "aura",
+   "set": "riftborn",
+   "lore": "Hairline rifts orbit the wearer and stitch themselves shut.",
+   "reward": false,
+   "vault": true
+  },
+  {
+   "id": "rift-slash",
+   "name": "Rift Slash",
+   "slot": "attackEffect",
+   "set": "riftborn",
+   "lore": "A teal cut that leaves a brief hole in the backdrop.",
+   "reward": false,
+   "vault": true
+  }
+ ],
+ "sets": [
+  {
+   "id": "dawnforged",
+   "name": "Dawnforged",
+   "lore": "Armour of the first light, worn by the guardians who rose at dawn.",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor"
+   ]
+  },
+  {
+   "id": "moonwoven",
+   "name": "Moonwoven",
+   "lore": "Silver thread spun by a moon that has not yet fallen.",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor"
+   ]
+  },
+  {
+   "id": "emberlord",
+   "name": "Emberlord",
+   "lore": "Forged in the ash-fields by a lord who would not let the fires go out.",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor"
+   ]
+  },
+  {
+   "id": "starweave",
+   "name": "Starweave",
+   "lore": "Woven from the threads of a falling star and sewn onto a traveller's cloak.",
+   "slots": [
+    "weapon",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "hollow-sun",
+   "name": "Hollow Sun",
+   "lore": "Armour of the king who crowned himself with an eclipse and never saw daylight again.",
+   "look": "Black-gold eclipse plates, living corona helm, and a hollow sun that burns without heat.",
+   "vaultRarity": "primordial",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "tideglass",
+   "name": "Tideglass Reliquary",
+   "lore": "Salvaged from a cathedral that sank with its choir still singing.",
+   "look": "Pearl and teal tideglass, bioluminescent motes, seafoam trails after every swing.",
+   "vaultRarity": "primordial",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "bloodglass",
+   "name": "Bloodglass Covenant",
+   "lore": "Sworn in shattered rose windows. The glass remembers every vow; the blade enforces them.",
+   "look": "Crimson stained-glass facets, a high mitre of rose light, and sanctum arcs on the swing.",
+   "vaultRarity": "primordial",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "frostvein",
+   "name": "Frostvein",
+   "lore": "Cut from the heart of a glacier that never thawed, even under a dying sun.",
+   "look": "Ice-veined steel, rime crown, and a breath of blizzard that trails the blade.",
+   "vaultRarity": "ascendant",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "cindercoil",
+   "name": "Cindercoil",
+   "lore": "Wound from copper that still remembers the forge, and ash that refused to cool.",
+   "look": "Molten copper coils, cinder helm, sparks that chase every strike.",
+   "vaultRarity": "ascendant",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "briarthorn",
+   "name": "Briarthorn",
+   "lore": "Grown, not forged — a living thicket that chose a guardian to wear it.",
+   "look": "Living briar armour, thorn circlet, petals and sap-light on the swing.",
+   "vaultRarity": "ascendant",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "thunderwake",
+   "name": "Thunderwake",
+   "lore": "Struck once by a storm that named itself, and the brass has rung ever since.",
+   "look": "Brass storm-plate, lightning crest, and thunder that lags a heartbeat behind the blade.",
+   "vaultRarity": "ascendant",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "bonechoir",
+   "name": "Bonechoir",
+   "lore": "Carved from saints who sang as they died. The armour still keeps the harmony.",
+   "look": "Ivory bone plate, choir mask, pale motes that hum on the swing.",
+   "vaultRarity": "eternal",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "mirage-sultan",
+   "name": "Mirage Sultan",
+   "lore": "Worn by a desert prince who ruled a city that existed only at noon.",
+   "look": "Sun-bleached gold, silk veil helm, heat-haze trails that bend the eye.",
+   "vaultRarity": "eternal",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "gloamspire",
+   "name": "Gloamspire",
+   "lore": "Taken from the top of a tower that watches dusk arrive, every day, forever.",
+   "look": "Dusk-amber stone plate, spire helm, gloaming motes that dim the room.",
+   "vaultRarity": "eternal",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "ironhymn",
+   "name": "Ironhymn",
+   "lore": "Forged in a foundry-cathedral where hammers kept time with the choir.",
+   "look": "Cathedral iron, hymn-etched helm, ringing sparks on every strike.",
+   "vaultRarity": "eternal",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "wyrmglass",
+   "name": "Wyrmglass",
+   "lore": "Scale and glass fused from a dragon that shattered mid-flight.",
+   "look": "Viridian dragon-glass scale, horned helm, toxic shimmer on the trail.",
+   "vaultRarity": "primordial",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "ashenwake",
+   "name": "Ashenwake",
+   "lore": "Walked out of a burned city with armour made of what the fire left behind.",
+   "look": "Charcoal plate, ash veil, pale cinders that follow the swing.",
+   "vaultRarity": "primordial",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "saltforge",
+   "name": "Saltforge Admiralty",
+   "lore": "Commissioned by a navy that sailed on salt flats where no water remained.",
+   "look": "Salt-whitened iron, admiral bicorne, brine spray on every cut.",
+   "vaultRarity": "ascendant",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "nightbloom",
+   "name": "Nightbloom Warden",
+   "lore": "Grown in a garden that only opens after the last lantern dies.",
+   "look": "Deep indigo petals, night-bloom helm, soft violet pollen on the trail.",
+   "vaultRarity": "eternal",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "meteorwake",
+   "name": "Meteorwake",
+   "lore": "Hammered from a stone that fell screaming and went quiet only when shaped.",
+   "look": "Pitted meteorite iron, crater helm, star-sparks that die mid-air.",
+   "vaultRarity": "absolute",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "solargrave",
+   "name": "Solargrave",
+   "lore": "Buried with a sun that chose to die. The armour remembers the last noon.",
+   "look": "White-ash solar plate, sepulchre helm, and pale fire that refuses to warm.",
+   "vaultRarity": "absolute",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "deepmere",
+   "name": "Deepmere Crown",
+   "lore": "Taken from a throne at the bottom of a lake that has no surface.",
+   "look": "Abyssal crown-glass, pressure-dark mail, and a wake of silent deep water.",
+   "vaultRarity": "absolute",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "crownglass",
+   "name": "Crownglass Regalia",
+   "lore": "Royal glass that only shatters for kings who refuse to kneel.",
+   "look": "Amber crown-glass facets, royal mitre, and regal sparks on every swing.",
+   "vaultRarity": "absolute",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  },
+  {
+   "id": "riftborn",
+   "name": "Riftborn",
+   "lore": "Worn by something that stepped out of a crack in the realm and refused to step back.",
+   "look": "Fractured teal-black plate, rift helm, and tears in the air after every cut.",
+   "vaultRarity": "absolute",
+   "slots": [
+    "weapon",
+    "helmet",
+    "armor",
+    "aura",
+    "attackEffect"
+   ]
+  }
+ ],
+ "vault": [
+  {
+   "id": "hollow-sun",
+   "name": "Hollow Sun",
+   "look": "Black-gold eclipse plates, living corona helm, and a hollow sun that burns without heat.",
+   "rarity": "primordial",
+   "palette": {
+    "primary": "#1a1208",
+    "secondary": "#ffd56a",
+    "metal": "#3a2a18",
+    "glow": "#ffc040",
+    "cloth": "#0a0804"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "eclipse-brand",
+     "name": "Eclipse Brand",
+     "motif": "black-gold eclipse brand",
+     "lore": "A black-gold greatblade that drinks the noon and returns it as a corona."
+    },
+    "helmet": {
+     "id": "corona-circlet",
+     "name": "Corona Circlet",
+     "motif": "living corona circlet",
+     "lore": "A ring of living fire that never quite touches the brow."
+    },
+    "armor": {
+     "id": "umbra-plate",
+     "name": "Umbra Plate",
+     "motif": "night-etched umbra plate",
+     "lore": "Night-forged plates etched with a sun that refuses to rise."
+    },
+    "aura": {
+     "id": "solar-wake",
+     "name": "Solar Wake",
+     "motif": "hollow sun wake",
+     "lore": "A hollow sun hangs behind the shoulders and burns without heat."
+    },
+    "attackEffect": {
+     "id": "corona-slash",
+     "name": "Corona Slash",
+     "motif": "golden eclipse crescent",
+     "lore": "Each swing leaves a golden crescent that fades into eclipse."
+    }
+   }
+  },
+  {
+   "id": "tideglass",
+   "name": "Tideglass Reliquary",
+   "look": "Pearl and teal tideglass, bioluminescent motes, seafoam trails after every swing.",
+   "rarity": "primordial",
+   "palette": {
+    "primary": "#3ad0c8",
+    "secondary": "#e8fff8",
+    "metal": "#70b8c8",
+    "glow": "#7ef0e0",
+    "cloth": "#0a3040"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "abyssal-glaive",
+     "name": "Abyssal Glaive",
+     "motif": "pearl-edged abyssal glaive",
+     "lore": "Tideglass haft, pearl edge — it sings when deep water is near."
+    },
+    "helmet": {
+     "id": "pearl-diadem",
+     "name": "Pearl Diadem",
+     "motif": "seven-pearl diadem",
+     "lore": "Seven pearls, each holding a different depth of the sea."
+    },
+    "armor": {
+     "id": "tideglass-mail",
+     "name": "Tideglass Mail",
+     "motif": "cathedral tideglass mail",
+     "lore": "Translucent scales that catch light like stained cathedral windows underwater."
+    },
+    "aura": {
+     "id": "reliquary-halo",
+     "name": "Reliquary Halo",
+     "motif": "lantern-fish reliquary halo",
+     "lore": "Bioluminescent motes orbit like lantern fish around a sunken shrine."
+    },
+    "attackEffect": {
+     "id": "foamwake-trail",
+     "name": "Foamwake Trail",
+     "motif": "seafoam silver trail",
+     "lore": "A ribbon of seafoam and silver that hangs in the air after every cut."
+    }
+   }
+  },
+  {
+   "id": "bloodglass",
+   "name": "Bloodglass Covenant",
+   "look": "Crimson stained-glass facets, a high mitre of rose light, and sanctum arcs on the swing.",
+   "rarity": "primordial",
+   "palette": {
+    "primary": "#c01840",
+    "secondary": "#ff90b0",
+    "metal": "#6a1028",
+    "glow": "#ff4068",
+    "cloth": "#2a0810"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "covenant-edge",
+     "name": "Covenant Edge",
+     "motif": "crimson glass covenant edge",
+     "lore": "Crimson glass blade sealed with a vow that has never been spoken aloud."
+    },
+    "helmet": {
+     "id": "stained-mitre",
+     "name": "Stained Mitre",
+     "motif": "rose-window stained mitre",
+     "lore": "A high helm of shattered rose windows that still remember the prayer."
+    },
+    "armor": {
+     "id": "relic-cuirass",
+     "name": "Relic Cuirass",
+     "motif": "faceted bloodglass cuirass",
+     "lore": "Faceted bloodglass plates that glow when a promise is kept."
+    },
+    "aura": {
+     "id": "crimson-glass-aura",
+     "name": "Crimson Glass Aura",
+     "motif": "orbiting sanctuary shards",
+     "lore": "Shards of sanctuary light circle the wearer without cutting them."
+    },
+    "attackEffect": {
+     "id": "sanctum-slash",
+     "name": "Sanctum Slash",
+     "motif": "stained-glass sanctum arc",
+     "lore": "Each swing paints a stained-glass arc that briefly holds a saint's face."
+    }
+   }
+  },
+  {
+   "id": "frostvein",
+   "name": "Frostvein",
+   "look": "Ice-veined steel, rime crown, and a breath of blizzard that trails the blade.",
+   "rarity": "ascendant",
+   "palette": {
+    "primary": "#b8e8ff",
+    "secondary": "#f4fcff",
+    "metal": "#6a90a8",
+    "glow": "#9ad8ff",
+    "cloth": "#183048"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "rime-cleaver",
+     "name": "Rime Cleaver",
+     "motif": "ice-veined rime cleaver",
+     "lore": "A cleaver of clear ice with a steel spine that never frosts over."
+    },
+    "helmet": {
+     "id": "glacier-crown",
+     "name": "Glacier Crown",
+     "motif": "spined glacier crown",
+     "lore": "Spines of blue ice that hum when the wind rises."
+    },
+    "armor": {
+     "id": "permafrost-plate",
+     "name": "Permafrost Plate",
+     "motif": "living permafrost plate",
+     "lore": "Plates sealed with living frost that crackle on every step."
+    },
+    "aura": {
+     "id": "blizzard-wake",
+     "name": "Blizzard Wake",
+     "motif": "swirling blizzard wake",
+     "lore": "A slow swirl of snow that never settles on the ground."
+    },
+    "attackEffect": {
+     "id": "rime-arc",
+     "name": "Rime Arc",
+     "motif": "glittering rime arc",
+     "lore": "Each swing throws a crescent of glittering frost."
+    }
+   }
+  },
+  {
+   "id": "cindercoil",
+   "name": "Cindercoil",
+   "look": "Molten copper coils, cinder helm, sparks that chase every strike.",
+   "rarity": "ascendant",
+   "palette": {
+    "primary": "#d86828",
+    "secondary": "#ffc090",
+    "metal": "#8a4020",
+    "glow": "#ff8040",
+    "cloth": "#2a1008"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "coilbrand",
+     "name": "Coilbrand",
+     "motif": "copper-coil brand",
+     "lore": "A blade wrapped in copper wire that glows hotter with every kill."
+    },
+    "helmet": {
+     "id": "ash-mask",
+     "name": "Ash Mask",
+     "motif": "slag ash mask",
+     "lore": "A faceplate of cooled slag with eye slits of living ember."
+    },
+    "armor": {
+     "id": "cinder-harness",
+     "name": "Cinder Harness",
+     "motif": "sparking cinder harness",
+     "lore": "Coiled plates that shed sparks when the wearer runs."
+    },
+    "aura": {
+     "id": "forge-halo",
+     "name": "Forge Halo",
+     "motif": "hammer-spark forge halo",
+     "lore": "A ring of hammer-sparks that never quite die."
+    },
+    "attackEffect": {
+     "id": "ember-coil-trail",
+     "name": "Ember Coil Trail",
+     "motif": "helical ember trail",
+     "lore": "A helix of orange sparks left hanging after the swing."
+    }
+   }
+  },
+  {
+   "id": "briarthorn",
+   "name": "Briarthorn",
+   "look": "Living briar armour, thorn circlet, petals and sap-light on the swing.",
+   "rarity": "ascendant",
+   "palette": {
+    "primary": "#3a8040",
+    "secondary": "#b8e090",
+    "metal": "#506838",
+    "glow": "#70d060",
+    "cloth": "#142818"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "thornlance",
+     "name": "Thornlance",
+     "motif": "braided thornlance",
+     "lore": "A spear of braided briar with a tip of green glass."
+    },
+    "helmet": {
+     "id": "briar-circlet",
+     "name": "Briar Circlet",
+     "motif": "living briar circlet",
+     "lore": "A crown of living thorns that never prick the wearer."
+    },
+    "armor": {
+     "id": "thicket-mail",
+     "name": "Thicket Mail",
+     "motif": "blooming thicket mail",
+     "lore": "Woven vines that harden when struck and bloom when resting."
+    },
+    "aura": {
+     "id": "saplight-halo",
+     "name": "Saplight Halo",
+     "motif": "drifting saplight halo",
+     "lore": "Soft green motes drift like pollen around the shoulders."
+    },
+    "attackEffect": {
+     "id": "petal-wake",
+     "name": "Petal Wake",
+     "motif": "luminous petal wake",
+     "lore": "Each cut scatters luminous petals that fade into moss."
+    }
+   }
+  },
+  {
+   "id": "thunderwake",
+   "name": "Thunderwake",
+   "look": "Brass storm-plate, lightning crest, and thunder that lags a heartbeat behind the blade.",
+   "rarity": "ascendant",
+   "palette": {
+    "primary": "#c8a858",
+    "secondary": "#fff0c0",
+    "metal": "#706030",
+    "glow": "#ffe080",
+    "cloth": "#282010"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "storm-maul",
+     "name": "Storm Maul",
+     "motif": "brass storm maul",
+     "lore": "A brass-headed maul that cracks with every delayed thunder."
+    },
+    "helmet": {
+     "id": "lightning-crest",
+     "name": "Lightning Crest",
+     "motif": "forked lightning crest",
+     "lore": "A helm whose plume is a frozen fork of lightning."
+    },
+    "armor": {
+     "id": "brass-stormplate",
+     "name": "Brass Stormplate",
+     "motif": "rain-scented stormplate",
+     "lore": "Hammered brass that smells of rain before the clouds arrive."
+    },
+    "aura": {
+     "id": "charge-nimbus",
+     "name": "Charge Nimbus",
+     "motif": "static charge nimbus",
+     "lore": "Static lifts the hair and sparks jump between the pauldrons."
+    },
+    "attackEffect": {
+     "id": "aftershock-trail",
+     "name": "Aftershock Trail",
+     "motif": "delayed aftershock trail",
+     "lore": "A pale flash, then the boom — always a step late."
+    }
+   }
+  },
+  {
+   "id": "bonechoir",
+   "name": "Bonechoir",
+   "look": "Ivory bone plate, choir mask, pale motes that hum on the swing.",
+   "rarity": "eternal",
+   "palette": {
+    "primary": "#e8e0d0",
+    "secondary": "#fff8f0",
+    "metal": "#a09080",
+    "glow": "#f0e8d8",
+    "cloth": "#302820"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "relic-fluteblade",
+     "name": "Relic Fluteblade",
+     "motif": "whistling fluteblade",
+     "lore": "A slender blade that whistles a minor key when swung."
+    },
+    "helmet": {
+     "id": "choir-mask",
+     "name": "Choir Mask",
+     "motif": "three-mouthed choir mask",
+     "lore": "A bone mask with three mouths that never move, yet sing."
+    },
+    "armor": {
+     "id": "ossuary-plate",
+     "name": "Ossuary Plate",
+     "motif": "ribbed ossuary plate",
+     "lore": "Ribbed ivory plates bound with quiet silver wire."
+    },
+    "aura": {
+     "id": "requiem-halo",
+     "name": "Requiem Halo",
+     "motif": "circling requiem halo",
+     "lore": "Pale notes of light circle like a score written in air."
+    },
+    "attackEffect": {
+     "id": "hymn-slash",
+     "name": "Hymn Slash",
+     "motif": "glowing hymn slash",
+     "lore": "Each swing leaves a staff of glowing notes that fade in tempo."
+    }
+   }
+  },
+  {
+   "id": "mirage-sultan",
+   "name": "Mirage Sultan",
+   "look": "Sun-bleached gold, silk veil helm, heat-haze trails that bend the eye.",
+   "rarity": "eternal",
+   "palette": {
+    "primary": "#e0b050",
+    "secondary": "#fff0c8",
+    "metal": "#a08040",
+    "glow": "#ffd878",
+    "cloth": "#403018"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "sultan-scimitar",
+     "name": "Sultan Scimitar",
+     "motif": "heat-bent sultan scimitar",
+     "lore": "A curved blade that looks longer than it is in the heat."
+    },
+    "helmet": {
+     "id": "veil-helm",
+     "name": "Veil Helm",
+     "motif": "silk veil helm",
+     "lore": "Gold filigree and a silk veil that never stirs in the wind."
+    },
+    "armor": {
+     "id": "dune-lamellar",
+     "name": "Dune Lamellar",
+     "motif": "sand-gold dune lamellar",
+     "lore": "Overlapping scales the colour of late-afternoon sand."
+    },
+    "aura": {
+     "id": "heat-haze",
+     "name": "Heat Haze",
+     "motif": "warping heat haze",
+     "lore": "The air warps around the wearer like a mirage on the road."
+    },
+    "attackEffect": {
+     "id": "mirage-cut",
+     "name": "Mirage Cut",
+     "motif": "double mirage cut",
+     "lore": "Two trails appear — only one is real."
+    }
+   }
+  },
+  {
+   "id": "gloamspire",
+   "name": "Gloamspire",
+   "look": "Dusk-amber stone plate, spire helm, gloaming motes that dim the room.",
+   "rarity": "eternal",
+   "palette": {
+    "primary": "#c07040",
+    "secondary": "#f0c090",
+    "metal": "#684828",
+    "glow": "#e09050",
+    "cloth": "#281808"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "spire-pike",
+     "name": "Spire Pike",
+     "motif": "amber-tipped spire pike",
+     "lore": "A long pike tipped with amber that catches the last light."
+    },
+    "helmet": {
+     "id": "dusk-helm",
+     "name": "Dusk Helm",
+     "motif": "west-facing dusk helm",
+     "lore": "A tall helm like a tower window facing west."
+    },
+    "armor": {
+     "id": "gloam-plate",
+     "name": "Gloam Plate",
+     "motif": "evening gloam plate",
+     "lore": "Stone-and-bronze plates the colour of evening walls."
+    },
+    "aura": {
+     "id": "twilight-mantle",
+     "name": "Twilight Mantle",
+     "motif": "umber twilight mantle",
+     "lore": "A soft umber glow that shortens every shadow."
+    },
+    "attackEffect": {
+     "id": "gloaming-arc",
+     "name": "Gloaming Arc",
+     "motif": "amber-to-night arc",
+     "lore": "A low amber arc that fades into blue night."
+    }
+   }
+  },
+  {
+   "id": "ironhymn",
+   "name": "Ironhymn",
+   "look": "Cathedral iron, hymn-etched helm, ringing sparks on every strike.",
+   "rarity": "eternal",
+   "palette": {
+    "primary": "#708090",
+    "secondary": "#d0d8e0",
+    "metal": "#405060",
+    "glow": "#a0b0c8",
+    "cloth": "#181c28"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "bell-hammer",
+     "name": "Bell Hammer",
+     "motif": "cracked-bell warhammer",
+     "lore": "A warhammer cast from a cracked cathedral bell."
+    },
+    "helmet": {
+     "id": "cantor-helm",
+     "name": "Cantor Helm",
+     "motif": "hymn-etched cantor helm",
+     "lore": "Iron cheeks etched with a hymn only smiths can read."
+    },
+    "armor": {
+     "id": "nave-plate",
+     "name": "Nave Plate",
+     "motif": "church-door nave plate",
+     "lore": "Broad plates like church doors, hinged with prayer locks."
+    },
+    "aura": {
+     "id": "resonant-halo",
+     "name": "Resonant Halo",
+     "motif": "low resonant halo",
+     "lore": "A low tone you feel in the ribs more than hear."
+    },
+    "attackEffect": {
+     "id": "peal-trail",
+     "name": "Peal Trail",
+     "motif": "ringing peal trail",
+     "lore": "Each swing leaves a ringing silhouette of the hammer."
+    }
+   }
+  },
+  {
+   "id": "wyrmglass",
+   "name": "Wyrmglass",
+   "look": "Viridian dragon-glass scale, horned helm, toxic shimmer on the trail.",
+   "rarity": "primordial",
+   "palette": {
+    "primary": "#2a8048",
+    "secondary": "#90e0a8",
+    "metal": "#184828",
+    "glow": "#40c868",
+    "cloth": "#0c2010"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "scale-fang",
+     "name": "Scale Fang",
+     "motif": "green-glass scale fang",
+     "lore": "A curved fang of green glass that never loses its edge."
+    },
+    "helmet": {
+     "id": "wyrm-horns",
+     "name": "Wyrm Horns",
+     "motif": "glass-horned wyrm helm",
+     "lore": "A helm crowned with two glass horns that drip faint light."
+    },
+    "armor": {
+     "id": "scale-glass-mail",
+     "name": "Scale-Glass Mail",
+     "motif": "glazed wyrm scale mail",
+     "lore": "Overlapping wyrm scales sealed under clear green glaze."
+    },
+    "aura": {
+     "id": "venom-mist",
+     "name": "Venom Mist",
+     "motif": "green venom mist",
+     "lore": "A soft green haze that smells of ozone and old coin."
+    },
+    "attackEffect": {
+     "id": "glassfang-trail",
+     "name": "Glassfang Trail",
+     "motif": "jagged glassfang trail",
+     "lore": "A jagged green slash that looks sharp enough to cut light."
+    }
+   }
+  },
+  {
+   "id": "ashenwake",
+   "name": "Ashenwake",
+   "look": "Charcoal plate, ash veil, pale cinders that follow the swing.",
+   "rarity": "primordial",
+   "palette": {
+    "primary": "#3a3838",
+    "secondary": "#c0b8b0",
+    "metal": "#5a5048",
+    "glow": "#d8c8a8",
+    "cloth": "#1a1814"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "cinder-edge",
+     "name": "Cinder Edge",
+     "motif": "ash-shedding cinder edge",
+     "lore": "A blackened blade that sheds pale ash when drawn."
+    },
+    "helmet": {
+     "id": "ash-veil",
+     "name": "Ash Veil",
+     "motif": "smoking ash veil",
+     "lore": "A helm wrapped in cloth that never stops smoking gently."
+    },
+    "armor": {
+     "id": "char-plate",
+     "name": "Char Plate",
+     "motif": "flaking char plate",
+     "lore": "Scorched plates that flake like bark when struck hard."
+    },
+    "aura": {
+     "id": "emberdust-halo",
+     "name": "Emberdust Halo",
+     "motif": "emberdust ash halo",
+     "lore": "Fine grey ash orbits, punctured by tiny orange sparks."
+    },
+    "attackEffect": {
+     "id": "ash-slash",
+     "name": "Ash Slash",
+     "motif": "collapsing ash slash",
+     "lore": "A pale grey arc that collapses into falling ash."
+    }
+   }
+  },
+  {
+   "id": "saltforge",
+   "name": "Saltforge Admiralty",
+   "look": "Salt-whitened iron, admiral bicorne, brine spray on every cut.",
+   "rarity": "ascendant",
+   "palette": {
+    "primary": "#c8d0d0",
+    "secondary": "#f0f8f8",
+    "metal": "#687878",
+    "glow": "#d0e8e8",
+    "cloth": "#203038"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "brine-cutlass",
+     "name": "Brine Cutlass",
+     "motif": "salt-crusted brine cutlass",
+     "lore": "A cutlass crusted with white salt that never washes off."
+    },
+    "helmet": {
+     "id": "admiral-bicorne",
+     "name": "Admiral Bicorne",
+     "motif": "brine-stiff admiral bicorne",
+     "lore": "A formal bicorne stiffened with brine and wire."
+    },
+    "armor": {
+     "id": "salt-coat",
+     "name": "Salt Coat",
+     "motif": "bleached salt coat",
+     "lore": "Naval coat-armour bleached pale by years of dry spray."
+    },
+    "aura": {
+     "id": "spray-nimbus",
+     "name": "Spray Nimbus",
+     "motif": "fine spray nimbus",
+     "lore": "A fine mist of salt water that never quite falls."
+    },
+    "attackEffect": {
+     "id": "brine-wake",
+     "name": "Brine Wake",
+     "motif": "white brine wake",
+     "lore": "A white spray arc that tastes of the sea."
+    }
+   }
+  },
+  {
+   "id": "nightbloom",
+   "name": "Nightbloom Warden",
+   "look": "Deep indigo petals, night-bloom helm, soft violet pollen on the trail.",
+   "rarity": "eternal",
+   "palette": {
+    "primary": "#3a2860",
+    "secondary": "#c8a0e8",
+    "metal": "#504070",
+    "glow": "#a070d8",
+    "cloth": "#140820"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "petal-rapier",
+     "name": "Petal Rapier",
+     "motif": "night-blossom petal rapier",
+     "lore": "A thin rapier whose guard is a closed night blossom."
+    },
+    "helmet": {
+     "id": "bloom-helm",
+     "name": "Bloom Helm",
+     "motif": "opening bloom helm",
+     "lore": "Petals fold into a helm that opens when mana is high."
+    },
+    "armor": {
+     "id": "night-petal-mail",
+     "name": "Night-Petal Mail",
+     "motif": "rustling night-petal mail",
+     "lore": "Layered indigo petals that rustle without wind."
+    },
+    "aura": {
+     "id": "pollen-halo",
+     "name": "Pollen Halo",
+     "motif": "drifting pollen halo",
+     "lore": "Soft violet pollen drifts and never settles."
+    },
+    "attackEffect": {
+     "id": "nightbloom-arc",
+     "name": "Nightbloom Arc",
+     "motif": "violet nightbloom arc",
+     "lore": "A violet petal-arc that smells faintly of rain."
+    }
+   }
+  },
+  {
+   "id": "meteorwake",
+   "name": "Meteorwake",
+   "look": "Pitted meteorite iron, crater helm, star-sparks that die mid-air.",
+   "rarity": "absolute",
+   "palette": {
+    "primary": "#5a5858",
+    "secondary": "#e8d8c0",
+    "metal": "#3a3838",
+    "glow": "#f0c878",
+    "cloth": "#181410"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "fall-hammer",
+     "name": "Fall Hammer",
+     "motif": "dense fall hammer",
+     "lore": "A short hammer dense enough to bend the floorboards."
+    },
+    "helmet": {
+     "id": "crater-helm",
+     "name": "Crater Helm",
+     "motif": "impact crater helm",
+     "lore": "A helm dimpled like impact glass, warm at the brow."
+    },
+    "armor": {
+     "id": "meteor-plate",
+     "name": "Meteor Plate",
+     "motif": "pitted meteor plate",
+     "lore": "Pitted iron plates flecked with quiet star-metal."
+    },
+    "aura": {
+     "id": "starfall-halo",
+     "name": "Starfall Halo",
+     "motif": "vanishing starfall halo",
+     "lore": "Tiny falling sparks that vanish before they touch ground."
+    },
+    "attackEffect": {
+     "id": "meteor-slash",
+     "name": "Meteor Slash",
+     "motif": "silent meteor slash",
+     "lore": "A bright streak that ends in a silent flash."
+    }
+   }
+  },
+  {
+   "id": "solargrave",
+   "name": "Solargrave",
+   "look": "White-ash solar plate, sepulchre helm, and pale fire that refuses to warm.",
+   "rarity": "absolute",
+   "palette": {
+    "primary": "#f0e8d8",
+    "secondary": "#fff8f0",
+    "metal": "#a09070",
+    "glow": "#ffe8a0",
+    "cloth": "#302820"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "grave-sunblade",
+     "name": "Grave Sunblade",
+     "motif": "pale grave sunblade",
+     "lore": "A pale blade that casts a shadow toward the light."
+    },
+    "helmet": {
+     "id": "sepulchre-helm",
+     "name": "Sepulchre Helm",
+     "motif": "ash sepulchre helm",
+     "lore": "A helm of white ash with a sunburst sealed behind glass."
+    },
+    "armor": {
+     "id": "solargrave-plate",
+     "name": "Solargrave Plate",
+     "motif": "funeral solargrave plate",
+     "lore": "Bleached plates etched with a funeral sun."
+    },
+    "aura": {
+     "id": "last-noon",
+     "name": "Last Noon",
+     "motif": "cold last-noon corona",
+     "lore": "A cold corona that brightens when the wearer stands still."
+    },
+    "attackEffect": {
+     "id": "ashen-solar-arc",
+     "name": "Ashen Solar Arc",
+     "motif": "ashen solar crescent",
+     "lore": "A white-gold crescent that leaves ash in the air."
+    }
+   }
+  },
+  {
+   "id": "deepmere",
+   "name": "Deepmere Crown",
+   "look": "Abyssal crown-glass, pressure-dark mail, and a wake of silent deep water.",
+   "rarity": "absolute",
+   "palette": {
+    "primary": "#1a3858",
+    "secondary": "#70b8e0",
+    "metal": "#2a4860",
+    "glow": "#40a0d0",
+    "cloth": "#081828"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "mere-trident",
+     "name": "Mere Trident",
+     "motif": "deep-glass mere trident",
+     "lore": "Three tines of deep-glass that never drip, yet are always wet."
+    },
+    "helmet": {
+     "id": "pressure-crown",
+     "name": "Pressure Crown",
+     "motif": "heavy pressure crown",
+     "lore": "A circlet that feels heavier the longer it is worn."
+    },
+    "armor": {
+     "id": "abyss-lamellar",
+     "name": "Abyss Lamellar",
+     "motif": "light-drinking abyss lamellar",
+     "lore": "Dark scales that drink light like deep water."
+    },
+    "aura": {
+     "id": "silent-depth",
+     "name": "Silent Depth",
+     "motif": "late-sound silent depth",
+     "lore": "A sphere of pressure around the wearer; sound arrives late."
+    },
+    "attackEffect": {
+     "id": "deepwake-arc",
+     "name": "Deepwake Arc",
+     "motif": "still-water deepwake arc",
+     "lore": "A dark blue slash that leaves a trail of still water."
+    }
+   }
+  },
+  {
+   "id": "crownglass",
+   "name": "Crownglass Regalia",
+   "look": "Amber crown-glass facets, royal mitre, and regal sparks on every swing.",
+   "rarity": "absolute",
+   "palette": {
+    "primary": "#e0a040",
+    "secondary": "#fff0c8",
+    "metal": "#8a6020",
+    "glow": "#ffd060",
+    "cloth": "#402810"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "regalia-sceptre",
+     "name": "Regalia Sceptre",
+     "motif": "amber regalia sceptre",
+     "lore": "A sceptre-blade of amber glass capped with a sealed crown."
+    },
+    "helmet": {
+     "id": "glass-mitre",
+     "name": "Glass Mitre",
+     "motif": "refracting glass mitre",
+     "lore": "A tall mitre of crownglass that refracts every nearby flame."
+    },
+    "armor": {
+     "id": "regalia-cuirass",
+     "name": "Regalia Cuirass",
+     "motif": "ringing regalia cuirass",
+     "lore": "Faceted amber plates that ring like goblets when struck."
+    },
+    "aura": {
+     "id": "royal-corona",
+     "name": "Royal Corona",
+     "motif": "tilted royal corona",
+     "lore": "A thin amber ring that never quite sits level."
+    },
+    "attackEffect": {
+     "id": "crownglass-arc",
+     "name": "Crownglass Arc",
+     "motif": "crowned amber arc",
+     "lore": "An amber slash that briefly shows a crown in the air."
+    }
+   }
+  },
+  {
+   "id": "riftborn",
+   "name": "Riftborn",
+   "look": "Fractured teal-black plate, rift helm, and tears in the air after every cut.",
+   "rarity": "absolute",
+   "palette": {
+    "primary": "#102030",
+    "secondary": "#60e0d0",
+    "metal": "#203848",
+    "glow": "#40d8c8",
+    "cloth": "#061018"
+   },
+   "pieces": {
+    "weapon": {
+     "id": "rift-edge",
+     "name": "Rift Edge",
+     "motif": "half-elsewhere rift edge",
+     "lore": "A blade that looks unfinished because the missing half is elsewhere."
+    },
+    "helmet": {
+     "id": "fracture-helm",
+     "name": "Fracture Helm",
+     "motif": "seam-lit fracture helm",
+     "lore": "A helm cracked along a glowing seam that never widens."
+    },
+    "armor": {
+     "id": "rift-plate",
+     "name": "Rift Plate",
+     "motif": "misaligned rift plate",
+     "lore": "Plates that do not quite line up, as if measured in two worlds."
+    },
+    "aura": {
+     "id": "tear-nimbus",
+     "name": "Tear Nimbus",
+     "motif": "self-stitching tear nimbus",
+     "lore": "Hairline rifts orbit the wearer and stitch themselves shut."
+    },
+    "attackEffect": {
+     "id": "rift-slash",
+     "name": "Rift Slash",
+     "motif": "backdrop-tearing rift slash",
+     "lore": "A teal cut that leaves a brief hole in the backdrop."
+    }
+   }
+  }
+ ]
+}

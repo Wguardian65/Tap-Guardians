@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 101,
+    "y": 6,
+    "w": 310,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 310,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 310,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 560,
+    "y": 50,
+    "w": 414,
+    "h": 452
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 414,
+    "h": 452
+   },
+   "sourceSize": {
+    "w": 414,
+    "h": 452
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1059,
+    "y": 58,
+    "w": 442,
+    "h": 448
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 442,
+    "h": 448
+   },
+   "sourceSize": {
+    "w": 442,
+    "h": 448
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 50,
+    "y": 565,
+    "w": 412,
+    "h": 448
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 412,
+    "h": 448
+   },
+   "sourceSize": {
+    "w": 412,
+    "h": 448
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 553,
+    "y": 564,
+    "w": 430,
+    "h": 454
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 430,
+    "h": 454
+   },
+   "sourceSize": {
+    "w": 430,
+    "h": 454
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-permafrost-plate.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

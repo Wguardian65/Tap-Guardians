@@ -3,6 +3,8 @@ import type { Item } from '../../simulation/state';
 import type { RigBlueprint, PartSpec } from '../rig/types';
 import { allGearTextures, gearTextureKey } from './gearArt';
 import { GEAR_HD_SIZE } from './gearHd';
+import { FLAT_AURA_IDS } from './gearArtMeta';
+import { PAINTED_ARMOR_BODIES } from './guardianArmorBodies';
 
 /** Minimal scene surface so unit tests never pull Phaser into Node. */
 type LoadScene = {
@@ -18,17 +20,26 @@ export interface GuardianHdLoadout {
   attackEffect?: Item | null;
   /** Vault cosmetics force the plain body so painted gear sheets can layer. */
   forcePlain?: boolean;
+  /** Set while the painted armor body is still downloading: draw the fallback body meanwhile. */
+  paintedBodyPending?: boolean;
 }
 
 /** Kit id for a dressed armor painting (armed variant id; unarmed appends `-unarmed`). */
 export type GuardianKitId = 'plain' | 'dawn' | 'moon' | 'ember' | 'watch' | 'ancient';
-export type GuardianBodyId =
+/** Base bodies ship with the game; any other id is an armor base id from `PAINTED_ARMOR_BODIES`. */
+export type GuardianBaseBodyId =
   | GuardianKitId
   | 'dawn-unarmed'
   | 'moon-unarmed'
   | 'ember-unarmed'
   | 'watch-unarmed'
   | 'ancient-unarmed';
+export type GuardianBodyId = GuardianBaseBodyId | (string & {});
+
+/** True when this armor has its own painting of the Guardian wearing it. */
+export function hasPaintedArmorBody(armorBaseId: string | undefined | null): boolean {
+  return !!armorBaseId && Object.prototype.hasOwnProperty.call(PAINTED_ARMOR_BODIES, armorBaseId);
+}
 
 /** Phaser atlas key for a painted Guardian body. */
 export function guardianAtlasKey(body: GuardianBodyId = 'plain'): string {
@@ -48,7 +59,7 @@ export const GUARDIAN_HD_WIDTH = 156;
  * Must match `body.frame` in `public/assets/guardian/hd/guardian-*.json`.
  * (Phaser battle actors already read those JSON atlases directly.)
  */
-export const BODY_FRAMES: Record<GuardianBodyId, { x: number; y: number; w: number; h: number }> = {
+export const BODY_FRAMES: Record<GuardianBaseBodyId, { x: number; y: number; w: number; h: number }> = {
   plain: { x: 99, y: 6, w: 313, h: 500 },
   dawn: { x: 6, y: 6, w: 299, h: 500 },
   moon: { x: 6, y: 6, w: 311, h: 500 },
@@ -84,7 +95,12 @@ const KIT_SET: Partial<Record<Exclude<GuardianKitId, 'plain'>, string>> = {
   ember: 'emberlord',
 };
 
-const BODY_IDS: GuardianBodyId[] = [
+export function bodyFrame(body: GuardianBodyId): { x: number; y: number; w: number; h: number } {
+  return (BODY_FRAMES as Record<string, { x: number; y: number; w: number; h: number }>)[body] ?? PAINTED_ARMOR_BODIES[body] ?? BODY_FRAMES.plain;
+}
+
+/** Bodies preloaded at boot. Painted armor bodies load on demand (see `loadGuardianBody`). */
+const BODY_IDS: GuardianBaseBodyId[] = [
   'plain',
   'dawn',
   'moon',
@@ -127,9 +143,11 @@ function withWeaponVariant(kit: Exclude<GuardianKitId, 'plain'>, loadout: Guardi
 }
 
 export function guardianBodyForLoadout(loadout: GuardianHdLoadout): GuardianBodyId {
-  // Vault cosmetics force plain clothes so sheet overlays can show the chosen look.
-  if (loadout.forcePlain) return 'plain';
   const armorId = loadout.armor?.baseId;
+  // An armor painted on the Guardian wins, whether it is worn gear or a Vault look.
+  if (hasPaintedArmorBody(armorId) && !loadout.paintedBodyPending) return armorId as string;
+  // Other Vault looks have no painting yet: plain clothes rather than a pasted icon.
+  if (loadout.forcePlain) return 'plain';
   if (armorId && ARMOR_KIT[armorId]) return withWeaponVariant(ARMOR_KIT[armorId], loadout);
   // Partial sets: a matching helm or weapon still swaps to the dressed painting.
   for (const item of [loadout.helmet, loadout.weapon]) {
@@ -182,6 +200,40 @@ export const GEAR_ATTACH = {
 
 export function guardianHdUrl(body: GuardianBodyId = 'plain', ext: 'png' | 'webp' = 'webp'): string {
   return `${import.meta.env.BASE_URL}assets/guardian/hd/guardian-${body}.${ext}`;
+}
+
+/** Minimal loader surface for on-demand bodies (Phaser scene in the game, stubbed in tests). */
+type LazyLoadScene = LoadScene & {
+  load: LoadScene['load'] & { once: (event: string, fn: () => void) => void; start: () => void; isLoading: () => boolean };
+};
+
+const pendingBodies = new Map<string, Array<() => void>>();
+/** Bodies whose download failed: never retried, so the Guardian stays on the fallback body. */
+const failedBodies = new Set<string>();
+
+/**
+ * Makes sure a painted body's atlas is loaded. Returns true when it is ready now; otherwise starts the
+ * download and calls `onReady` once it lands (or fails, so the caller can stop waiting).
+ */
+export function loadGuardianBody(scene: LazyLoadScene, body: GuardianBodyId, onReady: () => void): boolean {
+  const key = guardianAtlasKey(body);
+  if (scene.textures.exists(key)) return true;
+  if (failedBodies.has(key)) return false;
+  const waiting = pendingBodies.get(key);
+  if (waiting) {
+    waiting.push(onReady);
+    return false;
+  }
+  pendingBodies.set(key, [onReady]);
+  const base = import.meta.env.BASE_URL;
+  scene.load.atlas(key, `${base}assets/guardian/hd/guardian-${body}.webp`, `${base}assets/guardian/hd/guardian-${body}.json`);
+  scene.load.once('complete', () => {
+    if (!scene.textures.exists(key)) failedBodies.add(key);
+    for (const fn of pendingBodies.get(key) ?? []) fn();
+    pendingBodies.delete(key);
+  });
+  if (!scene.load.isLoading()) scene.load.start();
+  return false;
 }
 
 export function preloadGuardianHd(scene: LoadScene): void {
@@ -260,14 +312,12 @@ export function guardianHdReady(scene: LoadScene): boolean {
 export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBlueprint {
   const body = guardianBodyForLoadout(loadout);
   const atlas = guardianAtlasKey(body);
-  const armedKit = body !== 'plain' && !body.endsWith('-unarmed');
-  const unarmedKit = body.endsWith('-unarmed');
-
-  // Armed kit paintings already include matching helm + weapon. Overlay HD sheets for
-  // plain clothes, unarmed kits (mismatched weapon / non-kit armor), and auras always.
-  const overlayArmor = body === 'plain' && !!loadout.armor && !ARMOR_KIT[loadout.armor.baseId];
-  const overlayHelm = !!loadout.helmet && !armedKit;
-  const overlayWeapon = !!loadout.weapon && (body === 'plain' || unarmedKit);
+  // Inventory icons are never pasted onto the body any more: they were painted front-on, not worn,
+  // so they always looked stuck on. Armor shows only through painted bodies; helmets and held weapons
+  // get their own worn art (art-src/gear_art). Auras are light effects and still glow behind him.
+  const overlayArmor = false;
+  const overlayHelm = false;
+  const overlayWeapon = false;
 
   const auraTex = loadout.aura ? gearTextureKey(loadout.aura.baseId) : null;
   const armorTex = overlayArmor && loadout.armor ? gearTextureKey(loadout.armor.baseId) : null;
@@ -292,7 +342,12 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
       blend: 'add',
       alpha: 0.72 + glowBoost * 0.22,
       noFlash: true,
-      idle: { spin: 0.22 + glowBoost * 0.18, alpha: 0.1 + glowBoost * 0.12, alphaSpeed: 1.5 + glowBoost },
+      // Art that is not a round ring would wobble if spun, so it only pulses.
+      idle: {
+        spin: FLAT_AURA_IDS.has(loadout.aura?.baseId ?? '') ? 0 : 0.22 + glowBoost * 0.18,
+        alpha: 0.1 + glowBoost * 0.12,
+        alphaSpeed: 1.5 + glowBoost,
+      },
     });
   }
 
@@ -412,7 +467,7 @@ export function drawGuardianHdBody(ctx: CanvasRenderingContext2D, size: number, 
   const body = guardianBodyForLoadout(loadout);
   const img = guardianHdImage(body);
   if (!img) return false;
-  const frame = BODY_FRAMES[body];
+  const frame = bodyFrame(body);
   const scale = size / GUARDIAN_HD_HEIGHT;
   const dw = frame.w * GUARDIAN_HD_IMG_SCALE * scale;
   const dh = frame.h * GUARDIAN_HD_IMG_SCALE * scale;

@@ -2,6 +2,34 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.57.0] — 2026-12-08 — Worn armor paintings
+
+### Added
+
+- Armor can now have its own painting of the Guardian wearing it, in his standing pose and all four
+  attack poses: **Permafrost Plate**, **Cinder Harness**, **Thicket Mail**, **Brass Stormplate** and
+  **Salt Coat**. The four attack poses share one scale, about 92% of the standing height, so a crouch
+  stays low and he does not grow when he swings. It shows whether the piece is worn gear or
+  a Relic Vault look, and downloads only when equipped.
+- Art pipeline in `art-src/gear_art/`: ChatGPT prompt packs for every gear piece (`PROMPTS.md`,
+  `BATCHES.md`), `build_armor.py` to key and pack armor paintings, `slice_sheets.py` for six-piece sheets.
+
+- New painted inventory art for 76 pieces (all Normal, Ascendant and Primordial gear except Solar
+  Wake), cut out of the owner's equipment sheets by `art-src/gear_art/clean_items.py`: backgrounds
+  removed, weapons straightened with the grip at the bottom, glows kept soft. Eternal (pixel art) and
+  Absolute (poster crops) previews were not imported; those pieces keep their current art.
+  `art-src/gear_art/ART_STATUS.md` lists every piece.
+- Corrected painted art for the Eternal and Absolute sets and Solar Wake (50 pieces, from the owner's
+  remaining-art patch), straightened and fitted the same way. 126 of 127 pieces now have the new art;
+  Twilight Mantle got its own redrawn glow, so all 127 pieces now use the new art.
+
+### Changed
+
+- Auras that are not round (flat or tall rings) pulse instead of spinning.
+- Inventory icons are no longer pasted onto the Guardian's head, chest or hand; they never looked worn.
+  Gear without worn art stays off his body (the five original armor sets and auras still show) until its
+  painting arrives. Weapons return gripped in his hand in a later update.
+
 ## [0.56.5] — 2026-12-07 — Battle Guardian body visible again
 
 ### Fixed
