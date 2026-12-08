@@ -1,0 +1,819 @@
+{
+ "accepted": [
+  {
+   "id": "greatsword",
+   "name": "Greatsword",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "war-glaive",
+   "name": "War Glaive",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "shardedge",
+   "name": "Shardedge",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "dawn-blade",
+   "name": "Dawnforged Blade",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "moon-saber",
+   "name": "Moonwoven Saber",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "ember-brand",
+   "name": "Emberlord Brand",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "star-edge",
+   "name": "Starweave Edge",
+   "slot": "weapon",
+   "tier": "Normal"
+  },
+  {
+   "id": "iron-helm",
+   "name": "Iron Helm",
+   "slot": "helmet",
+   "tier": "Normal"
+  },
+  {
+   "id": "visor",
+   "name": "Ashen Visor",
+   "slot": "helmet",
+   "tier": "Normal"
+  },
+  {
+   "id": "dawn-helm",
+   "name": "Dawnforged Helm",
+   "slot": "helmet",
+   "tier": "Normal"
+  },
+  {
+   "id": "moon-circlet",
+   "name": "Moonwoven Circlet",
+   "slot": "helmet",
+   "tier": "Normal"
+  },
+  {
+   "id": "ember-crown",
+   "name": "Emberlord Crown",
+   "slot": "helmet",
+   "tier": "Normal"
+  },
+  {
+   "id": "thronebreaker-crown",
+   "name": "Thronebreaker's Crown",
+   "slot": "helmet",
+   "tier": "Normal"
+  },
+  {
+   "id": "ancient-plate",
+   "name": "Ancient Plate",
+   "slot": "armor",
+   "tier": "Normal"
+  },
+  {
+   "id": "watch-mail",
+   "name": "Mail of the Watch",
+   "slot": "armor",
+   "tier": "Normal"
+  },
+  {
+   "id": "dawn-plate",
+   "name": "Dawnforged Plate",
+   "slot": "armor",
+   "tier": "Normal"
+  },
+  {
+   "id": "moon-mantle",
+   "name": "Moonwoven Mantle",
+   "slot": "armor",
+   "tier": "Normal"
+  },
+  {
+   "id": "ember-cuirass",
+   "name": "Emberlord Cuirass",
+   "slot": "armor",
+   "tier": "Normal"
+  },
+  {
+   "id": "ember-aura",
+   "name": "Ember Aura",
+   "slot": "aura",
+   "tier": "Normal"
+  },
+  {
+   "id": "frost-halo",
+   "name": "Frost Halo",
+   "slot": "aura",
+   "tier": "Normal"
+  },
+  {
+   "id": "gilded-nimbus",
+   "name": "Gilded Nimbus",
+   "slot": "aura",
+   "tier": "Normal"
+  },
+  {
+   "id": "star-halo",
+   "name": "Starweave Halo",
+   "slot": "aura",
+   "tier": "Normal"
+  },
+  {
+   "id": "heart-of-eternity",
+   "name": "Heart of Eternity",
+   "slot": "aura",
+   "tier": "Normal"
+  },
+  {
+   "id": "azure-arc",
+   "name": "Azure Arc Trail",
+   "slot": "attackEffect",
+   "tier": "Normal"
+  },
+  {
+   "id": "storm-streak",
+   "name": "Storm Streak",
+   "slot": "attackEffect",
+   "tier": "Normal"
+  },
+  {
+   "id": "void-rift",
+   "name": "Void Rift Trail",
+   "slot": "attackEffect",
+   "tier": "Normal"
+  },
+  {
+   "id": "star-trail",
+   "name": "Starweave Trail",
+   "slot": "attackEffect",
+   "tier": "Normal"
+  },
+  {
+   "id": "rime-cleaver",
+   "name": "Rime Cleaver",
+   "slot": "weapon",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "glacier-crown",
+   "name": "Glacier Crown",
+   "slot": "helmet",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "permafrost-plate",
+   "name": "Permafrost Plate",
+   "slot": "armor",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "blizzard-wake",
+   "name": "Blizzard Wake",
+   "slot": "aura",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "rime-arc",
+   "name": "Rime Arc",
+   "slot": "attackEffect",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "coilbrand",
+   "name": "Coilbrand",
+   "slot": "weapon",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "ash-mask",
+   "name": "Ash Mask",
+   "slot": "helmet",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "cinder-harness",
+   "name": "Cinder Harness",
+   "slot": "armor",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "forge-halo",
+   "name": "Forge Halo",
+   "slot": "aura",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "ember-coil-trail",
+   "name": "Ember Coil Trail",
+   "slot": "attackEffect",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "thornlance",
+   "name": "Thornlance",
+   "slot": "weapon",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "briar-circlet",
+   "name": "Briar Circlet",
+   "slot": "helmet",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "thicket-mail",
+   "name": "Thicket Mail",
+   "slot": "armor",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "saplight-halo",
+   "name": "Saplight Halo",
+   "slot": "aura",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "petal-wake",
+   "name": "Petal Wake",
+   "slot": "attackEffect",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "storm-maul",
+   "name": "Storm Maul",
+   "slot": "weapon",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "lightning-crest",
+   "name": "Lightning Crest",
+   "slot": "helmet",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "brass-stormplate",
+   "name": "Brass Stormplate",
+   "slot": "armor",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "charge-nimbus",
+   "name": "Charge Nimbus",
+   "slot": "aura",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "aftershock-trail",
+   "name": "Aftershock Trail",
+   "slot": "attackEffect",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "brine-cutlass",
+   "name": "Brine Cutlass",
+   "slot": "weapon",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "admiral-bicorne",
+   "name": "Admiral Bicorne",
+   "slot": "helmet",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "salt-coat",
+   "name": "Salt Coat",
+   "slot": "armor",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "spray-nimbus",
+   "name": "Spray Nimbus",
+   "slot": "aura",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "brine-wake",
+   "name": "Brine Wake",
+   "slot": "attackEffect",
+   "tier": "Ascendant"
+  },
+  {
+   "id": "eclipse-brand",
+   "name": "Eclipse Brand",
+   "slot": "weapon",
+   "tier": "Primordial"
+  },
+  {
+   "id": "corona-circlet",
+   "name": "Corona Circlet",
+   "slot": "helmet",
+   "tier": "Primordial"
+  },
+  {
+   "id": "umbra-plate",
+   "name": "Umbra Plate",
+   "slot": "armor",
+   "tier": "Primordial"
+  },
+  {
+   "id": "corona-slash",
+   "name": "Corona Slash",
+   "slot": "attackEffect",
+   "tier": "Primordial"
+  },
+  {
+   "id": "abyssal-glaive",
+   "name": "Abyssal Glaive",
+   "slot": "weapon",
+   "tier": "Primordial"
+  },
+  {
+   "id": "pearl-diadem",
+   "name": "Pearl Diadem",
+   "slot": "helmet",
+   "tier": "Primordial"
+  },
+  {
+   "id": "tideglass-mail",
+   "name": "Tideglass Mail",
+   "slot": "armor",
+   "tier": "Primordial"
+  },
+  {
+   "id": "reliquary-halo",
+   "name": "Reliquary Halo",
+   "slot": "aura",
+   "tier": "Primordial"
+  },
+  {
+   "id": "foamwake-trail",
+   "name": "Foamwake Trail",
+   "slot": "attackEffect",
+   "tier": "Primordial"
+  },
+  {
+   "id": "covenant-edge",
+   "name": "Covenant Edge",
+   "slot": "weapon",
+   "tier": "Primordial"
+  },
+  {
+   "id": "stained-mitre",
+   "name": "Stained Mitre",
+   "slot": "helmet",
+   "tier": "Primordial"
+  },
+  {
+   "id": "relic-cuirass",
+   "name": "Relic Cuirass",
+   "slot": "armor",
+   "tier": "Primordial"
+  },
+  {
+   "id": "crimson-glass-aura",
+   "name": "Crimson Glass Aura",
+   "slot": "aura",
+   "tier": "Primordial"
+  },
+  {
+   "id": "sanctum-slash",
+   "name": "Sanctum Slash",
+   "slot": "attackEffect",
+   "tier": "Primordial"
+  },
+  {
+   "id": "scale-fang",
+   "name": "Scale Fang",
+   "slot": "weapon",
+   "tier": "Primordial"
+  },
+  {
+   "id": "wyrm-horns",
+   "name": "Wyrm Horns",
+   "slot": "helmet",
+   "tier": "Primordial"
+  },
+  {
+   "id": "scale-glass-mail",
+   "name": "Scale-Glass Mail",
+   "slot": "armor",
+   "tier": "Primordial"
+  },
+  {
+   "id": "venom-mist",
+   "name": "Venom Mist",
+   "slot": "aura",
+   "tier": "Primordial"
+  },
+  {
+   "id": "glassfang-trail",
+   "name": "Glassfang Trail",
+   "slot": "attackEffect",
+   "tier": "Primordial"
+  },
+  {
+   "id": "cinder-edge",
+   "name": "Cinder Edge",
+   "slot": "weapon",
+   "tier": "Primordial"
+  },
+  {
+   "id": "ash-veil",
+   "name": "Ash Veil",
+   "slot": "helmet",
+   "tier": "Primordial"
+  },
+  {
+   "id": "char-plate",
+   "name": "Char Plate",
+   "slot": "armor",
+   "tier": "Primordial"
+  },
+  {
+   "id": "emberdust-halo",
+   "name": "Emberdust Halo",
+   "slot": "aura",
+   "tier": "Primordial"
+  },
+  {
+   "id": "ash-slash",
+   "name": "Ash Slash",
+   "slot": "attackEffect",
+   "tier": "Primordial"
+  }
+ ],
+ "rejected": [
+  {
+   "id": "solar-wake",
+   "name": "Solar Wake",
+   "tier": "Primordial",
+   "why": "pixel_art_alternative",
+   "notes": "Standalone aura from alternate render; pixel-art style, does not match painterly set."
+  },
+  {
+   "id": "relic-fluteblade",
+   "name": "Relic Fluteblade",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "choir-mask",
+   "name": "Choir Mask",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "ossuary-plate",
+   "name": "Ossuary Plate",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "requiem-halo",
+   "name": "Requiem Halo",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "hymn-slash",
+   "name": "Hymn Slash",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "sultan-scimitar",
+   "name": "Sultan Scimitar",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "veil-helm",
+   "name": "Veil Helm",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "dune-lamellar",
+   "name": "Dune Lamellar",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "heat-haze",
+   "name": "Heat Haze",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "mirage-cut",
+   "name": "Mirage Cut",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "spire-pike",
+   "name": "Spire Pike",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "dusk-helm",
+   "name": "Dusk Helm",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "gloam-plate",
+   "name": "Gloam Plate",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "twilight-mantle",
+   "name": "Twilight Mantle",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "gloaming-arc",
+   "name": "Gloaming Arc",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "bell-hammer",
+   "name": "Bell Hammer",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "cantor-helm",
+   "name": "Cantor Helm",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "nave-plate",
+   "name": "Nave Plate",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "resonant-halo",
+   "name": "Resonant Halo",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "peal-trail",
+   "name": "Peal Trail",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "petal-rapier",
+   "name": "Petal Rapier",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "bloom-helm",
+   "name": "Bloom Helm",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "night-petal-mail",
+   "name": "Night-Petal Mail",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "pollen-halo",
+   "name": "Pollen Halo",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "nightbloom-arc",
+   "name": "Nightbloom Arc",
+   "tier": "Eternal",
+   "why": "pixel_art_preview",
+   "notes": "Pixel-art concept, not matching the painterly game style. Checkerboard may be baked in. Regenerate or manually clean before import."
+  },
+  {
+   "id": "fall-hammer",
+   "name": "Fall Hammer",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "crater-helm",
+   "name": "Crater Helm",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "meteor-plate",
+   "name": "Meteor Plate",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "starfall-halo",
+   "name": "Starfall Halo",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "meteor-slash",
+   "name": "Meteor Slash",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "grave-sunblade",
+   "name": "Grave Sunblade",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "sepulchre-helm",
+   "name": "Sepulchre Helm",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "solargrave-plate",
+   "name": "Solargrave Plate",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "last-noon",
+   "name": "Last Noon",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "ashen-solar-arc",
+   "name": "Ashen Solar Arc",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "mere-trident",
+   "name": "Mere Trident",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "pressure-crown",
+   "name": "Pressure Crown",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "abyss-lamellar",
+   "name": "Abyss Lamellar",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "silent-depth",
+   "name": "Silent Depth",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "deepwake-arc",
+   "name": "Deepwake Arc",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "regalia-sceptre",
+   "name": "Regalia Sceptre",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "glass-mitre",
+   "name": "Glass Mitre",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "regalia-cuirass",
+   "name": "Regalia Cuirass",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "royal-corona",
+   "name": "Royal Corona",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "crownglass-arc",
+   "name": "Crownglass Arc",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "rift-edge",
+   "name": "Rift Edge",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "fracture-helm",
+   "name": "Fracture Helm",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "rift-plate",
+   "name": "Rift Plate",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "tear-nimbus",
+   "name": "Tear Nimbus",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  },
+  {
+   "id": "rift-slash",
+   "name": "Rift Slash",
+   "tier": "Absolute",
+   "why": "poster_crop_preview",
+   "notes": "Cropped from single-set promotional artwork. Scene background, nearby effects or borders may remain; not a transparent game sprite. Palette/design may differ from specification."
+  }
+ ]
+}

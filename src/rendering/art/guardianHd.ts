@@ -3,6 +3,7 @@ import type { Item } from '../../simulation/state';
 import type { RigBlueprint, PartSpec } from '../rig/types';
 import { allGearTextures, gearTextureKey } from './gearArt';
 import { GEAR_HD_SIZE } from './gearHd';
+import { FLAT_AURA_IDS } from './gearArtMeta';
 import { PAINTED_ARMOR_BODIES } from './guardianArmorBodies';
 
 /** Minimal scene surface so unit tests never pull Phaser into Node. */
@@ -341,7 +342,12 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
       blend: 'add',
       alpha: 0.72 + glowBoost * 0.22,
       noFlash: true,
-      idle: { spin: 0.22 + glowBoost * 0.18, alpha: 0.1 + glowBoost * 0.12, alphaSpeed: 1.5 + glowBoost },
+      // Art that is not a round ring would wobble if spun, so it only pulses.
+      idle: {
+        spin: FLAT_AURA_IDS.has(loadout.aura?.baseId ?? '') ? 0 : 0.22 + glowBoost * 0.18,
+        alpha: 0.1 + glowBoost * 0.12,
+        alphaSpeed: 1.5 + glowBoost,
+      },
     });
   }
 

@@ -12,8 +12,15 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - Art pipeline in `art-src/gear_art/`: ChatGPT prompt packs for every gear piece (`PROMPTS.md`,
   `BATCHES.md`), `build_armor.py` to key and pack armor paintings, `slice_sheets.py` for six-piece sheets.
 
+- New painted inventory art for 76 pieces (all Normal, Ascendant and Primordial gear except Solar
+  Wake), cut out of the owner's equipment sheets by `art-src/gear_art/clean_items.py`: backgrounds
+  removed, weapons straightened with the grip at the bottom, glows kept soft. Eternal (pixel art) and
+  Absolute (poster crops) previews were not imported; those pieces keep their current art.
+  `art-src/gear_art/ART_STATUS.md` lists every piece.
+
 ### Changed
 
+- Auras that are not round (flat or tall rings) pulse instead of spinning.
 - Inventory icons are no longer pasted onto the Guardian's head, chest or hand; they never looked worn.
   Gear without worn art stays off his body (the five original armor sets and auras still show) until its
   painting arrives. Weapons return gripped in his hand in a later update.
