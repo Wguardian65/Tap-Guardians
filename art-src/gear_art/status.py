@@ -18,11 +18,7 @@ ORIGINALS = HERE / 'originals'
 # The five armors painted on the Guardian before this pipeline (kit bodies in guardianHd.ts).
 KIT_BODIES = {'dawn-plate': 'dawn', 'moon-mantle': 'moon', 'ember-cuirass': 'ember', 'watch-mail': 'watch', 'ancient-plate': 'ancient'}
 # Armor art received but not usable in gameplay yet: (what we have, what is missing).
-PARTIAL = {
-    'cinder-harness': ('full-size standing painting', 'attack sheet (only a 510px preview exists)'),
-    'thicket-mail': ('510px previews only', 'full-size standing painting and attack sheet'),
-    'brass-stormplate': ('510px previews only', 'full-size standing painting and attack sheet'),
-}
+PARTIAL: dict[str, tuple[str, str]] = {}
 
 tier_of = {}
 for s in GEAR['vault']:

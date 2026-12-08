@@ -7,7 +7,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
 ### Added
 
 - Armor can now have its own painting of the Guardian wearing it, in his standing pose and all four
-  attack poses. First one: **Permafrost Plate** (Frostvein). It shows whether the piece is worn gear or
+  attack poses: **Permafrost Plate**, **Cinder Harness**, **Thicket Mail**, **Brass Stormplate** and
+  **Salt Coat**. The four attack poses share one scale, about 92% of the standing height, so a crouch
+  stays low and he does not grow when he swings. It shows whether the piece is worn gear or
   a Relic Vault look, and downloads only when equipped.
 - Art pipeline in `art-src/gear_art/`: ChatGPT prompt packs for every gear piece (`PROMPTS.md`,
   `BATCHES.md`), `build_armor.py` to key and pack armor paintings, `slice_sheets.py` for six-piece sheets.

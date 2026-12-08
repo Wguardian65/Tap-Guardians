@@ -23,7 +23,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / 'art-src/hd_monsters'))
 sys.path.insert(0, str(ROOT / 'art-src/hd_attack_sheets'))
 from chroma_key import key  # noqa: E402
-from pack import ATLAS_H, ATLAS_W, CELL, NAMES, SLOTS, frame_entry, pack_pose  # noqa: E402
+from pack import ATLAS_H, ATLAS_W, CELL, FRAME_H, NAMES, SLOTS, frame_entry, pack_pose  # noqa: E402
 
 OUT = ROOT / 'public/assets/guardian/hd'
 ORIGINALS = HERE / 'originals'
@@ -66,6 +66,15 @@ def largest_part(im: Image.Image) -> Image.Image:
     return out.crop(out.split()[-1].getbbox())
 
 
+def place(im: Image.Image, scale: float, pad: int) -> Image.Image:
+    """Pose at a given scale in a cell, feet on the same baseline as pack_pose."""
+    nw, nh = max(1, round(im.width * scale)), max(1, round(im.height * scale))
+    im = im.resize((nw, nh), Image.LANCZOS)
+    cell = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0))
+    cell.paste(im, ((CELL - nw) // 2, pad + FRAME_H - nh), im)
+    return cell
+
+
 def build(base_id: str, stand: Path, attacks: Path) -> dict:
     tmp = HERE / '.tmp.png'
     body = largest_part(keyed(Image.open(stand), tmp))
@@ -74,8 +83,18 @@ def build(base_id: str, stand: Path, attacks: Path) -> dict:
 
     atlas = Image.new('RGBA', (ATLAS_W, ATLAS_H), (0, 0, 0, 0))
     frames = {}
+    # One scale for all four attack poses, so a crouch stays shorter than a lunge instead of being
+    # stretched to full height (the strongest constraint among the poses sets it).
+    pad = 6
+    common = min(min((CELL - pad * 2) / p.width, FRAME_H / p.height) for p in poses)
+    # Match the standing figure: the most upright attack pose (feet planted wide) stands about 92% as
+    # tall as the idle pose, so the Guardian does not swell when he swings.
+    common = min(common, FRAME_H * 0.92 / max(p.height for p in poses))
+    cells = {'body': pack_pose(body)}
+    for name, p in zip(NAMES, poses):
+        cells[name] = place(p, common, pad)
     for name, im, (sx, sy) in [('body', body, (0, 0))] + list(zip(NAMES, poses, SLOTS)):
-        cell = pack_pose(im)
+        cell = cells[name]
         atlas.paste(cell, (sx, sy), cell)
         bb = cell.split()[-1].getbbox() or (0, 0, CELL, CELL)
         frames[name] = frame_entry(sx + bb[0], sy + bb[1], bb[2] - bb[0], bb[3] - bb[1])
@@ -114,12 +133,15 @@ def write_registry() -> None:
 
 
 def main(src: Path) -> None:
-    for stand in sorted(src.glob('armor-*.png')):
+    for stand in sorted(list(src.glob('armor-*.png')) + list(src.glob('armor-*.webp'))):
         m = re.fullmatch(r'armor-(.+?)', stand.stem)
+        if stand.suffix == '.webp' and (src / f'{stand.stem}.png').exists():
+            continue
         if not m or stand.stem.endswith('-attacks'):
             continue
         base_id = m.group(1)
-        attacks = src / f'armor-{base_id}-attacks.png'
+        attacks = next((p for p in (src / f'armor-{base_id}-attacks.png', src / f'armor-{base_id}-attacks.webp')
+                        if p.exists()), src / f'armor-{base_id}-attacks.png')
         if not attacks.exists():
             print(base_id, 'skipped: no attacks sheet')
             continue
