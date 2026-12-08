@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 96,
+    "y": 6,
+    "w": 320,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 320,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 320,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 564,
+    "y": 46,
+    "w": 407,
+    "h": 460
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 407,
+    "h": 460
+   },
+   "sourceSize": {
+    "w": 407,
+    "h": 460
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1060,
+    "y": 46,
+    "w": 439,
+    "h": 460
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 439,
+    "h": 460
+   },
+   "sourceSize": {
+    "w": 439,
+    "h": 460
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 50,
+    "y": 566,
+    "w": 411,
+    "h": 452
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 411,
+    "h": 452
+   },
+   "sourceSize": {
+    "w": 411,
+    "h": 452
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 562,
+    "y": 562,
+    "w": 412,
+    "h": 456
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 412,
+    "h": 456
+   },
+   "sourceSize": {
+    "w": 412,
+    "h": 456
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-scale-glass-mail.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

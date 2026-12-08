@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 95,
+    "y": 6,
+    "w": 322,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 322,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 322,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 561,
+    "y": 79,
+    "w": 413,
+    "h": 427
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 413,
+    "h": 427
+   },
+   "sourceSize": {
+    "w": 413,
+    "h": 427
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1051,
+    "y": 97,
+    "w": 457,
+    "h": 409
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 457,
+    "h": 409
+   },
+   "sourceSize": {
+    "w": 457,
+    "h": 409
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 42,
+    "y": 680,
+    "w": 427,
+    "h": 338
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 427,
+    "h": 338
+   },
+   "sourceSize": {
+    "w": 427,
+    "h": 338
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 543,
+    "y": 581,
+    "w": 450,
+    "h": 437
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 450,
+    "h": 437
+   },
+   "sourceSize": {
+    "w": 450,
+    "h": 437
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-umbra-plate.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 95,
+    "y": 6,
+    "w": 322,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 322,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 322,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 527,
+    "y": 52,
+    "w": 481,
+    "h": 454
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 481,
+    "h": 454
+   },
+   "sourceSize": {
+    "w": 481,
+    "h": 454
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1033,
+    "y": 60,
+    "w": 493,
+    "h": 446
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 493,
+    "h": 446
+   },
+   "sourceSize": {
+    "w": 493,
+    "h": 446
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 12,
+    "y": 564,
+    "w": 487,
+    "h": 454
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 487,
+    "h": 454
+   },
+   "sourceSize": {
+    "w": 487,
+    "h": 454
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 521,
+    "y": 558,
+    "w": 493,
+    "h": 460
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 493,
+    "h": 460
+   },
+   "sourceSize": {
+    "w": 493,
+    "h": 460
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-dune-lamellar.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

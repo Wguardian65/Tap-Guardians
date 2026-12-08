@@ -143,7 +143,8 @@ for group in mp.chunks(armor_needed, mp.ARMOR_PER_CHAT):
     names = ', '.join(i['name'] for _, i, _, _ in group)
     w(f'\n---\n\n## Chat {chat}: armor ({names}; {n} images)\n')
     if any(h for *_, h in group):
-        w('For Cinder Harness, also attach `armor-cinder-harness.png` (the standing picture you already made).\n')
+        w('Also attach the standing pictures you already made for: '
+          + ', '.join(f"`armor-{i['id']}.webp`" for _, i, _, h in group if h) + '.\n')
     w(mp.block(mp.RULES + f'''
 
 In this chat you will paint {n} images, one per reply, in the order of the list below. Before each
