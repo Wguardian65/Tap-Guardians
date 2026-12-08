@@ -100,6 +100,32 @@ export class SaveManager {
     }
   }
 
+  /** The current save exactly as stored, or null before the first save. */
+  readRaw(): string | null {
+    return this.storage.read(SAVE_KEYS.primary);
+  }
+
+  /**
+   * Replaces the save with another one (a cloud save). The current save moves to the backup slot.
+   * False, and nothing changes, when the new save cannot be read by this build.
+   */
+  replaceWith(raw: string): boolean {
+    try {
+      this.decode(raw);
+    } catch {
+      return false;
+    }
+    try {
+      const previous = this.storage.read(SAVE_KEYS.primary);
+      if (previous !== null && previous !== raw) this.storage.write(SAVE_KEYS.backup, previous);
+      this.storage.write(SAVE_KEYS.primary, raw);
+      return true;
+    } catch (err) {
+      this.lastError = err instanceof Error ? err.message : 'Save failed';
+      return false;
+    }
+  }
+
   wipe(): void {
     this.storage.remove(SAVE_KEYS.primary);
     this.storage.remove(SAVE_KEYS.backup);

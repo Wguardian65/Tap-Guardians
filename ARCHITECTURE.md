@@ -15,7 +15,7 @@ a render-free simulation that both layers read from.
            │                 │                      │
            │          GameSimulation ◀── balance.ts, formulas.ts, content/
            │                 │                      │
-           │          SaveManager ──▶ StorageAdapter (localStorage now, Supabase later)
+           │          SaveManager ──▶ StorageAdapter (localStorage) ◀── CloudSync (Supabase, optional)
            └─────────────────────────────────────────┘
 ```
 
@@ -78,6 +78,23 @@ primary save is unreadable, and quarantines corrupt data under `tap-guardians.sa
 (keeping at most three). The checksum detects accidental corruption only; local saves are not
 tamper-proof. Saves happen on purchases, stage changes, boss results and settings changes
 (debounced), every 15 seconds, and when the page is hidden or closed — never on every tap.
+
+### Cloud saves (`src/cloud`)
+
+Optional, and on only when the build has `NEXT_PUBLIC_SUPABASE_URL` plus a public key
+(`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or `_ANON_KEY`), which the Vercel Supabase integration
+provides; `vite.config.ts` exposes only the `NEXT_PUBLIC_SUPABASE_` prefix. No SDK: `supabase.ts`
+calls Supabase Auth (email sign-in link, Google, token refresh) and the REST API with `fetch`.
+The session is kept in localStorage under `tap-guardians.auth`.
+
+The local save stays the source of truth while playing; guests never touch the network.
+`CloudSync` uploads the exact local save text to the `saves` table (one row per player, created by
+`supabase/migrations/0001_saves.sql`, guarded by Row Level Security) about every 45 seconds after
+a save and when the page is hidden. Each upload names the revision (`rev`) it replaces, so a device
+holding an old copy can never overwrite newer progress: it gets a "Which progress?" choice instead.
+A new device, or one not tapped since its last sync, takes the cloud copy without asking.
+Taking a cloud copy writes it as the local save (the old one moves to the backup slot) and reloads
+the page. Cloud saves are not tamper-proof either: a player can edit their own row.
 
 ## Rendering
 
@@ -149,8 +166,8 @@ phones.
 
 ## Future integration points
 
-- **Supabase**: implement `StorageAdapter` (or a sibling async adapter) for cloud saves; add
-  server-side validation before any competitive or multiplayer feature.
+- **Supabase**: cloud saves are in (see Saves). Add server-side validation before any competitive or
+  multiplayer feature, since players can write their own save row.
 - **Capacitor**: the build is a static site with relative paths and a web manifest, ready to wrap.
 - **Party layout.** `BattleScene.layout` measures the battlefield between the top HUD and the ability bar. The front row stands `FEET_CLEARANCE_PX` above the bottom (clear of the fold arrow). Without a usable floating-island perch the companions stand in rings either side of the Guardian (`RING_SLOTS`, `RING_SCALE`, `RING_LIFT`). Their spacing comes from the measured sprite widths, so no companion covers the Guardian or the ring in front, and sizes shrink together only when the outer rings would leave the screen. The same layout runs with the menu open and hidden. At `ROOMY_HEIGHT` (menu hidden) the Guardian is drawn larger and monsters may grow up to `MONSTER_ROOMY_GROWTH`. `window.__tapGuardians.layoutReport()` returns every position for tests.
 - **Companions** render as extra actors beside the Guardian. Their damage is queued in

@@ -1524,3 +1524,103 @@ input:focus-visible {
 .reduced-effects .parry-btn {
   animation: none;
 }
+
+/* Account & cloud save (Settings) */
+.cloud-section {
+  display: grid;
+  gap: 0.6em;
+  padding: 0.8em;
+  border-radius: 0.8em;
+  border: 1px solid rgba(242, 182, 50, 0.35);
+  background: rgba(242, 182, 50, 0.06);
+}
+
+.cloud-form {
+  display: grid;
+  gap: 0.55em;
+}
+
+.cloud-form[hidden] {
+  display: none;
+}
+
+.cloud-form p {
+  margin: 0;
+}
+
+.cloud-email {
+  width: 100%;
+  padding: 0.65em 0.8em;
+  border-radius: 0.55em;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.35);
+  color: inherit;
+  font: inherit;
+  font-size: 16px; /* 16px or more stops iPhones zooming in on focus */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.cloud-email:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.cloud-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.cloud-google {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  background: #fff;
+  color: #1f1f1f;
+  border-color: #dadce0;
+  font-weight: 600;
+}
+
+.cloud-g {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  color: #4285f4;
+}
+
+.cloud-or {
+  text-align: center;
+  font-size: 0.78em;
+  color: var(--muted);
+}
+
+.cloud-who {
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.cloud-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6em;
+  margin-top: 0.6em;
+}
+
+.cloud-choice {
+  display: grid;
+  gap: 0.25em;
+  padding: 0.7em;
+  border-radius: 0.7em;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cloud-choice--ahead {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold) inset;
+}
+
+.cloud-choice--ahead::after {
+  content: 'Further along';
+  font-size: 0.72em;
+  color: var(--gold-hi);
+}

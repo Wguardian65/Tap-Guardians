@@ -4,6 +4,7 @@ import { Emitter } from '../core/events';
 import type { Slot } from '../content/equipment';
 import type { ExclusiveCosmeticKind } from '../content/cosmetics';
 import type { BuyMode } from '../economy/formulas';
+import type { CloudSync } from '../cloud/CloudSync';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
 import type { QuestPeriodId } from '../content/quests';
 import { getCharacter } from '../content/characters';
@@ -40,6 +41,10 @@ export class GameController {
   private autosaveTimer = 0;
   private saveTimeout: number | null = null;
   private lifecycleInstalled = false;
+  /** Set while the page reloads onto a different save, so the old game cannot write over it. */
+  private frozen = false;
+  /** Cloud saves, when this build has a Supabase project and the player may sign in. */
+  cloud: CloudSync | null = null;
 
   constructor(storage: StorageAdapter) {
     this.saves = new SaveManager(storage);
@@ -333,6 +338,7 @@ export class GameController {
   }
 
   saveNow(): boolean {
+    if (this.frozen) return false;
     if (this.saveTimeout !== null) {
       window.clearTimeout(this.saveTimeout);
       this.saveTimeout = null;
@@ -341,6 +347,22 @@ export class GameController {
     this.events.emit('saved', { at: Date.now(), ok });
     if (!ok) this.events.emit('toast', { message: 'Could not save progress (storage full or blocked).', tone: 'warn' });
     return ok;
+  }
+
+  /** Replaces this device's progress with another save (from the cloud) and restarts on it. */
+  adoptSave(raw: string): boolean {
+    if (this.frozen) return true;
+    if (this.saveTimeout !== null) {
+      window.clearTimeout(this.saveTimeout);
+      this.saveTimeout = null;
+    }
+    if (!this.saves.replaceWith(raw)) {
+      this.events.emit('toast', { message: 'The cloud save could not be loaded on this device.', tone: 'warn' });
+      return false;
+    }
+    this.frozen = true;
+    window.location.reload();
+    return true;
   }
 
   resetProgress(): void {
@@ -365,12 +387,16 @@ export class GameController {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         this.saveNow();
+        void this.cloud?.maybeUpload(true, true);
         this.audio.suspend();
       } else {
         this.accumulator = 0;
         this.audio.resume();
       }
     });
-    window.addEventListener('pagehide', () => this.saveNow());
+    window.addEventListener('pagehide', () => {
+      this.saveNow();
+      void this.cloud?.maybeUpload(true, true);
+    });
   }
 }

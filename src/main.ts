@@ -8,6 +8,7 @@ import './ui/vault.css';
 import './ui/theme.css';
 
 import Phaser from 'phaser';
+import { setupCloud } from './cloud/setup';
 import { guardFrame } from './core/loopGuard';
 import { GameController } from './game/GameController';
 import { installInputGuard } from './input/InputGuard';
@@ -70,10 +71,14 @@ async function start(): Promise<void> {
 
   await waitForFonts();
 
-  const controller = new GameController(createDefaultStorage());
+  const storage = createDefaultStorage();
+  const controller = new GameController(storage);
   const load = controller.boot();
   controller.installLifecycle();
+  const signIn = setupCloud(controller, storage);
   const ui = new GameUI(shell, controller);
+  if (signIn.kind === 'signedIn') ui.toast(`Signed in${signIn.session.email ? ` as ${signIn.session.email}` : ''}. Your progress now saves to the cloud.`, 'good');
+  else if (signIn.kind === 'error') ui.toast(`Sign-in failed: ${signIn.message}`, 'warn');
 
   if (load.problem) {
     const message =
