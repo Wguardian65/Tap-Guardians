@@ -1443,3 +1443,84 @@ input:focus-visible {
 .track-select:disabled {
   opacity: 0.5;
 }
+
+/* ---------------------------------------------------------------- Boss tell: parry */
+
+.parry-btn {
+  position: absolute;
+  right: 6%;
+  top: 46%;
+  z-index: 30;
+  width: 5.6em;
+  height: 5.6em;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #fff6dc;
+  background: radial-gradient(circle at 50% 40%, #ffb347 0%, #e2552c 55%, #7a1c12 100%);
+  box-shadow: 0 0 0 3px rgba(255, 230, 170, 0.9), 0 0 26px 8px rgba(255, 120, 60, 0.75);
+  touch-action: manipulation;
+  cursor: pointer;
+  animation: parry-pulse 0.42s ease-in-out infinite alternate;
+}
+
+/* Countdown: the bright arc shrinks as the parry window runs out (--p from 1 to 0). */
+.parry-ring {
+  position: absolute;
+  inset: -0.45em;
+  border-radius: 50%;
+  background: conic-gradient(#fff2b8 calc(var(--p, 1) * 360deg), rgba(255, 255, 255, 0.08) 0);
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%);
+  mask: radial-gradient(circle, transparent 62%, #000 64%);
+  pointer-events: none;
+}
+
+.parry-icon {
+  width: 2.2em;
+  height: 2.2em;
+  margin-top: -0.5em;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+
+.parry-label {
+  position: absolute;
+  bottom: 0.95em;
+  font-weight: 800;
+  font-size: 0.78em;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.parry-btn:active {
+  transform: scale(0.94);
+}
+
+@keyframes parry-pulse {
+  to {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 3px rgba(255, 240, 190, 1), 0 0 38px 14px rgba(255, 140, 60, 0.9);
+  }
+}
+
+.stagger-tag {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 0.35em 0.9em;
+  border-radius: 999px;
+  background: rgba(20, 40, 70, 0.82);
+  border: 1px solid rgba(140, 220, 255, 0.8);
+  color: #bdf0ff;
+  font-weight: 700;
+  font-size: 0.85em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.reduced-effects .parry-btn {
+  animation: none;
+}

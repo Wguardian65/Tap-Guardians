@@ -2,6 +2,25 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.59.0] — 2026-12-08 — Boss tells
+
+### Added
+
+- **Boss tells.** From highest stage 5, stage bosses and Realm Guardians wind up a heavy blow every 8 to
+  11 seconds (the first 3.5 to 6 seconds into the fight). A glowing ring closes in on the boss and a
+  PARRY shield button appears with a countdown ring: 1.6 seconds to tap it (1.25 against a Realm
+  Guardian). A parry staggers the boss for 2.5 seconds, during which every hit deals 1.5x damage; a miss
+  lets the boss land its blow and regain 5% of its maximum health. Tower floors keep their own boss
+  abilities and have no tells. All numbers are in `BALANCE.bossTells`.
+- The tell is not saved (like the Tower boss fight state), so the save format is unchanged.
+
+### Design decision
+
+- Not in the master brief (`GAME_DESIGN.md`): added at the owner's request on 8 Dec 2026, with the
+  owner choosing the miss penalty (a small heal) and code-drawn visuals. The pacing tests model
+  players without tells (`new GameSimulation({ bossTells: false })`, the default); the game turns them on.
+  Players who parry clear bosses a little faster, players who never parry a little slower.
+
 ## [0.58.0] — 2026-12-08 — Weapons held in his hand
 
 ### Added

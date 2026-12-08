@@ -115,6 +115,9 @@ export class BattleScene extends Phaser.Scene {
   private auraGfx: Phaser.GameObjects.Graphics | null = null;
   private bossGlow: Phaser.GameObjects.Image | null = null;
   private unstableIn = 2;
+  /** Boss tell: warning ring while the boss winds up, cool ring while it is staggered. */
+  private tellGfx: Phaser.GameObjects.Graphics | null = null;
+  private tellGlow: Phaser.GameObjects.Image | null = null;
   private bufferedTaps: { x: number; y: number; at: number }[] = [];
   private pendingImpact: { x: number; y: number } | null = null;
   private unsubscribers: (() => void)[] = [];
@@ -232,6 +235,9 @@ export class BattleScene extends Phaser.Scene {
       ev.on('abilityPulse', (pulse) => this.onAbilityPulse(pulse)),
       ev.on('autoTapped', ({ crit }) => this.onAutoTapped(crit)),
       ev.on('bossStarted', ({ monster }) => this.onBossStarted(monster)),
+      ev.on('bossTell', ({ monster }) => this.onBossTell(monster)),
+      ev.on('bossParried', ({ monster }) => this.onBossParried(monster)),
+      ev.on('bossTellMissed', ({ monster, healed }) => this.onBossTellMissed(monster, healed.div(monster.maxHp).toNumber())),
       ev.on('bossFailed', ({ reason }) => this.onBossFailed(reason)),
       ev.on('stageAdvanced', (e) => this.onStageAdvanced(e.to, e.realmChanged)),
       ev.on('guardianUpgraded', (e) => {
@@ -1083,6 +1089,90 @@ export class BattleScene extends Phaser.Scene {
     return actor && actor.uid === monster.uid ? actor : null;
   }
 
+  /** The boss rears back: a hot telegraph and a short pose; the parry button appears in the HUD. */
+  private onBossTell(monster: MonsterState): void {
+    const actor = this.bossActor(monster);
+    if (!actor) return;
+    const c = actor.center();
+    this.fx.telegraph(c.x, c.y - 20, 0xff7a3c, true);
+    this.controller.audio.play('ability');
+    if (actor.bends || actor.hasAttackFrames) actor.strikeAs('magic', 0.6);
+  }
+
+  /** Parried: a bright clash, a jolt, and the boss reels. */
+  private onBossParried(monster: MonsterState): void {
+    const actor = this.bossActor(monster);
+    if (!actor) return;
+    const c = actor.center();
+    this.fx.ring(c.x, c.y - 30, 0xfff2b8, 0.2, 3.2, 0.45);
+    this.fx.ring(c.x, c.y - 30, 0x8fe3ff, 0.15, 2.2, 0.35);
+    this.fx.impact(c.x, c.y - 40, true, 0xfff2b8);
+    this.shake(200, 0.006);
+    actor.hit(true, 1.3);
+    this.numbers.spawn(c.x, c.y - 110, 'PARRY!', true);
+    this.controller.audio.play('hit');
+  }
+
+  /** Not parried: the boss lands its blow and mends a little. */
+  private onBossTellMissed(monster: MonsterState, share: number): void {
+    const actor = this.bossActor(monster);
+    if (!actor) return;
+    const c = actor.center();
+    if (actor.bends || actor.hasAttackFrames) actor.strikeAs('melee', 1);
+    this.shake(260, 0.008);
+    this.fx.ring(c.x, c.y - 20, 0x7dffa8, 0.3, 2.4, 0.5);
+    if (share > 0) this.numbers.spawn(c.x, c.y - 100, `+${Math.max(1, Math.round(share * 100))}% HP`, false);
+    this.controller.audio.play('bossFail');
+  }
+
+  /** Draws the tell each frame from the simulation's state, so it can never drift from the real window. */
+  private syncTellFx(): void {
+    const tell = this.controller.sim.bossTell;
+    const m = this.controller.sim.state.monster;
+    const actor = m ? this.bossActor(m) : null;
+    const g = (this.tellGfx ??= this.add.graphics().setDepth(DEPTH.monster + 2));
+    const glow = (this.tellGlow ??= this.add
+      .image(0, 0, FX.soft)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setDepth(DEPTH.monster - 1)
+      .setVisible(false));
+    g.clear();
+    if (!tell || !actor || m?.phase !== 'alive' || (tell.windup <= 0 && tell.stagger <= 0)) {
+      glow.setVisible(false);
+      return;
+    }
+    const c = actor.center();
+    const r = actor.blueprint.radius;
+    const base = Math.max(r.x, r.y) * actor.scale * 1.15;
+    const t = this.tapClock;
+    const reduced = this.controller.settings.reducedEffects;
+    if (tell.windup > 0) {
+      const left = Math.max(0, Math.min(1, tell.windup / Math.max(0.01, tell.window)));
+      // The ring closes in on the boss as time runs out, and its arc empties like the button's.
+      const radius = base * (0.95 + 0.55 * left);
+      const pulse = reduced ? 0 : Math.sin(t * 18) * 0.15;
+      g.lineStyle(10, 0xff5a2c, 0.35 + pulse);
+      g.strokeCircle(c.x, c.y, radius);
+      g.lineStyle(5, 0xffd27a, 0.95);
+      g.beginPath();
+      g.arc(c.x, c.y, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left, false);
+      g.strokePath();
+      glow.setVisible(true).setTint(0xff5a2c).setPosition(c.x, c.y).setScale((base / 60) * (1.2 + 0.2 * (1 - left))).setAlpha(0.35 + 0.25 * (1 - left));
+    } else {
+      // Staggered: a cool, slowly turning ring of dashes.
+      glow.setVisible(true).setTint(0x8fe3ff).setPosition(c.x, c.y).setScale(base / 70).setAlpha(0.22);
+      g.lineStyle(4, 0x9fe9ff, 0.85);
+      const dashes = 14;
+      const spin = reduced ? 0 : t * 1.4;
+      for (let i = 0; i < dashes; i++) {
+        const a0 = spin + (i / dashes) * Math.PI * 2;
+        g.beginPath();
+        g.arc(c.x, c.y, base * 0.98, a0, a0 + (Math.PI * 2) / dashes / 2, false);
+        g.strokePath();
+      }
+    }
+  }
+
   /** Barriers orbit the boss in their own shape; the shield and glow are drawn on the battlefield. */
   private syncBossFx(dt: number): void {
     const m = this.controller.sim.state.monster;
@@ -1245,6 +1335,7 @@ export class BattleScene extends Phaser.Scene {
     this.guarded('abilities', () => {
       this.syncAbilityAuras();
       this.syncBossFx(dt);
+      this.syncTellFx();
       this.syncGuardianAura();
       this.abilityFx.update(dt, { x: this.guardian.x, y: this.guardian.y, height: this.heroHeight() * 1.08 });
     });

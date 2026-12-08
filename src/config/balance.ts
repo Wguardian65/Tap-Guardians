@@ -192,6 +192,25 @@ export interface BalanceConfig {
     /** Idle auto-tap rate when the setting is on (does not spend the player tap budget). */
     autoTapPerSecond: number;
   };
+  /**
+   * Boss tells: stage bosses wind up a heavy blow the player can parry. A parry staggers the boss and it
+   * takes extra damage; a miss heals it a little. Never on Tower floors (they have their own abilities).
+   */
+  bossTells: {
+    /** Highest stage reached before tells start, so new players learn to tap first. */
+    unlockStage: number;
+    /** Seconds into a fight before the first tell, and between tells (random within each range). */
+    firstDelay: [number, number];
+    interval: [number, number];
+    /** Seconds the player has to parry; Realm Guardians give less. */
+    windowSeconds: number;
+    guardianWindowSeconds: number;
+    staggerSeconds: number;
+    /** Damage the boss takes while staggered, as a multiplier. */
+    staggerDamageMultiplier: number;
+    /** Share of the boss's maximum health it regains when a tell is not parried. */
+    missHealShare: number;
+  };
   simulation: {
     fixedStepSeconds: number;
     maxStepsPerFrame: number;
@@ -335,6 +354,16 @@ export const BALANCE: BalanceConfig = {
   input: {
     maxTapsPerSecond: 20,
     autoTapPerSecond: 4,
+  },
+  bossTells: {
+    unlockStage: 5,
+    firstDelay: [3.5, 6],
+    interval: [8, 11],
+    windowSeconds: 1.6,
+    guardianWindowSeconds: 1.25,
+    staggerSeconds: 2.5,
+    staggerDamageMultiplier: 1.5,
+    missHealShare: 0.05,
   },
   simulation: {
     fixedStepSeconds: 1 / 30,
