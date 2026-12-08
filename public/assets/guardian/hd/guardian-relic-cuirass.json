@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 91,
+    "y": 6,
+    "w": 330,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 330,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 330,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 522,
+    "y": 51,
+    "w": 491,
+    "h": 455
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 491,
+    "h": 455
+   },
+   "sourceSize": {
+    "w": 491,
+    "h": 455
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1034,
+    "y": 51,
+    "w": 491,
+    "h": 455
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 491,
+    "h": 455
+   },
+   "sourceSize": {
+    "w": 491,
+    "h": 455
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 13,
+    "y": 572,
+    "w": 485,
+    "h": 446
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 485,
+    "h": 446
+   },
+   "sourceSize": {
+    "w": 485,
+    "h": 446
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 523,
+    "y": 558,
+    "w": 489,
+    "h": 460
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 489,
+    "h": 460
+   },
+   "sourceSize": {
+    "w": 489,
+    "h": 460
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-relic-cuirass.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

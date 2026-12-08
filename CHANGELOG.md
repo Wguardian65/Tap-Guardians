@@ -7,17 +7,18 @@ All notable changes to Tap Guardians. Dates are in UTC.
 ### Added
 
 - Painted Guardian bodies for **Tideglass Mail**, **Scale-Glass Mail**, **Nave Plate**, **Night-Petal
-  Mail** and **Meteor Plate** (15 of 25 armors now worn). Sheets drawn at a different scale from their
-  standing picture are matched by head size (`ATTACK_HEAD_RATIO` in `build_armor.py`).
-- `build_armor.py` can cut plain grey backdrops as well as green and magenta keys.
+  Mail**, **Meteor Plate**, **Umbra Plate**, **Relic Cuirass**, **Ossuary Plate**, **Dune Lamellar** and
+  **Gloam Plate**: 20 of 25 armors are now worn. Sheets drawn at a different scale from their standing
+  picture are matched by head size (`ATTACK_HEAD_RATIO` in `build_armor.py`).
+- `build_armor.py` cuts plain grey backdrops and baked-in checkerboards as well as green and magenta
+  keys, and its green key un-mixes see-through glows so gold slashes stay gold instead of lime. Every
+  armor body was rebuilt from its kept original with it.
 
-### Not used (see `art-src/gear_art/ART_STATUS.md`)
+### Not used yet (see `art-src/gear_art/ART_STATUS.md`)
 
-- Umbra Plate and Char Plate (no attack sheets yet; standing pictures kept in `incoming/`), Relic
-  Cuirass (attacks show a different armour), Ossuary Plate (mismatched pair, checkerboard baked in),
-  Gloam Plate (same design as Dune Lamellar), Dune Lamellar (grey backdrop cuts into his hair),
-  Solargrave Plate / Regalia Cuirass and Abyss Lamellar / Rift Plate (pairs share one design, purple
-  hair, white or checkerboard backdrops).
+- Char Plate (standing picture is dull ash, attacks are glowing lava), Solargrave Plate and Abyss
+  Lamellar (new standing pictures, but the attack sheets show different armour; gold or purple hair),
+  Regalia Cuirass and Rift Plate (no new art; old pair shares one design).
 
 ## [0.57.0] — 2026-12-08 — Worn armor paintings
 
