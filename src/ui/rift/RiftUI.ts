@@ -63,10 +63,9 @@ export class RiftUI {
   constructor(controller: GameController, hooks: RiftUIHooks) {
     this.controller = controller;
     this.hooks = hooks;
-    this.button = h('button', { class: 'rift-btn', type: 'button', 'data-testid': 'rift-button', 'aria-label': 'Rift Runs' }, [
+    this.button = h('button', { class: 'icon-btn rift-btn', type: 'button', 'data-testid': 'rift-button', 'aria-label': 'Rift Runs', title: 'Rift Runs' }, [
       h('span', { class: 'rift-btn-portal' }),
-      h('span', { class: 'rift-btn-label' }, ['Rift']),
-      icon('lock', 'icon rift-btn-lock'),
+      h('span', { class: 'rift-btn-lock' }, [icon('lock', 'icon')]),
     ]) as HTMLButtonElement;
     this.button.addEventListener('click', () => this.onButton());
 
@@ -501,6 +500,7 @@ export class RiftUI {
     const inRift = c.mode === 'rift' && !!this.rift;
     setClass(this.button, 'hidden', inRift);
     setClass(this.button, 'rift-btn--locked', !c.riftUnlocked);
+    this.button.setAttribute('aria-label', c.riftUnlocked ? 'Rift Runs' : 'Rift Runs (opens after your first Rebirth)');
     setClass(this.strip, 'hidden', !inRift);
     if (!inRift || !this.rift) {
       setClass(this.mechLayer, 'hidden', true);

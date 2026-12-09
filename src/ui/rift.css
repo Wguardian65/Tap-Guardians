@@ -6,49 +6,42 @@
   --rift-glow: rgba(167, 123, 255, 0.55);
 }
 
-/* ------------------------------------------------------------------ Rift button on the battle screen */
-.rift-btn {
-  position: absolute;
-  left: 3%;
-  top: 34%;
-  z-index: 25;
-  width: 4.4em;
-  height: 4.4em;
-  border-radius: 50%;
-  border: 2px solid rgba(214, 190, 255, 0.85);
-  background: radial-gradient(circle at 50% 50%, #2b1550 0%, #12081f 70%);
-  box-shadow: 0 0 18px 4px var(--rift-glow), inset 0 0 14px rgba(167, 123, 255, 0.6);
-  color: #f1e8ff;
-  display: grid;
-  place-items: center;
+/* ------------------------------------------------------------------ Rift button in the top bar */
+.hud-top .icon-btn.rift-btn {
+  position: relative;
+  overflow: visible;
   padding: 0;
   cursor: pointer;
   touch-action: manipulation;
-  pointer-events: auto;
+  background: radial-gradient(circle at 50% 50%, #2b1550 0%, #12081f 75%);
+  box-shadow: var(--rim), inset 0 0 0 1.5px rgba(208, 160, 255, 0.85), 0 0 10px 1px var(--rift-glow);
 }
 .rift-btn.hidden { display: none; }
 .rift-btn-portal {
   position: absolute;
-  inset: 14%;
+  inset: 18%;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, #6b3cff, #d08bff, #3a1d8f, #9f6bff, #6b3cff);
-  opacity: 0.85;
-  filter: blur(1px);
-  animation: rift-spin 6s linear infinite;
+  background: conic-gradient(from 0deg, #6b3cff, #e0a8ff, #3a1d8f, #b07cff, #6b3cff);
+  box-shadow: 0 0 6px 1px rgba(208, 139, 255, 0.8);
+  animation: rift-spin 5s linear infinite;
 }
-.rift-btn-label {
-  position: relative;
-  font-family: 'Cinzel', serif;
-  font-weight: 900;
-  font-size: 0.82em;
-  letter-spacing: 0.06em;
-  text-shadow: 0 1px 3px #000;
-  margin-top: 2.9em;
+.rift-btn-lock {
+  position: absolute;
+  right: -0.25em;
+  bottom: -0.2em;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  display: none;
+  place-items: center;
+  background: #2a2233;
+  box-shadow: 0 0 0 1.5px rgba(242, 182, 50, 0.7);
+  color: var(--gold-hi, #ffd76a);
 }
-.rift-btn-lock { position: absolute; width: 1.2em; height: 1.2em; display: none; }
-.rift-btn--locked { filter: grayscale(0.85) brightness(0.7); box-shadow: none; }
-.rift-btn--locked .rift-btn-portal { animation: none; opacity: 0.35; }
-.rift-btn--locked .rift-btn-lock { display: block; }
+.rift-btn-lock .icon { width: 0.7em; height: 0.7em; }
+.hud-top .icon-btn.rift-btn--locked { box-shadow: var(--rim), inset 0 0 0 1.5px rgba(160, 150, 175, 0.5); }
+.rift-btn--locked .rift-btn-portal { animation: none; filter: grayscale(0.9) brightness(0.55); box-shadow: none; }
+.rift-btn--locked .rift-btn-lock { display: grid; }
 @keyframes rift-spin { to { transform: rotate(360deg); } }
 
 /* ------------------------------------------------------------------ Rift mode: hide what belongs to the main game */

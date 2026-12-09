@@ -6,7 +6,7 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 A roguelike mode with its own save. Plan: the "Tap Guardians: Rift Runs plan" doc.
 
-- **Unlock.** A Rift button sits on the battle screen. It is locked (with a hint) until the main game's first
+- **Unlock.** A Rift portal button sits in the top bar, next to the menu. It is locked (with a hint) until the main game's first
   Rebirth (`RIFT.unlockRebirths`).
 - **Separate save.** A run lives under its own storage key (`tap-guardians.rift`) and its own `RiftSimulation`
   (a `GameSimulation` subclass that layers rules through new `SimRules` hooks, so combat is not forked). Players can
