@@ -3,6 +3,7 @@ import type { GameController } from '../game/GameController';
 import { decodeSave, savedAtOf } from '../persistence/saveFormat';
 import type { StorageAdapter } from '../persistence/storage';
 import { CloudSync, type SaveSummary } from './CloudSync';
+import { Leaderboard } from './Leaderboard';
 import { cloudEnv, SupabaseClient, type RedirectResult } from './supabase';
 
 /** Reads the progress a save holds, for the "which progress do you want?" choice. */
@@ -39,6 +40,20 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
     adopt: (raw) => controller.adoptSave(raw),
   }, storage);
   controller.cloud = cloud;
+  const board = new Leaderboard(client);
+  controller.leaderboard = board;
+  let lastUser: string | null = client.session?.userId ?? null;
+  cloud.onStatus((status) => {
+    const user = client.session?.userId ?? null;
+    if (user !== lastUser) {
+      board.reset();
+      lastUser = user;
+    }
+    if (status.kind === 'synced') {
+      const st = controller.sim.state;
+      void board.report(st.highestStage, st.rebirths).catch(() => undefined);
+    }
+  });
   controller.events.on('saved', ({ ok }) => {
     if (ok) void cloud.maybeUpload();
   });

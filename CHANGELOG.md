@@ -2,6 +2,36 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.61.0] — 2026-12-08 — Daily rewards, leaderboard, live-game guard
+
+### Added
+
+- **Daily reward.** One claim per UTC day (the same day boundary as daily quests). Claiming on
+  consecutive days builds a 7-day streak with a bigger reward each day: gold worth 30, 60 and 120
+  kills at the best stage reached, keys (day 5 pays two Iron-or-better keys), and Realm Crystals
+  (day 7 pays two crystals and a Silver-or-better key). Missing a day starts the week again; day 8
+  starts a new week but keeps counting the streak. Opens by itself once per visit when a reward is
+  waiting (after any welcome-back message, and not for brand-new players), and from the menu's new
+  *Daily reward* tile, which carries a dot while unclaimed. Rewards are in `BALANCE.dailyLogin`.
+- **Leaderboard.** A new *Leaderboard* page in the menu ranks players by best stage or by Rebirths.
+  Anyone can read it; signed-in players pick a public name (3 to 16 characters, unique) to join, and
+  their entry updates whenever their cloud save syncs. Shows the top 50, the player's own rank and a
+  "you" marker. Builds without online accounts show the tile locked.
+- `supabase/migrations/0002_leaderboard.sql`: the `leaderboard` table, readable by everyone,
+  writable only by its owner (Row Level Security), with unique names ignoring case.
+
+### Changed
+
+- **Only main can go live.** `scripts/guard-production.mjs` runs first in the Vercel build command
+  and fails any production build that is not from `main` (for example `vercel --prod` from another
+  branch, which had happened before). Vercel's own deployment policy setting needs a paid plan.
+- **Browser tests** now finish inside the CI time limit: 4 workers, the desktop project only runs
+  the layout specs (fullscreen, settings scroll, hidden menu), a 22-minute global limit so failures
+  are always reported, and the report is uploaded whenever the run was not cancelled. CI also keeps
+  the e2e build as an artifact.
+- Save version 19 (adds the daily streak; older saves start with no claims). A damaged daily record
+  resets the streak instead of failing the load. Kept through Rebirth.
+
 ## [0.60.0] — 2026-12-08 — Cloud saves and sign-in
 
 ### Added

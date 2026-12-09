@@ -5,6 +5,7 @@ import type { Slot } from '../content/equipment';
 import type { ExclusiveCosmeticKind } from '../content/cosmetics';
 import type { BuyMode } from '../economy/formulas';
 import type { CloudSync } from '../cloud/CloudSync';
+import type { Leaderboard } from '../cloud/Leaderboard';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
 import type { QuestPeriodId } from '../content/quests';
 import { getCharacter } from '../content/characters';
@@ -12,7 +13,7 @@ import type { ArcadeKind } from '../content/arcade';
 import type { TowerMode } from '../content/tower';
 import type { VaultSpinCount } from '../content/vaultCatalog';
 import type { StorageAdapter } from '../persistence/storage';
-import { GameSimulation, type ArcadeReward, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
+import { GameSimulation, type ArcadeReward, type DailyClaim, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
 import { createInitialState, type Item, type Settings } from '../simulation/state';
 
 export interface ControllerEvents {
@@ -45,6 +46,8 @@ export class GameController {
   private frozen = false;
   /** Cloud saves, when this build has a Supabase project and the player may sign in. */
   cloud: CloudSync | null = null;
+  /** The public leaderboard, alongside cloud saves. */
+  leaderboard: Leaderboard | null = null;
 
   constructor(storage: StorageAdapter) {
     this.saves = new SaveManager(storage);
@@ -189,6 +192,14 @@ export class GameController {
     const crystals = this.sim.claimQuest(period, id);
     this.audio.play(crystals !== null ? 'discovery' : 'denied');
     return crystals !== null;
+  }
+
+  /** Claims today's login reward. Saves straight away so a reload cannot pay it twice. */
+  claimDaily(): DailyClaim | null {
+    const claim = this.sim.claimDaily();
+    this.audio.play(claim ? 'discovery' : 'denied');
+    if (claim) this.saveNow();
+    return claim;
   }
 
   claimAchievement(id: string): boolean {

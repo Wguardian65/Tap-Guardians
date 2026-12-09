@@ -164,6 +164,18 @@ export interface AbilityRuntime {
   active: number;
 }
 
+/** Daily login reward progress. Kept through Rebirth. */
+export interface DailyLogin {
+  /** UTC day index (days since 1970-01-01) of the last claim, or -1 before the first. */
+  lastDay: number;
+  /** Consecutive days claimed, ending on `lastDay`. */
+  streak: number;
+}
+
+export function emptyDailyLogin(): DailyLogin {
+  return { lastDay: -1, streak: 0 };
+}
+
 export interface QuestPeriod {
   /** Period key (UTC day or week). Progress resets when the key changes. */
   key: string;
@@ -280,6 +292,7 @@ export interface GameState {
   /** Achievement ids whose reward has been claimed. Unlocking is derived from progress. */
   achievementsClaimed: string[];
   quests: Record<QuestPeriodId, QuestPeriod>;
+  daily: DailyLogin;
   /** Set while a Tower climb is running. */
   tower: ActiveTower | null;
   towers: Record<TowerMode, TowerRecord>;
@@ -345,6 +358,7 @@ export function createInitialState(now = Date.now()): GameState {
     specialsSeen: [],
     achievementsClaimed: [],
     quests: { daily: emptyQuestPeriod(), weekly: emptyQuestPeriod() },
+    daily: emptyDailyLogin(),
     tower: null,
     towers: { normal: emptyTowerRecord(), hard: emptyTowerRecord() },
     lastTower: null,

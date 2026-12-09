@@ -231,6 +231,11 @@ export class SupabaseClient {
     }
   }
 
+  /** A call to the database REST API that needs no sign-in (only what anyone may read). */
+  publicRest(path: string, init: RequestInit = {}): Promise<Response> {
+    return this.call(`/rest/v1/${path}`, init);
+  }
+
   /** A call to the database REST API as the signed-in player. */
   async rest(path: string, init: RequestInit = {}): Promise<Response> {
     const res = await this.call(`/rest/v1/${path}`, { ...init, auth: true });

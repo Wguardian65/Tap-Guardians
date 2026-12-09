@@ -196,6 +196,11 @@ export interface BalanceConfig {
    * Boss tells: stage bosses wind up a heavy blow the player can parry. A parry staggers the boss and it
    * takes extra damage; a miss heals it a little. Never on Tower floors (they have their own abilities).
    */
+  /** Daily login reward: one claim per UTC day; claiming on consecutive days grows a 7-day streak. */
+  dailyLogin: {
+    /** Days 1 to 7 of the streak (day 8 starts the week again). Gold is worth this many regular kills at the best stage. */
+    days: { goldKills: number; crystals: number; keys: number; keyMinTier: number }[];
+  };
   bossTells: {
     /** Highest stage reached before tells start, so new players learn to tap first. */
     unlockStage: number;
@@ -354,6 +359,17 @@ export const BALANCE: BalanceConfig = {
   input: {
     maxTapsPerSecond: 20,
     autoTapPerSecond: 4,
+  },
+  dailyLogin: {
+    days: [
+      { goldKills: 30, crystals: 0, keys: 0, keyMinTier: 0 },
+      { goldKills: 0, crystals: 0, keys: 1, keyMinTier: 0 },
+      { goldKills: 60, crystals: 0, keys: 0, keyMinTier: 0 },
+      { goldKills: 0, crystals: 1, keys: 0, keyMinTier: 0 },
+      { goldKills: 0, crystals: 0, keys: 2, keyMinTier: 1 },
+      { goldKills: 120, crystals: 0, keys: 0, keyMinTier: 0 },
+      { goldKills: 0, crystals: 2, keys: 1, keyMinTier: 2 },
+    ],
   },
   bossTells: {
     unlockStage: 5,
