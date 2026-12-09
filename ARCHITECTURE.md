@@ -227,3 +227,18 @@ instance *n* plays profile `n % 10` with seed `1000 + n`, writing one JSON line 
 Rebirths, tap share of damage, gear, Codex, crystals, Tower). Bundle it with esbuild for node and run
 `node sim100.mjs <from> <to>`; `OVERRIDE='{"tps":12}'` runs a controlled variant of every profile on the same seeds.
 
+
+## Rift Runs (save v25)
+
+- `src/content/rift.ts`: Rift tuning (`RIFT`), `riftConfig()` (a copy of `BALANCE` with Rift stages), enemies,
+  bosses, Boons, Guardian perks, doors, the shop and Essence upgrades.
+- `src/simulation/RiftSimulation.ts` extends `GameSimulation`. It sets `rules` (`SimRules` in `GameSimulation.ts`):
+  hooks for tick, bonuses, taps, damage, spawns, kills, stage changes, parries and boss timeouts. The base class
+  calls them where they exist and is otherwise unchanged. Run state is `state.rift`; the lasting record is
+  `riftProfile` on the main save.
+- `GameController` holds `main` (always the main game) and `sim` (what is on screen). `enterRift`/`leaveRift` swap
+  them and emit `modeChanged`; `GameUI` and `BattleScene` rebind to the new simulation. `saveNow` always writes the
+  main save; the run goes to `RIFT_SAVE_KEY`. Code that reports or pays out (cloud, leaderboard, gift codes,
+  telemetry) uses `main`.
+- `src/ui/rift/RiftUI.ts` and `src/ui/rift.css`: the Rift button, lobby, run strip, choice dialogs, boss overlays
+  and summary. `.mode-rift` on the shell hides main-game features during a run.

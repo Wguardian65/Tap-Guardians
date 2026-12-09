@@ -93,6 +93,10 @@ export interface MonsterState {
   ascendant?: boolean;
   /** Live state of a finale's mechanics. Not saved: a fight never survives a reload. */
   fight?: BossFightState;
+  /** Rift: tint over the stand-in art, the Rift Boss this is, or an Elite. */
+  tint?: number;
+  riftBoss?: string;
+  elite?: boolean;
 }
 
 export type BarrierKind = 'crystal' | 'seal' | 'shadow';
@@ -157,6 +161,82 @@ export interface Item {
   plus?: number;
   /** Found and not looked at yet. */
   fresh?: boolean;
+}
+
+/** Why a Rift run ended. */
+export type RiftEndReason = 'timer' | 'boss' | 'abandoned' | 'won';
+
+export interface RiftRunEnd {
+  reason: RiftEndReason;
+  stage: number;
+  /** What ended it, for the summary (a Rift Boss's name, or "the collapse"). */
+  cause: string;
+  essence: number;
+  crystals: number;
+  bossesBeaten: number;
+}
+
+/** An open choice pauses a Rift run until the player answers it. */
+export type RiftChoice =
+  | { kind: 'boon'; options: string[]; source: 'stage' | 'boss' | 'elite' | 'shrine' | 'start' | 'shop' }
+  | { kind: 'shop'; offers: { item: string; price: string; sold: boolean }[] }
+  | { kind: 'doors'; doors: string[] };
+
+export type RiftQueued = 'boon-stage' | 'boon-boss' | 'boon-elite' | 'shop' | 'doors';
+
+/** A Rift run in progress. Lives only in the Rift's own save. */
+export interface RiftRunState {
+  seed: number;
+  guardian: string;
+  /** Boon id → level held. */
+  boons: Record<string, number>;
+  /** Cursed Boons whose curse was cleansed (power kept). */
+  cleansed: string[];
+  banished: string[];
+  rerolls: number;
+  banishes: number;
+  /** Seconds left before the stage collapses, and the stage's full time. */
+  timer: number;
+  timerMax: number;
+  /** Seconds added to the next stage by a Time potion. */
+  potion: number;
+  choice: RiftChoice | null;
+  /** Choices waiting after the open one (after a Rift Boss: Boon, shop, doors). */
+  queue: RiftQueued[];
+  /** The door chosen for the current ten-stage section. */
+  door: string | null;
+  sectionStart: number;
+  /** One-use saves: Borrowed Time, Second Wind, Phoenix; Rewind once per stage. */
+  used: string[];
+  kills: number;
+  bossesBeaten: number;
+  /** Rift Bosses beaten for the first time ever in this run (each pays crystals to the main game). */
+  firstKills: number;
+  grades: Record<string, string>;
+  essence: number;
+  over: RiftRunEnd | null;
+  startedAt: number;
+  /** Seconds played in this run. */
+  seconds: number;
+}
+
+/** The player's Rift record, kept in the main save. */
+export interface RiftProfile {
+  essence: number;
+  essenceEarned: number;
+  runs: number;
+  wins: number;
+  bestStage: number;
+  /** Essence upgrade id → level. */
+  upgrades: Record<string, number>;
+  /** Rift Boss id → best grade, once beaten; met but unbeaten → ''. */
+  bosses: Record<string, string>;
+  /** Boon ids ever picked, for the codex later. */
+  boonsSeen: string[];
+}
+
+export function emptyRiftProfile(): RiftProfile {
+  return { essence: 0, essenceEarned: 0, runs: 0, wins: 0, bestStage: 0, upgrades: {}, bosses: {}, boonsSeen: [] };
 }
 
 /** A saved set of worn gear: item uid per slot. */
@@ -301,6 +381,10 @@ export interface GameState {
   codex: Record<string, number>;
   /** Codex milestone indices already claimed. */
   codexClaimed: number[];
+  /** The Rift run this state belongs to; null in the main game. */
+  rift: RiftRunState | null;
+  /** Rift record (Essence, upgrades, bosses), kept in the main save. */
+  riftProfile: RiftProfile;
   /** Saved gear sets (cleared by Rebirth, since the gear is). */
   loadouts: (GearLoadout | null)[];
   autoSalvage: AutoSalvage;
@@ -383,6 +467,8 @@ export function createInitialState(now = Date.now()): GameState {
     codex: {},
     codexClaimed: [],
     loadouts: [null, null, null],
+    rift: null,
+    riftProfile: emptyRiftProfile(),
     autoSalvage: { enabled: false, maxRarity: 1 },
     guardianLevel: 1,
     companions: {},

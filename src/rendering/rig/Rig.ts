@@ -314,8 +314,17 @@ export class Rig {
       }
       if (!p.image) continue;
       if (on) p.image.setTintFill(color);
+      else if (this.baseTint !== null) p.image.setTint(this.baseTint);
       else p.image.clearTint();
     }
+  }
+
+  /** A lasting colour (Rift enemies); hit flashes return to it instead of clearing. */
+  private baseTint: number | null = null;
+
+  setBaseTint(color: number | null): void {
+    this.baseTint = color;
+    this.tint(color);
   }
 
   tint(color: number | null): void {

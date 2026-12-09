@@ -8,13 +8,15 @@ import { Decimal } from '../core/bignum';
 import { formatDuration, formatNumber, formatPercent, type Notation } from '../core/format';
 import { BUY_MODES, isRealmGuardianStage, type BuyMode } from '../economy/formulas';
 import type { GameController } from '../game/GameController';
-import type { OfflineReport } from '../simulation/GameSimulation';
+import type { OfflineReport, SimEvents } from '../simulation/GameSimulation';
 import type { BarrierKind, MonsterState, Settings } from '../simulation/state';
 import { MUSIC_STYLES, VOICINGS, isMusicStyleId, isMusicTrackId } from '../audio/musicStyles';
 import { RECORDINGS, RECORDING_IDS, isRecordingId, type RecordingId } from '../audio/recordings';
 import { SONGS, SONG_IDS, isSongId, type SongId } from '../audio/songs';
 import { TAP_SOUNDS, isTapSound } from '../audio/tapSounds';
 import { ScreenOverlay } from './ScreenOverlay';
+import { RiftUI } from './rift/RiftUI';
+import { RIFT_STAGES } from '../content/rift';
 import type { IconName } from './icons';
 import { h, icon, setClass, setText, type El } from './dom';
 import { AbilitiesPanel } from './panels/AbilitiesPanel';
@@ -153,6 +155,8 @@ export class GameUI implements UiBridge {
   private readonly guildPanel: GuildPanel;
   private readonly guildScreen: ScreenOverlay;
   private readonly towerScreen: ScreenOverlay;
+  private riftUI!: RiftUI;
+  private simUnsubs: (() => void)[] = [];
   /** The daily reward opens by itself once per visit, after any welcome-back message. */
   private dailyShown = false;
   private skillsUnlocked: boolean | null = null;
@@ -485,7 +489,9 @@ export class GameUI implements UiBridge {
       fold: () => r.hudFold,
     });
     this.offerStarter();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
+    this.riftUI = new RiftUI(this.controller, { toast: (m, t) => this.toast(m, t), banner: (a, b, k) => this.banner(a, b, k) });
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip));
+    this.top.append(this.riftUI.strip);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -1186,12 +1192,30 @@ export class GameUI implements UiBridge {
       this.ownedGuardians = null;
       this.bindSimulation();
       this.offerStarter();
+      this.riftUI.onModeChanged();
+      setClass(this.shell, 'mode-rift', false);
+    });
+    c.events.on('modeChanged', ({ mode }) => {
+      for (const screen of Object.values(this.screens)) screen.close();
+      this.setHub(false);
+      this.hpPercent = -1;
+      this.bindSimulation();
+      setClass(this.shell, 'mode-rift', mode === 'rift');
+      this.riftUI.onModeChanged();
+      this.refreshMonster();
     });
     this.bindSimulation();
   }
 
   private bindSimulation(): void {
-    const ev = this.controller.sim.events;
+    this.simUnsubs.forEach((u) => u());
+    this.simUnsubs = [];
+    const bus = this.controller.sim.events;
+    const ev = {
+      on: <K extends keyof SimEvents>(name: K, handler: (payload: SimEvents[K]) => void): void => {
+        this.simUnsubs.push(bus.on(name, handler));
+      },
+    };
     ev.on('monsterDamaged', ({ ally }) => {
       this.refreshMonster();
       if (ally) return;
@@ -1473,6 +1497,7 @@ export class GameUI implements UiBridge {
     if (t - this.lastFrame < 50) return;
     this.lastFrame = t;
     this.refreshHud();
+    this.riftUI.frame();
     this.refreshMonster();
     this.refreshAbilities();
     if (!this.refs.modal.hidden) this.refreshRunStats();
@@ -1639,12 +1664,13 @@ export class GameUI implements UiBridge {
     const r = this.refs;
     const s = this.controller.sim.state;
     const tower = s.tower;
-    setText(r.stageLabel, tower ? 'FLOOR' : 'STAGE');
+    const rift = this.controller.mode === 'rift';
+    setText(r.stageLabel, tower ? 'FLOOR' : rift ? 'RIFT' : 'STAGE');
     setText(r.stage, String(tower ? tower.floor : s.stage));
-    setText(r.highest, tower ? `Best ${s.towers[tower.mode].best}` : `Best ${s.highestStage}`);
+    setText(r.highest, tower ? `Best ${s.towers[tower.mode].best}` : rift ? `of ${RIFT_STAGES}` : `Best ${s.highestStage}`);
     const realm = tower && s.monster ? REALMS.find((x) => x.id === s.monster?.realmId) ?? realmForStage(s.stage) : realmForStage(s.stage);
     const cycle = tower ? 1 : realmCycleForStage(s.stage);
-    setText(r.realm, cycle > 1 ? `${realm.name} · Cycle ${cycle}` : realm.name);
+    setText(r.realm, rift ? `The Rift · Section ${Math.ceil(s.stage / 10)}` : cycle > 1 ? `${realm.name} · Cycle ${cycle}` : realm.name);
     this.shell.style.setProperty('--realm-accent', realm.palette.accent);
     setText(r.gold, this.fmt(s.gold));
     const gs = this.controller.sim.guardianStats;
@@ -1664,7 +1690,7 @@ export class GameUI implements UiBridge {
     setClass(r.timer, 'hidden', !boss);
     setClass(r.pips, 'hidden', boss);
     const pipEls = r.pips.children;
-    const need = BALANCE.stage.monstersPerStage;
+    const need = this.controller.sim.cfg.stage.monstersPerStage;
     for (let i = 0; i < pipEls.length; i++) setClass(pipEls[i] as El, 'on', i < s.killsThisStage);
     if (boss) {
       const frac = s.boss.duration > 0 ? s.boss.timeLeft / s.boss.duration : 0;
@@ -1676,7 +1702,7 @@ export class GameUI implements UiBridge {
       const left = Math.max(0, BALANCE.stage.autoBossRetryKills - s.farmKillsSinceFail);
       setText(r.progressLabel, s.settings.autoBoss ? `Auto retry in ${left}` : 'Boss ready');
     } else {
-      setText(r.progressLabel, `${Math.min(s.killsThisStage, need)}/${need} until ${isRealmGuardianStage(s.stage) ? 'Realm Guardian' : 'boss'}`);
+      setText(r.progressLabel, rift ? `${Math.min(s.killsThisStage, need)}/${need} to clear the stage` : `${Math.min(s.killsThisStage, need)}/${need} until ${isRealmGuardianStage(s.stage) ? 'Realm Guardian' : 'boss'}`);
     }
 
     const tell = this.controller.sim.bossTell;

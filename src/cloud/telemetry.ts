@@ -16,12 +16,12 @@ export function wireAnalytics(controller: GameController, analytics: Analytics):
   let errors = 0;
 
   const snapshot = () => {
-    const s = controller.sim.state;
+    const s = controller.main.state;
     return { stage: s.stage, best: s.highestStage, rebirths: s.rebirths };
   };
 
   const beginSession = (kind: 'start' | 'resume') => {
-    const s = controller.sim.state;
+    const s = controller.main.state;
     started = Date.now();
     base = { taps: s.stats.taps, kills: s.stats.kills };
     parries = 0;
@@ -38,7 +38,7 @@ export function wireAnalytics(controller: GameController, analytics: Analytics):
   };
 
   const endSession = () => {
-    const s = controller.sim.state;
+    const s = controller.main.state;
     analytics.track('session_end', {
       ...snapshot(),
       seconds: Math.round((Date.now() - started) / 1000),
@@ -50,16 +50,16 @@ export function wireAnalytics(controller: GameController, analytics: Analytics):
   };
 
   const bind = () => {
-    const ev = controller.sim.events;
+    const ev = controller.main.events;
     ev.on('stageAdvanced', ({ to, newHighest }) => {
-      if (newHighest && (to <= 10 || to % 10 === 0)) analytics.track('stage_best', { stage: to, rebirths: controller.sim.state.rebirths });
+      if (newHighest && (to <= 10 || to % 10 === 0)) analytics.track('stage_best', { stage: to, rebirths: controller.main.state.rebirths });
     });
     ev.on('monsterKilled', ({ monster }) => {
       if (monster.isBoss && !monster.tower) {
         analytics.track('boss_defeated', { stage: monster.stage, realm_guardian: isRealmGuardianStage(monster.stage, BALANCE) });
       }
     });
-    ev.on('bossFailed', ({ reason }) => analytics.track('boss_failed', { stage: controller.sim.state.stage, reason }));
+    ev.on('bossFailed', ({ reason }) => analytics.track('boss_failed', { stage: controller.main.state.stage, reason }));
     ev.on('bossParried', () => parries++);
     ev.on('bossTellMissed', () => missedTells++);
     ev.on('rebirthed', ({ rebirths, stage }) => analytics.track('rebirth', { rebirths, stage }));

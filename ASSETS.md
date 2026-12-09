@@ -70,3 +70,9 @@ Record every new asset here with its creator, source and licence before merging 
 ## Chest art
 
 Painted chest sprites for all five tiers live in `public/assets/ui/chests/` as closed `<tier>.webp` and open `<tier>-open.webp` (wooden, bronze, silver, golden, celestial). They are original art made for Tap Guardians (Cursor image generation, then keyed and exported to 512×512 WebP with transparency). Each open sprite was then scaled and shifted so its chest body lines up with the closed one (the golden pair was shrunk slightly so its open lid fits the frame), which keeps the chest from jumping when the reveal swaps them. Enabled via `public/assets/ui/chests/manifest.json`. `src/ui/chestArt.ts` remains the fallback for any tier not listed in the manifest.
+
+## Rift enemies (placeholders)
+
+Rift Runs reuse existing monster and boss art with a violet tint (`RIFT_ENEMIES` and `RIFT_BOSSES` in
+`src/content/rift.ts`, field `art`). The Rift button, portals and boss overlays are drawn with CSS. These are
+placeholders until the Rift's own enemy art is made; swap the `art` ids (and drop the `tint`) to replace them.

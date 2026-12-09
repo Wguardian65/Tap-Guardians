@@ -18,7 +18,7 @@ import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, towerTopFloor,
 import { getMonsterDef } from '../content/monsters';
 import { realmForStage, realmIndexForStage } from '../content/realms';
 import type { RealmDef } from '../content/types';
-import type { Bonuses } from '../content/stats';
+import type { Bonuses, StatKey } from '../content/stats';
 import { Decimal, ZERO } from '../core/bignum';
 import { Emitter } from '../core/events';
 import { createRng, type Rng } from '../core/rng';
@@ -73,6 +73,7 @@ import {
   type BossFightState,
   type Item,
   type MonsterState,
+  type RiftRunEnd,
   type TowerResult,
 } from './state';
 
@@ -203,6 +204,12 @@ export interface SimEvents {
   keyFound: { tier: number; total: number };
   /** `opened` is set when several tiers were opened together (Open all ready chests). */
   chestOpened: { tier: number; items: Item[]; opened?: { tier: number; count: number }[] };
+  /** Rift: a run ended (fail, abandon or win); an open choice changed; a Rift Boss fell; a boss input landed. */
+  riftEnded: { end: RiftRunEnd };
+  riftChoice: Record<string, never>;
+  riftBossBeaten: { name: string; grade: string };
+  riftMech: { result: 'hit' | 'miss' | 'open' };
+  riftNotice: { message: string; tone: 'info' | 'good' | 'warn' };
   /** The pack was full, so gear was salvaged automatically to make room. */
   autoSalvaged: { count: number; dust: number };
   /** A new Codex entry (first time this item was ever found). */
@@ -235,6 +242,39 @@ interface Derived {
 }
 
 /**
+ * Extra rules a game mode layers on the simulation. The main game sets none; the Rift (RiftSimulation) sets them to
+ * add Boons, collapse timers, Rift Bosses and its fail rules without forking the combat code.
+ */
+export interface SimRules {
+  /** Runs first every tick; true pauses the battle (an open choice, or a finished run). */
+  beforeTick?(dt: number): boolean;
+  /** Extra stat bonuses on top of gear, companions and the skill tree. */
+  bonuses?(): Partial<Record<StatKey, number>>;
+  /** False blocks taps (and so the tap does nothing). */
+  tapAllowed?(): boolean;
+  abilitiesAllowed?(): boolean;
+  /** Changes a tap's damage after its roll. */
+  tapDamage?(damage: Decimal, crit: boolean, monster: MonsterState): Decimal;
+  /** Changes any damage about to land on a monster (taps, companions, abilities). */
+  damage?(amount: Decimal, monster: MonsterState, ally: boolean): Decimal;
+  /** A monster was just created; the mode may rename, retint or rescale it before it appears. */
+  onSpawn?(monster: MonsterState): void;
+  /** Seconds on a boss's timer, when the mode sets its own. */
+  bossSeconds?(monster: MonsterState): number;
+  /** Whether a stage ends with a boss; without one it ends after its monsters. */
+  stageHasBoss?(stage: number): boolean;
+  /** Whether boss tells (parry prompts) run on this boss. */
+  tells?(monster: MonsterState): boolean;
+  onKill?(monster: MonsterState): void;
+  onStageAdvanced?(from: number, to: number): void;
+  onParry?(): void;
+  /** A boss timer ran out. True when the mode handled it, so the normal retreat-and-farm does not happen. */
+  onBossTimeout?(monster: MonsterState): boolean;
+  /** No retreating from bosses in this mode. */
+  noRetreat?: boolean;
+}
+
+/**
  * Deterministic, render-free game simulation. All progression rules live here and are driven
  * by `tick(dt)` and player commands. Rendering and UI subscribe to `events`.
  */
@@ -242,7 +282,9 @@ export class GameSimulation {
   readonly events = new Emitter<SimEvents>();
   readonly cfg: BalanceConfig;
   state: GameState;
-  private rng: Rng;
+  protected rng: Rng;
+  /** Mode rules (the Rift); empty in the main game. */
+  protected rules: SimRules = {};
   private nextUid = 1;
   private limiter: TapLimiter;
   private lastRegularId: string | null = null;
@@ -262,7 +304,7 @@ export class GameSimulation {
   /** Boss tells are on in the game; pacing tests that model players without them leave them off. */
   private readonly bossTellsOn: boolean;
   /** Live boss tell. Not saved: a fight never survives a reload. */
-  private tell: BossTellState | null = null;
+  protected tell: BossTellState | null = null;
 
   constructor(
     options: { state?: GameState; cfg?: BalanceConfig; rng?: Rng; now?: () => number; bossTells?: boolean } = {},
@@ -309,6 +351,8 @@ export class GameSimulation {
       // Endless Mythic floors past 100 pay crystals and keys, not more permanent damage.
       towerFloors: { normal: s.towers.normal.best, hard: s.towers.hard.best, mythic: Math.min(TOWER_FLOORS, s.towers.mythic.best) },
     }, this.cfg);
+    const extra = this.rules.bonuses?.();
+    if (extra) for (const [key, value] of Object.entries(extra)) bonuses[key as StatKey] += value ?? 0;
     const effects = activeEffects(s.abilities);
     const mods = computeModifiers(bonuses, effects);
     const guardian = computeGuardianStats(s.guardianLevel, mods, this.cfg);
@@ -372,6 +416,7 @@ export class GameSimulation {
 
   tick(dt: number): void {
     if (!(dt > 0)) return;
+    if (this.rules.beforeTick?.(dt)) return;
     const s = this.state;
     s.stats.playTimeSeconds += dt;
     this.tickArcade(dt);
@@ -405,12 +450,12 @@ export class GameSimulation {
           return;
         }
       }
-      if (m.isBoss && !m.tower && s.boss.active) this.tickBossTell(m, dt);
+      if (m.isBoss && !m.tower && s.boss.active && (this.rules.tells?.(m) ?? true)) this.tickBossTell(m, dt);
       if ((m.isBoss || m.tower) && s.boss.active) {
         s.boss.timeLeft = Math.max(0, s.boss.timeLeft - dt);
         if (s.boss.timeLeft <= 0) {
           if (m.tower) this.failTower();
-          else this.failBoss('timeout');
+          else if (!this.rules.onBossTimeout?.(m)) this.failBoss('timeout');
         }
       }
     } else if (m.phase === 'dying') {
@@ -569,8 +614,10 @@ export class GameSimulation {
   private autoTap(): TapResult | null {
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return null;
+    if (this.rules.tapAllowed && !this.rules.tapAllowed()) return null;
     const roll = rollTapDamage(this.guardianStats, this.rng);
-    const damage = this.debuffed(roll.damage, 'tap');
+    let damage = this.debuffed(roll.damage, 'tap');
+    if (this.rules.tapDamage) damage = this.rules.tapDamage(damage, roll.crit, m);
     this.state.stats.taps++;
     if (roll.crit) this.state.stats.crits++;
     this.recordQuest('taps', 1);
@@ -619,9 +666,11 @@ export class GameSimulation {
   tap(): TapResult | null {
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return null;
+    if (this.rules.tapAllowed && !this.rules.tapAllowed()) return null;
     if (!this.limiter.tryConsume()) return null;
     const roll = rollTapDamage(this.guardianStats, this.rng);
-    const damage = this.debuffed(roll.damage, 'tap');
+    let damage = this.debuffed(roll.damage, 'tap');
+    if (this.rules.tapDamage) damage = this.rules.tapDamage(damage, roll.crit, m);
     this.state.stats.taps++;
     if (roll.crit) this.state.stats.crits++;
     this.recordQuest('taps', 1);
@@ -643,7 +692,8 @@ export class GameSimulation {
     t.windup = 0;
     t.stagger = cfg.staggerSeconds;
     t.next = this.between(cfg.interval);
-    this.events.emit('bossParried', { monster: m, seconds: cfg.staggerSeconds, multiplier: cfg.staggerDamageMultiplier });
+    this.rules.onParry?.();
+    this.events.emit('bossParried', { monster: m, seconds: t.stagger, multiplier: cfg.staggerDamageMultiplier });
     return true;
   }
 
@@ -690,6 +740,7 @@ export class GameSimulation {
   applyDamage(amount: Decimal, crit = false, ally = false): boolean {
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return false;
+    if (this.rules.damage) amount = this.rules.damage(amount, m, ally);
     if (this.tell && this.tell.uid === m.uid && this.tell.stagger > 0) {
       amount = amount.mul(this.cfg.bossTells.staggerDamageMultiplier);
     }
@@ -873,6 +924,7 @@ export class GameSimulation {
     s.stats.kills++;
     this.recordQuest('kills', 1);
     this.events.emit('monsterKilled', { monster: m, gold: reward });
+    this.rules.onKill?.(m);
 
     this.rollKeyDrop(m);
 
@@ -890,6 +942,8 @@ export class GameSimulation {
       s.farmKillsSinceFail++;
     } else {
       s.killsThisStage = Math.min(this.cfg.stage.monstersPerStage, s.killsThisStage + 1);
+      // A mode whose stages have no boss moves on as soon as the stage's monsters fall.
+      if (this.rules.stageHasBoss && !this.rules.stageHasBoss(s.stage) && s.killsThisStage >= this.cfg.stage.monstersPerStage) this.advanceStage();
     }
     if (m.special) this.resolveSpecial(m.special, m.stage);
   }
@@ -1216,6 +1270,7 @@ export class GameSimulation {
     const newHighest = to > s.highestStage;
     if (newHighest) s.highestStage = to;
     this.events.emit('stageAdvanced', { from, to, realmChanged, newHighest });
+    this.rules.onStageAdvanced?.(from, to);
     this.events.emit('checkpoint', { reason: 'stage' });
   }
 
@@ -1235,6 +1290,7 @@ export class GameSimulation {
 
   /** Player command: leave the current boss fight and go back to farming. */
   retreatFromBoss(): boolean {
+    if (this.rules.noRetreat) return false;
     const m = this.state.monster;
     if (this.state.tower) return this.leaveTower();
     if (!m || !m.isBoss || m.phase === 'dying') return false;
@@ -1687,6 +1743,7 @@ export class GameSimulation {
     const def = getAbilityDef(id);
     const s = this.state;
     if (!def) return false;
+    if (this.rules.abilitiesAllowed && !this.rules.abilitiesAllowed()) return false;
     const runtime: AbilityRuntime = s.abilities[id] ?? { level: 0, cooldown: 0, active: 0 };
     if (runtime.level < 1) return false;
     const stats = abilityStatsAt(def, runtime.level, this.cfg);
@@ -2227,6 +2284,7 @@ export class GameSimulation {
       special,
       fleeTimer: special ? this.cfg.specials.fleeSeconds : 0,
     };
+    this.rules.onSpawn?.(monster);
     s.monster = monster;
     this.events.emit('monsterSpawned', { monster });
   }
@@ -2261,8 +2319,9 @@ export class GameSimulation {
       fleeTimer: 0,
       ascendant: guardian,
     };
+    this.rules.onSpawn?.(monster);
     s.monster = monster;
-    const duration = guardian ? this.cfg.realmGuardian.timerSeconds : this.cfg.stage.bossTimerSeconds;
+    const duration = this.rules.bossSeconds?.(monster) ?? (guardian ? this.cfg.realmGuardian.timerSeconds : this.cfg.stage.bossTimerSeconds);
     s.boss = { active: true, timeLeft: duration, duration };
     this.events.emit('monsterSpawned', { monster });
     this.events.emit('bossStarted', { monster, duration });
