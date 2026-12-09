@@ -130,6 +130,14 @@ test.describe('progression', () => {
 
   test('boss: retreat returns to farming, challenge again, victory advances the stage', async ({ page }) => {
     test.setTimeout(150_000);
+    // Start one kill short of the boss with some gold banked: farming ten monsters one tap at a time
+    // takes longer than a test should on CI's software-drawn browsers.
+    const seeded = createInitialState(Date.now());
+    seeded.killsThisStage = 9;
+    seeded.gold = new Decimal(200);
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
     await openGame(page);
     let s = await tapUntil(page, (x) => x.bossActive, 90_000);
     expect(s.killsThisStage).toBe(10);
