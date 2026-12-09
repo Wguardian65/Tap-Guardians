@@ -2,6 +2,16 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.61.1] — 2026-12-08 — Google sign-in only, for now
+
+### Changed
+
+- The Account section offers only **Continue with Google**. The email sign-in link is switched off
+  (`EMAIL_SIGN_IN` in `src/ui/CloudPanel.ts`): Supabase's built-in mailer only sends to the project's
+  own team, at 2 emails an hour, so testers never received the link, and the owner chose not to set
+  up an email service that requires a postal address. The email code stays in place; turning the flag
+  back on brings the option back once custom SMTP is configured in Supabase.
+
 ## [0.61.0] — 2026-12-08 — Daily rewards, leaderboard, live-game guard
 
 ### Added
