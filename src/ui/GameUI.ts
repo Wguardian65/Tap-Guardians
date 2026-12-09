@@ -28,6 +28,7 @@ import { VaultOverlay } from './VaultOverlay';
 import { Tutorial } from './Tutorial';
 import { CloudPanel } from './CloudPanel';
 import { DailyDialog } from './DailyDialog';
+import { ReportDialog } from './ReportDialog';
 import { LeaderboardPanel } from './panels/LeaderboardPanel';
 import { cloudEnv } from '../cloud/supabase';
 import { getCharacter, DEFAULT_CHARACTER } from '../content/characters';
@@ -125,6 +126,7 @@ export class GameUI implements UiBridge {
   private arcadeScreen: ScreenOverlay;
   private shopScreen: ScreenOverlay;
   private readonly dailyDialog: DailyDialog;
+  private readonly reportDialog: ReportDialog | null;
   private readonly leaderboardPanel: LeaderboardPanel;
   private readonly leaderboardScreen: ScreenOverlay;
   /** The daily reward opens by itself once per visit, after any welcome-back message. */
@@ -154,6 +156,7 @@ export class GameUI implements UiBridge {
     this.arcadeScreen = new ScreenOverlay({ id: 'arcade', title: 'Arcade' }, this.arcadePanel.el, { onOpen: () => this.arcadePanel.update() });
     this.shopScreen = new ScreenOverlay({ id: 'shop', title: 'Shop' }, this.shopPanel.el, { onOpen: () => this.shopPanel.update() });
     this.dailyDialog = new DailyDialog(controller, (message, tone) => this.toast(message, tone));
+    this.reportDialog = controller.cloud ? new ReportDialog(controller, (message, tone) => this.toast(message, tone)) : null;
     this.leaderboardPanel = new LeaderboardPanel(controller, () => {
       this.leaderboardScreen.close();
       this.openSettings();
@@ -180,6 +183,15 @@ export class GameUI implements UiBridge {
         this.maybeOpenDaily();
       }
     });
+  }
+
+  private reportButton(): El {
+    const btn = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'open-report' }, ['Report a bug or send feedback']);
+    btn.addEventListener('click', () => {
+      this.controller.audio.play('ui');
+      this.reportDialog?.open();
+    });
+    return btn;
   }
 
   /**
@@ -395,7 +407,7 @@ export class GameUI implements UiBridge {
       fold: () => r.hudFold,
     });
     this.offerTutorial();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.leaderboardScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.leaderboardScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -597,6 +609,7 @@ export class GameUI implements UiBridge {
         r.statsList,
         r.saveInfo,
         h('div', { class: 'dialog-actions' }, [r.replayTutorial, r.saveNow]),
+        ...(this.reportDialog ? [h('h3', {}, ['Help']), h('div', { class: 'dialog-actions' }, [this.reportButton()])] : []),
         h('h3', {}, ['Danger zone']),
         h('section', { class: 'danger-zone' }, [
           h('p', {}, ['Start over from the very beginning. This permanently erases your stage, gold, companions, equipment, Rebirths, the skill tree, crystals, achievements and records. Your sound and display settings are kept.']),
@@ -909,6 +922,7 @@ export class GameUI implements UiBridge {
       if (e.key !== 'Escape') return;
       if (!r.chestModal.hidden) r.chestClose.click();
       else if (this.dailyDialog.isOpen) this.dailyDialog.close();
+      else if (this.reportDialog?.isOpen) this.reportDialog.close();
       else if (!r.resetModal.hidden) this.closeReset();
       else if (!r.modal.hidden) this.closeSettings();
       else if (!r.rebirthModal.hidden) this.closeRebirth();

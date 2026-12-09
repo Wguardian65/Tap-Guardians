@@ -3,7 +3,9 @@ import type { GameController } from '../game/GameController';
 import { decodeSave, savedAtOf } from '../persistence/saveFormat';
 import type { StorageAdapter } from '../persistence/storage';
 import { CloudSync, type SaveSummary } from './CloudSync';
+import { Analytics } from './Analytics';
 import { Leaderboard } from './Leaderboard';
+import { wireAnalytics } from './telemetry';
 import { cloudEnv, SupabaseClient, type RedirectResult } from './supabase';
 
 /** Reads the progress a save holds, for the "which progress do you want?" choice. */
@@ -61,5 +63,13 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
     if (document.visibilityState === 'visible' && cloud.signedIn) void cloud.sync();
   });
   if (cloud.signedIn) void cloud.sync();
+
+  // Play analytics, only in builds testers play (not local development or the browser tests).
+  if (!import.meta.env.DEV && import.meta.env.MODE !== 'e2e') {
+    const analytics = new Analytics(client, storage, __BUILD__);
+    controller.analytics = analytics;
+    wireAnalytics(controller, analytics);
+    if (redirect.kind === 'signedIn') analytics.track('sign_in', { method: 'google' });
+  }
   return redirect;
 }

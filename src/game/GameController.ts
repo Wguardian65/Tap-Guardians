@@ -5,6 +5,7 @@ import type { Slot } from '../content/equipment';
 import type { ExclusiveCosmeticKind } from '../content/cosmetics';
 import type { BuyMode } from '../economy/formulas';
 import type { CloudSync } from '../cloud/CloudSync';
+import type { Analytics } from '../cloud/Analytics';
 import type { Leaderboard } from '../cloud/Leaderboard';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
 import type { QuestPeriodId } from '../content/quests';
@@ -48,6 +49,8 @@ export class GameController {
   cloud: CloudSync | null = null;
   /** The public leaderboard, alongside cloud saves. */
   leaderboard: Leaderboard | null = null;
+  /** Anonymous play analytics; null in local development, the browser tests and builds without Supabase. */
+  analytics: Analytics | null = null;
 
   constructor(storage: StorageAdapter) {
     this.saves = new SaveManager(storage);

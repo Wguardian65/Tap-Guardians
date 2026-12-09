@@ -2576,3 +2576,36 @@
   font-size: 0.72em;
   color: var(--muted);
 }
+
+/* Bug report */
+.report-text {
+  width: 100%;
+  min-height: 8em;
+  resize: vertical;
+  padding: 0.65em 0.8em;
+  border-radius: 0.6em;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.35);
+  color: inherit;
+  font: inherit;
+  font-size: 16px; /* 16px or more stops iPhones zooming in on focus */
+  line-height: 1.4;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.report-text:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.report-count {
+  display: block;
+  text-align: right;
+  font-size: 0.72em;
+  color: var(--muted);
+}
+
+.dialog--report [hidden] {
+  display: none !important;
+}
