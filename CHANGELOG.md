@@ -2,6 +2,11 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Painted chests
+
+- All five chest tiers now use painted art (made in Cursor) on the Chests tab, in the opening reveal and on the Codex milestones. The reveal swaps the closed chest for an open one with light pouring out at the moment the lid would fly. Each open image was lined up with its closed twin so the chest does not jump, and painted chests are drawn a little larger to make up for the transparent margin in the images.
+- The "New in Codex" badge in chest reveals now sits under the item's name instead of over its art.
+
 ## Unreleased — Gear systems
 
 - **Gear Dust, salvage and upgrades.** Salvage turns unwanted gear into Gear Dust (more for rarer gear), from the item card or in bulk next to Sell. Dust upgrades any worn or packed item up to +10; each +1 adds 8% of the item's original stats (+10 is 1.8×). The first +1 costs 2 Dust on a Common and 400 on a Divine, and each level after costs more. Salvaging an upgraded item gives back half the Dust spent on it. Dust resets with a Rebirth, like keys and gear.

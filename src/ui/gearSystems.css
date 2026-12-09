@@ -418,11 +418,8 @@
 /* ---------------------------------------------------------------- Reveal: Codex badge */
 
 .reveal-codex {
-  position: absolute;
-  left: 50%;
-  top: 38%;
-  translate: -50% 0;
-  z-index: 3;
+  order: 10;
+  margin-top: 0.25em;
   white-space: nowrap;
   padding: 0.12em 0.45em;
   border-radius: 0.4em;
