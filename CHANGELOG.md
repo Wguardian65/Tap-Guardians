@@ -4,10 +4,11 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 ## Unreleased — Equipment screen redesign
 
-- The Equipment screen now opens on a card with the portrait of the Guardian being played (with Change Guardian) and chips that total everything the worn gear adds. The big paper-doll figure is gone, since gear no longer changes how a Guardian looks.
-- The five gear slots sit in one row with the worn item's art in its rarity frame, or an empty socket. Tapping a slot shows what is worn there and filters the collection to that slot.
-- The collection is a grid of tiles (art, main stat, Worn badge, green arrow for upgrades, lock mark) with filter chips (All, each slot, Worn). Tapping a tile opens a details card with Equip / Unequip, Sell, Lock and a comparison with what is worn.
-- Chests and set bonuses are unchanged.
+- Showcase card for the Guardian being played: framed portrait, title and name, a Gear power score, slots worn, sets complete, and a two-column list of every bonus the worn gear adds. The big paper-doll figure is gone, since gear no longer changes how a Guardian looks.
+- The five gear slots are gold-rimmed gem sockets in one row, lit in the worn item's rarity colour, with the rarity named underneath. A green arrow marks a slot that has an upgrade waiting in the pack. Tapping a slot opens what is worn there and filters the collection to that slot; a socket glows when something is equipped into it.
+- The collection is a grid of rarity-framed tiles (main stat, a pip per extra stat, Worn badge, upgrade arrow, lock), with a light sweep on Epic and better. Filter chips show slot icons and counts. The pack shows a fill meter.
+- Tapping a tile slides up an item card: art with rarity rays, a Better / Weaker verdict, every stat with a green or red difference against what is worn (including stats you would lose), and large Equip, Sell and Lock buttons. Equipping closes the card and shows a toast.
+- Chests and set bonuses are unchanged. Animations respect reduced-motion settings.
 
 ## [0.69.0] — 2026-12-09 — Painted interface art
 

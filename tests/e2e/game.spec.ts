@@ -530,14 +530,19 @@ test.describe('interface', () => {
     await page.getByTestId('chest-open-all-wooden').click();
     await page.getByTestId('chest-close').click();
     await page.getByTestId('equip-tab-gear').click();
-    await expect(page.getByTestId('equip-detail-empty')).toBeVisible();
+    await expect(page.getByTestId('equip-detail')).toBeHidden();
     const tile = page.locator('[data-item-pick]').first();
     const uid = await tile.getAttribute('data-item-pick');
     await tile.click();
+    await expect(page.getByTestId('equip-detail-item')).toBeVisible();
     await page.getByTestId(`equip-${uid}`).click();
+    // Equipping closes the card; the item now shows as worn and its card offers Unequip.
+    await expect(page.getByTestId('equip-detail')).toBeHidden();
+    await expect(page.getByTestId(`item-${uid}`)).toContainText('Worn');
+    await page.getByTestId(`item-${uid}`).click();
     await expect(page.getByTestId('equip-detail-worn')).toBeVisible();
-    await expect(page.getByTestId(`unequip-item-${uid}`)).toBeVisible();
-    await expect(page.getByTestId('equip-totals')).toContainText('Your gear adds');
+    await page.getByTestId(`unequip-item-${uid}`).click();
+    await expect(page.getByTestId('equip-power')).toHaveText('0');
   });
 
   test('the arcade spends energy and pays out for a mini-game', async ({ page }) => {
