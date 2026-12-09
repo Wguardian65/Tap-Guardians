@@ -178,7 +178,9 @@ export class GameUI implements UiBridge {
     this.arcadeOverlay = new ArcadeOverlay(controller);
     this.vaultOverlay = new VaultOverlay(controller);
     this.arcadePanel = new ArcadePanel(controller, (kind) => this.arcadeOverlay.open(kind));
-    this.trialsPanel = new TrialsPanel(controller);
+    this.trialsPanel = new TrialsPanel(controller, {
+      onEnterBattle: () => this.trialsScreen.close(),
+    });
     this.shopPanel = new ShopPanel(controller, () => this.openVault());
     this.journalScreen = new ScreenOverlay({ id: 'journal', title: 'Journal' }, this.journalPanel.el, { onOpen: () => this.journalPanel.update() });
     this.arcadeScreen = new ScreenOverlay({ id: 'arcade', title: 'Arcade' }, this.arcadePanel.el, { onOpen: () => this.arcadePanel.update() });
@@ -481,7 +483,7 @@ export class GameUI implements UiBridge {
       fold: () => r.hudFold,
     });
     this.offerStarter();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.trialsScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.trialsScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el, this.trialsPanel.boonLayer);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -1143,6 +1145,19 @@ export class GameUI implements UiBridge {
       this.banner(title, `${name}: floor ${floor} · +${crystals} Realm Crystals`, reason === 'cleared' ? 'realm' : 'stage');
       this.toast('Your main run is back.', 'info');
     });
+    ev.on('trialStarted', ({ kind, duration }) => {
+      const name = getTrialDef(kind)?.name ?? 'Trial';
+      this.toast(`${name} started · ${formatDuration(duration)} on the clock. Fight!`, 'good');
+    });
+    ev.on('trialEnded', (result) => {
+      const name = getTrialDef(result.kind)?.name ?? 'Trial';
+      const title = result.reason === 'timeUp' ? 'Trial over' : 'Trial ended';
+      const sigils = result.sigils > 0 ? ` · +${result.sigils} Vault Sigils` : '';
+      this.banner(title, `${name}: stage ${result.stage} · +${result.crystals} crystals${sigils}`, 'realm');
+      this.toast('Your main run is back.', 'info');
+      this.trialsPanel.update();
+    });
+    ev.on('trialBoonOffer', () => this.trialsPanel.update());
     ev.on('specialFound', ({ kind }) => {
       const def = getSpecialDef(kind);
       if (def) this.toast(`${def.name} defeated: ${def.reward}`, 'good');
@@ -1538,8 +1553,11 @@ export class GameUI implements UiBridge {
     else if (trial) {
       const def = getTrialDef(trial.kind);
       const boon = trial.pendingBoons ? ' · pick a boon' : '';
-      setText(r.trialPill, `${def?.pill ?? 'Trial'} · ${Math.ceil(trial.timeLeft)}s${boon}`);
-      if (this.trialsScreen.isOpen) this.trialsPanel.update();
+      setText(r.trialPill, `${def?.pill ?? 'Trial'} · ${formatDuration(trial.timeLeft)}${boon}`);
+      // Always refresh so the boon modal (mounted on the root) appears over the battlefield.
+      this.trialsPanel.update();
+    } else if (this.trialsScreen.isOpen) {
+      this.trialsPanel.update();
     }
 
     const boss = s.boss.active;

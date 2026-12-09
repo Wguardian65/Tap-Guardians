@@ -386,15 +386,16 @@ export const BALANCE: BalanceConfig = {
     curve: 0.00002,
   },
   trials: {
-    realmSeconds: 900,
-    voidSeconds: 600,
+    /** Wall-clock event length. The timer counts real time, including while the game is closed. */
+    realmSeconds: 7 * 24 * 3600,
+    voidSeconds: 3 * 24 * 3600,
     realmUnlockStage: 10,
     voidUnlockStage: 40,
-    /** Tuned so engaged 6 taps/s lands ~mid-50s in 15 minutes (50-run Monte Carlo). */
+    /** Tuned so engaged sessions still feel tense mid-climb (50-run Monte Carlo on shorter windows). */
     realmHpMultiplier: 1.45,
     voidHpMultiplier: 2.25,
     voidGoldMultiplier: 2.5,
-    /** Scarce: a full engaged Realm Trial pays about as much as a few quest claims, not a first climb. */
+    /** Scarce: Trials are a free Vault Sigil path; crystals stay light. */
     realmCrystalsPerTenStages: 1,
     voidCrystalsPerTenStages: 2,
     sigilsEveryStages: 20,

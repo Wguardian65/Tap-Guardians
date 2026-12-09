@@ -2,7 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## [0.70.2] — 2026-12-09 — Trials menu opens again
+## [0.71.0] — 2026-12-09 — Trials as multi-day events
+
+### Changed
+
+- **Start Trial** closes the menu and drops you straight onto the battlefield (same as Tower).
+- **Realm Trial** lasts **7 days** and **Void Trial** **3 days**, on the wall clock — time keeps
+  ticking while the app is closed. The HUD pill shows days/hours left.
+- Trials panel copy is shorter: pick a Guardian, Start, fight. Active Trials show **Back to battle**.
+- Save version 24 stores the absolute `endsAt` timestamp.
 
 ### Fixed
 

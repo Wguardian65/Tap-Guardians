@@ -1656,6 +1656,7 @@ export class GameSimulation {
       kind,
       timeLeft: duration,
       duration,
+      endsAt: this.clock() + duration * 1000,
       bestStage: 1,
       characterId,
       boons: [],
@@ -1731,11 +1732,11 @@ export class GameSimulation {
     return trialBoonTotals(this.state.trial?.boons ?? []);
   }
 
-  private tickTrial(dt: number): void {
+  private tickTrial(_dt: number): void {
     const trial = this.state.trial;
     if (!trial) return;
-    if (trial.pendingBoons) return;
-    trial.timeLeft = Math.max(0, trial.timeLeft - dt);
+    // Wall-clock: keep counting while the app is closed, and while a boon pick is waiting.
+    trial.timeLeft = Math.max(0, (trial.endsAt - this.clock()) / 1000);
     trial.bestStage = Math.max(trial.bestStage, this.state.stage);
     if (trial.timeLeft <= 0) this.endTrial('timeUp');
   }

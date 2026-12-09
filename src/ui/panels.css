@@ -2674,6 +2674,23 @@
   color: #7fffd4;
 }
 
+.trial-blurb {
+  margin: 0.15rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.86em;
+  color: var(--muted);
+  display: grid;
+  gap: 0.2rem;
+}
+
+.trial-start-btn {
+  flex: 1 1 10rem;
+}
+
+.trial-leave-btn {
+  opacity: 0.85;
+}
+
 .trial-guardian-pick {
   margin: 0.55rem 0 0.35rem;
 }

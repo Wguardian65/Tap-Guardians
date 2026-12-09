@@ -66,5 +66,7 @@ describe('formatDuration', () => {
     expect(formatDuration(9)).toBe('9s');
     expect(formatDuration(75)).toBe('1m 15s');
     expect(formatDuration(3 * 3600 + 120)).toBe('3h 2m');
+    expect(formatDuration(7 * 24 * 3600)).toBe('7d');
+    expect(formatDuration(3 * 24 * 3600 + 5 * 3600)).toBe('3d 5h');
   });
 });

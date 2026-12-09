@@ -124,7 +124,7 @@ describe('Realm Trials v2', () => {
     game.state.trial!.bestStage = 7;
     const raw = encodeSave(game.state);
     const loaded = decodeSave(raw, 1_000_000, 10);
-    expect(SAVE_VERSION).toBe(23);
+    expect(SAVE_VERSION).toBe(24);
     expect(loaded.trial?.kind).toBe('realm');
     expect(loaded.trial?.characterId).toBe('ironheart-vanguard');
     expect(loaded.trial?.main.stage).toBe(50);
@@ -137,5 +137,29 @@ describe('Realm Trials v2', () => {
     expect(game.trialSigils('realm', 39)).toBe(1);
     expect(game.trialSigils('realm', 40)).toBe(2);
     expect(game.trialSigils('void', 40)).toBe(4);
+  });
+
+  it('counts trial time on the wall clock, including while closed', () => {
+    let now = 1_000_000;
+    const state = readyState();
+    const game = new GameSimulation({
+      state,
+      cfg: cloneConfig((c) => {
+        c.specials.spawnChance = 0;
+        c.trials.realmSeconds = 3600;
+      }),
+      rng: createRng(3),
+      now: () => now,
+    });
+    game.start();
+    expect(game.startTrial('realm', 'ironheart-vanguard')).toBe(true);
+    expect(game.state.trial!.endsAt).toBe(now + 3600_000);
+    now += 1800_000;
+    game.tick(0.1);
+    expect(game.state.trial!.timeLeft).toBeCloseTo(1800, 0);
+    now += 1800_000;
+    game.tick(0.1);
+    expect(game.state.trial).toBeNull();
+    expect(game.state.lastTrial?.reason).toBe('timeUp');
   });
 });

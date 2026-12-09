@@ -13,14 +13,14 @@ export const TRIALS: TrialDef[] = [
   {
     id: 'realm',
     name: 'Realm Trial',
-    pill: 'Realm Trial',
-    summary: 'A timed climb from scratch. Pick a Guardian, take Trial Boons every ten stages, and race the clock.',
+    pill: 'Realm',
+    summary: 'A week-long climb from scratch. Pick a Guardian, grab Trial Boons as you go, and push as deep as you can before time runs out.',
   },
   {
     id: 'void',
     name: 'Void Trial',
-    pill: 'Void Trial',
-    summary: 'A shorter, harder climb. Monsters have more health and drop more gold, and the payout is richer.',
+    pill: 'Void',
+    summary: 'A three-day harder climb. Monsters hit harder and pay more gold — and the rewards are richer.',
   },
 ];
 

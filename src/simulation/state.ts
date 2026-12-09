@@ -283,9 +283,11 @@ export interface TrialResult {
 /** A timed challenge run. Parked main-run fields are restored when it ends; the active trial is saved. */
 export interface ActiveTrial {
   kind: TrialKind;
-  /** Seconds left. The clock only runs while the game is open and no boon pick is waiting. */
+  /** Seconds left (derived from `endsAt` each tick). */
   timeLeft: number;
   duration: number;
+  /** Wall-clock end time (ms since epoch). Counts down even while the game is closed. */
+  endsAt: number;
   /** Highest stage reached so far in this trial. */
   bestStage: number;
   /** Guardian chosen for this trial. */

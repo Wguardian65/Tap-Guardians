@@ -41,7 +41,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -69,6 +69,7 @@ export interface SaveActiveTrial {
   kind: TrialKind;
   timeLeft: number;
   duration: number;
+  endsAt: number;
   bestStage: number;
   characterId: string;
   boons: TrialBoonId[];
@@ -175,6 +176,7 @@ function toSaveTrial(trial: ActiveTrial): SaveActiveTrial {
     kind: trial.kind,
     timeLeft: trial.timeLeft,
     duration: trial.duration,
+    endsAt: trial.endsAt,
     bestStage: trial.bestStage,
     characterId: trial.characterId,
     boons: [...trial.boons],
@@ -546,6 +548,15 @@ export const MIGRATIONS: Record<number, Migration> = {
     trials: { realm: { best: 0, runs: 0 }, void: { best: 0, runs: 0 } },
     lastTrial: null,
   }),
+  /** Trials become multi-day wall-clock events with an absolute endsAt. */
+  23: (data) => {
+    if (!isObj(data.trial)) return data;
+    const trial = data.trial;
+    const timeLeft = typeof trial.timeLeft === 'number' && Number.isFinite(trial.timeLeft) ? Math.max(0, trial.timeLeft) : 0;
+    const endsAt =
+      typeof trial.endsAt === 'number' && Number.isFinite(trial.endsAt) ? trial.endsAt : Date.now() + timeLeft * 1000;
+    return { ...data, trial: { ...trial, endsAt } };
+  },
 };
 
 /**
@@ -897,10 +908,14 @@ function decodeActiveTrial(raw: unknown, limits: DecodeLimits): ActiveTrial | nu
         : (() => {
             throw new SaveError('Invalid trial mainCharacter');
           })();
+  const timeLeft = finite(raw.timeLeft, 'trial.timeLeft');
+  const endsAt =
+    raw.endsAt == null ? Date.now() + timeLeft * 1000 : finite(raw.endsAt, 'trial.endsAt');
   return {
     kind,
-    timeLeft: finite(raw.timeLeft, 'trial.timeLeft'),
+    timeLeft,
     duration: finite(raw.duration, 'trial.duration'),
+    endsAt,
     bestStage: int(raw.bestStage, 'trial.bestStage', 1, 1_000_000_000),
     characterId: raw.characterId,
     boons: decodeBoonList(raw.boons, 'trial.boons'),

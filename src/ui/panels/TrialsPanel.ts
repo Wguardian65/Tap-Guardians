@@ -8,28 +8,28 @@ import { h, setClass, setText, type El } from '../dom';
 interface TrialRefs {
   root: El;
   status: El;
-  reward: El;
   record: El;
   pick: El;
   start: HTMLButtonElement;
   leave: HTMLButtonElement;
+  resume: HTMLButtonElement;
 }
 
-const RULES: Record<TrialKind, () => string[]> = {
+interface Hooks {
+  /** Close the Trials screen so Start drops the player on the battlefield. */
+  onEnterBattle: () => void;
+}
+
+const BLURB: Record<TrialKind, () => string[]> = {
   realm: () => [
-    `${formatDuration(BALANCE.trials.realmSeconds)} on the clock.`,
-    `Unlocks at stage ${BALANCE.trials.realmUnlockStage}.`,
-    `Pick an owned Guardian. Your main run is set aside and restored when the trial ends.`,
-    `Monsters have ${BALANCE.trials.realmHpMultiplier}x health versus your main run.`,
-    `Every ${BALANCE.trials.boonEveryStages} stages, choose one of ${BALANCE.trials.boonChoices} Trial Boons.`,
-    `Pays ${BALANCE.trials.realmCrystalsPerTenStages} Realm Crystal per 10 stages, and ${BALANCE.trials.realmSigilsPerChunk} Vault Sigil every ${BALANCE.trials.sigilsEveryStages} stages.`,
+    `${formatDuration(BALANCE.trials.realmSeconds)} on the real-world clock.`,
+    `Harder monsters (${BALANCE.trials.realmHpMultiplier}x health). Boons every ${BALANCE.trials.boonEveryStages} stages.`,
+    `${BALANCE.trials.realmCrystalsPerTenStages} crystal / 10 stages · ${BALANCE.trials.realmSigilsPerChunk} Vault Sigil / ${BALANCE.trials.sigilsEveryStages} stages.`,
   ],
   void: () => [
-    `${formatDuration(BALANCE.trials.voidSeconds)} on the clock.`,
-    `Unlocks at stage ${BALANCE.trials.voidUnlockStage}.`,
-    `Monsters have ${BALANCE.trials.voidHpMultiplier}x health and drop ${BALANCE.trials.voidGoldMultiplier}x gold.`,
-    `Every ${BALANCE.trials.boonEveryStages} stages, choose one of ${BALANCE.trials.boonChoices} Trial Boons.`,
-    `Pays ${BALANCE.trials.voidCrystalsPerTenStages} Realm Crystals per 10 stages, and ${BALANCE.trials.voidSigilsPerChunk} Vault Sigils every ${BALANCE.trials.sigilsEveryStages} stages.`,
+    `${formatDuration(BALANCE.trials.voidSeconds)} on the real-world clock.`,
+    `${BALANCE.trials.voidHpMultiplier}x health · ${BALANCE.trials.voidGoldMultiplier}x gold. Boons every ${BALANCE.trials.boonEveryStages} stages.`,
+    `${BALANCE.trials.voidCrystalsPerTenStages} crystals / 10 stages · ${BALANCE.trials.voidSigilsPerChunk} Vault Sigils / ${BALANCE.trials.sigilsEveryStages} stages.`,
   ],
 };
 
@@ -39,20 +39,22 @@ const LABEL: Record<TrialKind, string> = { realm: 'Realm Trial', void: 'Void Tri
 export class TrialsPanel {
   readonly el: El;
   private controller: GameController;
+  private onEnterBattle: () => void;
   private cards = new Map<TrialKind, TrialRefs>();
   private lastResult: El;
   private boonModal: El;
   private boonChoices: El;
   private selected = new Map<TrialKind, string>();
 
-  constructor(controller: GameController) {
+  constructor(controller: GameController, hooks: Hooks) {
     this.controller = controller;
+    this.onEnterBattle = hooks.onEnterBattle;
     this.lastResult = h('p', { class: 'trial-last', 'data-testid': 'trial-last' });
     this.boonChoices = h('div', { class: 'trial-boon-choices', 'data-testid': 'trial-boon-choices' });
     this.boonModal = h('div', { class: 'trial-boon-modal hidden', 'data-testid': 'trial-boon-modal' }, [
       h('div', { class: 'trial-boon-card' }, [
-        h('h3', {}, ['Trial Boon']),
-        h('p', { class: 'panel-intro' }, ['Pick one. The clock pauses until you choose.']),
+        h('h3', {}, ['Choose a Trial Boon']),
+        h('p', { class: 'panel-intro' }, ['Combat waits until you pick. The event timer keeps running.']),
         this.boonChoices,
       ]),
     ]);
@@ -64,39 +66,56 @@ export class TrialsPanel {
       list.append(refs.root);
     }
 
+    // Boon modal lives on the game root (see GameUI), not inside the screen — Start closes the
+    // Trials page so the pick must still appear over the battlefield.
     this.el = h('div', { class: 'trials-panel', 'data-testid': 'trials-panel' }, [
       h('p', { class: 'panel-intro', 'data-testid': 'trials-summary' }, [
-        'Trials are timed climbs for crystals and Vault Sigils. Your main run is set aside while one is active, then restored exactly when it ends. Trial stages never raise your Best stage.',
+        'Start a Trial to jump into battle with a fresh climb. Your main run is set aside and comes back exactly when the Trial ends. Stages here never raise your Best stage.',
       ]),
       list,
       h('section', { class: 'journal-section' }, [h('h3', {}, ['Last trial']), this.lastResult]),
-      this.boonModal,
     ]);
+  }
+
+  /** Full-screen boon picker; mount on the game root so it works while the Trials page is closed. */
+  get boonLayer(): El {
+    return this.boonModal;
   }
 
   headline(): string {
     const trial = this.controller.sim.state.trial;
-    if (!trial) return 'Timed climbs';
-    return `${LABEL[trial.kind]} · ${formatDuration(trial.timeLeft)}`;
+    if (!trial) return 'Multi-day climbs';
+    return `${LABEL[trial.kind]} · ${formatDuration(trial.timeLeft)} left`;
   }
 
   private makeCard(kind: TrialKind, name: string, summary: string): TrialRefs {
     const status = h('p', { class: 'trial-status', 'data-testid': `trial-status-${kind}` });
-    const reward = h('p', { class: 'trial-reward', 'data-testid': `trial-reward-${kind}` });
     const record = h('p', { class: 'trial-record', 'data-testid': `trial-record-${kind}` });
     const pick = h('div', { class: 'trial-guardian-pick', 'data-testid': `trial-pick-${kind}` });
-    const rules = h('ul', { class: 'rebirth-list' }, RULES[kind]().map((line) => h('li', {}, [line])));
-    const start = h('button', { class: 'companion-action', type: 'button', 'data-testid': `start-trial-${kind}` }, [
+    const rules = h(
+      'ul',
+      { class: 'trial-blurb' },
+      BLURB[kind]().map((line) => h('li', {}, [line])),
+    );
+    const start = h('button', { class: 'companion-action trial-start-btn', type: 'button', 'data-testid': `start-trial-${kind}` }, [
       `Start ${LABEL[kind]}`,
     ]) as HTMLButtonElement;
-    const leave = h('button', { class: 'companion-action', type: 'button', 'data-testid': `leave-trial-${kind}` }, [
-      'Leave trial',
+    const resume = h('button', { class: 'companion-action trial-start-btn', type: 'button', 'data-testid': `resume-trial-${kind}` }, [
+      'Back to battle',
+    ]) as HTMLButtonElement;
+    const leave = h('button', { class: 'companion-action trial-leave-btn', type: 'button', 'data-testid': `leave-trial-${kind}` }, [
+      'End trial early',
     ]) as HTMLButtonElement;
     start.addEventListener('click', () => {
       const characterId = this.selected.get(kind) ?? this.controller.sim.ownedGuardians()[0]?.id;
       if (!characterId) return;
-      if (this.controller.startTrial(kind, characterId)) this.controller.audio.play('realm');
-      this.update();
+      if (!this.controller.startTrial(kind, characterId)) return;
+      this.controller.audio.play('realm');
+      this.onEnterBattle();
+    });
+    resume.addEventListener('click', () => {
+      this.onEnterBattle();
+      this.controller.audio.play('ui');
     });
     leave.addEventListener('click', () => {
       this.controller.leaveTrial();
@@ -108,11 +127,10 @@ export class TrialsPanel {
       rules,
       pick,
       status,
-      reward,
       record,
-      h('div', { class: 'trial-actions' }, [start, leave]),
+      h('div', { class: 'trial-actions' }, [start, resume, leave]),
     ]);
-    return { root, status, reward, record, pick, start, leave };
+    return { root, status, record, pick, start, leave, resume };
   }
 
   private paintGuardianPick(kind: TrialKind, refs: TrialRefs, locked: boolean): void {
@@ -120,7 +138,7 @@ export class TrialsPanel {
     if (!this.selected.has(kind) && owned[0]) this.selected.set(kind, owned[0].id);
     const selected = this.selected.get(kind);
     refs.pick.replaceChildren(
-      h('p', { class: 'trial-pick-label' }, ['Guardian for this run']),
+      h('p', { class: 'trial-pick-label' }, ['Guardian for this Trial']),
       h(
         'div',
         { class: 'trial-pick-row' },
@@ -192,48 +210,40 @@ export class TrialsPanel {
       setClass(refs.root, 'trial-card--active', isActive);
       if (isActive && active) {
         const best = Math.max(active.bestStage, state.stage);
-        const boonNote = active.pendingBoons ? ' Pick a Trial Boon to continue.' : '';
+        const boonNote = active.pendingBoons ? ' Pick a Trial Boon to keep fighting.' : '';
         setText(
           refs.status,
-          `Running as ${active.characterId}: stage ${state.stage} with ${formatDuration(active.timeLeft)} left. Best this trial: stage ${best}.${boonNote}`,
-        );
-        setText(
-          refs.reward,
-          `Leaving now pays ${c.sim.trialCrystals(kind, best)} Realm Crystals and ${c.sim.trialSigils(kind, best)} Vault Sigils.`,
+          `Live · stage ${state.stage} · best ${best} · ${formatDuration(active.timeLeft)} left.${boonNote}`,
         );
       } else if (otherActive) {
-        setText(refs.status, `${LABEL[active!.kind]} is running. Finish or leave it first.`);
-        setText(refs.reward, '');
+        setText(refs.status, `${LABEL[active!.kind]} is already running.`);
       } else if (towerBusy) {
         setText(refs.status, 'Leave the Tower first.');
-        setText(refs.reward, '');
       } else if (!unlocked) {
-        setText(
-          refs.status,
-          `Locked. Reach stage ${unlock} in your main run to unlock. Your best is stage ${state.highestStage}.`,
-        );
-        setText(refs.reward, '');
+        setText(refs.status, `Unlocks at Best stage ${unlock} (yours is ${state.highestStage}).`);
       } else {
-        setText(refs.status, 'Ready to start. Pick a Guardian, then begin.');
-        setText(refs.reward, '');
+        setText(refs.status, 'Pick a Guardian, then Start — you jump straight into battle.');
       }
       setText(
         refs.record,
         record.runs > 0
-          ? `Best stage ${formatNumber(record.best)} over ${record.runs} run${record.runs === 1 ? '' : 's'}.`
+          ? `Personal best: stage ${formatNumber(record.best)} · ${record.runs} run${record.runs === 1 ? '' : 's'}`
           : 'No runs yet.',
       );
+      refs.start.hidden = isActive;
+      refs.resume.hidden = !isActive;
       refs.start.disabled = !unlocked || active !== null || towerBusy || c.sim.ownedGuardians().length === 0;
       refs.leave.disabled = !isActive;
+      refs.resume.disabled = !isActive;
     }
 
     const last = state.lastTrial;
     if (last) {
-      const reason = last.reason === 'timeUp' ? 'The timer ran out' : 'You left early';
-      const sigilBit = last.sigils > 0 ? ` and ${last.sigils} Vault Sigils` : '';
+      const reason = last.reason === 'timeUp' ? 'Time ran out' : 'Ended early';
+      const sigilBit = last.sigils > 0 ? ` · ${last.sigils} Vault Sigils` : '';
       setText(
         this.lastResult,
-        `${reason}. ${LABEL[last.kind]} as ${last.characterId} reached stage ${last.stage} and paid ${last.crystals} Realm Crystals${sigilBit}.`,
+        `${reason}: ${LABEL[last.kind]} reached stage ${last.stage} · ${last.crystals} crystals${sigilBit}.`,
       );
     } else {
       setText(this.lastResult, 'No trial finished yet.');
