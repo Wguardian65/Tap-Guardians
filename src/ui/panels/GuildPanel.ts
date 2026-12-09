@@ -221,7 +221,7 @@ export class GuildPanel {
     });
 
     const fill = h('div', { class: 'tower-bar-fill' });
-    fill.style.width = `${pct(hits, g.hp)}%`;
+    fill.style.transform = `scaleX(${Math.min(1, hits / Math.max(1, g.hp))})`;
     this.body.replaceChildren(
       h('section', { class: 'trial-card guild-card' }, [
         h('div', { class: 'companion-head' }, [h('h3', { 'data-testid': 'guild-title' }, [g.name]), h('span', { class: 'pill' }, [`${g.members}/${GUILD_MAX_MEMBERS}`])]),

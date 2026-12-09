@@ -33,10 +33,16 @@ test.describe('tower', () => {
 
     await page.locator('[data-tab="tower"]').click();
     await expect(page.getByTestId('tower-panel')).toBeVisible();
-    await expect(page.getByTestId('tower-start-hard')).toBeDisabled();
-    await expect(page.getByTestId('tower-start-mythic')).toBeDisabled();
-    await expect(page.getByTestId('tower-status-mythic')).toContainText('Hard Tower');
-    await page.getByTestId('tower-start-normal').click();
+    await expect(page.getByTestId('tower-mode-normal')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('tower-mode-hard')).toHaveClass(/tower-mode--locked/);
+    await page.getByTestId('tower-mode-mythic').click();
+    await expect(page.getByTestId('tower-status')).toContainText('Hard Tower');
+    await expect(page.getByTestId('tower-start')).toBeDisabled();
+    await page.getByTestId('tower-mode-normal').click();
+    await expect(page.getByTestId('tower-enemy')).not.toBeEmpty();
+    await page.getByTestId('tower-start').click();
+    // Starting a climb closes the page so the battle is in view.
+    await expect(page.getByTestId('screen-tower')).toBeHidden();
     await expect(page.getByTestId('tower-pill')).toContainText('floor 1');
 
     await page.locator('[data-tab="guardian"]').click();
@@ -45,8 +51,9 @@ test.describe('tower', () => {
     expect((await snapshot(page)).taps).toBeGreaterThan(t0);
 
     await page.locator('[data-tab="tower"]').click();
-    await page.getByTestId('tower-leave-normal').click();
+    await page.getByTestId('tower-leave').click();
     await expect(page.getByTestId('tower-pill')).toBeHidden();
+    await page.getByTestId('screen-close-tower').click();
     expect((await snapshot(page)).stage).toBe(14);
     await page.locator('[data-tab="guardian"]').click();
     const t1 = (await snapshot(page)).taps;
@@ -62,12 +69,14 @@ test.describe('tower', () => {
     await seed(page, (s) => { s.guardianLevel = 1; s.towers.normal.best = 89; });
     await openGame(page);
     await page.locator('[data-tab="tower"]').click();
-    await page.getByTestId('tower-start-normal').click();
+    await expect(page.getByTestId('tower-floor')).toHaveText('Floor 90');
+    await page.getByTestId('tower-start').click();
     await expect(page.getByTestId('tower-pill')).toContainText('floor 90');
     await expect(page.getByTestId('tower-pill')).toBeHidden({ timeout: 70_000 });
     expect((await snapshot(page)).stage).toBe(14);
     await page.locator('[data-tab="tower"]').click();
     await expect(page.getByTestId('tower-last')).toContainText('floor 90');
+    await page.getByTestId('screen-close-tower').click();
     await page.locator('[data-tab="guardian"]').click();
     await page.waitForTimeout(2500);
     const t0 = (await snapshot(page)).taps;
@@ -80,8 +89,10 @@ test.describe('tower', () => {
     await seed(page, (s) => { s.towers.normal.best = 100; s.towers.normal.clears = 1; });
     await openGame(page);
     await page.locator('[data-tab="tower"]').click();
-    await expect(page.getByTestId('tower-start-hard')).toBeEnabled();
-    await page.getByTestId('tower-start-hard').click();
+    // Opens on the highest tower that is open.
+    await expect(page.getByTestId('tower-mode-hard')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByTestId('tower-start')).toBeEnabled();
+    await page.getByTestId('tower-start').click();
     await expect(page.getByTestId('tower-pill')).toContainText('floor 1');
     await tapSome(page, 3);
   });

@@ -637,11 +637,12 @@ test.describe('interface', () => {
     await openGame(page);
     await page.locator('[data-tab="tower"]').click();
     await expect(page.getByTestId('tower-panel')).toBeVisible();
-    await expect(page.getByTestId('tower-status-normal')).toContainText('Reach stage 10');
-    await expect(page.getByTestId('tower-start-normal')).toBeDisabled();
-    await expect(page.getByTestId('tower-start-hard')).toBeDisabled();
-    await expect(page.getByTestId('tower-leave-normal')).toBeDisabled();
+    await expect(page.getByTestId('tower-status')).toContainText('Reach stage 10');
+    await expect(page.getByTestId('tower-start')).toBeDisabled();
+    await expect(page.getByTestId('tower-mode-hard')).toHaveClass(/tower-mode--locked/);
+    await expect(page.getByTestId('tower-leave')).toBeHidden();
     await expect(page.getByTestId('tower-pill')).toBeHidden();
+    await page.getByTestId('screen-close-tower').click();
 
     await openHub(page, 'shop');
     await expect(page.getByTestId('screen-shop')).toBeVisible();

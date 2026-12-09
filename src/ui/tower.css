@@ -1,0 +1,582 @@
+/* Tower page: mode tiles, the spire and enemy scene, floor picker, stats and folds. */
+
+.tower-page {
+  display: grid;
+  gap: 0.8em;
+  padding-bottom: 1.5em;
+}
+
+.tower-page [hidden] {
+  display: none !important;
+}
+
+.tower-theme--normal { --tm: #7fd8ff; --tm-deep: #12304a; }
+.tower-theme--hard { --tm: #ff6b6b; --tm-deep: #4a1218; }
+.tower-theme--mythic { --tm: #d59bff; --tm-deep: #2c1246; }
+
+/* ------------------------------------------------------------ Mode tiles */
+
+.tower-modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5em;
+}
+
+.tower-mode {
+  position: relative;
+  display: grid;
+  gap: 0.25em;
+  padding: 0.65em 0.6em 0.6em;
+  border-radius: 0.8em;
+  border: 1px solid color-mix(in srgb, var(--tm) 35%, transparent);
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--tm) 30%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--tm-deep), #0d0916);
+  color: var(--text);
+  text-align: left;
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.tower-mode:active {
+  transform: scale(0.97);
+}
+
+.tower-mode-name {
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 0.95em;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--tm) 60%, white);
+}
+
+.tower-mode-progress {
+  font-family: var(--font-num);
+  font-size: 0.8em;
+  color: var(--muted);
+}
+
+.tower-mode-bar {
+  height: 0.3em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.tower-mode-fill {
+  display: block;
+  height: 100%;
+  background: var(--tm);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+}
+
+.tower-mode-lock {
+  position: absolute;
+  top: 0.45em;
+  right: 0.45em;
+  opacity: 0.8;
+}
+
+.tower-mode--active {
+  border-color: var(--tm);
+  box-shadow: 0 0 0 1px var(--tm) inset, 0 0 1.2em color-mix(in srgb, var(--tm) 45%, transparent);
+}
+
+.tower-mode--locked {
+  filter: grayscale(0.7) brightness(0.75);
+}
+
+.tower-mode--locked.tower-mode--active {
+  filter: grayscale(0.4) brightness(0.9);
+}
+
+.tower-mode--done .tower-mode-progress {
+  color: var(--gold-hi);
+}
+
+/* ------------------------------------------------------------ Hero: spire and enemy */
+
+.tower-hero {
+  --accent: #c9a5ff;
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.6em 1fr;
+  gap: 0.6em;
+  min-height: 19em;
+  padding: 0.8em 0.8em 0.9em 0.6em;
+  border-radius: 1em;
+  border: 1px solid color-mix(in srgb, var(--tm) 40%, transparent);
+  background:
+    linear-gradient(180deg, rgba(8, 5, 16, 0.35) 0%, rgba(8, 5, 16, 0.15) 40%, rgba(8, 5, 16, 0.88) 100%),
+    radial-gradient(70% 60% at 60% 55%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+    var(--backdrop, none) center / cover no-repeat,
+    #120c1c;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.tower-hero--boss {
+  box-shadow: 0 0 0 1px rgba(255, 90, 95, 0.55) inset, 0 0 2em rgba(255, 90, 95, 0.25) inset;
+}
+
+.tower-hero--finale {
+  box-shadow: 0 0 0 1px rgba(255, 214, 90, 0.7) inset, 0 0 2.5em rgba(213, 155, 255, 0.35) inset;
+}
+
+.tower-hero--finale::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(60% 50% at 62% 50%, rgba(255, 214, 90, 0.25), transparent 70%);
+  animation: tower-finale-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes tower-finale-pulse {
+  50% { opacity: 0.4; }
+}
+
+.tower-spire-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.spire-crown {
+  display: grid;
+  place-items: center;
+  width: 1.8em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 214, 90, 0.5);
+  color: #ffd65a;
+}
+
+.tower-spire-wrap--done .spire-crown {
+  background: radial-gradient(circle, #ffd65a, #a8701a);
+  color: #1b1206;
+  box-shadow: 0 0 1em rgba(255, 214, 90, 0.7);
+}
+
+.tower-spire {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 1.3em;
+  padding: 2px;
+  border-radius: 0.5em 0.5em 0.3em 0.3em;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.spire-floor {
+  --realm: #c9a5ff;
+  flex: 1;
+  min-height: 1px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--realm) 18%, transparent);
+}
+
+.spire-floor--boss {
+  margin: 0 -1px;
+}
+
+.spire-floor--finale {
+  background: rgba(255, 214, 90, 0.35);
+}
+
+.spire-floor--cleared {
+  background: var(--realm);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--realm) 70%, transparent);
+}
+
+.spire-floor--cleared.spire-floor--finale {
+  background: #ffd65a;
+}
+
+.spire-floor--selected {
+  margin: 0 -5px;
+  min-height: 3px;
+  background: #fff;
+  box-shadow: 0 0 8px #fff, 0 0 14px var(--tm);
+}
+
+.tower-stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: end;
+  text-align: center;
+  min-width: 0;
+}
+
+.tower-floor-big {
+  justify-self: start;
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid color-mix(in srgb, var(--tm) 60%, transparent);
+  font-family: var(--font-num);
+  font-size: 1.05em;
+  color: color-mix(in srgb, var(--tm) 50%, white);
+}
+
+.tower-portrait {
+  width: auto;
+  height: 12.5em;
+  max-width: 100%;
+  filter: drop-shadow(0 0.6em 0.8em rgba(0, 0, 0, 0.7)) drop-shadow(0 0 1.2em color-mix(in srgb, var(--accent) 45%, transparent));
+  animation: tower-float 3.6s ease-in-out infinite;
+}
+
+@keyframes tower-float {
+  50% { transform: translateY(-0.35em); }
+}
+
+.reduced-effects .tower-portrait,
+.reduced-effects .tower-hero--finale::after {
+  animation: none;
+}
+
+.tower-enemy {
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+  margin-top: 0.2em;
+}
+
+.tower-enemy-name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 1.25em;
+  line-height: 1.1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.tower-enemy-realm {
+  margin: 0;
+  font-size: 0.78em;
+  color: color-mix(in srgb, var(--accent) 55%, white);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.tower-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3em;
+  margin-top: 0.2em;
+}
+
+.tower-badge {
+  padding: 0.12em 0.55em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.72em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tower-badge--boss { border-color: #ff6b6b; color: #ffb3b3; }
+.tower-badge--danger { border-color: #ffd65a; color: #ffe39a; background: rgba(90, 30, 10, 0.75); }
+.tower-badge--reward { border-color: var(--cyan); color: var(--cyan); }
+.tower-badge--clear { border-color: var(--good); color: var(--good); }
+
+/* Portrait placeholder until the painting arrives. */
+.monster-portrait {
+  aspect-ratio: 7 / 10;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.monster-portrait--ready {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------ Status, picker, actions */
+
+.tower-status {
+  margin: 0;
+  padding: 0.55em 0.8em;
+  border-radius: 0.7em;
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid var(--gold);
+  font-size: 0.86em;
+}
+
+.tower-status--locked {
+  border-left-color: var(--muted);
+  color: var(--muted);
+}
+
+.tower-page .tower-picker {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.tower-page .tower-step {
+  width: 2.6em;
+  height: 2.6em;
+  font-size: 1.3em;
+  line-height: 1;
+}
+
+.tower-slider {
+  width: 100%;
+  height: 2.2em;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.tower-slider::-webkit-slider-runnable-track {
+  height: 0.55em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(242, 182, 50, 0.45));
+}
+
+.tower-slider::-moz-range-track {
+  height: 0.55em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(242, 182, 50, 0.45));
+}
+
+.tower-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.6em;
+  height: 1.6em;
+  margin-top: -0.53em;
+  border-radius: 50%;
+  border: 2px solid #1b1206;
+  background: radial-gradient(circle at 35% 35%, var(--gold-hi), var(--gold) 55%, var(--gold-dark));
+  box-shadow: 0 0 0.7em rgba(242, 182, 50, 0.6);
+}
+
+.tower-slider::-moz-range-thumb {
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  border: 2px solid #1b1206;
+  background: radial-gradient(circle at 35% 35%, var(--gold-hi), var(--gold) 55%, var(--gold-dark));
+}
+
+.tower-slider:disabled {
+  opacity: 0.4;
+}
+
+.tower-quick {
+  display: flex;
+  justify-content: center;
+  gap: 0.5em;
+}
+
+.tower-chip-btn {
+  padding: 0.4em 0.9em;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 0.8em;
+}
+
+.tower-chip-btn:disabled {
+  opacity: 0.4;
+}
+
+.tower-actions {
+  display: grid;
+  gap: 0.5em;
+}
+
+.tower-climb {
+  width: 100%;
+  padding: 0.85em 1em;
+  font-size: 1.1em;
+  font-family: var(--font-title);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.tower-climb:disabled {
+  filter: grayscale(1) brightness(0.55);
+  box-shadow: none;
+  cursor: default;
+}
+
+.tower-actions .text-btn {
+  justify-self: center;
+}
+
+/* ------------------------------------------------------------ Stats, race, last climb */
+
+.tower-chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4em;
+}
+
+.tower-chip {
+  display: grid;
+  justify-items: center;
+  gap: 0.1em;
+  padding: 0.5em 0.3em;
+  border-radius: 0.7em;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+
+.tower-chip strong {
+  font-family: var(--font-num);
+  font-size: 1.05em;
+  color: var(--gold-hi);
+}
+
+.tower-chip span {
+  font-size: 0.68em;
+  color: var(--muted);
+}
+
+.tower-race-card,
+.tower-last-card {
+  display: grid;
+  gap: 0.35em;
+  padding: 0.7em 0.8em;
+  border-radius: 0.8em;
+  font-size: 0.86em;
+}
+
+.tower-race-card {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  background: linear-gradient(120deg, rgba(213, 155, 255, 0.18), rgba(242, 182, 50, 0.12));
+  border: 1px solid rgba(213, 155, 255, 0.45);
+}
+
+.tower-race-card h4 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #e9c8ff;
+}
+
+.tower-race-card p {
+  margin: 0;
+}
+
+.tower-last-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tower-last-card h4 {
+  margin: 0;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------ Folds */
+
+.tower-details {
+  display: grid;
+  gap: 0.5em;
+}
+
+.tower-fold {
+  border-radius: 0.8em;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.tower-fold summary {
+  padding: 0.75em 0.9em;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.tower-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.tower-fold summary::after {
+  content: '+';
+  float: right;
+  color: var(--gold);
+}
+
+.tower-fold[open] summary::after {
+  content: '\2212';
+}
+
+.tower-fold-body {
+  padding: 0 0.9em 0.8em;
+  font-size: 0.86em;
+}
+
+.tower-fold h5 {
+  margin: 0.7em 0 0.2em;
+  color: var(--gold-hi);
+}
+
+.tower-boss-head {
+  display: grid;
+  grid-template-columns: 5.5em 1fr;
+  gap: 0.8em;
+  align-items: center;
+}
+
+.tower-boss-head p {
+  margin: 0.15em 0 0.4em;
+}
+
+.tower-boss-portrait {
+  width: 100%;
+  border-radius: 0.6em;
+  background-color: rgba(0, 0, 0, 0.35);
+}
+
+.tower-guide {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4em;
+}
+
+.tower-guide-row {
+  display: grid;
+  grid-template-columns: 3.4em 1fr;
+  gap: 0.6em;
+  align-items: center;
+}
+
+.tower-guide-row:last-child {
+  grid-template-columns: 1fr;
+}
+
+.tower-guide-thumb {
+  height: 2.2em;
+  border-radius: 0.4em;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+@media (max-width: 360px) {
+  .tower-chips {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

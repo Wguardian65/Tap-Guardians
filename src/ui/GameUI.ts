@@ -132,6 +132,7 @@ export class GameUI implements UiBridge {
   private readonly leaderboardScreen: ScreenOverlay;
   private readonly guildPanel: GuildPanel;
   private readonly guildScreen: ScreenOverlay;
+  private readonly towerScreen: ScreenOverlay;
   /** The daily reward opens by itself once per visit, after any welcome-back message. */
   private dailyShown = false;
   private skillsUnlocked: boolean | null = null;
@@ -150,7 +151,6 @@ export class GameUI implements UiBridge {
     this.equipmentScreen = new ScreenOverlay({ id: 'equipment', title: 'Equipment' }, this.equipmentPanel.el, { onOpen: () => this.equipmentPanel.update() });
     this.pathsScreen = new ScreenOverlay({ id: 'paths', title: 'Rebirth & Skills' }, this.pathsPanel.el, { onOpen: () => this.pathsPanel.update() });
     this.journalPanel = new JournalPanel(controller);
-    this.towerPanel = new TowerPanel(controller);
     this.arcadeOverlay = new ArcadeOverlay(controller);
     this.vaultOverlay = new VaultOverlay(controller);
     this.arcadePanel = new ArcadePanel(controller, (kind) => this.arcadeOverlay.open(kind));
@@ -178,6 +178,20 @@ export class GameUI implements UiBridge {
       },
     );
     this.guildScreen = new ScreenOverlay({ id: 'guilds', title: 'Guild' }, this.guildPanel.el, { onOpen: () => void this.guildPanel.update() });
+    this.towerPanel = new TowerPanel(controller, {
+      openRace: () => {
+        this.towerScreen.close();
+        this.leaderboardPanel.showTab('race');
+        this.leaderboardScreen.open();
+      },
+      onClimb: () => this.towerScreen.close(),
+    });
+    this.towerScreen = new ScreenOverlay({ id: 'tower', title: 'Tower' }, this.towerPanel.el, {
+      onOpen: () => {
+        this.towerPanel.update();
+        this.towerScreen.setMeta(this.towerPanel.headline());
+      },
+    });
     this.root = h('div', { class: 'ui', id: 'ui' });
     this.shell.append(this.root);
     this.build();
@@ -423,7 +437,7 @@ export class GameUI implements UiBridge {
       fold: () => r.hudFold,
     });
     this.offerTutorial();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.leaderboardScreen.el, this.guildScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -1144,11 +1158,6 @@ export class GameUI implements UiBridge {
       this.companionsPanel.update();
       return;
     }
-    if (tab.id === 'tower') {
-      r.panelBody.append(this.towerPanel.el);
-      this.towerPanel.update();
-      return;
-    }
     r.panelBody.append(r.guardianPanel);
     this.refreshGuardian(true);
   }
@@ -1284,7 +1293,10 @@ export class GameUI implements UiBridge {
       this.shopScreen.setMeta(this.shopPanel.headline());
     }
     if (this.vaultOverlay.isOpen) this.vaultOverlay.update();
-    if (this.activeTab === 'tower') this.towerPanel.update();
+    if (this.towerScreen.isOpen) {
+      this.towerPanel.update();
+      this.towerScreen.setMeta(this.towerPanel.headline());
+    }
     if (t - this.journalNavAt >= 500) {
       this.journalNavAt = t;
       this.refreshJournalNav();
@@ -1301,6 +1313,7 @@ export class GameUI implements UiBridge {
       shop: this.shopScreen,
       ranks: this.leaderboardScreen,
       guilds: this.guildScreen,
+      tower: this.towerScreen,
     };
   }
 
