@@ -25,10 +25,21 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - **Only main can go live.** `scripts/guard-production.mjs` runs first in the Vercel build command
   and fails any production build that is not from `main` (for example `vercel --prod` from another
   branch, which had happened before). Vercel's own deployment policy setting needs a paid plan.
-- **Browser tests** now finish inside the CI time limit: 4 workers, the desktop project only runs
-  the layout specs (fullscreen, settings scroll, hidden menu), a 22-minute global limit so failures
-  are always reported, and the report is uploaded whenever the run was not cancelled. CI also keeps
-  the e2e build as an artifact.
+- **Browser tests pass again** (they had never finished: 144 tests at 20 to 60 seconds each, past
+  the 25-minute limit). Diagnosis: GitHub's runners have no GPU, and emulated WebGL ran the game at
+  about 3 frames a second, so taps crawled and every farming test timed out. CI now draws with
+  Canvas 2D at 1x density (locally the WebGL path stays), splits the run across three machines with
+  two browsers each (about 5 minutes per machine), runs the desktop project only for the layout specs
+  (fullscreen, settings scroll, hidden menu), allows 120 seconds per test on CI, stops at 22 minutes
+  so failures are always reported, and uploads each machine's report. `tapUntil` failures now say
+  what was under the tap point. Two slow tests got more room (the boss test starts one kill short
+  of the boss); the hidden-menu limits scale with the screen width. CI also keeps the e2e build.
+- The corrupted-save warning stays up for 10 seconds instead of 2.6, so it is not missed during loading.
+
+### Fixed
+
+- The daily reward's Claim button stayed visible after claiming (`.buy-btn` overrode `[hidden]`),
+  found by the new daily reward browser test.
 - Save version 19 (adds the daily streak; older saves start with no claims). A damaged daily record
   resets the streak instead of failing the load. Kept through Rebirth.
 
