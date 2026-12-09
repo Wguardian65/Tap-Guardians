@@ -141,6 +141,14 @@ export class GuardianActor {
     this.shadow.setScale(0.75 * scale, 0.6 * scale);
   }
 
+  /** Half the standing figure's on-screen width, so the party can stand clear of it. */
+  halfWidth(): number {
+    const torso = this.rig.part('torso')?.image;
+    // The standing frame, whatever pose is showing: an attack pose would push the party around mid-swing.
+    const w = torso ? torso.texture.get(GUARDIAN_HD_FRAME).realWidth * torso.scaleX : 150;
+    return (w * this.bodyScale) / 2;
+  }
+
   setPosition(x: number, y: number): void {
     this.baseX = x;
     this.baseY = y;

@@ -248,6 +248,17 @@ async function start(): Promise<void> {
         party: r.party.map((p) => ({ x: X(p.x), y: Y(p.y) })),
       };
     },
+    figureBoxes: () => {
+      const rect = game.canvas.getBoundingClientRect();
+      const k = rect.width / LOGICAL_WIDTH;
+      return (battle()?.figureBoxes() ?? []).map((b) => ({
+        id: b.id,
+        left: rect.left + b.left * k,
+        right: rect.left + b.right * k,
+        top: rect.top + b.top * k,
+        bottom: rect.top + b.bottom * k,
+      }));
+    },
     partyScreenPoints: () => {
       const scene = battle();
       const rect = game.canvas.getBoundingClientRect();

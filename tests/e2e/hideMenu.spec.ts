@@ -77,7 +77,7 @@ test('hiding the menu keeps the party on screen without zooming the battlefield'
   expect(Math.abs(after.x - before.x)).toBeLessThan(40 * scale);
 
   const party = await page.evaluate(() => window.__tapGuardians!.partyScreenPoints());
-  expect(party.length).toBeGreaterThanOrEqual(5);
+  expect(party.length).toBe(4);
   for (const point of party) {
     expect(point.x).toBeGreaterThan(shell.x + 8);
     expect(point.x).toBeLessThan(shell.x + shell.width - 8);
@@ -121,4 +121,41 @@ test('the Guardian and party keep clear of the fold arrow and use the room when 
   expect(hidden.monster!.bottom).toBeLessThan(hidden.hero.y);
   // Monsters already at their size cap stay the same; none may shrink when the menu hides.
   expect(hidden.monster!.bottom - hidden.monster!.top).toBeGreaterThanOrEqual(open.monster!.bottom - open.monster!.top - 0.5);
+});
+
+test('four companions stand evenly spaced, overlapping nobody, with the monster behind their heads', async ({ page }) => {
+  const seeded = createInitialState(Date.now());
+  for (const def of COMPANIONS.slice(0, 6)) seeded.companions[def.id] = 8;
+  seeded.stage = seeded.highestStage = 30;
+  await page.addInitScript((save) => {
+    if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', save);
+  }, encodeSave(seeded));
+  await openGame(page);
+  const shell = (await page.locator('#shell').boundingBox())!;
+
+  for (const hidden of [false, true]) {
+    if (hidden) {
+      await page.getByTestId('hud-fold').click();
+      await expect(page.locator('.bottom-nav')).toBeHidden();
+    }
+    await expect.poll(async () => (await page.evaluate(() => window.__tapGuardians!.figureBoxes())).length).toBe(5);
+    const boxes = await page.evaluate(() => window.__tapGuardians!.figureBoxes());
+    const sorted = [...boxes].sort((a, b) => a.left - b.left);
+    // The Guardian in the middle, two companions on each side.
+    expect(sorted[2].id).toBe('guardian');
+    for (let i = 1; i < sorted.length; i++) expect(sorted[i].left, `${sorted[i - 1].id} | ${sorted[i].id}`).toBeGreaterThanOrEqual(sorted[i - 1].right);
+    for (const b of boxes) {
+      expect(b.left, b.id).toBeGreaterThanOrEqual(shell.x);
+      expect(b.right, b.id).toBeLessThanOrEqual(shell.x + shell.width);
+    }
+    // Gaps on each side of the Guardian are even (within a few pixels).
+    const gaps = sorted.slice(1).map((b, i) => b.left - sorted[i].right);
+    expect(Math.abs(gaps[0] - gaps[1])).toBeLessThan(6);
+    expect(Math.abs(gaps[2] - gaps[3])).toBeLessThan(6);
+    // The monster stands behind the party's heads rather than among their legs.
+    const layout = (await page.evaluate(() => window.__tapGuardians!.layoutReport()))!;
+    const heads = Math.min(...boxes.filter((b) => b.id !== 'guardian').map((b) => b.top));
+    const hero = boxes.find((b) => b.id === 'guardian')!;
+    expect(layout.monster!.bottom).toBeLessThanOrEqual(heads + (hero.bottom - hero.top) * 0.12);
+  }
 });

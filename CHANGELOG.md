@@ -2,7 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## [0.66.1] — 2026-12-09 — Fixes: typing on phones, Guardian size and portraits
+## [0.66.1] — 2026-12-09 — Cleaner battlefield; fixes for typing on phones, Guardian size and portraits
+
+### Changed
+
+- **Four companions on the field instead of five**, two each side of the Guardian (all recruits still
+  fight). Spare width is now shared out as even gaps on each side instead of packing everyone against the
+  Guardian, and the spacing uses the chosen Guardian's real width. Saves that showed five keep the first
+  four.
+- **The monster stands behind the party's heads** (only slightly tucked in) instead of among their legs,
+  so the party never hides it. A browser test checks on a 390 px phone, menu open and hidden, that
+  nobody overlaps, the gaps are even and the monster stays behind the heads; the same was checked by
+  hand at 360, 375 and 430 px.
 
 ### Fixed
 
