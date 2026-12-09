@@ -194,7 +194,9 @@ phones.
   snapshot, so it carries through. Trial Boons (`src/content/trialBoons.ts`) are offered every N
   stages; the clock pauses while `pendingBoons` is set. While a trial runs, `tickTrial` counts down
   in `tick`, `advanceStage` does not raise the main `highestStage`, Tower/Arcade/Rebirth/offline are
-  blocked, and Void multipliers plus boon totals apply in spawn and damage formulas.
+  blocked, and trial HP/gold multipliers plus boon totals apply in spawn and damage formulas.
+  `scripts/trialBalance.ts` Monte Carlo probes (50 runs) keep Realm/Void payouts scarce versus the
+  main climb.
 - **Seasons and cosmetics.** `src/content/seasons.ts` defines dated seasons (UTC). `rollSpecial`
   multiplies the special chance by the active season's multiplier, which reads the injected clock.
   `src/content/cosmetics.ts` defines slash trails. `buySlashTrail` and `equipSlashTrail` live in the

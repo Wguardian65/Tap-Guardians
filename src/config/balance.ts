@@ -162,6 +162,8 @@ export interface BalanceConfig {
     voidSeconds: number;
     realmUnlockStage: number;
     voidUnlockStage: number;
+    /** Realm Trial monster health multiplier (1 = main-run curve). */
+    realmHpMultiplier: number;
     voidHpMultiplier: number;
     voidGoldMultiplier: number;
     realmCrystalsPerTenStages: number;
@@ -388,10 +390,13 @@ export const BALANCE: BalanceConfig = {
     voidSeconds: 600,
     realmUnlockStage: 10,
     voidUnlockStage: 40,
-    voidHpMultiplier: 2,
-    voidGoldMultiplier: 3,
-    realmCrystalsPerTenStages: 3,
-    voidCrystalsPerTenStages: 6,
+    /** Tuned so engaged 6 taps/s lands ~mid-50s in 15 minutes (50-run Monte Carlo). */
+    realmHpMultiplier: 1.45,
+    voidHpMultiplier: 2.25,
+    voidGoldMultiplier: 2.5,
+    /** Scarce: a full engaged Realm Trial pays about as much as a few quest claims, not a first climb. */
+    realmCrystalsPerTenStages: 1,
+    voidCrystalsPerTenStages: 2,
     sigilsEveryStages: 20,
     realmSigilsPerChunk: 1,
     voidSigilsPerChunk: 2,

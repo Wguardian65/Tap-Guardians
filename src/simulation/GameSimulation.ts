@@ -1721,8 +1721,10 @@ export class GameSimulation {
   }
 
   private trialKindMultipliers(): { hp: number; gold: number } {
-    if (this.state.trial?.kind !== 'void') return { hp: 1, gold: 1 };
-    return { hp: this.cfg.trials.voidHpMultiplier, gold: this.cfg.trials.voidGoldMultiplier };
+    const t = this.state.trial;
+    if (!t) return { hp: 1, gold: 1 };
+    if (t.kind === 'void') return { hp: this.cfg.trials.voidHpMultiplier, gold: this.cfg.trials.voidGoldMultiplier };
+    return { hp: this.cfg.trials.realmHpMultiplier, gold: 1 };
   }
 
   private trialBoons() {

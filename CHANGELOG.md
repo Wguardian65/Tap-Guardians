@@ -2,6 +2,16 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.70.1] — 2026-12-09 — Realm Trials balance
+
+### Changed
+
+- **Trial payouts and difficulty** after a 50-run Monte Carlo (engaged 6 taps/s, casual 3 taps/s, Void):
+  - Realm monsters are 1.45x main-run health; Void is 2.25x health / 2.5x gold (was 2x / 3x).
+  - Realm Crystals drop to **1 per 10 stages** (was 3); Void to **2 per 10** (was 6). Engaged Realm
+    medians land around stage 63 / 6 crystals / 3 Vault Sigils instead of flooding ~21 crystals a run.
+  - Trial Boons retuned so damage, crit, companions and haste compete more evenly.
+
 ## [0.70.0] — 2026-12-09 — Realm Trials v2
 
 ### Added
@@ -11,7 +21,7 @@ All notable changes to Tap Guardians. Dates are in UTC.
     the equipped Guardian) is set aside and restored exactly when the trial ends or you leave.
   - **Trial Boons** every 10 stages (three choices: damage, gold, crit, ability haste, companion power).
     The clock pauses until you pick.
-  - Realm Trial unlocks at stage 10 (15 minutes); Void Trial at stage 40 (10 minutes, 2x health / 3x gold).
+  - Realm Trial unlocks at stage 10 (15 minutes); Void Trial at stage 40 (10 minutes, harder monsters).
   - Pays Realm Crystals per 10 stages and Vault Sigils every 20 stages — a free way to earn sigils for the
     Relic Vault. Trial stages never raise the main Best stage.
   - Tower, Arcade, Rebirth and offline progress are blocked while a trial runs. Active trials save and

@@ -20,8 +20,9 @@ const RULES: Record<TrialKind, () => string[]> = {
     `${formatDuration(BALANCE.trials.realmSeconds)} on the clock.`,
     `Unlocks at stage ${BALANCE.trials.realmUnlockStage}.`,
     `Pick an owned Guardian. Your main run is set aside and restored when the trial ends.`,
+    `Monsters have ${BALANCE.trials.realmHpMultiplier}x health versus your main run.`,
     `Every ${BALANCE.trials.boonEveryStages} stages, choose one of ${BALANCE.trials.boonChoices} Trial Boons.`,
-    `Pays ${BALANCE.trials.realmCrystalsPerTenStages} Realm Crystals per 10 stages, and ${BALANCE.trials.realmSigilsPerChunk} Vault Sigil every ${BALANCE.trials.sigilsEveryStages} stages.`,
+    `Pays ${BALANCE.trials.realmCrystalsPerTenStages} Realm Crystal per 10 stages, and ${BALANCE.trials.realmSigilsPerChunk} Vault Sigil every ${BALANCE.trials.sigilsEveryStages} stages.`,
   ],
   void: () => [
     `${formatDuration(BALANCE.trials.voidSeconds)} on the clock.`,

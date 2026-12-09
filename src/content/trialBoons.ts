@@ -18,32 +18,32 @@ export const TRIAL_BOONS: TrialBoonDef[] = [
   {
     id: 'steel',
     name: 'Tempered Steel',
-    summary: '+20% all damage for the rest of this trial.',
-    damage: 0.2,
+    summary: '+15% all damage for the rest of this trial.',
+    damage: 0.15,
   },
   {
     id: 'hoard',
     name: 'Gilded Hoard',
-    summary: '+35% gold from kills for the rest of this trial.',
-    gold: 0.35,
+    summary: '+30% gold from kills for the rest of this trial.',
+    gold: 0.3,
   },
   {
     id: 'edge',
     name: 'Keen Edge',
-    summary: '+8% critical chance for the rest of this trial.',
-    critChance: 0.08,
+    summary: '+10% critical chance for the rest of this trial.',
+    critChance: 0.1,
   },
   {
     id: 'haste',
     name: 'Quickened Pulse',
-    summary: 'Ability cooldowns recover 20% faster for the rest of this trial.',
-    abilityCooldown: 0.2,
+    summary: 'Ability cooldowns recover 25% faster for the rest of this trial.',
+    abilityCooldown: 0.25,
   },
   {
     id: 'pack',
     name: 'War Band',
-    summary: '+25% companion damage for the rest of this trial.',
-    companion: 0.25,
+    summary: '+30% companion damage for the rest of this trial.',
+    companion: 0.3,
   },
 ];
 

@@ -75,13 +75,17 @@ describe('Realm Trials v2', () => {
     expect(game.state.highestStage).toBe(best);
   });
 
-  it('applies Void health and gold multipliers', () => {
-    const game = sim(readyState({ highestStage: 40, stage: 40 }));
-    expect(game.startTrial('void', 'ironheart-vanguard')).toBe(true);
-    const m = game.state.monster!;
-    const expectedHp = monsterHp(1, game.cfg).mul(game.cfg.trials.voidHpMultiplier);
-    const expectedGold = monsterGold(1, game.guardianStats.goldMultiplier, game.cfg).mul(
-      game.cfg.trials.voidGoldMultiplier,
+  it('applies Realm and Void health multipliers', () => {
+    const realm = sim();
+    expect(realm.startTrial('realm', 'ironheart-vanguard')).toBe(true);
+    expect(realm.state.monster!.maxHp.eq(monsterHp(1, realm.cfg).mul(realm.cfg.trials.realmHpMultiplier))).toBe(true);
+
+    const voidRun = sim(readyState({ highestStage: 40, stage: 40 }));
+    expect(voidRun.startTrial('void', 'ironheart-vanguard')).toBe(true);
+    const m = voidRun.state.monster!;
+    const expectedHp = monsterHp(1, voidRun.cfg).mul(voidRun.cfg.trials.voidHpMultiplier);
+    const expectedGold = monsterGold(1, voidRun.guardianStats.goldMultiplier, voidRun.cfg).mul(
+      voidRun.cfg.trials.voidGoldMultiplier,
     );
     expect(m.maxHp.eq(expectedHp)).toBe(true);
     expect(m.goldReward.eq(expectedGold)).toBe(true);
