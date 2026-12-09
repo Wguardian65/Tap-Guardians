@@ -7,6 +7,13 @@ type Toast = (message: string, tone?: 'info' | 'warn' | 'good') => void;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * Email sign-in links are off for now: Supabase's built-in mailer only emails the project's own team
+ * (2 an hour), and a real email service needs a sender with a postal address. Google sign-in needs
+ * neither. Set to true once custom SMTP is set up in Supabase (Authentication, Emails, SMTP Settings).
+ */
+export const EMAIL_SIGN_IN = false;
+
 function ago(at: number | null): string {
   if (!at) return 'unknown time';
   const s = Math.max(0, Math.round((Date.now() - at) / 1000));
@@ -62,13 +69,10 @@ export class CloudPanel {
     this.formNote = h('p', { class: 'setting-hint cloud-note', 'aria-live': 'polite' });
     this.signedOutView = h('div', { class: 'cloud-form' }, [
       h('p', { class: 'setting-hint' }, [
-        'You are playing as a guest: progress is saved only in this browser. Sign in to back it up and keep playing on another phone or computer. No password needed.',
+        'You are playing as a guest: progress is saved only in this browser. Sign in with Google to back it up and keep playing on another phone or computer.',
       ]),
       this.googleBtn,
-      h('div', { class: 'cloud-or' }, ['or']),
-      this.email,
-      this.sendBtn,
-      this.formNote,
+      ...(EMAIL_SIGN_IN ? [h('div', { class: 'cloud-or' }, ['or']), this.email, this.sendBtn, this.formNote] : []),
     ]);
 
     this.who = h('p', { class: 'cloud-who', 'data-testid': 'cloud-who' });
