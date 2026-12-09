@@ -2609,3 +2609,67 @@
 .dialog--report [hidden] {
   display: none !important;
 }
+
+/* Guilds */
+.guild-body {
+  display: grid;
+  gap: 0.8em;
+}
+
+.guild-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  flex-wrap: wrap;
+}
+
+.guild-inline .cloud-email {
+  flex: 1 1 8em;
+  width: auto;
+}
+
+.guild-code-input {
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.guild-code {
+  margin: 0;
+}
+
+.guild-code strong {
+  font-family: var(--font-num, inherit);
+  letter-spacing: 0.15em;
+  color: var(--gold-hi);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.guild-row {
+  grid-template-columns: 1fr auto auto;
+}
+
+.guild-card h3 {
+  margin: 0;
+}
+
+.guild-boss .tower-bar {
+  margin: 0.5em 0;
+}
+
+.guild [hidden] {
+  display: none !important;
+}
+
+.board-tag--lead {
+  background: var(--gold);
+}
+
+.board-rules {
+  margin: 0;
+  text-align: center;
+}
+
+.tower-race {
+  color: #7fffd4;
+}

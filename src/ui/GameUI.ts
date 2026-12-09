@@ -30,6 +30,7 @@ import { CloudPanel } from './CloudPanel';
 import { DailyDialog } from './DailyDialog';
 import { ReportDialog } from './ReportDialog';
 import { LeaderboardPanel } from './panels/LeaderboardPanel';
+import { GuildPanel } from './panels/GuildPanel';
 import { cloudEnv } from '../cloud/supabase';
 import { getCharacter, DEFAULT_CHARACTER } from '../content/characters';
 import { ensureGearHdImages } from '../rendering/art/gearHd';
@@ -79,7 +80,7 @@ const HUB_ITEMS: HubDef[] = [
   { id: 'arcade', label: 'Arcade', icon: 'arcade', locked: null },
   { id: 'shop', label: 'Shop', icon: 'shop', locked: null },
   { id: 'ranks', label: 'Leaderboard', icon: 'flag', locked: cloudEnv() ? null : 'Needs online accounts' },
-  { id: 'guilds', label: 'Guilds', icon: 'guilds', locked: 'Needs online accounts' },
+  { id: 'guilds', label: 'Guilds', icon: 'guilds', locked: cloudEnv() ? null : 'Needs online accounts' },
 ];
 
 const BARRIER_NOUN: Record<BarrierKind, string> = { crystal: 'crystal', seal: 'seal', shadow: 'shadow' };
@@ -129,6 +130,8 @@ export class GameUI implements UiBridge {
   private readonly reportDialog: ReportDialog | null;
   private readonly leaderboardPanel: LeaderboardPanel;
   private readonly leaderboardScreen: ScreenOverlay;
+  private readonly guildPanel: GuildPanel;
+  private readonly guildScreen: ScreenOverlay;
   /** The daily reward opens by itself once per visit, after any welcome-back message. */
   private dailyShown = false;
   private skillsUnlocked: boolean | null = null;
@@ -162,6 +165,19 @@ export class GameUI implements UiBridge {
       this.openSettings();
     });
     this.leaderboardScreen = new ScreenOverlay({ id: 'ranks', title: 'Leaderboard' }, this.leaderboardPanel.el, { onOpen: () => void this.leaderboardPanel.update() });
+    this.guildPanel = new GuildPanel(
+      controller,
+      () => {
+        this.guildScreen.close();
+        this.openSettings();
+      },
+      () => {
+        this.guildScreen.close();
+        this.leaderboardPanel.showTab('stage');
+        this.leaderboardScreen.open();
+      },
+    );
+    this.guildScreen = new ScreenOverlay({ id: 'guilds', title: 'Guild' }, this.guildPanel.el, { onOpen: () => void this.guildPanel.update() });
     this.root = h('div', { class: 'ui', id: 'ui' });
     this.shell.append(this.root);
     this.build();
@@ -407,7 +423,7 @@ export class GameUI implements UiBridge {
       fold: () => r.hudFold,
     });
     this.offerTutorial();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.leaderboardScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.leaderboardScreen.el, this.guildScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -1284,6 +1300,7 @@ export class GameUI implements UiBridge {
       arcade: this.arcadeScreen,
       shop: this.shopScreen,
       ranks: this.leaderboardScreen,
+      guilds: this.guildScreen,
     };
   }
 
@@ -1335,7 +1352,7 @@ export class GameUI implements UiBridge {
     setText(this.hubSubs.shop, this.shopPanel.headline());
     setText(this.hubSubs.daily, this.dailyDialog.headline());
     setText(this.hubSubs.ranks, this.leaderboardPanel.headline());
-    setText(this.hubSubs.guilds, HUB_ITEMS.find((i) => i.id === 'guilds')!.locked ?? '');
+    setText(this.hubSubs.guilds, this.guildPanel.headline());
   }
 
   /** The Skills tab appears once the Rebirth stage has been reached (or a Rebirth has already happened), so its Guardian can be fought with the goal in view. */

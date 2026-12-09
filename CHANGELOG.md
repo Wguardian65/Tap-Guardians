@@ -2,6 +2,41 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.62.0] — 2026-12-08 — Guilds, Mythic Tower and weekly race, bug reports, play analytics
+
+### Added
+
+- **Guilds** (the menu tile is no longer locked when online accounts exist). Start a guild (open to
+  anyone, or invite-only with a 6-character join code), browse open guilds or join with a code, up to
+  20 members. Each week the guild fights a **guild boss**: every monster a member defeats is a hit
+  (bosses 10, companions' offline kills count too), and its health is 1,500 hits per member (counting
+  at least 3). When it falls every member claims 3 Realm Crystals and a Silver-or-better key, once a
+  week. The roster shows each member's hits this week and best stage. Leaders can open or close the
+  guild; a leaving leader hands over to the longest-serving member. Needs sign-in and a leaderboard name.
+- **Mythic Tower**, a third Tower far harder than Hard (stage 260 plus 6.5 per floor; Hard ends at
+  387), opened by clearing Hard floor 50. 2 crystals and a Silver-or-better key every tenth floor,
+  2% permanent damage per floor, and a new finale, Nhal'Zeroth Unbound (18x health, 200 seconds,
+  faster casting, title *Slayer of the Unbound*).
+- **Weekly Tower race** on the Mythic Tower: the highest floor reached this week in a climb started
+  from floor 1 (ties to whoever got there first). New *Tower race* tab on the Leaderboard and a note on
+  the Mythic card. Next time the player plays after the week ends, 1st/2nd/3rd get 10/6/4 Realm
+  Crystals and every racer gets 1 crystal and an Iron-or-better key, paid once.
+- **Report a bug or send feedback** (Settings, Help): the note, game and device details, the last few
+  game events and, if allowed, a copy of the save go to the `reports` table. No email or name is sent.
+- **Play analytics** to the `events` table: an anonymous device id and visit id, session start and
+  end (time played, taps, kills, parries), new best stages, boss wins and losses, Rebirths, Tower
+  climbs, daily claims, sign-ins, guild actions and script errors. Off in development and the browser tests.
+- `supabase/migrations/0003_community.sql`: the tables and checked database functions for all of
+  the above, tested on Postgres 16 with Supabase-like roles. Players can add events and reports but
+  not read them; guild and race tables are reachable only through functions that check the caller.
+
+### Technical
+
+- Save version 20 adds the Mythic Tower record. Active climbs remember their starting floor.
+- `src/cloud/Community.ts`, `Analytics.ts`, `telemetry.ts`; `src/ui/ReportDialog.ts`,
+  `src/ui/panels/GuildPanel.ts`; `GameSimulation.grantReward`; `BALANCE.community`; build id `__BUILD__`.
+- Leaderboard, guild and race numbers come from players' devices, so they are not cheat-proof.
+
 ## [0.61.1] — 2026-12-08 — Google sign-in only, for now
 
 ### Changed

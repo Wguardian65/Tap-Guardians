@@ -198,6 +198,15 @@ export interface BalanceConfig {
    * Boss tells: stage bosses wind up a heavy blow the player can parry. A parry staggers the boss and it
    * takes extra damage; a miss heals it a little. Never on Tower floors (they have their own abilities).
    */
+  /**
+   * Online features. The guild boss's health is set in the database (1,500 hits per member, counting at
+   * least 3; supabase/migrations/0003_community.sql); what counts as a hit and the rewards are here.
+   */
+  community: {
+    guildBoss: { killHits: number; bossHits: number; crystals: number; keys: number; keyMinTier: number };
+    /** Weekly Mythic Tower race: Realm Crystals for 1st, 2nd and 3rd, plus a racer's reward for everyone who climbed. */
+    towerRace: { prizes: number[]; racerCrystals: number; racerKeys: number; racerKeyMinTier: number };
+  };
   /** Daily login reward: one claim per UTC day; claiming on consecutive days grows a 7-day streak. */
   dailyLogin: {
     /** Days 1 to 7 of the streak (day 8 starts the week again). Gold is worth this many regular kills at the best stage. */
@@ -362,6 +371,10 @@ export const BALANCE: BalanceConfig = {
   input: {
     maxTapsPerSecond: 20,
     autoTapPerSecond: 4,
+  },
+  community: {
+    guildBoss: { killHits: 1, bossHits: 10, crystals: 3, keys: 1, keyMinTier: 2 },
+    towerRace: { prizes: [10, 6, 4], racerCrystals: 1, racerKeys: 1, racerKeyMinTier: 1 },
   },
   dailyLogin: {
     days: [

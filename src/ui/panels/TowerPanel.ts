@@ -42,6 +42,8 @@ export class TowerPanel {
   private selected: Record<TowerMode, number> = { normal: 1, hard: 1, mythic: 1 };
   private lastNext: Record<TowerMode, number> = { normal: 0, hard: 0, mythic: 0 };
   private lastResult: El;
+  /** Weekly race note on the Mythic card. */
+  private raceLine: El = h('p', { class: 'trial-reward tower-race', 'data-testid': 'tower-race-mythic' });
 
   constructor(controller: GameController) {
     this.controller = controller;
@@ -126,6 +128,7 @@ export class TowerPanel {
       this.makeFinale(mode),
       h('ul', { class: 'rebirth-list' }, rules.map((line) => h('li', {}, [line]))),
       next,
+      ...(mode === 'mythic' ? [this.raceLine] : []),
       h('div', { class: 'tower-picker' }, [prev, floorLabel, more]),
       h('div', { class: 'trial-actions' }, [start, leave]),
     ]);
@@ -158,12 +161,25 @@ export class TowerPanel {
     ]);
   }
 
+  private updateRace(): void {
+    const community = this.controller.community;
+    let text: string;
+    if (!community) text = 'Weekly Tower race: needs online accounts.';
+    else if (!community.signedIn) text = 'Weekly Tower race: sign in with Google to take part (Settings).';
+    else {
+      const best = community.raceBestThisWeek();
+      text = `Weekly Tower race: climbs started from floor 1 count. Your best this week: ${best > 0 ? `floor ${best}` : 'no climb yet'}. Standings: Leaderboard, Tower race.`;
+    }
+    setText(this.raceLine, text);
+  }
+
   update(): void {
     const c = this.controller;
     const sim = c.sim;
     const state = sim.state;
     const active = state.tower;
 
+    this.updateRace();
     for (const def of TOWER_MODE_DEFS) {
       const refs = this.cards.get(def.id);
       if (!refs) continue;
