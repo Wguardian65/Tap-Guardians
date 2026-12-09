@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Equipment screen redesign
+
+- The Equipment screen now opens on a card with the portrait of the Guardian being played (with Change Guardian) and chips that total everything the worn gear adds. The big paper-doll figure is gone, since gear no longer changes how a Guardian looks.
+- The five gear slots sit in one row with the worn item's art in its rarity frame, or an empty socket. Tapping a slot shows what is worn there and filters the collection to that slot.
+- The collection is a grid of tiles (art, main stat, Worn badge, green arrow for upgrades, lock mark) with filter chips (All, each slot, Worn). Tapping a tile opens a details card with Equip / Unequip, Sell, Lock and a comparison with what is worn.
+- Chests and set bonuses are unchanged.
+
 ## [0.69.0] — 2026-12-09 — Painted interface art
 
 ### Added

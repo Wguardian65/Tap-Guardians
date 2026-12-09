@@ -1,0 +1,425 @@
+/* Equipment screen: Guardian card with gear totals, five slots in a row, the item details sheet and the collection
+   as a grid of tiles. Loaded after polish.css. */
+
+.equipment-panel {
+  --accent: #ffc65a;
+}
+
+.equipment-panel [data-equip-section='gear'] {
+  display: grid;
+  gap: 0.6em;
+}
+
+.equipment-panel [data-equip-section='gear'][hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Guardian card */
+
+.equip-hero {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.6em;
+  border-radius: 0.9em;
+  background:
+    radial-gradient(80% 140% at 0% 50%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+    var(--card-bg);
+  box-shadow: var(--card-edge);
+}
+
+.equip-hero-portrait {
+  flex: none;
+  width: 4.6em;
+  height: 4.6em;
+  border-radius: 0.9em;
+  overflow: hidden;
+  box-shadow:
+    var(--rim),
+    inset 0 0 0 2px var(--accent),
+    0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.equip-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.equip-hero-main {
+  display: grid;
+  gap: 0.25em;
+  justify-items: start;
+  min-width: 0;
+}
+
+.equip-hero-name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 1.02em;
+  color: color-mix(in srgb, var(--accent) 55%, white);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7);
+}
+
+.equip-hero-hint {
+  margin: 0;
+  font-size: 0.72em;
+  color: var(--muted);
+}
+
+.equip-change-guardian {
+  margin: 0.15em 0 0;
+  padding: 0.35em 0.8em;
+  font-size: 0.72em;
+}
+
+/* Gear totals */
+.equip-totals {
+  display: grid;
+  gap: 0.35em;
+}
+
+.equip-totals-head,
+.equip-totals-empty {
+  margin: 0;
+  font-size: 0.72em;
+  color: var(--muted);
+}
+
+.equip-totals-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+
+.equip-total {
+  padding: 0.2em 0.6em;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 0 0 1px rgba(201, 147, 46, 0.3);
+  font-size: 0.72em;
+  color: #d8cdea;
+}
+
+.equip-total b {
+  font-family: var(--font-num);
+  font-weight: 400;
+  color: var(--trim-hi);
+}
+
+/* ---------------------------------------------------------------- Five slots in a row */
+
+.equip-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4em;
+}
+
+.equip-slot {
+  display: grid;
+  justify-items: center;
+  gap: 0.25em;
+  padding: 0.35em 0.15em 0.3em;
+  border: 0;
+  border-radius: 0.8em;
+  background: var(--card-bg);
+  box-shadow: var(--card-edge);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.equip-slot-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.equip-slot .gear-thumb--slot {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.6em;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rarity, #fff) 35%, transparent);
+}
+
+.equip-slot-empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.6em;
+  border: 1.5px dashed rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.equip-slot-icon {
+  width: 45%;
+  height: 45%;
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.equip-slot-label {
+  font-size: 0.62em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #cbbde3;
+}
+
+.equip-slot--selected {
+  box-shadow:
+    var(--card-edge),
+    inset 0 0 0 1.5px var(--trim-hi),
+    0 0 12px rgba(242, 182, 50, 0.35);
+}
+
+.equip-slot--selected .equip-slot-label {
+  color: var(--trim-hi);
+}
+
+/* ---------------------------------------------------------------- Item details */
+
+.equip-sheet-hint {
+  margin: 0;
+  padding: 0.55em 0.7em;
+  border-radius: 0.7em;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.76em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.equip-sheet-card {
+  display: flex;
+  gap: 0.7em;
+  padding: 0.65em;
+  border-radius: 0.9em;
+  background:
+    radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--rarity) 22%, transparent), transparent 70%),
+    var(--card-bg);
+  box-shadow:
+    var(--card-edge),
+    inset 0 0 0 1px color-mix(in srgb, var(--rarity) 55%, transparent);
+}
+
+.equip-sheet-card .gear-thumb--detail {
+  width: 4.4em;
+  height: 4.4em;
+}
+
+.equip-sheet-main {
+  display: grid;
+  gap: 0.2em;
+  min-width: 0;
+  flex: 1;
+}
+
+.equip-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.68em;
+}
+
+.equip-sheet-rarity {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rarity);
+}
+
+.equip-sheet-slot {
+  color: var(--muted);
+}
+
+.equip-sheet-name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 0.98em;
+  color: var(--text);
+}
+
+.equip-sheet-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15em 0.7em;
+  margin: 0;
+  font-size: 0.78em;
+}
+
+.equip-sheet-primary {
+  color: var(--trim-hi);
+  font-weight: 700;
+}
+
+.equip-sheet-lore {
+  margin: 0;
+  font-size: 0.68em;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.equip-sheet-main .item-compare {
+  margin: 0;
+  font-size: 0.72em;
+}
+
+.equip-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin-top: 0.3em;
+}
+
+.equip-sheet-actions .mini-btn {
+  padding: 0.45em 0.9em;
+  font-size: 0.74em;
+}
+
+.equip-sheet-close {
+  margin-left: auto;
+}
+
+/* ---------------------------------------------------------------- Collection */
+
+.equip-filters {
+  display: flex;
+  gap: 0.3em;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 0.1em;
+}
+
+.equip-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.equip-filter {
+  flex: none;
+  padding: 0.35em 0.75em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--btn-dark);
+  box-shadow: var(--btn-dark-edge);
+  color: #cbbde3;
+  font: inherit;
+  font-size: 0.74em;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.equip-filter[aria-checked='true'] {
+  background: linear-gradient(180deg, #8a62d6, #5b3a9e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 0 #2a1650;
+  color: #fff;
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.4em, 1fr));
+  gap: 0.45em;
+}
+
+.item-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+  padding: 0.35em 0.25em 0.3em;
+  border: 0;
+  border-radius: 0.75em;
+  background:
+    radial-gradient(90% 70% at 50% 25%, color-mix(in srgb, var(--rarity) 22%, transparent), transparent 75%),
+    var(--card-bg);
+  box-shadow:
+    var(--card-edge),
+    inset 0 0 0 1px color-mix(in srgb, var(--rarity) 45%, transparent);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.item-tile .gear-thumb--tile {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 0.55em;
+}
+
+.item-tile-stat {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-num);
+  font-size: 0.7em;
+  color: var(--trim-hi);
+}
+
+.item-tile--selected {
+  box-shadow:
+    var(--card-edge),
+    inset 0 0 0 2px var(--trim-hi),
+    0 0 12px rgba(242, 182, 50, 0.4);
+}
+
+.item-tile--worn {
+  background:
+    radial-gradient(90% 70% at 50% 25%, color-mix(in srgb, var(--rarity) 30%, transparent), transparent 75%),
+    linear-gradient(180deg, rgba(60, 40, 96, 0.95), rgba(30, 18, 48, 0.95));
+}
+
+.item-tile-badge {
+  position: absolute;
+  top: 0.25em;
+  padding: 0.05em 0.35em;
+  border-radius: 999px;
+  font-size: 0.56em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.item-tile-badge--worn {
+  left: 0.25em;
+  background: var(--btn-gold);
+  color: #2a1600;
+  text-transform: uppercase;
+}
+
+.item-tile-badge--up {
+  right: 0.25em;
+  background: #1f8f4e;
+  color: #eafff1;
+  box-shadow: 0 0 6px rgba(80, 220, 140, 0.6);
+}
+
+.item-tile-lock {
+  position: absolute;
+  bottom: 1.45em;
+  right: 0.35em;
+  display: grid;
+  place-items: center;
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  color: var(--trim-hi);
+  pointer-events: none;
+}
+
+.item-tile-lock .icon {
+  width: 0.75em;
+  height: 0.75em;
+}
+
+.inventory-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+}

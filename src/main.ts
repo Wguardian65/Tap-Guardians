@@ -9,6 +9,7 @@ import './ui/tower.css';
 import './ui/guardians.css';
 import './ui/theme.css';
 import './ui/polish.css';
+import './ui/equipment.css';
 
 import Phaser from 'phaser';
 import { setupCloud } from './cloud/setup';

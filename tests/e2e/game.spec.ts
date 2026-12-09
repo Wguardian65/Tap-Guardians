@@ -518,6 +518,28 @@ test.describe('interface', () => {
     await expect(page.getByTestId('inventory-count')).toContainText('2 of');
   });
 
+  test('gear tiles open a details card where an item can be equipped', async ({ page }) => {
+    const seeded = createInitialState(Date.now());
+    seeded.keys = [6, 0, 0, 0, 0];
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
+    await openGame(page);
+    await page.locator('[data-tab="equipment"]').click();
+    await page.getByTestId('equip-tab-chests').click();
+    await page.getByTestId('chest-open-all-wooden').click();
+    await page.getByTestId('chest-close').click();
+    await page.getByTestId('equip-tab-gear').click();
+    await expect(page.getByTestId('equip-detail-empty')).toBeVisible();
+    const tile = page.locator('[data-item-pick]').first();
+    const uid = await tile.getAttribute('data-item-pick');
+    await tile.click();
+    await page.getByTestId(`equip-${uid}`).click();
+    await expect(page.getByTestId('equip-detail-worn')).toBeVisible();
+    await expect(page.getByTestId(`unequip-item-${uid}`)).toBeVisible();
+    await expect(page.getByTestId('equip-totals')).toContainText('Your gear adds');
+  });
+
   test('the arcade spends energy and pays out for a mini-game', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
