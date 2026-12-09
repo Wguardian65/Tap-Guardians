@@ -112,6 +112,20 @@ export interface RebirthPreview {
   requiredStage: number;
 }
 
+/** A stage boss's tell. `windup` counts down the parry window; `stagger` the bonus-damage time after a parry. */
+export interface BossTellState {
+  /** The boss this belongs to; a new boss starts fresh. */
+  uid: number;
+  /** Seconds until the next wind-up. */
+  next: number;
+  /** Seconds left to parry (0 when not winding up). */
+  windup: number;
+  /** Length of the current parry window, for the UI's countdown ring. */
+  window: number;
+  /** Seconds of stagger left after a parry. */
+  stagger: number;
+}
+
 export interface SimEvents {
   monsterSpawned: { monster: MonsterState };
   monsterDamaged: { monster: MonsterState; amount: Decimal; crit: boolean; ally: boolean };
@@ -135,6 +149,12 @@ export interface SimEvents {
   questCompleted: { id: string; period: QuestPeriodId };
   achievementUnlocked: { id: string };
   bossStarted: { monster: MonsterState; duration: number };
+  /** A stage boss winds up a heavy blow: parry within `window` seconds. */
+  bossTell: { monster: MonsterState; window: number };
+  /** The player parried: the boss is staggered and takes extra damage for `seconds`. */
+  bossParried: { monster: MonsterState; seconds: number; multiplier: number };
+  /** The tell was not parried in time: the boss regained `healed` health. */
+  bossTellMissed: { monster: MonsterState; healed: Decimal };
   bossFailed: { reason: 'timeout' | 'retreat' };
   stageAdvanced: { from: number; to: number; realmChanged: boolean; newHighest: boolean };
   guardianUpgraded: { levels: number; level: number; cost: Decimal; weaponTierChanged: boolean };
@@ -203,8 +223,15 @@ export class GameSimulation {
   /** Seconds since the last hit of each running damage-over-time ability. Not saved. */
   private abilityPulses: Record<string, number> = {};
   private idleAutoTapTimer = 0;
+  /** Boss tells are on in the game; pacing tests that model players without them leave them off. */
+  private readonly bossTellsOn: boolean;
+  /** Live boss tell. Not saved: a fight never survives a reload. */
+  private tell: BossTellState | null = null;
 
-  constructor(options: { state?: GameState; cfg?: BalanceConfig; rng?: Rng; now?: () => number } = {}) {
+  constructor(
+    options: { state?: GameState; cfg?: BalanceConfig; rng?: Rng; now?: () => number; bossTells?: boolean } = {},
+  ) {
+    this.bossTellsOn = options.bossTells ?? false;
     this.cfg = options.cfg ?? BALANCE;
     this.state = options.state ?? createInitialState();
     sanitizeVaultCosmetics(this.state);
@@ -334,6 +361,7 @@ export class GameSimulation {
           return;
         }
       }
+      if (m.isBoss && !m.tower && s.boss.active) this.tickBossTell(m, dt);
       if ((m.isBoss || m.tower) && s.boss.active) {
         s.boss.timeLeft = Math.max(0, s.boss.timeLeft - dt);
         if (s.boss.timeLeft <= 0) {
@@ -556,10 +584,71 @@ export class GameSimulation {
     return { ...roll, damage, killed: this.applyDamage(damage, roll.crit) };
   }
 
+  /** The boss tell the UI should show, if any: winding up (parry now) or staggered after a parry. */
+  get bossTell(): Readonly<BossTellState> | null {
+    const m = this.state.monster;
+    return this.tell && m && this.tell.uid === m.uid ? this.tell : null;
+  }
+
+  /** Player command: parry the boss's wind-up. True when it landed in time. */
+  parryBoss(): boolean {
+    const m = this.state.monster;
+    const t = this.tell;
+    if (!m || !t || t.uid !== m.uid || t.windup <= 0 || m.phase !== 'alive') return false;
+    const cfg = this.cfg.bossTells;
+    t.windup = 0;
+    t.stagger = cfg.staggerSeconds;
+    t.next = this.between(cfg.interval);
+    this.events.emit('bossParried', { monster: m, seconds: cfg.staggerSeconds, multiplier: cfg.staggerDamageMultiplier });
+    return true;
+  }
+
+  private between([lo, hi]: [number, number]): number {
+    return lo + (hi - lo) * this.rng();
+  }
+
+  private tickBossTell(m: MonsterState, dt: number): void {
+    const cfg = this.cfg.bossTells;
+    if (!this.bossTellsOn || this.state.highestStage < cfg.unlockStage) {
+      this.tell = null;
+      return;
+    }
+    if (!this.tell || this.tell.uid !== m.uid) {
+      this.tell = { uid: m.uid, next: this.between(cfg.firstDelay), windup: 0, window: 0, stagger: 0 };
+    }
+    const t = this.tell;
+    if (t.stagger > 0) {
+      t.stagger = Math.max(0, t.stagger - dt);
+      return;
+    }
+    if (t.windup > 0) {
+      t.windup = Math.max(0, t.windup - dt);
+      if (t.windup <= 0) this.missTell(m, t);
+      return;
+    }
+    t.next -= dt;
+    if (t.next <= 0) {
+      t.window = m.ascendant ? cfg.guardianWindowSeconds : cfg.windowSeconds;
+      t.windup = t.window;
+      this.events.emit('bossTell', { monster: m, window: t.window });
+    }
+  }
+
+  private missTell(m: MonsterState, t: BossTellState): void {
+    const cfg = this.cfg.bossTells;
+    const before = m.hp;
+    m.hp = Decimal.min(m.maxHp, m.hp.add(m.maxHp.mul(cfg.missHealShare)));
+    t.next = this.between(cfg.interval);
+    this.events.emit('bossTellMissed', { monster: m, healed: m.hp.sub(before) });
+  }
+
   /** Applies damage from any source. Returns true if this damage killed the monster. */
   applyDamage(amount: Decimal, crit = false, ally = false): boolean {
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return false;
+    if (this.tell && this.tell.uid === m.uid && this.tell.stagger > 0) {
+      amount = amount.mul(this.cfg.bossTells.staggerDamageMultiplier);
+    }
     const reduced = m.fight ? this.realityReduced(m.fight, amount) : amount;
     const dealt = m.fight ? this.absorbBossDamage(m, reduced) : reduced;
     if (!dealt) return false;

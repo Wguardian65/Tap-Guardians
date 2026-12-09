@@ -91,6 +91,8 @@ export class GameUI implements UiBridge {
   private bottom!: El;
   private layoutListeners: (() => void)[] = [];
   private refs: Record<string, El> = {};
+  /** Boss uid the missed-parry hint was last shown for. */
+  private lastTellToast = -1;
   private tutorial!: Tutorial;
   private portraitKey = '';
   private activeTab = 'guardian';
@@ -293,6 +295,14 @@ export class GameUI implements UiBridge {
     r.banner = h('div', { class: 'banner', 'aria-live': 'polite' }, [r.bannerTitle, r.bannerSub]);
     r.toasts = h('div', { class: 'toasts' });
     r.tapHint = h('div', { class: 'tap-hint' }, ['Tap the monster to attack']);
+    // Boss tell: a big shield button with a countdown ring while the boss winds up (see GameSimulation.bossTell).
+    r.parryRing = h('span', { class: 'parry-ring' });
+    r.parryBtn = h('button', { class: 'parry-btn hidden', type: 'button', 'data-testid': 'parry-button', 'aria-label': 'Parry the boss attack' }, [
+      r.parryRing,
+      icon('shield', 'icon parry-icon'),
+      h('span', { class: 'parry-label' }, ['PARRY']),
+    ]);
+    r.staggerTag = h('div', { class: 'stagger-tag hidden', 'data-testid': 'stagger-tag', 'aria-live': 'polite' }, ['Staggered! Hits land harder']);
 
     // Lower HUD
     r.statTap = h('b', { 'data-testid': 'tap-damage' });
@@ -342,7 +352,7 @@ export class GameUI implements UiBridge {
       fold: () => r.hudFold,
     });
     this.offerTutorial();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -777,6 +787,13 @@ export class GameUI implements UiBridge {
       el.addEventListener('pointerdown', () => c.audio.unlock(), { once: false });
     }
 
+    // Pointerdown, not click: a parry window is short, and the battlefield must not also take this as a tap.
+    r.parryBtn.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      c.audio.unlock();
+      c.parryBoss();
+    });
     r.bossBtn.addEventListener('click', () => {
       if (c.sim.state.boss.active) c.retreatFromBoss();
       else if (!c.challengeBoss()) this.toast('Defeat more monsters before challenging the boss.', 'info');
@@ -948,6 +965,13 @@ export class GameUI implements UiBridge {
     ev.on('bossPhase', ({ name, description }) => this.banner(name, description, 'boss'));
     ev.on('bossLastStand', ({ name, description }) => this.banner(name, description, 'fail'));
     ev.on('bossAbility', ({ ability }) => this.toast(`${ability.name}: ${ability.description}`, 'warn'));
+    ev.on('bossTellMissed', () => {
+      // Teach once per boss: the canvas already shows the heal.
+      const uid = this.controller.sim.state.monster?.uid ?? -1;
+      if (uid === this.lastTellToast) return;
+      this.lastTellToast = uid;
+      this.toast('The boss recovered health. Tap PARRY while it winds up.', 'warn');
+    });
     ev.on('bossBarrierBroken', ({ kind, remaining }) => {
       const noun = BARRIER_NOUN[kind];
       this.toast(remaining > 0 ? `A ${noun} breaks. ${remaining} left.` : `The last ${noun} breaks. The boss is open.`, 'good');
@@ -1303,6 +1327,12 @@ export class GameUI implements UiBridge {
     } else {
       setText(r.progressLabel, `${Math.min(s.killsThisStage, need)}/${need} until ${isRealmGuardianStage(s.stage) ? 'Realm Guardian' : 'boss'}`);
     }
+
+    const tell = this.controller.sim.bossTell;
+    const winding = !!tell && tell.windup > 0;
+    setClass(r.parryBtn, 'hidden', !winding);
+    if (winding && tell) r.parryBtn.style.setProperty('--p', String(Math.max(0, Math.min(1, tell.windup / Math.max(0.01, tell.window)))));
+    setClass(r.staggerTag, 'hidden', !tell || tell.stagger <= 0);
 
     let label = '';
     let mode = 'none';

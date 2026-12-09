@@ -43,13 +43,13 @@ export class GameController {
 
   constructor(storage: StorageAdapter) {
     this.saves = new SaveManager(storage);
-    this.sim = new GameSimulation({ state: createInitialState() });
+    this.sim = new GameSimulation({ state: createInitialState(), bossTells: true });
   }
 
   boot(): LoadResult {
     const result = this.saves.load();
     this.loadResult = result;
-    this.sim = new GameSimulation({ state: result.state });
+    this.sim = new GameSimulation({ state: result.state, bossTells: true });
     this.wireSimulation();
     this.sim.start();
     this.audio.setVolumes(result.state.settings.sfxVolume, result.state.settings.musicVolume);
@@ -95,6 +95,11 @@ export class GameController {
 
   tap(): TapResult | null {
     return this.sim.tap();
+  }
+
+  /** Parry the boss's wind-up. True when it landed in time. */
+  parryBoss(): boolean {
+    return this.sim.parryBoss();
   }
 
   get character(): string | null {
@@ -344,7 +349,7 @@ export class GameController {
     this.sim.events.clear();
     const state = createInitialState();
     state.settings = settings;
-    this.sim = new GameSimulation({ state });
+    this.sim = new GameSimulation({ state, bossTells: true });
     this.wireSimulation();
     this.offlineReport = null;
     this.ensureGuardian();
