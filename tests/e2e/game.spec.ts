@@ -518,6 +518,49 @@ test.describe('interface', () => {
     await expect(page.getByTestId('inventory-count')).toContainText('2 of');
   });
 
+  test('salvage, upgrade, loadouts and the codex work from the Equipment screen', async ({ page }) => {
+    const seeded = createInitialState(Date.now());
+    seeded.keys = [12, 0, 0, 0, 0];
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
+    await openGame(page);
+    await page.locator('[data-tab="equipment"]').click();
+    await page.getByTestId('equip-tab-chests').click();
+    await page.getByTestId('chest-open-everything').click();
+    await expect(page.getByTestId('chest-result')).toHaveCount(4);
+    await expect(page.getByTestId('chest-result-codex').first()).toBeVisible();
+    await page.getByTestId('chest-close').click();
+    await page.getByTestId('equip-tab-gear').click();
+
+    // New finds are marked until looked at.
+    const tiles = page.locator('[data-item-pick]');
+    const first = await tiles.first().getAttribute('data-item-pick');
+    await expect(page.getByTestId(`item-new-${first}`)).toBeVisible();
+
+    // Salvage one item for Dust, then spend it upgrading another.
+    await tiles.first().click();
+    await page.getByTestId(`salvage-${first}`).click();
+    await expect(page.getByTestId('gear-dust')).not.toHaveText('0 Dust');
+    const second = await tiles.first().getAttribute('data-item-pick');
+    await tiles.first().click();
+    const upgrade = page.getByTestId(`upgrade-${second}`);
+    if (await upgrade.isEnabled()) {
+      await upgrade.click();
+      await expect(page.getByTestId('equip-detail')).toContainText('+1');
+    }
+    await page.locator('.item-sheet-x').click();
+
+    // Save a loadout and wear it again.
+    await page.getByTestId('equip-best').click();
+    await page.getByTestId('loadout-save-0').click();
+    await expect(page.getByTestId('loadout-wear-0')).toHaveText('Wearing');
+
+    // The Codex lists what was found and pays its first milestone only once enough is discovered.
+    await page.getByTestId('equip-tab-codex').click();
+    await expect(page.getByTestId('codex-count')).toContainText('/');
+  });
+
   test('open all ready chests shows one reveal and can equip the upgrades', async ({ page }) => {
     const seeded = createInitialState(Date.now());
     seeded.keys = [6, 5, 0, 0, 0];

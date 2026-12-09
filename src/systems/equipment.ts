@@ -6,6 +6,7 @@ import {
   SETS,
   SLOT_INFO,
   getItemBase,
+  type ItemBase,
   type Rarity,
   type Slot,
 } from '../content/equipment';
@@ -133,6 +134,41 @@ export function bestUpgrades(inventory: readonly Item[], equipped: Partial<Recor
     if (!held || itemScore(item) > itemScore(held)) best.set(item.slot, item);
   }
   return [...best.values()];
+}
+
+/** Gear Dust needed to take `item` from +n to +n+1, or null at the cap (or for gear that cannot be upgraded). */
+export function upgradeCost(item: Item, cfg: BalanceConfig = BALANCE): number | null {
+  const plus = item.plus ?? 0;
+  const base = cfg.gear.upgradeCost[item.rarity] ?? 0;
+  if (plus >= cfg.gear.upgradeMax || base <= 0) return null;
+  return base * (plus + 1);
+}
+
+/** Raises every stat of `item` by one upgrade step of its original value (stats grow linearly with +N). */
+export function applyUpgrade(item: Item, cfg: BalanceConfig = BALANCE): void {
+  const plus = item.plus ?? 0;
+  const step = cfg.gear.upgradeStep;
+  const factor = (1 + step * (plus + 1)) / (1 + step * plus);
+  item.primary.value *= factor;
+  for (const sec of item.secondaries) sec.value *= factor;
+  item.plus = plus + 1;
+}
+
+/** Gear Dust from salvaging `item`: its rarity's share plus part of the Dust spent upgrading it. */
+export function salvageDust(item: Item, cfg: BalanceConfig = BALANCE): number {
+  const plus = item.plus ?? 0;
+  const spent = (cfg.gear.upgradeCost[item.rarity] ?? 0) * ((plus * (plus + 1)) / 2);
+  return (cfg.gear.salvageDust[item.rarity] ?? 0) + Math.floor(spent * cfg.gear.salvageRefund);
+}
+
+/** Item bases the Codex lists: everything that can be found in play (not Vault pieces). */
+export function codexBases(): ItemBase[] {
+  return ITEM_BASES.filter((b) => !b.lootbox);
+}
+
+/** Codex milestones reached (by index) for `found` discovered entries out of `total`. */
+export function codexMilestonesReached(found: number, total: number, cfg: BalanceConfig = BALANCE): number[] {
+  return cfg.gear.codexMilestones.map((m, i) => ({ m, i })).filter(({ m }) => found >= Math.ceil(m.share * total)).map(({ i }) => i);
 }
 
 export function isSetComplete(setId: string, equipped: Partial<Record<Slot, Item>>): boolean {

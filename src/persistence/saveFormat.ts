@@ -24,6 +24,8 @@ import {
   emptyDailyLogin,
   emptyStats,
   type AbilityRuntime,
+  type AutoSalvage,
+  type GearLoadout,
   type DailyLogin,
   type Cosmetics,
   type GameState,
@@ -36,7 +38,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -65,6 +67,12 @@ export interface SaveDataV8 extends SaveRunFields {
   nextItemUid: number;
   realmCrystals: string;
   vaultSigils: number;
+  gearDust: number;
+  chestPity: number[];
+  codex: Record<string, number>;
+  codexClaimed: number[];
+  loadouts: (GearLoadout | null)[];
+  autoSalvage: AutoSalvage;
   fragments: string;
   rebirths: number;
   keys: number[];
@@ -156,6 +164,12 @@ export function toSaveData(state: GameState): SaveDataV8 {
     nextItemUid: state.nextItemUid,
     realmCrystals: serializeDecimal(state.realmCrystals),
     vaultSigils: state.vaultSigils,
+    gearDust: state.gearDust,
+    chestPity: [...state.chestPity],
+    codex: { ...state.codex },
+    codexClaimed: [...state.codexClaimed],
+    loadouts: state.loadouts.map((l) => (l ? { name: l.name, uids: { ...l.uids } } : null)),
+    autoSalvage: { ...state.autoSalvage },
     fragments: serializeDecimal(state.fragments),
     towers: {
       normal: { ...state.towers.normal },
@@ -499,6 +513,26 @@ export const MIGRATIONS: Record<number, Migration> = {
   },
   /** The Relic Vault took its own currency, Vault Sigils. Nobody has any yet. */
   21: (data) => ({ ...data, vaultSigils: 0 }),
+  /** v23: Gear Dust, upgrades, chest pity, Codex (seeded from the gear already owned), loadouts and auto-salvage. */
+  22: (data) => {
+    const codex: Record<string, number> = {};
+    const owned = [...(Array.isArray(data.inventory) ? data.inventory : []), ...(isObj(data.equipped) ? Object.values(data.equipped) : [])];
+    for (const raw of owned) {
+      if (!isObj(raw) || typeof raw.baseId !== 'string' || typeof raw.rarity !== 'number') continue;
+      const base = getItemBase(raw.baseId);
+      if (!base || base.lootbox) continue;
+      codex[raw.baseId] = Math.max(codex[raw.baseId] ?? 0, raw.rarity);
+    }
+    return {
+      ...data,
+      gearDust: 0,
+      chestPity: CHEST_TIERS.map(() => 0),
+      codex,
+      codexClaimed: [],
+      loadouts: [null, null, null],
+      autoSalvage: { enabled: false, maxRarity: 1 },
+    };
+  },
 };
 
 /**
@@ -621,6 +655,36 @@ function decodeItem(raw: unknown, field: string): Item {
     secondaries: raw.secondaries.map((s, i) => decodeStat(s, `${field}.secondaries[${i}]`)),
     setId: base.setId,
     locked: bool(raw.locked, `${field}.locked`),
+    ...(raw.plus === undefined || raw.plus === 0 ? {} : { plus: int(raw.plus, `${field}.plus`, 0, 1000) }),
+    ...(raw.fresh === true ? { fresh: true } : {}),
+  };
+}
+
+function decodeGear(data: Record<string, unknown>, state: GameState): void {
+  state.gearDust = int(data.gearDust, 'gearDust', 0, Number.MAX_SAFE_INTEGER);
+  if (!Array.isArray(data.chestPity) || data.chestPity.length !== CHEST_TIERS.length) throw new SaveError('Invalid chestPity');
+  state.chestPity = data.chestPity.map((v, i) => int(v, `chestPity.${i}`, 0, 1_000_000));
+  if (!isObj(data.codex)) throw new SaveError('Invalid codex');
+  const codex: Record<string, number> = {};
+  for (const [id, rarity] of Object.entries(data.codex)) {
+    if (!getItemBase(id)) continue;
+    codex[id] = int(rarity, `codex.${id}`, 0, RARITIES.length - 1);
+  }
+  state.codex = codex;
+  if (!Array.isArray(data.codexClaimed)) throw new SaveError('Invalid codexClaimed');
+  state.codexClaimed = [...new Set(data.codexClaimed.map((v, i) => int(v, `codexClaimed.${i}`, 0, 100)))];
+  if (!Array.isArray(data.loadouts)) throw new SaveError('Invalid loadouts');
+  state.loadouts = Array.from({ length: 3 }, (_, i) => {
+    const raw = (data.loadouts as unknown[])[i];
+    if (!isObj(raw) || !isObj(raw.uids)) return null;
+    const uids: Partial<Record<Slot, number>> = {};
+    for (const slot of SLOTS) if (raw.uids[slot] !== undefined) uids[slot] = int(raw.uids[slot], `loadouts.${i}.${slot}`, 1);
+    return { name: typeof raw.name === 'string' ? raw.name.slice(0, 24) : `Loadout ${i + 1}`, uids };
+  });
+  const auto = isObj(data.autoSalvage) ? data.autoSalvage : {};
+  state.autoSalvage = {
+    enabled: auto.enabled === true,
+    maxRarity: typeof auto.maxRarity === 'number' && Number.isInteger(auto.maxRarity) ? Math.max(0, Math.min(3, auto.maxRarity)) : 1,
   };
 }
 
@@ -880,6 +944,7 @@ export function decodeSave(
   Object.assign(state, decodeRunFields(data, limits));
   state.realmCrystals = dec(data.realmCrystals, 'realmCrystals');
   state.vaultSigils = int(data.vaultSigils, 'vaultSigils', 0, 1_000_000_000);
+  decodeGear(data, state);
   state.fragments = dec(data.fragments, 'fragments');
   state.rebirths = int(data.rebirths, 'rebirths', 0, 1_000_000);
   state.keys = decodeKeys(data.keys);

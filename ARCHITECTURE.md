@@ -209,3 +209,13 @@ phones.
   paid back and so their art can serve as Guardian weapons.
 - **Equipment, relics, paths and rebirth** contribute to `BonusSources`, which
   `computeBonuses` and `computeModifiers` turn into `StatModifiers`.
+
+## Gear systems (save v23)
+
+Gear Dust, item upgrades (`Item.plus`, stats stored already upgraded), salvage, auto-salvage, chest pity, loadouts,
+the Codex and new-item marks (`Item.fresh`) are simulation state on `GameState`; rules live in
+`src/systems/equipment.ts` (`upgradeCost`, `applyUpgrade`, `salvageDust`, `bestUpgrades`, `codexBases`) and every
+number in `BALANCE.gear`. New items enter the pack only through `GameSimulation.addToPack`, which marks them new,
+records the Codex and counts stats. Chest rarity goes through `rollChestWithPity`. `openAllChests` opens every tier
+and emits a single `chestOpened` with `opened` per tier.
+

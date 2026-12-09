@@ -964,3 +964,55 @@
 .equip-best-arrow {
   font-size: 0.85em;
 }
+
+/* Painted chests (public/assets/ui/chests): closed and open images stacked; the reveal swaps them when the lid would fly. */
+.chest-art--painted {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.chest-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.chest-img--open {
+  opacity: 0;
+}
+
+.chest-card--ready .chest-art--painted .chest-img--closed {
+  animation: chest-breathe-img 2.2s ease-in-out infinite;
+}
+
+.chest-art--reveal.chest-art--painted .chest-img--closed {
+  animation: chest-img-out 0.2s ease-out var(--open-at) forwards;
+}
+
+.chest-art--reveal.chest-art--painted .chest-img--open {
+  animation: chest-img-in 0.2s ease-out var(--open-at) forwards;
+}
+
+@keyframes chest-breathe-img {
+  0%,
+  100% {
+    filter: none;
+  }
+  50% {
+    filter: brightness(1.15) drop-shadow(0 0 8px var(--chest));
+  }
+}
+
+@keyframes chest-img-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes chest-img-in {
+  to {
+    opacity: 1;
+  }
+}

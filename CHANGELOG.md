@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Gear systems
+
+- **Gear Dust, salvage and upgrades.** Salvage turns unwanted gear into Gear Dust (more for rarer gear), from the item card or in bulk next to Sell. Dust upgrades any worn or packed item up to +10; each +1 adds 8% of the item's original stats (+10 is 1.8×). The first +1 costs 2 Dust on a Common and 400 on a Divine, and each level after costs more. Salvaging an upgraded item gives back half the Dust spent on it. Dust resets with a Rebirth, like keys and gear.
+- **Auto-salvage.** An optional rule on the Gear tab: when a chest would not fit in the pack, the weakest unlocked gear up to the chosen rarity (Common to Epic) is salvaged to make room. Locked items and items saved in a loadout are never touched. A toast says what was salvaged.
+- **New marks.** Freshly found items carry a red NEW badge until you look at them; a New filter and a Clear new button appear while any are unseen.
+- **Chest pity.** Each chest tier guarantees a rarity after a run of bad luck, shown on its card with a meter: Rare from a Wooden Chest within 30, Epic from Bronze within 40, Legendary from Silver within 60, Mythic from Golden within 100 and Divine from Celestial within 150. The counters are kept through Rebirth. They are set at about three times the normal wait so they protect against bad luck without changing the pace: the balance playtest still has the first Realm Guardian fight at about 25 minutes (an earlier, tighter setting made it trivial).
+- **Loadouts.** Three slots save what you are wearing and put it back on in one tap. Bulk Sell, bulk Salvage and Auto-salvage leave loadout gear alone. Loadouts are cleared by Rebirth with the gear.
+- **Set tracker.** The set list shows each piece as Worn, Owned or Missing, the full-set bonus, and a Wear owned pieces button.
+- **Codex.** A third Equipment tab lists every item in the game (Vault pieces excluded) by slot, with the best rarity found; undiscovered items show as pale silhouettes. Discovering 25%, 50%, 75% and 100% each pays a free chest's worth of keys (Bronze, Silver, Golden, Celestial). The Codex is kept through Rebirth; older saves start it from the gear they already own. Chest reveals mark first-time finds with a New in Codex badge.
+- **Painted chest art hook.** The chests can use painted images: `public/assets/ui/chests/<tier>.webp` and `<tier>-open.webp`, switched on per tier in `manifest.json`. Tiers not listed keep the chests drawn in code.
+- Save version 23, with a migration from 22.
+
 ## Unreleased — Equipment screen redesign
 
 - Showcase card for the Guardian being played: framed portrait, title and name, a Gear power score, slots worn, sets complete, and a two-column list of every bonus the worn gear adds. The big paper-doll figure is gone, since gear no longer changes how a Guardian looks.

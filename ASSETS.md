@@ -69,4 +69,4 @@ Record every new asset here with its creator, source and licence before merging 
 
 ## Chest art
 
-`src/ui/chestArt.ts` draws the five chest tiers as SVG in code (original, no external source). Placeholder until painted chest art is made; the lid is a separate group so the reveal can open it.
+`src/ui/chestArt.ts` draws the five chest tiers as SVG in code (original, no external source). Placeholder until painted chest art is made; the lid is a separate group so the reveal can open it. Painted replacements go in `public/assets/ui/chests/` (closed `<tier>.webp` and open `<tier>-open.webp`) and are switched on per tier in `public/assets/ui/chests/manifest.json`; record their source and licence here when added.

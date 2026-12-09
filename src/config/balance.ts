@@ -98,6 +98,23 @@ export interface BalanceConfig {
   equipment: {
     inventoryCap: number;
   };
+  gear: {
+    /** Gear Dust from salvaging one item, by rarity index. */
+    salvageDust: number[];
+    /** Share of the Dust spent on upgrades that salvaging gives back. */
+    salvageRefund: number;
+    /** Highest upgrade level (+N). */
+    upgradeMax: number;
+    /** Each +1 adds this share of the item's original stats. */
+    upgradeStep: number;
+    /** Dust for the first +1, by rarity index; level n+1 costs (n+1) times this. */
+    upgradeCost: number[];
+    /** Per chest tier: a chest of at least `rarity` is guaranteed once `after` chests in a row missed it. */
+    pity: { rarity: number; after: number }[];
+    /** Codex milestones: discovering this share of the Codex grants one chest's worth of keys of `tier`. */
+    codexMilestones: { share: number; tier: number }[];
+    loadouts: number;
+  };
   keys: {
     /** Chance that a regular monster drops a key. */
     regularChance: number;
@@ -317,6 +334,28 @@ export const BALANCE: BalanceConfig = {
   },
   equipment: {
     inventoryCap: 150,
+  },
+  gear: {
+    salvageDust: [1, 3, 8, 20, 50, 120, 300, 0, 0, 0, 0],
+    salvageRefund: 0.5,
+    upgradeMax: 10,
+    upgradeStep: 0.08,
+    upgradeCost: [2, 5, 12, 30, 70, 160, 400, 0, 0, 0, 0],
+    pity: [
+      // About three times the usual wait for each tier's target: a bad-luck safety net, not a power boost.
+      { rarity: 2, after: 30 },
+      { rarity: 3, after: 40 },
+      { rarity: 4, after: 60 },
+      { rarity: 5, after: 100 },
+      { rarity: 6, after: 150 },
+    ],
+    codexMilestones: [
+      { share: 0.25, tier: 1 },
+      { share: 0.5, tier: 2 },
+      { share: 0.75, tier: 3 },
+      { share: 1, tier: 4 },
+    ],
+    loadouts: 3,
   },
   keys: {
     regularChance: 0.07,

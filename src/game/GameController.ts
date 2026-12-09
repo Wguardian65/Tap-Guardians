@@ -17,7 +17,7 @@ import type { TowerMode } from '../content/tower';
 import type { VaultSpinCount } from '../content/vaultCatalog';
 import type { StorageAdapter } from '../persistence/storage';
 import { GameSimulation, type ArcadeReward, type DailyClaim, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
-import { createInitialState, type Item, type Settings } from '../simulation/state';
+import { createInitialState, type AutoSalvage, type Item, type Settings } from '../simulation/state';
 import { bestUpgrades } from '../systems/equipment';
 
 export interface ControllerEvents {
@@ -362,6 +362,60 @@ export class GameController {
     const done = picks.filter((item) => this.sim.equipItem(item.uid));
     this.audio.play(done.length ? 'ui' : 'denied');
     return done;
+  }
+
+  salvageItem(uid: number): number | null {
+    const dust = this.sim.salvageItem(uid);
+    this.audio.play(dust === null ? 'denied' : 'coin');
+    return dust;
+  }
+
+  salvageUnlocked(maxRarity: number): { count: number; dust: number } {
+    const out = this.sim.salvageUnlocked(maxRarity);
+    this.audio.play(out.count > 0 ? 'coin' : 'denied');
+    return out;
+  }
+
+  upgradeItem(uid: number): boolean {
+    const ok = this.sim.upgradeItem(uid);
+    this.audio.play(ok ? 'discovery' : 'denied');
+    return ok;
+  }
+
+  setAutoSalvage(rule: AutoSalvage): void {
+    this.sim.setAutoSalvage(rule);
+  }
+
+  markSeen(uid?: number): void {
+    this.sim.markSeen(uid);
+  }
+
+  saveLoadout(index: number): boolean {
+    const ok = this.sim.saveLoadout(index);
+    this.audio.play(ok ? 'ui' : 'denied');
+    return ok;
+  }
+
+  equipLoadout(index: number): number {
+    const count = this.sim.equipLoadout(index);
+    this.audio.play('ui');
+    return count;
+  }
+
+  clearLoadout(index: number): void {
+    this.sim.clearLoadout(index);
+  }
+
+  equipSetPieces(setId: string): number {
+    const count = this.sim.equipSetPieces(setId);
+    this.audio.play(count ? 'ui' : 'denied');
+    return count;
+  }
+
+  claimCodexMilestone(index: number): boolean {
+    const ok = this.sim.claimCodexMilestone(index);
+    this.audio.play(ok ? 'discovery' : 'denied');
+    return ok;
   }
 
   updateSettings(patch: Partial<Settings>): void {
