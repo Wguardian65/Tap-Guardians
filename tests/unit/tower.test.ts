@@ -96,6 +96,9 @@ describe('tower floor layout', () => {
       expect(game.towerFloorHp(mode, TOWER_FLOORS).gt(game.towerFloorHp(mode, TOWER_FLOORS - 1))).toBe(true);
     }
     for (const f of [1, 30, 60, 99, 100]) expect(game.towerFloorHp('hard', f).gt(game.towerFloorHp('normal', f))).toBe(true);
+    for (const f of [1, 30, 60, 99, 100]) expect(game.towerFloorHp('mythic', f).gt(game.towerFloorHp('hard', f))).toBe(true);
+    // Mythic floor 1 is already tougher than Hard's halfway point, which is what opens it.
+    expect(game.towerFloorHp('mythic', 1).gt(game.towerFloorHp('hard', BALANCE.tower.mythicUnlockHardFloor))).toBe(true);
     expect(game.towerFloorHp('normal', 1).eq(monsterHp(game.towerFloorStage('normal', 1), game.cfg))).toBe(true);
   });
 });
@@ -270,6 +273,7 @@ describe('the hundredth floor', () => {
     it(`${mode}: is the finale, pays its bounty once, then ends the climb`, () => {
       const game = sim({ stage: 10, highestStage: 10 });
       game.state.towers.normal.best = mode === 'hard' ? TOWER_FLOORS : TOWER_FLOORS - 1;
+      if (mode === 'mythic') game.state.towers.hard.best = BALANCE.tower.mythicUnlockHardFloor;
       game.state.towers[mode].best = TOWER_FLOORS - 1;
       expect(game.startTower(mode)).toBe(true);
       const m = game.state.monster!;
@@ -334,6 +338,7 @@ describe('finale balance', () => {
   const SHEET = {
     normal: { hpMultiplier: 5, seconds: 120, phases: 3, castSeconds: [10, 15], abilities: 6, difficulty: 'Very Hard' },
     hard: { hpMultiplier: 12, seconds: 180, phases: 4, castSeconds: [7, 12], abilities: 8, difficulty: 'Extreme' },
+    mythic: { hpMultiplier: 18, seconds: 200, phases: 4, castSeconds: [6, 10], abilities: 8, difficulty: 'Mythic' },
   } as const;
 
   for (const mode of TOWER_MODES) {
@@ -361,5 +366,35 @@ describe('finale balance', () => {
   it('both finales keep exclusive rewards', () => {
     expect(TOWER_FINALES.normal.rewards.artifact?.baseId).toBe('thronebreaker-crown');
     expect(TOWER_FINALES.hard.rewards.cosmetics).toHaveLength(3);
+  });
+});
+
+describe('the Mythic Tower', () => {
+  it('opens once Hard floor 50 is cleared', () => {
+    const game = sim({ stage: 10, highestStage: 10 });
+    game.state.towers.normal.best = TOWER_FLOORS;
+    game.state.towers.hard.best = BALANCE.tower.mythicUnlockHardFloor - 1;
+    expect(game.towerLockReason('mythic')).toMatch(/Hard Tower/);
+    expect(game.startTower('mythic')).toBe(false);
+    game.state.towers.hard.best = BALANCE.tower.mythicUnlockHardFloor;
+    expect(game.towerLockReason('mythic')).toBeNull();
+    expect(game.startTower('mythic', 1)).toBe(true);
+    expect(game.state.tower).toMatchObject({ mode: 'mythic', floor: 1, startFloor: 1 });
+  });
+
+  it('remembers where a climb started, for the weekly race', () => {
+    const game = sim({ stage: 10, highestStage: 10 });
+    game.state.towers.normal.best = TOWER_FLOORS;
+    game.state.towers.hard.best = TOWER_FLOORS;
+    game.state.towers.mythic.best = 20;
+    expect(game.startTower('mythic', 15)).toBe(true);
+    expect(game.state.tower).toMatchObject({ floor: 15, startFloor: 15 });
+  });
+
+  it('first clears add a bigger permanent damage bonus than Hard', () => {
+    expect(BALANCE.tower.damagePerFloor.mythic).toBeGreaterThan(BALANCE.tower.damagePerFloor.hard);
+    const game = sim();
+    game.state.towers.mythic.best = 10;
+    expect(game.towerDamageBonus('mythic')).toBeCloseTo(10 * BALANCE.tower.damagePerFloor.mythic, 10);
   });
 });

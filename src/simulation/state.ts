@@ -249,6 +249,8 @@ export interface Stats {
 export interface ActiveTower {
   mode: TowerMode;
   floor: number;
+  /** Floor the climb began on. A Mythic climb from floor 1 counts for the weekly race. */
+  startFloor: number;
   /** Floors cleared for the first time during this climb. */
   newFloors: number;
   crystals: number;
@@ -360,7 +362,7 @@ export function createInitialState(now = Date.now()): GameState {
     quests: { daily: emptyQuestPeriod(), weekly: emptyQuestPeriod() },
     daily: emptyDailyLogin(),
     tower: null,
-    towers: { normal: emptyTowerRecord(), hard: emptyTowerRecord() },
+    towers: { normal: emptyTowerRecord(), hard: emptyTowerRecord(), mythic: emptyTowerRecord() },
     lastTower: null,
     titles: [],
     cosmetics: { owned: [DEFAULT_SLASH_TRAIL], equippedTrail: DEFAULT_SLASH_TRAIL },

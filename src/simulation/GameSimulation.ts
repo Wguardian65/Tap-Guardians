@@ -299,7 +299,7 @@ export class GameSimulation {
       companions: s.companions,
       paths: s.paths,
       rebirths: s.rebirths,
-      towerFloors: { normal: s.towers.normal.best, hard: s.towers.hard.best },
+      towerFloors: { normal: s.towers.normal.best, hard: s.towers.hard.best, mythic: s.towers.mythic.best },
     }, this.cfg);
     const effects = activeEffects(s.abilities);
     const mods = computeModifiers(bonuses, effects);
@@ -1555,6 +1555,10 @@ export class GameSimulation {
     if (mode === 'hard') {
       return s.towers.normal.best >= TOWER_FLOORS ? null : `Clear floor ${TOWER_FLOORS} of the Normal Tower to open it.`;
     }
+    if (mode === 'mythic') {
+      const need = this.cfg.tower.mythicUnlockHardFloor;
+      return s.towers.hard.best >= need ? null : `Clear floor ${need} of the Hard Tower to open it.`;
+    }
     return s.highestStage >= this.cfg.tower.unlockStage ? null : `Reach stage ${this.cfg.tower.unlockStage} in your main run to open it.`;
   }
 
@@ -1573,7 +1577,7 @@ export class GameSimulation {
     const s = this.state;
     const top = this.towerNextFloor(mode);
     const start = Math.max(1, Math.min(top, Math.floor(floor ?? top)));
-    s.tower = { mode, floor: start, newFloors: 0, crystals: 0, finished: false, cleared: false };
+    s.tower = { mode, floor: start, startFloor: start, newFloors: 0, crystals: 0, finished: false, cleared: false };
     s.towers[mode].attempts++;
     this.restartRun();
     this.events.emit('towerStarted', { mode, floor: start });

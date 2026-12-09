@@ -1,6 +1,6 @@
 import { REALMS } from './realms';
 
-export const TOWER_MODES = ['normal', 'hard'] as const;
+export const TOWER_MODES = ['normal', 'hard', 'mythic'] as const;
 export type TowerMode = (typeof TOWER_MODES)[number];
 
 export const TOWER_FLOORS = 100;
@@ -26,6 +26,12 @@ export const TOWER_MODE_DEFS: TowerModeDef[] = [
     id: 'hard',
     name: 'Hard Tower',
     summary: "The same climb at a far deadlier pace, with richer rewards. The hundredth floor holds Nhal'Zeroth.",
+  },
+  {
+    id: 'mythic',
+    name: 'Mythic Tower',
+    summary:
+      "The endgame climb, far beyond Hard, and the weekly Tower race: how high can you get in one climb from floor 1? The hundredth floor holds Nhal'Zeroth Unbound.",
   },
 ];
 
@@ -261,6 +267,37 @@ export const TOWER_FINALES: Record<TowerMode, TowerFinaleDef> = {
       lastStand: {
         name: 'The End of All Things', startsAt: 0.1, frequencyMultiplier: 1.5,
         description: 'Below 10% health, ability frequency increases by 50%.',
+      },
+      abilities: ETERNAL_ABILITIES,
+    },
+  },
+  mythic: {
+    mode: 'mythic',
+    name: "Nhal'Zeroth Unbound",
+    title: 'The Last Dawn',
+    lore: 'Defeat did not end it. It came back without the chains that held it, and the Tower bent around it.',
+    difficulty: 'Mythic',
+    monsterId: 'nhal-zeroth',
+    realmId: REALMS[5].id,
+    hpMultiplier: 18,
+    seconds: 200,
+    rewards: {
+      crystals: 15,
+      keys: 15,
+      artifact: null,
+      title: 'the-unbound-slayer',
+      cosmetics: [],
+    },
+    fight: {
+      phases: [
+        { name: 'Unchained', startsAt: 1, castSeconds: 10, description: 'Every ability from the first fall, cast sooner.' },
+        { name: 'The Tower Bends', startsAt: 0.75, castSeconds: 8.5, description: 'Seals and summoned shadows from the start of the phase.' },
+        { name: 'Starless', startsAt: 0.5, castSeconds: 7, description: 'Banishment and the temporal prison come faster.' },
+        { name: 'The Last Dawn', startsAt: 0.25, castSeconds: 6, description: 'Relentless casting, and Eternal Rebirth when it falls.' },
+      ],
+      lastStand: {
+        name: 'No Tomorrow', startsAt: 0.12, frequencyMultiplier: 1.75,
+        description: 'Below 12% health, ability frequency increases by 75%.',
       },
       abilities: ETERNAL_ABILITIES,
     },

@@ -39,8 +39,8 @@ export class TowerPanel {
   readonly el: El;
   private controller: GameController;
   private cards = new Map<TowerMode, ModeRefs>();
-  private selected: Record<TowerMode, number> = { normal: 1, hard: 1 };
-  private lastNext: Record<TowerMode, number> = { normal: 0, hard: 0 };
+  private selected: Record<TowerMode, number> = { normal: 1, hard: 1, mythic: 1 };
+  private lastNext: Record<TowerMode, number> = { normal: 0, hard: 0, mythic: 0 };
   private lastResult: El;
 
   constructor(controller: GameController) {
@@ -71,7 +71,7 @@ export class TowerPanel {
       rows.push(h('li', {}, [`Floors ${from}-${from + 5}: ${REALMS[i].name}. Five regulars, then ${getMonsterDef(REALMS[i].boss).name}.`]));
     }
     rows.push(h('li', {}, [`Floors ${TOWER_DISTINCT_FLOORS + 1}-${TOWER_FLOORS - 1}: the climb runs through the same enemies again, much stronger.`]));
-    rows.push(h('li', {}, [`Floor ${TOWER_FLOORS}: a special boss fight. ${TOWER_FINALES.normal.name} in Normal, ${TOWER_FINALES.hard.name} in Hard.`]));
+    rows.push(h('li', {}, [`Floor ${TOWER_FLOORS}: a special boss fight. ${TOWER_FINALES.normal.name} in Normal, ${TOWER_FINALES.hard.name} in Hard, ${TOWER_FINALES.mythic.name} in Mythic.`]));
     return h('ul', { class: 'rebirth-list', 'data-testid': 'tower-guide' }, rows);
   }
 
