@@ -2,7 +2,12 @@ import { defineConfig } from '@playwright/test';
 
 // A separate port and `e2e` build: only that build carries the read-only test hooks.
 const PORT = 4319;
-const gpuArgs = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+// GitHub's runners have no GPU. Emulated WebGL (SwiftShader) ran the game at about 3 frames a second there,
+// too slow to farm a few monsters inside a test, so CI draws with Canvas 2D instead (the game falls back to
+// it on its own). Locally the emulated WebGL path is kept, since it is the renderer phones use.
+const gpuArgs = process.env.CI
+  ? ['--disable-webgl', '--disable-gpu']
+  : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -38,32 +43,6 @@ export default defineConfig({
         deviceScaleFactor: process.env.CI ? 1 : 3,
         isMobile: true,
         hasTouch: true,
-      },
-    },
-    {
-      // TEMP experiment: same phone, but Chromium picks its own (software) graphics path.
-      name: 'mobile-default-gl',
-      testMatch: /game\.spec\.ts$/,
-      use: {
-        browserName: 'chromium',
-        viewport: { width: 390, height: 844 },
-        deviceScaleFactor: 1,
-        isMobile: true,
-        hasTouch: true,
-        launchOptions: { args: [] },
-      },
-    },
-    {
-      // TEMP experiment: same phone, drawn with Canvas 2D instead of WebGL.
-      name: 'mobile-no-webgl',
-      testMatch: /game\.spec\.ts$/,
-      use: {
-        browserName: 'chromium',
-        viewport: { width: 390, height: 844 },
-        deviceScaleFactor: 1,
-        isMobile: true,
-        hasTouch: true,
-        launchOptions: { args: ['--disable-webgl', '--disable-gpu'] },
       },
     },
     {

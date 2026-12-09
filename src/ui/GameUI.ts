@@ -246,7 +246,8 @@ export class GameUI implements UiBridge {
     el.classList.add('pulse');
   }
 
-  toast(message: string, tone: 'info' | 'warn' | 'good' = 'info'): void {
+  /** A short message over the battlefield. `ms` keeps it up longer, for news the player must not miss. */
+  toast(message: string, tone: 'info' | 'warn' | 'good' = 'info', ms = TOAST_VISIBLE_MS): void {
     const list = this.refs.toasts;
     for (const old of Array.from(list.children)) {
       if (old.textContent === message) old.remove();
@@ -254,8 +255,8 @@ export class GameUI implements UiBridge {
     while (list.children.length >= MAX_TOASTS) list.firstElementChild?.remove();
     const t = h('div', { class: `toast toast--${tone}`, role: 'status' }, [message]);
     list.append(t);
-    window.setTimeout(() => t.classList.add('toast--out'), TOAST_VISIBLE_MS);
-    window.setTimeout(() => t.remove(), TOAST_VISIBLE_MS + 400);
+    window.setTimeout(() => t.classList.add('toast--out'), ms);
+    window.setTimeout(() => t.remove(), ms + 400);
   }
 
   private notifyLayout(): void {
