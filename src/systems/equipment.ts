@@ -166,6 +166,38 @@ export function codexBases(): ItemBase[] {
   return ITEM_BASES.filter((b) => !b.lootbox);
 }
 
+/** Rarities the Codex tracks for a normal drop: every rarity chests can roll (Common to Divine). */
+export const CODEX_RARITIES = RARITIES.map((r, i) => ({ r, i })).filter(({ r }) => r.weight > 0).map(({ i }) => i);
+
+/** Codex entries one base offers: a special-reward item counts once, a normal drop once per rarity. */
+export function codexSlotsFor(base: ItemBase): number {
+  return base.reward ? 1 : CODEX_RARITIES.length;
+}
+
+/** Entries found for one base from its Codex mask (bit n = rarity n found). */
+export function codexFoundFor(base: ItemBase, mask: number | undefined): number {
+  if (!mask) return 0;
+  if (base.reward) return 1;
+  return CODEX_RARITIES.filter((r) => mask & (1 << r)).length;
+}
+
+/** Highest rarity in a Codex mask, or -1. */
+export function codexBest(mask: number | undefined): number {
+  if (!mask) return -1;
+  return 31 - Math.clz32(mask);
+}
+
+/** Codex totals: entries found and entries in the game. */
+export function codexProgress(codex: Record<string, number>): { found: number; total: number } {
+  let found = 0;
+  let total = 0;
+  for (const base of codexBases()) {
+    total += codexSlotsFor(base);
+    found += codexFoundFor(base, codex[base.id]);
+  }
+  return { found, total };
+}
+
 /** Codex milestones reached (by index) for `found` discovered entries out of `total`. */
 export function codexMilestonesReached(found: number, total: number, cfg: BalanceConfig = BALANCE): number[] {
   return cfg.gear.codexMilestones.map((m, i) => ({ m, i })).filter(({ m }) => found >= Math.ceil(m.share * total)).map(({ i }) => i);

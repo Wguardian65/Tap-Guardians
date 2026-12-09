@@ -493,7 +493,7 @@
 
 .codex-milestones {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.35em;
 }
 
@@ -609,4 +609,102 @@
   .item-sheet--upgraded .item-upgrade {
     animation: none;
   }
+}
+
+/* ---------------------------------------------------------------- Rebirth: push further */
+
+.rebirth-push {
+  display: grid;
+  gap: 0.45em;
+  margin: 0.4em 0 0.6em;
+  padding: 0.65em 0.75em;
+  border-radius: 0.8em;
+  background: linear-gradient(180deg, rgba(255, 210, 90, 0.14), rgba(255, 210, 90, 0.05));
+  box-shadow: inset 0 0 0 1px rgba(255, 210, 90, 0.4);
+}
+
+.rebirth-push-head {
+  margin: 0;
+  font-weight: 800;
+  color: var(--trim-hi);
+}
+
+.rebirth-push-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35em;
+}
+
+.rebirth-push-step {
+  display: grid;
+  justify-items: center;
+  gap: 0.1em;
+  padding: 0.35em 0.2em;
+  border-radius: 0.6em;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 0.78em;
+  color: var(--muted);
+}
+
+.rebirth-push-step b {
+  font-family: var(--font-num);
+  font-weight: 400;
+  font-size: 1.3em;
+  color: #fff3d0;
+}
+
+.rebirth-push-step--now {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.rebirth-push-tip {
+  margin: 0;
+  font-size: 0.76em;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- Toast with an action */
+
+.toast--action {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  pointer-events: auto;
+}
+
+.toast--action > span {
+  flex: 1;
+}
+
+.toast-action {
+  flex: none;
+  padding: 0.4em 0.8em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--btn-gold);
+  box-shadow: var(--btn-gold-edge);
+  color: #2a1600;
+  font: inherit;
+  font-size: 0.9em;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.codex-pips {
+  display: flex;
+  gap: 0.18em;
+  margin-top: 0.1em;
+}
+
+.codex-pips i {
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 1px;
+  rotate: 45deg;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.codex-pips i.on {
+  background: var(--rarity);
+  box-shadow: 0 0 4px var(--rarity);
 }

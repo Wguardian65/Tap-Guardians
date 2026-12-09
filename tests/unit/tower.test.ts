@@ -270,7 +270,7 @@ describe('ending a climb', () => {
 
 describe('the hundredth floor', () => {
   for (const mode of TOWER_MODES as readonly TowerMode[]) {
-    it(`${mode}: is the finale, pays its bounty once, then ends the climb`, () => {
+    it(`${mode}: is the finale and pays its bounty once; Normal and Hard end there, Mythic climbs on`, () => {
       const game = sim({ stage: 10, highestStage: 10 });
       game.state.towers.normal.best = mode === 'hard' ? TOWER_FLOORS : TOWER_FLOORS - 1;
       if (mode === 'mythic') game.state.towers.hard.best = BALANCE.tower.mythicUnlockHardFloor;
@@ -290,6 +290,21 @@ describe('the hundredth floor', () => {
       expect(game.state.towers[mode].best).toBe(TOWER_FLOORS);
       expect(game.state.towers[mode].clears).toBe(1);
 
+      if (mode === 'mythic') {
+        // The Mythic climb is endless: it carries on to floor 101 instead of ending.
+        for (let i = 0; i < 100 && game.state.tower?.floor === TOWER_FLOORS; i++) game.tick(0.05);
+        expect(game.state.tower?.floor).toBe(TOWER_FLOORS + 1);
+        expect(game.state.monster?.tower?.finale).toBe(false);
+        game.leaveTower();
+        expect(game.towerNextFloor(mode)).toBe(TOWER_FLOORS + 1);
+        const after = game.state.realmCrystals;
+        game.startTower(mode, TOWER_FLOORS);
+        expect(game.state.tower?.floor).toBe(TOWER_FLOORS);
+        killFloor(game);
+        expect(game.state.realmCrystals.eq(after)).toBe(true);
+        expect(game.state.towers[mode].clears).toBe(2);
+        return;
+      }
       for (let i = 0; i < 100 && game.state.tower; i++) game.tick(0.05);
       expect(game.state.tower).toBeNull();
       expect(game.state.lastTower?.reason).toBe('cleared');

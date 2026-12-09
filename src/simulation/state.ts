@@ -297,7 +297,7 @@ export interface GameState {
   gearDust: number;
   /** Per chest tier: chests opened in a row without reaching that tier's guaranteed rarity. Kept through Rebirth. */
   chestPity: number[];
-  /** Codex: item base id → highest rarity index ever found. Kept through Rebirth. */
+  /** Codex: item base id → bitmask of every rarity ever found (bit n = rarity n). Kept through Rebirth. */
   codex: Record<string, number>;
   /** Codex milestone indices already claimed. */
   codexClaimed: number[];

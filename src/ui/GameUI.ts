@@ -48,6 +48,7 @@ import { RARITIES } from '../content/equipment';
 import { rarityFx } from '../content/rarityFx';
 import { formatBonus, STAT_INFO } from '../content/stats';
 import { bestUpgrades, itemName } from '../systems/equipment';
+import { skillPointsForRebirth } from '../systems/progression';
 import { gearThumb } from './gearThumb';
 import { chestArt } from './chestArt';
 import type { Item } from '../simulation/state';
@@ -103,8 +104,12 @@ export class GameUI implements UiBridge {
   private bottom!: El;
   private layoutListeners: (() => void)[] = [];
   private refs: Record<string, El> = {};
-  /** Item bases found for the first time since the last chest reveal. */
+  /** Codex entries (item:rarity) found for the first time since the last chest reveal. */
   private newCodex = new Set<string>();
+  /** Skill-point total last announced by the Rebirth heads-up. */
+  private rebirthNudgeAt = 0;
+  /** When the last chest reminder was shown (ms), to keep them occasional. */
+  private chestNudgeAt = 0;
   private readonly cloudPanel: CloudPanel | null;
   /** Boss uid the missed-parry hint was last shown for. */
   private lastTellToast = -1;
@@ -323,13 +328,21 @@ export class GameUI implements UiBridge {
   }
 
   /** A short message over the battlefield. `ms` keeps it up longer, for news the player must not miss. */
-  toast(message: string, tone: 'info' | 'warn' | 'good' = 'info', ms = TOAST_VISIBLE_MS): void {
+  toast(message: string, tone: 'info' | 'warn' | 'good' = 'info', ms = TOAST_VISIBLE_MS, action?: { label: string; testid?: string; run: () => void }): void {
     const list = this.refs.toasts;
     for (const old of Array.from(list.children)) {
-      if (old.textContent === message) old.remove();
+      if (old.firstChild?.textContent === message || old.textContent === message) old.remove();
     }
     while (list.children.length >= MAX_TOASTS) list.firstElementChild?.remove();
-    const t = h('div', { class: `toast toast--${tone}`, role: 'status' }, [message]);
+    const button = action
+      ? h('button', { type: 'button', class: 'toast-action', ...(action.testid ? { 'data-testid': action.testid } : {}) }, [action.label])
+      : null;
+    const t = h('div', { class: `toast toast--${tone}${button ? ' toast--action' : ''}`, role: 'status' }, button ? [h('span', {}, [message]), button] : [message]);
+    button?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      t.remove();
+      action!.run();
+    });
     list.append(t);
     window.setTimeout(() => t.classList.add('toast--out'), ms);
     window.setTimeout(() => t.remove(), ms + 400);
@@ -787,8 +800,27 @@ export class GameUI implements UiBridge {
       `A head start: your next run begins on stage ${preview.startStage}${preview.startGold.gt(0) ? ` with ${this.fmt(preview.startGold)} gold` : ''}`,
     ];
     const list = (title: string, items: string[]) => [h('h3', {}, [title]), h('ul', { class: 'rebirth-list' }, items.map((i) => h('li', {}, [i])))];
+    // Skill points grow with every stage past the gate, so show what pushing further would pay.
+    const state = this.controller.sim.state;
+    const here = state.stage;
+    const steps = [0, 50, 100, 200].map((extra) => ({ stage: here + extra, points: skillPointsForRebirth(here + extra, state.rebirths) }));
+    const push = h('div', { class: 'rebirth-push', 'data-testid': 'rebirth-push' }, [
+      h('p', { class: 'rebirth-push-head' }, ['Push further for more points']),
+      h(
+        'div',
+        { class: 'rebirth-push-steps' },
+        steps.map((step, i) =>
+          h('div', { class: `rebirth-push-step${i === 0 ? ' rebirth-push-step--now' : ''}` }, [
+            h('span', {}, [i === 0 ? 'Now' : `Stage ${step.stage}`]),
+            h('b', {}, [`${step.points}`]),
+          ]),
+        ),
+      ),
+      h('p', { class: 'rebirth-push-tip' }, ['Tip: keep climbing while you still make progress, and Rebirth once you are stuck. Rebirthing the moment it unlocks is the slowest way to grow.']),
+    ]);
     r.rebirthBody.replaceChildren(
       h('p', {}, [`You are on stage ${this.controller.sim.state.stage}. A Rebirth starts a fresh run with permanent gains.`]),
+      push,
       ...list('You gain', gains),
       ...list('You reset', reset),
       ...list('You keep', kept),
@@ -889,7 +921,7 @@ export class GameUI implements UiBridge {
     // The first item of each base seen for the first time in this opening gets a Codex badge.
     const firstOfNew = new Set<number>();
     for (const item of sorted) {
-      if (this.newCodex.delete(item.baseId)) firstOfNew.add(item.uid);
+      if (this.newCodex.delete(`${item.baseId}:${item.rarity}`)) firstOfNew.add(item.uid);
     }
     this.newCodex.clear();
     r.chestBest.replaceChildren(
@@ -942,6 +974,41 @@ export class GameUI implements UiBridge {
     r.chestClose.classList.toggle('chest-collect--quiet', !r.chestEquip.hidden || !r.chestAgain.hidden);
     r.chestModal.hidden = false;
     (r.chestEquip.hidden ? r.chestClose : r.chestEquip).focus();
+  }
+
+  /**
+   * Gear is a big part of a Guardian's power, and players who never open chests stall near stage 100. When a boss
+   * beats the player while chests are waiting, or keys pile up, offer a one-tap way to the Chests tab.
+   */
+  private maybeNudgeChests(reason: 'boss' | 'keys'): void {
+    const s = this.controller.sim.state;
+    if (s.tower) return;
+    const room = this.controller.sim.cfg.equipment.inventoryCap - s.inventory.length;
+    if (room <= 0) return;
+    let ready = 0;
+    let piled = false;
+    CHEST_TIERS.forEach((t, i) => {
+      const have = s.keys[i] ?? 0;
+      ready += Math.floor(have / t.keysRequired);
+      if (have >= t.keysRequired * 3) piled = true;
+    });
+    if (ready === 0 || (reason === 'keys' && !piled)) return;
+    const now = Date.now();
+    if (now - this.chestNudgeAt < 180_000) return;
+    this.chestNudgeAt = now;
+    const message =
+      reason === 'boss'
+        ? `${ready} chest${ready === 1 ? '' : 's'} ready to open. New gear could beat this boss.`
+        : `You have ${ready} chest${ready === 1 ? '' : 's'} waiting. Open them for gear.`;
+    this.toast(message, 'warn', 6000, {
+      label: 'Open chests',
+      testid: 'chest-nudge',
+      run: () => {
+        this.equipmentScreen.open();
+        this.equipmentPanel.showSection('chests');
+        this.equipmentPanel.update();
+      },
+    });
   }
 
   private closeWelcome(): void {
@@ -1136,12 +1203,27 @@ export class GameUI implements UiBridge {
       this.refs.tapHint.classList.add('tap-hint--gone');
       this.floatGold(gold);
     });
-    ev.on('codexFound', ({ baseId }) => this.newCodex.add(baseId));
+    ev.on('stageAdvanced', ({ newHighest }) => {
+      if (!newHighest) return;
+      const preview = this.controller.sim.rebirthPreview();
+      if (!preview.allowed) return;
+      const step = 10;
+      if (preview.skillPoints >= this.rebirthNudgeAt + step) {
+        this.rebirthNudgeAt = preview.skillPoints - (preview.skillPoints % step);
+        this.toast(`Rebirth would now give ${preview.skillPoints} skill points. Rebirth when you get stuck.`, 'info');
+      }
+    });
+    ev.on('rebirthed', () => {
+      this.rebirthNudgeAt = 0;
+    });
+    ev.on('codexFound', ({ baseId, rarity }) => this.newCodex.add(`${baseId}:${rarity}`));
     ev.on('autoSalvaged', ({ count, dust }) => this.toast(`Pack full: auto-salvaged ${count} item${count === 1 ? '' : 's'} for ${dust} Gear Dust.`, 'info'));
     ev.on('chestOpened', ({ tier, items, opened }) => this.openChestReveal(tier, items, opened));
     ev.on('keyFound', ({ tier }) => {
       if (tier >= 1) this.toast(`${CHEST_TIERS[tier].keyName} found. Open chests in the Gear tab.`, 'good');
+      this.maybeNudgeChests('keys');
     });
+    ev.on('bossFailed', () => this.maybeNudgeChests('boss'));
     ev.on('monsterSpawned', ({ monster }) => {
       const def = monster.special ? getSpecialDef(monster.special) : null;
       if (def) this.banner(def.name, 'A special monster appears. Defeat it before it flees.', 'special');
@@ -1576,7 +1658,7 @@ export class GameUI implements UiBridge {
     this.bumpOnGain(r.keys, keys);
     setText(r.keys, String(keys));
     setClass(r.trialPill, 'hidden', !tower);
-    if (tower) setText(r.trialPill, `${getTowerModeDef(tower.mode)?.name ?? 'Tower'} · floor ${tower.floor} of ${TOWER_FLOORS}`);
+    if (tower) setText(r.trialPill, `${getTowerModeDef(tower.mode)?.name ?? 'Tower'} · floor ${tower.floor}${tower.floor > TOWER_FLOORS ? ' · endless' : ` of ${TOWER_FLOORS}`}`);
 
     const boss = s.boss.active;
     setClass(r.timer, 'hidden', !boss);
@@ -1589,7 +1671,7 @@ export class GameUI implements UiBridge {
       r.timerFill.style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`;
       setText(r.timerText, `${s.boss.timeLeft.toFixed(1)}s`);
       setClass(r.timer, 'urgent', s.boss.timeLeft <= 10);
-      setText(r.progressLabel, tower ? `Floor ${tower.floor} of ${TOWER_FLOORS}` : '');
+      setText(r.progressLabel, tower ? (tower.floor > TOWER_FLOORS ? `Floor ${tower.floor} · endless` : `Floor ${tower.floor} of ${TOWER_FLOORS}`) : '');
     } else if (s.bossFailed) {
       const left = Math.max(0, BALANCE.stage.autoBossRetryKills - s.farmKillsSinceFail);
       setText(r.progressLabel, s.settings.autoBoss ? `Auto retry in ${left}` : 'Boss ready');

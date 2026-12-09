@@ -11,7 +11,7 @@ import { ensureGearHdImages } from '../../rendering/art/gearHd';
 import { gearThumb } from '../gearThumb';
 import { chestArt } from '../chestArt';
 import { BALANCE } from '../../config/balance';
-import { bestUpgrades, codexBases, codexMilestonesReached, isUpgrade, itemName, itemScore, salvageDust, sellValue, upgradeCost } from '../../systems/equipment';
+import { bestUpgrades, CODEX_RARITIES, codexBases, codexBest, codexFoundFor, codexMilestonesReached, codexProgress, isUpgrade, itemName, itemScore, salvageDust, sellValue, upgradeCost } from '../../systems/equipment';
 import type { Item, ItemStat } from '../../simulation/state';
 import { h, icon, setText, type El } from '../dom';
 import type { IconName } from '../icons';
@@ -962,23 +962,24 @@ export class EquipmentPanel {
     );
   }
 
-  /** The Codex: every item in the game, found ones in their best rarity, and milestone rewards. */
+  /** The Codex: every item in the game at every rarity, with milestone rewards. */
   private renderCodex(): void {
     const s = this.controller.sim.state;
     const bases = codexBases();
-    const found = bases.filter((b) => s.codex[b.id] !== undefined).length;
+    const { found, total } = codexProgress(s.codex);
+    const itemsKnown = bases.filter((b) => s.codex[b.id]).length;
     const key = `${JSON.stringify(s.codex)}|${s.codexClaimed.join(',')}`;
     if (key === this.codexKey) return;
     this.codexKey = key;
-    const reached = new Set(codexMilestonesReached(found, bases.length));
+    const reached = new Set(codexMilestonesReached(found, total));
     const claimable = BALANCE.gear.codexMilestones.filter((_, i) => reached.has(i) && !s.codexClaimed.includes(i)).length;
     this.sectionTabs.get('codex')?.classList.toggle('equip-tab--ready', claimable > 0);
     this.codexEl.replaceChildren(
       h('div', { class: 'codex-head' }, [
         h('div', { class: 'codex-progress' }, [
-          h('b', { 'data-testid': 'codex-count' }, [`${found} / ${bases.length}`]),
-          ' discovered',
-          h('i', { class: 'codex-meter' }, [h('i', { style: `width: ${(found / bases.length) * 100}%` })]),
+          h('b', { 'data-testid': 'codex-count' }, [`${found} / ${total}`]),
+          ` entries · ${itemsKnown} of ${bases.length} items seen`,
+          h('i', { class: 'codex-meter' }, [h('i', { style: `width: ${(found / total) * 100}%` })]),
         ]),
         h(
           'div',
@@ -996,7 +997,9 @@ export class EquipmentPanel {
             ]);
           }),
         ),
-        h('p', { class: 'codex-hint' }, ['Every item you ever find is recorded here, even after selling it or a Rebirth. Reach a milestone to earn a free chest.']),
+        h('p', { class: 'codex-hint' }, [
+          'Find every item in every rarity, from Common to Divine. Each new one counts, even after selling it or a Rebirth. Milestones pay a free chest.',
+        ]),
       ]),
       ...SLOT_ORDER.map((slot) =>
         h('div', { class: 'codex-group' }, [
@@ -1007,13 +1010,19 @@ export class EquipmentPanel {
             bases
               .filter((b) => b.slot === slot)
               .map((b) => {
-                const best = s.codex[b.id];
-                const known = best !== undefined;
+                const mask = s.codex[b.id] ?? 0;
+                const best = codexBest(mask);
+                const known = best >= 0;
                 const rarity = known ? RARITIES[best] : null;
+                const pips = b.reward
+                  ? []
+                  : CODEX_RARITIES.map((r) => h('i', { class: mask & (1 << r) ? 'on' : '', style: `--rarity: ${RARITIES[r].color}`, title: RARITIES[r].label }));
                 return h('div', { class: `codex-entry${known ? '' : ' codex-entry--unknown'}`, style: rarity ? `--rarity: ${rarity.color}` : '', 'data-testid': `codex-${b.id}` }, [
-                  gearThumb(b.id, b.slot, { className: 'gear-thumb gear-thumb--codex', rarityColor: rarity?.color, rarity: best ?? 0, eager: true }),
+                  gearThumb(b.id, b.slot, { className: 'gear-thumb gear-thumb--codex', rarityColor: rarity?.color, rarity: best >= 0 ? best : 0, eager: true }),
                   h('span', { class: 'codex-name' }, [known ? b.name : '???']),
-                  h('span', { class: 'codex-rarity' }, [known ? `Best: ${rarity!.label}` : b.reward ? 'Special reward' : 'Not found yet']),
+                  b.reward
+                    ? h('span', { class: 'codex-rarity' }, [known ? 'Special reward' : 'Special reward'])
+                    : h('span', { class: 'codex-pips', 'aria-label': `${codexFoundFor(b, mask)} of ${CODEX_RARITIES.length} rarities` }, pips),
                 ]);
               }),
           ),

@@ -14,7 +14,7 @@ import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
 import { getVaultPack, rollVaultRarity, type VaultSpinCount } from '../content/vaultCatalog';
 import { sanitizeVaultCosmetics } from '../persistence/saveFormat';
 import { activeSeason } from '../content/seasons';
-import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, type TowerBossAbility, type TowerMode } from '../content/tower';
+import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, towerTopFloor, type TowerBossAbility, type TowerMode } from '../content/tower';
 import { getMonsterDef } from '../content/monsters';
 import { realmForStage, realmIndexForStage } from '../content/realms';
 import type { RealmDef } from '../content/types';
@@ -51,7 +51,7 @@ import {
   skillPointsForRebirth,
   skillPointsSpent,
 } from '../systems/progression';
-import { applyUpgrade, codexBases, codexMilestonesReached, createItem, itemScore, rollChestRarity, rollKeyTier, salvageDust, sellValue, upgradeCost } from '../systems/equipment';
+import { applyUpgrade, codexMilestonesReached, codexProgress, createItem, itemScore, rollChestRarity, rollKeyTier, salvageDust, sellValue, upgradeCost } from '../systems/equipment';
 import { castInterval, createBossFight, phaseIndexFor, pickAbility } from './bossFight';
 import { CHEST_TIERS } from '../content/chests';
 import {
@@ -206,7 +206,7 @@ export interface SimEvents {
   /** The pack was full, so gear was salvaged automatically to make room. */
   autoSalvaged: { count: number; dust: number };
   /** A new Codex entry (first time this item was ever found). */
-  codexFound: { baseId: string };
+  codexFound: { baseId: string; rarity: number };
   crystalPurchased: { offerId: string; cost: number };
   /** Relic Vault pack opened; items were added to inventory. */
   vaultOpened: { spins: number; cost: number; drops: VaultDrop[] };
@@ -306,7 +306,8 @@ export class GameSimulation {
       companions: s.companions,
       paths: s.paths,
       rebirths: s.rebirths,
-      towerFloors: { normal: s.towers.normal.best, hard: s.towers.hard.best, mythic: s.towers.mythic.best },
+      // Endless Mythic floors past 100 pay crystals and keys, not more permanent damage.
+      towerFloors: { normal: s.towers.normal.best, hard: s.towers.hard.best, mythic: Math.min(TOWER_FLOORS, s.towers.mythic.best) },
     }, this.cfg);
     const effects = activeEffects(s.abilities);
     const mods = computeModifiers(bonuses, effects);
@@ -319,6 +320,13 @@ export class GameSimulation {
         .mul(this.cfg.companions.strikeSeconds)
         .mul(mods.companionMultiplier);
     }
+    // Every tap also lands a share of the companions' damage per second, so tapping keeps mattering all game.
+    let companionDpsTotal = ZERO;
+    for (const strike of Object.values(companionStrikeDamage)) companionDpsTotal = companionDpsTotal.add(strike);
+    companionDpsTotal = companionDpsTotal.mul(mods.attackSpeedMultiplier).div(this.cfg.companions.strikeSeconds);
+    // A flat share: tap-damage bonuses swing hard with buffs, so they scale the Guardian's own hit, not this part.
+    const tapShare = companionDpsTotal.mul(this.cfg.guardian.tapCompanionShare);
+    if (tapShare.gt(0)) guardian.tapDamage = guardian.tapDamage.add(tapShare).floor();
     this.derived = {
       guardianLevel: s.guardianLevel,
       bonuses,
@@ -1157,9 +1165,12 @@ export class GameSimulation {
     const s = this.state;
     item.fresh = true;
     s.inventory.push(item);
-    const known = s.codex[item.baseId];
-    if (known === undefined) this.events.emit('codexFound', { baseId: item.baseId });
-    if (known === undefined || item.rarity > known) s.codex[item.baseId] = item.rarity;
+    const mask = s.codex[item.baseId] ?? 0;
+    const bit = 1 << item.rarity;
+    if (!(mask & bit)) {
+      s.codex[item.baseId] = mask | bit;
+      this.events.emit('codexFound', { baseId: item.baseId, rarity: item.rarity });
+    }
     s.stats.itemsFound++;
     if (item.rarity >= 2) s.stats.rareFinds++;
     if (item.rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
@@ -1659,8 +1670,7 @@ export class GameSimulation {
     const s = this.state;
     const milestone = this.cfg.gear.codexMilestones[index];
     if (!milestone || s.codexClaimed.includes(index)) return false;
-    const total = codexBases().length;
-    const found = codexBases().filter((b) => s.codex[b.id] !== undefined).length;
+    const { found, total } = codexProgress(s.codex);
     if (!codexMilestonesReached(found, total, this.cfg).includes(index)) return false;
     const chest = CHEST_TIERS[milestone.tier];
     if (!chest) return false;
@@ -1778,7 +1788,7 @@ export class GameSimulation {
 
   /** The permanent all-damage bonus a mode currently grants. */
   towerDamageBonus(mode: TowerMode): number {
-    return this.state.towers[mode].best * this.cfg.tower.damagePerFloor[mode];
+    return Math.min(TOWER_FLOORS, this.state.towers[mode].best) * this.cfg.tower.damagePerFloor[mode];
   }
 
   /** Why a mode cannot be climbed yet, or null when it is open. */
@@ -1796,7 +1806,7 @@ export class GameSimulation {
 
   /** The next floor to attempt in a mode: one past the best floor cleared, or the finale again once it has fallen. */
   towerNextFloor(mode: TowerMode): number {
-    return Math.min(TOWER_FLOORS, this.state.towers[mode].best + 1);
+    return Math.min(towerTopFloor(mode), this.state.towers[mode].best + 1);
   }
 
   canStartTower(mode: TowerMode): boolean {
@@ -1892,7 +1902,8 @@ export class GameSimulation {
       this.invalidate();
     }
     if (info.finale) {
-      tower.finished = true;
+      // Normal and Hard end at their finale; the Mythic climb carries on into its endless floors.
+      if (info.mode !== 'mythic') tower.finished = true;
       if (record.clears === 0) crystals += this.payFinaleRewards(info.mode, info.floor);
       record.clears++;
     }
