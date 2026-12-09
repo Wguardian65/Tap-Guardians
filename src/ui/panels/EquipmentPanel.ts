@@ -3,16 +3,17 @@ import { RARITIES, SETS, SLOT_INFO, SLOTS, getItemBase, type Slot } from '../../
 import { getGearLook } from '../../content/gearLooks';
 import { DEFAULT_CHARACTER, getCharacter } from '../../content/characters';
 import { rarityFx } from '../../content/rarityFx';
-import { formatBonus, STAT_INFO } from '../../content/stats';
+import { formatBonus, STAT_INFO, type StatKey } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
-import { drawGuardianDoll, loadoutForGuardian } from '../../rendering/art/guardianArt';
+import { drawGuardianPortrait, loadoutForGuardian } from '../../rendering/art/guardianArt';
 import { ensureGearHdImages } from '../../rendering/art/gearHd';
 import { gearThumb } from '../gearThumb';
-import { ensureGuardianHdImage } from '../../rendering/art/guardianHd';
-import { itemName, itemScore, sellValue } from '../../systems/equipment';
+import { chestArt } from '../chestArt';
+import { bestUpgrades, isUpgrade, itemName, itemScore, sellValue } from '../../systems/equipment';
 import type { Item, ItemStat } from '../../simulation/state';
-import { h, setClass, setText, type El } from '../dom';
+import { h, icon, setText, type El } from '../dom';
+import type { IconName } from '../icons';
 
 type SortKey = 'newest' | 'rarity' | 'power';
 type Section = 'gear' | 'chests';
@@ -25,7 +26,41 @@ const SECTIONS: { id: Section; label: string }[] = [
 
 const SORTS: Record<SortKey, string> = { newest: 'Newest', rarity: 'Rarity', power: 'Power' };
 
-const PIN_ORDER: Slot[] = ['helmet', 'weapon', 'armor', 'aura', 'attackEffect'];
+const SLOT_ORDER: Slot[] = ['weapon', 'helmet', 'armor', 'aura', 'attackEffect'];
+const SHORT_SLOT: Record<Slot, string> = { weapon: 'Weapon', helmet: 'Helmet', armor: 'Armor', aura: 'Aura', attackEffect: 'Effect' };
+const FILTERS: { id: PackFilter; label: string; icon?: IconName }[] = [
+  { id: 'all', label: 'All' },
+  ...SLOT_ORDER.map((slot) => ({ id: slot as PackFilter, label: SHORT_SLOT[slot], icon: SLOT_INFO[slot].icon as IconName })),
+  { id: 'worn', label: 'Worn' },
+];
+
+/** A colour per stat, for the little gems beside stat lines. */
+const STAT_TINT: Partial<Record<StatKey, string>> = {
+  tapDamage: '#ff8a4a',
+  allDamage: '#ff5e5e',
+  critChance: '#ffd34a',
+  critDamage: '#ffb02e',
+  goldGain: '#f2c84b',
+  companionDamage: '#6fd2ff',
+  attackSpeed: '#7dffb0',
+  manaRegen: '#6aa8ff',
+  maxMana: '#8c7dff',
+  abilityPower: '#d58bff',
+  abilityDuration: '#ff9bf0',
+  offlineHours: '#b0c4de',
+  startStage: '#c9f07a',
+};
+
+function statGem(stat: StatKey): El {
+  return h('i', { class: 'stat-gem', style: `--gem: ${STAT_TINT[stat] ?? '#ffe39a'}`, 'aria-hidden': 'true' });
+}
+
+function statMap(item: Item | undefined): Map<StatKey, number> {
+  const out = new Map<StatKey, number>();
+  if (!item) return out;
+  for (const st of [item.primary, ...item.secondaries]) out.set(st.stat, (out.get(st.stat) ?? 0) + st.value);
+  return out;
+}
 
 function signed(stat: ItemStat['stat'], value: number): string {
   if (value === 0) return formatBonus(stat, 0);
@@ -36,121 +71,170 @@ function describeStat(stat: ItemStat): string {
   return `${formatBonus(stat.stat, stat.value)} ${STAT_INFO[stat.stat].label}`;
 }
 
-function hexAlpha(hex: string, alpha: number): string {
-  const raw = hex.replace('#', '');
-  const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw;
-  const n = Number.parseInt(full.slice(0, 6), 16);
-  if (!Number.isFinite(n)) return `rgba(128, 80, 192, ${alpha})`;
-  const r = (n >> 16) & 255;
-  const g = (n >> 8) & 255;
-  const b = n & 255;
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
 
 /**
- * Equipment screen: the Guardian being played, with slot pins around the figure, a selected-slot detail strip, and a
- * full collection of every owned piece. Gear is numbers only: it never changes how the Guardian looks.
+ * Equipment screen. A showcase card at the top holds the Guardian being played, the gear power of what they wear and
+ * every bonus that gear adds. Below it the five gear sockets sit in one row (a green arrow marks a slot with an upgrade
+ * waiting in the pack); tapping one shows the worn item and narrows the collection to that slot. The collection is a
+ * grid of item tiles; tapping a tile slides up an item card with per-stat comparisons and Equip, Sell and Lock. Gear is
+ * numbers only: it never changes how the Guardian looks. Chests are the second section.
  */
 export class EquipmentPanel {
   readonly el: El;
-  private doll: HTMLCanvasElement;
+  private portrait: HTMLCanvasElement;
   private dollCaption: El;
-  private pins: El;
-  private detail: El;
+  private heroTitle: El;
+  private heroStats: El;
+  private totals: El;
+  private slots: El;
+  private sheetLayer: El;
+  private sheet: El;
   private sets: El;
-  private filter: HTMLSelectElement;
+  private filters: El;
   private sort: HTMLSelectElement;
   private sellBelow: HTMLSelectElement;
   private inventoryHead: El;
   private inventory: El;
   private chests: El;
+  private keyStrip: El;
   private lastKey = '';
-  private dollKey = '';
-  private selectedSlot: Slot = 'weapon';
+  private portraitKey = '';
+  private filter: PackFilter = 'all';
+  /** The item whose card is open: a worn item or one in the pack. */
+  private selectedUid: number | null = null;
+  /** A slot that just had something equipped, for a one-off glow. */
+  private flashSlots = new Set<Slot>();
+  private bestBtn: HTMLButtonElement;
+  private chestHub: El;
   private sectionTabs = new Map<Section, HTMLButtonElement>();
   private sectionBodies = new Map<Section, El>();
   private setsFold: El;
   private setsSummary: El;
-  private dollWrap: El;
   private controller: GameController;
   private readonly openGuardians: () => void;
 
   constructor(controller: GameController, openGuardians: () => void) {
     this.controller = controller;
     this.openGuardians = openGuardians;
-    this.doll = h('canvas', { class: 'equip-doll', width: '320', height: '440', 'data-testid': 'equip-doll' }) as HTMLCanvasElement;
-    void Promise.all([ensureGuardianHdImage(), ensureGearHdImages()]).then(() => {
-      this.dollKey = '';
+    this.portrait = h('canvas', { class: 'equip-portrait', width: '240', height: '240', 'aria-hidden': 'true', 'data-testid': 'equip-doll' }) as HTMLCanvasElement;
+    void ensureGearHdImages().then(() => {
+      this.lastKey = '';
       this.update();
     });
-    this.dollCaption = h('p', { class: 'equip-doll-caption', 'data-testid': 'equip-doll-caption' }, ['Gear adds stats. It never changes the look.']);
-    const change = h('button', { type: 'button', class: 'mini-btn mini-btn--primary equip-change-guardian', 'data-action': 'guardians', 'data-testid': 'equip-change-guardian' }, ['Change Guardian']);
-    this.dollWrap = h('div', { class: 'equip-doll-wrap' }, [this.doll, this.dollCaption, change]);
-    this.pins = h('div', { class: 'equip-pins', 'data-testid': 'equip-pins', role: 'tablist', 'aria-label': 'Equipment slots' });
-    this.detail = h('div', { class: 'equip-detail', 'data-testid': 'equip-detail' });
-    this.sets = h('ul', { class: 'set-list' });
-    this.filter = h('select', { 'aria-label': 'Filter collection', 'data-testid': 'equip-filter' }, [
-      h('option', { value: 'all' }, ['All gear']),
-      h('option', { value: 'worn' }, ['Worn only']),
-      ...SLOTS.map((slot) => h('option', { value: slot }, [SLOT_INFO[slot].label])),
+    this.dollCaption = h('p', { class: 'equip-hero-name', 'data-testid': 'equip-doll-caption' });
+    this.heroTitle = h('p', { class: 'equip-hero-title' });
+    this.heroStats = h('div', { class: 'equip-hero-stats' });
+    this.totals = h('div', { class: 'equip-totals', 'data-testid': 'equip-totals' });
+    const change = h('button', { type: 'button', class: 'equip-change-guardian', 'data-action': 'guardians', 'data-testid': 'equip-change-guardian' }, [
+      icon('guardian', 'icon icon--xs'),
+      'Change Guardian',
     ]);
-    this.sort = h('select', { 'aria-label': 'Sort items', 'data-testid': 'equip-sort' }, (Object.keys(SORTS) as SortKey[]).map((k) => h('option', { value: k }, [SORTS[k]])));
-    this.sellBelow = h('select', { 'aria-label': 'Sell rarities up to', 'data-testid': 'sell-below' }, RARITIES.slice(0, 3).map((r, i) => h('option', { value: String(i) }, [`Up to ${r.label}`])));
+    this.bestBtn = h('button', { type: 'button', class: 'equip-best-btn', 'data-action': 'equip-best', 'data-testid': 'equip-best', hidden: '' }) as HTMLButtonElement;
+    const heroCard = h('div', { class: 'equip-hero' }, [
+      h('div', { class: 'equip-hero-top' }, [
+        h('div', { class: 'equip-hero-portrait' }, [h('span', { class: 'equip-hero-rays', 'aria-hidden': 'true' }), h('span', { class: 'equip-hero-ring' }, [this.portrait])]),
+        h('div', { class: 'equip-hero-main' }, [this.heroTitle, this.dollCaption, this.heroStats, h('div', { class: 'equip-hero-actions' }, [change, this.bestBtn])]),
+      ]),
+      this.totals,
+    ]);
+    this.slots = h('div', { class: 'equip-slots', 'data-testid': 'equip-pins', role: 'tablist', 'aria-label': 'Equipment slots' });
+    this.sheet = h('div', { class: 'item-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Item details', 'data-testid': 'equip-detail' });
+    this.sheetLayer = h('div', { class: 'item-sheet-layer', hidden: '' }, [
+      h('button', { type: 'button', class: 'item-sheet-backdrop', 'data-action': 'close-sheet', 'aria-label': 'Close item details', tabindex: '-1' }),
+      this.sheet,
+    ]);
+    this.sets = h('ul', { class: 'set-list' });
+    this.filters = h('div', { class: 'equip-filters', role: 'radiogroup', 'aria-label': 'Show', 'data-testid': 'equip-filter' });
+    this.sort = h('select', { class: 'equip-select', 'aria-label': 'Sort items', 'data-testid': 'equip-sort' }, (Object.keys(SORTS) as SortKey[]).map((k) => h('option', { value: k }, [`Sort: ${SORTS[k]}`])));
+    this.sellBelow = h('select', { class: 'equip-select', 'aria-label': 'Sell rarities up to', 'data-testid': 'sell-below' }, RARITIES.slice(0, 3).map((r, i) => h('option', { value: String(i) }, [`Up to ${r.label}`])));
     this.sellBelow.value = '1';
     this.inventoryHead = h('p', { class: 'inventory-head', 'data-testid': 'inventory-count' });
-    this.inventory = h('ul', { class: 'item-list', 'data-testid': 'inventory' });
+    this.inventory = h('div', { class: 'item-grid', 'data-testid': 'inventory' });
     this.chests = h('div', { class: 'chest-grid', 'data-testid': 'chests' });
+    this.keyStrip = h('div', { class: 'key-strip', 'aria-label': 'Your keys' });
+    this.chestHub = h('div', { class: 'chest-hub' });
     for (let i = 0; i < CHEST_TIERS.length; i++) {
       const t = CHEST_TIERS[i];
+      this.keyStrip.append(
+        h('span', { class: 'key-chip', style: `--chest: ${t.color}`, title: `${t.keyName}s` }, [
+          icon('key', 'icon key-chip-icon'),
+          h('b', { 'data-key-chip': String(i) }, ['0']),
+        ]),
+      );
+      const odds = t.rarityWeights.reduce((a, b) => a + b, 0);
+      const shares = t.rarityWeights.map((w, r) => ({ r, share: w / odds })).filter((x) => x.share > 0);
+      const pct = (share: number) => `${(share * 100).toFixed(share < 0.01 ? 1 : 0)}%`;
       this.chests.append(
         h('div', { class: 'chest-card', 'data-chest-card': String(i), 'data-testid': `chest-${t.id}`, style: `--chest: ${t.color}` }, [
-          h('div', { class: 'chest-head' }, [
-            h('span', { class: 'chest-icon', 'aria-hidden': 'true' }),
+          h('div', { class: 'chest-stage' }, [
+            h('span', { class: 'chest-pedestal', 'aria-hidden': 'true' }),
+            chestArt(t.id, 'chest-art chest-art--card'),
+            h('span', { class: 'chest-ready', 'data-chest-ready': String(i) }),
+          ]),
+          h('div', { class: 'chest-info' }, [
             h('div', { class: 'chest-title' }, [h('span', { class: 'chest-name' }, [t.name]), h('span', { class: 'chest-blurb' }, [t.blurb])]),
-          ]),
-          h('div', { class: 'chest-keys' }, [
-            h('span', { class: 'chest-key-count', 'data-chest-keys': String(i), 'data-testid': `chest-keys-${t.id}` }),
-            h('div', { class: 'chest-meter' }, [h('i', { 'data-chest-meter': String(i) })]),
-          ]),
-          h('div', { class: 'chest-odds', 'data-chest-odds': String(i) }),
-          h('div', { class: 'chest-actions' }, [
-            h('button', { type: 'button', class: 'mini-btn mini-btn--primary', 'data-chest-open': String(i), 'data-testid': `chest-open-${t.id}` }, ['Open']),
-            h('button', { type: 'button', class: 'mini-btn', 'data-chest-all': String(i), 'data-testid': `chest-open-all-${t.id}` }, ['Open all']),
+            h('div', { class: 'chest-keys' }, [
+              icon('key', 'icon chest-key-icon'),
+              h('span', { class: 'chest-key-label' }, [`${t.keyName}s`]),
+              h('span', { class: 'chest-key-count', 'data-chest-keys': String(i), 'data-testid': `chest-keys-${t.id}` }),
+              h('div', { class: 'chest-meter' }, [h('i', { 'data-chest-meter': String(i) })]),
+            ]),
+            h('div', { class: 'chest-odds', 'data-chest-odds': String(i) }, [
+              h(
+                'div',
+                { class: 'odds-bar', role: 'img', 'aria-label': shares.map((x) => `${RARITIES[x.r].label} ${pct(x.share)}`).join(', ') },
+                shares.map((x) => h('i', { style: `width: ${x.share * 100}%; --rarity: ${RARITIES[x.r].color}` })),
+              ),
+              h('details', { class: 'odds-fold' }, [
+                h('summary', {}, [
+                  'Drop rates',
+                  h('span', { class: 'odds-best', style: `--rarity: ${RARITIES[shares[shares.length - 1].r].color}` }, [
+                    `Up to ${RARITIES[shares[shares.length - 1].r].label}`,
+                  ]),
+                ]),
+                h(
+                  'div',
+                  { class: 'odds-legend' },
+                  shares.map((x) => h('span', { style: `--rarity: ${RARITIES[x.r].color}` }, [h('i'), `${RARITIES[x.r].label} `, h('b', {}, [pct(x.share)])])),
+                ),
+              ]),
+            ]),
+            h('div', { class: 'chest-actions' }, [
+              h('button', { type: 'button', class: 'chest-btn chest-btn--open', 'data-chest-open': String(i), 'data-testid': `chest-open-${t.id}` }, ['Open']),
+              h('button', { type: 'button', class: 'chest-btn chest-btn--all', 'data-chest-all': String(i), 'data-testid': `chest-open-all-${t.id}` }, ['Open all']),
+            ]),
           ]),
         ]),
       );
-    }
-    for (let i = 0; i < CHEST_TIERS.length; i++) {
-      const t = CHEST_TIERS[i];
-      const odds = t.rarityWeights.reduce((a, b) => a + b, 0);
-      const best = t.rarityWeights.map((w, r) => ({ w, r })).filter((x) => x.w > 0).pop();
-      const top = best ? `${RARITIES[best.r].label} ${((best.w / odds) * 100).toFixed(best.w / odds < 0.01 ? 1 : 0)}%` : '';
-      this.chests.querySelector(`[data-chest-odds="${i}"]`)!.textContent = `Rarest: ${top}`;
     }
 
     this.setsSummary = h('summary', { class: 'sets-summary' });
     this.setsFold = h('details', { class: 'sets-fold', 'data-testid': 'sets-fold' }, [this.setsSummary, this.sets]);
 
     const gear = h('section', { class: 'equip-section', 'data-equip-section': 'gear' }, [
-      h('div', { class: 'equip-dresser', 'data-testid': 'equip-dresser' }, [
-        h('div', { class: 'equip-hero-stage' }, [
-          this.dollWrap,
-          this.pins,
-        ]),
-        this.detail,
-        this.setsFold,
-      ]),
+      heroCard,
+      h('h3', { class: 'sub-head' }, ['Worn gear']),
+      this.slots,
+      this.setsFold,
       h('h3', { class: 'sub-head' }, ['Your collection']),
+      this.filters,
       h('div', { class: 'inventory-tools' }, [
-        this.filter,
         this.sort,
-        h('div', { class: 'sell-tool' }, [this.sellBelow, h('button', { type: 'button', class: 'text-btn', 'data-action': 'sell-bulk', 'data-testid': 'sell-bulk' }, ['Sell unlocked'])]),
+        h('div', { class: 'sell-tool' }, [
+          this.sellBelow,
+          h('button', { type: 'button', class: 'equip-sell-btn', 'data-action': 'sell-bulk', 'data-testid': 'sell-bulk' }, [icon('gold', 'icon icon--xs'), 'Sell unlocked']),
+        ]),
       ]),
       this.inventoryHead,
       this.inventory,
+      this.sheetLayer,
     ]);
     const chests = h('section', { class: 'equip-section', 'data-equip-section': 'chests' }, [
-      h('p', { class: 'panel-intro' }, ['Monsters drop keys, and bosses drop better ones. Spend keys to open a chest of that tier. Higher chests cost more keys and roll better gear.']),
+      h('div', { class: 'chest-intro' }, [
+        h('div', { class: 'chest-intro-head' }, [h('span', { class: 'chest-intro-label' }, ['Your keys']), this.keyStrip]),
+        this.chestHub,
+        h('p', {}, ['Monsters drop keys and bosses drop better ones. Higher chests need more keys and roll rarer gear.']),
+      ]),
       this.chests,
     ]);
     this.sectionBodies.set('gear', gear);
@@ -167,7 +251,9 @@ export class EquipmentPanel {
     this.showSection('gear');
 
     this.el.addEventListener('click', (e) => this.onClick(e));
-    this.filter.addEventListener('change', () => this.invalidate());
+    this.el.addEventListener('keydown', (e) => {
+      if ((e as KeyboardEvent).key === 'Escape' && this.selectedUid !== null) this.closeSheet();
+    });
     this.sort.addEventListener('change', () => this.invalidate());
     this.sellBelow.addEventListener('change', () => this.invalidate());
   }
@@ -176,12 +262,19 @@ export class EquipmentPanel {
     this.lastKey = '';
   }
 
+  private closeSheet(): void {
+    this.selectedUid = null;
+    this.invalidate();
+    this.update();
+  }
+
   showSection(section: Section): void {
     for (const [id, tab] of this.sectionTabs) {
       tab.setAttribute('aria-selected', String(id === section));
       tab.classList.toggle('equip-tab--active', id === section);
     }
     for (const [id, body] of this.sectionBodies) body.hidden = id !== section;
+    if (section !== 'gear') this.selectedUid = null;
   }
 
   headline(): string {
@@ -196,12 +289,32 @@ export class EquipmentPanel {
     const tab = target.closest<HTMLButtonElement>('button[data-equip-tab]');
     if (tab) {
       this.showSection(tab.dataset.equipTab as Section);
+      this.invalidate();
       this.update();
       return;
     }
-    const pin = target.closest<HTMLButtonElement>('button[data-equip-pin]');
-    if (pin) {
-      this.selectedSlot = pin.dataset.equipPin as Slot;
+    const slotBtn = target.closest<HTMLButtonElement>('button[data-equip-slot]');
+    if (slotBtn) {
+      const slot = slotBtn.dataset.equipSlot as Slot;
+      // A slot narrows the collection to that slot and opens the card of what is worn there.
+      const worn = this.controller.sim.state.equipped[slot];
+      if (this.filter === slot && !worn) this.filter = 'all';
+      else this.filter = slot;
+      this.selectedUid = worn?.uid ?? null;
+      this.invalidate();
+      this.update();
+      return;
+    }
+    const filterBtn = target.closest<HTMLButtonElement>('button[data-filter]');
+    if (filterBtn) {
+      this.filter = filterBtn.dataset.filter as PackFilter;
+      this.invalidate();
+      this.update();
+      return;
+    }
+    const tile = target.closest<HTMLElement>('[data-item-pick]');
+    if (tile) {
+      this.selectedUid = Number(tile.dataset.itemPick);
       this.invalidate();
       this.update();
       return;
@@ -221,6 +334,32 @@ export class EquipmentPanel {
       this.openGuardians();
       return;
     }
+    if (kind === 'close-sheet') {
+      this.closeSheet();
+      return;
+    }
+    if (kind === 'equip-best' || kind === 'open-everything') {
+      if (kind === 'equip-best') {
+        const done = this.controller.equipBestUpgrades();
+        this.flashSlots = new Set(done.map((item) => item.slot));
+        this.controller.events.emit('toast', {
+          message: done.length ? `Equipped ${done.length} upgrade${done.length === 1 ? '' : 's'}.` : 'You are already wearing your best gear.',
+          tone: done.length ? 'good' : 'info',
+        });
+      } else if (this.controller.openAllChests().length === 0) {
+        this.controller.events.emit('toast', { message: 'Not enough keys, or your pack is full.', tone: 'warn' });
+      }
+      this.invalidate();
+      this.update();
+      return;
+    }
+    if (kind === 'chest-gear') {
+      this.showSection('gear');
+      this.filter = 'all';
+      this.invalidate();
+      this.update();
+      return;
+    }
     if (kind === 'unequip' && action.dataset.slot) {
       this.controller.unequipSlot(action.dataset.slot as Slot);
       this.invalidate();
@@ -232,14 +371,19 @@ export class EquipmentPanel {
       });
     } else if (action.dataset.uid) {
       const uid = Number(action.dataset.uid);
-      if (kind === 'equip') {
-        const before = this.controller.sim.state.inventory.find((i) => i.uid === uid);
+      const item = this.controller.sim.state.inventory.find((i) => i.uid === uid);
+      if (kind === 'equip' && item) {
         this.controller.equipItem(uid);
-        if (before) this.selectedSlot = before.slot;
-        this.invalidate();
-      } else if (kind === 'sell') this.controller.sellItem(uid);
-      else if (kind === 'lock') this.controller.toggleLock(uid);
+        // Close the card and let the socket glow so the change is seen where it happened.
+        this.selectedUid = null;
+        this.flashSlots = new Set([item.slot]);
+        this.controller.events.emit('toast', { message: `Equipped ${itemName(item)}.`, tone: 'good' });
+      } else if (kind === 'sell') {
+        if (this.controller.sellItem(uid) && this.selectedUid === uid) this.selectedUid = null;
+      } else if (kind === 'lock') this.controller.toggleLock(uid);
+      this.invalidate();
     }
+    this.update();
   }
 
   update(): void {
@@ -254,7 +398,11 @@ export class EquipmentPanel {
       const have = s.keys[i] ?? 0;
       const openable = Math.min(Math.floor(have / t.keysRequired), room);
       const card = this.chests.querySelector<HTMLElement>(`[data-chest-card="${i}"]`)!;
-      setText(card.querySelector<HTMLElement>(`[data-chest-keys="${i}"]`)!, `${t.keyName}s ${have}/${t.keysRequired}`);
+      setText(card.querySelector<HTMLElement>(`[data-chest-keys="${i}"]`)!, `${have}/${t.keysRequired}`);
+      setText(this.keyStrip.querySelector<HTMLElement>(`[data-key-chip="${i}"]`)!, String(have));
+      const ready = Math.floor(have / t.keysRequired);
+      const readyEl = card.querySelector<HTMLElement>(`[data-chest-ready="${i}"]`)!;
+      setText(readyEl, ready > 0 && room <= 0 ? 'Pack full' : ready > 0 ? (ready > 1 ? `Ready ×${ready}` : 'Ready') : `${t.keysRequired - (have % t.keysRequired)} more`);
       card.querySelector<HTMLElement>(`[data-chest-meter="${i}"]`)!.style.width = `${Math.min(100, (have / t.keysRequired) * 100)}%`;
       card.classList.toggle('chest-card--ready', openable > 0);
       if (openable > 0) anyOpenable = true;
@@ -265,140 +413,348 @@ export class EquipmentPanel {
       setText(all, openable >= 2 ? `Open ${openable}` : 'Open all');
     }
     this.sectionTabs.get('chests')?.classList.toggle('equip-tab--ready', anyOpenable);
+    this.renderChestHub(room);
 
-    const filterValue = this.filter.value as PackFilter;
+    this.renderHero();
     const sortValue = this.sort.value as SortKey;
-    const sellBelow = this.sellBelow.value;
     const key = [
       s.inventory.map((i) => `${i.uid}${i.locked ? 'L' : ''}`).join(','),
-      SLOTS.map((slot) => s.equipped[slot]?.uid ?? '-').join(','),
-      filterValue,
+      SLOTS.map((slot) => `${s.equipped[slot]?.uid ?? '-'}${s.equipped[slot]?.locked ? 'L' : ''}`).join(','),
+      this.filter,
       sortValue,
-      sellBelow,
-      s.inventory.length,
-      this.selectedSlot,
+      this.sellBelow.value,
+      this.selectedUid ?? '-',
+      [...this.flashSlots].join('+') || '-',
+      notation,
     ].join('|');
-    this.renderDoll();
-    if (key !== this.lastKey) {
-      this.lastKey = key;
-      this.renderPins(s.equipped);
-      this.renderDetail(s.equipped, fmt);
-      this.renderSets(s.equipped);
-      this.renderInventory(s.inventory, s.equipped, filterValue, sortValue, fmt);
-    }
+    if (key === this.lastKey) return;
+    this.lastKey = key;
+    this.renderFilters(s.inventory, s.equipped);
+    this.renderTotals(s.equipped);
+    const upgrades = bestUpgrades(s.inventory, s.equipped).length;
+    this.bestBtn.hidden = upgrades === 0;
+    this.bestBtn.replaceChildren(h('span', { class: 'equip-best-arrow', 'aria-hidden': 'true' }, ['▲']), upgrades === 1 ? 'Equip 1 upgrade' : `Equip ${upgrades} upgrades`);
+    this.renderSlots(s.inventory, s.equipped);
+    this.flashSlots.clear();
+    this.renderSheet(s.inventory, s.equipped, fmt);
+    this.renderSets(s.equipped);
+    this.renderInventory(s.inventory, s.equipped, sortValue);
   }
 
-  private renderDoll(): void {
+  /** The big "open everything" button, or what the next chest needs; plus a warning when the pack is nearly full. */
+  private renderChestHub(room: number): void {
+    const s = this.controller.sim.state;
+    const cap = this.controller.sim.cfg.equipment.inventoryCap;
+    let ready = 0;
+    let next: { name: string; need: number } | null = null;
+    for (let i = 0; i < CHEST_TIERS.length; i++) {
+      const t = CHEST_TIERS[i];
+      const have = s.keys[i] ?? 0;
+      ready += Math.floor(have / t.keysRequired);
+      const need = t.keysRequired - (have % t.keysRequired);
+      if (Math.floor(have / t.keysRequired) === 0 && (!next || need < next.need)) next = { name: t.name, need };
+    }
+    const openable = Math.min(ready, Math.max(0, room));
+    const key = `${openable}|${ready}|${room}|${next?.name}|${next?.need}`;
+    if (this.chestHub.dataset.key === key) return;
+    this.chestHub.dataset.key = key;
+    const parts: (El | string)[] = [];
+    if (openable > 0) {
+      parts.push(
+        h('button', { type: 'button', class: 'chest-everything', 'data-action': 'open-everything', 'data-testid': 'chest-open-everything' }, [
+          `Open all ready chests`,
+          h('span', { class: 'chest-everything-count' }, [String(openable)]),
+        ]),
+      );
+    } else if (next && ready === 0) {
+      parts.push(h('p', { class: 'chest-next' }, [h('b', {}, [`${next.need} more key${next.need === 1 ? '' : 's'}`]), ` to open a ${next.name}. Keep battling!`]));
+    }
+    if (room <= 10) {
+      parts.push(
+        h('div', { class: 'chest-pack-warn', 'data-testid': 'chest-pack-warn' }, [
+          h('span', {}, [room <= 0 ? `Your pack is full (${cap}/${cap}). Sell gear to open chests.` : `Only ${room} pack slot${room === 1 ? '' : 's'} left.`]),
+          h('button', { type: 'button', class: 'mini-btn', 'data-action': 'chest-gear' }, ['Manage gear']),
+        ]),
+      );
+    }
+    this.chestHub.replaceChildren(...parts);
+    this.chestHub.hidden = parts.length === 0;
+  }
+
+  /** Portrait, title and name of the Guardian being played. */
+  private renderHero(): void {
     const def = getCharacter(this.controller.character) ?? getCharacter(DEFAULT_CHARACTER)!;
-    const loadout = loadoutForGuardian(def);
-    if (def.id === this.dollKey) return;
-    const ctx = this.doll.getContext('2d');
+    this.el.style.setProperty('--accent', `#${def.accent.toString(16).padStart(6, '0')}`);
+    if (this.portraitKey === def.id) return;
+    setText(this.dollCaption, def.name);
+    setText(this.heroTitle, def.title);
+    const ctx = this.portrait.getContext('2d');
     if (!ctx) return;
-    ctx.clearRect(0, 0, this.doll.width, this.doll.height);
-    const fx = rarityFx(loadout.fxRarity ?? 0);
-    const tint = `#${def.accent.toString(16).padStart(6, '0')}`;
-    const g = ctx.createRadialGradient(this.doll.width * 0.5, this.doll.height * 0.55, 24, this.doll.width * 0.5, this.doll.height * 0.5, this.doll.height * 0.48);
-    g.addColorStop(0, hexAlpha(tint, 0.22 + fx.glow * 0.28));
-    g.addColorStop(1, 'rgba(10, 6, 20, 0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, this.doll.width, this.doll.height);
-    const painted = drawGuardianDoll(ctx, this.doll.height, loadout);
-    this.dollKey = painted ? def.id : '';
-    for (const id of RARITIES.map((r) => `equip-doll-wrap--fx-${r.id}`)) {
-      setClass(this.dollWrap, id, false);
-    }
-    if ((loadout.fxRarity ?? 0) >= 4) {
-      setClass(this.dollWrap, `equip-doll-wrap--fx-${fx.id}`, true);
-      this.dollWrap.style.setProperty('--doll-fx', tint);
-      this.dollWrap.style.setProperty('--fx-glow', String(fx.glow));
-    } else {
-      this.dollWrap.style.removeProperty('--doll-fx');
-      this.dollWrap.style.removeProperty('--fx-glow');
-    }
-    setText(this.dollCaption, `${def.name}. Gear adds stats; it never changes the look.`);
+    this.portraitKey = drawGuardianPortrait(ctx, this.portrait.width, loadoutForGuardian(def)) ? def.id : '';
   }
 
-  private renderPins(equipped: Partial<Record<Slot, Item>>): void {
-    this.pins.replaceChildren(
-      ...PIN_ORDER.map((slot) => {
+  /** Gear power, slots filled and sets complete beside the portrait; every bonus the worn gear adds below it. */
+  private renderTotals(equipped: Partial<Record<Slot, Item>>): void {
+    const sum = new Map<StatKey, number>();
+    let power = 0;
+    let worn = 0;
+    for (const slot of SLOTS) {
+      const item = equipped[slot];
+      if (!item) continue;
+      worn++;
+      power += itemScore(item) * (1 + item.rarity * 0.25);
+      for (const [stat, value] of statMap(item)) sum.set(stat, (sum.get(stat) ?? 0) + value);
+    }
+    const combatSets = SETS.filter((set) => !set.vault);
+    const setsDone = combatSets.filter((set) => set.slots.every((slot) => equipped[slot]?.setId === set.id)).length;
+    this.heroStats.replaceChildren(
+      h('span', { class: 'equip-power' }, [h('small', {}, ['Gear power']), h('b', { 'data-testid': 'equip-power' }, [formatNumber(Math.round(power * 100))])]),
+      h('span', { class: 'equip-hero-fact' }, [h('b', {}, [`${worn}/5`]), ' worn']),
+      h('span', { class: 'equip-hero-fact' }, [h('b', {}, [`${setsDone}/${combatSets.length}`]), ' sets']),
+    );
+    if (sum.size === 0) {
+      this.totals.replaceChildren(h('p', { class: 'equip-totals-empty' }, ['No gear worn yet. Open chests for gear, then tap an item to equip it.']));
+      return;
+    }
+    this.totals.replaceChildren(
+      h(
+        'div',
+        { class: 'equip-totals-grid' },
+        [...sum.entries()].map(([stat, value]) =>
+          h('span', { class: 'equip-total' }, [statGem(stat), h('span', { class: 'equip-total-label' }, [STAT_INFO[stat].label]), h('b', {}, [formatBonus(stat, value)])]),
+        ),
+      ),
+    );
+  }
+
+  private renderFilters(inventory: Item[], equipped: Partial<Record<Slot, Item>>): void {
+    const worn = SLOTS.map((slot) => equipped[slot]).filter((item): item is Item => !!item);
+    const all = [...worn, ...inventory];
+    const count = (f: PackFilter): number => (f === 'all' ? all.length : f === 'worn' ? worn.length : all.filter((i) => i.slot === f).length);
+    this.filters.replaceChildren(
+      ...FILTERS.map((f) =>
+        h('button', { type: 'button', role: 'radio', class: 'equip-filter', 'aria-checked': String(f.id === this.filter), 'data-filter': f.id, 'data-testid': `equip-filter-${f.id}` }, [
+          f.icon ? icon(f.icon, 'icon icon--xs') : '',
+          f.label,
+          h('span', { class: 'equip-filter-count' }, [String(count(f.id))]),
+        ]),
+      ),
+    );
+  }
+
+  /** The five sockets in a row: the worn item's art in its rarity frame, or an empty socket with its slot symbol. */
+  private renderSlots(inventory: Item[], equipped: Partial<Record<Slot, Item>>): void {
+    this.slots.replaceChildren(
+      ...SLOT_ORDER.map((slot) => {
         const item = equipped[slot];
-        const displayId = item?.baseId;
         const rarity = item ? RARITIES[item.rarity] : null;
-        const selected = slot === this.selectedSlot;
-        const body = displayId
-          ? gearThumb(displayId, slot, {
-              className: 'gear-thumb gear-thumb--pin',
-              rarityColor: rarity?.color,
-              rarity: item?.rarity ?? 7,
-              eager: true,
-            })
-          : h('span', { class: 'equip-pin-empty', 'aria-hidden': 'true' }, [SLOT_INFO[slot].label.charAt(0)]);
+        const selected = this.filter === slot;
+        const upgrade = inventory.some((i) => i.slot === slot && isUpgrade(i, item));
+        const body = item
+          ? gearThumb(item.baseId, slot, { className: 'gear-thumb gear-thumb--slot', rarityColor: rarity?.color, rarity: item.rarity, eager: true })
+          : h('span', { class: 'equip-slot-empty', 'aria-hidden': 'true' }, [icon(SLOT_INFO[slot].icon as IconName, 'icon equip-slot-icon')]);
+        const cls = ['equip-slot', selected ? 'equip-slot--selected' : '', item ? '' : 'equip-slot--empty', this.flashSlots.has(slot) ? 'equip-slot--flash' : '']
+          .filter(Boolean)
+          .join(' ');
         return h(
           'button',
           {
             type: 'button',
-            class: `equip-pin equip-pin--${slot}${selected ? ' equip-pin--selected' : ''}${item ? '' : ' equip-pin--vacant'}`,
+            class: cls,
             role: 'tab',
             'aria-selected': String(selected),
-            'data-equip-pin': slot,
+            'aria-label': `${SLOT_INFO[slot].label}: ${item ? itemName(item) : 'empty'}${upgrade ? ', upgrade available' : ''}`,
+            'data-equip-slot': slot,
             'data-testid': `equip-pin-${slot}`,
-            style: rarity ? `--rarity: ${rarity.color}` : '',
-            title: SLOT_INFO[slot].label,
+            style: `--rarity: ${rarity?.color ?? '#6b5a88'}`,
           },
-          [body, h('span', { class: 'equip-pin-label' }, [SLOT_INFO[slot].label])],
+          [
+            h('span', { class: 'equip-slot-socket' }, [body]),
+            upgrade ? h('span', { class: 'equip-slot-up', title: 'Upgrade in your pack', 'data-testid': `equip-pin-up-${slot}` }, ['▲']) : '',
+            h('span', { class: 'equip-slot-label' }, [SHORT_SLOT[slot]]),
+            h('span', { class: 'equip-slot-rarity' }, [rarity?.label ?? 'Empty']),
+          ],
         );
       }),
     );
   }
 
-  private renderDetail(equipped: Partial<Record<Slot, Item>>, fmt: (v: Parameters<typeof formatNumber>[0]) => string): void {
-    const slot = this.selectedSlot;
-    const item = equipped[slot];
+  /** The item card: art, name, every stat with how it compares with what is worn, and the actions. */
+  private renderSheet(inventory: Item[], equipped: Partial<Record<Slot, Item>>, fmt: (v: Parameters<typeof formatNumber>[0]) => string): void {
+    const wornItem = SLOTS.map((slot) => equipped[slot]).find((i) => i?.uid === this.selectedUid);
+    const item = wornItem ?? inventory.find((i) => i.uid === this.selectedUid);
     if (!item) {
-      this.detail.replaceChildren(
-        h('div', { class: 'equip-detail-card equip-detail-card--empty', 'data-testid': 'equip-detail-empty' }, [
-          h('div', { class: 'equip-detail-head' }, [
-            h('span', { class: 'equip-detail-slot' }, [SLOT_INFO[slot].label]),
-            h('span', { class: 'equip-detail-state' }, ['Empty']),
+      this.selectedUid = null;
+      this.sheetLayer.hidden = true;
+      this.sheet.replaceChildren();
+      return;
+    }
+    const opening = this.sheetLayer.hidden;
+    this.sheetLayer.hidden = false;
+    const rarity = RARITIES[item.rarity];
+    const base = getItemBase(item.baseId);
+    const look = getGearLook(item.baseId);
+    const current = equipped[item.slot];
+    const isWorn = current?.uid === item.uid;
+    const mine = statMap(item);
+    const theirs = isWorn ? new Map<StatKey, number>() : statMap(current);
+    const fx = rarityFx(item.rarity);
+
+    const statRows = [...mine.entries()].map(([stat, value], index) => {
+      let delta: El | string = '';
+      if (!isWorn && current) {
+        const diff = value - (theirs.get(stat) ?? 0);
+        const tone = Math.abs(diff) < 1e-9 ? 'same' : diff > 0 ? 'up' : 'down';
+        delta = h('span', { class: `stat-delta stat-delta--${tone}` }, [tone === 'same' ? '=' : `${tone === 'up' ? '▲' : '▼'} ${signed(stat, diff)}`]);
+      }
+      return h('li', { class: `item-stat${index === 0 ? ' item-stat--main' : ''}` }, [
+        statGem(stat),
+        h('span', { class: 'item-stat-label' }, [STAT_INFO[stat].label]),
+        h('b', { class: 'item-stat-value' }, [formatBonus(stat, value)]),
+        delta,
+      ]);
+    });
+    const lost = isWorn ? [] : [...theirs.entries()].filter(([stat]) => !mine.has(stat));
+    for (const [stat, value] of lost) {
+      statRows.push(
+        h('li', { class: 'item-stat item-stat--lost' }, [
+          statGem(stat),
+          h('span', { class: 'item-stat-label' }, [STAT_INFO[stat].label]),
+          h('b', { class: 'item-stat-value' }, ['—']),
+          h('span', { class: 'stat-delta stat-delta--down' }, [`▼ ${signed(stat, -value)}`]),
+        ]),
+      );
+    }
+    const verdict = isWorn
+      ? h('p', { class: 'item-verdict item-verdict--worn' }, [`Worn as your ${SLOT_INFO[item.slot].label.toLowerCase()}`])
+      : !current
+        ? h('p', { class: 'item-verdict item-verdict--up' }, [`Fills your empty ${SLOT_INFO[item.slot].label.toLowerCase()} slot`])
+        : h('p', { class: `item-verdict ${isUpgrade(item, current) ? 'item-verdict--up' : 'item-verdict--down'}` }, [
+            isUpgrade(item, current) ? `Better than your ${itemName(current)}` : `Weaker than your ${itemName(current)}`,
+          ]);
+
+    this.sheet.className = `item-sheet item--${fx.className}${opening ? ' item-sheet--opening' : ''}`;
+    this.sheet.setAttribute('style', `--rarity: ${rarity.color}; --fx-glow: ${fx.glow}`);
+    this.sheet.dataset.testid = 'equip-detail';
+    this.sheet.replaceChildren(
+      h('div', { class: 'item-sheet-grip', 'aria-hidden': 'true' }),
+      h('div', { class: 'item-sheet-hero', 'data-testid': isWorn ? 'equip-detail-worn' : 'equip-detail-item' }, [
+        h('div', { class: 'item-sheet-art' }, [
+          h('span', { class: 'item-sheet-rays', 'aria-hidden': 'true' }),
+          gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--detail', rarityColor: rarity.color, rarity: item.rarity, eager: true }),
+        ]),
+        h('div', { class: 'item-sheet-title' }, [
+          h('span', { class: 'item-sheet-rarity' }, [rarity.label, ' ', h('span', { class: 'item-sheet-slot' }, [`· ${SLOT_INFO[item.slot].label}`])]),
+          h('p', { class: 'item-sheet-name' }, [itemName(item)]),
+          verdict,
+        ]),
+        h('button', { type: 'button', class: 'item-sheet-x', 'data-action': 'close-sheet', 'aria-label': 'Close' }, [icon('close', 'icon icon--xs')]),
+      ]),
+      h('ul', { class: 'item-stats' }, statRows),
+      look?.motif || base?.lore ? h('p', { class: 'item-sheet-lore' }, [look?.motif ?? base?.lore ?? '']) : '',
+      h('div', { class: 'item-sheet-actions' }, [
+        isWorn
+          ? h('button', { type: 'button', class: 'sheet-btn sheet-btn--dark', 'data-action': 'unequip', 'data-slot': item.slot, 'data-testid': `unequip-item-${item.uid}` }, ['Unequip'])
+          : h('button', { type: 'button', class: 'sheet-btn sheet-btn--gold', 'data-action': 'equip', 'data-uid': String(item.uid), 'data-testid': `equip-${item.uid}` }, [
+              current ? 'Equip (swap)' : 'Equip',
+            ]),
+        isWorn
+          ? ''
+          : h(
+              'button',
+              { type: 'button', class: 'sheet-btn sheet-btn--dark', 'data-action': 'sell', 'data-uid': String(item.uid), 'data-testid': `sell-${item.uid}`, ...(item.locked ? { disabled: '' } : {}) },
+              [icon('gold', 'icon icon--xs'), item.locked ? 'Locked' : fmt(sellValue(item))],
+            ),
+        isWorn
+          ? ''
+          : h('button', { type: 'button', class: `sheet-btn sheet-btn--icon${item.locked ? ' sheet-btn--on' : ''}`, 'data-action': 'lock', 'data-uid': String(item.uid), 'aria-pressed': String(item.locked), 'aria-label': item.locked ? 'Unlock' : 'Lock' }, [
+              icon('lock', 'icon icon--xs'),
+            ]),
+      ]),
+    );
+  }
+
+  /** The collection as a grid of tiles: art in a rarity frame, its main stat, and marks for worn, locked and upgrades. */
+  private renderInventory(inventory: Item[], equipped: Partial<Record<Slot, Item>>, sortValue: SortKey): void {
+    const cap = this.controller.sim.cfg.equipment.inventoryCap;
+    const wornItems = SLOTS.map((slot) => equipped[slot]).filter((item): item is Item => !!item);
+    const collection = [...wornItems, ...inventory];
+    const wornUids = new Set(wornItems.map((item) => item.uid));
+
+    let rows = collection.filter((item) => {
+      if (this.filter === 'all') return true;
+      if (this.filter === 'worn') return wornUids.has(item.uid);
+      return item.slot === this.filter;
+    });
+    rows = rows.filter((item, index, list) => list.findIndex((other) => other.uid === item.uid) === index);
+    rows.sort((a, b) => {
+      const aWorn = wornUids.has(a.uid) ? 1 : 0;
+      const bWorn = wornUids.has(b.uid) ? 1 : 0;
+      if (aWorn !== bWorn) return bWorn - aWorn;
+      if (sortValue === 'rarity') return b.rarity - a.rarity || itemScore(b) - itemScore(a);
+      if (sortValue === 'power') return itemScore(b) - itemScore(a);
+      return b.uid - a.uid;
+    });
+
+    this.inventoryHead.replaceChildren(
+      h('span', {}, [`${collection.length} owned`]),
+      h('span', { class: 'inventory-pack' }, [
+        `${inventory.length} of ${cap} pack slots`,
+        h('i', { class: 'inventory-meter' }, [h('i', { style: `width: ${Math.min(100, (inventory.length / cap) * 100)}%` })]),
+      ]),
+    );
+
+    if (rows.length === 0) {
+      this.inventory.replaceChildren(
+        h('div', { class: 'equip-empty' }, [
+          icon('key', 'icon equip-empty-icon'),
+          h('p', {}, [
+            collection.length === 0
+              ? 'Nothing owned yet. Monsters drop keys. Open chests to find gear that makes your Guardian stronger.'
+              : this.filter !== 'all' && this.filter !== 'worn'
+                ? `No ${SLOT_INFO[this.filter].label.toLowerCase()} found yet. Open chests to find one.`
+                : 'No items match this filter.',
           ]),
-          h('p', { class: 'equip-detail-copy' }, [`No ${SLOT_INFO[slot].label.toLowerCase()} worn. Equip one from your collection to add its stats.`]),
+          collection.length === 0 ? h('button', { type: 'button', class: 'sheet-btn sheet-btn--gold', 'data-equip-tab': 'chests' }, ['Go to Chests']) : '',
         ]),
       );
       return;
     }
 
-    const rarity = RARITIES[item.rarity];
-    const look = getGearLook(item.baseId);
-    const base = getItemBase(item.baseId);
-    this.detail.replaceChildren(
-      h('div', { class: 'equip-detail-card', style: `--rarity: ${rarity.color}`, 'data-testid': 'equip-detail-worn' }, [
-        gearThumb(item.baseId, slot, {
-          className: 'gear-thumb gear-thumb--detail',
-          rarityColor: rarity.color,
-          rarity: item.rarity,
-          eager: true,
-        }),
-        h('div', { class: 'equip-detail-main' }, [
-          h('div', { class: 'equip-detail-head' }, [
-            h('span', { class: 'equip-detail-slot' }, [SLOT_INFO[slot].label]),
-            h('span', { class: 'equip-detail-rarity' }, [rarity.label]),
-          ]),
-          h('p', { class: 'equip-detail-name' }, [itemName(item)]),
-          h('p', { class: 'equip-detail-stats' }, [
-            h('span', {}, [describeStat(item.primary)]),
-            ...item.secondaries.map((stat) => h('span', { class: 'item-secondary' }, [describeStat(stat)])),
-          ]),
-          h('p', { class: 'equip-detail-meta' }, [look?.motif ?? base?.lore ?? '', ` · Sells for ${fmt(sellValue(item))}`]),
-        ]),
-        h('button', {
-          type: 'button',
-          class: 'mini-btn',
-          'data-action': 'unequip',
-          'data-slot': slot,
-          'data-testid': `unequip-${slot}`,
-        }, ['Unequip']),
-      ]),
+    this.inventory.replaceChildren(
+      ...rows.slice(0, 200).map((item) => {
+        const rarity = RARITIES[item.rarity];
+        const fx = rarityFx(item.rarity);
+        const isWorn = wornUids.has(item.uid);
+        const better = !isWorn && isUpgrade(item, equipped[item.slot]);
+        const selected = item.uid === this.selectedUid;
+        return h(
+          'button',
+          {
+            type: 'button',
+            class: `item-tile item--${fx.className}${isWorn ? ' item-tile--worn' : ''}${selected ? ' item-tile--selected' : ''}${item.rarity >= 3 ? ' item-tile--shine' : ''}`,
+            style: `--rarity: ${rarity.color}; --fx-glow: ${fx.glow}`,
+            'data-item-pick': String(item.uid),
+            'data-testid': `item-${item.uid}`,
+            'aria-pressed': String(selected),
+            'aria-label': `${itemName(item)}, ${rarity.label} ${SLOT_INFO[item.slot].label}${isWorn ? ', worn' : ''}${better ? ', upgrade' : ''}`,
+          },
+          [
+            h('span', { class: 'item-tile-art' }, [
+              gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--tile', rarityColor: rarity.color, rarity: item.rarity, eager: true }),
+            ]),
+            h('span', { class: 'item-tile-stat' }, [formatBonus(item.primary.stat, item.primary.value)]),
+            h('span', { class: 'item-tile-pips', 'aria-hidden': 'true' }, item.secondaries.map(() => h('i'))),
+            isWorn ? h('span', { class: 'item-tile-badge item-tile-badge--worn' }, ['Worn']) : '',
+            better ? h('span', { class: 'item-tile-badge item-tile-badge--up', title: 'Better than what is worn' }, ['▲']) : '',
+            item.locked ? h('span', { class: 'item-tile-lock', 'aria-hidden': 'true' }, [icon('lock', 'icon icon--xs')]) : '',
+          ],
+        );
+      }),
     );
+    if (rows.length > 200) {
+      this.inventory.append(h('p', { class: 'empty-note' }, [`Showing the first 200 of ${rows.length} items. Sell or filter to see the rest.`]));
+    }
   }
 
   private renderSets(equipped: Partial<Record<Slot, Item>>): void {
@@ -419,103 +775,5 @@ export class EquipmentPanel {
         ]);
       }),
     );
-  }
-
-  private renderInventory(
-    inventory: Item[],
-    equipped: Partial<Record<Slot, Item>>,
-    filterValue: PackFilter,
-    sortValue: SortKey,
-    fmt: (v: Parameters<typeof formatNumber>[0]) => string,
-  ): void {
-    const cap = this.controller.sim.cfg.equipment.inventoryCap;
-    const wornItems = SLOTS.map((slot) => equipped[slot]).filter((item): item is Item => !!item);
-    const collection = [...wornItems, ...inventory];
-    const wornUids = new Set(wornItems.map((item) => item.uid));
-
-    let rows = collection.filter((item) => {
-      if (filterValue === 'all') return true;
-      if (filterValue === 'worn') return wornUids.has(item.uid);
-      return item.slot === filterValue;
-    });
-    rows = rows.filter((item, index, list) => list.findIndex((other) => other.uid === item.uid) === index);
-
-    rows.sort((a, b) => {
-      const aWorn = wornUids.has(a.uid) ? 1 : 0;
-      const bWorn = wornUids.has(b.uid) ? 1 : 0;
-      if (aWorn !== bWorn) return bWorn - aWorn;
-      if (sortValue === 'rarity') return b.rarity - a.rarity || b.level - a.level;
-      if (sortValue === 'power') return itemScore(b) - itemScore(a);
-      return b.uid - a.uid;
-    });
-
-    this.inventoryHead.textContent = `${collection.length} owned · ${inventory.length} of ${cap} pack slots used. Locked items are never sold.`;
-
-    if (rows.length === 0) {
-      this.inventory.replaceChildren(
-        h('li', { class: 'empty-note' }, [
-          collection.length === 0
-            ? 'Nothing owned yet. Collect keys from monsters and open chests to find equipment that makes the Guardian stronger.'
-            : 'No items match this filter.',
-        ]),
-      );
-      return;
-    }
-
-    this.inventory.replaceChildren(
-      ...rows.slice(0, 200).map((item) => {
-        const rarity = RARITIES[item.rarity];
-        const base = getItemBase(item.baseId);
-        const look = getGearLook(item.baseId);
-        const worn = wornUids.has(item.uid);
-        const currently = equipped[item.slot];
-        let compare = 'No item worn in this slot';
-        if (worn) compare = 'Currently worn on the Guardian';
-        else if (currently) {
-          if (currently.primary.stat === item.primary.stat) {
-            compare = `vs worn: ${signed(item.primary.stat, item.primary.value - currently.primary.value)} ${STAT_INFO[item.primary.stat].label}`;
-          } else {
-            compare = `Worn: ${describeStat(currently.primary)}`;
-          }
-        }
-        const fx = rarityFx(item.rarity);
-        const highlight = item.slot === this.selectedSlot;
-        return h('li', {
-          class: `item item--${fx.className}${worn ? ' item--worn' : ''}${highlight ? ' item--slot-focus' : ''}`,
-          style: `--rarity: ${rarity.color}; --fx-glow: ${fx.glow}`,
-          'data-testid': `item-${item.uid}`,
-        }, [
-          gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--inventory', rarityColor: rarity.color, rarity: item.rarity, eager: true }),
-          h('div', { class: 'item-main' }, [
-            h('div', { class: 'item-head' }, [
-              h('span', { class: 'item-name' }, [itemName(item)]),
-              h('span', { class: 'item-rarity' }, [rarity.label]),
-              worn ? h('span', { class: 'item-worn-badge' }, ['Worn']) : '',
-              item.locked ? h('span', { class: 'item-lock' }, ['Locked']) : '',
-            ]),
-            h('p', { class: 'item-lore' }, [look ? `${look.motif}. ${base?.lore ?? ''}` : (base?.lore ?? '')]),
-            h('p', { class: 'item-stats' }, [
-              h('span', {}, [describeStat(item.primary)]),
-              ...item.secondaries.map((stat) => h('span', { class: 'item-secondary' }, [describeStat(stat)])),
-            ]),
-            h('p', { class: 'item-compare' }, [compare]),
-          ]),
-          h('div', { class: 'item-actions' }, [
-            worn
-              ? h('button', { type: 'button', class: 'mini-btn', 'data-action': 'unequip', 'data-slot': item.slot, 'data-testid': `unequip-item-${item.uid}` }, ['Unequip'])
-              : h('button', { type: 'button', class: 'mini-btn mini-btn--primary', 'data-action': 'equip', 'data-uid': String(item.uid), 'data-testid': `equip-${item.uid}` }, ['Equip']),
-            worn
-              ? ''
-              : h('button', { type: 'button', class: 'mini-btn', 'data-action': 'sell', 'data-uid': String(item.uid), ...(item.locked ? { disabled: '' } : {}) }, [`Sell ${fmt(sellValue(item))}`]),
-            worn
-              ? ''
-              : h('button', { type: 'button', class: 'mini-btn', 'data-action': 'lock', 'data-uid': String(item.uid) }, [item.locked ? 'Unlock' : 'Lock']),
-          ]),
-        ]);
-      }),
-    );
-    if (rows.length > 200) {
-      this.inventory.append(h('li', { class: 'empty-note' }, [`Showing the first 200 of ${rows.length} items. Sell or filter to see the rest.`]));
-    }
   }
 }

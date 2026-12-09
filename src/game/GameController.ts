@@ -18,6 +18,7 @@ import type { VaultSpinCount } from '../content/vaultCatalog';
 import type { StorageAdapter } from '../persistence/storage';
 import { GameSimulation, type ArcadeReward, type DailyClaim, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
 import { createInitialState, type Item, type Settings } from '../simulation/state';
+import { bestUpgrades } from '../systems/equipment';
 
 export interface ControllerEvents {
   settingsChanged: { settings: Settings };
@@ -346,6 +347,21 @@ export class GameController {
     }
     this.audio.play(items.some((i) => i.rarity >= 4) ? 'discovery' : 'coin');
     return items;
+  }
+
+  /** Opens every chest the held keys allow, best tier first, as one reveal. */
+  openAllChests(): Item[] {
+    const items = this.sim.openAllChests();
+    this.audio.play(items.length === 0 ? 'denied' : items.some((i) => i.rarity >= 4) ? 'discovery' : 'coin');
+    return items;
+  }
+
+  /** Equips the best upgrade waiting in the pack for each slot. Returns the items equipped. */
+  equipBestUpgrades(): Item[] {
+    const picks = bestUpgrades(this.sim.state.inventory, this.sim.state.equipped);
+    const done = picks.filter((item) => this.sim.equipItem(item.uid));
+    this.audio.play(done.length ? 'ui' : 'denied');
+    return done;
   }
 
   updateSettings(patch: Partial<Settings>): void {

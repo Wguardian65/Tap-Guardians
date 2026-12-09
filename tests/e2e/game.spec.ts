@@ -518,6 +518,52 @@ test.describe('interface', () => {
     await expect(page.getByTestId('inventory-count')).toContainText('2 of');
   });
 
+  test('open all ready chests shows one reveal and can equip the upgrades', async ({ page }) => {
+    const seeded = createInitialState(Date.now());
+    seeded.keys = [6, 5, 0, 0, 0];
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
+    await openGame(page);
+    await page.locator('[data-tab="equipment"]').click();
+    await page.getByTestId('equip-tab-chests').click();
+    await page.getByTestId('chest-open-everything').click();
+    await expect(page.getByTestId('chest-result')).toHaveCount(3);
+    await expect(page.getByTestId('chest-modal')).toContainText('3 chests opened');
+    // Nothing is worn yet, so every new item is an upgrade for its slot.
+    await page.getByTestId('chest-equip-best').click();
+    await expect(page.getByTestId('chest-modal')).toBeHidden();
+    await page.getByTestId('equip-tab-gear').click();
+    await expect(page.getByTestId('equip-power')).not.toHaveText('0');
+  });
+
+  test('gear tiles open a details card where an item can be equipped', async ({ page }) => {
+    const seeded = createInitialState(Date.now());
+    seeded.keys = [6, 0, 0, 0, 0];
+    await page.addInitScript((raw) => {
+      if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+    }, encodeSave(seeded));
+    await openGame(page);
+    await page.locator('[data-tab="equipment"]').click();
+    await page.getByTestId('equip-tab-chests').click();
+    await page.getByTestId('chest-open-all-wooden').click();
+    await page.getByTestId('chest-close').click();
+    await page.getByTestId('equip-tab-gear').click();
+    await expect(page.getByTestId('equip-detail')).toBeHidden();
+    const tile = page.locator('[data-item-pick]').first();
+    const uid = await tile.getAttribute('data-item-pick');
+    await tile.click();
+    await expect(page.getByTestId('equip-detail-item')).toBeVisible();
+    await page.getByTestId(`equip-${uid}`).click();
+    // Equipping closes the card; the item now shows as worn and its card offers Unequip.
+    await expect(page.getByTestId('equip-detail')).toBeHidden();
+    await expect(page.getByTestId(`item-${uid}`)).toContainText('Worn');
+    await page.getByTestId(`item-${uid}`).click();
+    await expect(page.getByTestId('equip-detail-worn')).toBeVisible();
+    await page.getByTestId(`unequip-item-${uid}`).click();
+    await expect(page.getByTestId('equip-power')).toHaveText('0');
+  });
+
   test('the arcade spends energy and pays out for a mini-game', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));

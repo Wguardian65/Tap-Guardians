@@ -47,8 +47,9 @@ import { CHEST_TIERS } from '../content/chests';
 import { RARITIES } from '../content/equipment';
 import { rarityFx } from '../content/rarityFx';
 import { formatBonus, STAT_INFO } from '../content/stats';
-import { itemName } from '../systems/equipment';
+import { bestUpgrades, itemName } from '../systems/equipment';
 import { gearThumb } from './gearThumb';
+import { chestArt } from './chestArt';
 import type { Item } from '../simulation/state';
 import { TOWER_FLOORS, TOWER_FINALES, getTowerModeDef } from '../content/tower';
 import { getTitleDef } from '../content/titles';
@@ -837,57 +838,101 @@ export class GameUI implements UiBridge {
 
   private buildChestDialog(): void {
     const r = this.refs;
-    r.chestTitle = h('h2', { id: 'chest-title' }, ['Chest opened']);
+    r.chestTitle = h('h2', { id: 'chest-title', class: 'chest-reveal-title' }, ['Chest opened']);
+    r.chestStage = h('button', { type: 'button', class: 'chest-reveal-stage', 'aria-label': 'Skip the opening' });
+    r.chestBest = h('p', { class: 'chest-reveal-best' });
     r.chestBody = h('div', { class: 'chest-reveal', 'data-testid': 'chest-results' });
-    r.chestClose = h('button', { class: 'buy-btn buy-btn--ready', type: 'button', 'data-testid': 'chest-close' }, ['Collect']);
-    const dialog = h('div', { class: 'dialog dialog--chest', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'chest-title' }, [
-      h('div', { class: 'dialog-head' }, [r.chestTitle, h('span')]),
-      h('div', { class: 'dialog-body', 'data-scroll': '' }, [r.chestBody]),
-      h('div', { class: 'dialog-actions' }, [r.chestClose]),
+    r.chestClose = h('button', { class: 'chest-collect', type: 'button', 'data-testid': 'chest-close' }, ['Collect']);
+    r.chestEquip = h('button', { class: 'chest-collect chest-collect--equip', type: 'button', 'data-testid': 'chest-equip-best', hidden: '' });
+    r.chestAgain = h('button', { class: 'chest-collect chest-collect--again', type: 'button', 'data-testid': 'chest-open-again', hidden: '' });
+    r.chestDialog = h('div', { class: 'chest-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'chest-title' }, [
+      r.chestStage,
+      r.chestTitle,
+      r.chestBest,
+      h('div', { class: 'chest-reveal-scroll', 'data-scroll': '' }, [r.chestBody]),
+      h('div', { class: 'chest-reveal-actions' }, [r.chestEquip, r.chestAgain, r.chestClose]),
     ]);
-    r.chestModal = h('div', { class: 'modal', hidden: '', 'data-testid': 'chest-modal' }, [dialog]);
+    r.chestModal = h('div', { class: 'modal modal--chest', hidden: '', 'data-testid': 'chest-modal' }, [r.chestDialog]);
     r.chestClose.addEventListener('click', () => {
       r.chestModal.hidden = true;
       this.controller.audio.play('ui');
     });
+    r.chestEquip.addEventListener('click', () => {
+      const done = this.controller.equipBestUpgrades();
+      r.chestModal.hidden = true;
+      this.toast(done.length ? `Equipped ${done.length} upgrade${done.length === 1 ? '' : 's'}.` : 'You are already wearing your best gear.', done.length ? 'good' : 'info');
+    });
+    r.chestAgain.addEventListener('click', () => {
+      const tier = Number(r.chestAgain.dataset.tier);
+      const count = Number(r.chestAgain.dataset.count);
+      if (this.controller.openChest(tier, count).length === 0) r.chestModal.hidden = true;
+    });
+    // Tapping the chest skips straight to the loot.
+    r.chestStage.addEventListener('click', () => r.chestDialog.classList.add('chest-dialog--skip'));
   }
 
-  private openChestReveal(tier: number, items: Item[]): void {
+  private openChestReveal(tier: number, items: Item[], opened?: { tier: number; count: number }[]): void {
     const r = this.refs;
     const def = CHEST_TIERS[tier];
     if (!def) return;
-    setText(r.chestTitle, items.length === 1 ? def.name : `${items.length} ${def.name}s`);
-    const best = items.reduce((m, i) => Math.max(m, i.rarity), 0);
-    r.chestBody.style.setProperty('--chest', def.color);
-    r.chestBody.replaceChildren(
-      ...[...items]
-        .sort((a, b) => b.rarity - a.rarity)
-        .map((item, idx) => {
-          const fx = rarityFx(item.rarity);
-          return h(
-            'div',
-            {
-              class: `reveal-item reveal-item--${fx.className} ${item.rarity === best ? 'reveal-item--best' : ''}`,
-              'data-testid': 'chest-result',
-              style: `--rarity: ${RARITIES[item.rarity].color}; --fx-glow: ${fx.glow}; --delay: ${Math.min(idx, 12) * 70}ms`,
-            },
-            [
-              gearThumb(item.baseId, item.slot, {
-                className: 'gear-thumb gear-thumb--loot',
-                rarityColor: RARITIES[item.rarity].color,
-                rarity: item.rarity,
-              }),
-              h('div', { class: 'reveal-copy' }, [
-                h('span', { class: 'reveal-rarity' }, [RARITIES[item.rarity].label]),
-                h('span', { class: 'reveal-name' }, [itemName(item)]),
-                h('span', { class: 'reveal-stat' }, [`${formatBonus(item.primary.stat, item.primary.value)} ${STAT_INFO[item.primary.stat].label}`]),
-              ]),
-            ],
-          );
-        }),
+    const sorted = [...items].sort((a, b) => b.rarity - a.rarity || b.primary.value - a.primary.value);
+    const best = sorted[0];
+    const bestRarity = best ? RARITIES[best.rarity] : RARITIES[0];
+    const big = (best?.rarity ?? 0) >= 3;
+    const multi = (opened?.length ?? 0) > 1;
+    setText(r.chestTitle, multi ? `${items.length} chests opened` : items.length === 1 ? def.name : `${items.length} ${def.name}s`);
+    const state = this.controller.sim.state;
+    // Only the items that "Equip upgrades" would actually put on get the badge.
+    const upgradeUids = new Set(bestUpgrades(state.inventory, state.equipped).map((item) => item.uid));
+    r.chestBest.replaceChildren(
+      ...(best
+        ? [h('span', { class: 'chest-reveal-best-tag' }, [big ? `${bestRarity.label} find!` : 'Best find']), ` ${itemName(best)}`]
+        : []),
     );
+    r.chestDialog.className = `chest-dialog${big ? ' chest-dialog--big' : ''}`;
+    r.chestDialog.style.setProperty('--chest', def.color);
+    r.chestDialog.style.setProperty('--best', bestRarity.color);
+    r.chestStage.replaceChildren(
+      h('span', { class: 'chest-reveal-rays', 'aria-hidden': 'true' }),
+      h('span', { class: 'chest-reveal-burst', 'aria-hidden': 'true' }),
+      chestArt(def.id, 'chest-art chest-art--reveal'),
+      items.length > 1 ? h('span', { class: 'chest-reveal-count' }, [`×${items.length}`]) : '',
+    );
+    r.chestBody.replaceChildren(
+      ...sorted.map((item, idx) => {
+        const fx = rarityFx(item.rarity);
+        const rarity = RARITIES[item.rarity];
+        return h(
+          'div',
+          {
+            class: `reveal-item reveal-item--${fx.className}${idx === 0 ? ' reveal-item--best' : ''}${item.rarity >= 3 ? ' reveal-item--shine' : ''}`,
+            'data-testid': 'chest-result',
+            style: `--rarity: ${rarity.color}; --fx-glow: ${fx.glow}; --delay: ${Math.min(idx, 14) * 60}ms`,
+          },
+          [
+            idx === 0 && items.length > 1 ? h('span', { class: 'reveal-best-ribbon' }, ['Best']) : '',
+            upgradeUids.has(item.uid) ? h('span', { class: 'reveal-upgrade', 'data-testid': 'chest-result-upgrade' }, ['▲ Upgrade']) : '',
+            gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--loot', rarityColor: rarity.color, rarity: item.rarity, eager: true }),
+            h('span', { class: 'reveal-rarity' }, [rarity.label]),
+            h('span', { class: 'reveal-name' }, [itemName(item)]),
+            h('span', { class: 'reveal-stat' }, [`${formatBonus(item.primary.stat, item.primary.value)} ${STAT_INFO[item.primary.stat].label}`]),
+          ],
+        );
+      }),
+    );
+    // Actions: equip what beats the worn gear, open the same chest again, or just collect.
+    const upgrades = bestUpgrades(state.inventory, state.equipped).length;
+    r.chestEquip.hidden = upgrades === 0;
+    setText(r.chestEquip, upgrades === 1 ? 'Equip upgrade' : `Equip ${upgrades} upgrades`);
+    const room = this.controller.sim.cfg.equipment.inventoryCap - state.inventory.length;
+    const again = multi ? 0 : Math.min(Math.floor((state.keys[tier] ?? 0) / def.keysRequired), room, items.length);
+    r.chestAgain.hidden = again < 1;
+    r.chestAgain.dataset.tier = String(tier);
+    r.chestAgain.dataset.count = String(again);
+    setText(r.chestAgain, again > 1 ? `Open ${again} more` : 'Open another');
+    r.chestClose.classList.toggle('chest-collect--quiet', !r.chestEquip.hidden || !r.chestAgain.hidden);
     r.chestModal.hidden = false;
-    r.chestClose.focus();
+    (r.chestEquip.hidden ? r.chestClose : r.chestEquip).focus();
   }
 
   private closeWelcome(): void {
@@ -1082,7 +1127,7 @@ export class GameUI implements UiBridge {
       this.refs.tapHint.classList.add('tap-hint--gone');
       this.floatGold(gold);
     });
-    ev.on('chestOpened', ({ tier, items }) => this.openChestReveal(tier, items));
+    ev.on('chestOpened', ({ tier, items, opened }) => this.openChestReveal(tier, items, opened));
     ev.on('keyFound', ({ tier }) => {
       if (tier >= 1) this.toast(`${CHEST_TIERS[tier].keyName} found. Open chests in the Gear tab.`, 'good');
     });

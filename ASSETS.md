@@ -65,3 +65,8 @@ not tracked on the main branch so the app stays small to publish and download. T
   sound names.
 
 Record every new asset here with its creator, source and licence before merging it.
+
+
+## Chest art
+
+`src/ui/chestArt.ts` draws the five chest tiers as SVG in code (original, no external source). Placeholder until painted chest art is made; the lid is a separate group so the reveal can open it.
