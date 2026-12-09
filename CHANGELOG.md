@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.70.2] — 2026-12-09 — Trials menu opens again
+
+### Fixed
+
+- The **Trials** hub tile opened a screen that was never attached to the page, so the button looked
+  dead. The Trials overlay is mounted with the other menu screens again.
+
 ## [0.70.1] — 2026-12-09 — Realm Trials balance
 
 ### Changed

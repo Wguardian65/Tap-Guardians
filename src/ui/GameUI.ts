@@ -481,7 +481,7 @@ export class GameUI implements UiBridge {
       fold: () => r.hudFold,
     });
     this.offerStarter();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.trialsScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
