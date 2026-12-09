@@ -79,7 +79,7 @@ interface HubDef {
 
 const HUB_ITEMS: HubDef[] = [
   { id: 'journal', label: 'Journal', icon: 'journal', locked: null },
-  { id: 'daily', label: 'Daily reward', icon: 'treasure', locked: null },
+  { id: 'daily', label: 'Daily reward', icon: 'daily', locked: null },
   { id: 'arcade', label: 'Arcade', icon: 'arcade', locked: null },
   { id: 'shop', label: 'Shop', icon: 'shop', locked: null },
   { id: 'ranks', label: 'Leaderboard', icon: 'flag', locked: cloudEnv() ? null : 'Needs online accounts' },

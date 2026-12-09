@@ -2,6 +2,19 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.69.0] — 2026-12-09 — Painted interface art
+
+### Added
+
+- **Painted icons** for the tabs (Guardian, Companions, Equipment, Skills, Tower), the menu tiles
+  (Journal, Daily reward, Arcade, Shop, Leaderboard, Guilds), Settings, the currencies (gold, Realm
+  Crystals, keys, plus Vault Sigil, mana and skill point for later use) and the six abilities, replacing
+  the flat glyphs.
+- **A painted stage medallion** with laurels, **a painted health bar frame** with gem caps (and a winged
+  skull on top in boss fights), and **painted trim ornaments** at both ends of the bottom panel's gold line.
+- Art made by the owner with ChatGPT through Cursor on a green screen (`art-src/ui/incoming/`), cut by
+  `art-src/ui/build_ui.py`: grids are split into icons, the health bar into stretchable pieces.
+
 ## [0.68.0] — 2026-12-09 — Punchier battles and friendlier guidance
 
 ### Changed

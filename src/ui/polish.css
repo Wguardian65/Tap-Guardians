@@ -81,17 +81,6 @@
   }
 }
 
-.stage-badge::after {
-  /* A thin outer ring of light around the gold rim. */
-  content: '';
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 227, 154, 0.35);
-  box-shadow: 0 0 10px rgba(242, 182, 50, 0.25);
-  pointer-events: none;
-}
-
 /* ---------------------------------------------------------------- Bottom frame */
 
 .hud-bottom {
@@ -105,17 +94,22 @@
 }
 
 .hud-bottom::after {
-  /* A small gold gem at the centre of the trim. */
+  /* The painted ornament, once at each end of the trim: the centre is where the ability buttons sit. */
   content: '';
   position: absolute;
-  left: 50%;
-  top: -5px;
-  width: 9px;
-  height: 9px;
-  transform: translateX(-50%) rotate(45deg);
-  background: linear-gradient(135deg, #fff2c4, #e9b44c 55%, #8a5a12);
-  box-shadow: 0 0 6px rgba(242, 182, 50, 0.7);
+  left: 4px;
+  right: 4px;
+  top: -12px;
+  height: 24px;
+  background:
+    url('/assets/ui/panel-gem.webp') left center / auto 100% no-repeat,
+    url('/assets/ui/panel-gem.webp') right center / auto 100% no-repeat;
+  filter: drop-shadow(0 0 5px rgba(242, 182, 50, 0.5));
   pointer-events: none;
+}
+
+.combat-strip {
+  padding-top: 0.8em;
 }
 
 .hud-bottom--hidden::after {
@@ -632,4 +626,77 @@
   .buy-btn--nudge {
     animation: none;
   }
+}
+
+/* ---------------------------------------------------------------- Painted pieces: stage medallion and the monster's health bar */
+
+.stage-badge {
+  width: 4.1em;
+  height: 4.1em;
+  margin-bottom: 0.55em;
+  border: 0;
+  border-radius: 0;
+  background: url('/assets/ui/stage-badge.webp') center / contain no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+}
+
+.stage-badge .stage-label {
+  margin-top: -0.25em;
+}
+
+.stage-best {
+  bottom: -0.55em;
+}
+
+/* The painted frame hangs around the bar: gem caps at the ends, rails stretched between them, and a skull on top
+   for boss fights. Sizes are in shares of the bar's height (b), from the art: the frame is 2.6b tall, its window
+   starts 1.5b in from each end and is centred 0.573 of the way down. */
+.hp-bar {
+  --b: 1.3em;
+  position: relative;
+  height: var(--b);
+  margin: 0.55em 1.7em 0.75em;
+  overflow: visible;
+}
+
+.hp-bar::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--b) * -1.32);
+  right: calc(var(--b) * -1.32);
+  top: calc(var(--b) * 0.5 - var(--b) * 2.6 * 0.573);
+  height: calc(var(--b) * 2.6);
+  background:
+    url('/assets/ui/hp-cap-l.webp') left center / auto 100% no-repeat,
+    url('/assets/ui/hp-cap-r.webp') right center / auto 100% no-repeat,
+    url('/assets/ui/hp-mid.webp') center / calc(100% - var(--b) * 2.4) 100% no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hp-bar--boss::after {
+  background:
+    url('/assets/ui/hp-skull.webp') center top / auto 34% no-repeat,
+    url('/assets/ui/hp-cap-l.webp') left center / auto 100% no-repeat,
+    url('/assets/ui/hp-cap-r.webp') right center / auto 100% no-repeat,
+    url('/assets/ui/hp-mid.webp') center / calc(100% - var(--b) * 2.4) 100% no-repeat;
+}
+
+.hp-text {
+  position: relative;
+  z-index: 3;
+}
+
+/* Painted icons carry their own colour; locked ones are dimmed instead of recoloured. */
+.nav-btn--locked .nav-icon img,
+.hub-tile--locked .icon img {
+  filter: grayscale(0.9) brightness(0.7);
+}
+
+.ability-btn .ability-icon,
+.ability-card-icon {
+  width: 1.9em;
+  height: 1.9em;
 }
