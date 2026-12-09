@@ -216,8 +216,10 @@ export interface BalanceConfig {
   guardians: {
     /** The two starters the player did not pick join at this highest stage. */
     startersJoinStage: number;
-    /** Highest stage for the four stage unlocks, in roster order. */
-    unlockStages: [number, number, number, number];
+    /** Highest stage that unlocks each stage-earned Guardian, by Guardian id. */
+    stageUnlocks: Record<string, number>;
+    /** Rebirths that unlock each Rebirth-earned Guardian, by Guardian id. */
+    rebirthUnlocks: Record<string, number>;
     bossesForCantor: number;
     /** Realm Crystals back for a Vault Guardian already owned. */
     vaultDuplicateCrystals: number;
@@ -401,7 +403,16 @@ export const BALANCE: BalanceConfig = {
   },
   guardians: {
     startersJoinStage: 50,
-    unlockStages: [25, 75, 150, 300],
+    stageUnlocks: {
+      'dawnforged-knight': 25,
+      'duskwind-ranger': 40,
+      'moonwoven-warden': 75,
+      'ironfist-monk': 100,
+      'emberlord': 150,
+      'ashfang-rogue': 200,
+      'watch-captain': 300,
+    },
+    rebirthUnlocks: { 'ancient-champion': 1, 'tidecaller-lancer': 3 },
     bossesForCantor: 250,
     vaultDuplicateCrystals: 15,
     retiredLookCrystals: 36,

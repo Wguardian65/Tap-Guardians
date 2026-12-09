@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 107,
+    "y": 29,
+    "w": 297,
+    "h": 477
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 297,
+    "h": 477
+   },
+   "sourceSize": {
+    "w": 297,
+    "h": 477
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 562,
+    "y": 6,
+    "w": 411,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 411,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 411,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1083,
+    "y": 130,
+    "w": 393,
+    "h": 376
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 376
+   },
+   "sourceSize": {
+    "w": 393,
+    "h": 376
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 55,
+    "y": 609,
+    "w": 401,
+    "h": 409
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 401,
+    "h": 409
+   },
+   "sourceSize": {
+    "w": 401,
+    "h": 409
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 623,
+    "y": 547,
+    "w": 290,
+    "h": 471
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 290,
+    "h": 471
+   },
+   "sourceSize": {
+    "w": 290,
+    "h": 471
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-aurora-priestess.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

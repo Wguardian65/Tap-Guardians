@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 127,
+    "y": 6,
+    "w": 258,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 258,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 258,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 605,
+    "y": 80,
+    "w": 325,
+    "h": 426
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 325,
+    "h": 426
+   },
+   "sourceSize": {
+    "w": 325,
+    "h": 426
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1040,
+    "y": 73,
+    "w": 479,
+    "h": 433
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 479,
+    "h": 433
+   },
+   "sourceSize": {
+    "w": 479,
+    "h": 433
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 34,
+    "y": 587,
+    "w": 444,
+    "h": 431
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 444,
+    "h": 431
+   },
+   "sourceSize": {
+    "w": 444,
+    "h": 431
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 638,
+    "y": 521,
+    "w": 259,
+    "h": 497
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 259,
+    "h": 497
+   },
+   "sourceSize": {
+    "w": 259,
+    "h": 497
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-ironfist-monk.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

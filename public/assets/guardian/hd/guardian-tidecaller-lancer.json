@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 81,
+    "y": 28,
+    "w": 350,
+    "h": 478
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 350,
+    "h": 478
+   },
+   "sourceSize": {
+    "w": 350,
+    "h": 478
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 611,
+    "y": 122,
+    "w": 314,
+    "h": 384
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 314,
+    "h": 384
+   },
+   "sourceSize": {
+    "w": 314,
+    "h": 384
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1045,
+    "y": 200,
+    "w": 470,
+    "h": 306
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 470,
+    "h": 306
+   },
+   "sourceSize": {
+    "w": 470,
+    "h": 306
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 697,
+    "w": 500,
+    "h": 321
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 500,
+    "h": 321
+   },
+   "sourceSize": {
+    "w": 500,
+    "h": 321
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 642,
+    "y": 547,
+    "w": 252,
+    "h": 471
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 252,
+    "h": 471
+   },
+   "sourceSize": {
+    "w": 252,
+    "h": 471
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-tidecaller-lancer.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}
