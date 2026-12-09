@@ -41,6 +41,32 @@ export default defineConfig({
       },
     },
     {
+      // TEMP experiment: same phone, but Chromium picks its own (software) graphics path.
+      name: 'mobile-default-gl',
+      testMatch: /game\.spec\.ts$/,
+      use: {
+        browserName: 'chromium',
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 1,
+        isMobile: true,
+        hasTouch: true,
+        launchOptions: { args: [] },
+      },
+    },
+    {
+      // TEMP experiment: same phone, drawn with Canvas 2D instead of WebGL.
+      name: 'mobile-no-webgl',
+      testMatch: /game\.spec\.ts$/,
+      use: {
+        browserName: 'chromium',
+        viewport: { width: 390, height: 844 },
+        deviceScaleFactor: 1,
+        isMobile: true,
+        hasTouch: true,
+        launchOptions: { args: ['--disable-webgl', '--disable-gpu'] },
+      },
+    },
+    {
       // Desktop only checks what differs on a wide screen: the letterboxed shell and layout.
       // Gameplay, music and saving are the same code on both and run once, on the phone.
       name: 'desktop',

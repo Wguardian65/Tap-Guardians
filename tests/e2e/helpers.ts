@@ -110,6 +110,11 @@ export async function tapUntil(page: Page, done: (s: Snapshot) => boolean, timeo
           pointers: hooks.pointers(),
           released: hooks.releasedPointers(),
           frame: hooks.frame(),
+          renderer: hooks.renderer(),
+          canvas: (() => {
+            const c = document.querySelector('canvas');
+            return c ? `${c.width}x${c.height}` : 'none';
+          })(),
           faults: hooks.faults(),
           toasts: [...document.querySelectorAll('.toast')].map((t) => t.textContent),
           openModals: [...document.querySelectorAll('.modal:not([hidden]), .screen:not([hidden])')].map((m) => m.getAttribute('data-testid')),
