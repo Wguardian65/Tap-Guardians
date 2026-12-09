@@ -69,4 +69,4 @@ Record every new asset here with its creator, source and licence before merging 
 
 ## Chest art
 
-`src/ui/chestArt.ts` draws the five chest tiers as SVG in code (original, no external source). Placeholder until painted chest art is made; the lid is a separate group so the reveal can open it. Painted replacements go in `public/assets/ui/chests/` (closed `<tier>.webp` and open `<tier>-open.webp`) and are switched on per tier in `public/assets/ui/chests/manifest.json`; record their source and licence here when added.
+Painted chest sprites for all five tiers live in `public/assets/ui/chests/` as closed `<tier>.webp` and open `<tier>-open.webp` (wooden, bronze, silver, golden, celestial). They are original art made for Tap Guardians (Cursor image generation, then keyed and exported to 512×512 WebP with transparency). Enabled via `public/assets/ui/chests/manifest.json`. `src/ui/chestArt.ts` remains the fallback for any tier not listed in the manifest.
