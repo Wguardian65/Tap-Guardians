@@ -6,6 +6,7 @@ import { GEAR_HD_SIZE } from './gearHd';
 import { FLAT_AURA_IDS } from './gearArtMeta';
 import { PAINTED_ARMOR_BODIES } from './guardianArmorBodies';
 import { GUARDIAN_GRIPS, type Grip } from './guardianGrips';
+import { GUARDIAN_SKIN_BODIES } from './guardianSkinBodies';
 
 /** Minimal scene surface so unit tests never pull Phaser into Node. */
 type LoadScene = {
@@ -14,6 +15,13 @@ type LoadScene = {
 };
 
 export interface GuardianHdLoadout {
+  /**
+   * The Guardian's painted body (`guardian-<skin>.webp`). Set for every playable Guardian: gear then adds nothing
+   * to the picture, and `weapon` is only the signature weapon held by a body painted empty-handed.
+   */
+  skin?: string;
+  /** Rarity index whose glow, sparks and motes the Guardian shows. */
+  fxRarity?: number;
   weapon?: Item | null;
   helmet?: Item | null;
   aura?: Item | null;
@@ -97,23 +105,32 @@ const KIT_SET: Partial<Record<Exclude<GuardianKitId, 'plain'>, string>> = {
 };
 
 export function bodyFrame(body: GuardianBodyId): { x: number; y: number; w: number; h: number } {
-  return (BODY_FRAMES as Record<string, { x: number; y: number; w: number; h: number }>)[body] ?? PAINTED_ARMOR_BODIES[body] ?? BODY_FRAMES.plain;
+  return (
+    (BODY_FRAMES as Record<string, { x: number; y: number; w: number; h: number }>)[body] ??
+    PAINTED_ARMOR_BODIES[body] ??
+    GUARDIAN_SKIN_BODIES[body] ??
+    BODY_FRAMES.plain
+  );
 }
 
-/** Bodies preloaded at boot. Painted armor bodies load on demand (see `loadGuardianBody`). */
-const BODY_IDS: GuardianBaseBodyId[] = [
-  'plain',
-  'dawn',
-  'moon',
-  'ember',
-  'watch',
-  'ancient',
-  'dawn-unarmed',
-  'moon-unarmed',
-  'ember-unarmed',
-  'watch-unarmed',
-  'ancient-unarmed',
-];
+/** Full height of a standing figure in atlas pixels. */
+const FULL_FRAME_H = 500;
+
+/**
+ * Some sheets pack shorter than the frame so their widest attack pose still fits its cell. Those figures are drawn
+ * larger so every Guardian stands the same height on the battlefield.
+ */
+export function bodyDisplayScale(body: GuardianBodyId): number {
+  const frame = GUARDIAN_SKIN_BODIES[body];
+  if (!frame) return 1;
+  return Math.min(1.25, Math.max(1, (FULL_FRAME_H - 6) / frame.h));
+}
+
+/**
+ * Bodies preloaded at boot: only the plain fallback shown while a Guardian's own painting downloads. Every
+ * Guardian body loads on demand (see `loadGuardianBody` and `guardianHdImage`).
+ */
+const BODY_IDS: GuardianBaseBodyId[] = ['plain'];
 
 const dollImages = new Map<GuardianBodyId, HTMLImageElement>();
 const dollReady = new Set<GuardianBodyId>();
@@ -144,6 +161,7 @@ function withWeaponVariant(kit: Exclude<GuardianKitId, 'plain'>, loadout: Guardi
 }
 
 export function guardianBodyForLoadout(loadout: GuardianHdLoadout): GuardianBodyId {
+  if (loadout.skin) return loadout.paintedBodyPending ? 'plain' : loadout.skin;
   const armorId = loadout.armor?.baseId;
   // An armor painted on the Guardian wins, whether it is worn gear or a Vault look.
   if (hasPaintedArmorBody(armorId) && !loadout.paintedBodyPending) return armorId as string;
@@ -326,7 +344,8 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
   const grips: Record<string, Grip> | undefined = GUARDIAN_GRIPS[body];
   const overlayWeapon = !!grips;
 
-  const auraTex = loadout.aura ? gearTextureKey(loadout.aura.baseId) : null;
+  // A Guardian's look is its painting: gear auras no longer glow behind it.
+  const auraTex = loadout.aura && !loadout.skin ? gearTextureKey(loadout.aura.baseId) : null;
   const armorTex = overlayArmor && loadout.armor ? gearTextureKey(loadout.armor.baseId) : null;
   const helmTex = overlayHelm && loadout.helmet ? gearTextureKey(loadout.helmet.baseId) : null;
   const weaponTex = overlayWeapon && loadout.weapon ? gearTextureKey(loadout.weapon.baseId) : null;
@@ -360,11 +379,12 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
 
   // Solid atlas images (not bend ropes): with HD gear overlays the rope path was dropping the
   // body in battle while helm/weapon images still drew, leaving floating gear.
+  const imgScale = GUARDIAN_HD_IMG_SCALE * bodyDisplayScale(body);
   parts.push({
     name: 'torso',
     tex: atlas,
     frame: GUARDIAN_HD_FRAME,
-    imgScale: GUARDIAN_HD_IMG_SCALE,
+    imgScale,
     x: 0,
     y: 0,
     ox: 0.5,
@@ -376,7 +396,7 @@ export function guardianHdBlueprint(loadout: GuardianHdLoadout = {}): RigBluepri
     name: 'glow',
     tex: atlas,
     frame: GUARDIAN_HD_FRAME,
-    imgScale: GUARDIAN_HD_IMG_SCALE,
+    imgScale,
     parent: 'torso',
     x: 0,
     y: 0,
@@ -481,7 +501,7 @@ export function drawGuardianHdBody(ctx: CanvasRenderingContext2D, size: number, 
   const img = guardianHdImage(body);
   if (!img) return false;
   const frame = bodyFrame(body);
-  const scale = size / GUARDIAN_HD_HEIGHT;
+  const scale = (size / GUARDIAN_HD_HEIGHT) * bodyDisplayScale(body);
   const dw = frame.w * GUARDIAN_HD_IMG_SCALE * scale;
   const dh = frame.h * GUARDIAN_HD_IMG_SCALE * scale;
   ctx.drawImage(img, frame.x, frame.y, frame.w, frame.h, -dw / 2, -dh, dw, dh);

@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 63,
+    "y": 79,
+    "w": 385,
+    "h": 427
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 385,
+    "h": 427
+   },
+   "sourceSize": {
+    "w": 385,
+    "h": 427
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 523,
+    "y": 181,
+    "w": 489,
+    "h": 325
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 489,
+    "h": 325
+   },
+   "sourceSize": {
+    "w": 489,
+    "h": 325
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1030,
+    "y": 136,
+    "w": 500,
+    "h": 370
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 500,
+    "h": 370
+   },
+   "sourceSize": {
+    "w": 500,
+    "h": 370
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 31,
+    "y": 639,
+    "w": 450,
+    "h": 379
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 450,
+    "h": 379
+   },
+   "sourceSize": {
+    "w": 450,
+    "h": 379
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 637,
+    "y": 592,
+    "w": 261,
+    "h": 426
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 261,
+    "h": 426
+   },
+   "sourceSize": {
+    "w": 261,
+    "h": 426
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-ashfang-rogue.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 112,
+    "y": 34,
+    "w": 287,
+    "h": 472
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 287,
+    "h": 472
+   },
+   "sourceSize": {
+    "w": 287,
+    "h": 472
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 613,
+    "y": 6,
+    "w": 309,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 309,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 309,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1094,
+    "y": 72,
+    "w": 372,
+    "h": 434
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 372,
+    "h": 434
+   },
+   "sourceSize": {
+    "w": 372,
+    "h": 434
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 63,
+    "y": 651,
+    "w": 386,
+    "h": 367
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 386,
+    "h": 367
+   },
+   "sourceSize": {
+    "w": 386,
+    "h": 367
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 624,
+    "y": 546,
+    "w": 287,
+    "h": 472
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 287,
+    "h": 472
+   },
+   "sourceSize": {
+    "w": 287,
+    "h": 472
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-stormcaller.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

@@ -25,17 +25,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dist
-          path: dist
-          retention-days: 7
       - run: npm run build:e2e
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dist-e2e
-          path: dist-e2e
-          retention-days: 7
 
   browser:
     # Split across three machines: one runner drawing the game in software for every test was so
@@ -58,11 +48,14 @@ jobs:
       - run: npx playwright test --shard=${{ matrix.shard }}/3
         env:
           CI: true
+      # Reports only when something failed, kept briefly: the account's artifact storage is small, and a
+      # full store must never turn a passing run red.
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ failure() }}
+        continue-on-error: true
         with:
           name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report
             test-results
-          retention-days: 7
+          retention-days: 3

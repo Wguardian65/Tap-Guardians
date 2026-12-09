@@ -8,10 +8,10 @@ import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../conte
 import { getSpecialDef, RANDOM_SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
 import { getItemBase, RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
-import { getCharacter } from '../content/characters';
+import { CHARACTERS, getCharacter, ownsGuardian, VAULT_GUARDIANS, type CharacterDef, type GuardianProgress } from '../content/characters';
 import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
-import { getVaultPack, rollVaultPiece, type VaultSpinCount } from '../content/vaultCatalog';
+import { getVaultPack, rollVaultRarity, type VaultSpinCount } from '../content/vaultCatalog';
 import { sanitizeVaultCosmetics } from '../persistence/saveFormat';
 import { activeSeason } from '../content/seasons';
 import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, type TowerBossAbility, type TowerMode } from '../content/tower';
@@ -93,13 +93,14 @@ export interface ArcadeReward {
   newBest: boolean;
 }
 
-/** One Relic Vault pull — unlocks a cosmetic look, never combat gear. */
+/** One Relic Vault pull: a Vault Guardian (a look only, never combat power). */
 export interface VaultDrop {
-  baseId: string;
-  slot: Slot;
-  setId: string;
+  /** The Vault Guardian won. */
+  guardianId: string;
   rarity: number;
+  /** Already owned: paid back as `refund` Realm Crystals instead. */
   duplicate: boolean;
+  refund: number;
   name: string;
 }
 
@@ -1391,14 +1392,8 @@ export class GameSimulation {
     const index = s.inventory.findIndex((i) => i.uid === uid);
     if (index < 0) return false;
     const item = s.inventory[index]!;
-    // Vault pieces are cosmetics — unlock the look instead of wearing them as gear.
-    if (getItemBase(item.baseId)?.lootbox) {
-      this.unlockVaultLook(item.baseId);
-      s.inventory.splice(index, 1);
-      this.events.emit('loadoutChanged', {});
-      this.events.emit('checkpoint', { reason: 'vaultCosmetic' });
-      return true;
-    }
+    // Vault gear grants no power and has no look any more; it is never worn.
+    if (getItemBase(item.baseId)?.lootbox) return false;
     s.inventory.splice(index, 1);
     const previous = s.equipped[item.slot];
     if (previous) s.inventory.push(previous);
@@ -1809,39 +1804,9 @@ export class GameSimulation {
     return null;
   }
 
-  /** Unlocks a Vault cosmetic look. Returns true when it was new. */
-  unlockVaultLook(baseId: string): boolean {
-    const s = this.state;
-    s.cosmetics.vaultLooks ??= [];
-    if (s.cosmetics.vaultLooks.includes(baseId)) return false;
-    s.cosmetics.vaultLooks.push(baseId);
-    return true;
-  }
-
-  /** Wear a Vault cosmetic over a gear slot. Pass null to clear. */
-  setSlotLook(slot: Slot, baseId: string | null): boolean {
-    const s = this.state;
-    if (baseId === null) {
-      if (!s.cosmetics.slotLooks?.[slot]) return false;
-      delete s.cosmetics.slotLooks[slot];
-      this.events.emit('loadoutChanged', {});
-      this.events.emit('checkpoint', { reason: 'cosmetic' });
-      return true;
-    }
-    const base = getItemBase(baseId);
-    if (!base?.lootbox || base.slot !== slot) return false;
-    if (!(s.cosmetics.vaultLooks ?? []).includes(baseId)) return false;
-    s.cosmetics.slotLooks ??= {};
-    s.cosmetics.slotLooks[slot] = baseId;
-    this.events.emit('loadoutChanged', {});
-    this.events.emit('checkpoint', { reason: 'cosmetic' });
-    return true;
-  }
-
   /**
-   * Spends crystals for a Relic Vault pack and unlocks that many random Vault cosmetics
-   * (Ascendant / Primordial / Eternal / Absolute — always above Divine). Cosmetic only.
-   * Temporary crystal pricing until real-money Relic Chests are enabled.
+   * Spends crystals for a Relic Vault pack: each spin wins a Vault Guardian, its rarity rolled first. A Guardian
+   * already owned pays back some crystals instead. Looks only: no combat power.
    */
   buyVaultSpins(spins: VaultSpinCount): VaultDrop[] | null {
     const pack = getVaultPack(spins);
@@ -1850,30 +1815,64 @@ export class GameSimulation {
     s.realmCrystals = s.realmCrystals.sub(pack.cost);
     const drops: VaultDrop[] = [];
     for (let i = 0; i < pack.spins; i++) {
-      const roll = rollVaultPiece(this.rng);
-      const rarity = RARITY_INDEX.get(roll.vaultRarity) ?? RARITY_INDEX.get('ascendant')!;
-      const base = getItemBase(roll.baseId);
-      const fresh = this.unlockVaultLook(roll.baseId);
-      if (!fresh) {
-        // Soft cushion for duplicates — a single crystal back.
-        s.realmCrystals = s.realmCrystals.add(1);
-      }
-      drops.push({
-        baseId: roll.baseId,
-        slot: base?.slot ?? 'weapon',
-        setId: roll.setId,
-        rarity,
-        duplicate: !fresh,
-        name: base?.name ?? roll.baseId,
-      });
-      s.stats.itemsFound++;
-      if (rarity >= 2) s.stats.rareFinds++;
-      if (rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
+      const def = this.rollVaultGuardian();
+      const vaultRarity = def.unlock.kind === 'vault' ? def.unlock.rarity : 'ascendant';
+      const rarity = RARITY_INDEX.get(vaultRarity) ?? 0;
+      s.cosmetics.guardians ??= [];
+      const duplicate = s.cosmetics.guardians.includes(def.id);
+      const refund = duplicate ? this.cfg.guardians.vaultDuplicateCrystals : 0;
+      if (duplicate) s.realmCrystals = s.realmCrystals.add(refund);
+      else s.cosmetics.guardians.push(def.id);
+      drops.push({ guardianId: def.id, rarity, duplicate, refund, name: def.name });
     }
     this.events.emit('vaultOpened', { spins: pack.spins, cost: pack.cost, drops });
-    this.events.emit('loadoutChanged', {});
     this.events.emit('checkpoint', { reason: 'vault' });
     return drops;
+  }
+
+  /** A Vault Guardian: the rarity is rolled with the Vault odds, then a Guardian of that rarity (or the nearest below). */
+  private rollVaultGuardian(): CharacterDef {
+    const rarity = rollVaultRarity(this.rng);
+    const order = ['absolute', 'eternal', 'primordial', 'ascendant'];
+    for (let i = order.indexOf(rarity); i < order.length; i++) {
+      const pool = VAULT_GUARDIANS.filter((c) => c.unlock.kind === 'vault' && c.unlock.rarity === order[i]);
+      if (pool.length) return pool[Math.floor(this.rng() * pool.length) % pool.length];
+    }
+    return VAULT_GUARDIANS[Math.floor(this.rng() * VAULT_GUARDIANS.length) % VAULT_GUARDIANS.length];
+  }
+
+  /** What the Guardian unlocks are measured against. */
+  guardianProgress(): GuardianProgress {
+    const s = this.state;
+    return {
+      starter: s.cosmetics.starter,
+      highestStage: s.highestStage,
+      rebirths: s.rebirths,
+      bossesDefeated: s.stats.bossesDefeated,
+      towerClears: Object.fromEntries(TOWER_MODES.map((m) => [m, s.towers[m].clears])),
+      vault: s.cosmetics.guardians ?? [],
+    };
+  }
+
+  ownsGuardian(id: string): boolean {
+    const def = getCharacter(id);
+    return !!def && ownsGuardian(def, this.guardianProgress());
+  }
+
+  ownedGuardians(): CharacterDef[] {
+    const p = this.guardianProgress();
+    return CHARACTERS.filter((c) => ownsGuardian(c, p));
+  }
+
+  /** Day one: pick one of the three starters. Only once. */
+  chooseStarter(id: string): boolean {
+    const s = this.state;
+    const def = getCharacter(id);
+    if (!def || def.unlock.kind !== 'starter' || s.cosmetics.starter) return false;
+    s.cosmetics.starter = def.id;
+    s.cosmetics.character = def.id;
+    this.events.emit('checkpoint', { reason: 'cosmetic' });
+    return true;
   }
 
   private applyCrystalOffer(def: CrystalOfferDef): void {
@@ -1930,11 +1929,11 @@ export class GameSimulation {
     }
   }
 
+  /** Plays as an owned Guardian. */
   chooseCharacter(id: string): boolean {
     const s = this.state;
     const def = getCharacter(id);
-    if (!def) return false;
-    // Legacy hero ids resolve to the single Guardian.
+    if (!def || !this.ownsGuardian(def.id) || s.cosmetics.character === def.id) return false;
     s.cosmetics.character = def.id;
     this.events.emit('checkpoint', { reason: 'cosmetic' });
     return true;

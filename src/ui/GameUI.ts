@@ -19,6 +19,7 @@ import { h, icon, setClass, setText, type El } from './dom';
 import { AbilitiesPanel } from './panels/AbilitiesPanel';
 import { CompanionsPanel } from './panels/CompanionsPanel';
 import { EquipmentPanel } from './panels/EquipmentPanel';
+import { GuardiansPanel, StarterPicker } from './GuardiansPanel';
 import { PathsPanel } from './panels/PathsPanel';
 import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
@@ -34,7 +35,7 @@ import { GuildPanel } from './panels/GuildPanel';
 import { cloudEnv } from '../cloud/supabase';
 import { getCharacter, DEFAULT_CHARACTER } from '../content/characters';
 import { ensureGearHdImages } from '../rendering/art/gearHd';
-import { drawGuardianPortrait, loadoutFromEquipped } from '../rendering/art/guardianArt';
+import { drawGuardianPortrait, loadoutForGuardian } from '../rendering/art/guardianArt';
 import { ensureGuardianHdImage } from '../rendering/art/guardianHd';
 import { TowerPanel } from './panels/TowerPanel';
 import { ACHIEVEMENTS } from '../content/achievements';
@@ -122,6 +123,12 @@ export class GameUI implements UiBridge {
   private arcadeOverlay: ArcadeOverlay;
   private vaultOverlay: VaultOverlay;
   private equipmentScreen: ScreenOverlay;
+  private readonly guardiansPanel: GuardiansPanel;
+  private readonly guardiansScreen: ScreenOverlay;
+  private readonly starterPicker: StarterPicker;
+  /** Guardians owned at the last check, to announce new ones. Null until the first check. */
+  private ownedGuardians: Set<string> | null = null;
+  private guardianCheckAt = 0;
   private pathsScreen: ScreenOverlay;
   private journalScreen: ScreenOverlay;
   private arcadeScreen: ScreenOverlay;
@@ -146,7 +153,13 @@ export class GameUI implements UiBridge {
     this.cloudPanel = controller.cloud ? new CloudPanel(controller.cloud, (message, tone) => this.toast(message, tone)) : null;
     this.companionsPanel = new CompanionsPanel(controller);
     this.abilitiesPanel = new AbilitiesPanel(controller);
-    this.equipmentPanel = new EquipmentPanel(controller);
+    this.equipmentPanel = new EquipmentPanel(controller, () => this.guardiansScreen.open());
+    this.guardiansPanel = new GuardiansPanel(controller);
+    this.guardiansScreen = new ScreenOverlay({ id: 'guardians', title: 'Guardians' }, this.guardiansPanel.el, {
+      onOpen: () => this.guardiansPanel.open(),
+      onClose: () => this.guardiansPanel.close(),
+    });
+    this.starterPicker = new StarterPicker(controller, () => this.offerTutorial());
     this.pathsPanel = new PathsPanel(controller, () => this.openRebirth());
     this.equipmentScreen = new ScreenOverlay({ id: 'equipment', title: 'Equipment' }, this.equipmentPanel.el, { onOpen: () => this.equipmentPanel.update() });
     this.pathsScreen = new ScreenOverlay({ id: 'paths', title: 'Rebirth & Skills' }, this.pathsPanel.el, { onOpen: () => this.pathsPanel.update() });
@@ -430,14 +443,13 @@ export class GameUI implements UiBridge {
     this.buildResetDialog();
     this.buildWelcomeDialog();
     this.buildChestDialog();
-    this.controller.ensureGuardian();
     this.tutorial = new Tutorial({
       levelUp: () => r.buyLevels.closest<HTMLElement>('button') ?? r.buyLevels,
       companionsTab: () => r.nav.querySelector<HTMLElement>('button[data-tab="companions"]'),
       fold: () => r.hudFold,
     });
-    this.offerTutorial();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
+    this.offerStarter();
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -524,7 +536,7 @@ export class GameUI implements UiBridge {
     r.portrait = portrait;
     r.changeHero = h(
       'button',
-      { class: 'portrait-frame portrait-btn', type: 'button', 'aria-label': 'Open equipment', title: 'Dress the Guardian', 'data-testid': 'change-hero' },
+      { class: 'portrait-frame portrait-btn', type: 'button', 'aria-label': 'Open equipment', title: 'Guardian and gear', 'data-testid': 'change-hero' },
       [portrait],
     );
     r.changeHero.addEventListener('click', () => {
@@ -1026,7 +1038,9 @@ export class GameUI implements UiBridge {
       this.setHub(false);
       this.skillsUnlocked = null;
       this.hpPercent = -1;
+      this.ownedGuardians = null;
       this.bindSimulation();
+      this.offerStarter();
     });
     this.bindSimulation();
   }
@@ -1163,6 +1177,37 @@ export class GameUI implements UiBridge {
   }
 
   /** A brand-new player gets the coach card once; anyone further along can replay it from Settings. */
+  /**
+   * A player without a starter picks one first; the tutorial follows. Browser tests skip the picker (a starter is
+   * picked for them) unless the page was opened with `?pick`.
+   */
+  private offerStarter(): void {
+    if (this.controller.sim.state.cosmetics.starter) {
+      this.offerTutorial();
+      return;
+    }
+    if (import.meta.env.MODE === 'e2e' && !new URLSearchParams(location.search).has('pick')) {
+      this.controller.chooseStarter(DEFAULT_CHARACTER);
+      this.offerTutorial();
+      return;
+    }
+    this.starterPicker.open();
+  }
+
+  /** Announces Guardians that joined since the last check (stage, Rebirth, Tower, bosses). */
+  private checkNewGuardians(): void {
+    if (!this.controller.sim.state.cosmetics.starter) return;
+    const owned = this.controller.sim.ownedGuardians();
+    const now = new Set(owned.map((c) => c.id));
+    const before = this.ownedGuardians;
+    this.ownedGuardians = now;
+    if (!before) return;
+    for (const def of owned) {
+      if (before.has(def.id) || def.unlock.kind === 'vault') continue;
+      this.banner('New Guardian', `${def.name} joins you. Switch to them in Equipment.`, 'level');
+    }
+  }
+
   private offerTutorial(): void {
     const s = this.controller.sim.state;
     if (this.tutorial.done || s.stats.taps >= 10 || s.highestStage > 2) return;
@@ -1275,6 +1320,14 @@ export class GameUI implements UiBridge {
       this.equipmentPanel.update();
       this.equipmentScreen.setMeta(this.equipmentPanel.headline());
     }
+    if (this.guardiansScreen.isOpen) {
+      this.guardiansPanel.update();
+      this.guardiansScreen.setMeta(this.guardiansPanel.headline());
+    }
+    if (t - this.guardianCheckAt >= 1000) {
+      this.guardianCheckAt = t;
+      this.checkNewGuardians();
+    }
     if (this.pathsScreen.isOpen) {
       this.pathsPanel.update();
       this.pathsScreen.setMeta(this.pathsPanel.headline());
@@ -1307,6 +1360,7 @@ export class GameUI implements UiBridge {
   private get screens(): Record<string, ScreenOverlay> {
     return {
       equipment: this.equipmentScreen,
+      guardians: this.guardiansScreen,
       paths: this.pathsScreen,
       journal: this.journalScreen,
       arcade: this.arcadeScreen,
@@ -1514,15 +1568,8 @@ export class GameUI implements UiBridge {
     const quote = c.sim.quoteGuardian(c.buyMode);
     const hero = getCharacter(c.character) ?? getCharacter(DEFAULT_CHARACTER)!;
     setText(r.gName, hero.name);
-    const loadout = loadoutFromEquipped(s.equipped, s.cosmetics.slotLooks);
-    const portraitKey = [
-      loadout.weapon?.baseId ?? '-',
-      loadout.helmet?.baseId ?? '-',
-      loadout.armor?.baseId ?? '-',
-      loadout.aura?.baseId ?? '-',
-      loadout.attackEffect?.baseId ?? '-',
-      s.cosmetics.profileBorder ?? '',
-    ].join('|');
+    const loadout = loadoutForGuardian(hero);
+    const portraitKey = `${hero.id}|${s.cosmetics.profileBorder ?? ''}`;
     if (force || this.portraitKey !== portraitKey) {
       const canvas = r.portrait as HTMLCanvasElement;
       const ctx = canvas.getContext('2d');

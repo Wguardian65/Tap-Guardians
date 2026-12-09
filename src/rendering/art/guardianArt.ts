@@ -1,6 +1,7 @@
 import { getGearLook } from '../../content/gearLooks';
 import type { Item } from '../../simulation/state';
-import { SLOTS, type Slot } from '../../content/equipment';
+import { RARITY_INDEX, SLOTS, type Slot } from '../../content/equipment';
+import type { AttackStyle, CharacterDef } from '../../content/characters';
 import type { RigBlueprint, TextureDef } from '../rig/types';
 import { WEAPON_GRIP_Y, WEAPON_TEX_H, WEAPON_TEX_W } from './gearArt';
 import {
@@ -599,6 +600,13 @@ export function dollLayout(canvasW: number, canvasH: number, preferredSize: numb
 }
 
 export interface GuardianLoadout {
+  /** The Guardian's painted body. Set for every playable Guardian (see `loadoutForGuardian`). */
+  skin?: string;
+  /** Rarity index of the glow, sparks and motes the Guardian shows. */
+  fxRarity?: number;
+  /** How the Guardian attacks, and the colour of its trails. */
+  style?: AttackStyle;
+  accent?: number;
   weapon?: Item | null;
   helmet?: Item | null;
   armor?: Item | null;
@@ -642,8 +650,43 @@ export function loadoutFromEquipped(
   };
 }
 
-/** Slash tint: attack-effect gear first, then the weapon's accent, then the default cyan. */
+/** Signature weapon held by a Guardian painted empty-handed: art only, it adds nothing to the numbers. */
+function signatureItem(baseId: string): Item {
+  return {
+    uid: 0,
+    baseId,
+    slot: 'weapon',
+    rarity: 0,
+    level: 1,
+    primary: { stat: 'tapDamage', value: 0 },
+    secondaries: [],
+    setId: null,
+    locked: true,
+  };
+}
+
+/** Glow level of each Guardian: Vault ones shine at their Vault rarity, Tower conquerors at Legendary. */
+function guardianFxRarity(def: CharacterDef): number {
+  const u = def.unlock;
+  if (u.kind === 'vault') return RARITY_INDEX.get(u.rarity) ?? 0;
+  if (u.kind === 'tower') return RARITY_INDEX.get('legendary') ?? 0;
+  return 0;
+}
+
+/** Everything the renderers need to draw this Guardian. Equipped gear plays no part: it is numbers only. */
+export function loadoutForGuardian(def: CharacterDef): GuardianLoadout {
+  return {
+    skin: def.body,
+    weapon: def.signatureWeapon ? signatureItem(def.signatureWeapon) : null,
+    fxRarity: guardianFxRarity(def),
+    style: def.style,
+    accent: def.accent,
+  };
+}
+
+/** Slash tint: the Guardian's own colour, else attack-effect gear, then the weapon's accent, then the default cyan. */
 export function loadoutTrailColor(loadout: GuardianLoadout): number {
+  if (loadout.accent !== undefined) return loadout.accent;
   const effect = loadout.attackEffect ? getGearLook(loadout.attackEffect.baseId) : undefined;
   if (effect) return effect.accent;
   const weapon = loadout.weapon ? getGearLook(loadout.weapon.baseId) : undefined;
@@ -653,6 +696,7 @@ export function loadoutTrailColor(loadout: GuardianLoadout): number {
 
 /** Attack style follows the equipped weapon; bare fists keep a heavy axe chop. */
 export function loadoutAttackStyle(loadout: GuardianLoadout): 'axe' | 'staff' | 'spear' | 'daggers' | 'bow' {
+  if (loadout.style) return loadout.style;
   const weapon = loadout.weapon ? getGearLook(loadout.weapon.baseId) : undefined;
   return weapon?.style ?? 'axe';
 }

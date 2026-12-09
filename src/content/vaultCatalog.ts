@@ -437,6 +437,17 @@ export function vaultSetsForRarity(rarity: VaultRarityId): VaultSetSpec[] {
   return VAULT_SET_SPECS.filter((s) => s.vaultRarity === rarity);
 }
 
+/** Rolls a Vault rarity with the pull odds. */
+export function rollVaultRarity(rng: Rng): VaultRarityId {
+  const total = VAULT_RARITY_ORDER.reduce((sum, id) => sum + VAULT_RARITY_PULL_WEIGHTS[id], 0);
+  let roll = rng() * total;
+  for (const id of VAULT_RARITY_ORDER) {
+    roll -= VAULT_RARITY_PULL_WEIGHTS[id];
+    if (roll < 0) return id;
+  }
+  return 'ascendant';
+}
+
 /** Picks one random vault piece base id and its Vault rarity (above Divine). */
 export function rollVaultPiece(rng: Rng): { baseId: string; setId: string; vaultRarity: VaultRarityId } {
   const total = VAULT_RARITY_ORDER.reduce((sum, id) => sum + VAULT_RARITY_PULL_WEIGHTS[id], 0);
@@ -485,9 +496,9 @@ export function vaultLootPool(): ItemBase[] {
   return buildVaultItemBases();
 }
 
-/** Crystal cost for a Relic Vault pack (temporary stand-in until real-money IAP). */
+/** Crystal cost for a Relic Vault pack (temporary stand-in until real-money IAP). Each spin wins a Vault Guardian. */
 export const VAULT_PACKS = [
-  { spins: 1 as const, cost: 45, label: '1 Spin', blurb: 'One pull from the Vault.' },
+  { spins: 1 as const, cost: 45, label: '1 Spin', blurb: 'One Vault Guardian.' },
   { spins: 3 as const, cost: 120, label: '3 Spins', blurb: 'Three pulls. Small bulk discount.' },
   { spins: 5 as const, cost: 180, label: '5 Spins', blurb: 'Five pulls. Best crystal rate.' },
 ] as const;

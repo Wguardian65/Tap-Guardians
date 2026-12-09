@@ -1,0 +1,228 @@
+/* Guardians page, the day-one starter picker, and Vault Guardian cards. */
+
+.guardians-page {
+  display: grid;
+  gap: 0.6em;
+  padding-bottom: 1.5em;
+}
+
+.guardians-group {
+  display: grid;
+  gap: 0.35em;
+}
+
+.guardians-group-blurb {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82em;
+}
+
+.guardians-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr));
+  gap: 0.55em;
+}
+
+.guardian-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-radius: 0.8em;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background:
+    radial-gradient(110% 70% at 50% 30%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
+    linear-gradient(180deg, #1c1328, #0d0916);
+  overflow: hidden;
+}
+
+.guardian-card--playing {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.guardian-card-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 9.5em;
+  padding-top: 0.3em;
+  overflow: hidden;
+}
+
+.guardian-card-art {
+  display: block;
+  height: 9.2em;
+  width: auto;
+  max-width: 100%;
+}
+
+.guardian-card--locked .guardian-card-art {
+  filter: grayscale(0.85) brightness(0.45);
+}
+
+.guardian-card-body {
+  display: grid;
+  align-content: start;
+  gap: 0.2em;
+  padding: 0.45em 0.6em 0.65em;
+  text-align: center;
+}
+
+.guardian-card-name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 0.86em;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--accent) 55%, white);
+}
+
+.guardian-card-title {
+  margin: 0;
+  font-size: 0.72em;
+  color: var(--muted);
+}
+
+.guardian-card-rarity {
+  justify-self: center;
+  padding: 0.05em 0.5em;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.66em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.guardian-card-status {
+  font-size: 0.74em;
+  color: var(--text);
+  opacity: 0.85;
+}
+
+.guardian-card--locked .guardian-card-status {
+  color: var(--muted);
+}
+
+.guardian-card--playing .guardian-card-status {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.guardian-card [hidden] {
+  display: none !important;
+}
+
+.equip-change-guardian {
+  justify-self: center;
+  margin-top: 0.3em;
+}
+
+/* ------------------------------------------------------------ Starter picker */
+
+.modal--starter {
+  z-index: 60;
+}
+
+.dialog--starter {
+  width: min(34em, 94vw);
+}
+
+.starter-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45em;
+  margin-top: 0.4em;
+}
+
+.starter-card {
+  display: grid;
+  justify-items: center;
+  gap: 0.15em;
+  padding: 0.4em 0.25em 0.55em;
+  border-radius: 0.8em;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  background:
+    radial-gradient(110% 70% at 50% 35%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, #1c1328, #0d0916);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  filter: saturate(0.7) brightness(0.8);
+}
+
+.starter-card--chosen {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent);
+  filter: none;
+  transform: translateY(-2px);
+}
+
+.starter-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 9.5em;
+  overflow: hidden;
+}
+
+.starter-art {
+  display: block;
+  height: 9.5em;
+  width: auto;
+  max-width: 100%;
+}
+
+.starter-name {
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 0.78em;
+  color: color-mix(in srgb, var(--accent) 55%, white);
+  text-align: center;
+}
+
+.starter-title {
+  font-size: 0.66em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.starter-blurb {
+  min-height: 2.6em;
+  margin: 0.6em 0 0;
+  text-align: center;
+  font-size: 0.88em;
+}
+
+/* ------------------------------------------------------------ Vault Guardians */
+
+.vault-guardian-card {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.vault-guardian-art {
+  width: 5.6em;
+  height: auto;
+}
+
+.vault-guardian-owned {
+  visibility: hidden;
+  color: var(--good);
+  font-weight: 700;
+}
+
+.vault-guardian-card--owned .vault-guardian-owned {
+  visibility: visible;
+}
+
+.vault-interior-art {
+  width: 5em;
+  height: auto;
+}
+
+.vault-loot-art {
+  width: 3.6em;
+  height: auto;
+}

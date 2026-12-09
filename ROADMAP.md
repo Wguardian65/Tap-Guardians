@@ -99,7 +99,7 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Seasonal events                     | Done (one season) | Lantern Festival, 1 Dec 2026 to 10 Jan 2027 (UTC): special monsters twice as likely and the Lantern Arc sold. Further seasons are entries in `src/content/seasons.ts`. Seasonal monsters and equipment are not built |
 | Cosmetic shop                       | Done             | Six slash trails for Realm Crystals. Cosmetics only; no combat effect |
 | Realm Exchange                      | Done             | Crystal sink: arcade refill, mana surge, key bundles, fortune pull, stage skips. Crystals persist through Rebirth; trails stay optional Looks |
-| Relic Vault                         | Playable (cosmetics) | Twenty five-piece cosmetic sets (Ascendant–Absolute). Spins unlock looks only — no combat power. Equip cosmetics per gear slot in Equipment. Crystal-priced for now; real-money checkout not built |
+| Relic Vault                         | Playable (Guardians) | Spins win Vault Guardians (Ascendant–Absolute), looks only, no combat power. Crystal-priced for now; real-money checkout not built |
 | Save format version 5               | Done             | Migration from version 4 adds trial state, trial records, the last trial result and cosmetics |
 | Balance                             | Tuned (sim playtest) | Tower stage curve hardened so stage-30 clears land near floor 30; cosmetic trail costs lowered; achievement/quest crystals bumped. Device playtesting still welcome |
 | Accounts and cloud saves (Supabase) | Not built        | Needs a server and server-side validation before any competitive feature |
@@ -110,7 +110,8 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 
 | Item                    | Status   | Notes |
 | ----------------------- | -------- | ----- |
-| Worn armor and held weapons | Done (21 of 25 armors) | Painted Guardian bodies per armor; weapon held in the fist of every frame. Art pipeline in `art-src/gear_art/` |
+| Worn armor and held weapons | Replaced | Superseded by playable Guardians (0.64.0): gear is stats only. The armor paintings live on as Guardians |
+| Playable Guardians      | Done     | 3 starters, 12 earned, 7 Vault; livelier animation; see CHANGELOG 0.64.0. More Guardians: `art-src/guardians/` |
 | Boss tells and parry    | Done     | Stage bosses wind up a parryable blow from stage 5; see CHANGELOG 0.59.0 |
 | Cloud saves and sign-in | Done     | Guest play stays local; email-link or Google sign-in syncs the save through Supabase; see CHANGELOG 0.60.0 |
 | Daily reward and streak | Done     | 7-day streak, one claim per UTC day; see CHANGELOG 0.61.0 |

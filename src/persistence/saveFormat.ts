@@ -5,7 +5,7 @@ import { getAbilityDef } from '../content/abilities';
 import { CHEST_TIERS } from '../content/chests';
 import { getPathNode } from '../content/paths';
 import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
-import { isCharacterId } from '../content/characters';
+import { CHARACTERS, getCharacter, isCharacterId } from '../content/characters';
 import { DEFAULT_SLASH_TRAIL, getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { TOWER_FLOORS, TOWER_MODES, type TowerMode } from '../content/tower';
 import { ACHIEVEMENTS } from '../content/achievements';
@@ -36,7 +36,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -172,10 +172,8 @@ export function toSaveData(state: GameState): SaveDataV8 {
       ...(state.cosmetics.guardianAura ? { guardianAura: state.cosmetics.guardianAura } : {}),
       ...(state.cosmetics.profileBorder ? { profileBorder: state.cosmetics.profileBorder } : {}),
       ...(state.cosmetics.weaponSkin ? { weaponSkin: state.cosmetics.weaponSkin } : {}),
-      ...(state.cosmetics.vaultLooks?.length ? { vaultLooks: [...state.cosmetics.vaultLooks] } : {}),
-      ...(state.cosmetics.slotLooks && Object.keys(state.cosmetics.slotLooks).length
-        ? { slotLooks: { ...state.cosmetics.slotLooks } }
-        : {}),
+      ...(state.cosmetics.starter ? { starter: state.cosmetics.starter } : {}),
+      ...(state.cosmetics.guardians?.length ? { guardians: [...state.cosmetics.guardians] } : {}),
     },
     rebirths: state.rebirths,
     keys: [...state.keys],
@@ -458,35 +456,56 @@ export const MIGRATIONS: Record<number, Migration> = {
     const towers = isObj(data.towers) ? data.towers : {};
     return { ...data, towers: { ...towers, mythic: isObj(towers.mythic) ? towers.mythic : { best: 0, clears: 0, attempts: 0 } } };
   },
+  /**
+   * Playable Guardians replaced worn gear looks. Every Vault look (and any Vault gear still lying around) is paid back
+   * in Realm Crystals; a look that was a Vault Guardian's armour or weapon also grants that Guardian. The old single
+   * Guardian is no longer a choice, so the player picks a starter on their next visit.
+   */
+  20: (data) => {
+    const cosmetics: Record<string, unknown> = isObj(data.cosmetics)
+      ? { ...data.cosmetics }
+      : { owned: [DEFAULT_SLASH_TRAIL], equippedTrail: DEFAULT_SLASH_TRAIL };
+    const looks = new Set<string>(
+      Array.isArray(cosmetics.vaultLooks) ? cosmetics.vaultLooks.filter((id: unknown): id is string => typeof id === 'string' && !!getItemBase(id)?.lootbox) : [],
+    );
+    const keepItem = (raw: unknown): boolean => {
+      if (!isObj(raw) || typeof raw.baseId !== 'string') return true;
+      const base = getItemBase(raw.baseId);
+      if (!base?.lootbox) return true;
+      looks.add(base.id);
+      return false;
+    };
+    const inventory = Array.isArray(data.inventory) ? data.inventory.filter(keepItem) : [];
+    const equippedRaw = isObj(data.equipped) ? data.equipped : {};
+    const equipped: Record<string, unknown> = {};
+    for (const [slot, item] of Object.entries(equippedRaw)) {
+      if (keepItem(item)) equipped[slot] = item;
+    }
+    const guardians = CHARACTERS.filter(
+      (c) => c.unlock.kind === 'vault' && (looks.has(c.body) || (!!c.signatureWeapon && looks.has(c.signatureWeapon))),
+    ).map((c) => c.id);
+    delete cosmetics.vaultLooks;
+    delete cosmetics.slotLooks;
+    if (!isCharacterId(cosmetics.character)) delete cosmetics.character;
+    if (guardians.length) cosmetics.guardians = guardians;
+    const out: Record<string, unknown> = { ...data, inventory, equipped, cosmetics };
+    if (looks.size > 0) {
+      const have = parseDecimal(data.realmCrystals);
+      out.realmCrystals = serializeDecimal((have ?? new Decimal(0)).add(looks.size * BALANCE.guardians.retiredLookCrystals));
+    }
+    return out;
+  },
 };
 
 /**
- * Always convert leftover Vault / lootbox gear into cosmetic looks and strip combat power.
- * Safe to run on every load so older browser sessions cannot keep pay-to-win Vault stats.
+ * Strips any Vault / lootbox gear that still lingers: Vault drops are Guardians now and gear is numbers only, so these
+ * pieces must never grant combat power. Safe to run on every load.
  */
 export function sanitizeVaultCosmetics(state: GameState): void {
-  const looks = new Set(state.cosmetics.vaultLooks ?? []);
-  const take = (item: Item | undefined | null): boolean => {
-    if (!item) return false;
-    const base = getItemBase(item.baseId);
-    if (!base?.lootbox) return false;
-    looks.add(base.id);
-    return true;
-  };
-  state.inventory = state.inventory.filter((item) => !take(item));
+  const vault = (item: Item | undefined | null): boolean => !!item && !!getItemBase(item.baseId)?.lootbox;
+  state.inventory = state.inventory.filter((item) => !vault(item));
   for (const slot of SLOTS) {
-    if (take(state.equipped[slot] ?? null)) delete state.equipped[slot];
-  }
-  if (looks.size > 0) state.cosmetics.vaultLooks = [...looks];
-  else delete state.cosmetics.vaultLooks;
-  if (state.cosmetics.slotLooks) {
-    for (const slot of SLOTS) {
-      const id = state.cosmetics.slotLooks[slot];
-      if (!id) continue;
-      const base = getItemBase(id);
-      if (!base?.lootbox || base.slot !== slot || !looks.has(id)) delete state.cosmetics.slotLooks[slot];
-    }
-    if (Object.keys(state.cosmetics.slotLooks).length === 0) delete state.cosmetics.slotLooks;
+    if (vault(state.equipped[slot] ?? null)) delete state.equipped[slot];
   }
 }
 
@@ -811,18 +830,11 @@ function decodeCosmetics(raw: unknown): Cosmetics {
   const guardianAura = wear('guardianAura');
   const profileBorder = wear('profileBorder');
   const weaponSkin = wear('weaponSkin');
-  const vaultLooks = Array.isArray(raw.vaultLooks)
-    ? [...new Set(raw.vaultLooks.filter((id): id is string => typeof id === 'string' && !!getItemBase(id)?.lootbox))]
+  const starterDef = typeof raw.starter === 'string' ? getCharacter(raw.starter) : undefined;
+  const starter = starterDef?.unlock.kind === 'starter' ? starterDef.id : undefined;
+  const guardians = Array.isArray(raw.guardians)
+    ? [...new Set(raw.guardians.filter((id): id is string => typeof id === 'string' && getCharacter(id)?.unlock.kind === 'vault'))]
     : [];
-  const slotLooks: Partial<Record<Slot, string>> = {};
-  if (isObj(raw.slotLooks)) {
-    for (const slot of SLOTS) {
-      const id = raw.slotLooks[slot];
-      if (typeof id !== 'string') continue;
-      const base = getItemBase(id);
-      if (base?.lootbox && base.slot === slot && vaultLooks.includes(id)) slotLooks[slot] = id;
-    }
-  }
   return {
     owned,
     equippedTrail: raw.equippedTrail,
@@ -832,8 +844,8 @@ function decodeCosmetics(raw: unknown): Cosmetics {
     ...(guardianAura ? { guardianAura } : {}),
     ...(profileBorder ? { profileBorder } : {}),
     ...(weaponSkin ? { weaponSkin } : {}),
-    ...(vaultLooks.length ? { vaultLooks } : {}),
-    ...(Object.keys(slotLooks).length ? { slotLooks } : {}),
+    ...(starter ? { starter } : {}),
+    ...(guardians.length ? { guardians } : {}),
   };
 }
 

@@ -125,11 +125,15 @@ competition, not prizes.
 - **Rigs.** `Rig` assembles parts into nested Phaser containers and animates them procedurally
   (breathing, sway, bobbing, orbiting, flicker). Actors layer attack, hit, death and entrance
   motion on top through per-part offsets and springs, so rapid taps never accumulate drift.
-- **Guardian paper doll.** The player has one Guardian. Unequipped they wear plain clothes from
-  `guardianArt.ts`; each equipped item swaps in a gear texture from `gearArt.ts` / `gearLooks.ts`.
-  The same loadout drives the battlefield actor and the Equipment dresser (slot pins around a
-  centred doll, selected-slot detail, full owned collection including worn pieces). Attack style
-  follows the weapon; slash colour follows attack-effect gear (cosmetics can still override).
+- **Playable Guardians.** `src/content/characters.ts` lists every Guardian: its painted body atlas
+  (`public/assets/guardian/hd/guardian-<body>.webp`, five poses), an optional signature weapon held
+  through `GUARDIAN_GRIPS` for bodies painted empty-handed, attack style, accent colour and unlock rule.
+  `ownsGuardian` works out ownership from progress (stage, Rebirths, Tower clears, bosses) plus the
+  starter and the Vault Guardians stored in `cosmetics`. `loadoutForGuardian` turns a Guardian into
+  what the renderers draw; equipped gear never changes the picture. The same loadout drives the
+  battlefield actor (`GuardianActor`: breathing, squash and stretch, afterimages, dust, flinch and
+  victory pose on top of the painted frames), the Equipment figure, the HUD portrait and the cards on
+  the Guardians page and in the Vault.
 - **Bendable painted figures.** A painted companion is one image drawn as a vertical
   Phaser `Rope` (`Rig` part flag `bend`). `rig.idleBend` (sway, ripple, breathing) and `rig.bend`
   (lean, whip, stretch from the actor) offset each strip row along the body, and
@@ -196,8 +200,9 @@ phones.
   simulation, and the Guardian's slash colour is read from `cosmetics.equippedTrail` on each hit.
   `src/content/crystalShop.ts` defines Realm Exchange offers. `buyCrystalOffer` spends crystals on
   keys, arcade energy, mana, loot and stage skips; crystals persist across rebirth.
-  Relic Vault sets live in `src/content/vaultCatalog.ts` and merge into `SETS` / `ITEM_BASES` with
-  `vault` / `lootbox` flags; `createItem` excludes them from random rolls. `buyVaultSpins` grants
-  Divine vault pieces for crystal packs (1/3/5). `VaultOverlay` runs the door-spin reveal UI.
+  `buyVaultSpins` rolls a Vault rarity (`rollVaultRarity`) and wins a Vault Guardian of that rarity for
+  each spin of a crystal pack (1/3/5); duplicates pay crystals back. `VaultOverlay` runs the door-spin
+  reveal UI. The old Vault gear sets in `src/content/vaultCatalog.ts` remain only so old saves can be
+  paid back and so their art can serve as Guardian weapons.
 - **Equipment, relics, paths and rebirth** contribute to `BonusSources`, which
   `computeBonuses` and `computeModifiers` turn into `StatModifiers`.

@@ -42,12 +42,15 @@ declare global {
   }
 }
 
-/** Opens the game. The single Guardian is selected automatically; no hero picker. */
-export async function openGame(page: Page, _options: { pickHero?: boolean } = {}): Promise<void> {
-  await page.goto('/');
+/**
+ * Opens the game. Browser tests skip the day-one starter picker (the first starter is picked for them); pass
+ * `pickHero` to see the picker as a new player does.
+ */
+export async function openGame(page: Page, options: { pickHero?: boolean } = {}): Promise<void> {
+  await page.goto(options.pickHero ? '/?pick' : '/');
   await page.waitForFunction(() => window.__tapGuardians?.ready() === true);
   await expect(page.locator('#boot')).toHaveCount(0, { timeout: 5000 });
-  await expect(page.getByTestId('hero-modal')).toHaveCount(0);
+  if (!options.pickHero) await expect(page.getByTestId('starter-modal')).toBeHidden();
 }
 
 /** @deprecated Hero select was removed; kept so older specs compile until rewritten. */

@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 37,
+    "y": 79,
+    "w": 438,
+    "h": 427
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 438,
+    "h": 427
+   },
+   "sourceSize": {
+    "w": 438,
+    "h": 427
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 538,
+    "y": 21,
+    "w": 459,
+    "h": 485
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 459,
+    "h": 485
+   },
+   "sourceSize": {
+    "w": 459,
+    "h": 485
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1030,
+    "y": 128,
+    "w": 500,
+    "h": 378
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 500,
+    "h": 378
+   },
+   "sourceSize": {
+    "w": 500,
+    "h": 378
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 72,
+    "y": 628,
+    "w": 367,
+    "h": 390
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 367,
+    "h": 390
+   },
+   "sourceSize": {
+    "w": 367,
+    "h": 390
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 641,
+    "y": 588,
+    "w": 254,
+    "h": 430
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 254,
+    "h": 430
+   },
+   "sourceSize": {
+    "w": 254,
+    "h": 430
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-bloodmoon-berserker.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

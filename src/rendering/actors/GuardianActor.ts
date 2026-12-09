@@ -76,6 +76,12 @@ export class GuardianActor {
   private idleMul = 1;
   private poseFrame = GUARDIAN_HD_FRAME;
   private readonly framedAttacks: boolean;
+  /** Seconds of life, for the idle breathing and sway. */
+  private clock = Math.random() * 10;
+  /** Flinch from a blow: 1 right after it, easing back to 0. */
+  private flinchAmt = 0;
+  /** Victory pose time left, in seconds. */
+  private victoryLeft = 0;
 
   get reducedEffects(): boolean {
     return this.effectsReduced;
@@ -90,9 +96,10 @@ export class GuardianActor {
     this.scene = scene;
     this.character = character;
     this.loadout = loadout;
-    const best = maxRarityIndex([loadout.weapon, loadout.helmet, loadout.armor, loadout.aura, loadout.attackEffect]);
+    const best = Math.max(maxRarityIndex([loadout.weapon, loadout.helmet, loadout.armor, loadout.aura, loadout.attackEffect]), loadout.fxRarity ?? 0);
     this.gearFx = rarityFx(best);
-    this.gearTint = parseHexColor(RARITIES[best]?.color ?? '', character.accent);
+    // A Guardian glows in its own colour; only the old gear dolls took the rarity's.
+    this.gearTint = loadout.skin ? character.accent : parseHexColor(RARITIES[best]?.color ?? '', character.accent);
     this.baseX = x;
     this.baseY = y;
     this.shadow = scene.add.image(x, y, FX.shadow).setScale(0.75, 0.6).setAlpha(0.85);
@@ -176,6 +183,7 @@ export class GuardianActor {
   attack(crit: boolean, target?: Point): void {
     const anim = this.strikes[this.attackIndex % this.strikes.length];
     this.attackIndex++;
+    this.victoryLeft = 0;
     this.motionAnim = anim;
     this.motionT = 0;
     this.motionFrom = { ...this.motion };
@@ -295,6 +303,8 @@ export class GuardianActor {
 
   private strike(): void {
     this.fired = true;
+    this.afterimages();
+    this.dust();
     const style = this.style();
     const from = this.swingTip();
     if (from) this.flash(from, style === 'staff' ? 1.15 : 0.75);
@@ -306,6 +316,89 @@ export class GuardianActor {
       const tip = this.tip('weapon') ?? from;
       if (tip) this.launch(tip, false);
     }
+  }
+
+  /** Fading copies of the figure trailing behind the blow, in the Guardian's colour. */
+  private afterimages(): void {
+    if (this.reducedEffects) return;
+    const torso = this.rig.part('torso');
+    const img = torso?.image;
+    if (!torso || !img) return;
+    const at = this.toWorld(torso, 0, 0);
+    if (!at) return;
+    const scale = this.root.scaleX;
+    for (let i = 1; i <= 3; i++) {
+      const ghost = this.scene.add
+        .image(at.x - i * 9 * scale, at.y + i * 5 * scale, img.texture.key, img.frame.name)
+        .setOrigin(img.originX, img.originY)
+        .setScale(img.scaleX * this.root.scaleX, img.scaleY * this.root.scaleY)
+        .setRotation(this.root.rotation)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setTint(this.crit ? CRIT_COLOR : this.character.accent)
+        .setAlpha(0.42 - i * 0.1)
+        .setDepth(this.root.depth - 0.2);
+      this.scene.tweens.add({
+        targets: ghost,
+        alpha: 0,
+        x: ghost.x - 10 * scale,
+        duration: 170 + i * 50,
+        ease: 'Quad.easeOut',
+        onComplete: () => ghost.destroy(),
+      });
+    }
+  }
+
+  /** A kick of dust from the planted foot as the Guardian lunges. */
+  private dust(): void {
+    if (this.reducedEffects) return;
+    const scale = this.root.scaleX;
+    for (let i = 0; i < 3; i++) {
+      const side = i === 1 ? 1 : -1;
+      const puff = this.scene.add
+        .image(this.baseX + side * (10 + i * 12) * scale, this.baseY - 4 * scale, FX.soft)
+        .setTint(0xcdb998)
+        .setAlpha(0.32)
+        .setScale(0.35 * scale, 0.18 * scale)
+        .setDepth(this.root.depth - 0.5);
+      this.scene.tweens.add({
+        targets: puff,
+        x: puff.x + side * (26 + i * 10) * scale,
+        y: puff.y - (8 + i * 4) * scale,
+        scaleX: 0.9 * scale,
+        scaleY: 0.4 * scale,
+        alpha: 0,
+        duration: 360 + i * 60,
+        ease: 'Quad.easeOut',
+        onComplete: () => puff.destroy(),
+      });
+    }
+  }
+
+  /** Recoils from a blow: rocks back and flashes white for a moment. */
+  flinch(): void {
+    this.flinchAmt = 1;
+    const img = this.rig.part('torso')?.image;
+    if (!img || this.reducedEffects) return;
+    img.setTintFill(0xffffff);
+    this.scene.time.delayedCall(70, () => {
+      if (img.active) img.clearTint();
+    });
+  }
+
+  /** Raises the weapon high and leaps when a boss falls. */
+  victory(): void {
+    if (this.motionAnim) return;
+    this.victoryLeft = 0.9;
+    this.setPoseFrame('atk_windup');
+    this.hopVel = -320;
+    if (this.reducedEffects) return;
+    const ring = this.scene.add
+      .image(this.baseX, this.baseY - 40 * this.root.scaleX, FX.ring)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setTint(this.character.accent)
+      .setScale(0.3, 0.1)
+      .setDepth(this.root.depth - 0.5);
+    this.scene.tweens.add({ targets: ring, scaleX: 2.2, scaleY: 0.6, alpha: 0, duration: 620, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
   }
 
   private flash(at: Point, size: number): void {
@@ -391,17 +484,25 @@ export class GuardianActor {
     // Painted frames already show the pose — root motion is a lighter weight transfer.
     const framed = this.framedAttacks && this.poseFrame !== GUARDIAN_HD_FRAME;
     const move = framed ? 0.45 : 1;
-    const ox = this.motion.dx * 0.45 * s * move;
+    const calm = this.idleMul;
+    const breath = Math.sin(this.clock * 2.3) * calm;
+    const sway = Math.sin(this.clock * 0.85 + 0.6) * calm;
+    const ox = this.motion.dx * 0.45 * s * move - this.flinchAmt * 10 * s;
     const oy = (this.motion.dy - Math.abs(this.motion.dx) * 0.95) * s * move;
     this.root.setPosition(this.baseX + ox, this.baseY + this.hop + oy);
-    this.root.rotation = this.motion.rot * (framed ? 0.28 : 1);
+    this.root.rotation = this.motion.rot * (framed ? 0.28 : 1) + sway * 0.016 - this.flinchAmt * 0.09;
     // Impact punch: stretch the whole figure briefly around the fire key.
     const fire = this.motionAnim ? fireTime(this.motionAnim) : 1;
     const punch =
       this.motionAnim && this.fired && this.motionT < fire + 0.18
         ? 1 + Math.max(0, (framed ? 0.08 : 0.14) - Math.abs(this.motionT - fire) * 0.7)
         : 1;
-    this.root.setScale(s * (2 - punch), s * punch);
+    // Squash into the wind-up and stretch through the swing; breathe while standing; land from a hop with a squash.
+    const reach = framed ? this.motion.stretch * 0.9 : 0;
+    const landing = this.hop === 0 && this.hopVel === 0 ? 0 : Math.min(0.06, Math.abs(this.hopVel) / 6000);
+    const sy = punch * (1 + reach + breath * 0.014 + landing);
+    const sx = (2 - punch) * (1 - reach * 0.6 - breath * 0.008 - landing * 0.5);
+    this.root.setScale(s * sx, s * sy);
   }
 
   private setPoseFrame(frame: string): void {
@@ -444,6 +545,12 @@ export class GuardianActor {
 
   update(dt: number): void {
     const now = this.scene.time.now;
+    this.clock += dt;
+    this.flinchAmt = Math.max(0, this.flinchAmt - dt * 4.5);
+    if (this.victoryLeft > 0) {
+      this.victoryLeft -= dt;
+      if (this.victoryLeft <= 0 && !this.motionAnim) this.setPoseFrame(GUARDIAN_HD_FRAME);
+    }
     this.playMotion(dt, now);
     const calm = this.motionAnim ? 0 : 1;
     this.idleMul += (calm - this.idleMul) * Math.min(1, dt * 10);

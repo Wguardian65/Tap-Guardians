@@ -1,7 +1,7 @@
 import { EXCLUSIVE_COSMETICS, SLASH_TRAILS, type ExclusiveCosmeticDef, type SlashTrailDef } from '../../content/cosmetics';
 import { CRYSTAL_OFFERS, type CrystalOfferDef } from '../../content/crystalShop';
 import { CHEST_TIERS } from '../../content/chests';
-import { vaultSets } from '../../content/equipment';
+import { VAULT_GUARDIANS } from '../../content/characters';
 import { activeSeason, nextSeason, SEASONS, type SeasonDef } from '../../content/seasons';
 import { TOWER_FLOORS, getTowerModeDef } from '../../content/tower';
 import { formatNumber } from '../../core/format';
@@ -85,7 +85,7 @@ export class ShopPanel {
       h('div', { class: 'companion-body' }, [
         h('div', { class: 'companion-head' }, [h('h3', {}, ['Relic Vault']), h('span', { class: 'set-badge' }, ['Above Divine'])]),
         h('p', { class: 'companion-lore' }, [
-          'A sealed chamber of exclusive sets — Ascendant through Absolute. Spin the lock for 1, 3 or 5 pulls. Paid with Realm Crystals for now.',
+          'A sealed chamber of Guardians found nowhere else, Ascendant through Absolute. Spin the lock for 1, 3 or 5 pulls. Paid with Realm Crystals for now.',
         ]),
         h('div', { class: 'task-meta' }, [this.vaultCount]),
       ]),
@@ -195,7 +195,7 @@ export class ShopPanel {
     const live = activeSeason(now);
 
     setText(this.crystals, `Realm Crystals: ${formatNumber(state.realmCrystals)}`);
-    setText(this.vaultCount, `${vaultSets().length} exclusive sets · above Divine`);
+    setText(this.vaultCount, `${VAULT_GUARDIANS.length} Vault Guardians · ${this.controller.sim.state.cosmetics.guardians?.length ?? 0} owned`);
     this.updateSeason(now, live);
 
     for (const def of CRYSTAL_OFFERS) {
