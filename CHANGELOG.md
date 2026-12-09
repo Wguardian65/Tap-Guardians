@@ -2,6 +2,31 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.63.0] — 2026-12-08 — Tower page redesign
+
+### Changed
+
+- **The Tower is now a full-screen page** (like Equipment) instead of a long scroll in the bottom panel:
+  - Three **tower tiles** (Normal, Hard, Mythic), each with its progress bar, a lock when closed and its
+    own colour. The page opens on the tower being climbed, else the highest one that is open.
+  - A **scene** for the chosen floor: the enemy's painting over its realm's backdrop, floating, with name,
+    realm and badges (realm boss, reward floor, empowered second lap, time limit, cleared). Boss floors get
+    a red frame, floor 100 a pulsing gold one.
+  - A **spire** of all 100 floors beside it, coloured by realm, lit up to the best floor, with a marker on
+    the chosen floor and a crown that lights up when the tower is conquered.
+  - A **floor slider** with − and + steps and *Floor 1* / *Next floor* shortcuts, and one big
+    *Climb from floor N* button. Starting a climb closes the page so the battle is in view.
+  - Stat chips (best floor, damage bonus, climbs, floor 100 wins), the weekly race card on Mythic with a
+    *Standings* button, and the last climb.
+  - Rules, the floor 100 boss (with its portrait, phases and abilities) and the floor guide (with realm
+    thumbnails) fold away below.
+- `src/ui/monsterPortrait.ts` cuts a monster's portrait from its HD battle sheet for use in menus.
+
+### Fixed
+
+- The guild boss health bar always looked empty (its fill was sized with width on an element scaled
+  with a transform).
+
 ## [0.62.0] — 2026-12-08 — Guilds, Mythic Tower and weekly race, bug reports, play analytics
 
 ### Added

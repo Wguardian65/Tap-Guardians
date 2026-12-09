@@ -15,162 +15,278 @@ import { getExclusiveCosmetic } from '../../content/cosmetics';
 import { REALMS } from '../../content/realms';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
-import { h, setClass, setText, type El } from '../dom';
-
-interface ModeRefs {
-  root: El;
-  status: El;
-  bar: El;
-  barFill: El;
-  record: El;
-  bonus: El;
-  next: El;
-  floorLabel: El;
-  prev: HTMLButtonElement;
-  more: HTMLButtonElement;
-  start: HTMLButtonElement;
-  leave: HTMLButtonElement;
-}
+import { h, icon, setClass, setText, type El } from '../dom';
+import { monsterPortrait, realmBackdropUrl, setMonsterPortrait } from '../monsterPortrait';
 
 const PERCENT = (v: number) => `${Math.round(v * 1000) / 10}%`;
 
-/** The Tower: a hundred floors per mode, one enemy each, climbed with your main Guardian. */
+/** Colour of each mode's tile and spire. */
+const MODE_THEME: Record<TowerMode, string> = { normal: 'tower-theme--normal', hard: 'tower-theme--hard', mythic: 'tower-theme--mythic' };
+
+interface Hooks {
+  /** Opens the weekly race standings. */
+  openRace: () => void;
+  /** Called when a climb starts, so the page can make way for the battle. */
+  onClimb: () => void;
+}
+
+/**
+ * The Tower page: pick Normal, Hard or Mythic, see the enemy waiting on the chosen floor against its
+ * realm, slide to any floor up to the next uncleared one, and climb. A spire on the side shows how far
+ * each tower has been conquered. Rules, the floor 100 boss and the floor guide fold away below.
+ */
 export class TowerPanel {
   readonly el: El;
-  private controller: GameController;
-  private cards = new Map<TowerMode, ModeRefs>();
+  private readonly controller: GameController;
+  private readonly hooks: Hooks;
+  private mode: TowerMode = 'normal';
+  private modeChosen = false;
   private selected: Record<TowerMode, number> = { normal: 1, hard: 1, mythic: 1 };
   private lastNext: Record<TowerMode, number> = { normal: 0, hard: 0, mythic: 0 };
-  private lastResult: El;
-  /** Weekly race note on the Mythic card. */
-  private raceLine: El = h('p', { class: 'trial-reward tower-race', 'data-testid': 'tower-race-mythic' });
 
-  constructor(controller: GameController) {
+  private readonly tiles = new Map<TowerMode, { root: HTMLButtonElement; progress: El; fill: El; lock: El }>();
+  private readonly hero: El;
+  private readonly spireFloors: El[] = [];
+  private readonly spire: El;
+  private readonly portrait: El;
+  private readonly enemyName: El;
+  private readonly enemyRealm: El;
+  private readonly badges: El;
+  private readonly floorBig: El;
+  private readonly status: El;
+  private readonly slider: HTMLInputElement;
+  private readonly prev: HTMLButtonElement;
+  private readonly more: HTMLButtonElement;
+  private readonly toNext: HTMLButtonElement;
+  private readonly toFirst: HTMLButtonElement;
+  private readonly start: HTMLButtonElement;
+  private readonly leave: HTMLButtonElement;
+  private readonly chips: { best: El; bonus: El; climbs: El; kills: El };
+  private readonly race: El;
+  private readonly raceText: El;
+  private readonly lastResult: El;
+  private readonly details: El;
+  private detailsFor: TowerMode | null = null;
+  private heroKey = '';
+
+  constructor(controller: GameController, hooks: Hooks) {
     this.controller = controller;
-    this.lastResult = h('p', { class: 'trial-last', 'data-testid': 'tower-last' });
+    this.hooks = hooks;
 
-    const list = h('div', { class: 'trial-list', 'data-testid': 'tower-list' });
+    // Mode tiles
+    const tileRow = h('div', { class: 'tower-modes', role: 'tablist', 'aria-label': 'Tower' });
     for (const def of TOWER_MODE_DEFS) {
-      const refs = this.makeCard(def.id, def.name, def.summary);
-      this.cards.set(def.id, refs);
-      list.append(refs.root);
+      const fill = h('i', { class: 'tower-mode-fill' });
+      const progress = h('span', { class: 'tower-mode-progress' });
+      const lock = h('span', { class: 'tower-mode-lock' }, [icon('lock', 'icon icon--sm')]);
+      const root = h('button', { class: `tower-mode ${MODE_THEME[def.id]}`, type: 'button', role: 'tab', 'data-mode': def.id, 'data-testid': `tower-mode-${def.id}` }, [
+        h('span', { class: 'tower-mode-name' }, [def.name.replace(' Tower', '')]),
+        progress,
+        h('span', { class: 'tower-mode-bar' }, [fill]),
+        lock,
+      ]) as HTMLButtonElement;
+      root.addEventListener('click', () => this.choose(def.id));
+      this.tiles.set(def.id, { root, progress, fill, lock });
+      tileRow.append(root);
     }
 
-    this.el = h('div', { class: 'trials-panel tower-panel', 'data-testid': 'tower-panel' }, [
-      h('p', { class: 'panel-intro', 'data-testid': 'tower-summary' }, [
-        'Climb the Tower with your Guardian, companions and abilities. Each floor is one enemy against the clock. First clears grant a permanent damage bonus; Realm Crystals only drop on every tenth floor and the finales. Your main run is paused while you climb and picks up where you left it.',
+    // Spire: one notch per floor, coloured by the realm its enemy comes from.
+    this.spire = h('div', { class: 'tower-spire', 'aria-hidden': 'true' });
+    for (let f = TOWER_FLOORS; f >= 1; f--) {
+      const def = towerFloorDef('normal', f);
+      const realm = REALMS.find((r) => r.id === def.realmId);
+      const floor = h('i', { class: `spire-floor${def.boss ? ' spire-floor--boss' : ''}${def.finale ? ' spire-floor--finale' : ''}` });
+      floor.style.setProperty('--realm', realm?.palette.accent ?? '#c9a5ff');
+      this.spireFloors[f] = floor;
+      this.spire.append(floor);
+    }
+    const crown = h('span', { class: 'spire-crown' }, [icon('flag', 'icon icon--sm')]);
+
+    // Enemy card
+    this.portrait = monsterPortrait('corrupted-treant', 'tower-portrait');
+    this.floorBig = h('span', { class: 'tower-floor-big', 'data-testid': 'tower-floor' });
+    this.enemyName = h('h3', { class: 'tower-enemy-name', 'data-testid': 'tower-enemy' });
+    this.enemyRealm = h('p', { class: 'tower-enemy-realm' });
+    this.badges = h('div', { class: 'tower-badges' });
+
+    this.hero = h('section', { class: 'tower-hero', 'data-testid': 'tower-hero' }, [
+      h('div', { class: 'tower-spire-wrap' }, [crown, this.spire]),
+      h('div', { class: 'tower-stage' }, [
+        this.floorBig,
+        this.portrait,
+        h('div', { class: 'tower-enemy' }, [this.enemyName, this.enemyRealm, this.badges]),
       ]),
-      list,
-      h('section', { class: 'journal-section' }, [h('h3', {}, ['Last climb']), this.lastResult]),
-      h('section', { class: 'journal-section' }, [h('h3', {}, ['Who waits on each floor']), this.makeGuide()]),
     ]);
-  }
 
-  private makeGuide(): El {
-    const rows: El[] = [];
-    for (let i = 0; i < REALMS.length; i++) {
-      const from = i * 6 + 1;
-      rows.push(h('li', {}, [`Floors ${from}-${from + 5}: ${REALMS[i].name}. Five regulars, then ${getMonsterDef(REALMS[i].boss).name}.`]));
-    }
-    rows.push(h('li', {}, [`Floors ${TOWER_DISTINCT_FLOORS + 1}-${TOWER_FLOORS - 1}: the climb runs through the same enemies again, much stronger.`]));
-    rows.push(h('li', {}, [`Floor ${TOWER_FLOORS}: a special boss fight. ${TOWER_FINALES.normal.name} in Normal, ${TOWER_FINALES.hard.name} in Hard, ${TOWER_FINALES.mythic.name} in Mythic.`]));
-    return h('ul', { class: 'rebirth-list', 'data-testid': 'tower-guide' }, rows);
-  }
+    // Floor picker and actions
+    this.slider = h('input', { type: 'range', min: '1', max: '1', step: '1', value: '1', class: 'tower-slider', 'aria-label': 'Starting floor', 'data-testid': 'tower-slider' });
+    this.prev = h('button', { class: 'tower-step', type: 'button', 'aria-label': 'Lower floor', 'data-testid': 'tower-prev' }, ['−']) as HTMLButtonElement;
+    this.more = h('button', { class: 'tower-step', type: 'button', 'aria-label': 'Higher floor', 'data-testid': 'tower-more' }, ['+']) as HTMLButtonElement;
+    this.toFirst = h('button', { class: 'tower-chip-btn', type: 'button', 'data-testid': 'tower-to-first' }, ['Floor 1']) as HTMLButtonElement;
+    this.toNext = h('button', { class: 'tower-chip-btn', type: 'button', 'data-testid': 'tower-to-next' }, ['Next floor']) as HTMLButtonElement;
+    this.start = h('button', { class: 'buy-btn buy-btn--ready tower-climb', type: 'button', 'data-testid': 'tower-start' }, ['Climb']) as HTMLButtonElement;
+    this.leave = h('button', { class: 'text-btn text-btn--danger', type: 'button', 'data-testid': 'tower-leave' }, ['Leave tower']) as HTMLButtonElement;
+    this.status = h('p', { class: 'tower-status', 'aria-live': 'polite', 'data-testid': 'tower-status' });
 
-  private makeCard(mode: TowerMode, name: string, summary: string): ModeRefs {
-    const tw = BALANCE.tower;
-    const status = h('p', { class: 'trial-status', 'data-testid': `tower-status-${mode}` });
-    const record = h('p', { class: 'trial-record', 'data-testid': `tower-record-${mode}` });
-    const bonus = h('p', { class: 'trial-reward', 'data-testid': `tower-bonus-${mode}` });
-    const next = h('p', { class: 'trial-reward', 'data-testid': `tower-next-${mode}` });
-    const barFill = h('div', { class: 'tower-bar-fill' });
-    const bar = h('div', { class: 'tower-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(TOWER_FLOORS) }, [barFill]);
-    const finale = TOWER_FINALES[mode];
-    const rules = [
-      `Time per floor: ${tw.floorSeconds}s, ${tw.bossSeconds}s on realm boss floors and ${finale.seconds}s on floor ${TOWER_FLOORS}.`,
-      tw.crystalsPerFloor[mode] > 0
-        ? `First clear of a floor: ${tw.crystalsPerFloor[mode]} Realm Crystals (${tw.milestoneCrystals[mode]} on every tenth floor), plus a chest key.`
-        : `First clear of a floor: a chest key. Realm Crystals only on every tenth floor (${tw.milestoneCrystals[mode]}).`,
-      `Every floor cleared adds ${PERCENT(tw.damagePerFloor[mode])} permanent all damage.`,
-      finaleRewardLine(finale),
-      'Run out of time and the climb ends. You can start again from your next floor.',
-    ];
-    const prev = h('button', { class: 'tower-step', type: 'button', 'aria-label': 'Lower floor', 'data-testid': `tower-prev-${mode}` }, ['‹']) as HTMLButtonElement;
-    const more = h('button', { class: 'tower-step', type: 'button', 'aria-label': 'Higher floor', 'data-testid': `tower-more-${mode}` }, ['›']) as HTMLButtonElement;
-    const floorLabel = h('span', { class: 'tower-floor', 'data-testid': `tower-floor-${mode}` });
-    const start = h('button', { class: 'companion-action', type: 'button', 'data-testid': `tower-start-${mode}` }, ['Climb']) as HTMLButtonElement;
-    const leave = h('button', { class: 'companion-action', type: 'button', 'data-testid': `tower-leave-${mode}` }, ['Leave tower']) as HTMLButtonElement;
-
-    prev.addEventListener('click', () => {
-      this.selected[mode] = Math.max(1, this.selected[mode] - 1);
+    this.slider.addEventListener('input', () => this.pick(Number(this.slider.value)));
+    this.prev.addEventListener('click', () => this.pick(this.selected[this.mode] - 1));
+    this.more.addEventListener('click', () => this.pick(this.selected[this.mode] + 1));
+    this.toFirst.addEventListener('click', () => this.pick(1));
+    this.toNext.addEventListener('click', () => this.pick(this.controller.sim.towerNextFloor(this.mode)));
+    this.start.addEventListener('click', () => {
+      if (this.controller.startTower(this.mode, this.selected[this.mode])) {
+        this.controller.audio.play('realm');
+        this.hooks.onClimb();
+      }
       this.update();
     });
-    more.addEventListener('click', () => {
-      this.selected[mode] = Math.min(this.controller.sim.towerNextFloor(mode), this.selected[mode] + 1);
-      this.update();
-    });
-    start.addEventListener('click', () => {
-      if (this.controller.startTower(mode, this.selected[mode])) this.controller.audio.play('realm');
-      this.update();
-    });
-    leave.addEventListener('click', () => {
+    this.leave.addEventListener('click', () => {
       this.controller.leaveTower();
       this.update();
     });
 
-    const root = h('article', { class: 'trial-card tower-card', 'data-tower': mode }, [
-      h('div', { class: 'companion-head' }, [h('h3', {}, [name])]),
-      h('p', { class: 'companion-lore' }, [summary]),
-      status,
-      bar,
-      record,
-      bonus,
-      this.makeFinale(mode),
-      h('ul', { class: 'rebirth-list' }, rules.map((line) => h('li', {}, [line]))),
-      next,
-      ...(mode === 'mythic' ? [this.raceLine] : []),
-      h('div', { class: 'tower-picker' }, [prev, floorLabel, more]),
-      h('div', { class: 'trial-actions' }, [start, leave]),
+    // Stats
+    const chip = (label: string, testid: string) => {
+      const value = h('strong', { 'data-testid': testid });
+      return { el: h('div', { class: 'tower-chip' }, [value, h('span', {}, [label])]), value };
+    };
+    const best = chip('Best floor', 'tower-best');
+    const bonus = chip('Damage bonus', 'tower-bonus');
+    const climbs = chip('Climbs', 'tower-climbs');
+    const kills = chip('Floor 100 wins', 'tower-finale-wins');
+    this.chips = { best: best.value, bonus: bonus.value, climbs: climbs.value, kills: kills.value };
+
+    // Weekly race (Mythic)
+    this.raceText = h('p', { 'data-testid': 'tower-race-mythic' });
+    const raceBtn = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'tower-race-open' }, ['Standings']);
+    raceBtn.addEventListener('click', () => this.hooks.openRace());
+    this.race = h('section', { class: 'tower-race-card' }, [h('h4', {}, ['Weekly Tower race']), this.raceText, raceBtn]);
+
+    this.lastResult = h('p', { class: 'trial-last', 'data-testid': 'tower-last' });
+    this.details = h('div', { class: 'tower-details' });
+
+    this.el = h('div', { class: 'tower-page', 'data-testid': 'tower-panel' }, [
+      tileRow,
+      this.hero,
+      this.status,
+      h('div', { class: 'tower-picker' }, [this.prev, this.slider, this.more]),
+      h('div', { class: 'tower-quick' }, [this.toFirst, this.toNext]),
+      h('div', { class: 'tower-actions' }, [this.start, this.leave]),
+      h('div', { class: 'tower-chips' }, [best.el, bonus.el, climbs.el, kills.el]),
+      this.race,
+      h('section', { class: 'tower-last-card' }, [h('h4', {}, ['Last climb']), this.lastResult]),
+      this.details,
     ]);
-    return { root, status, bar, barFill, record, bonus, next, floorLabel, prev, more, start, leave };
   }
 
-  private makeFinale(mode: TowerMode): El {
-    const f = TOWER_FINALES[mode];
-    const fight = f.fight;
-    if (!fight) {
-      return h('div', { class: 'tower-finale', 'data-testid': `tower-finale-${mode}` }, [
-        h('h4', {}, [`Floor ${TOWER_FLOORS}: ${f.name}`]),
-        h('p', { class: 'trial-status' }, [`${f.title}. ${f.lore}`]),
-        h('p', { class: 'trial-status' }, ['Its powers have not been revealed yet.']),
-      ]);
+  /** Short line for the page header. */
+  headline(): string {
+    const s = this.controller.sim.state;
+    if (s.tower) return `Climbing floor ${s.tower.floor}`;
+    return `Best ${s.towers[this.mode].best}/${TOWER_FLOORS}`;
+  }
+
+  private choose(mode: TowerMode): void {
+    this.mode = mode;
+    this.modeChosen = true;
+    this.controller.audio.play('ui');
+    this.update();
+  }
+
+  private pick(floor: number): void {
+    const top = this.controller.sim.towerNextFloor(this.mode);
+    this.selected[this.mode] = Math.max(1, Math.min(top, Math.round(floor)));
+    this.update();
+  }
+
+  /** Opens on the tower being climbed, else the highest one that is open. */
+  private defaultMode(): TowerMode {
+    const sim = this.controller.sim;
+    if (sim.state.tower) return sim.state.tower.mode;
+    let best: TowerMode = 'normal';
+    for (const def of TOWER_MODE_DEFS) if (!sim.towerLockReason(def.id)) best = def.id;
+    return best;
+  }
+
+  private renderDetails(mode: TowerMode): void {
+    if (this.detailsFor === mode) return;
+    this.detailsFor = mode;
+    const tw = BALANCE.tower;
+    const finale = TOWER_FINALES[mode];
+    const rules = [
+      `Each floor is one enemy against the clock: ${tw.floorSeconds}s, ${tw.bossSeconds}s on realm boss floors, ${finale.seconds}s on floor ${TOWER_FLOORS}.`,
+      tw.crystalsPerFloor[mode] > 0
+        ? `First clear of a floor: ${tw.crystalsPerFloor[mode]} Realm Crystals (${tw.milestoneCrystals[mode]} on every tenth floor), plus a chest key.`
+        : `Every tenth floor cleared for the first time: ${tw.milestoneCrystals[mode]} Realm Crystal${tw.milestoneCrystals[mode] === 1 ? '' : 's'} and a chest key.`,
+      `Every floor cleared adds ${PERCENT(tw.damagePerFloor[mode])} permanent all damage (up to +${PERCENT(TOWER_FLOORS * tw.damagePerFloor[mode])}).`,
+      finaleRewardLine(finale),
+      'Run out of time and the climb ends. Start again from any floor you have reached. Your main run waits while you climb.',
+    ];
+    const fight = finale.fight;
+    const boss: El[] = [
+      h('div', { class: 'tower-boss-head' }, [
+        monsterPortrait(finale.monsterId, 'tower-boss-portrait'),
+        h('div', {}, [
+          h('strong', {}, [finale.name]),
+          h('p', { class: 'setting-hint' }, [finale.title]),
+          h('span', { class: 'tower-badge tower-badge--danger', 'data-testid': `tower-difficulty-${mode}` }, [finale.difficulty]),
+        ]),
+      ]),
+      h('p', { class: 'companion-lore' }, [finale.lore]),
+    ];
+    if (fight) {
+      boss.push(
+        h('h5', {}, ['Phases']),
+        h(
+          'ul',
+          { class: 'rebirth-list' },
+          fight.phases.map((p, i) => {
+            const from = Math.round(p.startsAt * 100);
+            const to = Math.round((fight.phases[i + 1]?.startsAt ?? 0) * 100);
+            return h('li', {}, [h('strong', {}, [`${p.name} (${from}–${to}% HP): `]), p.description]);
+          }),
+        ),
+        h('h5', {}, ['Abilities']),
+        h(
+          'ul',
+          { class: 'rebirth-list' },
+          [...fight.abilities.map((a) => [a.name, a.description]), [fight.lastStand.name, fight.lastStand.description]].map(([n, d]) =>
+            h('li', {}, [h('strong', {}, [`${n}: `]), d!]),
+          ),
+        ),
+      );
     }
-    const phases = fight.phases.map((p, i) => {
-      const from = Math.round(p.startsAt * 100);
-      const to = Math.round((fight.phases[i + 1]?.startsAt ?? 0) * 100);
-      return `${p.name} (${from}–${to}% HP): ${p.description}`;
+    const guide: El[] = REALMS.slice(0, TOWER_DISTINCT_FLOORS / 6).map((realm, i) => {
+      const from = i * 6 + 1;
+      const thumb = h('span', { class: 'tower-guide-thumb' });
+      thumb.style.backgroundImage = `url("${realmBackdropUrl(realm.id)}")`;
+      return h('li', { class: 'tower-guide-row' }, [
+        thumb,
+        h('span', {}, [h('strong', {}, [`Floors ${from}–${from + 5}`]), ` ${realm.name}: five regulars, then ${getMonsterDef(realm.boss).name}.`]),
+      ]);
     });
-    const abilities = fight.abilities.map((a) => `${a.name}: ${a.description}`);
-    return h('div', { class: 'tower-finale', 'data-testid': `tower-finale-${mode}` }, [
-      h('h4', {}, [`Floor ${TOWER_FLOORS}: ${f.name}`]),
-      h('p', { class: 'trial-status', 'data-testid': `tower-difficulty-${mode}` }, [`Difficulty: ${f.difficulty}. ${f.title}. ${f.lore}`]),
-      h('h5', {}, ['Phases']),
-      h('ul', { class: 'rebirth-list' }, phases.map((line) => h('li', {}, [line]))),
-      h('h5', {}, ['Abilities']),
-      h('ul', { class: 'rebirth-list' }, [...abilities, `${fight.lastStand.name}: ${fight.lastStand.description}`].map((line) => h('li', {}, [line]))),
-    ]);
+    guide.push(h('li', { class: 'tower-guide-row' }, [h('span', {}, [`Floors ${TOWER_DISTINCT_FLOORS + 1}–${TOWER_FLOORS - 1}: the same enemies again, much stronger. Floor ${TOWER_FLOORS}: ${finale.name}.`])]));
+    const fold = (title: string, testid: string, children: El[], open = false) =>
+      h('details', { class: 'tower-fold', 'data-testid': testid, ...(open ? { open: '' } : {}) }, [h('summary', {}, [title]), h('div', { class: 'tower-fold-body' }, children)]);
+    this.details.replaceChildren(
+      fold('How it works', 'tower-rules', [h('ul', { class: 'rebirth-list' }, rules.map((r) => h('li', {}, [r])))]),
+      fold(`Floor ${TOWER_FLOORS}: ${finale.name}`, `tower-finale-${mode}`, boss),
+      fold('Who waits on each floor', 'tower-guide', [h('ul', { class: 'tower-guide' }, guide)]),
+    );
   }
 
   private updateRace(): void {
+    this.race.hidden = this.mode !== 'mythic';
+    if (this.race.hidden) return;
     const community = this.controller.community;
     let text: string;
-    if (!community) text = 'Weekly Tower race: needs online accounts.';
-    else if (!community.signedIn) text = 'Weekly Tower race: sign in with Google to take part (Settings).';
+    if (!community) text = 'Needs online accounts.';
+    else if (!community.signedIn) text = 'Sign in with Google (Settings) to race other players every week.';
     else {
       const best = community.raceBestThisWeek();
-      text = `Weekly Tower race: climbs started from floor 1 count. Your best this week: ${best > 0 ? `floor ${best}` : 'no climb yet'}. Standings: Leaderboard, Tower race.`;
+      text = `Start a climb on floor 1: your highest floor this week counts. Your best this week: ${best > 0 ? `floor ${best}` : 'no climb yet'}.`;
     }
-    setText(this.raceLine, text);
+    setText(this.raceText, text);
   }
 
   update(): void {
@@ -178,59 +294,106 @@ export class TowerPanel {
     const sim = c.sim;
     const state = sim.state;
     const active = state.tower;
+    if (active) this.mode = active.mode;
+    else if (!this.modeChosen) this.mode = this.defaultMode();
+    const mode = this.mode;
+
+    // Tiles
+    for (const def of TOWER_MODE_DEFS) {
+      const t = this.tiles.get(def.id)!;
+      const best = state.towers[def.id].best;
+      const locked = !!sim.towerLockReason(def.id);
+      setClass(t.root, 'tower-mode--active', def.id === mode);
+      setClass(t.root, 'tower-mode--locked', locked);
+      setClass(t.root, 'tower-mode--done', best >= TOWER_FLOORS);
+      t.root.setAttribute('aria-selected', String(def.id === mode));
+      t.lock.hidden = !locked;
+      setText(t.progress, locked ? 'Locked' : `${best}/${TOWER_FLOORS}`);
+      t.fill.style.transform = `scaleX(${best / TOWER_FLOORS})`;
+    }
+
+    const record = state.towers[mode];
+    const lock = sim.towerLockReason(mode);
+    const nextFloor = sim.towerNextFloor(mode);
+    if (this.lastNext[mode] !== nextFloor) {
+      this.selected[mode] = nextFloor;
+      this.lastNext[mode] = nextFloor;
+    }
+    const floor = active?.mode === mode ? active.floor : Math.max(1, Math.min(nextFloor, this.selected[mode]));
+    this.selected[mode] = active?.mode === mode ? this.selected[mode] : floor;
+    const floorDef = towerFloorDef(mode, floor);
+    const finale = TOWER_FINALES[mode];
+    const realm = REALMS.find((r) => r.id === floorDef.realmId);
+    const monsterName = floorDef.finale ? finale.name : getMonsterDef(floorDef.monsterId).name;
+
+    // Hero (redrawn only when what it shows changes)
+    const key = `${mode}:${floor}:${record.best}`;
+    if (key !== this.heroKey) {
+      this.heroKey = key;
+      this.hero.className = `tower-hero ${MODE_THEME[mode]}${floorDef.finale ? ' tower-hero--finale' : floorDef.boss ? ' tower-hero--boss' : ''}`;
+      if (realm) this.hero.style.setProperty('--backdrop', `url("${realmBackdropUrl(realm.id)}")`);
+      this.hero.style.setProperty('--accent', realm?.palette.accent ?? '#c9a5ff');
+      setMonsterPortrait(this.portrait, floorDef.monsterId);
+      this.portrait.setAttribute('aria-label', monsterName);
+      setText(this.floorBig, `Floor ${floor}`);
+      setText(this.enemyName, monsterName);
+      setText(this.enemyRealm, floorDef.finale ? `${finale.title}. ${realm?.name ?? ''}` : realm?.name ?? '');
+      const badges: El[] = [];
+      if (floorDef.finale) badges.push(h('span', { class: 'tower-badge tower-badge--danger' }, [`Final boss · ${finale.difficulty}`]));
+      else if (floorDef.boss) badges.push(h('span', { class: 'tower-badge tower-badge--boss' }, ['Realm boss']));
+      if (floorDef.milestone && !floorDef.finale) badges.push(h('span', { class: 'tower-badge tower-badge--reward' }, ['Reward floor']));
+      if (floorDef.lap > 0 && !floorDef.finale) badges.push(h('span', { class: 'tower-badge' }, ['Empowered']));
+      badges.push(h('span', { class: 'tower-badge' }, [`${sim.towerFloorSeconds(mode, floor)}s`]));
+      if (floor <= record.best) badges.push(h('span', { class: 'tower-badge tower-badge--clear' }, ['Cleared']));
+      this.badges.replaceChildren(...badges);
+      for (let f = 1; f <= TOWER_FLOORS; f++) {
+        const el = this.spireFloors[f]!;
+        setClass(el, 'spire-floor--cleared', f <= record.best);
+        setClass(el, 'spire-floor--selected', f === floor);
+      }
+      this.spire.parentElement!.className = `tower-spire-wrap ${MODE_THEME[mode]}${record.best >= TOWER_FLOORS ? ' tower-spire-wrap--done' : ''}`;
+    }
+
+    // Status
+    let status: string;
+    if (active?.mode === mode) status = `Climbing now: floor ${active.floor}. ${active.newFloors} new floor${active.newFloors === 1 ? '' : 's'} cleared this climb.`;
+    else if (active) status = `The ${TOWER_MODE_DEFS.find((m) => m.id === active.mode)?.name ?? 'Tower'} is being climbed. Leave it first.`;
+    else if (lock) status = `Locked. ${lock}`;
+    else if (record.best >= TOWER_FLOORS) status = `Conquered! ${finale.name} has fallen. Climb again any time.`;
+    else status = record.best > 0 ? `Floor ${record.best} cleared. Floor ${nextFloor} is next.` : 'Ready. Floor 1 is next.';
+    setText(this.status, status);
+    setClass(this.status, 'tower-status--locked', !!lock);
+
+    // Picker
+    const idle = !lock && !active;
+    this.slider.max = String(nextFloor);
+    this.slider.value = String(floor);
+    this.slider.disabled = !idle || nextFloor <= 1;
+    this.prev.disabled = !idle || floor <= 1;
+    this.more.disabled = !idle || floor >= nextFloor;
+    this.toFirst.disabled = !idle || floor === 1;
+    this.toNext.disabled = !idle || floor === nextFloor;
+    setText(this.toNext, nextFloor > 1 ? `Next floor (${nextFloor})` : 'Next floor');
+    setText(this.toFirst, mode === 'mythic' ? 'Floor 1 (race)' : 'Floor 1');
+    this.start.disabled = !idle;
+    this.start.hidden = active?.mode === mode;
+    this.leave.hidden = active?.mode !== mode;
+    setText(this.start, lock ? 'Locked' : `Climb from floor ${floor}`);
+
+    // Stats
+    setText(this.chips.best, `${record.best}/${TOWER_FLOORS}`);
+    setText(this.chips.bonus, `+${PERCENT(sim.towerDamageBonus(mode))}`);
+    setText(this.chips.climbs, formatNumber(record.attempts));
+    setText(this.chips.kills, String(record.clears));
 
     this.updateRace();
-    for (const def of TOWER_MODE_DEFS) {
-      const refs = this.cards.get(def.id);
-      if (!refs) continue;
-      const mode = def.id;
-      const record = state.towers[mode];
-      const isActive = active?.mode === mode;
-      const lock = sim.towerLockReason(mode);
-      const nextFloor = sim.towerNextFloor(mode);
-
-      if (this.lastNext[mode] !== nextFloor) {
-        this.selected[mode] = nextFloor;
-        this.lastNext[mode] = nextFloor;
-      }
-      this.selected[mode] = Math.max(1, Math.min(nextFloor, this.selected[mode]));
-      const floor = this.selected[mode];
-      const floorDef = towerFloorDef(mode, floor);
-      const monster = floorDef.finale ? TOWER_FINALES[mode].name : getMonsterDef(floorDef.monsterId).name;
-      const realm = REALMS.find((r) => r.id === floorDef.realmId);
-
-      setClass(refs.root, 'trial-card--active', isActive);
-      if (isActive && active) {
-        setText(refs.status, `Climbing: floor ${active.floor} of ${TOWER_FLOORS}. ${active.newFloors} new floor${active.newFloors === 1 ? '' : 's'} cleared so far.`);
-      } else if (active) {
-        setText(refs.status, `The ${TOWER_MODE_DEFS.find((m) => m.id === active.mode)?.name ?? 'Tower'} is being climbed. Leave it first.`);
-      } else if (lock) {
-        setText(refs.status, `Locked. ${lock}`);
-      } else if (record.best >= TOWER_FLOORS) {
-        setText(refs.status, `Conquered. The ${TOWER_FINALES[mode].name} has fallen.`);
-      } else {
-        setText(refs.status, record.best > 0 ? `Floor ${record.best} cleared. Floor ${nextFloor} is next.` : 'Ready. Floor 1 is next.');
-      }
-      refs.barFill.style.transform = `scaleX(${record.best / TOWER_FLOORS})`;
-      refs.bar.setAttribute('aria-valuenow', String(record.best));
-      setText(refs.record, `Best floor ${record.best} of ${TOWER_FLOORS}. ${record.clears} boss defeat${record.clears === 1 ? '' : 's'}, ${formatNumber(record.attempts)} climb${record.attempts === 1 ? '' : 's'}.`);
-      setText(refs.bonus, `Permanent bonus: +${PERCENT(sim.towerDamageBonus(mode))} all damage (up to +${PERCENT(TOWER_FLOORS * BALANCE.tower.damagePerFloor[mode])}).`);
-      setText(refs.next, `Starting on floor ${floor}: ${monster}${realm ? ` of ${realm.name}` : ''}${floorDef.boss ? ' (boss)' : ''}. ${sim.towerFloorSeconds(mode, floor)}s on the clock.`);
-      setText(refs.floorLabel, `Floor ${floor}`);
-      refs.prev.disabled = !!lock || active !== null || floor <= 1;
-      refs.more.disabled = !!lock || active !== null || floor >= nextFloor;
-      refs.start.disabled = !!lock || active !== null;
-      refs.leave.disabled = !isActive;
-    }
+    this.renderDetails(mode);
 
     const last = state.lastTower;
     if (last) {
       const name = TOWER_MODE_DEFS.find((m) => m.id === last.mode)?.name ?? 'Tower';
       const how = last.reason === 'cleared' ? 'You reached the top' : last.reason === 'left' ? 'You left early' : 'Time ran out';
-      setText(
-        this.lastResult,
-        `${how}. ${name}, floor ${last.floor}: ${last.newFloors} new floor${last.newFloors === 1 ? '' : 's'} cleared, ${last.crystals} Realm Crystals earned.`,
-      );
+      setText(this.lastResult, `${how}. ${name}, floor ${last.floor}: ${last.newFloors} new floor${last.newFloors === 1 ? '' : 's'} cleared, ${last.crystals} Realm Crystal${last.crystals === 1 ? '' : 's'} earned.`);
     } else {
       setText(this.lastResult, 'No climb finished yet.');
     }
