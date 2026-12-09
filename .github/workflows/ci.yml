@@ -30,6 +30,12 @@ jobs:
           name: dist
           path: dist
           retention-days: 7
+      - run: npm run build:e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-e2e
+          path: dist-e2e
+          retention-days: 7
 
   browser:
     name: Browser tests (Playwright)
