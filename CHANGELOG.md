@@ -15,6 +15,12 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - Art made by the owner with ChatGPT through Cursor on a green screen (`art-src/ui/incoming/`), cut by
   `art-src/ui/build_ui.py`: grids are split into icons, the health bar into stretchable pieces.
 
+### Fixed
+
+- In boss fights the boss's name sat off-centre beside its BOSS tag and touched the skull on the health
+  bar. The tag now takes the realm line's place above the name, the name is centred, and there is room
+  above the skull.
+
 ## [0.68.0] — 2026-12-09 — Punchier battles and friendlier guidance
 
 ### Changed

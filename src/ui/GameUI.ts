@@ -1600,10 +1600,13 @@ export class GameUI implements UiBridge {
     if (!m) {
       setText(r.monsterName, '');
       setClass(r.bossTag, 'hidden', true);
+      setClass(this.top, 'hud-top--boss', false);
       return;
     }
     setText(r.monsterName, m.name);
     setClass(r.bossTag, 'hidden', !m.isBoss);
+    // In a boss fight the boss tag takes the realm line's place, so the name stays centred under it.
+    setClass(this.top, 'hud-top--boss', m.isBoss);
     setClass(r.bossTag, 'boss-tag--guardian', !!m.ascendant);
     setText(r.bossLabel, m.tower?.finale ? 'TOWER BOSS' : m.ascendant ? 'REALM GUARDIAN' : 'BOSS');
     setClass(r.hpBar, 'hp-bar--boss', m.isBoss);
