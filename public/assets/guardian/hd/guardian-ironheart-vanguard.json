@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 108,
+    "y": 84,
+    "w": 295,
+    "h": 422
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 295,
+    "h": 422
+   },
+   "sourceSize": {
+    "w": 295,
+    "h": 422
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 603,
+    "y": 43,
+    "w": 330,
+    "h": 463
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 330,
+    "h": 463
+   },
+   "sourceSize": {
+    "w": 330,
+    "h": 463
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1103,
+    "y": 127,
+    "w": 354,
+    "h": 379
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 354,
+    "h": 379
+   },
+   "sourceSize": {
+    "w": 354,
+    "h": 379
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 664,
+    "w": 500,
+    "h": 354
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 500,
+    "h": 354
+   },
+   "sourceSize": {
+    "w": 500,
+    "h": 354
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 622,
+    "y": 606,
+    "w": 291,
+    "h": 412
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 291,
+    "h": 412
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 412
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-ironheart-vanguard.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}
