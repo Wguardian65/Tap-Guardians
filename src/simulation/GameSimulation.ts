@@ -299,7 +299,7 @@ export class GameSimulation {
       companions: s.companions,
       paths: s.paths,
       rebirths: s.rebirths,
-      towerFloors: { normal: s.towers.normal.best, hard: s.towers.hard.best },
+      towerFloors: { normal: s.towers.normal.best, hard: s.towers.hard.best, mythic: s.towers.mythic.best },
     }, this.cfg);
     const effects = activeEffects(s.abilities);
     const mods = computeModifiers(bonuses, effects);
@@ -1008,6 +1008,24 @@ export class GameSimulation {
     return { day: status.day, streak: status.streak, gold: r.gold, crystals: r.crystals, keyTiers };
   }
 
+  /**
+   * Pays a reward decided outside the game (a guild boss kill, a weekly race placing), after the online
+   * service has confirmed it once. Returns the tier of each key granted.
+   */
+  grantReward(reward: { crystals: number; keys: number; keyMinTier: number }): number[] {
+    const s = this.state;
+    if (reward.crystals > 0) s.realmCrystals = s.realmCrystals.add(Math.floor(reward.crystals));
+    const tiers: number[] = [];
+    for (let i = 0; i < Math.floor(reward.keys); i++) {
+      const before = [...s.keys];
+      this.grantKey(reward.keyMinTier);
+      const tier = s.keys.findIndex((n, t) => n > (before[t] ?? 0));
+      if (tier >= 0) tiers.push(tier);
+    }
+    this.events.emit('checkpoint', { reason: 'reward' });
+    return tiers;
+  }
+
   /** Pays the reward for a completed quest. Returns the crystals paid, or null if it cannot be claimed. */
   claimQuest(period: QuestPeriodId, id: string): number | null {
     const entry = this.questBoard(period).find((q) => q.quest.id === id);
@@ -1555,6 +1573,10 @@ export class GameSimulation {
     if (mode === 'hard') {
       return s.towers.normal.best >= TOWER_FLOORS ? null : `Clear floor ${TOWER_FLOORS} of the Normal Tower to open it.`;
     }
+    if (mode === 'mythic') {
+      const need = this.cfg.tower.mythicUnlockHardFloor;
+      return s.towers.hard.best >= need ? null : `Clear floor ${need} of the Hard Tower to open it.`;
+    }
     return s.highestStage >= this.cfg.tower.unlockStage ? null : `Reach stage ${this.cfg.tower.unlockStage} in your main run to open it.`;
   }
 
@@ -1573,7 +1595,7 @@ export class GameSimulation {
     const s = this.state;
     const top = this.towerNextFloor(mode);
     const start = Math.max(1, Math.min(top, Math.floor(floor ?? top)));
-    s.tower = { mode, floor: start, newFloors: 0, crystals: 0, finished: false, cleared: false };
+    s.tower = { mode, floor: start, startFloor: start, newFloors: 0, crystals: 0, finished: false, cleared: false };
     s.towers[mode].attempts++;
     this.restartRun();
     this.events.emit('towerStarted', { mode, floor: start });

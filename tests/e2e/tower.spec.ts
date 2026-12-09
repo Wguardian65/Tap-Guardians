@@ -34,6 +34,8 @@ test.describe('tower', () => {
     await page.locator('[data-tab="tower"]').click();
     await expect(page.getByTestId('tower-panel')).toBeVisible();
     await expect(page.getByTestId('tower-start-hard')).toBeDisabled();
+    await expect(page.getByTestId('tower-start-mythic')).toBeDisabled();
+    await expect(page.getByTestId('tower-status-mythic')).toContainText('Hard Tower');
     await page.getByTestId('tower-start-normal').click();
     await expect(page.getByTestId('tower-pill')).toContainText('floor 1');
 

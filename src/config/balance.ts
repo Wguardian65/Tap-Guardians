@@ -160,18 +160,20 @@ export interface BalanceConfig {
     floorSeconds: number;
     bossSeconds: number;
     /** A floor's health matches a main-run monster of this stage: base + (floor - 1) * perFloor. */
-    stageBase: Record<'normal' | 'hard', number>;
-    stagePerFloor: Record<'normal' | 'hard', number>;
+    stageBase: Record<'normal' | 'hard' | 'mythic', number>;
+    stagePerFloor: Record<'normal' | 'hard' | 'mythic', number>;
     /** Share of the matching stage's gold a floor kill pays, every time. */
     goldShare: number;
     /** Realm Crystals for the first clear of a normal floor (0 keeps crystals rare). */
-    crystalsPerFloor: Record<'normal' | 'hard', number>;
+    crystalsPerFloor: Record<'normal' | 'hard' | 'mythic', number>;
     /** Realm Crystals for the first clear of every tenth (milestone) floor. */
-    milestoneCrystals: Record<'normal' | 'hard', number>;
+    milestoneCrystals: Record<'normal' | 'hard' | 'mythic', number>;
     /** Lowest chest key tier a milestone floor can pay on its first clear. */
-    milestoneKeyMinTier: Record<'normal' | 'hard', number>;
+    milestoneKeyMinTier: Record<'normal' | 'hard' | 'mythic', number>;
     /** Permanent all-damage bonus for every floor cleared, per mode. */
-    damagePerFloor: Record<'normal' | 'hard', number>;
+    /** Hard Tower floor that must be cleared before the Mythic Tower opens. */
+    mythicUnlockHardFloor: number;
+    damagePerFloor: Record<'normal' | 'hard' | 'mythic', number>;
   };
   arcade: {
     /** Plays banked at once. Each mini-game costs one. */
@@ -196,6 +198,15 @@ export interface BalanceConfig {
    * Boss tells: stage bosses wind up a heavy blow the player can parry. A parry staggers the boss and it
    * takes extra damage; a miss heals it a little. Never on Tower floors (they have their own abilities).
    */
+  /**
+   * Online features. The guild boss's health is set in the database (1,500 hits per member, counting at
+   * least 3; supabase/migrations/0003_community.sql); what counts as a hit and the rewards are here.
+   */
+  community: {
+    guildBoss: { killHits: number; bossHits: number; crystals: number; keys: number; keyMinTier: number };
+    /** Weekly Mythic Tower race: Realm Crystals for 1st, 2nd and 3rd, plus a racer's reward for everyone who climbed. */
+    towerRace: { prizes: number[]; racerCrystals: number; racerKeys: number; racerKeyMinTier: number };
+  };
   /** Daily login reward: one claim per UTC day; claiming on consecutive days grows a 7-day streak. */
   dailyLogin: {
     /** Days 1 to 7 of the streak (day 8 starts the week again). Gold is worth this many regular kills at the best stage. */
@@ -340,13 +351,14 @@ export const BALANCE: BalanceConfig = {
     unlockStage: 10,
     floorSeconds: 34,
     bossSeconds: 52,
-    stageBase: { normal: 8, hard: 70 },
-    stagePerFloor: { normal: 1.85, hard: 3.2 },
+    stageBase: { normal: 8, hard: 70, mythic: 260 },
+    stagePerFloor: { normal: 1.85, hard: 3.2, mythic: 6.5 },
     goldShare: 0.5,
-    crystalsPerFloor: { normal: 0, hard: 0 },
-    milestoneCrystals: { normal: 1, hard: 1 },
-    milestoneKeyMinTier: { normal: 0, hard: 1 },
-    damagePerFloor: { normal: 0.006, hard: 0.012 },
+    crystalsPerFloor: { normal: 0, hard: 0, mythic: 0 },
+    milestoneCrystals: { normal: 1, hard: 1, mythic: 2 },
+    milestoneKeyMinTier: { normal: 0, hard: 1, mythic: 2 },
+    damagePerFloor: { normal: 0.006, hard: 0.012, mythic: 0.02 },
+    mythicUnlockHardFloor: 50,
   },
   arcade: {
     maxEnergy: 5,
@@ -359,6 +371,10 @@ export const BALANCE: BalanceConfig = {
   input: {
     maxTapsPerSecond: 20,
     autoTapPerSecond: 4,
+  },
+  community: {
+    guildBoss: { killHits: 1, bossHits: 10, crystals: 3, keys: 1, keyMinTier: 2 },
+    towerRace: { prizes: [10, 6, 4], racerCrystals: 1, racerKeys: 1, racerKeyMinTier: 1 },
   },
   dailyLogin: {
     days: [

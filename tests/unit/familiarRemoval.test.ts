@@ -26,7 +26,7 @@ describe('familiars are gone', () => {
     const state = createInitialState();
     expect(state).not.toHaveProperty('familiars');
     expect(state).not.toHaveProperty('eggs');
-    expect(SAVE_VERSION).toBe(19);
+    expect(SAVE_VERSION).toBe(20);
   });
 
   it('an old save loads, drops familiars and eggs, and pays unhatched eggs back as Realm Crystals', () => {

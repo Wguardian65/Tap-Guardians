@@ -7,6 +7,10 @@ export default defineConfig({
   // (project URL, anon and publishable keys). Only those reach the browser; secret and
   // service-role keys have other names and are never bundled.
   envPrefix: ['VITE_', 'NEXT_PUBLIC_SUPABASE_'],
+  // Which build a player ran, for analytics and bug reports: the Git commit on Vercel, else "local".
+  define: {
+    __BUILD__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 7)),
+  },
   server: {
     host: '0.0.0.0',
     port: 4317,

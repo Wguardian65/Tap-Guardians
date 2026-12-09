@@ -36,7 +36,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 19;
+export const SAVE_VERSION = 20;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -158,6 +158,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     towers: {
       normal: { ...state.towers.normal },
       hard: { ...state.towers.hard },
+      mythic: { ...state.towers.mythic },
     },
     lastTower: state.lastTower ? { ...state.lastTower } : null,
     daily: { lastDay: state.daily.lastDay, streak: state.daily.streak },
@@ -452,6 +453,11 @@ export const MIGRATIONS: Record<number, Migration> = {
   17: (data) => MIGRATIONS[16]!(data),
   /** Daily login rewards: nobody has claimed one yet. */
   18: (data) => ({ ...data, daily: { lastDay: -1, streak: 0 } }),
+  /** The Mythic Tower: nobody has climbed it yet. */
+  19: (data) => {
+    const towers = isObj(data.towers) ? data.towers : {};
+    return { ...data, towers: { ...towers, mythic: isObj(towers.mythic) ? towers.mythic : { best: 0, clears: 0, attempts: 0 } } };
+  },
 };
 
 /**
@@ -751,7 +757,7 @@ function decodeTowers(raw: unknown): Record<TowerMode, TowerRecord> {
       attempts: int(value.attempts, `${field}.attempts`, 0, 1_000_000_000),
     };
   };
-  return { normal: record(raw.normal, 'towers.normal'), hard: record(raw.hard, 'towers.hard') };
+  return { normal: record(raw.normal, 'towers.normal'), hard: record(raw.hard, 'towers.hard'), mythic: record(raw.mythic, 'towers.mythic') };
 }
 
 function decodeTitles(raw: unknown): string[] {

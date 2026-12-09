@@ -19,7 +19,7 @@ export interface BonusSources {
   paths: Record<string, number>;
   rebirths: number;
   /** Highest floor cleared in each Tower mode. */
-  towerFloors?: Record<'normal' | 'hard', number>;
+  towerFloors?: Record<'normal' | 'hard' | 'mythic', number>;
 }
 
 export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE): Bonuses {
@@ -60,6 +60,7 @@ export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE):
   if (src.towerFloors) {
     add('allDamage', src.towerFloors.normal * cfg.tower.damagePerFloor.normal);
     add('allDamage', src.towerFloors.hard * cfg.tower.damagePerFloor.hard);
+    add('allDamage', src.towerFloors.mythic * cfg.tower.damagePerFloor.mythic);
   }
   add('goldGain', cfg.rebirth.goldPerRebirth * src.rebirths);
 

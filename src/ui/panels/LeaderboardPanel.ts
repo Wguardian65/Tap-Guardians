@@ -1,7 +1,13 @@
 import { cleanName, type BoardEntry, type BoardOrder, type Leaderboard } from '../../cloud/Leaderboard';
 import { CloudError } from '../../cloud/supabase';
 import type { GameController } from '../../game/GameController';
+import { BALANCE } from '../../config/balance';
+import { secondsUntilReset } from '../../content/quests';
+import { formatDuration } from '../../core/format';
 import { h, setText, type El } from '../dom';
+
+/** The two standings plus the weekly Mythic Tower race. */
+export type BoardTab = BoardOrder | 'race';
 
 /**
  * The Leaderboard page: best stage or most Rebirths among everyone who joined. Reading needs no
@@ -12,7 +18,7 @@ export class LeaderboardPanel {
   private readonly controller: GameController;
   private readonly board: Leaderboard | null;
   private readonly openSettings: () => void;
-  private order: BoardOrder = 'stage';
+  private order: BoardTab = 'stage';
   private readonly tabs: El;
   private readonly list: El;
   private readonly status: El;
@@ -32,6 +38,7 @@ export class LeaderboardPanel {
     this.tabs = h('div', { class: 'segmented segmented--sm board-tabs', role: 'radiogroup', 'aria-label': 'Rank by' }, [
       h('button', { type: 'button', role: 'radio', 'data-order': 'stage', 'data-testid': 'board-tab-stage' }, ['Best stage']),
       h('button', { type: 'button', role: 'radio', 'data-order': 'rebirths', 'data-testid': 'board-tab-rebirths' }, ['Rebirths']),
+      h('button', { type: 'button', role: 'radio', 'data-order': 'race', 'data-testid': 'board-tab-race' }, ['Tower race']),
     ]);
     this.youLine = h('p', { class: 'board-you', 'data-testid': 'board-you' });
     this.status = h('p', { class: 'setting-hint board-status', 'aria-live': 'polite' });
@@ -56,7 +63,7 @@ export class LeaderboardPanel {
     this.tabs.addEventListener('click', (e) => {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-order]');
       if (!btn) return;
-      this.order = btn.dataset.order as BoardOrder;
+      this.order = btn.dataset.order as BoardTab;
       this.controller.audio.play('ui');
       void this.update();
     });
@@ -65,6 +72,11 @@ export class LeaderboardPanel {
       if (e.key === 'Enter') void this.join();
     });
     this.signInBtn.addEventListener('click', () => this.openSettings());
+  }
+
+  /** Opens on one tab (the next update() draws it). */
+  showTab(tab: BoardTab): void {
+    this.order = tab;
   }
 
   /** Short text for the menu tile. */
@@ -91,6 +103,7 @@ export class LeaderboardPanel {
 
   async update(): Promise<void> {
     this.renderTabs();
+    if (this.order !== 'race') this.el.querySelectorAll('.board-rules').forEach((n) => n.remove());
     const board = this.board;
     if (!board) {
       this.joinBox.hidden = true;
@@ -101,8 +114,13 @@ export class LeaderboardPanel {
     }
     const ticket = ++this.loading;
     setText(this.status, 'Loading…');
+    if (this.order === 'race') {
+      await this.updateRace(ticket);
+      return;
+    }
+    const order = this.order;
     try {
-      const [top, standing] = await Promise.all([board.top(this.order), board.signedIn ? board.standing(this.order) : Promise.resolve({ me: null, rank: null })]);
+      const [top, standing] = await Promise.all([board.top(order), board.signedIn ? board.standing(order) : Promise.resolve({ me: null, rank: null })]);
       if (ticket !== this.loading) return;
       const myId = board.client.session?.userId ?? null;
       this.list.replaceChildren(...top.map((e, i) => this.row(e, i + 1, e.userId === myId)));
@@ -114,6 +132,38 @@ export class LeaderboardPanel {
     } catch (err) {
       if (ticket !== this.loading) return;
       setText(this.status, err instanceof CloudError ? err.message : 'Could not load the leaderboard.');
+    }
+  }
+
+  private async updateRace(ticket: number): Promise<void> {
+    const community = this.controller.community;
+    const board = this.board!;
+    const race = BALANCE.community.towerRace;
+    const prizes = race.prizes.map((p, i) => `#${i + 1}: ${p}`).join(', ');
+    const rules = h('p', { class: 'setting-hint board-rules', 'data-testid': 'race-rules' }, [
+      `Climb the Mythic Tower starting from floor 1: your highest floor this week counts (ties go to whoever got there first). Ends in ${formatDuration(Math.ceil(secondsUntilReset('weekly', Date.now())))}. Prizes in Realm Crystals: ${prizes}, and every racer gets ${race.racerCrystals} crystal and a key, paid next time you play after the week ends.`,
+    ]);
+    try {
+      if (!community) throw new Error('no community');
+      const [data, joined] = await Promise.all([community.raceBoard(), board.signedIn ? board.mine().then((m) => m !== null) : Promise.resolve(false)]);
+      if (ticket !== this.loading) return;
+      const rows = data.top.map((e) =>
+        h('li', { class: `board-row${e.you ? ' board-row--me' : ''}${e.rank <= 3 ? ` board-row--top${e.rank}` : ''}`, 'data-testid': 'board-row' }, [
+          h('span', { class: 'board-rank' }, [`#${e.rank}`]),
+          h('span', { class: 'board-name' }, [e.name, ...(e.you ? [h('span', { class: 'board-tag' }, ['you'])] : [])]),
+          h('span', { class: 'board-value' }, [`Floor ${e.floor}`, h('small', {}, [e.rank <= race.prizes.length ? `${race.prizes[e.rank - 1]} crystals` : ''])]),
+        ]),
+      );
+      this.list.replaceChildren(...rows);
+      this.renderJoin(joined);
+      if (data.me) setText(this.youLine, `You are #${data.me.rank} of ${data.racers} with floor ${data.me.floor}.`);
+      else setText(this.youLine, board.signedIn ? 'You have not raced this week yet.' : '');
+      setText(this.status, data.top.length ? '' : 'Nobody has climbed this week yet. Be the first!');
+      this.list.before(rules);
+      this.el.querySelectorAll('.board-rules').forEach((n) => n !== rules && n.remove());
+    } catch {
+      if (ticket !== this.loading) return;
+      setText(this.status, 'Could not load the Tower race.');
     }
   }
 

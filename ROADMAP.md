@@ -115,3 +115,6 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Cloud saves and sign-in | Done     | Guest play stays local; email-link or Google sign-in syncs the save through Supabase; see CHANGELOG 0.60.0 |
 | Daily reward and streak | Done     | 7-day streak, one claim per UTC day; see CHANGELOG 0.61.0 |
 | Leaderboard             | Done     | Best stage and Rebirths, public names, needs sign-in to join; scores are client-reported, so not cheat-proof |
+| Guilds and weekly guild boss | Done | Up to 20 members, open or invite code; see CHANGELOG 0.62.0 |
+| Mythic Tower and weekly race | Done | Opens at Hard floor 50; race prizes paid the following week |
+| Bug reports and play analytics | Done | Read them in Supabase's Table Editor (`reports`, `events`) |
