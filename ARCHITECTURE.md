@@ -200,8 +200,9 @@ phones.
   simulation, and the Guardian's slash colour is read from `cosmetics.equippedTrail` on each hit.
   `src/content/crystalShop.ts` defines Realm Exchange offers. `buyCrystalOffer` spends crystals on
   keys, arcade energy, mana, loot and stage skips; crystals persist across rebirth.
-  `buyVaultSpins` rolls a Vault rarity (`rollVaultRarity`) and wins a Vault Guardian of that rarity for
-  each spin of a crystal pack (1/3/5); duplicates pay crystals back. `VaultOverlay` runs the door-spin
+  `buyVaultSpins` spends Vault Sigils (`state.vaultSigils`, the Vault's own currency, which nothing awards yet),
+  rolls a Vault rarity (`rollVaultRarity`) and wins a Vault Guardian of that rarity for each spin of a pack
+  (1/3/5); duplicates pay sigils back. `VaultOverlay` runs the door-spin
   reveal UI. The old Vault gear sets in `src/content/vaultCatalog.ts` remain only so old saves can be
   paid back and so their art can serve as Guardian weapons.
 - **Equipment, relics, paths and rebirth** contribute to `BonusSources`, which

@@ -36,7 +36,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -64,6 +64,7 @@ export interface SaveRunFields {
 export interface SaveDataV8 extends SaveRunFields {
   nextItemUid: number;
   realmCrystals: string;
+  vaultSigils: number;
   fragments: string;
   rebirths: number;
   keys: number[];
@@ -154,6 +155,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     ...toSaveRun(state),
     nextItemUid: state.nextItemUid,
     realmCrystals: serializeDecimal(state.realmCrystals),
+    vaultSigils: state.vaultSigils,
     fragments: serializeDecimal(state.fragments),
     towers: {
       normal: { ...state.towers.normal },
@@ -495,6 +497,8 @@ export const MIGRATIONS: Record<number, Migration> = {
     }
     return out;
   },
+  /** The Relic Vault took its own currency, Vault Sigils. Nobody has any yet. */
+  21: (data) => ({ ...data, vaultSigils: 0 }),
 };
 
 /**
@@ -875,6 +879,7 @@ export function decodeSave(
   const state = createInitialState();
   Object.assign(state, decodeRunFields(data, limits));
   state.realmCrystals = dec(data.realmCrystals, 'realmCrystals');
+  state.vaultSigils = int(data.vaultSigils, 'vaultSigils', 0, 1_000_000_000);
   state.fragments = dec(data.fragments, 'fragments');
   state.rebirths = int(data.rebirths, 'rebirths', 0, 1_000_000);
   state.keys = decodeKeys(data.keys);

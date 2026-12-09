@@ -271,6 +271,11 @@ export interface GameState {
   farmKillsSinceFail: number;
   gold: Decimal;
   realmCrystals: Decimal;
+  /**
+   * Vault Sigils: the Relic Vault's own currency. Nothing in the game awards them yet; they are meant to come from
+   * real-money purchases later, which are not built. Kept through Rebirth and the Tower.
+   */
+  vaultSigils: number;
   guardianLevel: number;
   /** Companion id → level. Present means recruited. */
   companions: Record<string, number>;
@@ -344,6 +349,7 @@ export function createInitialState(now = Date.now()): GameState {
     farmKillsSinceFail: 0,
     gold: new Decimal(0),
     realmCrystals: new Decimal(0),
+    vaultSigils: 0,
     guardianLevel: 1,
     companions: {},
     mana: 0,

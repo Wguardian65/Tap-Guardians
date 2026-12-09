@@ -85,7 +85,7 @@ export class ShopPanel {
       h('div', { class: 'companion-body' }, [
         h('div', { class: 'companion-head' }, [h('h3', {}, ['Relic Vault']), h('span', { class: 'set-badge' }, ['Above Divine'])]),
         h('p', { class: 'companion-lore' }, [
-          'A sealed chamber of Guardians found nowhere else, Ascendant through Absolute. Spin the lock for 1, 3 or 5 pulls. Paid with Realm Crystals for now.',
+          'A sealed chamber of Guardians found nowhere else, Ascendant through Absolute. Spin the lock for 1, 3 or 5 pulls with Vault Sigils, the Vault\'s own currency. Sigils cannot be earned yet.',
         ]),
         h('div', { class: 'task-meta' }, [this.vaultCount]),
       ]),

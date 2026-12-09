@@ -1800,19 +1800,19 @@ export class GameSimulation {
   vaultPackLockReason(spins: VaultSpinCount): string | null {
     const pack = getVaultPack(spins);
     if (!pack) return 'Unknown pack.';
-    if (this.state.realmCrystals.lt(pack.cost)) return 'Not enough Realm Crystals.';
+    if (this.state.vaultSigils < pack.cost) return 'Not enough Vault Sigils.';
     return null;
   }
 
   /**
-   * Spends crystals for a Relic Vault pack: each spin wins a Vault Guardian, its rarity rolled first. A Guardian
-   * already owned pays back some crystals instead. Looks only: no combat power.
+   * Spends Vault Sigils for a Relic Vault pack: each spin wins a Vault Guardian, its rarity rolled first. A Guardian
+   * already owned pays back some sigils instead. Looks only: no combat power.
    */
   buyVaultSpins(spins: VaultSpinCount): VaultDrop[] | null {
     const pack = getVaultPack(spins);
     if (!pack || this.vaultPackLockReason(spins)) return null;
     const s = this.state;
-    s.realmCrystals = s.realmCrystals.sub(pack.cost);
+    s.vaultSigils -= pack.cost;
     const drops: VaultDrop[] = [];
     for (let i = 0; i < pack.spins; i++) {
       const def = this.rollVaultGuardian();
@@ -1820,8 +1820,8 @@ export class GameSimulation {
       const rarity = RARITY_INDEX.get(vaultRarity) ?? 0;
       s.cosmetics.guardians ??= [];
       const duplicate = s.cosmetics.guardians.includes(def.id);
-      const refund = duplicate ? this.cfg.guardians.vaultDuplicateCrystals : 0;
-      if (duplicate) s.realmCrystals = s.realmCrystals.add(refund);
+      const refund = duplicate ? this.cfg.guardians.vaultDuplicateSigils : 0;
+      if (duplicate) s.vaultSigils += refund;
       else s.cosmetics.guardians.push(def.id);
       drops.push({ guardianId: def.id, rarity, duplicate, refund, name: def.name });
     }
