@@ -30,11 +30,23 @@ jobs:
           name: dist
           path: dist
           retention-days: 7
+      - run: npm run build:e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-e2e
+          path: dist-e2e
+          retention-days: 7
 
   browser:
-    name: Browser tests (Playwright)
+    # Split across three machines: one runner drawing the game in software for every test was so
+    # overloaded that whichever farming tests ran slowest timed out.
+    name: Browser tests (Playwright ${{ matrix.shard }}/3)
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,13 +55,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npx playwright test --shard=${{ matrix.shard }}/3
         env:
           CI: true
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: ${{ !cancelled() }}
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report
             test-results

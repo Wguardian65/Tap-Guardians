@@ -21,8 +21,10 @@ import { isTapSound } from '../audio/tapSounds';
 import {
   createInitialState,
   defaultSettings,
+  emptyDailyLogin,
   emptyStats,
   type AbilityRuntime,
+  type DailyLogin,
   type Cosmetics,
   type GameState,
   type Item,
@@ -34,7 +36,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 18;
+export const SAVE_VERSION = 19;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -72,6 +74,7 @@ export interface SaveDataV8 extends SaveRunFields {
   achievementsClaimed: string[];
   quests: { daily: SaveQuestPeriod; weekly: SaveQuestPeriod };
   towers: Record<TowerMode, TowerRecord>;
+  daily: { lastDay: number; streak: number };
   lastTower: TowerResult | null;
   titles: string[];
   cosmetics: Cosmetics;
@@ -157,6 +160,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
       hard: { ...state.towers.hard },
     },
     lastTower: state.lastTower ? { ...state.lastTower } : null,
+    daily: { lastDay: state.daily.lastDay, streak: state.daily.streak },
     titles: [...state.titles],
     cosmetics: {
       owned: [...state.cosmetics.owned],
@@ -446,6 +450,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   },
   /** Re-strip any Vault gear that still lingered after the cosmetics-only change. */
   17: (data) => MIGRATIONS[16]!(data),
+  /** Daily login rewards: nobody has claimed one yet. */
+  18: (data) => ({ ...data, daily: { lastDay: -1, streak: 0 } }),
 };
 
 /**
@@ -666,6 +672,14 @@ function decodeAchievementsClaimed(raw: unknown): string[] {
   return out;
 }
 
+/** A bad daily record only costs the streak, never the save. */
+function decodeDaily(raw: unknown): DailyLogin {
+  if (!isObj(raw)) return emptyDailyLogin();
+  const ok = (v: unknown, min: number) => typeof v === 'number' && Number.isInteger(v) && v >= min && v < 1e9;
+  if (!ok(raw.lastDay, -1) || !ok(raw.streak, 0)) return emptyDailyLogin();
+  return { lastDay: raw.lastDay as number, streak: raw.streak as number };
+}
+
 function decodeQuestPeriod(raw: unknown, field: string): QuestPeriod {
   if (!isObj(raw)) throw new SaveError(`Invalid ${field}`);
   if (typeof raw.key !== 'string' || raw.key.length > 32) throw new SaveError(`Invalid ${field}.key`);
@@ -857,6 +871,7 @@ export function decodeSave(
     daily: decodeQuestPeriod(data.quests.daily, 'quests.daily'),
     weekly: decodeQuestPeriod(data.quests.weekly, 'quests.weekly'),
   };
+  state.daily = decodeDaily(data.daily);
   state.tower = null;
   state.towers = decodeTowers(data.towers);
   state.lastTower = decodeLastTower(data.lastTower);

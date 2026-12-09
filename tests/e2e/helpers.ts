@@ -89,7 +89,7 @@ export async function tapMonster(page: Page): Promise<void> {
 }
 
 /** Taps until `done` returns true, staying under the 20 taps/second input limit. */
-export async function tapUntil(page: Page, done: (s: Snapshot) => boolean, timeoutMs = 40_000): Promise<Snapshot> {
+export async function tapUntil(page: Page, done: (s: Snapshot) => boolean, timeoutMs = process.env.CI ? 90_000 : 40_000): Promise<Snapshot> {
   const start = Date.now();
   for (;;) {
     const { s, p } = await page.evaluate(() => ({
@@ -97,7 +97,31 @@ export async function tapUntil(page: Page, done: (s: Snapshot) => boolean, timeo
       p: window.__tapGuardians!.monsterScreenPoint(),
     }));
     if (done(s)) return s;
-    if (Date.now() - start > timeoutMs) throw new Error(`tapUntil timed out: ${JSON.stringify(s)}`);
+    if (Date.now() - start > timeoutMs) {
+      // Say what was under the tap point and whether any pointer is stuck, so a failure explains itself.
+      const why = await page.evaluate((pt) => {
+        const hooks = window.__tapGuardians!;
+        const el = pt ? document.elementFromPoint(pt.x, pt.y) : null;
+        const desc = (e: Element | null) => (e ? `${e.tagName.toLowerCase()}.${String(e.className)}#${e.id}` : 'none');
+        return {
+          point: pt,
+          under: desc(el),
+          parent: desc(el?.parentElement ?? null),
+          pointers: hooks.pointers(),
+          released: hooks.releasedPointers(),
+          frame: hooks.frame(),
+          renderer: hooks.renderer(),
+          canvas: (() => {
+            const c = document.querySelector('canvas');
+            return c ? `${c.width}x${c.height}` : 'none';
+          })(),
+          faults: hooks.faults(),
+          toasts: [...document.querySelectorAll('.toast')].map((t) => t.textContent),
+          openModals: [...document.querySelectorAll('.modal:not([hidden]), .screen:not([hidden])')].map((m) => m.getAttribute('data-testid')),
+        };
+      }, p);
+      throw new Error(`tapUntil timed out: ${JSON.stringify(s)} | ${JSON.stringify(why)}`);
+    }
     if (p) await tapAt(page, p.x, p.y);
     await page.waitForTimeout(50);
   }

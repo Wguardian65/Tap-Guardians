@@ -2,16 +2,25 @@ import { defineConfig } from '@playwright/test';
 
 // A separate port and `e2e` build: only that build carries the read-only test hooks.
 const PORT = 4319;
-const gpuArgs = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+// GitHub's runners have no GPU. Emulated WebGL (SwiftShader) ran the game at about 3 frames a second there,
+// too slow to farm a few monsters inside a test, so CI draws with Canvas 2D instead (the game falls back to
+// it on its own). Locally the emulated WebGL path is kept, since it is the renderer phones use.
+const gpuArgs = process.env.CI
+  ? ['--disable-webgl', '--disable-gpu']
+  : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 60_000,
+  // CI's software-drawn browsers take about one tap a second, so farming tests need more room there.
+  timeout: process.env.CI ? 120_000 : 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // CI splits the run over three 4-core machines (ci.yml); two browsers each leaves room for the server.
   workers: process.env.CI ? 2 : undefined,
+  // Finish (and report every failure) before the CI job's own time limit cuts the run off.
+  globalTimeout: process.env.CI ? 22 * 60_000 : undefined,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
@@ -30,13 +39,18 @@ export default defineConfig({
       use: {
         browserName: 'chromium',
         viewport: { width: 390, height: 844 },
-        deviceScaleFactor: 3,
+        // CI draws the game in software: at 3x density a frame took so long that taps crawled to one
+        // every two seconds and almost every test timed out. Layout is the same at 1x; locally keep 3x.
+        deviceScaleFactor: process.env.CI ? 1 : 3,
         isMobile: true,
         hasTouch: true,
       },
     },
     {
+      // Desktop only checks what differs on a wide screen: the letterboxed shell and layout.
+      // Gameplay, music and saving are the same code on both and run once, on the phone.
       name: 'desktop',
+      testMatch: /(fullscreen|settingsScroll|hideMenu)\.spec\.ts$/,
       use: {
         browserName: 'chromium',
         viewport: { width: 1440, height: 900 },

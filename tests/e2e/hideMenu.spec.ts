@@ -70,10 +70,12 @@ test('hiding the menu keeps the party on screen without zooming the battlefield'
   await page.getByTestId('hud-fold').click();
   await expect(page.locator('.bottom-nav')).toBeHidden();
   const after = await monsterPoint(page);
-  expect(Math.abs(after.y - before.y)).toBeLessThan(260);
-  expect(Math.abs(after.x - before.x)).toBeLessThan(40);
-
   const shell = (await page.locator('#shell').boundingBox())!;
+  // Limits are for a 390px-wide phone; a wider shell draws the same battlefield bigger.
+  const scale = shell.width / 390;
+  expect(Math.abs(after.y - before.y)).toBeLessThan(260 * scale);
+  expect(Math.abs(after.x - before.x)).toBeLessThan(40 * scale);
+
   const party = await page.evaluate(() => window.__tapGuardians!.partyScreenPoints());
   expect(party.length).toBeGreaterThanOrEqual(5);
   for (const point of party) {

@@ -96,6 +96,11 @@ A new device, or one not tapped since its last sync, takes the cloud copy withou
 Taking a cloud copy writes it as the local save (the old one moves to the backup slot) and reloads
 the page. Cloud saves are not tamper-proof either: a player can edit their own row.
 
+`Leaderboard.ts` reads the public `leaderboard` table (no sign-in needed) and, after each successful
+cloud sync, updates the player's own row with their best stage and Rebirths once they have picked a
+name. Like the save, those numbers come from the player's device, so the board is for friendly
+competition, not prizes.
+
 ## Rendering
 
 - **Resolution.** The logical world is 720 units wide; its height follows the device aspect ratio

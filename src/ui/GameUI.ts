@@ -27,6 +27,9 @@ import { ArcadeOverlay } from './ArcadeOverlay';
 import { VaultOverlay } from './VaultOverlay';
 import { Tutorial } from './Tutorial';
 import { CloudPanel } from './CloudPanel';
+import { DailyDialog } from './DailyDialog';
+import { LeaderboardPanel } from './panels/LeaderboardPanel';
+import { cloudEnv } from '../cloud/supabase';
 import { getCharacter, DEFAULT_CHARACTER } from '../content/characters';
 import { ensureGearHdImages } from '../rendering/art/gearHd';
 import { drawGuardianPortrait, loadoutFromEquipped } from '../rendering/art/guardianArt';
@@ -62,7 +65,7 @@ const TABS: TabDef[] = [
 ];
 
 interface HubDef {
-  id: 'journal' | 'arcade' | 'shop' | 'guilds';
+  id: 'journal' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
   label: string;
   icon: IconName;
   /** Why the page cannot be opened yet; null when it can. */
@@ -71,8 +74,10 @@ interface HubDef {
 
 const HUB_ITEMS: HubDef[] = [
   { id: 'journal', label: 'Journal', icon: 'journal', locked: null },
+  { id: 'daily', label: 'Daily reward', icon: 'treasure', locked: null },
   { id: 'arcade', label: 'Arcade', icon: 'arcade', locked: null },
   { id: 'shop', label: 'Shop', icon: 'shop', locked: null },
+  { id: 'ranks', label: 'Leaderboard', icon: 'flag', locked: cloudEnv() ? null : 'Needs online accounts' },
   { id: 'guilds', label: 'Guilds', icon: 'guilds', locked: 'Needs online accounts' },
 ];
 
@@ -119,6 +124,11 @@ export class GameUI implements UiBridge {
   private journalScreen: ScreenOverlay;
   private arcadeScreen: ScreenOverlay;
   private shopScreen: ScreenOverlay;
+  private readonly dailyDialog: DailyDialog;
+  private readonly leaderboardPanel: LeaderboardPanel;
+  private readonly leaderboardScreen: ScreenOverlay;
+  /** The daily reward opens by itself once per visit, after any welcome-back message. */
+  private dailyShown = false;
   private skillsUnlocked: boolean | null = null;
   private journalNavAt = 0;
   private shopPanel: ShopPanel;
@@ -143,6 +153,12 @@ export class GameUI implements UiBridge {
     this.journalScreen = new ScreenOverlay({ id: 'journal', title: 'Journal' }, this.journalPanel.el, { onOpen: () => this.journalPanel.update() });
     this.arcadeScreen = new ScreenOverlay({ id: 'arcade', title: 'Arcade' }, this.arcadePanel.el, { onOpen: () => this.arcadePanel.update() });
     this.shopScreen = new ScreenOverlay({ id: 'shop', title: 'Shop' }, this.shopPanel.el, { onOpen: () => this.shopPanel.update() });
+    this.dailyDialog = new DailyDialog(controller, (message, tone) => this.toast(message, tone));
+    this.leaderboardPanel = new LeaderboardPanel(controller, () => {
+      this.leaderboardScreen.close();
+      this.openSettings();
+    });
+    this.leaderboardScreen = new ScreenOverlay({ id: 'ranks', title: 'Leaderboard' }, this.leaderboardPanel.el, { onOpen: () => void this.leaderboardPanel.update() });
     this.root = h('div', { class: 'ui', id: 'ui' });
     this.shell.append(this.root);
     this.build();
@@ -157,6 +173,29 @@ export class GameUI implements UiBridge {
     ro.observe(this.shell);
     requestAnimationFrame((t) => this.frame(t));
     if (controller.offlineReport) this.openWelcome(controller.offlineReport);
+    else this.maybeOpenDaily();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        this.dailyShown = false;
+        this.maybeOpenDaily();
+      }
+    });
+  }
+
+  /**
+   * Shows the daily reward when one is waiting, once per visit, for players who have already
+   * started (a brand-new player gets the tutorial first) and when nothing else is on screen.
+   */
+  private maybeOpenDaily(): void {
+    // The browser tests drive the game with seeded saves; a dialog popping up would cover the battlefield.
+    if (this.dailyShown || !this.dailyDialog.available || import.meta.env.MODE === 'e2e') return;
+    const s = this.controller.sim.state;
+    if (s.stats.taps < 10 && s.highestStage <= 1) return;
+    const r = this.refs;
+    const busy = !r.welcomeModal.hidden || !r.modal.hidden || !r.resetModal.hidden || !r.rebirthModal.hidden || !r.chestModal.hidden || this.dailyDialog.isOpen;
+    if (busy) return;
+    this.dailyShown = true;
+    this.dailyDialog.open();
   }
 
   private openVault(): void {
@@ -207,7 +246,8 @@ export class GameUI implements UiBridge {
     el.classList.add('pulse');
   }
 
-  toast(message: string, tone: 'info' | 'warn' | 'good' = 'info'): void {
+  /** A short message over the battlefield. `ms` keeps it up longer, for news the player must not miss. */
+  toast(message: string, tone: 'info' | 'warn' | 'good' = 'info', ms = TOAST_VISIBLE_MS): void {
     const list = this.refs.toasts;
     for (const old of Array.from(list.children)) {
       if (old.textContent === message) old.remove();
@@ -215,8 +255,8 @@ export class GameUI implements UiBridge {
     while (list.children.length >= MAX_TOASTS) list.firstElementChild?.remove();
     const t = h('div', { class: `toast toast--${tone}`, role: 'status' }, [message]);
     list.append(t);
-    window.setTimeout(() => t.classList.add('toast--out'), TOAST_VISIBLE_MS);
-    window.setTimeout(() => t.remove(), TOAST_VISIBLE_MS + 400);
+    window.setTimeout(() => t.classList.add('toast--out'), ms);
+    window.setTimeout(() => t.remove(), ms + 400);
   }
 
   private notifyLayout(): void {
@@ -355,7 +395,7 @@ export class GameUI implements UiBridge {
       fold: () => r.hudFold,
     });
     this.offerTutorial();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.leaderboardScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -778,6 +818,7 @@ export class GameUI implements UiBridge {
     this.refs.welcomeModal.hidden = true;
     this.controller.dismissOfflineReport();
     this.controller.audio.play('ui');
+    this.maybeOpenDaily();
   }
 
   // ---------------------------------------------------------------- Behaviour
@@ -854,7 +895,10 @@ export class GameUI implements UiBridge {
         return;
       }
       this.setHub(false);
-      this.screens[item.id]?.open();
+      if (item.id === 'daily') {
+        this.dailyShown = true;
+        this.dailyDialog.open();
+      } else this.screens[item.id]?.open();
       c.audio.play('ui');
     });
     r.closeSettings.addEventListener('click', () => this.closeSettings());
@@ -864,6 +908,7 @@ export class GameUI implements UiBridge {
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (!r.chestModal.hidden) r.chestClose.click();
+      else if (this.dailyDialog.isOpen) this.dailyDialog.close();
       else if (!r.resetModal.hidden) this.closeReset();
       else if (!r.modal.hidden) this.closeSettings();
       else if (!r.rebirthModal.hidden) this.closeRebirth();
@@ -1224,14 +1269,17 @@ export class GameUI implements UiBridge {
       journal: this.journalScreen,
       arcade: this.arcadeScreen,
       shop: this.shopScreen,
+      ranks: this.leaderboardScreen,
     };
   }
 
   /** A dot on the Journal button while quests or achievements wait to be claimed. */
   private refreshJournalNav(): void {
     const ready = this.journalPanel.claimableCount() > 0;
-    setClass(this.refs.hubBtn, 'hub-ready', ready);
+    const daily = this.dailyDialog.available;
+    setClass(this.refs.hubBtn, 'hub-ready', ready || daily);
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="journal"]')!, 'hub-ready', ready);
+    setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="daily"]')!, 'hub-ready', daily);
     if (!this.refs.hub.hidden) this.refreshHubSubs();
   }
 
@@ -1271,6 +1319,8 @@ export class GameUI implements UiBridge {
     setText(this.hubSubs.journal, this.journalPanel.headline());
     setText(this.hubSubs.arcade, this.arcadePanel.headline());
     setText(this.hubSubs.shop, this.shopPanel.headline());
+    setText(this.hubSubs.daily, this.dailyDialog.headline());
+    setText(this.hubSubs.ranks, this.leaderboardPanel.headline());
     setText(this.hubSubs.guilds, HUB_ITEMS.find((i) => i.id === 'guilds')!.locked ?? '');
   }
 

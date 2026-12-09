@@ -113,6 +113,34 @@ export interface RebirthPreview {
 }
 
 /** A stage boss's tell. `windup` counts down the parry window; `stagger` the bonus-damage time after a parry. */
+export interface DailyReward {
+  gold: Decimal;
+  crystals: number;
+  keys: number;
+  keyMinTier: number;
+}
+
+export interface DailyStatus {
+  /** True until today's reward is claimed. */
+  available: boolean;
+  /** Streak day (1 to 7) that today's claim pays, or that was paid today. */
+  day: number;
+  /** Consecutive days including today's claim. */
+  streak: number;
+  /** A streak existed but a day was missed, so this claim starts again from day 1. */
+  broken: boolean;
+  reward: DailyReward;
+}
+
+export interface DailyClaim {
+  day: number;
+  streak: number;
+  gold: Decimal;
+  crystals: number;
+  /** Tier of each key granted. */
+  keyTiers: number[];
+}
+
 export interface BossTellState {
   /** The boss this belongs to; a new boss starts fresh. */
   uid: number;
@@ -147,6 +175,7 @@ export interface SimEvents {
   titleEarned: { id: string };
   cosmeticEarned: { id: string };
   questCompleted: { id: string; period: QuestPeriodId };
+  dailyClaimed: { day: number; streak: number };
   achievementUnlocked: { id: string };
   bossStarted: { monster: MonsterState; duration: number };
   /** A stage boss winds up a heavy blow: parry within `window` seconds. */
@@ -926,6 +955,57 @@ export class GameSimulation {
       progress: Math.min(quest.target, board.progress[quest.id] ?? 0),
       claimed: board.claimed.includes(quest.id),
     }));
+  }
+
+  /**
+   * Today's daily login reward. `day` is the streak day (1 to 7) a claim now would pay; claiming on
+   * consecutive UTC days grows the streak, and missing a day starts it again from day 1.
+   */
+  dailyStatus(): DailyStatus {
+    const today = periodKeysAt(this.clock()).dayIndex;
+    const d = this.state.daily;
+    const days = this.cfg.dailyLogin.days;
+    const claimedToday = d.lastDay >= today;
+    const continues = d.lastDay === today - 1;
+    const streak = claimedToday ? d.streak : continues ? d.streak + 1 : 1;
+    const day = ((Math.max(1, streak) - 1) % days.length) + 1;
+    return { available: !claimedToday, day, streak, broken: !claimedToday && !continues && d.streak > 0, reward: this.dailyReward(day) };
+  }
+
+  /** What streak day `day` (1 to 7) pays at the current best stage. */
+  dailyReward(day: number): DailyReward {
+    const def = this.cfg.dailyLogin.days[(day - 1) % this.cfg.dailyLogin.days.length]!;
+    const stage = Math.max(1, this.state.highestStage);
+    return {
+      gold: def.goldKills > 0 ? monsterGold(stage, 1, this.cfg).mul(def.goldKills).ceil() : ZERO,
+      crystals: def.crystals,
+      keys: def.keys,
+      keyMinTier: def.keyMinTier,
+    };
+  }
+
+  /** Claims today's daily reward. Returns what was paid, or null when it was already claimed today. */
+  claimDaily(): DailyClaim | null {
+    const status = this.dailyStatus();
+    if (!status.available) return null;
+    const s = this.state;
+    const r = status.reward;
+    s.daily = { lastDay: periodKeysAt(this.clock()).dayIndex, streak: status.streak };
+    if (r.gold.gt(0)) {
+      s.gold = s.gold.add(r.gold);
+      s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(r.gold);
+    }
+    if (r.crystals > 0) s.realmCrystals = s.realmCrystals.add(r.crystals);
+    const keyTiers: number[] = [];
+    for (let i = 0; i < r.keys; i++) {
+      const before = [...s.keys];
+      this.grantKey(r.keyMinTier);
+      const tier = s.keys.findIndex((n, t) => n > (before[t] ?? 0));
+      if (tier >= 0) keyTiers.push(tier);
+    }
+    this.events.emit('dailyClaimed', { day: status.day, streak: status.streak });
+    this.events.emit('checkpoint', { reason: 'daily' });
+    return { day: status.day, streak: status.streak, gold: r.gold, crystals: r.crystals, keyTiers };
   }
 
   /** Pays the reward for a completed quest. Returns the crystals paid, or null if it cannot be claimed. */

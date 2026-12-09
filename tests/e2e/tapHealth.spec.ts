@@ -66,6 +66,8 @@ test.describe('tapping stays responsive', () => {
   });
 
   test('after the page is reloaded with abilities running', async ({ page }) => {
+    // Three full reloads: on CI's software-drawn browsers each load takes several seconds.
+    test.setTimeout(150_000);
     const errors = await load(page, seedAbilities());
     await castAll(page);
     for (let i = 0; i < 3; i++) {
