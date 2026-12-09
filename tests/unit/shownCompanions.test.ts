@@ -9,15 +9,15 @@ const recruitAll = (sim: ReturnType<typeof makeSim>, n: number) => {
 };
 
 describe('companions on the battlefield', () => {
-  it('shows the strongest five until the player chooses', () => {
+  it('shows the strongest four until the player chooses', () => {
     const sim = makeSim();
     recruitAll(sim, 8);
     const shown = shownCompanions(sim.state.companions, undefined);
     expect(shown).toHaveLength(MAX_SHOWN_COMPANIONS);
-    expect(shown.map((c) => c.id)).toEqual(COMPANIONS.slice(3, 8).reverse().map((c) => c.id));
+    expect(shown.map((c) => c.id)).toEqual(COMPANIONS.slice(4, 8).reverse().map((c) => c.id));
   });
 
-  it('lets the player hide and show recruits, never more than five, and keeps them all fighting', () => {
+  it('lets the player hide and show recruits, never more than four, and keeps them all fighting', () => {
     const sim = makeSim();
     recruitAll(sim, 7);
     const dpsBefore = COMPANIONS.slice(0, 7).map((c) => sim.companionDps(c.id).toString());
@@ -29,7 +29,7 @@ describe('companions on the battlefield', () => {
     expect(sim.toggleCompanionShown(top)).toBe(true);
     expect(shownCompanions(sim.state.companions, sim.state.cosmetics.shownCompanions).map((c) => c.id)).not.toContain(top);
     expect(sim.toggleCompanionShown(first)).toBe(true);
-    expect(shownCompanions(sim.state.companions, sim.state.cosmetics.shownCompanions)).toHaveLength(5);
+    expect(shownCompanions(sim.state.companions, sim.state.cosmetics.shownCompanions)).toHaveLength(MAX_SHOWN_COMPANIONS);
     expect(sim.toggleCompanionShown(top)).toBe(false);
     expect(COMPANIONS.slice(0, 7).map((c) => sim.companionDps(c.id).toString())).toEqual(dpsBefore);
   });

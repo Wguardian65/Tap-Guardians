@@ -63,30 +63,38 @@ const ROOMY_HEIGHT = 800;
 const MONSTER_ROOMY_GROWTH = 1.3;
 
 /**
- * Party formation when no floating-island perch is usable. The Guardian stands at the centre and companions fan out to
- * both sides in rings, nearest first. Each ring stands a little further back and smaller than the one before it, so a
- * companion never covers the Guardian or a neighbour in the ring in front.
+ * Party formation when no floating-island perch is usable. The Guardian stands at the centre and four companions stand
+ * two to each side: the nearer pair in front, the outer pair a step back and a little smaller, so nobody covers the
+ * Guardian or a neighbour. Spare width is shared out evenly between them instead of packing them against the Guardian.
  */
-const RING_SCALE = [0.96, 0.88, 0.82];
-/** How far each ring's feet sit above the front line, in screen pixels: outer rings stand further back. */
-const RING_LIFT = [0, 12, 30];
-/** Party member index to ring and side of the Guardian. The fifth member takes the single outer slot on the left. */
+const RING_SCALE = [0.94, 0.86];
+/** How far each ring's feet sit above the front line, in screen pixels: the outer pair stands further back. */
+const RING_LIFT = [0, 14];
+/** Party member index to ring and side of the Guardian. */
 const RING_SLOTS: ReadonlyArray<{ ring: number; side: 1 | -1 }> = [
   { ring: 0, side: 1 },
   { ring: 0, side: -1 },
   { ring: 1, side: 1 },
   { ring: 1, side: -1 },
-  { ring: 2, side: -1 },
 ];
-const PARTY_GAP = 6;
-const PARTY_EDGE = 12;
-/** Half the Guardian's visible width, as a share of its on-screen height (weapon included). */
-const GUARDIAN_HALF_WIDTH = 0.43;
+/** How far the monster's feet tuck behind the companions' heads, as a share of the Guardian's height. */
+const MONSTER_TUCK = 0.08;
+/** Least height kept above the monster's feet for its body. */
+const MONSTER_MIN_ROOM = 230;
+/** Smallest gap between neighbours, in screen pixels. */
+const PARTY_GAP = 8;
+/** Room kept between the outermost companion and the edge of the screen. */
+const PARTY_EDGE = 10;
+/** Largest gap between neighbours, as a share of the Guardian's height, so wide screens do not scatter the party. */
+const PARTY_MAX_GAP = 0.32;
 
 export class BattleScene extends Phaser.Scene {
   private controller!: GameController;
   private ui!: UiBridge;
   private renderScale = 1;
+  /** Seconds of hit-stop left, and how fast the figures move meanwhile. */
+  private hitStop = 0;
+  private hitStopScale = 1;
   private battlefield!: Battlefield;
   private guardian!: GuardianActor;
   private monster: MonsterActor | null = null;
@@ -366,29 +374,38 @@ export class BattleScene extends Phaser.Scene {
 
   /**
    * Places the party in rings around the Guardian. Sizes shrink together only when the outer members would otherwise
-   * leave the screen, so the formation keeps its proportions on narrow phones.
+   * leave the screen, so the formation keeps its proportions on narrow phones; when there is room to spare, it is
+   * shared out as even gaps on each side.
    */
   private layoutRings(members: { actor: MonsterActor; index: number }[], height: number, frontY: number): void {
     if (members.length === 0) return;
     const centre = this.viewW / 2;
-    const guardianHalf = height * 1.08 * GUARDIAN_HALF_WIDTH;
+    const guardianHalf = this.guardian.halfWidth();
     const available = centre - PARTY_EDGE;
+    const maxGap = height * PARTY_MAX_GAP;
     let k = 1;
     let placed: { actor: MonsterActor; ring: number; side: 1 | -1; offset: number }[] = [];
     for (let pass = 0; pass < 6; pass++) {
       placed = [];
       let reach = 0;
-      let cursor = guardianHalf + PARTY_GAP;
-      for (let ring = 0; ring < RING_SCALE.length; ring++) {
-        const inRing = members.filter((m) => RING_SLOTS[m.index].ring === ring);
-        if (inRing.length === 0) continue;
-        const sf = RING_SCALE[ring] * k;
-        const widths = inRing.map((m) => this.fitCompanion(m.actor, height * sf, sf));
-        inRing.forEach((m, i) => {
-          placed.push({ actor: m.actor, ring, side: RING_SLOTS[m.index].side, offset: cursor + widths[i] / 2 });
-          reach = Math.max(reach, cursor + widths[i]);
+      for (const side of [1, -1] as const) {
+        const row = members
+          .filter((m) => RING_SLOTS[m.index].side === side)
+          .sort((a, b) => RING_SLOTS[a.index].ring - RING_SLOTS[b.index].ring);
+        if (row.length === 0) continue;
+        const widths = row.map((m) => {
+          const sf = RING_SCALE[RING_SLOTS[m.index].ring] * k;
+          return this.fitCompanion(m.actor, height * sf, sf);
         });
-        cursor += Math.max(...widths) + PARTY_GAP;
+        const used = guardianHalf + widths.reduce((a, b) => a + b, 0) + PARTY_GAP * row.length;
+        const gap = PARTY_GAP + Math.min(maxGap, Math.max(0, available - used) / (row.length + 1));
+        let cursor = guardianHalf + gap;
+        row.forEach((m, i) => {
+          placed.push({ actor: m.actor, ring: RING_SLOTS[m.index].ring, side, offset: cursor + widths[i] / 2 });
+          cursor += widths[i];
+          reach = Math.max(reach, cursor);
+          cursor += gap;
+        });
       }
       if (reach <= available) break;
       k *= available / reach;
@@ -764,6 +781,19 @@ export class BattleScene extends Phaser.Scene {
     };
   }
 
+  /** On-screen box of the Guardian and of every companion (world units), for checking that nobody overlaps. */
+  figureBoxes(): { id: string; left: number; right: number; top: number; bottom: number }[] {
+    const g = this.guardian;
+    const half = g.halfWidth();
+    const out = [{ id: 'guardian', left: g.x - half, right: g.x + half, top: g.y - this.heroHeight() * 1.08, bottom: g.y }];
+    for (const [id, a] of this.companionActors) {
+      const bp = a.blueprint;
+      const w = bp.width * a.scale;
+      out.push({ id, left: a.x - w / 2, right: a.x + w / 2, top: a.y - (bp.height + bp.hover) * a.scale, bottom: a.y });
+    }
+    return out;
+  }
+
   /** Feet of every companion on the battlefield, in world units. */
   partyWorldPoints(): { x: number; y: number }[] {
     return [...this.companionActors.values()].map((actor) => ({ x: actor.x, y: actor.y }));
@@ -821,10 +851,18 @@ export class BattleScene extends Phaser.Scene {
     return this.viewW * 0.5;
   }
 
-  /** Feet line of the monster: set back from the foreground so the Guardian can stand in front of it. */
+  /**
+   * Feet line of the monster: set back from the foreground so the Guardian can stand in front of it. With companions on
+   * the field it stands behind their heads (only a little tucked in), so the party never hides its feet and legs.
+   */
   private monsterGround(): number {
     const span = this.groundY - this.battleTop;
-    return this.groundY - (this.isRoomy() ? Math.max(40, Math.min(78, span * 0.2)) : Math.max(24, Math.min(60, span * 0.14)));
+    const back = this.groundY - (this.isRoomy() ? Math.max(40, Math.min(78, span * 0.2)) : Math.max(24, Math.min(60, span * 0.14)));
+    if (this.visibleCompanions().length === 0) return back;
+    const height = this.heroHeight();
+    const partyHeads = this.groundY + FRONT_ROW_DROP - height * RING_SCALE[0] + height * MONSTER_TUCK;
+    // Never so high that the monster has too little room to be drawn at a fair size.
+    return Math.max(this.battleTop + MONSTER_MIN_ROOM, Math.min(back, partyHeads));
   }
 
   private spawnActor(monster: MonsterState, animate: boolean): void {
@@ -978,6 +1016,8 @@ export class BattleScene extends Phaser.Scene {
     if (crit) {
       this.controller.audio.play('crit');
       this.shake(110, 0.0045);
+      this.freeze(0.055, 0.08);
+      if (!this.controller.settings.reducedEffects) this.fx.critBurst(p.x, p.y);
     } else if (now - this.lastHitSoundAt > 80) {
       this.lastHitSoundAt = now;
       this.controller.audio.play('hit');
@@ -998,6 +1038,8 @@ export class BattleScene extends Phaser.Scene {
       this.retire(actor);
     });
     if (monster.isBoss) {
+      // The boss falls in slow motion for a beat, with a white-gold flash.
+      this.freeze(0.35, 0.25);
       this.shake(380, 0.012);
       this.controller.audio.setBossMode(false);
       this.controller.audio.play('stageClear');
@@ -1308,7 +1350,12 @@ export class BattleScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number): void {
-    const dt = Math.min(0.1, delta / 1000);
+    const real = Math.min(0.1, delta / 1000);
+    // Hit-stop: for a moment after a big hit the figures and effects all but freeze, which sells the blow.
+    // The simulation and tap handling keep running at full speed.
+    const slow = this.hitStop > 0 ? this.hitStopScale : 1;
+    this.hitStop = Math.max(0, this.hitStop - real);
+    const dt = real * slow;
     // Every stage runs on its own so a fault in one effect can never stop the simulation, the next
     // frame, or tap handling. An uncaught error here would end Phaser's frame loop for good.
     this.guarded('simulation', () => this.controller.update(delta / 1000));
@@ -1338,6 +1385,14 @@ export class BattleScene extends Phaser.Scene {
     this.tapClock += dt;
     this.guarded('taps', () => this.flushBufferedTaps());
     this.guarded('pointers', () => this.pointerWatchdog.update(time));
+  }
+
+  /** Slows the battle's figures and effects to `scale` for `seconds` (real time). A stronger freeze wins. */
+  private freeze(seconds: number, scale: number): void {
+    if (this.controller.settings.reducedEffects) return;
+    if (this.hitStop > 0 && this.hitStopScale <= scale && this.hitStop >= seconds) return;
+    this.hitStop = seconds;
+    this.hitStopScale = scale;
   }
 
   private guarded(stage: string, fn: () => void): void {

@@ -2,6 +2,7 @@ import { BALANCE } from '../config/balance';
 import { ABILITIES } from '../content/abilities';
 import { abilityStatsAt } from '../systems/abilities';
 import { COMPANIONS } from '../content/companions';
+import { canRecruit, companionRecruitCost } from '../systems/companions';
 import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
 import { Decimal } from '../core/bignum';
 import { formatDuration, formatNumber, formatPercent, type Notation } from '../core/format';
@@ -78,7 +79,7 @@ interface HubDef {
 
 const HUB_ITEMS: HubDef[] = [
   { id: 'journal', label: 'Journal', icon: 'journal', locked: null },
-  { id: 'daily', label: 'Daily reward', icon: 'treasure', locked: null },
+  { id: 'daily', label: 'Daily reward', icon: 'daily', locked: null },
   { id: 'arcade', label: 'Arcade', icon: 'arcade', locked: null },
   { id: 'shop', label: 'Shop', icon: 'shop', locked: null },
   { id: 'ranks', label: 'Leaderboard', icon: 'flag', locked: cloudEnv() ? null : 'Needs online accounts' },
@@ -131,6 +132,8 @@ export class GameUI implements UiBridge {
   /** Guardians owned at the last check, to announce new ones. Null until the first check. */
   private ownedGuardians: Set<string> | null = null;
   private guardianCheckAt = 0;
+  /** When Level up became affordable (0 when it is not), for the nudge. */
+  private levelUpReadySince = 0;
   private pathsScreen: ScreenOverlay;
   private journalScreen: ScreenOverlay;
   private arcadeScreen: ScreenOverlay;
@@ -304,6 +307,18 @@ export class GameUI implements UiBridge {
     el.classList.add('pulse');
   }
 
+  /** Pops a currency pill when its amount rises, so gains are noticed. */
+  private bumpOnGain(value: El, amount: number): void {
+    const before = Number(value.dataset.amount ?? NaN);
+    value.dataset.amount = String(amount);
+    if (!(amount > before)) return;
+    const pill = value.closest<HTMLElement>('.pill');
+    if (!pill) return;
+    pill.classList.remove('pill--bump');
+    void pill.offsetWidth;
+    pill.classList.add('pill--bump');
+  }
+
   /** A short message over the battlefield. `ms` keeps it up longer, for news the player must not miss. */
   toast(message: string, tone: 'info' | 'warn' | 'good' = 'info', ms = TOAST_VISIBLE_MS): void {
     const list = this.refs.toasts;
@@ -448,6 +463,8 @@ export class GameUI implements UiBridge {
     this.buildChestDialog();
     this.tutorial = new Tutorial({
       levelUp: () => r.buyLevels.closest<HTMLElement>('button') ?? r.buyLevels,
+      portrait: () => r.changeHero,
+      menu: () => r.hubBtn,
       companionsTab: () => r.nav.querySelector<HTMLElement>('button[data-tab="companions"]'),
       fold: () => r.hudFold,
     });
@@ -910,6 +927,9 @@ export class GameUI implements UiBridge {
       c.audio.play('ui');
     });
     r.buyBtn.addEventListener('click', () => {
+      // Using it is the point of the nudge: start the wait over.
+      this.levelUpReadySince = performance.now();
+      r.buyBtn.classList.remove('buy-btn--nudge');
       if (!c.buyGuardian()) r.buyBtn.classList.add('shake');
       window.setTimeout(() => r.buyBtn.classList.remove('shake'), 300);
     });
@@ -1358,6 +1378,7 @@ export class GameUI implements UiBridge {
     if (t - this.journalNavAt >= 500) {
       this.journalNavAt = t;
       this.refreshJournalNav();
+      this.refreshNavHints(t);
     }
   }
 
@@ -1427,6 +1448,36 @@ export class GameUI implements UiBridge {
     setText(this.hubSubs.guilds, this.guildPanel.headline());
   }
 
+  /**
+   * Red dots on the tabs that have something worth doing right now: a companion to recruit, an ability to learn, a
+   * chest to open. The Level up button also starts to pulse when the player could afford it for a few seconds but
+   * has not used it, so a new player is never left wondering what to do next.
+   */
+  private refreshNavHints(now: number): void {
+    const c = this.controller;
+    const s = c.sim.state;
+    const nav = (id: string) => this.refs.nav.querySelector<HTMLButtonElement>(`button[data-tab="${id}"]`);
+    const recruit = COMPANIONS.some((def) => !(def.id in s.companions) && canRecruit(def, s.companions) && s.gold.gte(companionRecruitCost(def, c.sim.cfg)));
+    const learn = ABILITIES.some((def) => {
+      const q = c.sim.quoteAbility(def.id);
+      return !!q && q.level === 0 && q.unlocked && q.affordable;
+    });
+    const room = s.inventory.length < c.sim.cfg.equipment.inventoryCap;
+    const chest = room && CHEST_TIERS.some((tier, i) => (s.keys[i] ?? 0) >= tier.keysRequired);
+    const set = (id: string, on: boolean) => {
+      const btn = nav(id);
+      if (btn) setClass(btn, 'nav-btn--ready', on && this.activeTab !== id);
+    };
+    set('companions', recruit);
+    set('guardian', learn);
+    set('equipment', chest);
+
+    const affordable = c.sim.quoteGuardian(c.buyMode).affordable;
+    if (!affordable) this.levelUpReadySince = 0;
+    else if (this.levelUpReadySince === 0) this.levelUpReadySince = now;
+    setClass(this.refs.buyBtn, 'buy-btn--nudge', affordable && now - this.levelUpReadySince > 4000);
+  }
+
   /** The Skills tab appears once the Rebirth stage has been reached (or a Rebirth has already happened), so its Guardian can be fought with the goal in view. */
   private refreshSkillsNav(): void {
     const s = this.controller.sim.state;
@@ -1463,8 +1514,11 @@ export class GameUI implements UiBridge {
     setText(r.statCrit, `${formatPercent(gs.critChance, 0)} · x${gs.critMultiplier.toFixed(1)}`);
     const companionDps = Object.keys(s.companions).reduce((sum, id) => sum.add(this.controller.sim.companionDps(id)), new Decimal(0));
     setText(r.statDps, companionDps.gt(0) ? this.fmt(companionDps) : 'None yet');
+    this.bumpOnGain(r.crystals, s.realmCrystals.toNumber());
     setText(r.crystals, this.fmt(s.realmCrystals));
-    setText(r.keys, String(s.keys.reduce((a, b) => a + b, 0)));
+    const keys = s.keys.reduce((a, b) => a + b, 0);
+    this.bumpOnGain(r.keys, keys);
+    setText(r.keys, String(keys));
     setClass(r.trialPill, 'hidden', !tower);
     if (tower) setText(r.trialPill, `${getTowerModeDef(tower.mode)?.name ?? 'Tower'} · floor ${tower.floor} of ${TOWER_FLOORS}`);
 
@@ -1546,10 +1600,13 @@ export class GameUI implements UiBridge {
     if (!m) {
       setText(r.monsterName, '');
       setClass(r.bossTag, 'hidden', true);
+      setClass(this.top, 'hud-top--boss', false);
       return;
     }
     setText(r.monsterName, m.name);
     setClass(r.bossTag, 'hidden', !m.isBoss);
+    // In a boss fight the boss tag takes the realm line's place, so the name stays centred under it.
+    setClass(this.top, 'hud-top--boss', m.isBoss);
     setClass(r.bossTag, 'boss-tag--guardian', !!m.ascendant);
     setText(r.bossLabel, m.tower?.finale ? 'TOWER BOSS' : m.ascendant ? 'REALM GUARDIAN' : 'BOSS');
     setClass(r.hpBar, 'hp-bar--boss', m.isBoss);
@@ -1573,6 +1630,7 @@ export class GameUI implements UiBridge {
     const quote = c.sim.quoteGuardian(c.buyMode);
     const hero = getCharacter(c.character) ?? getCharacter(DEFAULT_CHARACTER)!;
     setText(r.gName, hero.name);
+    r.guardianPanel.style.setProperty('--accent', `#${hero.accent.toString(16).padStart(6, '0')}`);
     const loadout = loadoutForGuardian(hero);
     const portraitKey = `${hero.id}|${s.cosmetics.profileBorder ?? ''}`;
     if (force || this.portraitKey !== portraitKey) {

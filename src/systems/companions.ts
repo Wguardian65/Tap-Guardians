@@ -96,9 +96,9 @@ export function canRecruit(def: CompanionDef, recruited: Record<string, number>)
 }
 
 /** Only this many recruits stand on the battlefield at once; all of them still fight. */
-export const MAX_SHOWN_COMPANIONS = 5;
+export const MAX_SHOWN_COMPANIONS = 4;
 
-/** The recruits drawn on the battlefield: the player's picks, or the strongest five until they pick. */
+/** The recruits drawn on the battlefield: the player's picks, or the strongest four until they pick. */
 export function shownCompanions(recruited: Record<string, number>, chosen: readonly string[] | undefined): CompanionDef[] {
   const owned = COMPANIONS.filter((c) => (recruited[c.id] ?? 0) > 0).sort((a, b) => b.tier - a.tier);
   const pool = chosen ? owned.filter((c) => chosen.includes(c.id)) : owned;

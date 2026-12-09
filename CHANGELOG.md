@@ -2,6 +2,87 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.69.0] — 2026-12-09 — Painted interface art
+
+### Added
+
+- **Painted icons** for the tabs (Guardian, Companions, Equipment, Skills, Tower), the menu tiles
+  (Journal, Daily reward, Arcade, Shop, Leaderboard, Guilds), Settings, the currencies (gold, Realm
+  Crystals, keys, plus Vault Sigil, mana and skill point for later use) and the six abilities, replacing
+  the flat glyphs.
+- **A painted stage medallion** with laurels, **a painted health bar frame** with gem caps (and a winged
+  skull on top in boss fights), and **painted trim ornaments** at both ends of the bottom panel's gold line.
+- Art made by the owner with ChatGPT through Cursor on a green screen (`art-src/ui/incoming/`), cut by
+  `art-src/ui/build_ui.py`: grids are split into icons, the health bar into stretchable pieces.
+
+### Fixed
+
+- In boss fights the boss's name sat off-centre beside its BOSS tag and touched the skull on the health
+  bar. The tag now takes the realm line's place above the name, the name is centred, and there is room
+  above the skull.
+
+## [0.68.0] — 2026-12-09 — Punchier battles and friendlier guidance
+
+### Changed
+
+- **Battles hit harder**: a split-second hit-stop on critical hits and a white-gold flash with a red-gold
+  double ring and extra sparks; a boss falls in a beat of slow motion; damage numbers pop past full size
+  and settle with a bounce, with critical numbers in a gold-to-orange fill; the health bar's pale trail
+  lingers a moment longer so each hit's chunk is easy to see. All of it respects *Reduce effects*.
+- **Red dots mean "something is waiting"**, in one style everywhere: on Companions when a new companion
+  can be recruited, on Guardian when an ability can be learned, on Equipment when a chest can be opened,
+  plus the existing ones on Skills, the menu, the Journal and the Daily reward.
+- **Level up glows** when it has been affordable for a few seconds and not used.
+- **The tutorial has six steps**, adding the Guardian (portrait, gear, switching, abilities) and the menu
+  (daily reward, quests, Arcade, Shop and the Relic Vault).
+
+## [0.67.0] — 2026-12-09 — A cleaner, friendlier look
+
+### Changed
+
+- **Look and feel** (`src/ui/polish.css`, loaded last): the bottom panel and dialogs get a painted frame
+  with a gold trim and a gem at its centre; one gold style for main actions and one dark style for the
+  rest, all with depth and a press-down; a bigger, glowing tab bar; stat chips with gold icons and
+  numbers in the game's number font; headings with a gold rule; currency pills that pop when they rise
+  and a ring of light round the stage badge.
+- **Guardian panel**: the portrait card glows in the chosen Guardian's colour, with the name tinted to
+  match, a level chip and a larger level-up button.
+- **Abilities** are a grid of round icons with a gold level ring. Tap one for its details (effect, next
+  level, mana, cooldown, duration); each has its Learn or Upgrade button with the price. The long
+  explanation sits behind an ⓘ button.
+- **Popups** sit in a slim stack at the very top of the battlefield, slide in and fade out, and the tap
+  hint steps aside while one shows, instead of piling up over the monster.
+
+### Fixed
+
+- The gold coin spilled over the level-up price (image icons now fill their box).
+- The Journal said "1 crystals".
+
+## [0.66.1] — 2026-12-09 — Cleaner battlefield; fixes for typing on phones, Guardian size and portraits
+
+### Changed
+
+- **Four companions on the field instead of five**, two each side of the Guardian (all recruits still
+  fight). Spare width is now shared out as even gaps on each side instead of packing everyone against the
+  Guardian, and the spacing uses the chosen Guardian's real width. Saves that showed five keep the first
+  four.
+- **The monster stands behind the party's heads** (only slightly tucked in) instead of among their legs,
+  so the party never hides it. A browser test checks on a 390 px phone, menu open and hidden, that
+  nobody overlaps, the gaps are even and the monster stays behind the heads; the same was checked by
+  hand at 360, 375 and 430 px.
+
+### Fixed
+
+- **Typing on a phone squashed the game.** Opening the keyboard (gift codes, leaderboard and guild names)
+  shrank the whole game into the strip above it. The game now keeps its full height while a text box has
+  focus and resizes once the keyboard is gone. Text boxes are at least 16 px so iPhone no longer zooms
+  the page into them.
+- **Guardians stood too big or too small beside the companions.** Every Guardian is now drawn at the same
+  standing height, about a companion's, whatever size its sheet packed it at.
+- **The Guardian portrait in the bottom panel** was cut from a fixed spot, so many Guardians showed a
+  shoulder, a weapon or a wing. Each Guardian now has its own head-and-shoulders crop (`portrait` in
+  `src/content/characters.ts`).
+
 ## [0.66.0] — 2026-12-09 — Gift codes
 
 ### Added

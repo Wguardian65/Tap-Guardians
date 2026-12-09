@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 
 interface Entry {
   text: Phaser.GameObjects.Text;
+  /** Gold-to-orange fill for critical hits, made once per pooled text. */
+  critFill: CanvasGradient | string;
   active: boolean;
   life: number;
   maxLife: number;
@@ -34,7 +36,17 @@ export class DamageNumbers {
   private create(): Entry {
     const text = this.scene.add.text(0, 0, '', NORMAL_STYLE).setOrigin(0.5).setVisible(false).setResolution(this.resolution);
     text.setShadow(0, 4, 'rgba(0,0,0,0.5)', 6, true, true);
-    return { text, active: false, life: 0, maxLife: 0, vx: 0, vy: 0, crit: false };
+    let critFill: CanvasGradient | string = '#ffd34a';
+    try {
+      const g = text.context.createLinearGradient(0, 8, 0, 72);
+      g.addColorStop(0, '#fff6c8');
+      g.addColorStop(0.45, '#ffd34a');
+      g.addColorStop(1, '#ff7a1a');
+      critFill = g;
+    } catch {
+      /* a plain gold fill then */
+    }
+    return { text, critFill, active: false, life: 0, maxLife: 0, vx: 0, vy: 0, crit: false };
   }
 
   spawn(x: number, y: number, label: string, crit: boolean): void {
@@ -47,11 +59,11 @@ export class DamageNumbers {
     t.setText(crit ? `${label}!` : label);
     if (crit) {
       t.setFontSize(66);
-      t.setColor('#ffd34a');
+      t.setFill(entry.critFill);
       t.setStroke('#5a1a00', 10);
     } else {
       t.setFontSize(44);
-      t.setColor('#ffffff');
+      t.setFill('#ffffff');
       t.setStroke('#1a0f24', 8);
     }
     t.setPosition(x + (Math.random() * 2 - 1) * 24, y);
@@ -78,7 +90,16 @@ export class DamageNumbers {
       e.vy += 420 * dt;
       e.text.x += e.vx * dt;
       e.text.y += e.vy * dt;
-      const pop = t < 0.12 ? (e.crit ? 0.4 : 0.6) + (t / 0.12) * (e.crit ? 0.85 : 0.5) : e.crit ? 1.25 - (t - 0.12) * 0.3 : 1.1 - (t - 0.12) * 0.2;
+      // Pop in past full size, settle back with a little bounce, then shrink away as it fades.
+      const peak = e.crit ? 1.45 : 1.15;
+      const rest = e.crit ? 1.2 : 1;
+      const start = e.crit ? 0.4 : 0.6;
+      const pop =
+        t < 0.1
+          ? start + (t / 0.1) * (peak - start)
+          : t < 0.24
+            ? peak + (rest - peak) * Math.sin(((t - 0.1) / 0.14) * (Math.PI / 2))
+            : rest - (t - 0.24) * 0.25;
       e.text.setScale(pop);
       e.text.setAlpha(t > 0.6 ? 1 - (t - 0.6) / 0.4 : 1);
     }

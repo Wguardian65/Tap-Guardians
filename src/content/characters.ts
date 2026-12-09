@@ -37,6 +37,11 @@ export interface CharacterDef {
   style: AttackStyle;
   /** Hex colour of their slash trails, magic and glows. */
   accent: number;
+  /**
+   * Head-and-shoulders crop for portraits, as fractions of the standing frame: the centre (x, y) and the side of the
+   * square (size, a share of the frame height).
+   */
+  portrait: { x: number; y: number; size: number };
   unlock: GuardianUnlock;
 }
 
@@ -52,6 +57,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'ironheart-vanguard',
     style: 'axe',
     accent: 0xffc65a,
+    portrait: { x: 0.583, y: 0.133, size: 0.335 },
     unlock: { kind: 'starter' },
   },
   {
@@ -62,6 +68,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'stormcaller',
     style: 'staff',
     accent: 0x6fd8ff,
+    portrait: { x: 0.463, y: 0.131, size: 0.338 },
     unlock: { kind: 'starter' },
   },
   {
@@ -72,6 +79,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'grave-reaper',
     style: 'axe',
     accent: 0xb9f7d6,
+    portrait: { x: 0.348, y: 0.135, size: 0.335 },
     unlock: { kind: 'starter' },
   },
   // Earned by playing.
@@ -83,6 +91,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'dawn',
     style: 'axe',
     accent: 0xffd27a,
+    portrait: { x: 0.535, y: 0.131, size: 0.339 },
     unlock: { kind: 'stage', stage: G.stageUnlocks['dawnforged-knight'] },
   },
   {
@@ -93,6 +102,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'moon',
     style: 'axe',
     accent: 0xbfd0ff,
+    portrait: { x: 0.543, y: 0.13, size: 0.339 },
     unlock: { kind: 'stage', stage: G.stageUnlocks['moonwoven-warden'] },
   },
   {
@@ -103,6 +113,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'ember',
     style: 'axe',
     accent: 0xff8040,
+    portrait: { x: 0.55, y: 0.13, size: 0.339 },
     unlock: { kind: 'stage', stage: G.stageUnlocks['emberlord'] },
   },
   {
@@ -113,6 +124,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'watch',
     style: 'axe',
     accent: 0x9fd0ff,
+    portrait: { x: 0.535, y: 0.13, size: 0.339 },
     unlock: { kind: 'stage', stage: G.stageUnlocks['watch-captain'] },
   },
   {
@@ -123,6 +135,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'ancient',
     style: 'axe',
     accent: 0xe6cf92,
+    portrait: { x: 0.56, y: 0.13, size: 0.339 },
     unlock: { kind: 'rebirth', count: G.rebirthUnlocks['ancient-champion'] },
   },
   {
@@ -133,6 +146,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'duskwind-ranger',
     style: 'bow',
     accent: 0x5fe39a,
+    portrait: { x: 0.42, y: 0.15, size: 0.33 },
     unlock: { kind: 'stage', stage: G.stageUnlocks['duskwind-ranger'] },
   },
   {
@@ -143,6 +157,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'ironfist-monk',
     style: 'axe',
     accent: 0xffa040,
+    portrait: { x: 0.607, y: 0.132, size: 0.336 },
     unlock: { kind: 'stage', stage: G.stageUnlocks['ironfist-monk'] },
   },
   {
@@ -153,6 +168,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'ashfang-rogue',
     style: 'daggers',
     accent: 0xff4a4a,
+    portrait: { x: 0.429, y: 0.133, size: 0.336 },
     unlock: { kind: 'stage', stage: G.stageUnlocks['ashfang-rogue'] },
   },
   {
@@ -163,6 +179,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'tidecaller-lancer',
     style: 'spear',
     accent: 0x5fd8ff,
+    portrait: { x: 0.38, y: 0.24, size: 0.3 },
     unlock: { kind: 'rebirth', count: G.rebirthUnlocks['tidecaller-lancer'] },
   },
   {
@@ -174,6 +191,7 @@ export const CHARACTERS: CharacterDef[] = [
     signatureWeapon: 'rime-cleaver',
     style: 'axe',
     accent: 0x9be8ff,
+    portrait: { x: 0.543, y: 0.131, size: 0.339 },
     unlock: { kind: 'tower', mode: 'normal' },
   },
   {
@@ -185,6 +203,7 @@ export const CHARACTERS: CharacterDef[] = [
     signatureWeapon: 'storm-maul',
     style: 'axe',
     accent: 0xffe27a,
+    portrait: { x: 0.512, y: 0.133, size: 0.338 },
     unlock: { kind: 'tower', mode: 'hard' },
   },
   {
@@ -196,6 +215,7 @@ export const CHARACTERS: CharacterDef[] = [
     signatureWeapon: 'relic-fluteblade',
     style: 'daggers',
     accent: 0xe8e0c8,
+    portrait: { x: 0.56, y: 0.131, size: 0.33 },
     unlock: { kind: 'bosses', count: G.bossesForCantor },
   },
   // Relic Vault.
@@ -208,6 +228,7 @@ export const CHARACTERS: CharacterDef[] = [
     signatureWeapon: 'petal-rapier',
     style: 'daggers',
     accent: 0xff8fd0,
+    portrait: { x: 0.535, y: 0.131, size: 0.339 },
     unlock: { kind: 'vault', rarity: 'ascendant' },
   },
   {
@@ -219,6 +240,7 @@ export const CHARACTERS: CharacterDef[] = [
     signatureWeapon: 'eclipse-brand',
     style: 'axe',
     accent: 0xffc040,
+    portrait: { x: 0.55, y: 0.131, size: 0.339 },
     unlock: { kind: 'vault', rarity: 'primordial' },
   },
   {
@@ -229,6 +251,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'aurora-priestess',
     style: 'staff',
     accent: 0xffe7a0,
+    portrait: { x: 0.4, y: 0.18, size: 0.3 },
     unlock: { kind: 'vault', rarity: 'primordial' },
   },
   {
@@ -240,6 +263,7 @@ export const CHARACTERS: CharacterDef[] = [
     signatureWeapon: 'fall-hammer',
     style: 'axe',
     accent: 0xff9a5a,
+    portrait: { x: 0.529, y: 0.131, size: 0.339 },
     unlock: { kind: 'vault', rarity: 'eternal' },
   },
   {
@@ -250,6 +274,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'bloodmoon-berserker',
     style: 'axe',
     accent: 0xff3b3b,
+    portrait: { x: 0.479, y: 0.133, size: 0.336 },
     unlock: { kind: 'vault', rarity: 'eternal' },
   },
   {
@@ -260,6 +285,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'voidbound',
     style: 'axe',
     accent: 0xb06bff,
+    portrait: { x: 0.4, y: 0.14, size: 0.32 },
     unlock: { kind: 'vault', rarity: 'absolute' },
   },
   {
@@ -270,6 +296,7 @@ export const CHARACTERS: CharacterDef[] = [
     body: 'solar-seraph',
     style: 'spear',
     accent: 0xffe066,
+    portrait: { x: 0.5, y: 0.27, size: 0.28 },
     unlock: { kind: 'vault', rarity: 'absolute' },
   },
 ];

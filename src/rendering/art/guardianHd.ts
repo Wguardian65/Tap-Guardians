@@ -113,17 +113,18 @@ export function bodyFrame(body: GuardianBodyId): { x: number; y: number; w: numb
   );
 }
 
-/** Full height of a standing figure in atlas pixels. */
-const FULL_FRAME_H = 500;
+/**
+ * Standing height (atlas pixels) every Guardian is drawn at, about a companion's height, so each one stands as tall as
+ * the next whatever size its sheet packed it at.
+ */
+const STANDING_H = 440;
 
 /**
- * Some sheets pack shorter than the frame so their widest attack pose still fits its cell. Those figures are drawn
- * larger so every Guardian stands the same height on the battlefield.
+ * Scale that brings a Guardian's standing painting to `STANDING_H`. Sheets pack at different sizes (the widest attack
+ * pose has to fit its cell), so without this some Guardians towered over the companions and others looked small.
  */
 export function bodyDisplayScale(body: GuardianBodyId): number {
-  const frame = GUARDIAN_SKIN_BODIES[body];
-  if (!frame) return 1;
-  return Math.min(1.25, Math.max(1, (FULL_FRAME_H - 6) / frame.h));
+  return Math.min(1.25, Math.max(0.75, STANDING_H / bodyFrame(body).h));
 }
 
 /**
