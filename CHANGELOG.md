@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.69.1] — 2026-12-09 — Slimmer publish pack
+
+### Technical
+
+- Keep processed Guardian and UI source sheets (`art-src/guardians/incoming/*.png`,
+  `art-src/guardians/originals/`, `art-src/ui/incoming/`) and the optional CC0 music recordings out of
+  the tracked tree so the Grok Build pack stays under 50 MB. Atlases under `public/assets/` still ship;
+  generative music remains the default style.
+
 ## [0.69.0] — 2026-12-09 — Painted interface art
 
 ### Added
