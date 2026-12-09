@@ -2,6 +2,20 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.66.1] — 2026-12-09 — Fixes: typing on phones, Guardian size and portraits
+
+### Fixed
+
+- **Typing on a phone squashed the game.** Opening the keyboard (gift codes, leaderboard and guild names)
+  shrank the whole game into the strip above it. The game now keeps its full height while a text box has
+  focus and resizes once the keyboard is gone. Text boxes are at least 16 px so iPhone no longer zooms
+  the page into them.
+- **Guardians stood too big or too small beside the companions.** Every Guardian is now drawn at the same
+  standing height, about a companion's, whatever size its sheet packed it at.
+- **The Guardian portrait in the bottom panel** was cut from a fixed spot, so many Guardians showed a
+  shoulder, a weapon or a wing. Each Guardian now has its own head-and-shoulders crop (`portrait` in
+  `src/content/characters.ts`).
+
 ## [0.66.0] — 2026-12-09 — Gift codes
 
 ### Added

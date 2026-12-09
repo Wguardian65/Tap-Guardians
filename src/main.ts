@@ -43,10 +43,26 @@ function measure(parent: HTMLElement): Metrics {
   return { dpr, width, height, renderScale: width / LOGICAL_WIDTH };
 }
 
-/** Portrait shell: fills phones, letterboxes into a centred 9:16 column on wide screens. */
+/** True while a text box has focus, so the phone's on-screen keyboard is (or is about to be) up. */
+function typing(): boolean {
+  const el = document.activeElement;
+  if (!(el instanceof HTMLElement)) return false;
+  if (el.isContentEditable || el instanceof HTMLTextAreaElement) return true;
+  return el instanceof HTMLInputElement && !['button', 'checkbox', 'radio', 'range', 'submit', 'reset', 'file', 'color'].includes(el.type);
+}
+
+let shellHeight = 0;
+
+/**
+ * Portrait shell: fills phones, letterboxes into a centred 9:16 column on wide screens. While the player types, the
+ * on-screen keyboard shrinks the visible area; the shell keeps its height then (the keyboard covers the bottom of the
+ * page instead), so the game does not squash into the strip above the keyboard.
+ */
 function sizeShell(shell: HTMLElement): void {
   const vw = window.innerWidth;
-  const vh = Math.ceil(window.visualViewport?.height ?? window.innerHeight);
+  let vh = Math.ceil(window.visualViewport?.height ?? window.innerHeight);
+  if (typing() && shellHeight > 0 && vh < shellHeight) vh = shellHeight;
+  shellHeight = vh;
   const maxAspect = 0.6;
   const width = Math.min(vw, Math.round(vh * maxAspect));
   shell.style.width = `${width}px`;
@@ -148,6 +164,8 @@ async function start(): Promise<void> {
   };
   window.addEventListener('resize', resize);
   window.visualViewport?.addEventListener('resize', resize);
+  // When typing ends the keyboard slides away; size the game to the full screen again once it has.
+  document.addEventListener('focusout', () => window.setTimeout(resize, 350));
   new ResizeObserver(resize).observe(parent);
 
   // Slow frames make taps feel late, so trade a little sharpness for responsiveness. Density recovers once frames are steady.

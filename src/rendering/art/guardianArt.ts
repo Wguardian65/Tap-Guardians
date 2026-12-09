@@ -5,8 +5,10 @@ import type { AttackStyle, CharacterDef } from '../../content/characters';
 import type { RigBlueprint, TextureDef } from '../rig/types';
 import { WEAPON_GRIP_Y, WEAPON_TEX_H, WEAPON_TEX_W } from './gearArt';
 import {
+  bodyFrame,
   drawGuardianHdBody,
   ensureGuardianHdImage,
+  guardianHdImage,
   GUARDIAN_HD_HEIGHT,
   GUARDIAN_HD_WIDTH,
   guardianHdBlueprint,
@@ -538,6 +540,7 @@ function plainHeadTex(): TextureDef {
  * Returns false when the painted body is still loading so the caller can retry.
  */
 export function drawGuardianPortrait(ctx: Ctx, size: number, loadout: GuardianLoadout = {}): boolean {
+  if (loadout.skin && loadout.portrait) return drawSkinPortrait(ctx, size, loadout.skin, loadout.portrait);
   void ensureGuardianHdImage();
   const dollSize = 480;
   const bust = document.createElement('canvas');
@@ -568,6 +571,32 @@ export function drawGuardianPortrait(ctx: Ctx, size: number, loadout: GuardianLo
   ctx.drawImage(bust, sx, sy, crop, crop, 0, 0, size, size);
   ctx.restore();
   return painted;
+}
+
+/** Head-and-shoulders crop of a Guardian's standing painting, framed by its roster `portrait` box. */
+function drawSkinPortrait(ctx: Ctx, size: number, body: string, crop: { x: number; y: number; size: number }): boolean {
+  const img = guardianHdImage(body);
+  if (!img) return false;
+  const frame = bodyFrame(body);
+  const side = crop.size * frame.h;
+  const sx = frame.x + crop.x * frame.w - side / 2;
+  const sy = frame.y + crop.y * frame.h - side / 2;
+  ctx.save();
+  ctx.clearRect(0, 0, size, size);
+  const bg = ctx.createRadialGradient(size * 0.5, size * 0.42, size * 0.1, size * 0.5, size * 0.5, size * 0.7);
+  bg.addColorStop(0, 'rgba(74, 53, 112, 0.55)');
+  bg.addColorStop(1, 'rgba(18, 10, 32, 0.95)');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, size, size);
+  // Only the part of the square inside the frame is drawn, so nothing from a neighbouring pose shows.
+  const x0 = Math.max(sx, frame.x);
+  const y0 = Math.max(sy, frame.y);
+  const x1 = Math.min(sx + side, frame.x + frame.w);
+  const y1 = Math.min(sy + side, frame.y + frame.h);
+  const k = size / side;
+  if (x1 > x0 && y1 > y0) ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0, (x0 - sx) * k, (y0 - sy) * k, (x1 - x0) * k, (y1 - y0) * k);
+  ctx.restore();
+  return true;
 }
 
 /** Horizontal / vertical origin for the painted body inside a doll canvas (fractions of size). */
@@ -606,6 +635,8 @@ export interface GuardianLoadout {
   fxRarity?: number;
   /** How the Guardian attacks, and the colour of its trails. */
   style?: AttackStyle;
+  /** Head-and-shoulders crop of the standing painting, for portraits. */
+  portrait?: CharacterDef['portrait'];
   accent?: number;
   weapon?: Item | null;
   helmet?: Item | null;
@@ -681,6 +712,7 @@ export function loadoutForGuardian(def: CharacterDef): GuardianLoadout {
     fxRarity: guardianFxRarity(def),
     style: def.style,
     accent: def.accent,
+    portrait: def.portrait,
   };
 }
 
