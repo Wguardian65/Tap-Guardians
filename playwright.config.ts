@@ -11,7 +11,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  // GitHub's runners have 4 cores; the game renders in software there, so every test is slow.
+  workers: process.env.CI ? 4 : undefined,
+  // Finish (and report every failure) before the CI job's own time limit cuts the run off.
+  globalTimeout: process.env.CI ? 22 * 60_000 : undefined,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
@@ -36,7 +39,10 @@ export default defineConfig({
       },
     },
     {
+      // Desktop only checks what differs on a wide screen: the letterboxed shell and layout.
+      // Gameplay, music and saving are the same code on both and run once, on the phone.
       name: 'desktop',
+      testMatch: /(fullscreen|settingsScroll|hideMenu)\.spec\.ts$/,
       use: {
         browserName: 'chromium',
         viewport: { width: 1440, height: 900 },
