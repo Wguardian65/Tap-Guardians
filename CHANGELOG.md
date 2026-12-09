@@ -8,7 +8,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - The five gear slots are gold-rimmed gem sockets in one row, lit in the worn item's rarity colour, with the rarity named underneath. A green arrow marks a slot that has an upgrade waiting in the pack. Tapping a slot opens what is worn there and filters the collection to that slot; a socket glows when something is equipped into it.
 - The collection is a grid of rarity-framed tiles (main stat, a pip per extra stat, Worn badge, upgrade arrow, lock), with a light sweep on Epic and better. Filter chips show slot icons and counts. The pack shows a fill meter.
 - Tapping a tile slides up an item card: art with rarity rays, a Better / Weaker verdict, every stat with a green or red difference against what is worn (including stats you would lose), and large Equip, Sell and Lock buttons. Equipping closes the card and shows a toast.
-- Chests and set bonuses are unchanged. Animations respect reduced-motion settings.
+- Chests tab: every tier has its own drawn chest (wood and iron, bronze, silver with sapphires, gold with rubies, celestial with stars) on a glowing pedestal. Ready chests rattle and glow and carry a "Ready ×N" badge; locked ones show how many keys are still needed. Each card has a key meter, a colour bar of the rarity odds with a legend, and big Open / Open N buttons. A key strip at the top shows every key you hold.
+- Opening a chest plays a short reveal: the chest shakes, the lid flies open with a burst and spinning rays in the colour of the best item, then the loot drops in as rarity-framed cards with the best one marked. A "×N" badge shows how many chests were opened, Epic-or-better finds get a highlighted banner, and tapping the chest skips the animation.
+- Animations respect reduced-motion settings.
 
 ## [0.69.0] — 2026-12-09 — Painted interface art
 

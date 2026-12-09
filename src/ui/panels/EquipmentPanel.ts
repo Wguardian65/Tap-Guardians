@@ -9,6 +9,7 @@ import type { GameController } from '../../game/GameController';
 import { drawGuardianPortrait, loadoutForGuardian } from '../../rendering/art/guardianArt';
 import { ensureGearHdImages } from '../../rendering/art/gearHd';
 import { gearThumb } from '../gearThumb';
+import { chestArt } from '../chestArt';
 import { itemName, itemScore, sellValue } from '../../systems/equipment';
 import type { Item, ItemStat } from '../../simulation/state';
 import { h, icon, setText, type El } from '../dom';
@@ -101,6 +102,7 @@ export class EquipmentPanel {
   private inventoryHead: El;
   private inventory: El;
   private chests: El;
+  private keyStrip: El;
   private lastKey = '';
   private portraitKey = '';
   private filter: PackFilter = 'all';
@@ -152,32 +154,52 @@ export class EquipmentPanel {
     this.inventoryHead = h('p', { class: 'inventory-head', 'data-testid': 'inventory-count' });
     this.inventory = h('div', { class: 'item-grid', 'data-testid': 'inventory' });
     this.chests = h('div', { class: 'chest-grid', 'data-testid': 'chests' });
+    this.keyStrip = h('div', { class: 'key-strip', 'aria-label': 'Your keys' });
     for (let i = 0; i < CHEST_TIERS.length; i++) {
       const t = CHEST_TIERS[i];
+      this.keyStrip.append(
+        h('span', { class: 'key-chip', style: `--chest: ${t.color}`, title: `${t.keyName}s` }, [
+          icon('key', 'icon key-chip-icon'),
+          h('b', { 'data-key-chip': String(i) }, ['0']),
+        ]),
+      );
+      const odds = t.rarityWeights.reduce((a, b) => a + b, 0);
+      const shares = t.rarityWeights.map((w, r) => ({ r, share: w / odds })).filter((x) => x.share > 0);
+      const pct = (share: number) => `${(share * 100).toFixed(share < 0.01 ? 1 : 0)}%`;
       this.chests.append(
         h('div', { class: 'chest-card', 'data-chest-card': String(i), 'data-testid': `chest-${t.id}`, style: `--chest: ${t.color}` }, [
-          h('div', { class: 'chest-head' }, [
-            h('span', { class: 'chest-icon', 'aria-hidden': 'true' }),
+          h('div', { class: 'chest-stage' }, [
+            h('span', { class: 'chest-pedestal', 'aria-hidden': 'true' }),
+            chestArt(t.id, 'chest-art chest-art--card'),
+            h('span', { class: 'chest-ready', 'data-chest-ready': String(i) }),
+          ]),
+          h('div', { class: 'chest-info' }, [
             h('div', { class: 'chest-title' }, [h('span', { class: 'chest-name' }, [t.name]), h('span', { class: 'chest-blurb' }, [t.blurb])]),
-          ]),
-          h('div', { class: 'chest-keys' }, [
-            h('span', { class: 'chest-key-count', 'data-chest-keys': String(i), 'data-testid': `chest-keys-${t.id}` }),
-            h('div', { class: 'chest-meter' }, [h('i', { 'data-chest-meter': String(i) })]),
-          ]),
-          h('div', { class: 'chest-odds', 'data-chest-odds': String(i) }),
-          h('div', { class: 'chest-actions' }, [
-            h('button', { type: 'button', class: 'mini-btn mini-btn--primary', 'data-chest-open': String(i), 'data-testid': `chest-open-${t.id}` }, ['Open']),
-            h('button', { type: 'button', class: 'mini-btn', 'data-chest-all': String(i), 'data-testid': `chest-open-all-${t.id}` }, ['Open all']),
+            h('div', { class: 'chest-keys' }, [
+              icon('key', 'icon chest-key-icon'),
+              h('span', { class: 'chest-key-label' }, [`${t.keyName}s`]),
+              h('span', { class: 'chest-key-count', 'data-chest-keys': String(i), 'data-testid': `chest-keys-${t.id}` }),
+              h('div', { class: 'chest-meter' }, [h('i', { 'data-chest-meter': String(i) })]),
+            ]),
+            h('div', { class: 'chest-odds', 'data-chest-odds': String(i) }, [
+              h(
+                'div',
+                { class: 'odds-bar', role: 'img', 'aria-label': shares.map((x) => `${RARITIES[x.r].label} ${pct(x.share)}`).join(', ') },
+                shares.map((x) => h('i', { style: `width: ${x.share * 100}%; --rarity: ${RARITIES[x.r].color}` })),
+              ),
+              h(
+                'div',
+                { class: 'odds-legend' },
+                shares.map((x) => h('span', { style: `--rarity: ${RARITIES[x.r].color}` }, [h('i'), `${RARITIES[x.r].label} `, h('b', {}, [pct(x.share)])])),
+              ),
+            ]),
+            h('div', { class: 'chest-actions' }, [
+              h('button', { type: 'button', class: 'chest-btn chest-btn--open', 'data-chest-open': String(i), 'data-testid': `chest-open-${t.id}` }, ['Open']),
+              h('button', { type: 'button', class: 'chest-btn chest-btn--all', 'data-chest-all': String(i), 'data-testid': `chest-open-all-${t.id}` }, ['Open all']),
+            ]),
           ]),
         ]),
       );
-    }
-    for (let i = 0; i < CHEST_TIERS.length; i++) {
-      const t = CHEST_TIERS[i];
-      const odds = t.rarityWeights.reduce((a, b) => a + b, 0);
-      const best = t.rarityWeights.map((w, r) => ({ w, r })).filter((x) => x.w > 0).pop();
-      const top = best ? `${RARITIES[best.r].label} ${((best.w / odds) * 100).toFixed(best.w / odds < 0.01 ? 1 : 0)}%` : '';
-      this.chests.querySelector(`[data-chest-odds="${i}"]`)!.textContent = `Rarest: ${top}`;
     }
 
     this.setsSummary = h('summary', { class: 'sets-summary' });
@@ -202,7 +224,10 @@ export class EquipmentPanel {
       this.sheetLayer,
     ]);
     const chests = h('section', { class: 'equip-section', 'data-equip-section': 'chests' }, [
-      h('p', { class: 'panel-intro' }, ['Monsters drop keys, and bosses drop better ones. Spend keys to open a chest of that tier. Higher chests cost more keys and roll better gear.']),
+      h('div', { class: 'chest-intro' }, [
+        h('p', {}, ['Monsters drop keys and bosses drop better ones. Higher chests need more keys and roll rarer gear.']),
+        this.keyStrip,
+      ]),
       this.chests,
     ]);
     this.sectionBodies.set('gear', gear);
@@ -344,7 +369,11 @@ export class EquipmentPanel {
       const have = s.keys[i] ?? 0;
       const openable = Math.min(Math.floor(have / t.keysRequired), room);
       const card = this.chests.querySelector<HTMLElement>(`[data-chest-card="${i}"]`)!;
-      setText(card.querySelector<HTMLElement>(`[data-chest-keys="${i}"]`)!, `${t.keyName}s ${have}/${t.keysRequired}`);
+      setText(card.querySelector<HTMLElement>(`[data-chest-keys="${i}"]`)!, `${have}/${t.keysRequired}`);
+      setText(this.keyStrip.querySelector<HTMLElement>(`[data-key-chip="${i}"]`)!, String(have));
+      const ready = Math.floor(have / t.keysRequired);
+      const readyEl = card.querySelector<HTMLElement>(`[data-chest-ready="${i}"]`)!;
+      setText(readyEl, ready > 0 && room <= 0 ? 'Pack full' : ready > 0 ? (ready > 1 ? `Ready ×${ready}` : 'Ready') : `${t.keysRequired - (have % t.keysRequired)} more`);
       card.querySelector<HTMLElement>(`[data-chest-meter="${i}"]`)!.style.width = `${Math.min(100, (have / t.keysRequired) * 100)}%`;
       card.classList.toggle('chest-card--ready', openable > 0);
       if (openable > 0) anyOpenable = true;

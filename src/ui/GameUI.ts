@@ -49,6 +49,7 @@ import { rarityFx } from '../content/rarityFx';
 import { formatBonus, STAT_INFO } from '../content/stats';
 import { itemName } from '../systems/equipment';
 import { gearThumb } from './gearThumb';
+import { chestArt } from './chestArt';
 import type { Item } from '../simulation/state';
 import { TOWER_FLOORS, TOWER_FINALES, getTowerModeDef } from '../content/tower';
 import { getTitleDef } from '../content/titles';
@@ -837,54 +838,70 @@ export class GameUI implements UiBridge {
 
   private buildChestDialog(): void {
     const r = this.refs;
-    r.chestTitle = h('h2', { id: 'chest-title' }, ['Chest opened']);
+    r.chestTitle = h('h2', { id: 'chest-title', class: 'chest-reveal-title' }, ['Chest opened']);
+    r.chestStage = h('button', { type: 'button', class: 'chest-reveal-stage', 'aria-label': 'Skip the opening' });
+    r.chestBest = h('p', { class: 'chest-reveal-best' });
     r.chestBody = h('div', { class: 'chest-reveal', 'data-testid': 'chest-results' });
-    r.chestClose = h('button', { class: 'buy-btn buy-btn--ready', type: 'button', 'data-testid': 'chest-close' }, ['Collect']);
-    const dialog = h('div', { class: 'dialog dialog--chest', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'chest-title' }, [
-      h('div', { class: 'dialog-head' }, [r.chestTitle, h('span')]),
-      h('div', { class: 'dialog-body', 'data-scroll': '' }, [r.chestBody]),
-      h('div', { class: 'dialog-actions' }, [r.chestClose]),
+    r.chestClose = h('button', { class: 'chest-collect', type: 'button', 'data-testid': 'chest-close' }, ['Collect']);
+    r.chestDialog = h('div', { class: 'chest-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'chest-title' }, [
+      r.chestStage,
+      r.chestTitle,
+      r.chestBest,
+      h('div', { class: 'chest-reveal-scroll', 'data-scroll': '' }, [r.chestBody]),
+      h('div', { class: 'chest-reveal-actions' }, [r.chestClose]),
     ]);
-    r.chestModal = h('div', { class: 'modal', hidden: '', 'data-testid': 'chest-modal' }, [dialog]);
+    r.chestModal = h('div', { class: 'modal modal--chest', hidden: '', 'data-testid': 'chest-modal' }, [r.chestDialog]);
     r.chestClose.addEventListener('click', () => {
       r.chestModal.hidden = true;
       this.controller.audio.play('ui');
     });
+    // Tapping the chest skips straight to the loot.
+    r.chestStage.addEventListener('click', () => r.chestDialog.classList.add('chest-dialog--skip'));
   }
 
   private openChestReveal(tier: number, items: Item[]): void {
     const r = this.refs;
     const def = CHEST_TIERS[tier];
     if (!def) return;
+    const sorted = [...items].sort((a, b) => b.rarity - a.rarity || b.primary.value - a.primary.value);
+    const best = sorted[0];
+    const bestRarity = best ? RARITIES[best.rarity] : RARITIES[0];
+    const big = (best?.rarity ?? 0) >= 3;
     setText(r.chestTitle, items.length === 1 ? def.name : `${items.length} ${def.name}s`);
-    const best = items.reduce((m, i) => Math.max(m, i.rarity), 0);
-    r.chestBody.style.setProperty('--chest', def.color);
+    r.chestBest.replaceChildren(
+      ...(best
+        ? [h('span', { class: 'chest-reveal-best-tag' }, [big ? `${bestRarity.label} find!` : 'Best find']), ` ${itemName(best)}`]
+        : []),
+    );
+    r.chestDialog.className = `chest-dialog${big ? ' chest-dialog--big' : ''}`;
+    r.chestDialog.style.setProperty('--chest', def.color);
+    r.chestDialog.style.setProperty('--best', bestRarity.color);
+    r.chestStage.replaceChildren(
+      h('span', { class: 'chest-reveal-rays', 'aria-hidden': 'true' }),
+      h('span', { class: 'chest-reveal-burst', 'aria-hidden': 'true' }),
+      chestArt(def.id, 'chest-art chest-art--reveal'),
+      items.length > 1 ? h('span', { class: 'chest-reveal-count' }, [`×${items.length}`]) : '',
+    );
     r.chestBody.replaceChildren(
-      ...[...items]
-        .sort((a, b) => b.rarity - a.rarity)
-        .map((item, idx) => {
-          const fx = rarityFx(item.rarity);
-          return h(
-            'div',
-            {
-              class: `reveal-item reveal-item--${fx.className} ${item.rarity === best ? 'reveal-item--best' : ''}`,
-              'data-testid': 'chest-result',
-              style: `--rarity: ${RARITIES[item.rarity].color}; --fx-glow: ${fx.glow}; --delay: ${Math.min(idx, 12) * 70}ms`,
-            },
-            [
-              gearThumb(item.baseId, item.slot, {
-                className: 'gear-thumb gear-thumb--loot',
-                rarityColor: RARITIES[item.rarity].color,
-                rarity: item.rarity,
-              }),
-              h('div', { class: 'reveal-copy' }, [
-                h('span', { class: 'reveal-rarity' }, [RARITIES[item.rarity].label]),
-                h('span', { class: 'reveal-name' }, [itemName(item)]),
-                h('span', { class: 'reveal-stat' }, [`${formatBonus(item.primary.stat, item.primary.value)} ${STAT_INFO[item.primary.stat].label}`]),
-              ]),
-            ],
-          );
-        }),
+      ...sorted.map((item, idx) => {
+        const fx = rarityFx(item.rarity);
+        const rarity = RARITIES[item.rarity];
+        return h(
+          'div',
+          {
+            class: `reveal-item reveal-item--${fx.className}${idx === 0 ? ' reveal-item--best' : ''}${item.rarity >= 3 ? ' reveal-item--shine' : ''}`,
+            'data-testid': 'chest-result',
+            style: `--rarity: ${rarity.color}; --fx-glow: ${fx.glow}; --delay: ${Math.min(idx, 14) * 60}ms`,
+          },
+          [
+            idx === 0 && items.length > 1 ? h('span', { class: 'reveal-best-ribbon' }, ['Best']) : '',
+            gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--loot', rarityColor: rarity.color, rarity: item.rarity, eager: true }),
+            h('span', { class: 'reveal-rarity' }, [rarity.label]),
+            h('span', { class: 'reveal-name' }, [itemName(item)]),
+            h('span', { class: 'reveal-stat' }, [`${formatBonus(item.primary.stat, item.primary.value)} ${STAT_INFO[item.primary.stat].label}`]),
+          ],
+        );
+      }),
     );
     r.chestModal.hidden = false;
     r.chestClose.focus();

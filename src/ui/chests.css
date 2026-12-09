@@ -1,0 +1,726 @@
+/* Chests tab and the chest-opening reveal. Loaded after equipment.css. The art itself comes from chestArt.ts. */
+
+.chest-art {
+  display: block;
+}
+
+.chest-art .chest-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chest-art .chest-lid {
+  transform-box: view-box;
+  transform-origin: 60px 52px;
+}
+
+.chest-art .chest-inner {
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------- Chests tab */
+
+.chest-intro {
+  display: grid;
+  gap: 0.5em;
+  padding: 0.65em 0.75em;
+  border-radius: 0.9em;
+  background:
+    radial-gradient(80% 120% at 0% 0%, rgba(255, 200, 90, 0.16), transparent 70%),
+    var(--card-bg);
+  box-shadow: var(--card-edge);
+}
+
+.chest-intro p {
+  margin: 0;
+  font-size: 0.74em;
+  color: var(--muted);
+}
+
+.key-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+}
+
+.key-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.22em 0.6em 0.22em 0.4em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--chest) 55%, transparent);
+}
+
+.key-chip-icon {
+  width: 1.15em;
+  height: 1.15em;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--chest) 70%, transparent));
+}
+
+.key-chip b {
+  font-family: var(--font-num);
+  font-weight: 400;
+  font-size: 0.8em;
+  color: color-mix(in srgb, var(--chest) 55%, white);
+}
+
+.equipment-panel .chest-grid,
+.screen .equipment-panel .chest-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.7em;
+}
+
+.equipment-panel .chest-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7.2em minmax(0, 1fr);
+  gap: 0.75em;
+  align-items: start;
+  padding: 0.7em;
+  border: 0;
+  border-radius: 1em;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 12% 45%, color-mix(in srgb, var(--chest) 26%, transparent), transparent 72%),
+    linear-gradient(180deg, #2d1c47, #170e27);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 0 1px color-mix(in srgb, var(--chest) 40%, rgba(201, 147, 46, 0.3)),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.equipment-panel .chest-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--chest), transparent);
+  opacity: 0.8;
+}
+
+.equipment-panel .chest-card--ready {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--chest) 80%, white),
+    0 0 18px color-mix(in srgb, var(--chest) 45%, transparent),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.chest-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 7em;
+}
+
+.chest-pedestal {
+  position: absolute;
+  inset: 8% 0 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--chest) 45%, transparent), transparent 65%);
+  opacity: 0.6;
+}
+
+.chest-card--ready .chest-pedestal {
+  opacity: 1;
+  animation: chest-breathe 2.2s ease-in-out infinite;
+}
+
+.chest-art--card {
+  position: relative;
+  width: 100%;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+}
+
+.chest-card:not(.chest-card--ready) .chest-art--card {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6)) saturate(0.75) brightness(0.85);
+}
+
+.chest-card--ready .chest-art--card .chest-lid {
+  animation: chest-rattle 2.6s ease-in-out infinite;
+}
+
+.chest-card--ready .chest-art--card .chest-inner {
+  opacity: 0.55;
+  animation: chest-breathe 2.2s ease-in-out infinite;
+}
+
+.chest-ready {
+  position: absolute;
+  left: 50%;
+  bottom: -0.1em;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: 0.16em 0.6em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  font-size: 0.6em;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.chest-card--ready .chest-ready {
+  background: var(--btn-gold);
+  box-shadow: 0 1px 0 #6a3d05, 0 0 10px rgba(255, 200, 80, 0.6);
+  color: #2a1600;
+  text-transform: uppercase;
+}
+
+.chest-info {
+  display: grid;
+  gap: 0.45em;
+  min-width: 0;
+}
+
+.equipment-panel .chest-title {
+  display: grid;
+  gap: 0.1em;
+}
+
+.equipment-panel .chest-name {
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 1.06em;
+  color: color-mix(in srgb, var(--chest) 45%, white);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+.equipment-panel .chest-blurb {
+  font-size: 0.68em;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.equipment-panel .chest-keys {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.2em 0.35em;
+}
+
+.chest-key-icon {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.chest-key-label {
+  font-size: 0.68em;
+  font-weight: 700;
+  color: #d8cdea;
+}
+
+.equipment-panel .chest-key-count {
+  font-family: var(--font-num);
+  font-size: 0.78em;
+  color: #fff3d0;
+}
+
+.equipment-panel .chest-meter {
+  grid-column: 1 / -1;
+  height: 0.5em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.equipment-panel .chest-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--chest) 40%, white), var(--chest) 55%, color-mix(in srgb, var(--chest) 60%, black));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--chest) 60%, transparent);
+  transition: width 0.3s ease-out;
+}
+
+.equipment-panel .chest-odds {
+  display: grid;
+  gap: 0.3em;
+  font-size: 1em;
+}
+
+.odds-bar {
+  display: flex;
+  height: 0.45em;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.5);
+  gap: 1px;
+}
+
+.odds-bar i {
+  display: block;
+  min-width: 3px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rarity) 50%, white), var(--rarity));
+}
+
+.odds-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15em 0.6em;
+  font-size: 0.6em;
+  color: var(--muted);
+}
+
+.odds-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.odds-legend i {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 2px;
+  rotate: 45deg;
+  background: var(--rarity);
+  box-shadow: 0 0 4px var(--rarity);
+}
+
+.odds-legend b {
+  font-weight: 700;
+  color: color-mix(in srgb, var(--rarity) 55%, white);
+}
+
+.equipment-panel .chest-actions {
+  display: flex;
+  gap: 0.4em;
+  margin-top: 0.1em;
+}
+
+.chest-btn {
+  flex: 1;
+  min-height: 2.4em;
+  padding: 0 0.8em;
+  border: 0;
+  border-radius: 0.7em;
+  font: inherit;
+  font-size: 0.8em;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.chest-btn--open {
+  background: var(--btn-gold);
+  box-shadow: var(--btn-gold-edge);
+  color: #2a1600;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.chest-btn--all {
+  background: var(--btn-dark);
+  box-shadow: var(--btn-dark-edge);
+  color: #efe6ff;
+}
+
+.chest-btn:disabled {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  color: rgba(220, 210, 240, 0.35);
+  text-shadow: none;
+  cursor: default;
+}
+
+@keyframes chest-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* The lid lifts a hair and settles, like something inside wants out. */
+@keyframes chest-rattle {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  74% {
+    transform: translateY(-2px) rotate(-2deg);
+  }
+  78% {
+    transform: translateY(-1px) rotate(2deg);
+  }
+  82% {
+    transform: translateY(-2px) rotate(-1deg);
+  }
+  86% {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Opening reveal */
+
+.modal--chest {
+  place-items: center;
+  padding: 1em 0.8em calc(var(--safe-bottom, 0px) + 1em);
+  background:
+    radial-gradient(60% 45% at 50% 28%, color-mix(in srgb, var(--best, #ffd88a) 22%, transparent), transparent 70%),
+    rgba(5, 3, 10, 0.88);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+}
+
+.chest-dialog {
+  --chest: #c58a4a;
+  --best: #9aa0a6;
+  --open-at: 0.75s;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0.35em;
+  width: min(28em, 100%);
+  max-height: 100%;
+  padding: 0.6em 0.9em 0.9em;
+  border-radius: 1.3em;
+  background:
+    radial-gradient(90% 50% at 50% 0%, color-mix(in srgb, var(--best) 28%, transparent), transparent 75%),
+    linear-gradient(180deg, #2d1c47, #120a1e);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--chest) 60%, rgba(242, 182, 50, 0.5)),
+    0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+.chest-reveal-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 11em;
+  height: 9.5em;
+  margin-top: 0.2em;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.chest-reveal-rays {
+  position: absolute;
+  inset: -30% -40%;
+  background: repeating-conic-gradient(from 0deg at 50% 52%, color-mix(in srgb, var(--best) 55%, transparent) 0deg 5deg, transparent 5deg 15deg);
+  mask: radial-gradient(circle at 50% 52%, #000 15%, transparent 62%);
+  -webkit-mask: radial-gradient(circle at 50% 52%, #000 15%, transparent 62%);
+  opacity: 0;
+  animation: chest-rays-in 0.6s ease-out var(--open-at) forwards, chest-rays-spin 14s linear var(--open-at) infinite;
+}
+
+.chest-reveal-burst {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 3em;
+  height: 3em;
+  margin: -1.5em 0 0 -1.5em;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, color-mix(in srgb, var(--best) 80%, white) 35%, transparent 70%);
+  opacity: 0;
+  animation: chest-burst 0.7s ease-out var(--open-at) forwards;
+}
+
+.chest-art--reveal {
+  position: relative;
+  width: 8.2em;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.7));
+  animation: chest-shake 0.7s ease-in-out both;
+}
+
+.chest-art--reveal .chest-lid {
+  animation: chest-lid-open 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) var(--open-at) forwards;
+}
+
+.chest-art--reveal .chest-inner {
+  animation: chest-inner-on 0.5s ease-out var(--open-at) forwards;
+}
+
+.chest-reveal-count {
+  position: absolute;
+  right: 0.2em;
+  top: 0.4em;
+  padding: 0.12em 0.5em;
+  border-radius: 999px;
+  background: var(--btn-gold);
+  box-shadow: 0 2px 0 #6a3d05, 0 0 12px rgba(255, 200, 80, 0.6);
+  color: #2a1600;
+  font-family: var(--font-num);
+  font-size: 0.9em;
+}
+
+.chest-reveal-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 1.3em;
+  background: linear-gradient(180deg, #fff6d8, #ffd36a 55%, #e09a26);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
+  animation: chest-fade-up 0.4s ease-out var(--open-at) both;
+}
+
+.chest-reveal-best {
+  margin: 0;
+  font-size: 0.78em;
+  color: #e5dcf5;
+  text-align: center;
+  animation: chest-fade-up 0.4s ease-out calc(var(--open-at) + 0.1s) both;
+}
+
+.chest-reveal-best-tag {
+  padding: 0.12em 0.55em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--best) 25%, rgba(0, 0, 0, 0.4));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--best) 70%, transparent);
+  color: color-mix(in srgb, var(--best) 50%, white);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.86em;
+}
+
+.chest-dialog--big .chest-reveal-best-tag {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--best) 80%, white),
+    0 0 14px color-mix(in srgb, var(--best) 70%, transparent);
+}
+
+.chest-reveal-scroll {
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.5em 0.1em 0.2em;
+}
+
+.modal--chest .chest-reveal {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.2em, 7.6em));
+  justify-content: center;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0;
+}
+
+.modal--chest .reveal-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  align-items: start;
+  gap: 0.15em;
+  padding: 4px 4px 0.45em;
+  border: 0;
+  border-radius: 0.85em;
+  overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rarity) 50%, #1a1028), color-mix(in srgb, var(--rarity) 16%, #120a1e) 50%, #120a1e);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--rarity) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 3px 8px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  animation: chest-item-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) calc(var(--open-at) + 0.2s + var(--delay, 0ms)) both;
+}
+
+.modal--chest .reveal-item--best {
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--rarity) 85%, white),
+    0 0 18px color-mix(in srgb, var(--rarity) 55%, transparent),
+    0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.reveal-item--shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.3) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  animation: equip-shine 3s ease-in-out 1.4s infinite;
+  pointer-events: none;
+}
+
+.reveal-best-ribbon {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 3;
+  padding: 0.1em 0.45em;
+  border-radius: 0.4em;
+  background: var(--btn-gold);
+  box-shadow: 0 1px 0 #6a3d05;
+  color: #2a1600;
+  font-size: 0.56em;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.modal--chest .gear-thumb--loot {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 0.65em;
+  background:
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--rarity, #8a7aa8) 38%, transparent) 0%, transparent 62%),
+    radial-gradient(circle at 50% 38%, #2c2042 0%, #150d22 62%, #0a0612 100%);
+  box-shadow: inset 0 -12px 18px rgba(0, 0, 0, 0.5);
+}
+
+.modal--chest .reveal-rarity {
+  margin-top: 0.15em;
+  font-size: 0.56em;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rarity);
+}
+
+.modal--chest .reveal-name {
+  font-size: 0.7em;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff7e2;
+}
+
+.modal--chest .reveal-stat {
+  font-size: 0.6em;
+  color: var(--trim-hi);
+}
+
+.chest-reveal-actions {
+  width: 100%;
+  padding-top: 0.3em;
+}
+
+.chest-collect {
+  width: 100%;
+  min-height: 3em;
+  border: 0;
+  border-radius: 0.9em;
+  background: var(--btn-gold);
+  box-shadow: var(--btn-gold-edge);
+  color: #2a1600;
+  font: inherit;
+  font-size: 0.95em;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+}
+
+/* Skip: everything lands at once. */
+.chest-dialog--skip {
+  --open-at: 0s;
+}
+
+.chest-dialog--skip .chest-art--reveal {
+  animation: none;
+}
+
+.chest-dialog--skip .reveal-item {
+  animation-delay: 0s;
+}
+
+@keyframes chest-shake {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  18% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  30%,
+  50%,
+  70% {
+    transform: rotate(-4deg);
+  }
+  40%,
+  60%,
+  80% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes chest-lid-open {
+  to {
+    transform: translate(-6px, -22px) rotate(-16deg);
+  }
+}
+
+@keyframes chest-inner-on {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes chest-burst {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(4.5);
+  }
+}
+
+@keyframes chest-rays-in {
+  to {
+    opacity: 0.85;
+  }
+}
+
+@keyframes chest-rays-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes chest-fade-up {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@keyframes chest-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chest-card--ready .chest-art--card .chest-lid,
+  .chest-card--ready .chest-pedestal,
+  .chest-art--reveal,
+  .chest-reveal-rays,
+  .reveal-item--shine::after {
+    animation: none;
+  }
+  .chest-reveal-rays {
+    opacity: 0.6;
+  }
+  .chest-dialog {
+    --open-at: 0s;
+  }
+}
