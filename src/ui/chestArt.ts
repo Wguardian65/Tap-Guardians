@@ -85,11 +85,37 @@ export function chestSvg(tierId: string): string {
 </svg>`;
 }
 
-/** A chest as an element (a span holding the SVG). */
+/**
+ * Painted chests: public/assets/ui/chests/<tier>.webp (closed) and <tier>-open.webp (open), used for every tier listed
+ * in public/assets/ui/chests/manifest.json (`{"painted": ["wooden", ...]}`). Other tiers keep the drawn SVG. The manifest
+ * is read once per session.
+ */
+let manifest: Promise<Set<string>> | null = null;
+
+function paintedUrl(tierId: string, open: boolean): string {
+  return `${import.meta.env.BASE_URL}assets/ui/chests/${tierId}${open ? '-open' : ''}.webp`;
+}
+
+function hasPainted(tierId: string): Promise<boolean> {
+  manifest ??= fetch(`${import.meta.env.BASE_URL}assets/ui/chests/manifest.json`)
+    .then((r) => (r.ok ? r.json() : { painted: [] }))
+    .then((m: { painted?: unknown }) => new Set(Array.isArray(m.painted) ? m.painted.filter((x): x is string => typeof x === 'string') : []))
+    .catch(() => new Set<string>());
+  return manifest.then((set) => set.has(tierId));
+}
+
+/** A chest as an element: the drawn SVG, swapped for the painted pair (closed and open) once they load. */
 export function chestArt(tierId: string, className = 'chest-art'): HTMLElement {
   const span = document.createElement('span');
   span.className = className;
   span.setAttribute('aria-hidden', 'true');
   span.innerHTML = chestSvg(tierId);
+  void hasPainted(tierId).then((ok) => {
+    if (!ok) return;
+    span.classList.add('chest-art--painted');
+    span.innerHTML =
+      `<img class="chest-img chest-img--closed" src="${paintedUrl(tierId, false)}" alt="" draggable="false" />` +
+      `<img class="chest-img chest-img--open" src="${paintedUrl(tierId, true)}" alt="" draggable="false" />`;
+  });
   return span;
 }

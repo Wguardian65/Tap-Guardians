@@ -11,6 +11,7 @@ import './ui/theme.css';
 import './ui/polish.css';
 import './ui/equipment.css';
 import './ui/chests.css';
+import './ui/gearSystems.css';
 
 import Phaser from 'phaser';
 import { setupCloud } from './cloud/setup';

@@ -153,6 +153,23 @@ export interface Item {
   secondaries: ItemStat[];
   setId: string | null;
   locked: boolean;
+  /** Upgrade level (+N), bought with Gear Dust. Stats already include it. Missing means 0. */
+  plus?: number;
+  /** Found and not looked at yet. */
+  fresh?: boolean;
+}
+
+/** A saved set of worn gear: item uid per slot. */
+export interface GearLoadout {
+  name: string;
+  uids: Partial<Record<Slot, number>>;
+}
+
+/** Salvage gear automatically when a chest would not fit in the pack. */
+export interface AutoSalvage {
+  enabled: boolean;
+  /** Highest rarity index that may be salvaged automatically. */
+  maxRarity: number;
 }
 
 export interface AbilityRuntime {
@@ -276,6 +293,17 @@ export interface GameState {
    * real-money purchases later, which are not built. Kept through Rebirth and the Tower.
    */
   vaultSigils: number;
+  /** Gear Dust from salvaged gear; spent on item upgrades. Part of the run, so it resets with a Rebirth. */
+  gearDust: number;
+  /** Per chest tier: chests opened in a row without reaching that tier's guaranteed rarity. Kept through Rebirth. */
+  chestPity: number[];
+  /** Codex: item base id → highest rarity index ever found. Kept through Rebirth. */
+  codex: Record<string, number>;
+  /** Codex milestone indices already claimed. */
+  codexClaimed: number[];
+  /** Saved gear sets (cleared by Rebirth, since the gear is). */
+  loadouts: (GearLoadout | null)[];
+  autoSalvage: AutoSalvage;
   guardianLevel: number;
   /** Companion id → level. Present means recruited. */
   companions: Record<string, number>;
@@ -350,6 +378,12 @@ export function createInitialState(now = Date.now()): GameState {
     gold: new Decimal(0),
     realmCrystals: new Decimal(0),
     vaultSigils: 0,
+    gearDust: 0,
+    chestPity: CHEST_TIERS.map(() => 0),
+    codex: {},
+    codexClaimed: [],
+    loadouts: [null, null, null],
+    autoSalvage: { enabled: false, maxRarity: 1 },
     guardianLevel: 1,
     companions: {},
     mana: 0,

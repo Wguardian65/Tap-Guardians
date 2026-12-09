@@ -103,6 +103,8 @@ export class GameUI implements UiBridge {
   private bottom!: El;
   private layoutListeners: (() => void)[] = [];
   private refs: Record<string, El> = {};
+  /** Item bases found for the first time since the last chest reveal. */
+  private newCodex = new Set<string>();
   private readonly cloudPanel: CloudPanel | null;
   /** Boss uid the missed-parry hint was last shown for. */
   private lastTellToast = -1;
@@ -884,6 +886,12 @@ export class GameUI implements UiBridge {
     const state = this.controller.sim.state;
     // Only the items that "Equip upgrades" would actually put on get the badge.
     const upgradeUids = new Set(bestUpgrades(state.inventory, state.equipped).map((item) => item.uid));
+    // The first item of each base seen for the first time in this opening gets a Codex badge.
+    const firstOfNew = new Set<number>();
+    for (const item of sorted) {
+      if (this.newCodex.delete(item.baseId)) firstOfNew.add(item.uid);
+    }
+    this.newCodex.clear();
     r.chestBest.replaceChildren(
       ...(best
         ? [h('span', { class: 'chest-reveal-best-tag' }, [big ? `${bestRarity.label} find!` : 'Best find']), ` ${itemName(best)}`]
@@ -912,6 +920,7 @@ export class GameUI implements UiBridge {
           [
             idx === 0 && items.length > 1 ? h('span', { class: 'reveal-best-ribbon' }, ['Best']) : '',
             upgradeUids.has(item.uid) ? h('span', { class: 'reveal-upgrade', 'data-testid': 'chest-result-upgrade' }, ['▲ Upgrade']) : '',
+            firstOfNew.has(item.uid) ? h('span', { class: 'reveal-codex', 'data-testid': 'chest-result-codex' }, ['New in Codex']) : '',
             gearThumb(item.baseId, item.slot, { className: 'gear-thumb gear-thumb--loot', rarityColor: rarity.color, rarity: item.rarity, eager: true }),
             h('span', { class: 'reveal-rarity' }, [rarity.label]),
             h('span', { class: 'reveal-name' }, [itemName(item)]),
@@ -1127,6 +1136,8 @@ export class GameUI implements UiBridge {
       this.refs.tapHint.classList.add('tap-hint--gone');
       this.floatGold(gold);
     });
+    ev.on('codexFound', ({ baseId }) => this.newCodex.add(baseId));
+    ev.on('autoSalvaged', ({ count, dust }) => this.toast(`Pack full: auto-salvaged ${count} item${count === 1 ? '' : 's'} for ${dust} Gear Dust.`, 'info'));
     ev.on('chestOpened', ({ tier, items, opened }) => this.openChestReveal(tier, items, opened));
     ev.on('keyFound', ({ tier }) => {
       if (tier >= 1) this.toast(`${CHEST_TIERS[tier].keyName} found. Open chests in the Gear tab.`, 'good');

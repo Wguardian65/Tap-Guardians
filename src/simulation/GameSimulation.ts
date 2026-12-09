@@ -7,7 +7,7 @@ import { getPathNode, pathNodeCost } from '../content/paths';
 import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../content/achievements';
 import { getSpecialDef, RANDOM_SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
-import { getItemBase, RARITY_INDEX, SLOTS, type Slot } from '../content/equipment';
+import { getItemBase, RARITY_INDEX, SETS, SLOTS, type Slot } from '../content/equipment';
 import { CHARACTERS, getCharacter, ownsGuardian, VAULT_GUARDIANS, type CharacterDef, type GuardianProgress } from '../content/characters';
 import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
@@ -51,7 +51,7 @@ import {
   skillPointsForRebirth,
   skillPointsSpent,
 } from '../systems/progression';
-import { createItem, rollChestRarity, rollKeyTier, sellValue } from '../systems/equipment';
+import { applyUpgrade, codexBases, codexMilestonesReached, createItem, itemScore, rollChestRarity, rollKeyTier, salvageDust, sellValue, upgradeCost } from '../systems/equipment';
 import { castInterval, createBossFight, phaseIndexFor, pickAbility } from './bossFight';
 import { CHEST_TIERS } from '../content/chests';
 import {
@@ -67,6 +67,7 @@ import {
   createInitialState,
   emptyQuestPeriod,
   type AbilityRuntime,
+  type AutoSalvage,
   type GameState,
   type BarrierKind,
   type BossFightState,
@@ -202,6 +203,10 @@ export interface SimEvents {
   keyFound: { tier: number; total: number };
   /** `opened` is set when several tiers were opened together (Open all ready chests). */
   chestOpened: { tier: number; items: Item[]; opened?: { tier: number; count: number }[] };
+  /** The pack was full, so gear was salvaged automatically to make room. */
+  autoSalvaged: { count: number; dust: number };
+  /** A new Codex entry (first time this item was ever found). */
+  codexFound: { baseId: string };
   crystalPurchased: { offerId: string; cost: number };
   /** Relic Vault pack opened; items were added to inventory. */
   vaultOpened: { spins: number; cost: number; drops: VaultDrop[] };
@@ -1116,23 +1121,75 @@ export class GameSimulation {
     const def = CHEST_TIERS[tier];
     const s = this.state;
     if (!def || !Number.isInteger(count) || count < 1) return [];
+    const affordable = Math.min(count, Math.floor((s.keys[tier] ?? 0) / def.keysRequired));
+    if (affordable < 1) return [];
+    this.makeRoom(affordable);
     const room = this.cfg.equipment.inventoryCap - s.inventory.length;
-    const opens = Math.min(count, Math.floor((s.keys[tier] ?? 0) / def.keysRequired), room);
+    const opens = Math.min(affordable, room);
     if (opens < 1) return [];
     const items: Item[] = [];
     const itemStage = Math.max(1, s.highestStage);
     for (let i = 0; i < opens; i++) {
       s.keys[tier] -= def.keysRequired;
-      const item = createItem({ uid: s.nextItemUid++, stage: itemStage, rarity: rollChestRarity(this.rng, def) }, this.rng);
-      s.inventory.push(item);
+      const item = createItem({ uid: s.nextItemUid++, stage: itemStage, rarity: this.rollChestWithPity(tier) }, this.rng);
+      this.addToPack(item);
       items.push(item);
-      s.stats.itemsFound++;
       s.stats.chestsOpened++;
-      if (item.rarity >= 2) s.stats.rareFinds++;
-      if (item.rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
-      this.events.emit('itemFound', { item, overflow: false });
     }
     return items;
+  }
+
+  /** Rolls a chest's rarity; after a run of misses the tier's guaranteed rarity is forced. */
+  private rollChestWithPity(tier: number): number {
+    const def = CHEST_TIERS[tier]!;
+    const s = this.state;
+    const pity = this.cfg.gear.pity[tier];
+    let rarity = rollChestRarity(this.rng, def);
+    if (!pity) return rarity;
+    const misses = (s.chestPity[tier] ?? 0) + 1;
+    if (rarity < pity.rarity && misses >= pity.after) rarity = pity.rarity;
+    s.chestPity[tier] = rarity >= pity.rarity ? 0 : misses;
+    return rarity;
+  }
+
+  /** Puts a newly found item in the pack: marks it new, records it in the Codex and counts it. */
+  private addToPack(item: Item): void {
+    const s = this.state;
+    item.fresh = true;
+    s.inventory.push(item);
+    const known = s.codex[item.baseId];
+    if (known === undefined) this.events.emit('codexFound', { baseId: item.baseId });
+    if (known === undefined || item.rarity > known) s.codex[item.baseId] = item.rarity;
+    s.stats.itemsFound++;
+    if (item.rarity >= 2) s.stats.rareFinds++;
+    if (item.rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
+    this.events.emit('itemFound', { item, overflow: false });
+  }
+
+  /** Item uids kept in a saved loadout; bulk and automatic salvage and selling leave these alone. */
+  loadoutUids(): Set<number> {
+    const out = new Set<number>();
+    for (const loadout of this.state.loadouts) for (const uid of Object.values(loadout?.uids ?? {})) if (uid) out.add(uid);
+    return out;
+  }
+
+  /** With auto-salvage on, salvages the weakest allowed gear until `needed` items fit in the pack. */
+  private makeRoom(needed: number): void {
+    const s = this.state;
+    const rule = s.autoSalvage;
+    const short = needed - (this.cfg.equipment.inventoryCap - s.inventory.length);
+    if (!rule.enabled || short <= 0) return;
+    const keep = this.loadoutUids();
+    const candidates = s.inventory
+      .filter((item) => !item.locked && item.rarity <= rule.maxRarity && !keep.has(item.uid))
+      .sort((a, b) => a.rarity - b.rarity || itemScore(a) - itemScore(b))
+      .slice(0, short);
+    if (candidates.length === 0) return;
+    const gone = new Set(candidates.map((item) => item.uid));
+    const dust = candidates.reduce((sum, item) => sum + salvageDust(item, this.cfg), 0);
+    s.inventory = s.inventory.filter((item) => !gone.has(item.uid));
+    s.gearDust += dust;
+    this.events.emit('autoSalvaged', { count: candidates.length, dust });
   }
 
   private advanceStage(): void {
@@ -1339,6 +1396,8 @@ export class GameSimulation {
     s.inventory = [];
     s.equipped = {};
     s.nextItemUid = 1;
+    s.gearDust = 0;
+    s.loadouts = s.loadouts.map(() => null);
     s.fragments = ZERO;
     s.keys = s.keys.map(() => 0);
     // Realm Crystals persist — they are the Realm Exchange currency across rebirths.
@@ -1473,8 +1532,9 @@ export class GameSimulation {
     const s = this.state;
     let gold = ZERO;
     let count = 0;
+    const keep = this.loadoutUids();
     s.inventory = s.inventory.filter((item) => {
-      if (item.locked || item.rarity > maxRarity) return true;
+      if (item.locked || item.rarity > maxRarity || keep.has(item.uid)) return true;
       gold = gold.add(sellValue(item, this.cfg));
       count++;
       return false;
@@ -1485,6 +1545,131 @@ export class GameSimulation {
       this.loadoutUpdated('sell');
     }
     return { count, gold };
+  }
+
+  /** Breaks one unlocked pack item down into Gear Dust. Returns the Dust, or null when not allowed. */
+  salvageItem(uid: number): number | null {
+    const s = this.state;
+    const index = s.inventory.findIndex((i) => i.uid === uid);
+    if (index < 0 || s.inventory[index].locked) return null;
+    const [item] = s.inventory.splice(index, 1);
+    const dust = salvageDust(item, this.cfg);
+    s.gearDust += dust;
+    this.loadoutUpdated('salvage');
+    return dust;
+  }
+
+  /** Salvages every unlocked pack item up to `maxRarity` that is not part of a saved loadout. */
+  salvageUnlocked(maxRarity: number): { count: number; dust: number } {
+    const s = this.state;
+    const keep = this.loadoutUids();
+    let dust = 0;
+    let count = 0;
+    s.inventory = s.inventory.filter((item) => {
+      if (item.locked || item.rarity > maxRarity || keep.has(item.uid)) return true;
+      dust += salvageDust(item, this.cfg);
+      count++;
+      return false;
+    });
+    if (count > 0) {
+      s.gearDust += dust;
+      this.loadoutUpdated('salvage');
+    }
+    return { count, dust };
+  }
+
+  /** Upgrades a worn or packed item by +1 with Gear Dust. */
+  upgradeItem(uid: number): boolean {
+    const s = this.state;
+    const item = s.inventory.find((i) => i.uid === uid) ?? SLOTS.map((slot) => s.equipped[slot]).find((i) => i?.uid === uid);
+    if (!item) return false;
+    const cost = upgradeCost(item, this.cfg);
+    if (cost === null || s.gearDust < cost) return false;
+    s.gearDust -= cost;
+    applyUpgrade(item, this.cfg);
+    this.loadoutUpdated('upgrade');
+    return true;
+  }
+
+  setAutoSalvage(rule: AutoSalvage): void {
+    const max = Math.max(0, Math.min(Math.floor(rule.maxRarity), 3));
+    this.state.autoSalvage = { enabled: !!rule.enabled, maxRarity: max };
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'autoSalvage' });
+  }
+
+  /** Clears the "new" mark on one item, or on every item when `uid` is omitted. */
+  markSeen(uid?: number): void {
+    const s = this.state;
+    let changed = false;
+    for (const item of [...s.inventory, ...SLOTS.map((slot) => s.equipped[slot])]) {
+      if (item?.fresh && (uid === undefined || item.uid === uid)) {
+        delete item.fresh;
+        changed = true;
+      }
+    }
+    if (changed) this.events.emit('loadoutChanged', {});
+  }
+
+  /** Saves what is worn now into loadout `index`. */
+  saveLoadout(index: number): boolean {
+    const s = this.state;
+    if (!Number.isInteger(index) || index < 0 || index >= s.loadouts.length) return false;
+    const uids: Partial<Record<Slot, number>> = {};
+    for (const slot of SLOTS) if (s.equipped[slot]) uids[slot] = s.equipped[slot]!.uid;
+    s.loadouts[index] = { name: s.loadouts[index]?.name ?? `Loadout ${index + 1}`, uids };
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'loadout' });
+    return true;
+  }
+
+  /** Puts on the gear saved in loadout `index`. Pieces no longer owned are skipped. Returns how many were swapped in. */
+  equipLoadout(index: number): number {
+    const loadout = this.state.loadouts[index];
+    if (!loadout) return 0;
+    let count = 0;
+    for (const uid of Object.values(loadout.uids)) if (uid && this.equipItem(uid)) count++;
+    return count;
+  }
+
+  clearLoadout(index: number): void {
+    if (index < 0 || index >= this.state.loadouts.length) return;
+    this.state.loadouts[index] = null;
+    this.events.emit('loadoutChanged', {});
+  }
+
+  /** Wears the strongest owned piece of `setId` in each of the set's slots. Returns how many were swapped in. */
+  equipSetPieces(setId: string): number {
+    const def = SETS.find((set) => set.id === setId);
+    if (!def) return 0;
+    const s = this.state;
+    let count = 0;
+    for (const slot of def.slots) {
+      if (s.equipped[slot]?.setId === setId) continue;
+      const best = s.inventory
+        .filter((item) => item.slot === slot && item.setId === setId)
+        .sort((a, b) => itemScore(b) - itemScore(a))[0];
+      if (best && this.equipItem(best.uid)) count++;
+    }
+    return count;
+  }
+
+  /** Claims Codex milestone `index` once enough entries are discovered: a chest's worth of keys of its tier. */
+  claimCodexMilestone(index: number): boolean {
+    const s = this.state;
+    const milestone = this.cfg.gear.codexMilestones[index];
+    if (!milestone || s.codexClaimed.includes(index)) return false;
+    const total = codexBases().length;
+    const found = codexBases().filter((b) => s.codex[b.id] !== undefined).length;
+    if (!codexMilestonesReached(found, total, this.cfg).includes(index)) return false;
+    const chest = CHEST_TIERS[milestone.tier];
+    if (!chest) return false;
+    s.keys[milestone.tier] = (s.keys[milestone.tier] ?? 0) + chest.keysRequired;
+    s.codexClaimed.push(index);
+    this.events.emit('keyFound', { tier: milestone.tier, total: s.keys[milestone.tier] });
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'codex' });
+    return true;
   }
 
   /** Starts an ability if it has been bought, is off cooldown and is affordable. */
@@ -1727,9 +1912,7 @@ export class GameSimulation {
       const rarity = RARITY_INDEX.get(rewards.artifact.rarity);
       const item = createItem({ uid: s.nextItemUid++, stage: this.towerFloorStage(mode, floor), baseId: rewards.artifact.baseId, rarity }, this.rng);
       item.locked = true;
-      s.inventory.push(item);
-      s.stats.itemsFound++;
-      this.events.emit('itemFound', { item, overflow: false });
+      this.addToPack(item);
       this.events.emit('loadoutChanged', {});
     }
     if (rewards.title && !s.titles.includes(rewards.title)) {
@@ -1932,16 +2115,13 @@ export class GameSimulation {
         if (!chest) break;
         const items: Item[] = [];
         const itemStage = Math.max(1, s.highestStage);
+        this.makeRoom(count);
         for (let i = 0; i < count; i++) {
           if (s.inventory.length >= this.cfg.equipment.inventoryCap) break;
-          const item = createItem({ uid: s.nextItemUid++, stage: itemStage, rarity: rollChestRarity(this.rng, chest) }, this.rng);
-          s.inventory.push(item);
+          const item = createItem({ uid: s.nextItemUid++, stage: itemStage, rarity: this.rollChestWithPity(tier) }, this.rng);
+          this.addToPack(item);
           items.push(item);
-          s.stats.itemsFound++;
           s.stats.chestsOpened++;
-          if (item.rarity >= 2) s.stats.rareFinds++;
-          if (item.rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
-          this.events.emit('itemFound', { item, overflow: false });
         }
         if (items.length) {
           this.events.emit('chestOpened', { tier, items });
