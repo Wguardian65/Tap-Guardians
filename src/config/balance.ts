@@ -212,6 +212,18 @@ export interface BalanceConfig {
     /** Days 1 to 7 of the streak (day 8 starts the week again). Gold is worth this many regular kills at the best stage. */
     days: { goldKills: number; crystals: number; keys: number; keyMinTier: number }[];
   };
+  /** Playable Guardians (see `src/content/characters.ts`). */
+  guardians: {
+    /** The two starters the player did not pick join at this highest stage. */
+    startersJoinStage: number;
+    /** Highest stage for the four stage unlocks, in roster order. */
+    unlockStages: [number, number, number, number];
+    bossesForCantor: number;
+    /** Realm Crystals back for a Vault Guardian already owned. */
+    vaultDuplicateCrystals: number;
+    /** Realm Crystals back for each Vault gear look owned before Vault drops became Guardians. */
+    retiredLookCrystals: number;
+  };
   bossTells: {
     /** Highest stage reached before tells start, so new players learn to tap first. */
     unlockStage: number;
@@ -386,6 +398,13 @@ export const BALANCE: BalanceConfig = {
       { goldKills: 120, crystals: 0, keys: 0, keyMinTier: 0 },
       { goldKills: 0, crystals: 2, keys: 1, keyMinTier: 2 },
     ],
+  },
+  guardians: {
+    startersJoinStage: 50,
+    unlockStages: [25, 75, 150, 300],
+    bossesForCantor: 250,
+    vaultDuplicateCrystals: 15,
+    retiredLookCrystals: 36,
   },
   bossTells: {
     unlockStage: 5,

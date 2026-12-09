@@ -249,11 +249,34 @@ def build(name: str) -> None:
     print(f'{name}: packed at x{scale:.2f}; body frame', frames['body']['frame'])
 
 
+REGISTRY = ROOT / 'src' / 'rendering' / 'art' / 'guardianSkinBodies.ts'
+
+
+def write_registry() -> None:
+    """Lists every Guardian built here with its standing frame, for the canvas doll and portraits."""
+    names = sorted({p.stem for p in INCOMING.glob('*.png')} | {p.name for p in INCOMING.iterdir() if p.is_dir()})
+    lines = [
+        '// Written by art-src/guardians/build_guardian.py. Do not edit by hand.',
+        '// Guardian bodies built from art-src/guardians/incoming: public/assets/guardian/hd/guardian-<id>.webp + .json.',
+        '// Values are the standing (body) frame in each atlas (used by the canvas doll and portraits).',
+        'export const GUARDIAN_SKIN_BODIES: Record<string, { x: number; y: number; w: number; h: number }> = {',
+    ]
+    for n in names:
+        meta = OUT / f'guardian-{n}.json'
+        if not meta.exists():
+            continue
+        f = json.loads(meta.read_text())['frames']['body']['frame']
+        lines.append(f"  '{n}': {{ x: {f['x']}, y: {f['y']}, w: {f['w']}, h: {f['h']} }},")
+    lines.append('};')
+    REGISTRY.write_text('\n'.join(lines) + '\n')
+
+
 def main(names: list[str]) -> None:
     if not names:
         names = sorted({p.stem for p in INCOMING.glob('*.png')} | {p.name for p in INCOMING.iterdir() if p.is_dir()})
     for n in names:
         build(n)
+    write_registry()
 
 
 if __name__ == '__main__':

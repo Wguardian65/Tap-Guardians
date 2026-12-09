@@ -13,10 +13,10 @@ import type { RealmDef } from '../content/types';
 import { formatNumber } from '../core/format';
 import { isRealmGuardianStage, weaponTier } from '../economy/formulas';
 import type { GameController } from '../game/GameController';
-import { CHARACTERS, getCharacter } from '../content/characters';
+import { DEFAULT_CHARACTER, getCharacter } from '../content/characters';
 import { GuardianActor } from '../rendering/actors/GuardianActor';
 import { MonsterActor } from '../rendering/actors/MonsterActor';
-import { loadoutFromEquipped, loadoutTrailColor } from '../rendering/art/guardianArt';
+import { loadoutForGuardian } from '../rendering/art/guardianArt';
 import { guardianBodyForLoadout, loadGuardianBody } from '../rendering/art/guardianHd';
 import { getScene, LAYERED_SCENES, queueFlatBackdrop, queueRealmBackdrop, realmBackdropReady, SCENE_H, SCENE_W } from '../rendering/art/backgrounds';
 import { queueMonsterSpriteFor, queueRealmMonsterSprites, realmMonsterSpritesReady, spriteArtPending } from '../rendering/art/monsters/sprites';
@@ -82,13 +82,6 @@ const PARTY_GAP = 6;
 const PARTY_EDGE = 12;
 /** Half the Guardian's visible width, as a share of its on-screen height (weapon included). */
 const GUARDIAN_HALF_WIDTH = 0.43;
-
-function SLOTS_KEY(loadout: ReturnType<typeof loadoutFromEquipped>): string {
-  // Base ids too: a Vault look keeps the worn item's uid but changes what the Guardian wears.
-  return [loadout.weapon, loadout.helmet, loadout.armor, loadout.aura, loadout.attackEffect]
-    .map((i) => (i ? `${i.uid}:${i.baseId}` : '-'))
-    .join(',');
-}
 
 export class BattleScene extends Phaser.Scene {
   private controller!: GameController;
@@ -329,9 +322,9 @@ export class BattleScene extends Phaser.Scene {
     const cosmetics = this.controller.sim.state.cosmetics;
     const skin = cosmetics.weaponSkin ? getExclusiveCosmetic(cosmetics.weaponSkin) : undefined;
     if (skin) return skin.color;
-    const fromGear = loadoutTrailColor(loadoutFromEquipped(this.controller.sim.state.equipped, this.controller.sim.state.cosmetics.slotLooks));
-    if (cosmetics.equippedTrail) return getSlashTrail(cosmetics.equippedTrail)?.color ?? fromGear;
-    return fromGear;
+    const own = (getCharacter(this.controller.character) ?? getCharacter(DEFAULT_CHARACTER)!).accent;
+    if (cosmetics.equippedTrail) return getSlashTrail(cosmetics.equippedTrail)?.color ?? own;
+    return own;
   }
 
   private onRebirthed(stage: number): void {
@@ -442,12 +435,12 @@ export class BattleScene extends Phaser.Scene {
   /** On-screen height of a party member in the foreground: small, so the monster stays the focus. */
   /** Creates the Guardian paper doll for the current loadout. */
   private buildHero(force = false): void {
-    const character = getCharacter(this.controller.character) ?? CHARACTERS[0];
-    const loadout = loadoutFromEquipped(this.controller.sim.state.equipped, this.controller.sim.state.cosmetics.slotLooks);
-    // Painted armor bodies download on demand; show the fallback body until this one arrives.
+    const character = getCharacter(this.controller.character) ?? getCharacter(DEFAULT_CHARACTER)!;
+    const loadout = loadoutForGuardian(character);
+    // Guardian bodies download on demand; show the fallback body until this one arrives.
     const body = guardianBodyForLoadout(loadout);
     if (!loadGuardianBody(this, body, () => this.scene.isActive() && this.buildHero(true))) loadout.paintedBodyPending = true;
-    const key = SLOTS_KEY(loadout) + (loadout.paintedBodyPending ? '|pending' : '');
+    const key = character.id + (loadout.paintedBodyPending ? '|pending' : '');
     if (!force && this.guardian && this.guardian.character.id === character.id && this.heroLoadoutKey === key) return;
     this.heroLoadoutKey = key;
     const x = this.guardian?.x ?? 150;
@@ -998,6 +991,7 @@ export class BattleScene extends Phaser.Scene {
     this.fx.death(c.x, c.y, actor.primaryColor, actor.accentColor, monster.isBoss);
     const coinCount = monster.isBoss ? 18 : this.controller.settings.reducedEffects ? 3 : 6;
     this.coins.burst(c.x, c.y, this.monsterGround() + 30, coinCount);
+    if (monster.isBoss) this.guardian.victory();
     this.controller.audio.play('death');
     actor.die(BALANCE.stage.deathSeconds + (monster.isBoss ? 0.25 : 0), () => {
       if (this.monster === actor) this.monster = null;
@@ -1115,6 +1109,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Not parried: the boss lands its blow and mends a little. */
   private onBossTellMissed(monster: MonsterState, share: number): void {
+    this.guardian.flinch();
     const actor = this.bossActor(monster);
     if (!actor) return;
     const c = actor.center();
@@ -1289,6 +1284,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private onBossFailed(reason: 'timeout' | 'retreat'): void {
+    if (reason === 'timeout') this.guardian.flinch();
     this.controller.audio.setBossMode(false);
     this.controller.audio.play('bossFail');
     const auto = this.controller.settings.autoBoss;

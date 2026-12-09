@@ -209,8 +209,12 @@ export interface TowerResult {
 export interface Cosmetics {
   owned: string[];
   equippedTrail: string;
-  /** The hero the player picked. Unset until they choose one. */
+  /** The Guardian the player plays as. Unset until they pick a starter. */
   character?: string;
+  /** The starter Guardian picked on day one. */
+  starter?: string;
+  /** Guardians won from the Relic Vault. Others are earned by progress and never stored. */
+  guardians?: string[];
   /** Companions the player chose to see on the battlefield. Unset means the strongest five. */
   shownCompanions?: string[];
   /** Exclusive cosmetics earned from finales. Never sold. */
@@ -219,10 +223,6 @@ export interface Cosmetics {
   guardianAura?: string;
   profileBorder?: string;
   weaponSkin?: string;
-  /** Relic Vault cosmetic looks unlocked (item base ids). Cosmetic only — no combat power. */
-  vaultLooks?: string[];
-  /** Per-slot Vault cosmetic look currently worn over normal gear. */
-  slotLooks?: Partial<Record<Slot, string>>;
 }
 
 export interface Stats {

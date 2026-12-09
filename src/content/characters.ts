@@ -1,58 +1,283 @@
+import { BALANCE } from '../config/balance';
+import type { VaultRarityId } from './equipment';
+import type { TowerMode } from './tower';
+
 /**
- * The player Guardian. There is one hero for now: gear changes how they look and attack, never the numbers.
- * Extra heroes can be added later without changing the equipment doll.
+ * The Guardians the player can play as. Each one is a complete look: a painted body with its own five attack poses
+ * (`public/assets/guardian/hd/guardian-<body>.webp`). Gear never changes how a Guardian looks, only its numbers.
+ *
+ * Adding a Guardian: drop its sheet in `art-src/guardians/incoming`, run `build_guardian.py`, and add an entry here.
  */
 export type AttackStyle = 'axe' | 'staff' | 'spear' | 'daggers' | 'bow';
+
+/** How a Guardian is earned. */
+export type GuardianUnlock =
+  /** One of the three the player picks from on day one. The other two join later (`BALANCE.guardians.startersJoinStage`). */
+  | { kind: 'starter' }
+  | { kind: 'stage'; stage: number }
+  | { kind: 'rebirth'; count: number }
+  /** Clear the hundredth floor of this Tower once. */
+  | { kind: 'tower'; mode: TowerMode }
+  | { kind: 'bosses'; count: number }
+  /** Only from the Relic Vault. */
+  | { kind: 'vault'; rarity: VaultRarityId };
 
 export interface CharacterDef {
   id: string;
   name: string;
   title: string;
   description: string;
-  /** What they carry when nothing is equipped. */
-  weapon: string;
+  /** Painted body atlas id: `guardian-<body>.webp`. */
+  body: string;
+  /**
+   * Gear art held in the painted fist, for bodies painted empty-handed (it follows each pose through
+   * `GUARDIAN_GRIPS`). Bodies that paint their own weapon leave this out.
+   */
+  signatureWeapon?: string;
   style: AttackStyle;
-  /** Hex colour of their slash trails and magic when no attack-effect gear is worn. */
+  /** Hex colour of their slash trails, magic and glows. */
   accent: number;
-  /** Where the hero is unlocked from. Null means available from the start. */
-  unlock: string | null;
+  unlock: GuardianUnlock;
 }
 
+const G = BALANCE.guardians;
+
 export const CHARACTERS: CharacterDef[] = [
+  // Starters.
   {
-    id: 'guardian',
-    name: 'Guardian',
-    title: 'Warden of the broken gate',
-    description: 'A plain-clothed warden. Equip weapons, armour, helms and auras to dress them for war.',
-    weapon: 'Unarmed',
+    id: 'ironheart-vanguard',
+    name: 'Ironheart Vanguard',
+    title: 'Shield of the first gate',
+    description: 'A plate-clad knight who meets every monster head-on with a broad sword and a red banner.',
+    body: 'ironheart-vanguard',
     style: 'axe',
-    accent: 0x6ff3ff,
-    unlock: null,
+    accent: 0xffc65a,
+    unlock: { kind: 'starter' },
+  },
+  {
+    id: 'stormcaller',
+    name: 'Stormcaller',
+    title: 'Voice of the gathering storm',
+    description: 'A silver-haired battlemage whose staff cracks with lightning at the end of every swing.',
+    body: 'stormcaller',
+    style: 'staff',
+    accent: 0x6fd8ff,
+    unlock: { kind: 'starter' },
+  },
+  {
+    id: 'grave-reaper',
+    name: 'Grave Reaper',
+    title: 'Harvester of the fallen realms',
+    description: 'A hooded reaper in blackened mail who sweeps the field with a long scythe.',
+    body: 'grave-reaper',
+    style: 'axe',
+    accent: 0xb9f7d6,
+    unlock: { kind: 'starter' },
+  },
+  // Earned by playing.
+  {
+    id: 'dawnforged-knight',
+    name: 'Dawnforged Knight',
+    title: 'Sworn at first light',
+    description: 'Sun-gilded plate and a blade quenched in river water.',
+    body: 'dawn',
+    style: 'axe',
+    accent: 0xffd27a,
+    unlock: { kind: 'stage', stage: G.unlockStages[0] },
+  },
+  {
+    id: 'moonwoven-warden',
+    name: 'Moonwoven Warden',
+    title: 'Keeper of the hidden moon',
+    description: 'A silver mantle that drinks the light, and a saber that shimmers in the dark.',
+    body: 'moon',
+    style: 'axe',
+    accent: 0xbfd0ff,
+    unlock: { kind: 'stage', stage: G.unlockStages[1] },
+  },
+  {
+    id: 'emberlord',
+    name: 'Emberlord',
+    title: 'The flame that never cools',
+    description: 'Scorched plates and a brand that stays warm even in the rain.',
+    body: 'ember',
+    style: 'axe',
+    accent: 0xff8040,
+    unlock: { kind: 'stage', stage: G.unlockStages[2] },
+  },
+  {
+    id: 'watch-captain',
+    name: 'Watch Captain',
+    title: 'Last light on the wall',
+    description: 'A veteran of the night watch in weathered mail.',
+    body: 'watch',
+    style: 'axe',
+    accent: 0x9fd0ff,
+    unlock: { kind: 'stage', stage: G.unlockStages[3] },
+  },
+  {
+    id: 'ancient-champion',
+    name: 'Ancient Champion',
+    title: 'Returned from the first age',
+    description: 'Plate older than the realms themselves, worn by one who has been reborn.',
+    body: 'ancient',
+    style: 'axe',
+    accent: 0xe6cf92,
+    unlock: { kind: 'rebirth', count: 1 },
+  },
+  {
+    id: 'frostvein-sentinel',
+    name: 'Frostvein Sentinel',
+    title: 'Conqueror of the Tower',
+    description: 'Rime-veined plate and a cleaver that never thaws.',
+    body: 'permafrost-plate',
+    signatureWeapon: 'rime-cleaver',
+    style: 'axe',
+    accent: 0x9be8ff,
+    unlock: { kind: 'tower', mode: 'normal' },
+  },
+  {
+    id: 'thunderwake-breaker',
+    name: 'Thunderwake Breaker',
+    title: 'Who broke the Hard Tower',
+    description: 'Brass stormplate and a maul that lands like a thunderclap.',
+    body: 'brass-stormplate',
+    signatureWeapon: 'storm-maul',
+    style: 'axe',
+    accent: 0xffe27a,
+    unlock: { kind: 'tower', mode: 'hard' },
+  },
+  {
+    id: 'bonechoir-cantor',
+    name: 'Bonechoir Cantor',
+    title: 'Hymn of a thousand bosses',
+    description: 'Ossuary plate that hums with old songs, and a fluted blade.',
+    body: 'ossuary-plate',
+    signatureWeapon: 'relic-fluteblade',
+    style: 'daggers',
+    accent: 0xe8e0c8,
+    unlock: { kind: 'bosses', count: G.bossesForCantor },
+  },
+  // Relic Vault.
+  {
+    id: 'nightbloom-duelist',
+    name: 'Nightbloom Duelist',
+    title: 'Petals fall where she steps',
+    description: 'Night-petal mail and a rapier that scatters blossoms with every thrust.',
+    body: 'night-petal-mail',
+    signatureWeapon: 'petal-rapier',
+    style: 'daggers',
+    accent: 0xff8fd0,
+    unlock: { kind: 'vault', rarity: 'ascendant' },
+  },
+  {
+    id: 'hollow-sun-king',
+    name: 'Hollow Sun King',
+    title: 'Crowned with an eclipse',
+    description: 'Night-forged plates etched with a sun that refuses to rise, and a black-gold greatblade.',
+    body: 'umbra-plate',
+    signatureWeapon: 'eclipse-brand',
+    style: 'axe',
+    accent: 0xffc040,
+    unlock: { kind: 'vault', rarity: 'primordial' },
+  },
+  {
+    id: 'meteorwake-titan',
+    name: 'Meteorwake Titan',
+    title: 'Falls like a star',
+    description: 'Plate scarred by a falling star and a hammer that lands the same way.',
+    body: 'meteor-plate',
+    signatureWeapon: 'fall-hammer',
+    style: 'axe',
+    accent: 0xff9a5a,
+    unlock: { kind: 'vault', rarity: 'eternal' },
+  },
+  {
+    id: 'voidbound',
+    name: 'Voidbound',
+    title: 'Knight of the hungry dark',
+    description: 'Horned black plate split by violet fire, and a greatsword that tears the air open.',
+    body: 'voidbound',
+    style: 'axe',
+    accent: 0xb06bff,
+    unlock: { kind: 'vault', rarity: 'absolute' },
+  },
+  {
+    id: 'solar-seraph',
+    name: 'Solar Seraph',
+    title: 'Wings of the noon sun',
+    description: 'A winged champion in gilded armour whose spear bursts into sunlight.',
+    body: 'solar-seraph',
+    style: 'spear',
+    accent: 0xffe066,
+    unlock: { kind: 'vault', rarity: 'absolute' },
   },
 ];
 
-export const DEFAULT_CHARACTER = CHARACTERS[0].id;
+export const STARTERS: CharacterDef[] = CHARACTERS.filter((c) => c.unlock.kind === 'starter');
+export const VAULT_GUARDIANS: CharacterDef[] = CHARACTERS.filter((c) => c.unlock.kind === 'vault');
 
-/** Older saves named a painted hero; those ids now resolve to the single Guardian. */
-const LEGACY_HEROES = new Set(['crimson-reaver', 'voidcaller', 'verdant-shade', 'nightbow-ranger', 'frostward']);
+/** Shown until the player has picked a starter (and for anything unknown). */
+export const DEFAULT_CHARACTER = STARTERS[0].id;
 
 export function getCharacter(id: string | null | undefined): CharacterDef | undefined {
   if (!id) return undefined;
-  if (LEGACY_HEROES.has(id)) return CHARACTERS[0];
   return CHARACTERS.find((c) => c.id === id);
 }
 
 export function isCharacterId(v: unknown): v is string {
-  return typeof v === 'string' && (CHARACTERS.some((c) => c.id === v) || LEGACY_HEROES.has(v));
+  return typeof v === 'string' && CHARACTERS.some((c) => c.id === v);
 }
 
-/** Heroes the player may pick today. */
-export function availableCharacters(unlocked: readonly string[] = []): CharacterDef[] {
-  void unlocked;
-  return CHARACTERS.filter((c) => c.unlock === null);
+/** Player progress the free unlocks are measured against. */
+export interface GuardianProgress {
+  /** The starter the player picked, if any. */
+  starter?: string;
+  highestStage: number;
+  rebirths: number;
+  bossesDefeated: number;
+  towerClears: Partial<Record<TowerMode, number>>;
+  /** Guardians won from the Relic Vault. */
+  vault: readonly string[];
 }
 
-/** Portrait is drawn from the live loadout; this URL is only a fallback favicon-sized mark. */
+export function ownsGuardian(def: CharacterDef, p: GuardianProgress): boolean {
+  const u = def.unlock;
+  switch (u.kind) {
+    case 'starter':
+      return p.starter === def.id || (!!p.starter && p.highestStage >= G.startersJoinStage);
+    case 'stage':
+      return p.highestStage >= u.stage;
+    case 'rebirth':
+      return p.rebirths >= u.count;
+    case 'tower':
+      return (p.towerClears[u.mode] ?? 0) > 0;
+    case 'bosses':
+      return p.bossesDefeated >= u.count;
+    case 'vault':
+      return p.vault.includes(def.id);
+  }
+}
+
+/** One line on how to earn a Guardian, for locked cards. */
+export function unlockLabel(def: CharacterDef): string {
+  const u = def.unlock;
+  switch (u.kind) {
+    case 'starter':
+      return `Pick on day one, or reach stage ${G.startersJoinStage}`;
+    case 'stage':
+      return `Reach stage ${u.stage}`;
+    case 'rebirth':
+      return u.count === 1 ? 'Rebirth once' : `Rebirth ${u.count} times`;
+    case 'tower':
+      return `Clear the ${u.mode[0].toUpperCase()}${u.mode.slice(1)} Tower`;
+    case 'bosses':
+      return `Defeat ${u.count} bosses`;
+    case 'vault':
+      return 'Relic Vault only';
+  }
+}
+
 export function characterPortraitUrl(_id: string): string {
   return `${import.meta.env.BASE_URL}assets/guardian-portrait.png`;
 }

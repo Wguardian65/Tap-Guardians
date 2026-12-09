@@ -116,26 +116,31 @@ export class GameController {
     return this.sim.parryBoss();
   }
 
+  /** The Guardian the player plays as, or null before a starter is picked. */
   get character(): string | null {
-    return getCharacter(this.sim.state.cosmetics.character)?.id ?? getCharacter('guardian')?.id ?? null;
+    return getCharacter(this.sim.state.cosmetics.character)?.id ?? null;
   }
 
-  /** Ensures the single Guardian is selected. Extra hero ids still resolve to the Guardian. */
+  /** Switches to another owned Guardian. */
   chooseCharacter(id: string): boolean {
-    const ok = this.sim.chooseCharacter(getCharacter(id)?.id ?? 'guardian');
+    const ok = this.sim.chooseCharacter(id);
     if (ok) {
       this.audio.play('ui');
-      this.events.emit('characterChanged', { id: this.character ?? 'guardian' });
+      this.events.emit('characterChanged', { id });
       this.saveNow();
     }
     return ok;
   }
 
-  /** New games and old saves without a hero land on the single Guardian automatically. */
-  ensureGuardian(): void {
-    if (this.character) return;
-    this.sim.chooseCharacter('guardian');
-    this.events.emit('characterChanged', { id: 'guardian' });
+  /** Day one: the first Guardian. */
+  chooseStarter(id: string): boolean {
+    const ok = this.sim.chooseStarter(id);
+    if (ok) {
+      this.audio.play('discovery');
+      this.events.emit('characterChanged', { id });
+      this.saveNow();
+    }
+    return ok;
   }
 
   setBuyMode(mode: BuyMode): void {
@@ -274,13 +279,6 @@ export class GameController {
     return removed;
   }
 
-  setSlotLook(slot: Slot, baseId: string | null): boolean {
-    const ok = this.sim.setSlotLook(slot, baseId);
-    this.audio.play(ok ? 'ui' : 'denied');
-    if (ok) this.saveNow();
-    return ok;
-  }
-
   dismissOfflineReport(): void {
     this.offlineReport = null;
   }
@@ -391,7 +389,6 @@ export class GameController {
     this.sim = new GameSimulation({ state, bossTells: true });
     this.wireSimulation();
     this.offlineReport = null;
-    this.ensureGuardian();
     this.events.emit('reset', {});
     this.sim.start();
     this.saveNow();

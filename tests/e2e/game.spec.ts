@@ -603,7 +603,7 @@ test.describe('interface', () => {
     await page.getByTestId('confirm-reset').click();
     await expect(page.getByTestId('reset-modal')).toBeHidden();
     await expect(page.getByTestId('hero-modal')).toHaveCount(0);
-    await expect(page.getByTestId('hero-label')).toHaveText('Guardian');
+    await expect(page.getByTestId('hero-label')).toHaveText('Ironheart Vanguard');
     const after = await snapshot(page);
     expect(after.stage).toBe(1);
     expect(after.guardianLevel).toBe(1);

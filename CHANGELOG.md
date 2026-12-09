@@ -2,6 +2,53 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.64.0] — 2026-12-09 — Playable Guardians
+
+### Changed
+
+- **Guardians replace worn gear looks.** The player now picks *who* fights, and gear is numbers only:
+  equipping a weapon, helmet, armour, aura or attack effect changes stats, never the picture.
+  - **Day one:** a new player picks one of three starters: Ironheart Vanguard, Stormcaller or
+    Grave Reaper. The other two join at stage 50.
+  - **Earned in battle (8):** Dawnforged Knight (stage 25), Moonwoven Warden (stage 75), Emberlord
+    (stage 150), Watch Captain (stage 300), Ancient Champion (first Rebirth), Frostvein Sentinel (clear
+    the Normal Tower), Thunderwake Breaker (clear the Hard Tower) and Bonechoir Cantor (defeat 250
+    bosses). A banner announces each one as it joins.
+  - **Relic Vault (5):** Nightbloom Duelist, Hollow Sun King, Meteorwake Titan, Voidbound and Solar
+    Seraph. Every spin now wins a Vault Guardian. A Guardian already owned pays back 15 Realm Crystals.
+  - A **Guardians page** (Equipment → *Change Guardian*) shows all 16, which ones you own, how to earn
+    the rest, and a *Play* button. The HUD portrait, battle figure and Equipment figure follow the pick.
+  - Thresholds live in `BALANCE.guardians`; the roster is `src/content/characters.ts`.
+- **Livelier Guardian animation**, on the same paintings: breathing and a slow sway at rest, a squash
+  into the wind-up and stretch through the swing, fading afterimages and a kick of dust on each blow,
+  a flinch when a boss tell is missed or the boss timer runs out, and a raised-weapon victory leap
+  when a boss falls.
+- Guardian bodies now load on demand (only the plain fallback body is preloaded), so boot downloads
+  ten fewer atlases.
+
+### Added
+
+- Five new Guardian paintings (Ironheart Vanguard, Stormcaller, Grave Reaper, Voidbound, Solar Seraph)
+  with all five attack poses. `art-src/guardians/build_guardian.py` keys the green screen, splits a
+  sheet into its poses by shape (hand outlines in `<name>.cuts.json` for sheets whose effects tangle
+  the poses), packs the atlas and writes `src/rendering/art/guardianSkinBodies.ts`. Adding a Guardian
+  is: drop the sheet in `art-src/guardians/incoming/`, run the script, add a roster entry.
+
+### Save format
+
+- **Version 21.** Every Vault gear look a player owned (and any Vault gear still in the pack) is paid
+  back at 36 Realm Crystals each, about the price of the spin. A look that was a Vault Guardian's
+  armour or weapon (Umbra Plate or Eclipse Brand, Meteor Plate or Fall Hammer, Night-Petal Mail or
+  Petal Rapier) also grants that Guardian. The old single Guardian is not a choice any more, so
+  existing players pick a starter on their next visit. Owned Vault Guardians and the starter are
+  saved; the free unlocks are worked out from progress and never stored.
+
+### Departures from GAME_DESIGN.md
+
+- The brief describes one Guardian whose look comes from gear. At the owner's request (9 Dec 2026)
+  the look now comes from the chosen Guardian, and gear only adds stats, so any character can be
+  added later without painting every armour on every body. Vault drops are Guardians, not gear looks.
+
 ## [0.63.0] — 2026-12-08 — Tower page redesign
 
 ### Changed
