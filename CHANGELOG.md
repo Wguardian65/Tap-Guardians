@@ -2,6 +2,41 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Balance pass (100-game sweep)
+
+A headless sweep played the real simulation 100 times (10 playstyles × 10 seeds, 3–6 hours of play each, with
+offline breaks) plus about 300 controlled runs. `scripts/balance/sim100.ts` is the harness; see its header to rerun it.
+
+- **Taps scale with companions.** Each tap also deals 4% of the companions' total damage per second
+  (`BALANCE.guardian.tapCompanionShare`). Before, taps did ~90% of damage up to stage 50, ~16% at stage 100 and 0%
+  after, and tapping faster made no difference. Now, at 6 taps a second, taps are ~40% of damage at stage 100 and
+  ~60% at stage 300; at 2 taps a second about 20%. It is a flat share: tap-damage bonuses swing from ×3 to ×65 with
+  ability buffs, so they scale the Guardian's own hit rather than this part. To keep pacing, companion base damage
+  goes from 0.77 to 0.58. Across 40 seeds the first Rebirth still lands at ~71 minutes (was ~76) and the first Realm
+  Guardian fight at ~9 minutes (was ~10). Idle players are ~14% slower (their companions are weaker and they barely
+  tap); engaged players who push past each gate climb faster than before. *Departs from GAME_DESIGN.md*, where tap
+  damage came only from the Guardian's level: kept because tapping is the core action and it no longer mattered
+  after the first realm.
+- **Rebirth preview.** The Rebirth dialog shows the skill points now and at +50, +100 and +200 stages, with a tip to
+  Rebirth when stuck rather than the moment it unlocks (in the sweep, rebirthing at once reached stage ~1,000 in
+  12 hours against ~1,420 for waiting until stuck). A toast also says when every 10 more skill points are waiting.
+- **Chest reminder.** When a boss beats you with chests ready, or keys pile up (three chests' worth of one tier), a
+  toast offers an Open chests button that goes straight to the Chests tab (at most every 3 minutes). Bots that never
+  opened chests sat near stage 100 for about 3 hours.
+- **Codex by rarity.** The Codex now records every item at every rarity from Common to Divine (177 entries instead of
+  27; items found only as special rewards count once). Each item shows a pip per rarity found. Milestones at 10%, 25%,
+  50%, 75% and 100% pay a Bronze, Silver, Golden, Celestial and Celestial chest's worth of keys. Before, players found
+  the whole droppable set in about an hour; now engaged bots are about halfway after 6 hours. Chest reveals mark
+  first-time item-and-rarity finds. Save version 24: older Codex progress becomes the best rarity found plus every
+  rarity of gear still owned; milestone claims start fresh under the new thresholds.
+- **Endless Mythic Tower.** The Mythic Tower no longer ends at its finale: past floor 100 the floors keep climbing and
+  getting harder (the same per-floor steepness), and every 10th floor pays its crystals and a key. The permanent damage
+  bonus still stops at 100 floors. Normal and Hard still end at 100. Before, engaged players cleared Normal and Hard
+  in their first session and had little left to climb.
+- Unchanged by the sweep and left alone: gear upgrades (about +22% further over 30 seeds each with and without), chest
+  pity (about 2 guarantees in 6 hours), offline gold (64% of an idle player's gold, almost none for active players),
+  and the long stuck points sitting at the Realm Guardian gates.
+
 ## Unreleased — Painted chests
 
 - All five chest tiers now use painted art (made in Cursor) on the Chests tab, in the opening reveal and on the Codex milestones. The reveal swaps the closed chest for an open one with light pouring out at the moment the lid would fly. Each open image was lined up with its closed twin so the chest does not jump, and painted chests are drawn a little larger to make up for the transparent margin in the images.

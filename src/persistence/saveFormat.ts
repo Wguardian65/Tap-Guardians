@@ -7,7 +7,7 @@ import { getPathNode } from '../content/paths';
 import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { CHARACTERS, getCharacter, isCharacterId } from '../content/characters';
 import { DEFAULT_SLASH_TRAIL, getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
-import { TOWER_FLOORS, TOWER_MODES, type TowerMode } from '../content/tower';
+import { TOWER_ENDLESS_TOP, TOWER_MODES, type TowerMode } from '../content/tower';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { getTitleDef } from '../content/titles';
 import { COMPANIONS } from '../content/companions';
@@ -38,7 +38,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -533,6 +533,26 @@ export const MIGRATIONS: Record<number, Migration> = {
       autoSalvage: { enabled: false, maxRarity: 1 },
     };
   },
+  /**
+   * v24: the Codex tracks every rarity of every item. Saves only knew the best rarity per item, so that becomes the one
+   * rarity found, plus every rarity of gear still owned. Milestones changed, so claims start fresh.
+   */
+  23: (data) => {
+    const codex: Record<string, number> = {};
+    if (isObj(data.codex)) {
+      for (const [id, best] of Object.entries(data.codex)) {
+        if (typeof best === 'number' && Number.isInteger(best) && best >= 0 && best < RARITIES.length) codex[id] = 1 << best;
+      }
+    }
+    const owned = [...(Array.isArray(data.inventory) ? data.inventory : []), ...(isObj(data.equipped) ? Object.values(data.equipped) : [])];
+    for (const raw of owned) {
+      if (!isObj(raw) || typeof raw.baseId !== 'string' || typeof raw.rarity !== 'number') continue;
+      const base = getItemBase(raw.baseId);
+      if (!base || base.lootbox || raw.rarity < 0 || raw.rarity >= RARITIES.length) continue;
+      codex[raw.baseId] = (codex[raw.baseId] ?? 0) | (1 << raw.rarity);
+    }
+    return { ...data, codex, codexClaimed: [] };
+  },
 };
 
 /**
@@ -668,7 +688,7 @@ function decodeGear(data: Record<string, unknown>, state: GameState): void {
   const codex: Record<string, number> = {};
   for (const [id, rarity] of Object.entries(data.codex)) {
     if (!getItemBase(id)) continue;
-    codex[id] = int(rarity, `codex.${id}`, 0, RARITIES.length - 1);
+    codex[id] = int(rarity, `codex.${id}`, 0, (1 << RARITIES.length) - 1);
   }
   state.codex = codex;
   if (!Array.isArray(data.codexClaimed)) throw new SaveError('Invalid codexClaimed');
@@ -839,7 +859,7 @@ function decodeTowers(raw: unknown): Record<TowerMode, TowerRecord> {
   const record = (value: unknown, field: string): TowerRecord => {
     if (!isObj(value)) throw new SaveError(`Invalid ${field}`);
     return {
-      best: int(value.best, `${field}.best`, 0, TOWER_FLOORS),
+      best: int(value.best, `${field}.best`, 0, TOWER_ENDLESS_TOP),
       clears: int(value.clears, `${field}.clears`, 0, 1_000_000_000),
       attempts: int(value.attempts, `${field}.attempts`, 0, 1_000_000_000),
     };
@@ -864,8 +884,8 @@ function decodeLastTower(raw: unknown): TowerResult | null {
   if (raw.reason !== 'defeated' && raw.reason !== 'left' && raw.reason !== 'cleared') throw new SaveError('Invalid lastTower reason');
   return {
     mode: raw.mode as TowerMode,
-    floor: int(raw.floor, 'lastTower.floor', 1, TOWER_FLOORS),
-    newFloors: int(raw.newFloors, 'lastTower.newFloors', 0, TOWER_FLOORS),
+    floor: int(raw.floor, 'lastTower.floor', 1, TOWER_ENDLESS_TOP),
+    newFloors: int(raw.newFloors, 'lastTower.newFloors', 0, TOWER_ENDLESS_TOP),
     crystals: int(raw.crystals, 'lastTower.crystals', 0, 1_000_000_000),
     reason: raw.reason,
   };

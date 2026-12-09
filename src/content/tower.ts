@@ -5,6 +5,13 @@ export type TowerMode = (typeof TOWER_MODES)[number];
 
 export const TOWER_FLOORS = 100;
 export const TOWER_FINALE_FLOOR = TOWER_FLOORS;
+/** The Mythic Tower goes on past its finale: floors keep climbing (and keep getting harder) up to this. */
+export const TOWER_ENDLESS_TOP = 9999;
+
+/** Highest floor a mode has: 100 for Normal and Hard, endless for Mythic. */
+export function towerTopFloor(mode: TowerMode): number {
+  return mode === 'mythic' ? TOWER_ENDLESS_TOP : TOWER_FLOORS;
+}
 
 /** Monsters per realm in the climb: its five regulars followed by its own boss. */
 const MONSTERS_PER_REALM = 6;
@@ -31,7 +38,7 @@ export const TOWER_MODE_DEFS: TowerModeDef[] = [
     id: 'mythic',
     name: 'Mythic Tower',
     summary:
-      "The endgame climb, far beyond Hard, and the weekly Tower race: how high can you get in one climb from floor 1? The hundredth floor holds Nhal'Zeroth Unbound.",
+      "The endgame climb, far beyond Hard, and the weekly Tower race: how high can you get in one climb from floor 1? The hundredth floor holds Nhal'Zeroth Unbound, and the climb never ends: past it the floors keep rising and every tenth one pays crystals and a key.",
   },
 ];
 
@@ -323,7 +330,7 @@ export interface TowerFloorDef {
  * enemies appear before any repeats. The hundredth floor is always the mode's finale.
  */
 export function towerFloorDef(mode: TowerMode, floor: number): TowerFloorDef {
-  const f = Math.max(1, Math.min(TOWER_FLOORS, Math.floor(floor)));
+  const f = Math.max(1, Math.min(towerTopFloor(mode), Math.floor(floor)));
   if (f === TOWER_FINALE_FLOOR) {
     const finale = TOWER_FINALES[mode];
     return {

@@ -18,6 +18,11 @@ import type { GameController } from '../../game/GameController';
 import { h, icon, setClass, setText, type El } from '../dom';
 import { monsterPortrait, realmBackdropUrl, setMonsterPortrait } from '../monsterPortrait';
 
+/** "37/100", or for the endless Mythic Tower past its finale "142 · endless". */
+function bestLabel(mode: TowerMode, best: number): string {
+  return mode === 'mythic' && best >= TOWER_FLOORS ? `${best} · endless` : `${best}/${TOWER_FLOORS}`;
+}
+
 const PERCENT = (v: number) => `${Math.round(v * 1000) / 10}%`;
 
 /** Colour of each mode's tile and spire. */
@@ -183,7 +188,7 @@ export class TowerPanel {
   headline(): string {
     const s = this.controller.sim.state;
     if (s.tower) return `Climbing floor ${s.tower.floor}`;
-    return `Best ${s.towers[this.mode].best}/${TOWER_FLOORS}`;
+    return `Best ${bestLabel(this.mode, s.towers[this.mode].best)}`;
   }
 
   private choose(mode: TowerMode): void {
@@ -308,8 +313,8 @@ export class TowerPanel {
       setClass(t.root, 'tower-mode--done', best >= TOWER_FLOORS);
       t.root.setAttribute('aria-selected', String(def.id === mode));
       t.lock.hidden = !locked;
-      setText(t.progress, locked ? 'Locked' : `${best}/${TOWER_FLOORS}`);
-      t.fill.style.transform = `scaleX(${best / TOWER_FLOORS})`;
+      setText(t.progress, locked ? 'Locked' : bestLabel(def.id, best));
+      t.fill.style.transform = `scaleX(${Math.min(1, best / TOWER_FLOORS)})`;
     }
 
     const record = state.towers[mode];
@@ -359,6 +364,8 @@ export class TowerPanel {
     if (active?.mode === mode) status = `Climbing now: floor ${active.floor}. ${active.newFloors} new floor${active.newFloors === 1 ? '' : 's'} cleared this climb.`;
     else if (active) status = `The ${TOWER_MODE_DEFS.find((m) => m.id === active.mode)?.name ?? 'Tower'} is being climbed. Leave it first.`;
     else if (lock) status = `Locked. ${lock}`;
+    else if (mode === 'mythic' && record.best >= TOWER_FLOORS)
+      status = `Endless climb: your best is floor ${record.best}. Floor ${nextFloor} is next. Every 10th floor pays crystals and a key.`;
     else if (record.best >= TOWER_FLOORS) status = `Conquered! ${finale.name} has fallen. Climb again any time.`;
     else status = record.best > 0 ? `Floor ${record.best} cleared. Floor ${nextFloor} is next.` : 'Ready. Floor 1 is next.';
     setText(this.status, status);
@@ -381,7 +388,7 @@ export class TowerPanel {
     setText(this.start, lock ? 'Locked' : `Climb from floor ${floor}`);
 
     // Stats
-    setText(this.chips.best, `${record.best}/${TOWER_FLOORS}`);
+    setText(this.chips.best, bestLabel(mode, record.best));
     setText(this.chips.bonus, `+${PERCENT(sim.towerDamageBonus(mode))}`);
     setText(this.chips.climbs, formatNumber(record.attempts));
     setText(this.chips.kills, String(record.clears));

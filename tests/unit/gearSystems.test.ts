@@ -3,7 +3,7 @@ import { BALANCE } from '../../src/config/balance';
 import { GameSimulation } from '../../src/simulation/GameSimulation';
 import { createInitialState, type Item } from '../../src/simulation/state';
 import { decodeSave, encodeSave, migrate, SAVE_VERSION, toSaveData } from '../../src/persistence/saveFormat';
-import { codexBases, itemScore, salvageDust, upgradeCost } from '../../src/systems/equipment';
+import { codexBases, codexProgress, itemScore, salvageDust, upgradeCost } from '../../src/systems/equipment';
 
 function sim(): GameSimulation {
   const g = new GameSimulation({ state: createInitialState(1) });
@@ -104,12 +104,12 @@ describe('codex, new marks and loadouts', () => {
     const items = fill(g, 3);
     for (const item of items) {
       expect(item.fresh).toBe(true);
-      expect(g.state.codex[item.baseId]).toBeGreaterThanOrEqual(0);
+      expect(g.state.codex[item.baseId] & (1 << item.rarity)).toBeTruthy();
     }
     g.markSeen();
     expect(g.state.inventory.some((i) => i.fresh)).toBe(false);
     expect(g.claimCodexMilestone(0)).toBe(false);
-    for (const base of codexBases()) g.state.codex[base.id] = 0;
+    for (const base of codexBases()) g.state.codex[base.id] = 0b1111111;
     const before = g.state.keys[BALANCE.gear.codexMilestones[0].tier];
     expect(g.claimCodexMilestone(0)).toBe(true);
     expect(g.claimCodexMilestone(0)).toBe(false);
@@ -157,5 +157,26 @@ describe('save format v23', () => {
     const out = migrate(data, 22, SAVE_VERSION);
     expect(out.gearDust).toBe(0);
     expect(Object.keys(out.codex as object).sort()).toEqual([...new Set(items.map((i) => i.baseId))].sort());
+  });
+
+  it('v24 turns a best-rarity Codex into rarity masks and adds owned gear', () => {
+    const g = sim();
+    const items = fill(g, 3);
+    const data = toSaveData(g.state) as unknown as Record<string, unknown>;
+    data.codex = { greatsword: 3 };
+    data.codexClaimed = [0, 1];
+    const out = migrate(data, 23, SAVE_VERSION) as { codex: Record<string, number>; codexClaimed: number[] };
+    expect(out.codex.greatsword & 0b1000).toBeTruthy();
+    for (const item of items) expect(out.codex[item.baseId] & (1 << item.rarity)).toBeTruthy();
+    expect(out.codexClaimed).toEqual([]);
+  });
+
+  it('the Codex counts every rarity: a full set of entries reaches 100%', () => {
+    const g = sim();
+    expect(codexProgress(g.state.codex).found).toBe(0);
+    for (const base of codexBases()) g.state.codex[base.id] = 0b1111111;
+    const { found, total } = codexProgress(g.state.codex);
+    expect(found).toBe(total);
+    expect(total).toBeGreaterThan(codexBases().length * 5);
   });
 });

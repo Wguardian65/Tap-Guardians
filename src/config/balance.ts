@@ -56,6 +56,8 @@ export interface BalanceConfig {
     maxLevel: number;
     /** Guardian levels at which the weapon visibly upgrades. */
     weaponTierLevels: number[];
+    /** Each tap also deals this share of the companions' total damage per second (a flat share: tap bonuses apply to the Guardian's own tap damage). */
+    tapCompanionShare: number;
   };
   companions: {
     /** Damage per second of a tier-0 companion at level 1, before attack speed and damage bonuses. */
@@ -307,9 +309,10 @@ export const BALANCE: BalanceConfig = {
     baseCritMultiplier: 2.5,
     maxLevel: 1_000_000,
     weaponTierLevels: [25, 75, 150],
+    tapCompanionShare: 0.04,
   },
   companions: {
-    dpsBase: 0.77,
+    dpsBase: 0.58,
     dpsTierGrowth: 2.4,
     levelGrowth: 1.1125,
     strikeSeconds: 1.3,
@@ -349,10 +352,12 @@ export const BALANCE: BalanceConfig = {
       { rarity: 5, after: 100 },
       { rarity: 6, after: 150 },
     ],
+    // Shares of every item at every rarity (Common to Divine): the last steps need many Divine finds.
     codexMilestones: [
-      { share: 0.25, tier: 1 },
-      { share: 0.5, tier: 2 },
-      { share: 0.75, tier: 3 },
+      { share: 0.1, tier: 1 },
+      { share: 0.25, tier: 2 },
+      { share: 0.5, tier: 3 },
+      { share: 0.75, tier: 4 },
       { share: 1, tier: 4 },
     ],
     loadouts: 3,

@@ -26,7 +26,7 @@ describe('familiars are gone', () => {
     const state = createInitialState();
     expect(state).not.toHaveProperty('familiars');
     expect(state).not.toHaveProperty('eggs');
-    expect(SAVE_VERSION).toBe(23);
+    expect(SAVE_VERSION).toBe(24);
   });
 
   it('an old save loads, drops familiars and eggs, and pays unhatched eggs back as Realm Crystals', () => {
@@ -62,9 +62,12 @@ describe('familiars are gone', () => {
 
   it('companions hit harder than they did before', () => {
     const def = COMPANIONS[0];
-    expect(BALANCE.companions.dpsBase).toBeGreaterThan(0.6);
+    // Companions now also power every tap (tapCompanionShare), so compare their full weight at an engaged 6 taps a
+    // second against the old 0.6 base with no tap share.
+    const engaged = BALANCE.companions.dpsBase * (1 + 6 * BALANCE.guardian.tapCompanionShare);
+    expect(engaged).toBeGreaterThan(0.6);
     const old = cloneConfig((c) => (c.companions.dpsBase = 0.6));
-    expect(companionDps(def, 5).gt(companionDps(def, 5, old))).toBe(true);
+    expect(companionDps(def, 5).mul(1 + 6 * BALANCE.guardian.tapCompanionShare).gt(companionDps(def, 5, old))).toBe(true);
     const milestone = def.milestones[0];
     expect(companionPassive(def, milestone).value).toBeCloseTo(def.passive.perMilestone * 1.25);
   });

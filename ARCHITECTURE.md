@@ -219,3 +219,11 @@ number in `BALANCE.gear`. New items enter the pack only through `GameSimulation.
 records the Codex and counts stats. Chest rarity goes through `rollChestWithPity`. `openAllChests` opens every tier
 and emits a single `chestOpened` with `opened` per tier.
 
+## Balance sweep
+
+`scripts/balance/sim100.ts` plays the real `GameSimulation` headless: `PROFILES` are ten playstyles (tap rate,
+session length and offline breaks, spending, gear handling, Rebirth patience, Tower, Arcade, crystal spending), and
+instance *n* plays profile `n % 10` with seed `1000 + n`, writing one JSON line of metrics (stage marks, walls,
+Rebirths, tap share of damage, gear, Codex, crystals, Tower). Bundle it with esbuild for node and run
+`node sim100.mjs <from> <to>`; `OVERRIDE='{"tps":12}'` runs a controlled variant of every profile on the same seeds.
+
