@@ -89,7 +89,7 @@ export async function tapMonster(page: Page): Promise<void> {
 }
 
 /** Taps until `done` returns true, staying under the 20 taps/second input limit. */
-export async function tapUntil(page: Page, done: (s: Snapshot) => boolean, timeoutMs = 40_000): Promise<Snapshot> {
+export async function tapUntil(page: Page, done: (s: Snapshot) => boolean, timeoutMs = process.env.CI ? 90_000 : 40_000): Promise<Snapshot> {
   const start = Date.now();
   for (;;) {
     const { s, p } = await page.evaluate(() => ({

@@ -11,7 +11,8 @@ const gpuArgs = process.env.CI
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 60_000,
+  // CI's software-drawn browsers take about one tap a second, so farming tests need more room there.
+  timeout: process.env.CI ? 120_000 : 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
