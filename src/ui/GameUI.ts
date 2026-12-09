@@ -1554,8 +1554,8 @@ export class GameUI implements UiBridge {
       const def = getTrialDef(trial.kind);
       const boon = trial.pendingBoons ? ' · pick a boon' : '';
       setText(r.trialPill, `${def?.pill ?? 'Trial'} · ${formatDuration(trial.timeLeft)}${boon}`);
-      // Always refresh so the boon modal (mounted on the root) appears over the battlefield.
-      this.trialsPanel.update();
+      // Refresh when a boon is waiting (or the Trials page is open). paintBoonModal is idempotent.
+      if (trial.pendingBoons || this.trialsScreen.isOpen) this.trialsPanel.update();
     } else if (this.trialsScreen.isOpen) {
       this.trialsPanel.update();
     }

@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.71.1] — 2026-12-09 — Trial Boon taps work again
+
+### Fixed
+
+- Trial Boon buttons were rebuilt on every HUD refresh while a trial ran, so taps never landed. The
+  offer is painted once until the choices change, and the modal sits above the battle UI.
+
 ## [0.71.0] — 2026-12-09 — Trials as multi-day events
 
 ### Changed

@@ -44,6 +44,8 @@ export class TrialsPanel {
   private lastResult: El;
   private boonModal: El;
   private boonChoices: El;
+  /** Last painted offer, so we do not rebuild buttons every HUD refresh (that ate taps). */
+  private paintedBoons: string | null = null;
   private selected = new Map<TrialKind, string>();
 
   constructor(controller: GameController, hooks: Hooks) {
@@ -168,7 +170,10 @@ export class TrialsPanel {
   private paintBoonModal(): void {
     const trial = this.controller.sim.state.trial;
     const pending = trial?.pendingBoons ?? null;
+    const key = pending?.join('|') ?? null;
     setClass(this.boonModal, 'hidden', !pending);
+    if (key === this.paintedBoons) return;
+    this.paintedBoons = key;
     if (!pending) {
       this.boonChoices.replaceChildren();
       return;
@@ -180,7 +185,10 @@ export class TrialsPanel {
           h('strong', {}, [def.name]),
           h('span', {}, [def.summary]),
         ]) as HTMLButtonElement;
-        btn.addEventListener('click', () => {
+        btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
           if (this.controller.pickTrialBoon(id)) this.controller.audio.play('discovery');
           this.update();
         });
