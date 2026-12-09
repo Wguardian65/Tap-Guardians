@@ -11,8 +11,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  // GitHub's runners have 4 cores; the game renders in software there, so every test is slow.
-  workers: process.env.CI ? 4 : undefined,
+  // GitHub's runners have 4 cores; the game renders in software there, so leave one for the server.
+  workers: process.env.CI ? 3 : undefined,
   // Finish (and report every failure) before the CI job's own time limit cuts the run off.
   globalTimeout: process.env.CI ? 22 * 60_000 : undefined,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
@@ -33,7 +33,9 @@ export default defineConfig({
       use: {
         browserName: 'chromium',
         viewport: { width: 390, height: 844 },
-        deviceScaleFactor: 3,
+        // CI draws the game in software: at 3x density a frame took so long that taps crawled to one
+        // every two seconds and almost every test timed out. Layout is the same at 1x; locally keep 3x.
+        deviceScaleFactor: process.env.CI ? 1 : 3,
         isMobile: true,
         hasTouch: true,
       },
