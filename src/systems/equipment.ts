@@ -117,6 +117,24 @@ export function itemScore(item: Item): number {
   return item.primary.value + item.secondaries.reduce((sum, s) => sum + s.value, 0);
 }
 
+/** True when `item` beats what is worn in its slot (or the slot is empty). Gear power is the sum of its stats. */
+export function isUpgrade(item: Item, worn: Item | undefined): boolean {
+  if (!worn) return true;
+  if (worn.uid === item.uid) return false;
+  return itemScore(item) > itemScore(worn) + 1e-9;
+}
+
+/** For each slot, the strongest pack item that beats what is worn there. */
+export function bestUpgrades(inventory: readonly Item[], equipped: Partial<Record<Slot, Item>>): Item[] {
+  const best = new Map<Slot, Item>();
+  for (const item of inventory) {
+    if (!isUpgrade(item, equipped[item.slot])) continue;
+    const held = best.get(item.slot);
+    if (!held || itemScore(item) > itemScore(held)) best.set(item.slot, item);
+  }
+  return [...best.values()];
+}
+
 export function isSetComplete(setId: string, equipped: Partial<Record<Slot, Item>>): boolean {
   const set = SETS.find((s) => s.id === setId);
   if (!set) return false;

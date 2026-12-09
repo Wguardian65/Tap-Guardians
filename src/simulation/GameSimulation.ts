@@ -200,7 +200,8 @@ export interface SimEvents {
   abilityLevelled: { abilityId: string; level: number };
   itemFound: { item: Item; overflow: boolean };
   keyFound: { tier: number; total: number };
-  chestOpened: { tier: number; items: Item[] };
+  /** `opened` is set when several tiers were opened together (Open all ready chests). */
+  chestOpened: { tier: number; items: Item[]; opened?: { tier: number; count: number }[] };
   crystalPurchased: { offerId: string; cost: number };
   /** Relic Vault pack opened; items were added to inventory. */
   vaultOpened: { spins: number; cost: number; drops: VaultDrop[] };
@@ -1082,6 +1083,36 @@ export class GameSimulation {
 
   /** Spends keys to open up to `count` chests of one tier. Stops early when keys or inventory room run out. */
   openChest(tier: number, count = 1): Item[] {
+    const items = this.rollChests(tier, count);
+    if (items.length === 0) return items;
+    this.events.emit('chestOpened', { tier, items });
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'chest' });
+    return items;
+  }
+
+  /**
+   * Opens every chest the held keys allow, best tier first so a nearly full pack is filled with the better gear.
+   * Emits one `chestOpened` for the lot (its `tier` is the best tier opened; `opened` lists each tier's count).
+   */
+  openAllChests(): Item[] {
+    const items: Item[] = [];
+    const opened: { tier: number; count: number }[] = [];
+    for (let tier = CHEST_TIERS.length - 1; tier >= 0; tier--) {
+      const got = this.rollChests(tier, Number.MAX_SAFE_INTEGER);
+      if (got.length) {
+        items.push(...got);
+        opened.push({ tier, count: got.length });
+      }
+    }
+    if (items.length === 0) return items;
+    this.events.emit('chestOpened', { tier: opened[0].tier, items, opened });
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'chest' });
+    return items;
+  }
+
+  private rollChests(tier: number, count: number): Item[] {
     const def = CHEST_TIERS[tier];
     const s = this.state;
     if (!def || !Number.isInteger(count) || count < 1) return [];
@@ -1101,9 +1132,6 @@ export class GameSimulation {
       if (item.rarity >= (RARITY_INDEX.get('legendary') ?? 4)) s.stats.legendaryFinds++;
       this.events.emit('itemFound', { item, overflow: false });
     }
-    this.events.emit('chestOpened', { tier, items });
-    this.events.emit('loadoutChanged', {});
-    this.events.emit('checkpoint', { reason: 'chest' });
     return items;
   }
 
