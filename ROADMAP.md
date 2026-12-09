@@ -112,4 +112,4 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | ----------------------- | -------- | ----- |
 | Worn armor and held weapons | Done (21 of 25 armors) | Painted Guardian bodies per armor; weapon held in the fist of every frame. Art pipeline in `art-src/gear_art/` |
 | Boss tells and parry    | Done     | Stage bosses wind up a parryable blow from stage 5; see CHANGELOG 0.59.0 |
-| Cloud saves and sign-in | In progress | Guest play stays local; email-link or Google sign-in syncs the save through Supabase |
+| Cloud saves and sign-in | Done     | Guest play stays local; email-link or Google sign-in syncs the save through Supabase; see CHANGELOG 0.60.0 |

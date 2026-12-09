@@ -26,6 +26,7 @@ import { ArcadePanel } from './panels/ArcadePanel';
 import { ArcadeOverlay } from './ArcadeOverlay';
 import { VaultOverlay } from './VaultOverlay';
 import { Tutorial } from './Tutorial';
+import { CloudPanel } from './CloudPanel';
 import { getCharacter, DEFAULT_CHARACTER } from '../content/characters';
 import { ensureGearHdImages } from '../rendering/art/gearHd';
 import { drawGuardianPortrait, loadoutFromEquipped } from '../rendering/art/guardianArt';
@@ -91,6 +92,7 @@ export class GameUI implements UiBridge {
   private bottom!: El;
   private layoutListeners: (() => void)[] = [];
   private refs: Record<string, El> = {};
+  private readonly cloudPanel: CloudPanel | null;
   /** Boss uid the missed-parry hint was last shown for. */
   private lastTellToast = -1;
   private tutorial!: Tutorial;
@@ -125,6 +127,7 @@ export class GameUI implements UiBridge {
   constructor(shell: El, controller: GameController) {
     this.shell = shell;
     this.controller = controller;
+    this.cloudPanel = controller.cloud ? new CloudPanel(controller.cloud, (message, tone) => this.toast(message, tone)) : null;
     this.companionsPanel = new CompanionsPanel(controller);
     this.abilitiesPanel = new AbilitiesPanel(controller);
     this.equipmentPanel = new EquipmentPanel(controller);
@@ -352,7 +355,7 @@ export class GameUI implements UiBridge {
       fold: () => r.hudFold,
     });
     this.offerTutorial();
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el);
     this.renderTab();
     this.refreshSkillsNav();
   }
@@ -549,6 +552,7 @@ export class GameUI implements UiBridge {
         toggle('animatedBackgrounds', 'Animated backgrounds', 'Moving scenery. Turn off if the game runs slowly'),
         toggle('damageNumbers', 'Damage numbers', 'Show floating damage values'),
         h('div', { class: 'setting' }, [h('span', { class: 'setting-label' }, ['Number format']), r.notation]),
+        ...(this.cloudPanel ? [h('h3', {}, ['Account & cloud save']), this.cloudPanel.section] : []),
         h('h3', {}, ['Progress']),
         r.statsList,
         r.saveInfo,
@@ -603,7 +607,7 @@ export class GameUI implements UiBridge {
       h('div', { class: 'dialog-head' }, [h('h2', { id: 'reset-title' }, ['Reset your account?']), h('span')]),
       h('div', { class: 'dialog-body', 'data-scroll': '' }, [
         r.resetSummary,
-        h('p', {}, ['Everything is erased and a brand new Guardian begins on stage 1. This cannot be undone.']),
+        h('p', {}, ['Everything is erased and a brand new Guardian begins on stage 1. This cannot be undone. If you are signed in, your cloud save is replaced too.']),
       ]),
       h('div', { class: 'dialog-actions' }, [r.resetCancel, r.resetConfirm]),
     ]);
@@ -1147,7 +1151,9 @@ export class GameUI implements UiBridge {
       this.refs.saveInfo,
       err
         ? `Saving failed: ${err}`
-        : `Progress is saved locally in this browser (last saved ${when}). It is not a cloud save and can be lost if browser data is cleared.`,
+        : this.controller.cloud?.signedIn
+          ? `Progress is saved in this browser (last saved ${when}) and backed up to your cloud save.`
+          : `Progress is saved locally in this browser (last saved ${when}). It is not a cloud save and can be lost if browser data is cleared.${this.controller.cloud ? ' Sign in above to back it up.' : ''}`,
     );
   }
 

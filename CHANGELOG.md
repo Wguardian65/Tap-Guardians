@@ -2,6 +2,34 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.60.0] — 2026-12-08 — Cloud saves and sign-in
+
+### Added
+
+- **Cloud saves.** Settings has a new *Account & cloud save* section. Players can keep playing as a
+  guest (progress stays in the browser, as before) or sign in with Google or a one-tap email link
+  (no password). Once signed in, progress uploads about every 45 seconds and whenever the game is
+  put in the background, and the same account can be continued on another phone or computer.
+- A new device, or one that has not been played since it last synced, loads the cloud progress by
+  itself. When both this device and the cloud have new progress, a *Which progress?* dialog shows
+  best stage, Rebirths and save time for each, marks the one further along, and replaces the other.
+  A device with an out-of-date copy can never overwrite newer cloud progress.
+- Signing out keeps the progress on the device. Reset account now also replaces the cloud save.
+- `supabase/migrations/0001_saves.sql`: the `saves` table (one row per player, a revision counter,
+  2 MB limit) with Row Level Security so each player can read and write only their own row.
+
+### Technical
+
+- `src/cloud/supabase.ts` (fetch-only Supabase Auth and REST client, no new dependencies),
+  `src/cloud/CloudSync.ts` (sync rules), `src/cloud/setup.ts`, `src/ui/CloudPanel.ts`.
+  `SaveManager.readRaw` and `replaceWith`; `GameController.adoptSave`.
+- `vite.config.ts` exposes only `NEXT_PUBLIC_SUPABASE_*` (the project URL and public key from the
+  Vercel Supabase integration). Secret and service-role keys are never bundled. Builds without those
+  values, such as local development and the e2e build, have no Account section.
+- The local save format is unchanged (no `SAVE_VERSION` bump): the cloud stores the local save text as is.
+- New tests in `cloudSync.test.ts` cover first upload, a new device, both devices played, a stale
+  device, an idle device, a cloud save from a newer build, token refresh, offline and sign-out.
+
 ## [0.59.0] — 2026-12-08 — Boss tells
 
 ### Added

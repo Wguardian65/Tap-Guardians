@@ -1,0 +1,50 @@
+import { BALANCE } from '../config/balance';
+import type { GameController } from '../game/GameController';
+import { decodeSave, savedAtOf } from '../persistence/saveFormat';
+import type { StorageAdapter } from '../persistence/storage';
+import { CloudSync, type SaveSummary } from './CloudSync';
+import { cloudEnv, SupabaseClient, type RedirectResult } from './supabase';
+
+/** Reads the progress a save holds, for the "which progress do you want?" choice. */
+export function summarizeSave(raw: string): SaveSummary | null {
+  try {
+    const s = decodeSave(raw, BALANCE.guardian.maxLevel, BALANCE.stage.monstersPerStage);
+    return { stage: s.highestStage, rebirths: s.rebirths, taps: s.stats.taps, savedAt: savedAtOf(raw) };
+  } catch {
+    return null;
+  }
+}
+
+/** The address a sign-in link or Google sends the player back to: this page, without the #fragment. */
+export function returnAddress(): string {
+  return `${location.origin}${location.pathname}${location.search}`;
+}
+
+/**
+ * Turns cloud saves on when the build has a Supabase project, finishes a sign-in the page was
+ * opened from, and starts syncing. Returns what the sign-in redirect said, for a welcome toast.
+ */
+export function setupCloud(controller: GameController, storage: StorageAdapter): RedirectResult {
+  const env = cloudEnv();
+  if (!env) return { kind: 'none' };
+  const client = new SupabaseClient(env, storage);
+  const redirect = client.consumeRedirect(location.hash);
+  if (redirect.kind !== 'none') {
+    // Keep the tokens out of the address bar, history and any shared link.
+    history.replaceState(null, '', returnAddress());
+  }
+  const cloud = new CloudSync(client, {
+    readLocal: () => controller.saves.readRaw(),
+    summarize: summarizeSave,
+    adopt: (raw) => controller.adoptSave(raw),
+  }, storage);
+  controller.cloud = cloud;
+  controller.events.on('saved', ({ ok }) => {
+    if (ok) void cloud.maybeUpload();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && cloud.signedIn) void cloud.sync();
+  });
+  if (cloud.signedIn) void cloud.sync();
+  return redirect;
+}
