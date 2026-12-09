@@ -15,6 +15,8 @@ import { getVaultPack, rollVaultRarity, type VaultSpinCount } from '../content/v
 import { sanitizeVaultCosmetics } from '../persistence/saveFormat';
 import { activeSeason } from '../content/seasons';
 import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, type TowerBossAbility, type TowerMode } from '../content/tower';
+import { getTrialBoon, isTrialBoonId, trialBoonTotals, TRIAL_BOON_IDS, type TrialBoonId } from '../content/trialBoons';
+import { isTrialKind, type TrialKind } from '../content/trials';
 import { getMonsterDef } from '../content/monsters';
 import { realmForStage, realmIndexForStage } from '../content/realms';
 import type { RealmDef } from '../content/types';
@@ -72,7 +74,9 @@ import {
   type BossFightState,
   type Item,
   type MonsterState,
+  type RunFields,
   type TowerResult,
+  type TrialResult,
 } from './state';
 
 export interface OfflineReport {
@@ -166,6 +170,11 @@ export interface SimEvents {
   towerStarted: { mode: TowerMode; floor: number };
   towerFloorCleared: { mode: TowerMode; floor: number; first: boolean; crystals: number };
   towerEnded: TowerResult;
+  trialStarted: { kind: TrialKind; duration: number; characterId: string };
+  trialEnded: TrialResult;
+  /** Three Trial Boons are waiting for a pick. */
+  trialBoonOffer: { choices: TrialBoonId[]; stage: number };
+  trialBoonPicked: { id: TrialBoonId; stage: number };
   bossPhase: { monster: MonsterState; index: number; name: string; description: string };
   bossAbility: { monster: MonsterState; ability: TowerBossAbility; phase: number };
   bossLastStand: { monster: MonsterState; name: string; description: string };
@@ -360,6 +369,7 @@ export class GameSimulation {
     if (!(dt > 0)) return;
     const s = this.state;
     s.stats.playTimeSeconds += dt;
+    this.tickTrial(dt);
     this.tickArcade(dt);
     this.limiter.refill(dt);
     this.tickMana(dt);
@@ -423,7 +433,7 @@ export class GameSimulation {
   }
 
   canStartArcade(): boolean {
-    return !this.state.tower && this.state.arcade.energy >= 1;
+    return !this.state.tower && !this.state.trial && this.state.arcade.energy >= 1;
   }
 
   /** Spends one play. The caller then runs the mini-game and reports the result with finishArcade. */
@@ -553,9 +563,10 @@ export class GameSimulation {
 
   /** One ability-driven tap: same damage/crit/quest path as a player tap, without the input rate limit. */
   private autoTap(): TapResult | null {
+    if (this.state.trial?.pendingBoons) return null;
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return null;
-    const roll = rollTapDamage(this.guardianStats, this.rng);
+    const roll = this.trialTapRoll();
     const damage = this.debuffed(roll.damage, 'tap');
     this.state.stats.taps++;
     if (roll.crit) this.state.stats.crits++;
@@ -563,7 +574,17 @@ export class GameSimulation {
     return { ...roll, damage, killed: this.applyDamage(damage, roll.crit) };
   }
 
+  private trialTapRoll(): { damage: Decimal; crit: boolean } {
+    const stats = this.guardianStats;
+    if (!this.state.trial) return rollTapDamage(stats, this.rng);
+    const boons = this.trialBoons();
+    const critChance = Math.min(0.95, stats.critChance + boons.critChance);
+    const roll = rollTapDamage({ ...stats, critChance }, this.rng);
+    return { damage: roll.damage.mul(boons.damage), crit: roll.crit };
+  }
+
   private tickCompanions(dt: number): void {
+    if (this.state.trial?.pendingBoons) return;
     if ((this.state.monster?.fight?.prisonTimer ?? 0) > 0) return;
     const d = this.derive();
     const interval = this.cfg.companions.strikeSeconds / d.mods.attackSpeedMultiplier;
@@ -588,7 +609,9 @@ export class GameSimulation {
 
   private companionStrike(def: CompanionDef, damage: Decimal): void {
     this.state.stats.companionStrikes++;
-    const dealt = this.debuffed(damage, 'companion');
+    const boons = this.state.trial ? this.trialBoons() : null;
+    const boosted = boons ? damage.mul(boons.companion).mul(boons.damage) : damage;
+    const dealt = this.debuffed(boosted, 'companion');
     this.allyQueue = this.allyQueue.add(dealt);
     this.events.emit('companionStrike', { companionId: def.id, damage: dealt });
   }
@@ -603,10 +626,11 @@ export class GameSimulation {
 
   /** A player tap on the battlefield. Returns null when the tap is not valid (no live target or rate limited). */
   tap(): TapResult | null {
+    if (this.state.trial?.pendingBoons) return null;
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return null;
     if (!this.limiter.tryConsume()) return null;
-    const roll = rollTapDamage(this.guardianStats, this.rng);
+    const roll = this.trialTapRoll();
     const damage = this.debuffed(roll.damage, 'tap');
     this.state.stats.taps++;
     if (roll.crit) this.state.stats.crits++;
@@ -1117,10 +1141,11 @@ export class GameSimulation {
     s.killsThisStage = 0;
     s.bossFailed = false;
     s.farmKillsSinceFail = 0;
-    const newHighest = to > s.highestStage;
+    const newHighest = !s.trial && to > s.highestStage;
     if (newHighest) s.highestStage = to;
     this.events.emit('stageAdvanced', { from, to, realmChanged, newHighest });
     this.events.emit('checkpoint', { reason: 'stage' });
+    if (s.trial) this.maybeOfferTrialBoon(to);
   }
 
   private failBoss(reason: 'timeout' | 'retreat'): void {
@@ -1275,7 +1300,7 @@ export class GameSimulation {
 
   rebirthPreview(): RebirthPreview {
     const s = this.state;
-    const allowed = rebirthGuardianBeaten(s.stage, s.rebirths, this.cfg) && !s.tower;
+    const allowed = rebirthGuardianBeaten(s.stage, s.rebirths, this.cfg) && !s.tower && !s.trial;
     const rb = this.cfg.rebirth;
     const headStart = Math.min((s.rebirths + 1) * rb.startStagePerRebirth, Math.floor(s.highestStage * rb.startStageMaxShare));
     const startStage = Math.max(1, Math.min(1 + Math.floor(this.derive().bonuses.startStage + headStart), s.highestStage));
@@ -1354,7 +1379,7 @@ export class GameSimulation {
   applyOffline(elapsedSeconds: number): OfflineReport | null {
     if (!(elapsedSeconds >= this.cfg.offline.minSeconds)) return null;
     const s = this.state;
-    if (s.tower) return null;
+    if (s.tower || s.trial) return null;
     const d = this.derive();
     const cap = offlineCapSeconds(d.bonuses.offlineHours, this.cfg);
     const credited = Math.min(elapsedSeconds, cap);
@@ -1469,7 +1494,8 @@ export class GameSimulation {
     const stats = abilityStatsAt(def, runtime.level, this.cfg);
     if (runtime.cooldown > 0 || runtime.active > 0 || s.mana < stats.manaCost) return false;
     s.mana -= stats.manaCost;
-    runtime.cooldown = stats.cooldownSeconds;
+    const haste = this.state.trial ? Math.max(0, Math.min(0.75, this.trialBoons().abilityCooldown)) : 0;
+    runtime.cooldown = haste > 0 ? stats.cooldownSeconds * (1 - haste) : stats.cooldownSeconds;
     runtime.active = stats.durationSeconds * (1 + this.derive().bonuses.abilityDuration);
     s.abilities[id] = runtime;
     this.abilityPulses[id] = 0;
@@ -1524,6 +1550,7 @@ export class GameSimulation {
       else this.spawnTowerFloor();
       return;
     }
+    if (s.trial?.pendingBoons) return;
     if (!s.bossFailed && this.bossReady) {
       this.spawnBoss();
       return;
@@ -1587,7 +1614,177 @@ export class GameSimulation {
   }
 
   canStartTower(mode: TowerMode): boolean {
-    return !this.state.tower && TOWER_MODES.includes(mode) && this.towerLockReason(mode) === null;
+    return !this.state.tower && !this.state.trial && TOWER_MODES.includes(mode) && this.towerLockReason(mode) === null;
+  }
+
+  trialUnlockStage(kind: TrialKind): number {
+    return kind === 'void' ? this.cfg.trials.voidUnlockStage : this.cfg.trials.realmUnlockStage;
+  }
+
+  trialDuration(kind: TrialKind): number {
+    return kind === 'void' ? this.cfg.trials.voidSeconds : this.cfg.trials.realmSeconds;
+  }
+
+  /** Realm Crystals a trial pays for reaching `stage`. */
+  trialCrystals(kind: TrialKind, stage: number): number {
+    const perTen = kind === 'void' ? this.cfg.trials.voidCrystalsPerTenStages : this.cfg.trials.realmCrystalsPerTenStages;
+    return Math.floor(Math.max(0, stage) / 10) * perTen;
+  }
+
+  /** Vault Sigils a trial pays for reaching `stage`. */
+  trialSigils(kind: TrialKind, stage: number): number {
+    const every = this.cfg.trials.sigilsEveryStages;
+    if (!(every > 0)) return 0;
+    const per = kind === 'void' ? this.cfg.trials.voidSigilsPerChunk : this.cfg.trials.realmSigilsPerChunk;
+    return Math.floor(Math.max(0, stage) / every) * per;
+  }
+
+  canStartTrial(kind: TrialKind): boolean {
+    const s = this.state;
+    return !s.trial && !s.tower && isTrialKind(kind) && s.highestStage >= this.trialUnlockStage(kind);
+  }
+
+  /**
+   * Parks the main run and starts a fresh timed climb as `characterId`. The chosen Guardian must already be owned.
+   */
+  startTrial(kind: TrialKind, characterId: string): boolean {
+    if (!this.canStartTrial(kind) || !this.ownsGuardian(characterId)) return false;
+    const s = this.state;
+    const duration = this.trialDuration(kind);
+    const mainCharacter = s.cosmetics.character;
+    s.trial = {
+      kind,
+      timeLeft: duration,
+      duration,
+      bestStage: 1,
+      characterId,
+      boons: [],
+      pendingBoons: null,
+      mainCharacter,
+      main: this.runFields(),
+    };
+    Object.assign(s, {
+      stage: 1,
+      killsThisStage: 0,
+      bossFailed: false,
+      farmKillsSinceFail: 0,
+      gold: ZERO,
+      guardianLevel: 1,
+      companions: {},
+      mana: 0,
+      inventory: [],
+      equipped: {},
+      abilities: {},
+    });
+    s.cosmetics.character = characterId;
+    this.restartRun();
+    this.events.emit('trialStarted', { kind, duration, characterId });
+    this.events.emit('checkpoint', { reason: 'trialStart' });
+    return true;
+  }
+
+  leaveTrial(): boolean {
+    if (!this.state.trial) return false;
+    this.endTrial('left');
+    return true;
+  }
+
+  /** Picks one of the waiting Trial Boons. Combat resumes afterward. */
+  pickTrialBoon(id: string): boolean {
+    const trial = this.state.trial;
+    if (!trial?.pendingBoons || !isTrialBoonId(id) || !trial.pendingBoons.includes(id) || !getTrialBoon(id)) return false;
+    trial.boons.push(id);
+    trial.pendingBoons = null;
+    this.invalidate();
+    if (!this.state.monster) this.spawnNext();
+    this.events.emit('trialBoonPicked', { id, stage: this.state.stage });
+    this.events.emit('checkpoint', { reason: 'trialBoon' });
+    return true;
+  }
+
+  private runFields(): RunFields {
+    const s = this.state;
+    return {
+      stage: s.stage,
+      highestStage: s.highestStage,
+      killsThisStage: s.killsThisStage,
+      bossFailed: s.bossFailed,
+      farmKillsSinceFail: s.farmKillsSinceFail,
+      gold: s.gold,
+      guardianLevel: s.guardianLevel,
+      companions: { ...s.companions },
+      mana: s.mana,
+      inventory: s.inventory,
+      equipped: s.equipped,
+      abilities: s.abilities,
+    };
+  }
+
+  private trialKindMultipliers(): { hp: number; gold: number } {
+    if (this.state.trial?.kind !== 'void') return { hp: 1, gold: 1 };
+    return { hp: this.cfg.trials.voidHpMultiplier, gold: this.cfg.trials.voidGoldMultiplier };
+  }
+
+  private trialBoons() {
+    return trialBoonTotals(this.state.trial?.boons ?? []);
+  }
+
+  private tickTrial(dt: number): void {
+    const trial = this.state.trial;
+    if (!trial) return;
+    if (trial.pendingBoons) return;
+    trial.timeLeft = Math.max(0, trial.timeLeft - dt);
+    trial.bestStage = Math.max(trial.bestStage, this.state.stage);
+    if (trial.timeLeft <= 0) this.endTrial('timeUp');
+  }
+
+  private maybeOfferTrialBoon(stage: number): void {
+    const trial = this.state.trial;
+    const every = this.cfg.trials.boonEveryStages;
+    if (!trial || !(every > 0) || stage % every !== 0 || trial.pendingBoons) return;
+    const choices = this.rollTrialBoonChoices(this.cfg.trials.boonChoices);
+    if (choices.length === 0) return;
+    trial.pendingBoons = choices;
+    const m = this.state.monster;
+    if (m && m.phase !== 'dying') {
+      this.events.emit('monsterDespawned', { monster: m, reason: 'replaced' });
+      this.state.monster = null;
+      this.state.boss = { active: false, timeLeft: 0, duration: 0 };
+    }
+    this.events.emit('trialBoonOffer', { choices, stage });
+  }
+
+  private rollTrialBoonChoices(count: number): TrialBoonId[] {
+    const pool = [...TRIAL_BOON_IDS];
+    const out: TrialBoonId[] = [];
+    const n = Math.max(0, Math.min(count, pool.length));
+    for (let i = 0; i < n; i++) {
+      const idx = Math.floor(this.rng() * pool.length) % pool.length;
+      out.push(pool.splice(idx, 1)[0]);
+    }
+    return out;
+  }
+
+  private endTrial(reason: TrialResult['reason']): void {
+    const s = this.state;
+    const trial = s.trial;
+    if (!trial) return;
+    const stage = Math.max(trial.bestStage, s.stage);
+    const crystals = this.trialCrystals(trial.kind, stage);
+    const sigils = this.trialSigils(trial.kind, stage);
+    Object.assign(s, trial.main);
+    s.cosmetics.character = trial.mainCharacter;
+    s.trial = null;
+    const record = s.trials[trial.kind];
+    record.best = Math.max(record.best, stage);
+    record.runs++;
+    if (crystals > 0) s.realmCrystals = s.realmCrystals.add(crystals);
+    if (sigils > 0) s.vaultSigils += sigils;
+    const result: TrialResult = { kind: trial.kind, stage, crystals, sigils, reason, characterId: trial.characterId };
+    s.lastTrial = result;
+    this.restartRun();
+    this.events.emit('trialEnded', result);
+    this.events.emit('checkpoint', { reason: 'trialEnd' });
   }
 
   /** Starts a climb on `floor`, which can be any floor up to the next uncleared one. */
@@ -1935,9 +2132,10 @@ export class GameSimulation {
     }
   }
 
-  /** Plays as an owned Guardian. */
+  /** Plays as an owned Guardian. Locked while a trial is running (the trial pick is fixed for the run). */
   chooseCharacter(id: string): boolean {
     const s = this.state;
+    if (s.trial) return false;
     const def = getCharacter(id);
     if (!def || !this.ownsGuardian(def.id) || s.cosmetics.character === def.id) return false;
     s.cosmetics.character = def.id;
@@ -1989,9 +2187,14 @@ export class GameSimulation {
     this.lastRegularId = defId;
     const def = getMonsterDef(defId);
     const special = this.rollSpecial();
-    const baseHp = monsterHp(s.stage, this.cfg);
+    const trialMul = this.trialKindMultipliers();
+    const boons = this.state.trial ? this.trialBoons() : null;
+    let baseHp = monsterHp(s.stage, this.cfg);
+    if (trialMul.hp !== 1) baseHp = baseHp.mul(trialMul.hp);
     const hp = special ? baseHp.mul(this.cfg.specials.hpMultiplier) : baseHp;
-    const goldReward = monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg);
+    let goldReward = monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg);
+    if (trialMul.gold !== 1) goldReward = goldReward.mul(trialMul.gold);
+    if (boons && boons.gold !== 1) goldReward = goldReward.mul(boons.gold);
     const monster: MonsterState = {
       uid: this.nextUid++,
       defId,
@@ -2024,7 +2227,13 @@ export class GameSimulation {
     const realm = this.realm;
     const def = getMonsterDef(this.bossDefId(realm));
     const guardian = isRealmGuardianStage(s.stage, this.cfg);
-    const hp = bossHp(s.stage, this.cfg);
+    const trialMul = this.trialKindMultipliers();
+    const boons = this.state.trial ? this.trialBoons() : null;
+    let hp = bossHp(s.stage, this.cfg);
+    if (trialMul.hp !== 1) hp = hp.mul(trialMul.hp);
+    let goldReward = bossGold(s.stage, this.guardianStats.goldMultiplier, this.cfg);
+    if (trialMul.gold !== 1) goldReward = goldReward.mul(trialMul.gold);
+    if (boons && boons.gold !== 1) goldReward = goldReward.mul(boons.gold);
     const monster: MonsterState = {
       uid: this.nextUid++,
       defId: def.id,
@@ -2036,7 +2245,7 @@ export class GameSimulation {
       hp,
       phase: 'spawning',
       phaseTimer: this.cfg.stage.bossSpawnSeconds,
-      goldReward: bossGold(s.stage, this.guardianStats.goldMultiplier, this.cfg),
+      goldReward,
       rewarded: false,
       special: null,
       fleeTimer: 0,

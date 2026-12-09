@@ -26,6 +26,8 @@ import { PathsPanel } from './panels/PathsPanel';
 import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
 import { ArcadePanel } from './panels/ArcadePanel';
+import { TrialsPanel } from './panels/TrialsPanel';
+import { getTrialDef } from '../content/trials';
 import { ArcadeOverlay } from './ArcadeOverlay';
 import { VaultOverlay } from './VaultOverlay';
 import { Tutorial } from './Tutorial';
@@ -70,7 +72,7 @@ const TABS: TabDef[] = [
 ];
 
 interface HubDef {
-  id: 'journal' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
+  id: 'journal' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds' | 'trials';
   label: string;
   icon: IconName;
   /** Why the page cannot be opened yet; null when it can. */
@@ -80,6 +82,7 @@ interface HubDef {
 const HUB_ITEMS: HubDef[] = [
   { id: 'journal', label: 'Journal', icon: 'journal', locked: null },
   { id: 'daily', label: 'Daily reward', icon: 'daily', locked: null },
+  { id: 'trials', label: 'Trials', icon: 'trials', locked: null },
   { id: 'arcade', label: 'Arcade', icon: 'arcade', locked: null },
   { id: 'shop', label: 'Shop', icon: 'shop', locked: null },
   { id: 'ranks', label: 'Leaderboard', icon: 'flag', locked: cloudEnv() ? null : 'Needs online accounts' },
@@ -122,6 +125,7 @@ export class GameUI implements UiBridge {
   private journalPanel: JournalPanel;
   private towerPanel: TowerPanel;
   private arcadePanel: ArcadePanel;
+  private trialsPanel: TrialsPanel;
   private arcadeOverlay: ArcadeOverlay;
   private vaultOverlay: VaultOverlay;
   private equipmentScreen: ScreenOverlay;
@@ -137,6 +141,7 @@ export class GameUI implements UiBridge {
   private pathsScreen: ScreenOverlay;
   private journalScreen: ScreenOverlay;
   private arcadeScreen: ScreenOverlay;
+  private trialsScreen: ScreenOverlay;
   private shopScreen: ScreenOverlay;
   private readonly dailyDialog: DailyDialog;
   private readonly reportDialog: ReportDialog | null;
@@ -173,9 +178,16 @@ export class GameUI implements UiBridge {
     this.arcadeOverlay = new ArcadeOverlay(controller);
     this.vaultOverlay = new VaultOverlay(controller);
     this.arcadePanel = new ArcadePanel(controller, (kind) => this.arcadeOverlay.open(kind));
+    this.trialsPanel = new TrialsPanel(controller);
     this.shopPanel = new ShopPanel(controller, () => this.openVault());
     this.journalScreen = new ScreenOverlay({ id: 'journal', title: 'Journal' }, this.journalPanel.el, { onOpen: () => this.journalPanel.update() });
     this.arcadeScreen = new ScreenOverlay({ id: 'arcade', title: 'Arcade' }, this.arcadePanel.el, { onOpen: () => this.arcadePanel.update() });
+    this.trialsScreen = new ScreenOverlay({ id: 'trials', title: 'Trials' }, this.trialsPanel.el, {
+      onOpen: () => {
+        this.trialsPanel.update();
+        this.trialsScreen.setMeta(this.trialsPanel.headline());
+      },
+    });
     this.shopScreen = new ScreenOverlay({ id: 'shop', title: 'Shop' }, this.shopPanel.el, { onOpen: () => this.shopPanel.update() });
     this.dailyDialog = new DailyDialog(controller, (message, tone) => this.toast(message, tone));
     this.reportDialog = controller.cloud ? new ReportDialog(controller, (message, tone) => this.toast(message, tone)) : null;
@@ -1390,6 +1402,7 @@ export class GameUI implements UiBridge {
       paths: this.pathsScreen,
       journal: this.journalScreen,
       arcade: this.arcadeScreen,
+      trials: this.trialsScreen,
       shop: this.shopScreen,
       ranks: this.leaderboardScreen,
       guilds: this.guildScreen,
@@ -1501,11 +1514,12 @@ export class GameUI implements UiBridge {
     const r = this.refs;
     const s = this.controller.sim.state;
     const tower = s.tower;
+    const trial = s.trial;
     setText(r.stageLabel, tower ? 'FLOOR' : 'STAGE');
     setText(r.stage, String(tower ? tower.floor : s.stage));
-    setText(r.highest, tower ? `Best ${s.towers[tower.mode].best}` : `Best ${s.highestStage}`);
+    setText(r.highest, tower ? `Best ${s.towers[tower.mode].best}` : trial ? `Trial best ${Math.max(trial.bestStage, s.stage)}` : `Best ${s.highestStage}`);
     const realm = tower && s.monster ? REALMS.find((x) => x.id === s.monster?.realmId) ?? realmForStage(s.stage) : realmForStage(s.stage);
-    const cycle = tower ? 1 : realmCycleForStage(s.stage);
+    const cycle = tower || trial ? 1 : realmCycleForStage(s.stage);
     setText(r.realm, cycle > 1 ? `${realm.name} · Cycle ${cycle}` : realm.name);
     this.shell.style.setProperty('--realm-accent', realm.palette.accent);
     setText(r.gold, this.fmt(s.gold));
@@ -1519,8 +1533,14 @@ export class GameUI implements UiBridge {
     const keys = s.keys.reduce((a, b) => a + b, 0);
     this.bumpOnGain(r.keys, keys);
     setText(r.keys, String(keys));
-    setClass(r.trialPill, 'hidden', !tower);
+    setClass(r.trialPill, 'hidden', !tower && !trial);
     if (tower) setText(r.trialPill, `${getTowerModeDef(tower.mode)?.name ?? 'Tower'} · floor ${tower.floor} of ${TOWER_FLOORS}`);
+    else if (trial) {
+      const def = getTrialDef(trial.kind);
+      const boon = trial.pendingBoons ? ' · pick a boon' : '';
+      setText(r.trialPill, `${def?.pill ?? 'Trial'} · ${Math.ceil(trial.timeLeft)}s${boon}`);
+      if (this.trialsScreen.isOpen) this.trialsPanel.update();
+    }
 
     const boss = s.boss.active;
     setClass(r.timer, 'hidden', !boss);

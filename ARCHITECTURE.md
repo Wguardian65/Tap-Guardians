@@ -186,26 +186,25 @@ phones.
 - **Quests and achievements**: quest periods are keyed by UTC day and week and reset when the key
   changes. Achievements are computed from the state with metric functions; only claimed IDs are
   saved, and unlocks are announced once per session through an in-memory set.
-- **Trials** are a snapshot over the run, not a second game. `startTrial` copies the run fields
-  (`RunFields`: stage, highest stage, kills, boss flags, gold, Guardian level, companions, mana,
-  inventory, equipped, abilities) into `state.trial.main` and resets them. `endTrial` restores them
-  with `Object.assign`. Meta state (shards, relics, paths, crystals, quests,
-  achievements, stats, cosmetics and trial records) is never in the snapshot, so it carries through.
-  While a trial runs, `tickTrial` counts down in `tick`, `advanceStage` does not raise the main
-  `highestStage`, `rebirthPreview` is blocked, `applyOffline` credits nothing, and Void multipliers
-  apply in `spawnRegular` and `spawnBoss`.
+- **Trials** are a snapshot over the run, not a second game. `startTrial` parks `RunFields` (stage,
+  highest stage, kills, boss flags, gold, Guardian level, companions, mana, inventory, equipped,
+  abilities) plus the equipped Guardian into `state.trial`, then resets the run and equips the chosen
+  Guardian. `endTrial` restores them with `Object.assign`. Meta state (shards, relics, paths, crystals,
+  Vault Sigils, quests, achievements, stats, owned cosmetics and trial records) is never in the
+  snapshot, so it carries through. Trial Boons (`src/content/trialBoons.ts`) are offered every N
+  stages; the clock pauses while `pendingBoons` is set. While a trial runs, `tickTrial` counts down
+  in `tick`, `advanceStage` does not raise the main `highestStage`, Tower/Arcade/Rebirth/offline are
+  blocked, and Void multipliers plus boon totals apply in spawn and damage formulas.
 - **Seasons and cosmetics.** `src/content/seasons.ts` defines dated seasons (UTC). `rollSpecial`
   multiplies the special chance by the active season's multiplier, which reads the injected clock.
   `src/content/cosmetics.ts` defines slash trails. `buySlashTrail` and `equipSlashTrail` live in the
   simulation, and the Guardian's slash colour is read from `cosmetics.equippedTrail` on each hit.
   `src/content/crystalShop.ts` defines Realm Exchange offers. `buyCrystalOffer` spends crystals on
   keys, arcade energy, mana, loot and stage skips; crystals persist across rebirth.
-  `buyVaultSpins` spends Vault Sigils (`state.vaultSigils`, the Vault's own currency, which nothing awards yet),
-  rolls a Vault rarity (`rollVaultRarity`) and wins a Vault Guardian of that rarity for each spin of a pack
-  (1/3/5); duplicates pay sigils back. Gift codes (`src/cloud/GiftCodes.ts`, Settings) are the only way
-  to get sigils for now: `redeem_gift_code` in `supabase/migrations/0004_gift_codes.sql` pays each account
-  once and `GameSimulation.grantGift` adds the reward. `VaultOverlay` runs the door-spin
-  reveal UI. The old Vault gear sets in `src/content/vaultCatalog.ts` remain only so old saves can be
-  paid back and so their art can serve as Guardian weapons.
+  `buyVaultSpins` spends Vault Sigils (`state.vaultSigils`). Sigils come from gift codes
+  (`src/cloud/GiftCodes.ts`, Settings → `redeem_gift_code`) and from Trials (every N stages reached).
+  Each spin rolls a Vault rarity and wins a Vault Guardian; duplicates pay sigils back.
+  `VaultOverlay` runs the door-spin reveal UI. The old Vault gear sets in `src/content/vaultCatalog.ts`
+  remain only so old saves can be paid back and so their art can serve as Guardian weapons.
 - **Equipment, relics, paths and rebirth** contribute to `BonusSources`, which
   `computeBonuses` and `computeModifiers` turn into `StatModifiers`.

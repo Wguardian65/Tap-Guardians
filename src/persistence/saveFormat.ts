@@ -8,6 +8,8 @@ import { SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { CHARACTERS, getCharacter, isCharacterId } from '../content/characters';
 import { DEFAULT_SLASH_TRAIL, getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { TOWER_FLOORS, TOWER_MODES, type TowerMode } from '../content/tower';
+import { isTrialBoonId, type TrialBoonId } from '../content/trialBoons';
+import { isTrialKind, type TrialKind } from '../content/trials';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { getTitleDef } from '../content/titles';
 import { COMPANIONS } from '../content/companions';
@@ -33,10 +35,13 @@ import {
   type Settings,
   type TowerRecord,
   type TowerResult,
+  type TrialRecord,
+  type TrialResult,
+  type ActiveTrial,
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -60,6 +65,18 @@ export interface SaveRunFields {
   abilities: Record<string, AbilityRuntime>;
 }
 
+export interface SaveActiveTrial {
+  kind: TrialKind;
+  timeLeft: number;
+  duration: number;
+  bestStage: number;
+  characterId: string;
+  boons: TrialBoonId[];
+  pendingBoons: TrialBoonId[] | null;
+  mainCharacter?: string;
+  main: SaveRunFields;
+}
+
 /** Serialized, versioned shape. Large numbers are stored as strings so nothing passes through float64. */
 export interface SaveDataV8 extends SaveRunFields {
   nextItemUid: number;
@@ -77,6 +94,9 @@ export interface SaveDataV8 extends SaveRunFields {
   towers: Record<TowerMode, TowerRecord>;
   daily: { lastDay: number; streak: number };
   lastTower: TowerResult | null;
+  trial: SaveActiveTrial | null;
+  trials: Record<TrialKind, TrialRecord>;
+  lastTrial: TrialResult | null;
   titles: string[];
   cosmetics: Cosmetics;
   stats: {
@@ -150,6 +170,20 @@ function toSaveRun(run: RunFields): SaveRunFields {
   };
 }
 
+function toSaveTrial(trial: ActiveTrial): SaveActiveTrial {
+  return {
+    kind: trial.kind,
+    timeLeft: trial.timeLeft,
+    duration: trial.duration,
+    bestStage: trial.bestStage,
+    characterId: trial.characterId,
+    boons: [...trial.boons],
+    pendingBoons: trial.pendingBoons ? [...trial.pendingBoons] : null,
+    ...(trial.mainCharacter ? { mainCharacter: trial.mainCharacter } : {}),
+    main: toSaveRun(trial.main),
+  };
+}
+
 export function toSaveData(state: GameState): SaveDataV8 {
   return {
     ...toSaveRun(state),
@@ -163,6 +197,12 @@ export function toSaveData(state: GameState): SaveDataV8 {
       mythic: { ...state.towers.mythic },
     },
     lastTower: state.lastTower ? { ...state.lastTower } : null,
+    trial: state.trial ? toSaveTrial(state.trial) : null,
+    trials: {
+      realm: { ...state.trials.realm },
+      void: { ...state.trials.void },
+    },
+    lastTrial: state.lastTrial ? { ...state.lastTrial } : null,
     daily: { lastDay: state.daily.lastDay, streak: state.daily.streak },
     titles: [...state.titles],
     cosmetics: {
@@ -499,6 +539,13 @@ export const MIGRATIONS: Record<number, Migration> = {
   },
   /** The Relic Vault took its own currency, Vault Sigils. Nobody has any yet. */
   21: (data) => ({ ...data, vaultSigils: 0 }),
+  /** Realm / Void Trials return as park-and-restore climbs with Guardian pick and boons. */
+  22: (data) => ({
+    ...data,
+    trial: null,
+    trials: { realm: { best: 0, runs: 0 }, void: { best: 0, runs: 0 } },
+    lastTrial: null,
+  }),
 };
 
 /**
@@ -793,6 +840,76 @@ function decodeTitles(raw: unknown): string[] {
   return out;
 }
 
+function decodeTrialRecord(raw: unknown, label: string): TrialRecord {
+  if (!isObj(raw)) throw new SaveError(`Invalid ${label}`);
+  return {
+    best: int(raw.best, `${label}.best`, 0, 1_000_000_000),
+    runs: int(raw.runs, `${label}.runs`, 0, 1_000_000_000),
+  };
+}
+
+function decodeTrials(raw: unknown): Record<TrialKind, TrialRecord> {
+  if (!isObj(raw)) throw new SaveError('Invalid trials');
+  return {
+    realm: decodeTrialRecord(raw.realm, 'trials.realm'),
+    void: decodeTrialRecord(raw.void, 'trials.void'),
+  };
+}
+
+function decodeLastTrial(raw: unknown): TrialResult | null {
+  if (raw == null) return null;
+  if (!isObj(raw)) throw new SaveError('Invalid lastTrial');
+  const kind = String(raw.kind);
+  if (!isTrialKind(kind)) throw new SaveError('Unknown lastTrial kind');
+  if (raw.reason !== 'timeUp' && raw.reason !== 'left') throw new SaveError('Invalid lastTrial reason');
+  if (typeof raw.characterId !== 'string' || !isCharacterId(raw.characterId)) throw new SaveError('Invalid lastTrial character');
+  return {
+    kind,
+    stage: int(raw.stage, 'lastTrial.stage', 1, 1_000_000_000),
+    crystals: int(raw.crystals, 'lastTrial.crystals', 0, 1_000_000_000),
+    sigils: int(raw.sigils ?? 0, 'lastTrial.sigils', 0, 1_000_000_000),
+    reason: raw.reason,
+    characterId: raw.characterId,
+  };
+}
+
+function decodeBoonList(raw: unknown, label: string): TrialBoonId[] {
+  if (!Array.isArray(raw)) throw new SaveError(`Invalid ${label}`);
+  return raw.map((id, i) => {
+    if (typeof id !== 'string' || !isTrialBoonId(id)) throw new SaveError(`Invalid ${label}.${i}`);
+    return id;
+  });
+}
+
+function decodeActiveTrial(raw: unknown, limits: DecodeLimits): ActiveTrial | null {
+  if (raw == null) return null;
+  if (!isObj(raw)) throw new SaveError('Invalid trial');
+  const kind = String(raw.kind);
+  if (!isTrialKind(kind)) throw new SaveError('Unknown trial kind');
+  if (typeof raw.characterId !== 'string' || !isCharacterId(raw.characterId)) throw new SaveError('Invalid trial character');
+  if (!isObj(raw.main)) throw new SaveError('Invalid trial main');
+  const pending = raw.pendingBoons == null ? null : decodeBoonList(raw.pendingBoons, 'trial.pendingBoons');
+  const mainCharacter =
+    raw.mainCharacter == null
+      ? undefined
+      : typeof raw.mainCharacter === 'string' && isCharacterId(raw.mainCharacter)
+        ? raw.mainCharacter
+        : (() => {
+            throw new SaveError('Invalid trial mainCharacter');
+          })();
+  return {
+    kind,
+    timeLeft: finite(raw.timeLeft, 'trial.timeLeft'),
+    duration: finite(raw.duration, 'trial.duration'),
+    bestStage: int(raw.bestStage, 'trial.bestStage', 1, 1_000_000_000),
+    characterId: raw.characterId,
+    boons: decodeBoonList(raw.boons, 'trial.boons'),
+    pendingBoons: pending,
+    mainCharacter,
+    main: decodeRunFields(raw.main, limits),
+  };
+}
+
 function decodeLastTower(raw: unknown): TowerResult | null {
   if (raw === null || raw === undefined) return null;
   if (!isObj(raw)) throw new SaveError('Invalid lastTower');
@@ -898,6 +1015,9 @@ export function decodeSave(
   state.tower = null;
   state.towers = decodeTowers(data.towers);
   state.lastTower = decodeLastTower(data.lastTower);
+  state.trials = decodeTrials(data.trials);
+  state.lastTrial = decodeLastTrial(data.lastTrial);
+  state.trial = decodeActiveTrial(data.trial, limits);
   state.titles = decodeTitles(data.titles);
   state.cosmetics = decodeCosmetics(data.cosmetics);
   state.stats = {

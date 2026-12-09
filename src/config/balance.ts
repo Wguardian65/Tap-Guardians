@@ -153,6 +153,28 @@ export interface BalanceConfig {
     /** Extra points for the square of the stages past the Rebirth stage, so deep pushes pay off sharply. */
     curve: number;
   };
+  /**
+   * Realm / Void Trials: timed park-and-restore climbs. The main run is set aside and restored exactly when the trial
+   * ends. Trial stages never raise the main Best stage.
+   */
+  trials: {
+    realmSeconds: number;
+    voidSeconds: number;
+    realmUnlockStage: number;
+    voidUnlockStage: number;
+    voidHpMultiplier: number;
+    voidGoldMultiplier: number;
+    realmCrystalsPerTenStages: number;
+    voidCrystalsPerTenStages: number;
+    /** Vault Sigils paid for every this many stages reached (0 disables). */
+    sigilsEveryStages: number;
+    realmSigilsPerChunk: number;
+    voidSigilsPerChunk: number;
+    /** Offer a Trial Boon when the trial stage reaches a multiple of this. */
+    boonEveryStages: number;
+    /** How many random boon choices are offered each time. */
+    boonChoices: number;
+  };
   tower: {
     /** Highest main-run stage needed before the Normal Tower opens. The Hard Tower opens when Normal floor 100 falls. */
     unlockStage: number;
@@ -360,6 +382,21 @@ export const BALANCE: BalanceConfig = {
     perStagePast: 0.04,
     /** Mild quadratic so deep pushes help without flooding the tree. */
     curve: 0.00002,
+  },
+  trials: {
+    realmSeconds: 900,
+    voidSeconds: 600,
+    realmUnlockStage: 10,
+    voidUnlockStage: 40,
+    voidHpMultiplier: 2,
+    voidGoldMultiplier: 3,
+    realmCrystalsPerTenStages: 3,
+    voidCrystalsPerTenStages: 6,
+    sigilsEveryStages: 20,
+    realmSigilsPerChunk: 1,
+    voidSigilsPerChunk: 2,
+    boonEveryStages: 10,
+    boonChoices: 3,
   },
   tower: {
     unlockStage: 10,

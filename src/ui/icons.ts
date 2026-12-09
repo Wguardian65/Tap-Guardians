@@ -14,6 +14,9 @@ export const ICONS = {
   journal: uiImg('menu-journal'),
   guilds: uiImg('menu-guilds'),
   tower: uiImg('tab-tower'),
+  trials: svg(
+    '<path fill="currentColor" d="M5 20h14l-1.2-2.4c-1.4.9-3.1 1.4-4.8 1.4s-3.4-.5-4.8-1.4zm2.2-4.2L12 4l4.8 11.8c-1.4.7-3 .2-4.8.2s-3.4.5-4.8-.2z" opacity=".95"/><circle cx="12" cy="11" r="1.6" fill="#0d0912"/>',
+  ),
   shop: uiImg('menu-shop'),
   gold: uiImg('gold'),
   crystal: uiImg('crystal'),

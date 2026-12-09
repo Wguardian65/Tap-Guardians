@@ -108,7 +108,7 @@ describe('slash trail shop', () => {
 
 describe('save format v5', () => {
   it('bumps the save version', () => {
-    expect(SAVE_VERSION).toBe(22);
+    expect(SAVE_VERSION).toBe(23);
   });
 
   it('round-trips Tower records, the last climb and cosmetics', () => {
@@ -157,7 +157,7 @@ describe('save format v5', () => {
     expect(restored.highestStage).toBe(51);
     expect(restored.guardianLevel).toBe(33);
     expect(restored.towers.normal).toEqual({ best: 0, clears: 0, attempts: 0 });
-    expect((restored as unknown as Record<string, unknown>).trial).toBeUndefined();
+    expect((restored as unknown as Record<string, unknown>).trial).toBeNull();
   });
 
   it('rejects an equipped trail the player does not own', () => {

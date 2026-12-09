@@ -8,6 +8,8 @@ import type { QuestPeriodId } from '../content/quests';
 import type { TowerMode } from '../content/tower';
 import type { ArcadeKind } from '../content/arcade';
 import { CHEST_TIERS } from '../content/chests';
+import type { TrialBoonId } from '../content/trialBoons';
+import type { TrialKind } from '../content/trials';
 import { DEFAULT_SLASH_TRAIL } from '../content/cosmetics';
 import { DEFAULT_MUSIC_STYLE, DEFAULT_MUSIC_TRACK, type MusicStyleId, type MusicTrackId } from '../audio/musicStyles';
 import { DEFAULT_TAP_SOUND, type TapSound } from '../audio/tapSounds';
@@ -245,6 +247,59 @@ export interface Stats {
   questsCompleted: number;
 }
 
+/** Fields of the run that a trial replaces with a fresh run and restores when the trial ends. */
+export type RunFields = Pick<
+  GameState,
+  | 'stage'
+  | 'highestStage'
+  | 'killsThisStage'
+  | 'bossFailed'
+  | 'farmKillsSinceFail'
+  | 'gold'
+  | 'guardianLevel'
+  | 'companions'
+  | 'mana'
+  | 'inventory'
+  | 'equipped'
+  | 'abilities'
+>;
+
+export interface TrialRecord {
+  /** Highest stage reached in this kind of trial. */
+  best: number;
+  /** Completed trials of this kind. */
+  runs: number;
+}
+
+export interface TrialResult {
+  kind: TrialKind;
+  stage: number;
+  crystals: number;
+  sigils: number;
+  reason: 'timeUp' | 'left';
+  characterId: string;
+}
+
+/** A timed challenge run. Parked main-run fields are restored when it ends; the active trial is saved. */
+export interface ActiveTrial {
+  kind: TrialKind;
+  /** Seconds left. The clock only runs while the game is open and no boon pick is waiting. */
+  timeLeft: number;
+  duration: number;
+  /** Highest stage reached so far in this trial. */
+  bestStage: number;
+  /** Guardian chosen for this trial. */
+  characterId: string;
+  /** Boons taken so far (ids may repeat). */
+  boons: TrialBoonId[];
+  /** Three boon ids waiting for a pick; null when none. Combat pauses while set. */
+  pendingBoons: TrialBoonId[] | null;
+  /** The main run's Guardian id, restored with `main` when the trial ends. */
+  mainCharacter: string | undefined;
+  /** The main run, restored when the trial ends. */
+  main: RunFields;
+}
+
 /** A climb in progress. It is never saved: the main run is untouched, so a reload simply returns to it. */
 export interface ActiveTower {
   mode: TowerMode;
@@ -304,6 +359,10 @@ export interface GameState {
   tower: ActiveTower | null;
   towers: Record<TowerMode, TowerRecord>;
   lastTower: TowerResult | null;
+  /** Set while a Realm or Void Trial is running. */
+  trial: ActiveTrial | null;
+  trials: Record<TrialKind, TrialRecord>;
+  lastTrial: TrialResult | null;
   /** Titles earned from boss fights, by id. Kept across Rebirth. */
   titles: string[];
   cosmetics: Cosmetics;
@@ -370,6 +429,9 @@ export function createInitialState(now = Date.now()): GameState {
     tower: null,
     towers: { normal: emptyTowerRecord(), hard: emptyTowerRecord(), mythic: emptyTowerRecord() },
     lastTower: null,
+    trial: null,
+    trials: { realm: { best: 0, runs: 0 }, void: { best: 0, runs: 0 } },
+    lastTrial: null,
     titles: [],
     cosmetics: { owned: [DEFAULT_SLASH_TRAIL], equippedTrail: DEFAULT_SLASH_TRAIL },
     monster: null,

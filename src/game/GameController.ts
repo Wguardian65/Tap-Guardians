@@ -14,6 +14,7 @@ import type { QuestPeriodId } from '../content/quests';
 import { getCharacter } from '../content/characters';
 import type { ArcadeKind } from '../content/arcade';
 import type { TowerMode } from '../content/tower';
+import type { TrialKind } from '../content/trials';
 import type { VaultSpinCount } from '../content/vaultCatalog';
 import type { StorageAdapter } from '../persistence/storage';
 import { GameSimulation, type ArcadeReward, type DailyClaim, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
@@ -256,6 +257,34 @@ export class GameController {
     const left = this.sim.leaveTower();
     this.audio.play(left ? 'ui' : 'denied');
     return left;
+  }
+
+  startTrial(kind: TrialKind, characterId: string): boolean {
+    const started = this.sim.startTrial(kind, characterId);
+    if (started) {
+      this.events.emit('characterChanged', { id: characterId });
+      this.saveNow();
+    }
+    this.audio.play(started ? 'ui' : 'denied');
+    return started;
+  }
+
+  leaveTrial(): boolean {
+    const left = this.sim.leaveTrial();
+    if (left) {
+      const id = this.character;
+      if (id) this.events.emit('characterChanged', { id });
+      this.saveNow();
+    }
+    this.audio.play(left ? 'ui' : 'denied');
+    return left;
+  }
+
+  pickTrialBoon(id: string): boolean {
+    const ok = this.sim.pickTrialBoon(id);
+    this.audio.play(ok ? 'discovery' : 'denied');
+    if (ok) this.saveNow();
+    return ok;
   }
 
   buySlashTrail(id: string): boolean {

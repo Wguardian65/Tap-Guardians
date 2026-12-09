@@ -2,6 +2,21 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.70.0] — 2026-12-09 — Realm Trials v2
+
+### Added
+
+- **Realm Trials and Void Trials return** under Menu → Trials as timed park-and-restore climbs:
+  - Pick an owned Guardian for the run; the main run (stage, gold, level, companions, gear, abilities and
+    the equipped Guardian) is set aside and restored exactly when the trial ends or you leave.
+  - **Trial Boons** every 10 stages (three choices: damage, gold, crit, ability haste, companion power).
+    The clock pauses until you pick.
+  - Realm Trial unlocks at stage 10 (15 minutes); Void Trial at stage 40 (10 minutes, 2x health / 3x gold).
+  - Pays Realm Crystals per 10 stages and Vault Sigils every 20 stages — a free way to earn sigils for the
+    Relic Vault. Trial stages never raise the main Best stage.
+  - Tower, Arcade, Rebirth and offline progress are blocked while a trial runs. Active trials save and
+    resume (save version 23).
+
 ## [0.69.0] — 2026-12-09 — Painted interface art
 
 ### Added

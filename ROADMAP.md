@@ -93,9 +93,9 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 
 | Item                                | Status           | Notes |
 | ----------------------------------- | ---------------- | ----- |
-| Realm Trial                         | Done             | Unlocks at highest stage 10. 15 minutes. The main run is set aside and restored exactly when the trial ends. Pays 3 Realm Crystals per 10 stages reached |
-| Void Trial                          | Done             | Unlocks at highest stage 40. 10 minutes. Monsters have 2x health and drop 3x gold. Pays 6 Realm Crystals per 10 stages reached |
-| Trial rules                         | Done             | Rebirth and offline progress are paused during a trial. Trial stages never raise the main Best stage |
+| Realm Trial                         | Done (v2)        | Menu → Trials. Unlocks at stage 10. 15 minutes. Guardian pick, Trial Boons every 10 stages, park/restore main run. Crystals + Vault Sigils |
+| Void Trial                          | Done (v2)        | Unlocks at stage 40. 10 minutes. 2x health / 3x gold. Richer crystal and sigil payout |
+| Trial rules                         | Done             | Rebirth, offline, Tower and Arcade blocked during a trial. Trial stages never raise the main Best stage. Weekly rotation / leaderboard still open |
 | Seasonal events                     | Done (one season) | Lantern Festival, 1 Dec 2026 to 10 Jan 2027 (UTC): special monsters twice as likely and the Lantern Arc sold. Further seasons are entries in `src/content/seasons.ts`. Seasonal monsters and equipment are not built |
 | Cosmetic shop                       | Done             | Six slash trails for Realm Crystals. Cosmetics only; no combat effect |
 | Realm Exchange                      | Done             | Crystal sink: arcade refill, mana surge, key bundles, fortune pull, stage skips. Crystals persist through Rebirth; trails stay optional Looks |
