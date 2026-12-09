@@ -17,8 +17,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  // GitHub's runners have 4 cores; the game renders in software there, so leave one for the server.
-  workers: process.env.CI ? 3 : undefined,
+  // CI splits the run over three 4-core machines (ci.yml); two browsers each leaves room for the server.
+  workers: process.env.CI ? 2 : undefined,
   // Finish (and report every failure) before the CI job's own time limit cuts the run off.
   globalTimeout: process.env.CI ? 22 * 60_000 : undefined,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

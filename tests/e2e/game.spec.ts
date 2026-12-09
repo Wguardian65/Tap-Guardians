@@ -222,7 +222,7 @@ test.describe('companions', () => {
     const action = page.locator('[data-testid^="companion-action-"]').first();
     await expect(action).toBeEnabled();
     await action.click();
-    const s = await tapUntil(page, (x) => x.kills >= 3, 30_000);
+    const s = await tapUntil(page, (x) => x.kills >= 3);
     expect(s.kills).toBeGreaterThanOrEqual(3);
     await page.waitForTimeout(2500);
     expect(errors).toEqual([]);
