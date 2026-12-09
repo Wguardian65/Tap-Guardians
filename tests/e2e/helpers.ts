@@ -59,8 +59,11 @@ export async function pickHero(_page: Page, _id?: string): Promise<void> {
   return;
 }
 
-/** Opens one of the pages reached from the menu button in the top bar: Journal, Arcade or Shop. */
-export async function openHub(page: Page, id: 'journal' | 'arcade' | 'shop'): Promise<void> {
+/** Opens one of the pages reached from the menu button in the top bar. */
+export async function openHub(
+  page: Page,
+  id: 'journal' | 'arcade' | 'shop' | 'trials' | 'daily' | 'ranks' | 'guilds',
+): Promise<void> {
   await page.getByTestId('open-hub').click();
   await page.getByTestId(`hub-${id}`).click();
 }
