@@ -1027,6 +1027,12 @@ export class GameSimulation {
     return tiers;
   }
 
+  /** Pays a redeemed gift code: Vault Sigils, Realm Crystals and chest keys. Returns the key tiers given. */
+  grantGift(gift: { sigils: number; crystals: number; keys: number }): number[] {
+    if (gift.sigils > 0) this.state.vaultSigils += Math.floor(gift.sigils);
+    return this.grantReward({ crystals: gift.crystals, keys: gift.keys, keyMinTier: 0 });
+  }
+
   /** Pays the reward for a completed quest. Returns the crystals paid, or null if it cannot be claimed. */
   claimQuest(period: QuestPeriodId, id: string): number | null {
     const entry = this.questBoard(period).find((q) => q.quest.id === id);

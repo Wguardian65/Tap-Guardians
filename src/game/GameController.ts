@@ -7,6 +7,7 @@ import type { BuyMode } from '../economy/formulas';
 import type { CloudSync } from '../cloud/CloudSync';
 import type { Analytics } from '../cloud/Analytics';
 import type { Community } from '../cloud/Community';
+import type { GiftCodes, GiftReward } from '../cloud/GiftCodes';
 import type { Leaderboard } from '../cloud/Leaderboard';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
 import type { QuestPeriodId } from '../content/quests';
@@ -54,6 +55,7 @@ export class GameController {
   analytics: Analytics | null = null;
   /** Guilds and the weekly Tower race, alongside cloud saves. */
   community: Community | null = null;
+  giftCodes: GiftCodes | null = null;
 
   constructor(storage: StorageAdapter) {
     this.saves = new SaveManager(storage);
@@ -109,6 +111,19 @@ export class GameController {
 
   tap(): TapResult | null {
     return this.sim.tap();
+  }
+
+  /**
+   * Redeems a gift code with the server, then adds what it gives to the save and saves at once, so a reload
+   * cannot lose it. Throws a CloudError with a sentence for the player when the code is refused.
+   */
+  async redeemGiftCode(code: string): Promise<GiftReward> {
+    if (!this.giftCodes) throw new Error('Gift codes need the online services.');
+    const gift = await this.giftCodes.redeem(code);
+    this.sim.grantGift(gift);
+    this.audio.play('discovery');
+    this.saveNow();
+    return gift;
   }
 
   /** Parry the boss's wind-up. True when it landed in time. */

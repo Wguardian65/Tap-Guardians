@@ -5,6 +5,7 @@ import type { StorageAdapter } from '../persistence/storage';
 import { CloudSync, type SaveSummary } from './CloudSync';
 import { Analytics } from './Analytics';
 import { Community } from './Community';
+import { GiftCodes } from './GiftCodes';
 import { Leaderboard } from './Leaderboard';
 import { wireAnalytics } from './telemetry';
 import { cloudEnv, SupabaseClient, type RedirectResult } from './supabase';
@@ -64,6 +65,7 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
     if (document.visibilityState === 'visible' && cloud.signedIn) void cloud.sync();
   });
   setupCommunity(controller, new Community(client, storage), cloud);
+  controller.giftCodes = new GiftCodes(client);
   if (cloud.signedIn) void cloud.sync();
 
   // Play analytics, only in builds testers play (not local development or the browser tests).

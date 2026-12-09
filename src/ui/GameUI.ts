@@ -20,6 +20,7 @@ import { AbilitiesPanel } from './panels/AbilitiesPanel';
 import { CompanionsPanel } from './panels/CompanionsPanel';
 import { EquipmentPanel } from './panels/EquipmentPanel';
 import { GuardiansPanel, StarterPicker } from './GuardiansPanel';
+import { GiftCodePanel } from './GiftCodePanel';
 import { PathsPanel } from './panels/PathsPanel';
 import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
@@ -126,6 +127,7 @@ export class GameUI implements UiBridge {
   private readonly guardiansPanel: GuardiansPanel;
   private readonly guardiansScreen: ScreenOverlay;
   private readonly starterPicker: StarterPicker;
+  private readonly giftCodePanel: GiftCodePanel | null;
   /** Guardians owned at the last check, to announce new ones. Null until the first check. */
   private ownedGuardians: Set<string> | null = null;
   private guardianCheckAt = 0;
@@ -151,6 +153,7 @@ export class GameUI implements UiBridge {
     this.shell = shell;
     this.controller = controller;
     this.cloudPanel = controller.cloud ? new CloudPanel(controller.cloud, (message, tone) => this.toast(message, tone)) : null;
+    this.giftCodePanel = controller.giftCodes ? new GiftCodePanel(controller, (message, tone) => this.toast(message, tone)) : null;
     this.companionsPanel = new CompanionsPanel(controller);
     this.abilitiesPanel = new AbilitiesPanel(controller);
     this.equipmentPanel = new EquipmentPanel(controller, () => this.guardiansScreen.open());
@@ -647,6 +650,7 @@ export class GameUI implements UiBridge {
         toggle('damageNumbers', 'Damage numbers', 'Show floating damage values'),
         h('div', { class: 'setting' }, [h('span', { class: 'setting-label' }, ['Number format']), r.notation]),
         ...(this.cloudPanel ? [h('h3', {}, ['Account & cloud save']), this.cloudPanel.section] : []),
+        ...(this.giftCodePanel ? [h('h3', {}, ['Gift codes']), this.giftCodePanel.section] : []),
         h('h3', {}, ['Progress']),
         r.statsList,
         r.saveInfo,
@@ -1217,6 +1221,7 @@ export class GameUI implements UiBridge {
 
   private openSettings(): void {
     this.syncSettings();
+    this.giftCodePanel?.update();
     this.updateSaveInfo();
     this.refreshRunStats();
     this.refs.modal.hidden = false;
