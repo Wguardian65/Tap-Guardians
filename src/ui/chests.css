@@ -1016,3 +1016,19 @@
     opacity: 1;
   }
 }
+
+/* Painted sprites carry transparent padding, so they are drawn a little larger than the SVG to read at the same size. */
+.chest-art--card.chest-art--painted {
+  width: 118%;
+  margin: -6% -9% -4%;
+}
+
+.chest-art--reveal.chest-art--painted {
+  width: 10em;
+  margin: -0.6em 0 -0.4em;
+}
+
+.chest-art--mini.chest-art--painted {
+  width: 3em;
+  margin: -0.2em;
+}
