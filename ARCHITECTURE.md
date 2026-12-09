@@ -202,7 +202,9 @@ phones.
   keys, arcade energy, mana, loot and stage skips; crystals persist across rebirth.
   `buyVaultSpins` spends Vault Sigils (`state.vaultSigils`, the Vault's own currency, which nothing awards yet),
   rolls a Vault rarity (`rollVaultRarity`) and wins a Vault Guardian of that rarity for each spin of a pack
-  (1/3/5); duplicates pay sigils back. `VaultOverlay` runs the door-spin
+  (1/3/5); duplicates pay sigils back. Gift codes (`src/cloud/GiftCodes.ts`, Settings) are the only way
+  to get sigils for now: `redeem_gift_code` in `supabase/migrations/0004_gift_codes.sql` pays each account
+  once and `GameSimulation.grantGift` adds the reward. `VaultOverlay` runs the door-spin
   reveal UI. The old Vault gear sets in `src/content/vaultCatalog.ts` remain only so old saves can be
   paid back and so their art can serve as Guardian weapons.
 - **Equipment, relics, paths and rebirth** contribute to `BonusSources`, which

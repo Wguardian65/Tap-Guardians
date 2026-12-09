@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.66.0] — 2026-12-09 — Gift codes
+
+### Added
+
+- **Gift codes** (Settings → Gift codes). Signed-in players type a code and get what it gives: Vault
+  Sigils, Realm Crystals and/or chest keys. Each code works once per account; codes can have a use limit
+  and an end date, and can be switched off. Unknown, expired, used-up and already-redeemed codes each get
+  a plain message. The reward is added to the save and saved at once.
+- The owner adds codes in Supabase; the how-to is at the top of
+  `supabase/migrations/0004_gift_codes.sql`. The database checks every redemption
+  (`redeem_gift_code`), so a code never pays twice; the game cannot read or change the code tables.
+
 ## [0.65.0] — 2026-12-09 — Vault Sigils
 
 ### Changed

@@ -111,6 +111,7 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Item                    | Status   | Notes |
 | ----------------------- | -------- | ----- |
 | Worn armor and held weapons | Replaced | Superseded by playable Guardians (0.64.0): gear is stats only. The armor paintings live on as Guardians |
+| Gift codes              | Done     | Owner-made codes in Supabase give sigils, crystals or keys once per account; see CHANGELOG 0.66.0 |
 | Playable Guardians      | Done     | 3 starters, 12 earned, 7 Vault; livelier animation; see CHANGELOG 0.64.0. More Guardians: `art-src/guardians/` |
 | Boss tells and parry    | Done     | Stage bosses wind up a parryable blow from stage 5; see CHANGELOG 0.59.0 |
 | Cloud saves and sign-in | Done     | Guest play stays local; email-link or Google sign-in syncs the save through Supabase; see CHANGELOG 0.60.0 |
