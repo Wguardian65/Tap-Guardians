@@ -35,7 +35,7 @@ function vaultRarityOf(def: CharacterDef): number {
 export class VaultOverlay {
   readonly el: El;
   private controller: GameController;
-  private crystals: El;
+  private sigils: El;
   private status: El;
   private door: El;
   private doorArt: HTMLImageElement;
@@ -48,7 +48,7 @@ export class VaultOverlay {
 
   constructor(controller: GameController) {
     this.controller = controller;
-    this.crystals = h('span', { class: 'vault-crystal-pill', 'data-testid': 'vault-crystals' });
+    this.sigils = h('span', { class: 'vault-crystal-pill vault-sigil-pill', 'data-testid': 'vault-sigils' });
     this.status = h('p', { class: 'vault-status', 'data-testid': 'vault-status' });
     this.flash = h('div', { class: 'vault-flash', 'aria-hidden': 'true' });
     this.doorArt = h('img', {
@@ -84,7 +84,7 @@ export class VaultOverlay {
         [
           h('span', { class: 'vault-pack-label' }, [pack.label]),
           h('span', { class: 'vault-pack-blurb' }, [pack.blurb]),
-          h('span', { class: 'vault-pack-cost' }, [`${pack.cost} crystals`]),
+          h('span', { class: 'vault-pack-cost' }, [sigilText(pack.cost)]),
         ],
       );
       btn.addEventListener('click', () => void this.spin(pack.spins));
@@ -117,7 +117,7 @@ export class VaultOverlay {
           h('div', { class: 'vault-haze vault-haze--floor' }),
           motes,
         ]),
-        h('header', { class: 'screen-head vault-head' }, [back, h('h2', { class: 'screen-title vault-title-sr', id: 'vault-screen-title' }, ['Relic Vault']), this.crystals]),
+        h('header', { class: 'screen-head vault-head' }, [back, h('h2', { class: 'screen-title vault-title-sr', id: 'vault-screen-title' }, ['Relic Vault']), this.sigils]),
         h('div', { class: 'vault-body', 'data-scroll': '' }, [
           h('div', { class: 'vault-hero' }, [
             h('p', { class: 'vault-brand' }, ['Relic Vault']),
@@ -176,18 +176,26 @@ export class VaultOverlay {
 
   update(): void {
     if (this.el.hidden) return;
-    const crystals = this.controller.sim.state.realmCrystals;
-    setText(this.crystals, `${formatNumber(crystals)} crystals`);
+    const sigils = this.controller.sim.state.vaultSigils;
+    setText(this.sigils, sigilText(sigils));
     for (const pack of VAULT_PACKS) {
       const btn = this.packs.querySelector(`[data-spins="${pack.spins}"]`) as HTMLButtonElement | null;
       if (!btn) continue;
       const lock = this.controller.sim.vaultPackLockReason(pack.spins);
       btn.disabled = this.busy || lock !== null;
       const cost = btn.querySelector('.vault-pack-cost');
-      if (cost) setText(cost as El, lock && !this.busy ? lock : `${pack.cost} crystals`);
+      if (cost) setText(cost as El, sigilText(pack.cost));
     }
     if (!this.busy) {
-      setText(this.status, this.phase === 'reveal' ? 'Claimed. Spin again when you are ready.' : 'Choose a pack. Spin the seal.');
+      const cheapest = Math.min(...VAULT_PACKS.map((p) => p.cost));
+      setText(
+        this.status,
+        this.phase === 'reveal'
+          ? 'Claimed. Spin again when you are ready.'
+          : sigils < cheapest
+            ? 'The Vault opens with Vault Sigils. They cannot be earned yet: they are coming in a later update.'
+            : 'Choose a pack. Spin the seal.',
+      );
     }
     this.refreshOwnedMarks();
   }
@@ -324,7 +332,7 @@ export class VaultOverlay {
                 h('h4', {}, [drop.name]),
                 h('p', { class: 'vault-loot-set' }, [def?.title ?? 'Vault Guardian']),
                 h('p', { class: 'vault-loot-motif' }, [
-                  drop.duplicate ? `Already yours: +${drop.refund} crystals back.` : 'Play as them from Equipment.',
+                  drop.duplicate ? `Already yours: +${sigilText(drop.refund)} back.` : 'Play as them from Equipment.',
                 ]),
               ]),
             ],
@@ -336,6 +344,10 @@ export class VaultOverlay {
     );
     this.reveal.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
+}
+
+function sigilText(n: number): string {
+  return `${formatNumber(n)} ${n === 1 ? 'sigil' : 'sigils'}`;
 }
 
 function wait(ms: number): Promise<void> {

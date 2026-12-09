@@ -221,8 +221,8 @@ export interface BalanceConfig {
     /** Rebirths that unlock each Rebirth-earned Guardian, by Guardian id. */
     rebirthUnlocks: Record<string, number>;
     bossesForCantor: number;
-    /** Realm Crystals back for a Vault Guardian already owned. */
-    vaultDuplicateCrystals: number;
+    /** Vault Sigils back for a Vault Guardian already owned. */
+    vaultDuplicateSigils: number;
     /** Realm Crystals back for each Vault gear look owned before Vault drops became Guardians. */
     retiredLookCrystals: number;
   };
@@ -414,7 +414,7 @@ export const BALANCE: BalanceConfig = {
     },
     rebirthUnlocks: { 'ancient-champion': 1, 'tidecaller-lancer': 3 },
     bossesForCantor: 250,
-    vaultDuplicateCrystals: 15,
+    vaultDuplicateSigils: 15,
     retiredLookCrystals: 36,
   },
   bossTells: {

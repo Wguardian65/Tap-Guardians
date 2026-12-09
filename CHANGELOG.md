@@ -2,6 +2,20 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.65.0] — 2026-12-09 — Vault Sigils
+
+### Changed
+
+- **The Relic Vault has its own currency: Vault Sigils.** Packs cost 45, 120 and 180 sigils instead of
+  Realm Crystals, and a Vault Guardian already owned pays back 15 sigils. **Nothing in the game awards
+  sigils yet**: they are meant to come from real-money purchases later, which are not built. Until then
+  the Vault can be browsed but not spun, and says so. Realm Crystals keep every other use.
+- The Vault header and the Shop's Vault card show sigils (in gold, so they never read as crystals).
+
+### Save format
+
+- **Version 22** adds the sigil balance; every existing save starts with none.
+
 ## [0.64.0] — 2026-12-09 — Playable Guardians
 
 ### Changed
