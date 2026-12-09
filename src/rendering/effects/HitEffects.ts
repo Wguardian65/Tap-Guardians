@@ -109,6 +109,14 @@ export class HitEffects {
     if (crit) this.ring(x, y, 0xffd27a, 0.15, 1.1, 0.3);
   }
 
+  /** A critical hit: a white-gold flash with a red-gold double ring and a spray of extra sparks. */
+  critBurst(x: number, y: number): void {
+    this.ring(x, y, 0xfff2c4, 0.1, 0.8, 0.18);
+    this.ring(x, y, 0xff6a2a, 0.2, 1.6, 0.36);
+    this.sparks.particleTint = 0xfff0b0;
+    this.sparks.explode(10, x, y);
+  }
+
   ring(x: number, y: number, tint: number, from: number, to: number, seconds: number): void {
     const r = this.take(this.rings);
     r.active = true;

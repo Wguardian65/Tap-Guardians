@@ -2,6 +2,7 @@ import { BALANCE } from '../config/balance';
 import { ABILITIES } from '../content/abilities';
 import { abilityStatsAt } from '../systems/abilities';
 import { COMPANIONS } from '../content/companions';
+import { canRecruit, companionRecruitCost } from '../systems/companions';
 import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
 import { Decimal } from '../core/bignum';
 import { formatDuration, formatNumber, formatPercent, type Notation } from '../core/format';
@@ -131,6 +132,8 @@ export class GameUI implements UiBridge {
   /** Guardians owned at the last check, to announce new ones. Null until the first check. */
   private ownedGuardians: Set<string> | null = null;
   private guardianCheckAt = 0;
+  /** When Level up became affordable (0 when it is not), for the nudge. */
+  private levelUpReadySince = 0;
   private pathsScreen: ScreenOverlay;
   private journalScreen: ScreenOverlay;
   private arcadeScreen: ScreenOverlay;
@@ -460,6 +463,8 @@ export class GameUI implements UiBridge {
     this.buildChestDialog();
     this.tutorial = new Tutorial({
       levelUp: () => r.buyLevels.closest<HTMLElement>('button') ?? r.buyLevels,
+      portrait: () => r.changeHero,
+      menu: () => r.hubBtn,
       companionsTab: () => r.nav.querySelector<HTMLElement>('button[data-tab="companions"]'),
       fold: () => r.hudFold,
     });
@@ -922,6 +927,9 @@ export class GameUI implements UiBridge {
       c.audio.play('ui');
     });
     r.buyBtn.addEventListener('click', () => {
+      // Using it is the point of the nudge: start the wait over.
+      this.levelUpReadySince = performance.now();
+      r.buyBtn.classList.remove('buy-btn--nudge');
       if (!c.buyGuardian()) r.buyBtn.classList.add('shake');
       window.setTimeout(() => r.buyBtn.classList.remove('shake'), 300);
     });
@@ -1370,6 +1378,7 @@ export class GameUI implements UiBridge {
     if (t - this.journalNavAt >= 500) {
       this.journalNavAt = t;
       this.refreshJournalNav();
+      this.refreshNavHints(t);
     }
   }
 
@@ -1437,6 +1446,36 @@ export class GameUI implements UiBridge {
     setText(this.hubSubs.daily, this.dailyDialog.headline());
     setText(this.hubSubs.ranks, this.leaderboardPanel.headline());
     setText(this.hubSubs.guilds, this.guildPanel.headline());
+  }
+
+  /**
+   * Red dots on the tabs that have something worth doing right now: a companion to recruit, an ability to learn, a
+   * chest to open. The Level up button also starts to pulse when the player could afford it for a few seconds but
+   * has not used it, so a new player is never left wondering what to do next.
+   */
+  private refreshNavHints(now: number): void {
+    const c = this.controller;
+    const s = c.sim.state;
+    const nav = (id: string) => this.refs.nav.querySelector<HTMLButtonElement>(`button[data-tab="${id}"]`);
+    const recruit = COMPANIONS.some((def) => !(def.id in s.companions) && canRecruit(def, s.companions) && s.gold.gte(companionRecruitCost(def, c.sim.cfg)));
+    const learn = ABILITIES.some((def) => {
+      const q = c.sim.quoteAbility(def.id);
+      return !!q && q.level === 0 && q.unlocked && q.affordable;
+    });
+    const room = s.inventory.length < c.sim.cfg.equipment.inventoryCap;
+    const chest = room && CHEST_TIERS.some((tier, i) => (s.keys[i] ?? 0) >= tier.keysRequired);
+    const set = (id: string, on: boolean) => {
+      const btn = nav(id);
+      if (btn) setClass(btn, 'nav-btn--ready', on && this.activeTab !== id);
+    };
+    set('companions', recruit);
+    set('guardian', learn);
+    set('equipment', chest);
+
+    const affordable = c.sim.quoteGuardian(c.buyMode).affordable;
+    if (!affordable) this.levelUpReadySince = 0;
+    else if (this.levelUpReadySince === 0) this.levelUpReadySince = now;
+    setClass(this.refs.buyBtn, 'buy-btn--nudge', affordable && now - this.levelUpReadySince > 4000);
   }
 
   /** The Skills tab appears once the Rebirth stage has been reached (or a Rebirth has already happened), so its Guardian can be fought with the goal in view. */

@@ -4,7 +4,9 @@ const DONE_KEY = 'tap-guardians.tutorial-done';
 
 export interface TutorialTargets {
   levelUp: () => El | null;
+  portrait: () => El | null;
   companionsTab: () => El | null;
+  menu: () => El | null;
   fold: () => El | null;
 }
 
@@ -28,9 +30,19 @@ const STEPS: Step[] = [
     target: 'levelUp',
   },
   {
+    title: 'Your Guardian',
+    body: 'Tap the portrait for gear and to switch Guardians. Gear adds power; more Guardians join as you play. Learn abilities further down this tab as you level up.',
+    target: 'portrait',
+  },
+  {
     title: 'Hire companions',
     body: 'Companions fight beside you on their own, and keep earning while you are away.',
     target: 'companionsTab',
+  },
+  {
+    title: 'The menu',
+    body: 'Your daily reward, quests, the Arcade and the Shop live here. The Relic Vault, home of rare Guardians, is in the Shop. A red dot means something is waiting.',
+    target: 'menu',
   },
   {
     title: 'See the whole battle',
@@ -57,7 +69,7 @@ function writeDone(done: boolean): void {
 }
 
 /**
- * A four-step coach card for a brand-new player. It never blocks the battlefield: taps pass through the card to the
+ * A six-step coach card for a brand-new player. It never blocks the battlefield: taps pass through the card to the
  * monster, so the player keeps fighting while it is open. Finishing or skipping it is remembered on this device.
  */
 export class Tutorial {

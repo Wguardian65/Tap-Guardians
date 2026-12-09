@@ -2,6 +2,21 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.68.0] — 2026-12-09 — Punchier battles and friendlier guidance
+
+### Changed
+
+- **Battles hit harder**: a split-second hit-stop on critical hits and a white-gold flash with a red-gold
+  double ring and extra sparks; a boss falls in a beat of slow motion; damage numbers pop past full size
+  and settle with a bounce, with critical numbers in a gold-to-orange fill; the health bar's pale trail
+  lingers a moment longer so each hit's chunk is easy to see. All of it respects *Reduce effects*.
+- **Red dots mean "something is waiting"**, in one style everywhere: on Companions when a new companion
+  can be recruited, on Guardian when an ability can be learned, on Equipment when a chest can be opened,
+  plus the existing ones on Skills, the menu, the Journal and the Daily reward.
+- **Level up glows** when it has been affordable for a few seconds and not used.
+- **The tutorial has six steps**, adding the Guardian (portrait, gear, switching, abilities) and the menu
+  (daily reward, quests, Arcade, Shop and the Relic Vault).
+
 ## [0.67.0] — 2026-12-09 — A cleaner, friendlier look
 
 ### Changed

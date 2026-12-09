@@ -92,6 +92,9 @@ export class BattleScene extends Phaser.Scene {
   private controller!: GameController;
   private ui!: UiBridge;
   private renderScale = 1;
+  /** Seconds of hit-stop left, and how fast the figures move meanwhile. */
+  private hitStop = 0;
+  private hitStopScale = 1;
   private battlefield!: Battlefield;
   private guardian!: GuardianActor;
   private monster: MonsterActor | null = null;
@@ -1013,6 +1016,8 @@ export class BattleScene extends Phaser.Scene {
     if (crit) {
       this.controller.audio.play('crit');
       this.shake(110, 0.0045);
+      this.freeze(0.055, 0.08);
+      if (!this.controller.settings.reducedEffects) this.fx.critBurst(p.x, p.y);
     } else if (now - this.lastHitSoundAt > 80) {
       this.lastHitSoundAt = now;
       this.controller.audio.play('hit');
@@ -1033,6 +1038,8 @@ export class BattleScene extends Phaser.Scene {
       this.retire(actor);
     });
     if (monster.isBoss) {
+      // The boss falls in slow motion for a beat, with a white-gold flash.
+      this.freeze(0.35, 0.25);
       this.shake(380, 0.012);
       this.controller.audio.setBossMode(false);
       this.controller.audio.play('stageClear');
@@ -1343,7 +1350,12 @@ export class BattleScene extends Phaser.Scene {
   }
 
   update(time: number, delta: number): void {
-    const dt = Math.min(0.1, delta / 1000);
+    const real = Math.min(0.1, delta / 1000);
+    // Hit-stop: for a moment after a big hit the figures and effects all but freeze, which sells the blow.
+    // The simulation and tap handling keep running at full speed.
+    const slow = this.hitStop > 0 ? this.hitStopScale : 1;
+    this.hitStop = Math.max(0, this.hitStop - real);
+    const dt = real * slow;
     // Every stage runs on its own so a fault in one effect can never stop the simulation, the next
     // frame, or tap handling. An uncaught error here would end Phaser's frame loop for good.
     this.guarded('simulation', () => this.controller.update(delta / 1000));
@@ -1373,6 +1385,14 @@ export class BattleScene extends Phaser.Scene {
     this.tapClock += dt;
     this.guarded('taps', () => this.flushBufferedTaps());
     this.guarded('pointers', () => this.pointerWatchdog.update(time));
+  }
+
+  /** Slows the battle's figures and effects to `scale` for `seconds` (real time). A stronger freeze wins. */
+  private freeze(seconds: number, scale: number): void {
+    if (this.controller.settings.reducedEffects) return;
+    if (this.hitStop > 0 && this.hitStopScale <= scale && this.hitStop >= seconds) return;
+    this.hitStop = seconds;
+    this.hitStopScale = scale;
   }
 
   private guarded(stage: string, fn: () => void): void {

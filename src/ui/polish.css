@@ -590,3 +590,46 @@
   font-family: var(--font-num);
   color: var(--trim-hi);
 }
+
+/* ---------------------------------------------------------------- Hints: one red dot style for "something is waiting" */
+
+.nav-btn--ready::before,
+.hub-ready::after,
+.equip-tab--ready::after {
+  background: radial-gradient(circle at 35% 30%, #ff9a9a, #ff3048 60%, #b0102a);
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 0 8px rgba(255, 60, 80, 0.9);
+}
+
+.hub-tile.hub-ready .hub-sub {
+  color: #ffb3bc;
+}
+
+/* Level up has been affordable for a while: it breathes gold until used. */
+.buy-btn--nudge {
+  animation: nudge 1.4s ease-in-out infinite;
+}
+
+/* Light only, never size or position: a button that moves would be hard to tap (and to test). */
+@keyframes nudge {
+  0%,
+  100% {
+    filter: none;
+  }
+  50% {
+    filter: brightness(1.2) drop-shadow(0 0 10px rgba(255, 210, 110, 0.95));
+  }
+}
+
+/* The health bar's pale trail lingers a moment longer, so each hit's chunk is easy to see. */
+.hp-trail {
+  background: linear-gradient(180deg, #fff6d8, #ffc46b);
+  transition: transform 0.6s cubic-bezier(0.3, 0, 0.2, 1) 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buy-btn--nudge {
+    animation: none;
+  }
+}

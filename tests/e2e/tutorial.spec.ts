@@ -3,7 +3,7 @@ import { monsterPoint, openGame, tapAt } from './helpers';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test('a new player gets the four-step tutorial, can keep tapping through it, and only sees it once', async ({ page }) => {
+test('a new player gets the six-step tutorial, can keep tapping through it, and only sees it once', async ({ page }) => {
   await openGame(page);
   const card = page.getByTestId('tutorial');
   await expect(card).toBeVisible();
@@ -18,7 +18,11 @@ test('a new player gets the four-step tutorial, can keep tapping through it, and
   await expect(page.locator('.tut-target')).toHaveCount(1);
 
   await page.getByTestId('tutorial-next').click();
+  await expect(card).toContainText('Your Guardian');
+  await page.getByTestId('tutorial-next').click();
   await expect(card).toContainText('Hire companions');
+  await page.getByTestId('tutorial-next').click();
+  await expect(card).toContainText('The menu');
   await page.getByTestId('tutorial-next').click();
   await expect(card).toContainText('See the whole battle');
   await page.getByTestId('tutorial-next').click();
