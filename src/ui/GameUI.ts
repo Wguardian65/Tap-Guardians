@@ -304,6 +304,18 @@ export class GameUI implements UiBridge {
     el.classList.add('pulse');
   }
 
+  /** Pops a currency pill when its amount rises, so gains are noticed. */
+  private bumpOnGain(value: El, amount: number): void {
+    const before = Number(value.dataset.amount ?? NaN);
+    value.dataset.amount = String(amount);
+    if (!(amount > before)) return;
+    const pill = value.closest<HTMLElement>('.pill');
+    if (!pill) return;
+    pill.classList.remove('pill--bump');
+    void pill.offsetWidth;
+    pill.classList.add('pill--bump');
+  }
+
   /** A short message over the battlefield. `ms` keeps it up longer, for news the player must not miss. */
   toast(message: string, tone: 'info' | 'warn' | 'good' = 'info', ms = TOAST_VISIBLE_MS): void {
     const list = this.refs.toasts;
@@ -1463,8 +1475,11 @@ export class GameUI implements UiBridge {
     setText(r.statCrit, `${formatPercent(gs.critChance, 0)} · x${gs.critMultiplier.toFixed(1)}`);
     const companionDps = Object.keys(s.companions).reduce((sum, id) => sum.add(this.controller.sim.companionDps(id)), new Decimal(0));
     setText(r.statDps, companionDps.gt(0) ? this.fmt(companionDps) : 'None yet');
+    this.bumpOnGain(r.crystals, s.realmCrystals.toNumber());
     setText(r.crystals, this.fmt(s.realmCrystals));
-    setText(r.keys, String(s.keys.reduce((a, b) => a + b, 0)));
+    const keys = s.keys.reduce((a, b) => a + b, 0);
+    this.bumpOnGain(r.keys, keys);
+    setText(r.keys, String(keys));
     setClass(r.trialPill, 'hidden', !tower);
     if (tower) setText(r.trialPill, `${getTowerModeDef(tower.mode)?.name ?? 'Tower'} · floor ${tower.floor} of ${TOWER_FLOORS}`);
 
@@ -1573,6 +1588,7 @@ export class GameUI implements UiBridge {
     const quote = c.sim.quoteGuardian(c.buyMode);
     const hero = getCharacter(c.character) ?? getCharacter(DEFAULT_CHARACTER)!;
     setText(r.gName, hero.name);
+    r.guardianPanel.style.setProperty('--accent', `#${hero.accent.toString(16).padStart(6, '0')}`);
     const loadout = loadoutForGuardian(hero);
     const portraitKey = `${hero.id}|${s.cosmetics.profileBorder ?? ''}`;
     if (force || this.portraitKey !== portraitKey) {

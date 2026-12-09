@@ -258,7 +258,7 @@ export class JournalPanel {
   ): void {
     const done = v.progress >= v.target;
     setText(refs.progress, `${Math.min(v.progress, v.target).toLocaleString('en-US')} / ${v.target.toLocaleString('en-US')}`);
-    setText(refs.reward, `${v.reward} crystals`);
+    setText(refs.reward, `${v.reward} crystal${v.reward === 1 ? '' : 's'}`);
     refs.fill.style.width = `${Math.min(100, (v.progress / v.target) * 100)}%`;
     setClass(refs.root, 'task-card--done', done);
     setClass(refs.root, 'task-card--claimed', v.claimed);

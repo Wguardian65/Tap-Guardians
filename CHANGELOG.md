@@ -2,6 +2,28 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.67.0] — 2026-12-09 — A cleaner, friendlier look
+
+### Changed
+
+- **Look and feel** (`src/ui/polish.css`, loaded last): the bottom panel and dialogs get a painted frame
+  with a gold trim and a gem at its centre; one gold style for main actions and one dark style for the
+  rest, all with depth and a press-down; a bigger, glowing tab bar; stat chips with gold icons and
+  numbers in the game's number font; headings with a gold rule; currency pills that pop when they rise
+  and a ring of light round the stage badge.
+- **Guardian panel**: the portrait card glows in the chosen Guardian's colour, with the name tinted to
+  match, a level chip and a larger level-up button.
+- **Abilities** are a grid of round icons with a gold level ring. Tap one for its details (effect, next
+  level, mana, cooldown, duration); each has its Learn or Upgrade button with the price. The long
+  explanation sits behind an ⓘ button.
+- **Popups** sit in a slim stack at the very top of the battlefield, slide in and fade out, and the tap
+  hint steps aside while one shows, instead of piling up over the monster.
+
+### Fixed
+
+- The gold coin spilled over the level-up price (image icons now fill their box).
+- The Journal said "1 crystals".
+
 ## [0.66.1] — 2026-12-09 — Cleaner battlefield; fixes for typing on phones, Guardian size and portraits
 
 ### Changed

@@ -1,0 +1,592 @@
+/* Visual polish, layered last: painted frames with gold trim, buttons with depth, a glowing tab bar, clearer stat
+   chips and currency pills, the redesigned Guardian panel and the round ability grid. It restyles the structure the
+   other sheets build and never changes what can be tapped. Only transforms and opacity animate. */
+
+:root {
+  --trim: #c9932e;
+  --trim-hi: #ffe39a;
+  --trim-line: linear-gradient(90deg, transparent, #7a4a08 8%, #e9b44c 30%, #ffe9a6 50%, #e9b44c 70%, #7a4a08 92%, transparent);
+  --panel-bg:
+    radial-gradient(120% 60% at 50% 0%, rgba(125, 85, 199, 0.16), transparent 60%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #21143a 0%, #150c27 48%, #0b0615 100%);
+  --card-bg: linear-gradient(180deg, rgba(48, 30, 74, 0.86), rgba(26, 16, 42, 0.9));
+  --card-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(201, 147, 46, 0.22), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --btn-gold: linear-gradient(180deg, #ffe7a0 0%, #f6c24a 38%, #d8901a 100%);
+  --btn-gold-edge: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(255, 240, 190, 0.55), 0 3px 0 #6a3d05, 0 4px 10px rgba(0, 0, 0, 0.45);
+  --btn-dark: linear-gradient(180deg, #3b2c55 0%, #261a3a 100%);
+  --btn-dark-edge: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 3px 0 #0c0715, 0 4px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Icons drawn from images fill their box (the gold coin used to spill over the level-up price). */
+.icon > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ---------------------------------------------------------------- Popups: a slim stack at the very top of the battlefield */
+
+.toasts {
+  top: calc(var(--battle-top, 9em) + 0.2em);
+  max-width: 92%;
+  gap: 0.22em;
+}
+
+.toast {
+  padding: 0.28em 0.85em 0.3em;
+  font-size: 0.68em;
+  background: linear-gradient(180deg, rgba(28, 18, 44, 0.92), rgba(10, 6, 18, 0.92));
+  animation: toast-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.toast--out {
+  opacity: 0;
+  transform: translateY(-0.5em);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6em) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Top bar */
+
+.pill {
+  box-shadow:
+    var(--rim),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(201, 147, 46, 0.35),
+    0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.pill--bump {
+  animation: pill-bump 0.45s ease-out;
+}
+
+@keyframes pill-bump {
+  35% {
+    transform: scale(1.12);
+    filter: brightness(1.35);
+  }
+}
+
+.stage-badge::after {
+  /* A thin outer ring of light around the gold rim. */
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 227, 154, 0.35);
+  box-shadow: 0 0 10px rgba(242, 182, 50, 0.25);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- Bottom frame */
+
+.hud-bottom {
+  background: var(--panel-bg);
+}
+
+.hud-bottom::before {
+  height: 3px;
+  background: var(--trim-line);
+  box-shadow: 0 0 8px rgba(242, 182, 50, 0.45);
+}
+
+.hud-bottom::after {
+  /* A small gold gem at the centre of the trim. */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  width: 9px;
+  height: 9px;
+  transform: translateX(-50%) rotate(45deg);
+  background: linear-gradient(135deg, #fff2c4, #e9b44c 55%, #8a5a12);
+  box-shadow: 0 0 6px rgba(242, 182, 50, 0.7);
+  pointer-events: none;
+}
+
+.hud-bottom--hidden::after {
+  display: none;
+}
+
+/* Stat chips: icon, label, then the number in the game's number font. */
+.stat {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 0 0 1px rgba(201, 147, 46, 0.25);
+}
+
+.stat .icon {
+  color: var(--trim-hi);
+  filter: drop-shadow(0 0 3px rgba(242, 182, 50, 0.5));
+}
+
+.stat span {
+  color: #cbbde3;
+}
+
+.stat b {
+  font-family: var(--font-num);
+  font-weight: 400;
+  font-size: 1.15em;
+  color: var(--trim-hi);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.panel-title,
+.sub-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  color: var(--trim-hi);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.sub-head::after,
+.panel-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(201, 147, 46, 0.6), transparent);
+}
+
+/* ---------------------------------------------------------------- Tab bar */
+
+.bottom-nav {
+  background:
+    linear-gradient(180deg, rgba(242, 182, 50, 0.06), transparent 40%),
+    linear-gradient(180deg, #120a1f, #06030b);
+  border-top: 1px solid rgba(242, 182, 50, 0.3);
+}
+
+.nav-icon {
+  width: 1.7em;
+  height: 1.7em;
+  transition: transform 0.2s ease;
+}
+
+.nav-label {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.nav-btn--active {
+  background:
+    radial-gradient(60% 90% at 50% 0%, rgba(242, 182, 50, 0.38), rgba(242, 182, 50, 0) 75%),
+    radial-gradient(40% 50% at 50% 35%, rgba(255, 227, 154, 0.12), transparent 70%);
+}
+
+.nav-btn--active .nav-icon {
+  transform: translateY(-1px) scale(1.08);
+  filter: drop-shadow(0 0 6px rgba(255, 210, 110, 0.95)) drop-shadow(0 0 12px rgba(242, 182, 50, 0.55));
+}
+
+.nav-btn--active::after {
+  left: 28%;
+  right: 28%;
+  border-radius: 0 0 3px 3px;
+  background: var(--trim-line);
+  box-shadow: 0 0 8px rgba(242, 182, 50, 0.8);
+}
+
+/* ---------------------------------------------------------------- Buttons: one gold style for the main action, one dark style for the rest */
+
+.buy-btn,
+.companion-action,
+.mini-btn,
+.text-btn {
+  transition:
+    transform 0.08s ease,
+    filter 0.15s ease,
+    box-shadow 0.08s ease;
+}
+
+.buy-btn {
+  border: 0;
+  border-radius: 0.8em;
+  background: var(--btn-dark);
+  box-shadow: var(--btn-dark-edge);
+}
+
+.buy-btn--ready,
+.companion-action:not(:disabled),
+.mini-btn--primary:not(:disabled) {
+  border: 0;
+  background: var(--btn-gold);
+  color: #2a1600;
+  box-shadow: var(--btn-gold-edge);
+  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.6);
+}
+
+.buy-btn--ready {
+  box-shadow:
+    var(--btn-gold-edge),
+    0 0 16px rgba(242, 182, 50, 0.4);
+}
+
+.companion-action:disabled {
+  border: 0;
+  background: var(--btn-dark);
+  box-shadow: var(--btn-dark-edge);
+}
+
+.mini-btn,
+.text-btn {
+  border: 0;
+  background: var(--btn-dark);
+  box-shadow: var(--btn-dark-edge);
+}
+
+.text-btn--danger {
+  background: linear-gradient(180deg, #5a1d2a, #3a1019);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 90, 95, 0.45),
+    0 3px 0 #1a0508;
+}
+
+.buy-btn:not(:disabled):active,
+.companion-action:not(:disabled):active,
+.mini-btn:not(:disabled):active,
+.text-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+  filter: brightness(0.95);
+}
+
+.segmented {
+  background: rgba(6, 3, 12, 0.6);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.segmented button[aria-checked='true'] {
+  background: linear-gradient(180deg, #8a62d6, #5b3a9e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------------------------------------------------------------- Cards, dialogs and pages */
+
+.companion-card,
+.ability-detail,
+.chest-card,
+.task-card {
+  background: var(--card-bg);
+  border-color: transparent;
+  box-shadow: var(--card-edge);
+}
+
+.dialog {
+  background: var(--panel-bg);
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 147, 46, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+.dialog-head {
+  position: relative;
+}
+
+.dialog-head::after,
+.screen-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--trim-line);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.screen-head {
+  position: relative;
+}
+
+.dialog-head h2,
+.screen-title {
+  color: var(--trim-hi);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 0 12px rgba(242, 182, 50, 0.25);
+}
+
+/* ---------------------------------------------------------------- Guardian panel: portrait card in the Guardian's colour */
+
+.guardian-panel {
+  --accent: #ffc65a;
+}
+
+.guardian-panel .g-row {
+  align-items: center;
+  padding: 0.35em;
+  border-radius: 0.9em;
+  background:
+    radial-gradient(80% 140% at 0% 50%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
+    var(--card-bg);
+  box-shadow: var(--card-edge);
+}
+
+.guardian-panel .portrait-frame {
+  width: 4.4em;
+  height: 4.4em;
+  border-radius: 0.85em;
+  box-shadow:
+    var(--rim),
+    inset 0 0 0 2px var(--accent),
+    0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.guardian-panel .g-hero-name {
+  color: color-mix(in srgb, var(--accent) 55%, white);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7);
+}
+
+.guardian-panel .g-level {
+  display: inline-block;
+  margin-left: 0.25em;
+  padding: 0.05em 0.45em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 22%, rgba(0, 0, 0, 0.4));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
+  font-family: var(--font-num);
+  font-size: 0.72em;
+  color: #fff;
+  vertical-align: middle;
+}
+
+.guardian-panel .buy-btn {
+  min-width: 9em;
+  padding: 0.5em 0.8em 0.45em;
+}
+
+.guardian-panel .buy-levels {
+  font-size: 1.05em;
+  letter-spacing: 0.02em;
+}
+
+.buy-cost-row .icon--xs {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+/* ---------------------------------------------------------------- Abilities: round icons with a level ring */
+
+.ability-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+
+.ability-head .sub-head {
+  flex: 1;
+}
+
+.ability-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  font-size: 0.74em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.info-btn {
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--btn-dark);
+  box-shadow: var(--btn-dark-edge);
+  color: var(--trim-hi);
+  font: italic 700 0.9em/1 Georgia, serif;
+  cursor: pointer;
+}
+
+.ability-help {
+  margin: 0;
+  padding: 0.5em 0.65em;
+  border-radius: 0.6em;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.74em;
+  line-height: 1.4;
+  color: #d8cdea;
+}
+
+.ability-help[hidden] {
+  display: none;
+}
+
+.ability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45em;
+}
+
+.ability-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.18em;
+  padding: 0.55em 0.3em 0.5em;
+  border-radius: 0.8em;
+  border: 0;
+  background: var(--card-bg);
+  box-shadow: var(--card-edge);
+  text-align: center;
+}
+
+.ability-tile--selected {
+  box-shadow:
+    var(--card-edge),
+    inset 0 0 0 1.5px var(--trim-hi),
+    0 0 12px rgba(242, 182, 50, 0.3);
+}
+
+.ability-tile-pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.3em;
+  height: 3.3em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.ability-tile-ring {
+  /* The level ring: gold fills clockwise as the ability levels up. */
+  --fill: 0deg;
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--trim-hi) 0 var(--fill), rgba(255, 255, 255, 0.12) var(--fill) 360deg);
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%);
+  mask: radial-gradient(circle, transparent 62%, #000 64%);
+}
+
+.ability-tile .ability-card-badge {
+  width: 2.6em;
+  height: 2.6em;
+  align-self: center;
+}
+
+.ability-tile-name {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 0.7em;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.ability-tile .ability-card-level {
+  font-size: 0.66em;
+}
+
+.ability-tile .ability-lock {
+  margin: 0;
+  font-size: 0.6em;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.ability-tile .ability-lock:empty {
+  display: none;
+}
+
+.ability-tile-action {
+  margin-top: 0.15em;
+  justify-content: center;
+  gap: 0.35em;
+  min-width: 82%;
+  padding: 0.32em 0.5em;
+  font-size: 0.66em;
+}
+
+.ability-tile-action [hidden] {
+  display: none;
+}
+
+.ability-detail {
+  display: grid;
+  gap: 0.4em;
+  padding: 0.6em 0.7em;
+  border-radius: 0.8em;
+}
+
+.ability-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.ability-detail-head h4 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 0.86em;
+  color: var(--trim-hi);
+}
+
+.ability-detail .companion-title {
+  margin: 0.1em 0 0;
+}
+
+.ability-detail dl {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .pill--bump {
+    animation: none;
+  }
+}
+
+/* A popup takes the tap hint's spot; the hint steps aside until it fades. */
+.toasts:not(:empty) ~ .tap-hint {
+  opacity: 0;
+}
+
+.ability-detail dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15em 0.7em;
+  font-size: 0.78em;
+}
+
+.ability-detail dt {
+  color: var(--muted);
+}
+
+.ability-detail dd {
+  display: block;
+  margin: 0;
+  color: var(--text);
+}
+
+.ability-detail .ability-numbers {
+  grid-template-columns: repeat(3, auto auto);
+  justify-content: start;
+}
+
+.ability-detail .ability-numbers dd {
+  margin-right: 0.8em;
+  font-family: var(--font-num);
+  color: var(--trim-hi);
+}
