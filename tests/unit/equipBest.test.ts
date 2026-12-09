@@ -4,7 +4,7 @@ import { createInitialState, type Item } from '../../src/simulation/state';
 import { bestUpgrades, isUpgrade, itemScore } from '../../src/systems/equipment';
 
 function sim(): GameSimulation {
-  return new GameSimulation(createInitialState(1));
+  return new GameSimulation({ state: createInitialState(1) });
 }
 
 describe('opening all chests and equipping upgrades', () => {
