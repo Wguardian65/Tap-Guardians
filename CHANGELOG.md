@@ -27,6 +27,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - **Painted Beastwarden nodes 4–7** (cave den, keystone wolf, antler-eye, sovereign stag skull) and **six skill tree
   backgrounds** (`public/assets/ui/skills/trees/{vanguard,soulbinder,arcanist,beastwarden,nightblade,artificer}.webp`)
   at 768×1152 opaque WebP; manifests rebuilt from non-empty files.
+- **Painted Rift fusion icons (15):** `public/assets/ui/rift/fusions/<id>.webp` for every entry in `FUSIONS`
+  (`src/content/rift.ts`), keyed from `art-src/rift/fusions/` via `scripts/paint_to_webp.py`; manifest lists all
+  fifteen.
 - `GameController.upgradePathNodeMax` buys as many levels of a skill as the points allow. Game rules and saves are
   unchanged.
 
