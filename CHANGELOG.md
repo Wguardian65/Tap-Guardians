@@ -2,6 +2,20 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Painted Rift enemies
+
+### Added
+
+- Ten original HD paintings for Rift stage enemies (`rift-shade`, `void-hound`, `prism-leech`, `frost-echo`,
+  `ember-husk`, `drowned-echo`, `null-stalker`, `shard-mite`, `riven-knight`, `rift-maw`) under
+  `public/assets/monsters/hd/`, with layouts in `layouts.hd.json`. Built via `art-src/hd_monsters/build.py` from
+  gitignored sources in `art-src/hd_monsters/rift-src/`.
+
+### Changed
+
+- `RIFT_ENEMIES` now use their own art ids with no tint (`0xffffff`). Renamed **Hollow Knight** to **Riven Knight**
+  (`riven-knight`) so the name does not collide with another game. Rift Bosses still use stand-in art under a tint.
+
 ## [0.70.2] — 2026-12-10 — Cloud save adopt for pre-gear rows
 
 ### Fixed
@@ -44,8 +58,8 @@ A roguelike mode with its own save. Plan: the "Tap Guardians: Rift Runs plan" do
 - **Rewards.** Essence on every run, win or lose, spent on five permanent Rift upgrades; a few Realm Crystals for the
   main game every 10 stages and for each first boss kill.
 - **Save version 25:** the main save gains the Rift record (`riftProfile`).
-- **Placeholder enemies.** Rift enemies and bosses reuse existing monster art with a violet tint until their own art
-  is made (`RIFT_ENEMIES`, `RIFT_BOSSES` in `src/content/rift.ts`).
+- **Enemies.** Stage enemies use painted HD art (`RIFT_ENEMIES`); bosses still reuse stand-in art with a violet tint
+  (`RIFT_BOSSES` in `src/content/rift.ts`).
 - *Departs from GAME_DESIGN.md*, which has no roguelike mode: added at the owner's request.
 - Tuning: `scripts/balance/riftSweep.ts` (bots at three skill levels, 120 runs). Median stage reached: 41 for weak
   bots, 50 for average ones and 86 for strong ones, who win 45% of runs (a winning run takes about 30–40 minutes).

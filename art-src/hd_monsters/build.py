@@ -27,8 +27,23 @@ MAX_HEIGHT = 480
 ARCHETYPE_OVERRIDE = {
     'gilded-mimic': 'golem', 'crystal-mimic': 'golem', 'rift-walker': 'wraith', 'mana-wraith': 'wraith',
     'time-phantom': 'wraith', 'vault-keeper': 'golem', 'mimic-chest': 'chest', 'nhal-zeroth': 'wraith',
+    'rift-shade': 'wraith', 'void-hound': 'beast', 'prism-leech': 'serpent', 'frost-echo': 'wraith',
+    'ember-husk': 'golem', 'drowned-echo': 'wraith', 'null-stalker': 'beast', 'shard-mite': 'elemental',
+    'riven-knight': 'knight', 'rift-maw': 'beast',
 }
-FALLBACK_REF = {'nhal-zeroth': (300, 430, 40)}
+FALLBACK_REF = {
+    'nhal-zeroth': (300, 430, 40),
+    'rift-shade': (267, 426, 34),
+    'void-hound': (558, 396, 0),
+    'prism-leech': (530, 480, 0),
+    'frost-echo': (296, 461, 36),
+    'ember-husk': (350, 448, 0),
+    'drowned-echo': (276, 466, 34),
+    'null-stalker': (503, 356, 0),
+    'shard-mite': (342, 464, 40),
+    'riven-knight': (312, 384, 0),
+    'rift-maw': (399, 414, 0),
+}
 GLOW = {'elemental', 'wraith'} | {
     'crystal-golem', 'lava-golem', 'crystal-mimic', 'gilded-golem', 'shard-colossus', 'spire-golem', 'sandstone-sentinel',
 }

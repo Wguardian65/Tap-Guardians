@@ -69,6 +69,16 @@ MANIFEST = {
  'time-phantom': ('3:4', G, 'Time Phantom: a ghostly grey-blue cloaked figure with a broken ornate clock face for a head, golden clock hands and floating gears around it, trails of golden sand, glowing amber light'),
  'vault-keeper': ('3:4', G, 'Vault Keeper: a bulky bronze and brown armoured vault guardian with a heavy iron key ring and a glowing crystal-filled satchel, gold trim, a big helm with a glowing slit visor, glowing amber light'),
  'mimic-chest': ('4:3', G, 'Mimic Chest: a wooden treasure chest with iron bands and golden trim that is alive, lid open wide showing rows of sharp teeth and a long red tongue, gold coins and jewels spilling out, little stubby clawed legs, glowing white eyes, side view'),
+ 'rift-shade': ('3:4', G, 'Rift Shade: a hooded wraith of violet smoke with a cracked porcelain mask, glowing magenta eyes, shards of rift-glass floating inside its body'),
+ 'void-hound': ('4:3', G, 'Void Hound: a lean hound made of black void, its hide speckled with stars and split by glowing violet cracks, a spectral smoky mane, glowing pink eyes, snarling'),
+ 'prism-leech': ('4:3', M, 'Prism Leech: a fat segmented leech of translucent prismatic crystal with a round ring of fangs for a mouth, rainbow glints and violet light inside'),
+ 'frost-echo': ('3:4', G, 'Frost Echo: a translucent icy afterimage of a warrior, pale blue and lilac, with two faint offset copies of its own outline flickering beside it'),
+ 'ember-husk': ('3:4', G, 'Ember Husk: an empty husk of cooled ash armour with a violet-pink ember burning where the heart should be, cracks glowing, smoke rising'),
+ 'drowned-echo': ('3:4', G, 'Drowned Echo: the dripping ghost of a sailor wrapped in kelp and chains, teal and violet glow, hollow eyes, water trailing into mist'),
+ 'null-stalker': ('4:3', G, 'Null Stalker: a long-limbed void stalker with blade forearms like a mantis, a blank white featureless face, a black body edged in cyan light'),
+ 'shard-mite': ('1:1', G, 'Shard Mite: a small floating cluster of jagged violet rift-glass with a single glowing eye and tiny crystal legs'),
+ 'riven-knight': ('3:4', G, 'Riven Knight: a knight in cracked dark-violet plate split open by glowing rift fissures, a broken greatsword, an empty helm with magenta light inside'),
+ 'rift-maw': ('4:3', G, 'Rift Maw: a floating maw of needle teeth and writhing tendrils bursting out of a tear in the air, with violet void light behind it'),
 }
 COMMON = ('Single full-body dark-fantasy mobile-game monster illustration. {desc}. '
           'The creature faces and moves toward the LEFT of the image in a menacing combat stance (side or three-quarter view). '

@@ -2,8 +2,7 @@
  * Rift Runs: the roguelike mode. Content only (no rules): its balance, its enemies and bosses, the Boons, the
  * Guardian perks, the doors, the shop and the Essence upgrades. Rules live in src/simulation/RiftSimulation.ts.
  *
- * The Rift's enemies are placeholders drawn with existing monster art under a Rift tint; swap `art` and `tint` for
- * real Rift art later without touching any rule.
+ * Rift enemies use their own HD art ids (`art`); bosses still borrow stand-in art under a tint until painted.
  */
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import type { StatKey } from './stats';
@@ -81,24 +80,24 @@ export function riftConfig(base: BalanceConfig = BALANCE): BalanceConfig {
 export interface RiftEnemyDef {
   id: string;
   name: string;
-  /** Monster whose art stands in until the Rift has its own. */
+  /** HD monster art id (layouts.hd.json / public/assets/monsters/hd). */
   art: string;
-  /** Tint over the stand-in art. */
+  /** Tint over the sprite; white means no tint. */
   tint: number;
 }
 
-/** Placeholder Rift enemies: borrowed art under a Rift tint, new names. */
+/** Rift stage enemies: painted HD art, no tint. */
 export const RIFT_ENEMIES: RiftEnemyDef[] = [
-  { id: 'rift-shade', name: 'Rift Shade', art: 'forest-wraith', tint: 0xc9a7ff },
-  { id: 'void-hound', name: 'Void Hound', art: 'hollow-wolf', tint: 0xb48cff },
-  { id: 'prism-leech', name: 'Prism Leech', art: 'prism-serpent', tint: 0xd8b4ff },
-  { id: 'frost-echo', name: 'Frost Echo', art: 'frost-wraith', tint: 0xa9c8ff },
-  { id: 'ember-husk', name: 'Ember Husk', art: 'ash-demon', tint: 0xff9bd2 },
-  { id: 'drowned-echo', name: 'Drowned Echo', art: 'deep-wraith', tint: 0x9fe6ff },
-  { id: 'null-stalker', name: 'Null Stalker', art: 'void-stalker', tint: 0xe0c2ff },
-  { id: 'shard-mite', name: 'Shard Mite', art: 'shardling', tint: 0xf0b8ff },
-  { id: 'hollow-knight', name: 'Hollow Knight', art: 'frozen-knight', tint: 0xbfa6ff },
-  { id: 'rift-maw', name: 'Rift Maw', art: 'nightmare-beast', tint: 0xff8fd6 },
+  { id: 'rift-shade', name: 'Rift Shade', art: 'rift-shade', tint: 0xffffff },
+  { id: 'void-hound', name: 'Void Hound', art: 'void-hound', tint: 0xffffff },
+  { id: 'prism-leech', name: 'Prism Leech', art: 'prism-leech', tint: 0xffffff },
+  { id: 'frost-echo', name: 'Frost Echo', art: 'frost-echo', tint: 0xffffff },
+  { id: 'ember-husk', name: 'Ember Husk', art: 'ember-husk', tint: 0xffffff },
+  { id: 'drowned-echo', name: 'Drowned Echo', art: 'drowned-echo', tint: 0xffffff },
+  { id: 'null-stalker', name: 'Null Stalker', art: 'null-stalker', tint: 0xffffff },
+  { id: 'shard-mite', name: 'Shard Mite', art: 'shard-mite', tint: 0xffffff },
+  { id: 'riven-knight', name: 'Riven Knight', art: 'riven-knight', tint: 0xffffff },
+  { id: 'rift-maw', name: 'Rift Maw', art: 'rift-maw', tint: 0xffffff },
 ];
 
 /** Interactive mechanics a Rift Boss can use. */
