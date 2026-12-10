@@ -1,0 +1,56 @@
+REALM = 'ashen-wastes'
+
+PARTS = {
+    'sky': dict(box=(10, 272, 206, 312), key=False, ext=['top', 'bottom']),
+    'volcano': dict(box=(224, 272, 432, 314), clear=[(224, 270, 310, 290), (380, 270, 432, 290)], min_area=150),
+    'ruins_far': dict(box=(445, 268, 648, 316), min_area=100),
+    'lavafalls': dict(box=(10, 341, 190, 389), clear=[(8, 338, 75, 348)], min_area=100),
+    'lava_river': dict(box=(202, 341, 403, 389), clear=[(200, 338, 270, 346)], min_area=200),
+    'plat_big': dict(box=(414, 341, 546, 389), clear=[(535, 372, 548, 389)], min_area=200),
+    'plat_b': dict(box=(557, 334, 646, 364), min_area=100),
+    'plat_c': dict(box=(535, 364, 588, 389), min_area=100),
+    'plat_d': dict(box=(610, 364, 647, 386), min_area=60),
+    'fg_rocks': dict(box=(5, 418, 130, 482), min_area=100, ext=['bottom']),
+    'arch_big': dict(box=(140, 410, 238, 482), clear=[(140, 408, 200, 416), (200, 408, 215, 412)], min_area=100),
+    'arch_small': dict(box=(239, 430, 292, 482), min_area=60),
+    'smoke': dict(box=(298, 414, 372, 476), min_area=100),
+    'embers': dict(box=(383, 421, 423, 474), min_area=1),
+    'haze': dict(box=(447, 421, 494, 474), min_area=100),
+    'banner_a': dict(box=(522, 416, 575, 479), min_area=80),
+    'banner_b': dict(box=(576, 412, 624, 478), min_area=80),
+    'banner_c': dict(box=(619, 408, 649, 479), min_area=80),
+}
+
+LAYERS = [
+    dict(id='sky_up', kind='gradient', y0=-300, y1=130, top='#200a0b', bottom='#3a1515'),
+    dict(id='sky', frame='sky', x=360, y=130, anchor='tc', stretch=(960, 610), motion=dict(type='bob', ax=22, ay=0, period=48)),
+    dict(id='volcano', frame='volcano', x=500, y=692, w=640),
+    dict(id='smoke_v', frame='smoke', x=556, y=606, w=210, alpha=0.95, motion=[dict(type='bob', ax=8, ay=10, period=9)]),
+    dict(id='smoke_v2', frame='smoke', x=592, y=596, w=150, alpha=0.8, flip=True, motion=[dict(type='bob', ax=10, ay=8, period=12, phase=3)]),
+    dict(id='ruins_far', frame='ruins_far', x=360, y=738, w=860, alpha=0.8),
+    dict(id='ground_far', kind='gradient', y0=738, y1=860, top='@ruins_far:bottom', bottom='#3a2020'),
+    dict(id='ground', kind='gradient', y0=860, y1=1300, top='#3a2020', bottom='#0c0707'),
+    dict(id='lavafalls_l', frame='lavafalls', x=290, y=785, w=300),
+    dict(id='lavafalls_r', frame='lavafalls', x=610, y=790, w=250, flip=True),
+    dict(id='arch_big', frame='arch_big', x=150, y=835, w=215),
+    dict(id='river', frame='lava_river', x=400, y=905, w=640),
+    dict(id='plat_c', frame='plat_c', x=500, y=745, w=120, motion=dict(type='bob', ax=0, ay=7, period=5.5, phase=2.5)),
+    dict(id='plat_b', frame='plat_b', x=610, y=815, w=170, motion=dict(type='bob', ax=0, ay=9, period=6.5, phase=1.2)),
+    dict(id='plat_big', frame='plat_big', x=335, y=862, w=260, motion=dict(type='bob', ax=0, ay=11, period=7.5)),
+    dict(id='banner_l', frame='banner_b', x=36, y=915, anchor='bc', w=76, motion=dict(type='sway', deg=2.2, period=6)),
+    dict(id='banner_r', frame='banner_c', x=690, y=700, anchor='tc', w=58, motion=dict(type='sway', deg=2.5, period=7, phase=1.5)),
+    dict(id='river_fg', frame='lava_river', x=380, y=1045, w=700, alpha=0.8, flip=True),
+    dict(id='fg_rocks_l', frame='fg_rocks', x=90, y=1030, w=280),
+    dict(id='fg_rocks_r', frame='fg_rocks', x=640, y=1030, w=270, flip=True),
+    dict(id='embers', kind='tile', frame='embers', x=0, y=330, w=720, h=700, scale=3, blend='add', animOnly=True, motion=dict(type='flow', speed=-16)),
+    dict(id='haze', kind='tile', frame='haze', x=0, y=700, w=720, h=300, scale=3, alpha=0.5, blend='screen', front=True, animOnly=True, motion=dict(type='drift', speed=10)),
+]
+
+PERCHES = [
+    dict(layer=None, x=130, y=935, size=1.0, face=1),
+    dict(layer=None, x=600, y=940, size=1.0, face=-1),
+    dict(layer='plat_big', x=335, y=795, size=0.85, face=1),
+    dict(layer='plat_b', x=610, y=770, size=0.8, face=-1),
+    dict(layer='plat_c', x=500, y=708, size=0.7, face=-1),
+    dict(layer=None, x=82, y=752, size=0.7, face=1),
+]

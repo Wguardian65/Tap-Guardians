@@ -1,0 +1,56 @@
+REALM = 'hollowwood'
+
+PARTS = {
+    'sky': dict(box=(40, 330, 262, 386), key=False, ext=['top', 'bottom']),
+    'distant': dict(box=(284, 326, 526, 391), ext=['bottom']),
+    'ruins': dict(box=(530, 316, 806, 396)),
+    'tree_a': dict(box=(8, 411, 143, 492)),
+    'tree_b': dict(box=(144, 411, 254, 492), clear=[(226, 412, 254, 456)]),
+    'root_big': dict(box=(278, 430, 428, 490), clear=[(360, 436, 430, 464)]),
+    'root_long': dict(box=(443, 464, 548, 493)),
+    'cluster': dict(box=(3, 519, 90, 584)),
+    'rock_a': dict(box=(66, 532, 138, 559)),
+    'rock_b': dict(box=(101, 558, 144, 581)),
+    'stream': dict(box=(556, 432, 815, 491), ext=['bottom']),
+    'mist': dict(box=(433, 518, 568, 582), min_area=200),
+    'glow_spark': dict(box=(600, 517, 632, 552), min_area=8),
+    'glow_floor': dict(box=(586, 554, 642, 587), min_area=60),
+    'glow_beams': dict(box=(655, 520, 706, 587), min_area=20),
+    'vines': dict(box=(278, 518, 385, 586)),
+}
+
+LAYERS = [
+    dict(id='sky_up', kind='gradient', y0=-300, y1=262, top='#1a1238', bottom='#52408f'),
+    dict(id='sky', frame='sky', x=470, y=250, anchor='tc', w=1180, motion=dict(type='bob', ax=26, ay=0, period=48)),
+    dict(id='sky_down', frame='sky@bottom', x=470, y=546, anchor='tc', stretch=(1180, 300), motion=dict(type='bob', ax=26, ay=0, period=48)),
+    dict(id='distant', frame='distant', x=360, y=680, w=920, motion=dict(type='bob', ax=14, ay=0, period=55, phase=3)),
+    dict(id='distant_down', frame='distant@bottom', x=360, y=680, anchor='tc', stretch=(960, 200), motion=dict(type='bob', ax=14, ay=0, period=55, phase=3)),
+    dict(id='ground', kind='gradient', y0=868, y1=1300, top='@distant:bottom', bottom='#1c1430'),
+    dict(id='ruins', frame='ruins', x=380, y=820, w=740),
+    dict(id='mist_back', frame='mist', x=350, y=860, w=760, alpha=0.38, blend='screen', animOnly=True, motion=dict(type='bob', ax=50, ay=0, period=34)),
+    dict(id='tree_a', frame='tree_a', x=95, y=850, w=380),
+    dict(id='vines_l', frame='vines', x=170, y=690, anchor='tc', w=230, motion=dict(type='sway', deg=1.2, period=7)),
+    dict(id='tree_b', frame='tree_b', x=635, y=845, w=260, flip=True),
+    dict(id='stream', frame='stream', x=360, y=1000, w=800),
+    dict(id='glow_floor', frame='glow_floor', x=360, y=940, w=260, alpha=0.7, blend='add', animOnly=True, motion=dict(type='pulse', min=0.3, max=0.8, period=6)),
+    dict(id='root_big', frame='root_big', x=40, y=1010, w=300),
+    dict(id='root_long', frame='root_long', x=600, y=1005, w=330, flip=True),
+    dict(id='cluster', frame='cluster', x=115, y=870, w=200, motion=dict(type='bob', ax=0, ay=8, period=6.5)),
+    dict(id='rock_a', frame='rock_a', x=590, y=810, w=190, flip=True, motion=dict(type='bob', ax=0, ay=10, period=5.5, phase=1.5)),
+    dict(id='rock_high', frame='rock_b', x=505, y=745, w=110, flip=True, motion=dict(type='bob', ax=0, ay=7, period=4.8, phase=4)),
+    dict(id='rock_front_l', frame='rock_a', x=150, y=975, w=180, motion=dict(type='bob', ax=0, ay=5, period=7, phase=3)),
+    dict(id='rock_front_r', frame='rock_b', x=580, y=975, w=140, motion=dict(type='bob', ax=0, ay=6, period=6, phase=2)),
+    dict(id='beams_l', frame='glow_beams', x=115, y=860, w=90, alpha=0.7, blend='add', animOnly=True, motion=dict(type='pulse', min=0.25, max=0.8, period=5, phase=1)),
+    dict(id='beams_r', frame='glow_beams', x=655, y=850, w=80, alpha=0.7, blend='add', animOnly=True, flip=True, motion=dict(type='pulse', min=0.25, max=0.8, period=6.5, phase=3)),
+    dict(id='spark', frame='glow_spark', x=430, y=700, w=90, alpha=0.8, blend='add', animOnly=True, motion=[dict(type='pulse', min=0.2, max=0.9, period=3.5), dict(type='bob', ax=10, ay=14, period=9)]),
+    dict(id='mist_front', frame='mist', x=360, y=990, w=900, alpha=0.5, blend='screen', front=True, animOnly=True, motion=dict(type='bob', ax=70, ay=0, period=30)),
+]
+
+PERCHES = [
+    dict(layer='rock_front_l', x=150, y=928, size=1.0, face=1),
+    dict(layer='rock_front_r', x=580, y=916, size=1.0, face=-1),
+    dict(layer='cluster', x=108, y=748, size=0.75, face=1),
+    dict(layer='rock_a', x=590, y=762, size=0.85, face=-1),
+    dict(layer=None, x=312, y=731, size=0.7, face=1),
+    dict(layer='rock_high', x=505, y=718, size=0.65, face=-1),
+]
