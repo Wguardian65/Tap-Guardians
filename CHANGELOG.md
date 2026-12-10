@@ -2,6 +2,26 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — New Skills screen
+
+- **Rebirth & Skills redone** to match the Equipment, Chests and Rift screens (`src/ui/panels/PathsPanel.ts`,
+  new `src/ui/skills.css` and `src/ui/skillIcons.ts`).
+  - **Rebirth card:** a ring that fills toward the Realm Guardian gate, the points a Rebirth pays now, the restart
+    stage, and what is kept and what resets, above one large Rebirth button.
+  - **Skill points:** the points to spend, the points earned in all, and a "Tree bonuses" list with the total each
+    learned skill gives.
+  - **Path cards:** one card per Guardian Path with its own emblem and colour, skills learned, progress, and a green
+    dot when a skill there can be learned now.
+  - **Drawn skill trees:** the eight skills of a path sit on a tree with lines between them. The lines light up as
+    skills are learned. Each skill is a medallion with its own icon and a ring that fills with its level. Skills
+    that can be learned glow, mastered ones turn gold, and locked ones show the Rebirths they need (for example R4).
+  - **Detail card:** tap a skill to see its tier, its bonus now and at the next level, its cost, and what it still
+    needs. You learn skills from this card: "Level up" buys one level, and the second button buys as many levels as
+    your points allow.
+  - Before the first Rebirth, the tree shows a preview of the six paths and what opens them.
+- `GameController.upgradePathNodeMax` buys as many levels of a skill as the points allow. Game rules and saves are
+  unchanged.
+
 ## Unreleased — Player-ready pass
 
 - **Glyph Warden:** the painting no longer has numbers on its armour (they looked like the real glyphs to tap).

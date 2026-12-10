@@ -13,6 +13,7 @@ import './ui/equipment.css';
 import './ui/chests.css';
 import './ui/gearSystems.css';
 import './ui/rift.css';
+import './ui/skills.css';
 
 import Phaser from 'phaser';
 import { setupCloud } from './cloud/setup';

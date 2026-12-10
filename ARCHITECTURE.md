@@ -250,6 +250,8 @@ Rebirths, tap share of damage, gear, Codex, crystals, Tower). Bundle it with esb
 - Online: `src/cloud/RiftBoards.ts` calls `report_rift`, `rift_board`, `add_rift_stages` and `rift_guild_race` from
   `supabase/migrations/0005_rift.sql`; `GameController.reportRift` posts finished runs. Guild stages are batched in
   local storage and sent every minute.
+- `src/ui/panels/PathsPanel.ts`, `src/ui/skills.css` and `src/ui/skillIcons.ts`: the Rebirth & Skills screen (Rebirth
+  card, path cards, drawn skill trees and the skill detail card). The stat and path glyphs are inline SVG.
 - `src/ui/rift/RiftUI.ts`, `src/ui/rift/BossOverlay.ts` and `src/ui/rift.css`: the Rift button, lobby (Guardians and
   mastery, Essence upgrades, Bestiary and Practice, best runs), run strip, choice dialogs (Boons, shop, doors,
   events, Deep Rift), boss overlays, stamps and summary. `.mode-rift` on the shell hides main-game features during
