@@ -1,8 +1,17 @@
 # Roadmap
 
 Phases follow section 26 of [`GAME_DESIGN.md`](GAME_DESIGN.md). Each phase is built, tested and
-documented before the next one starts. Phases 3 to 6 were built in one session at the owner's
-request; their numbers are untuned and need playtesting on real devices.
+documented before the next one starts. Phases 1 to 6 are done (Phase 2 has a few optional art items left);
+everything since is in "After Phase 6 — owner requests" at the end. The numbers are tuned with bot sweeps
+(`scripts/balance/sim100.ts` for the main game and Towers, `scripts/balance/riftSweep.ts` for the Rift);
+playtesting on real phones is still the final check.
+
+**Where things stand (Dec 2026):** the game is live on Vercel with testers. Supabase runs cloud saves, sign-in,
+the leaderboard, guilds, gift codes, reports and analytics, and the Rift boards. Its database is set up by the SQL
+files in `supabase/migrations/` (0001 to 0006), each run once in the Supabase SQL Editor.
+
+**Open items:** real-money purchases (not approved), a way to earn Vault Sigils, a second seasonal event with
+its own monsters and gear, painted art where procedural fallbacks remain.
 
 ## Phase 1 — Playable Core (done)
 
@@ -102,8 +111,8 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Relic Vault                         | Built, closed | Spins win Vault Guardians (Ascendant–Absolute), looks only, no combat power. Paid in Vault Sigils, which nothing awards yet; the real-money checkout that would sell them is not built |
 | Save format version 5               | Done             | Migration from version 4 adds trial state, trial records, the last trial result and cosmetics |
 | Balance                             | Tuned (sim playtest) | Tower stage curve hardened so stage-30 clears land near floor 30; cosmetic trail costs lowered; achievement/quest crystals bumped. Device playtesting still welcome |
-| Accounts and cloud saves (Supabase) | Not built        | Needs a server and server-side validation before any competitive feature |
-| Guilds and Realm Raids              | Not built        | Need accounts and a server. The tab stays locked and says so |
+| Accounts and cloud saves (Supabase) | Done             | See "Cloud saves and sign-in" below |
+| Guilds                              | Done             | Weekly guild boss and the guild Rift race; Realm Raids as such were not built |
 | Real-money purchases                | Not built        | Disabled until explicitly approved |
 
 ## After Phase 6 — owner requests
@@ -113,14 +122,15 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Worn armor and held weapons | Replaced | Superseded by playable Guardians (0.64.0): gear is stats only. The armor paintings live on as Guardians |
 | Gear Dust, upgrades, loadouts, Codex | Done | Salvage, +10 upgrades, auto-salvage, chest pity, 3 loadouts, set tracker, Codex with milestone chests; see CHANGELOG "Gear systems" |
 | Balance pass            | Done     | 100-game sweep (`scripts/balance/sim100.ts`): taps scale with companions, Rebirth preview, chest reminder, Codex by rarity, endless Mythic Tower; see CHANGELOG |
-| Rift Runs (roguelike)   | Done (3 stages) | Ten Rift Bosses, Deep Rift, 105 Boons and 15 fusions, events, mastery, Practice; Heat, weekly mutator, Daily Rift, challenges, Boon codex, run cards, boards and guild Rift race (run `supabase/migrations/0005_rift.sql`). Placeholder enemy art |
+| Rift Runs (roguelike)   | Done (3 stages) | Opens after the first Rebirth. Ten Rift Bosses, Deep Rift, 105 Boons and 15 fusions, events, mastery, Practice; Heat, weekly mutator, Daily Rift, challenges, Boon codex, run cards, boards and guild Rift race (`supabase/migrations/0005_rift.sql`). Painted enemies, bosses and fight icons |
 | Painted chest art       | Done | Drop `<tier>.webp` and `<tier>-open.webp` in `public/assets/ui/chests/` and list the tier in its `manifest.json` |
 | Gift codes              | Done     | Owner-made codes in Supabase give sigils, crystals or keys once per account; see CHANGELOG 0.66.0 |
 | Playable Guardians      | Done     | 3 starters, 12 earned, 7 Vault; livelier animation; see CHANGELOG 0.64.0. More Guardians: `art-src/guardians/` |
 | Boss tells and parry    | Done     | Stage bosses wind up a parryable blow from stage 5; see CHANGELOG 0.59.0 |
 | Cloud saves and sign-in | Done     | Guest play stays local; email-link or Google sign-in syncs the save through Supabase; see CHANGELOG 0.60.0 |
 | Daily reward and streak | Done     | 7-day streak, one claim per UTC day; see CHANGELOG 0.61.0 |
-| Leaderboard             | Done     | Best stage and Rebirths, public names, needs sign-in to join; scores are client-reported, so not cheat-proof |
+| Leaderboard             | Done     | Best stage and Rebirths, public names, needs sign-in to join |
+| Leaderboard hardening   | Done     | `supabase/migrations/0006_hardening.sql`: the board can't be ahead of the player's cloud save, growth is limited to what play allows, Rift scores need a believable run time, rate limits. Still client-reported, so not fully cheat-proof |
 | Guilds and weekly guild boss | Done | Up to 20 members, open or invite code; see CHANGELOG 0.62.0 |
 | Mythic Tower and weekly race | Done | Opens at Hard floor 50; race prizes paid the following week |
 | Bug reports and play analytics | Done | Read them in Supabase's Table Editor (`reports`, `events`) |

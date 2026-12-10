@@ -2,6 +2,32 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Player-ready pass
+
+- **Glyph Warden:** the painting no longer has numbers on its armour (they looked like the real glyphs to tap).
+  The sockets are now blank and glowing. The script that did it is `art-src/hd_monsters/tools/blank_glyph_warden.py`.
+- **Harder-to-cheat leaderboards:** `supabase/migrations/0006_hardening.sql`, to be run once in Supabase.
+  - **Main board:** it can never be ahead of the player's own cloud save. Best stage and Rebirths can only grow as fast
+    as play allows (+500 stages and +3 Rebirths at once, plus 60 stages and 1 Rebirth per 10 minutes away). Updates
+    come at most every 10 seconds. Values over the limit are held back, never rejected, so no honest save is lost.
+  - **Rift boards:** a report must include the run's length, with at least 4 seconds of play per stage (the fastest bot
+    run averages 7.7). The board must be a real one, and Heat runs 1 to 15. The Deep Rift board needs stage 101 or
+    higher, and the Heat board needs a cleared Rift. Each player can post at most 20 reports an hour. The old report
+    function, which had no run length, is removed.
+  - **Guild Rift race:** at most 900 stages per player per hour.
+  - Existing scores that break the rules are brought back into line.
+  - Tested against a local Postgres with stand-ins for Supabase's sign-in: rules, clamps, rate limits, and running the
+    file twice.
+  - Scores are still reported by the device, so this stops the easy cheats, not all of them.
+- **Full balance check on the current game:**
+  - The main game and Towers sweep (100 games, 10 playstyles) gives the same results as the approved balance pass.
+    Nothing has drifted since.
+  - The Rift sweep (90 runs) gives a median stage of 42 for weak bots, 72 for average and 100 for strong, with wins of
+    23%, 47% and 63% in about 17–20 minutes.
+  - Steeper health ramps, fewer Boon picks and stronger boss guards were each tried. None made the Rift harder for weak
+    play without making it unwinnable for strong play, so the tuning is unchanged.
+- **Roadmap:** brought up to date (accounts, cloud saves, guilds, the Rift and the Supabase setup are all done).
+
 ## Unreleased — Painted Rift enemies
 
 ### Added

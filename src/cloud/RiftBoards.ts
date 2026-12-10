@@ -80,10 +80,17 @@ export class RiftBoards {
     return (text ? JSON.parse(text) : null) as T;
   }
 
-  /** Posts a run to a board ('deep', 'heat', 'daily' or 'ch:<id>'). Silent when not signed in. */
-  async report(board: string, stage: number, heat: number, guardian: string, build: string[]): Promise<void> {
+  /**
+   * Posts a run to a board ('deep', 'heat', 'daily' or 'ch:<id>'), with how long it took: the server only accepts
+   * believable runs (see supabase/migrations/0006_hardening.sql). Silent when not signed in.
+   */
+  async report(board: string, stage: number, heat: number, guardian: string, build: string[], seconds: number): Promise<void> {
     if (!this.signedIn) return;
-    await this.rpc('report_rift', { p_board: board, p_stage: Math.floor(stage), p_heat: Math.floor(heat), p_guardian: guardian, p_build: build.slice(0, 8) }, true);
+    await this.rpc(
+      'report_rift',
+      { p_board: board, p_stage: Math.floor(stage), p_heat: Math.floor(heat), p_guardian: guardian, p_build: build.slice(0, 8), p_seconds: Math.floor(seconds) },
+      true,
+    );
   }
 
   board(board: string, period: string | null = null): Promise<RiftBoard> {
