@@ -2,6 +2,14 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.70.1] — 2026-12-10 — Slimmer publish pack
+
+### Technical
+
+- Keep Guardian/UI source sheets and optional CC0 music recordings out of the tracked tree again so the
+  Grok Build pack stays under 50 MB. Atlases under `public/assets/` still ship; generative music remains
+  the default style.
+
 ## Unreleased — Rift Runs (Stage 1)
 
 A roguelike mode with its own save. Plan: the "Tap Guardians: Rift Runs plan" doc.

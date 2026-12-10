@@ -48,3 +48,12 @@ art-src/gear_art/originals/
 art-src/gear_art/clean/
 art-src/gear_art/guardian-reference-*.png
 art-src/hd_mip/full/
+
+# Guardian / UI source sheets (processed atlases ship under public/assets/)
+art-src/guardians/incoming/*.png
+art-src/guardians/originals/
+art-src/ui/incoming/
+art-src/ui/icon-sheet.jpg
+art-src/hd_attack_sheets/
+# Optional CC0 recordings — generative music is the default; keeps Grok pack under 50 MB
+public/assets/music/*.ogg
