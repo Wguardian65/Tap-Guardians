@@ -92,3 +92,25 @@ WebPs, Cursor-generated then keyed) are used as `background-image` on `.rift-gly
 `.rift-gear`, `.rift-skull`, `.rift-orb`, `.rift-mash` and `.rift-beat-core`; numbers / STRIKE label and
 lit / done / urgent / stunned states stay in CSS. Twin hitboxes and the closing storm ring stay CSS shapes.
 The Rift button and portals are CSS too.
+
+## Painted UI icons (Skills, Rift Boons, Tower, Journal, ranks)
+
+Optional painted WebPs loaded by `src/ui/paintedArt.ts` from per-group manifests
+`public/assets/ui/<group>/manifest.json`. Missing ids keep the drawn SVG (`src/ui/paintedIcons.ts`,
+`src/ui/skillIcons.ts`). Cursor-generated Dec 2026, chroma-keyed and sized by
+`scripts/paint_to_webp.py` (icons 512×512 under ~70 KB; tree backgrounds 768×1152 under ~140 KB).
+Project-owned temporary art; no third-party or Tap Titans material. Source PNGs are not tracked.
+
+| Group | Path | Count |
+| ----- | ---- | ----- |
+| Path emblems | `public/assets/ui/skills/paths/` | 6 |
+| Skill nodes | `public/assets/ui/skills/nodes/` | 48 |
+| Stat icons | `public/assets/ui/skills/stats/` | 13 |
+| Tree backgrounds | `public/assets/ui/skills/trees/` | 6 |
+| Rebirth portal | `public/assets/ui/skills/rebirth/portal.webp` | 1 |
+| Boon families | `public/assets/ui/rift/boon-families/` | 14 |
+| Fusions | `public/assets/ui/rift/fusions/` | 15 |
+| Tower | `public/assets/ui/tower/` | 4 (modes + crown) |
+| Achievement badges | `public/assets/ui/journal/achievements/` | 10 |
+| Title emblems | `public/assets/ui/journal/titles/` | 13 |
+| Leaderboard medals | `public/assets/ui/ranks/` | 3 |

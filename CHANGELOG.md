@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Painted Skills / Rift / Tower / Journal icons
+
+- **`src/ui/paintedArt.ts`:** optional painted WebPs per UI group via `manifest.json`, with SVG fallback until
+  listed. Loaded once from `GameUI`; panels refresh through `onPaintedArtReady`.
+- **Batch assets** under `public/assets/ui/`: Skills paths/nodes/stats/trees/rebirth portal; Rift boon families and
+  fusions; Tower modes and crown; Journal achievement badges and title emblems; leaderboard laurel medals (ranks
+  1–3). Wired in Paths, Rift, Tower, Journal and Leaderboard panels. Class names and test ids unchanged.
+- Unit test `tests/unit/paintedArt.test.ts` checks every painted-art manifest id against content ids and files.
+
 ## Unreleased — New Skills screen
 
 - **Rebirth & Skills redone** to match the Equipment, Chests and Rift screens (`src/ui/panels/PathsPanel.ts`,

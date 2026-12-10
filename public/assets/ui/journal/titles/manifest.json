@@ -1,1 +1,17 @@
-{ "painted": [] }
+{
+  "painted": [
+    "challenge-ascetic",
+    "challenge-blitz",
+    "challenge-cursed-path",
+    "challenge-glass-cannon",
+    "challenge-lone-wolf",
+    "challenge-pacifist",
+    "conqueror-of-eternity",
+    "deep-diver",
+    "heatwalker",
+    "riftborn",
+    "riftwalker",
+    "the-thronebreaker",
+    "the-unbound-slayer"
+  ]
+}
