@@ -254,21 +254,31 @@ export class CloudSync {
     }
     const link = this.readLink();
     const mine = local ? this.host.summarize(local) : null;
-    if (link && link.userId === uid && link.rev === row.rev) {
-      // The cloud still holds what this device last uploaded: just send the newer local progress.
-      return local ? this.push(local, row.rev) : true;
-    }
     const cloud = this.host.summarize(row.data);
     if (!cloud) {
-      this.set({ kind: 'error', message: 'Your cloud save is from a newer version of the game. Reload the page to update.' });
+      // Unreadable here (newer build, or a damaged row). Never upload over it.
+      this.set({
+        kind: 'error',
+        message: 'Your cloud save could not be read on this version. Reload the page, or update the game, and try again.',
+      });
+      return true;
+    }
+    if (link && link.userId === uid && link.rev === row.rev) {
+      // Same revision we last synced: upload newer local play — unless this device is blank
+      // and the cloud still has real progress (stale link after a wipe / failed adopt).
+      if (local && mine && !(isFresh(mine) && !isFresh(cloud))) return this.push(local, row.rev);
+      if (!mine || isFresh(mine)) {
+        this.host.adopt(row.data);
+        this.linked(row.rev, row.data);
+        return true;
+      }
       return true;
     }
     const playedHere = !link || link.userId !== uid || !mine || mine.taps !== link.taps;
     if (!local || !mine || isFresh(mine) || !playedHere) {
       // Nothing worth keeping on this device (or nothing played since the last sync): take the cloud.
-      this.writeLink({ userId: uid, rev: row.rev, taps: cloud.taps });
-      this.lastUploaded = row.data;
       this.host.adopt(row.data);
+      this.linked(row.rev, row.data);
       return true;
     }
     if (isFresh(cloud)) return this.push(local, row.rev);

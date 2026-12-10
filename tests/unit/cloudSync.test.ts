@@ -260,6 +260,22 @@ describe('cloud sync', () => {
     expect(a.host.adopted).toEqual([]);
   });
 
+  it('a blank device with a stale link adopts cloud progress instead of uploading stage 1', async () => {
+    const server = new FakeSupabase();
+    const cloud = save(904, 2, 124352);
+    server.rows.set(USER, { user_id: USER, rev: 8, data: cloud });
+    const a = device(server, save(1, 0, 0));
+    // Pretend we were synced at this revision, then the local save was wiped to a new game.
+    a.storage.write(
+      'tap-guardians.cloud',
+      JSON.stringify({ userId: USER, rev: 8, taps: 124352 }),
+    );
+    await a.sync.sync();
+    expect(a.host.adopted).toEqual([cloud]);
+    expect(server.rows.get(USER)).toMatchObject({ rev: 8, data: cloud });
+    expect(a.sync.status.kind).toBe('synced');
+  });
+
   it('refreshes an expired sign-in before syncing', async () => {
     const server = new FakeSupabase();
     const a = device(server, save(8, 0, 60));

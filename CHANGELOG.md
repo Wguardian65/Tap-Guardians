@@ -9,6 +9,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - Cloud saves stamped past v22 without Gear Dust / Codex fields no longer fail to load. The game re-runs
   the gear migrations when those fields are missing, so sign-in can adopt the cloud row instead of leaving
   the player on a blank local save.
+- A blank local save with a stale cloud link no longer uploads stage 1 over a good cloud row; it adopts the
+  cloud progress instead. Unreadable cloud rows are left alone (no upload over them).
 
 ## [0.70.1] — 2026-12-10 — Slimmer publish pack
 
