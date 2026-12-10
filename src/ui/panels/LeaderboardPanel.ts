@@ -5,6 +5,8 @@ import { BALANCE } from '../../config/balance';
 import { secondsUntilReset } from '../../content/quests';
 import { formatDuration } from '../../core/format';
 import { h, setText, type El } from '../dom';
+import { artOrSvg, loadPaintedArt, onPaintedArtReady } from '../paintedArt';
+import { rankMedalSvg } from '../paintedIcons';
 
 /** The two standings plus the weekly Mythic Tower race. */
 export type BoardTab = BoardOrder | 'race';
@@ -72,6 +74,16 @@ export class LeaderboardPanel {
       if (e.key === 'Enter') void this.join();
     });
     this.signInBtn.addEventListener('click', () => this.openSettings());
+
+    void loadPaintedArt();
+    onPaintedArtReady(() => void this.update());
+  }
+
+  private rankLabel(rank: number): El {
+    const label = h('span', { class: 'board-rank-num' }, [`#${rank}`]);
+    if (rank > 3) return h('span', { class: 'board-rank' }, [label]);
+    const medal = artOrSvg('ranks', String(rank), rankMedalSvg(rank), 'board-medal');
+    return h('span', { class: 'board-rank board-rank--medal' }, [medal, label]);
   }
 
   /** Opens on one tab (the next update() draws it). */
@@ -95,7 +107,7 @@ export class LeaderboardPanel {
     const value = this.order === 'stage' ? `Stage ${e.bestStage}` : `${e.rebirths} Rebirth${e.rebirths === 1 ? '' : 's'}`;
     const sub = this.order === 'stage' ? `${e.rebirths} Rebirth${e.rebirths === 1 ? '' : 's'}` : `Best stage ${e.bestStage}`;
     return h('li', { class: `board-row${mine ? ' board-row--me' : ''}${rank <= 3 ? ` board-row--top${rank}` : ''}`, 'data-testid': 'board-row' }, [
-      h('span', { class: 'board-rank' }, [`#${rank}`]),
+      this.rankLabel(rank),
       h('span', { class: 'board-name' }, [e.name, ...(mine ? [h('span', { class: 'board-tag' }, ['you'])] : [])]),
       h('span', { class: 'board-value' }, [value, h('small', {}, [sub])]),
     ]);
@@ -149,7 +161,7 @@ export class LeaderboardPanel {
       if (ticket !== this.loading) return;
       const rows = data.top.map((e) =>
         h('li', { class: `board-row${e.you ? ' board-row--me' : ''}${e.rank <= 3 ? ` board-row--top${e.rank}` : ''}`, 'data-testid': 'board-row' }, [
-          h('span', { class: 'board-rank' }, [`#${e.rank}`]),
+          this.rankLabel(e.rank),
           h('span', { class: 'board-name' }, [e.name, ...(e.you ? [h('span', { class: 'board-tag' }, ['you'])] : [])]),
           h('span', { class: 'board-value' }, [`Floor ${e.floor}`, h('small', {}, [e.rank <= race.prizes.length ? `${race.prizes[e.rank - 1]} crystals` : ''])]),
         ]),

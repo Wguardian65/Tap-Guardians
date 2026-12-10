@@ -25,6 +25,8 @@ import type { RiftSimulation } from '../../simulation/RiftSimulation';
 import type { RiftRunEnd } from '../../simulation/state';
 import { h, icon, setClass, setText, type El } from '../dom';
 import { paintGuardian } from '../GuardiansPanel';
+import { artOrSvg, loadPaintedArt, onPaintedArtReady } from '../paintedArt';
+import { boonFamilySvg, fusionSvg } from '../paintedIcons';
 import { ScreenOverlay } from '../ScreenOverlay';
 
 export interface RiftUIHooks {
@@ -148,6 +150,12 @@ export class RiftUI {
 
     this.lobbyBody = h('div', { class: 'rift-lobby', 'data-testid': 'rift-lobby' });
     this.lobby = new ScreenOverlay({ id: 'rift', title: 'Rift Runs' }, this.lobbyBody, { onOpen: () => this.renderLobby() });
+
+    void loadPaintedArt();
+    onPaintedArtReady(() => {
+      if (!this.boonsModal.hidden) this.openBoons();
+      if (this.lobby.isOpen) this.renderLobby();
+    });
   }
 
   get elements(): El[] {
@@ -433,7 +441,14 @@ export class RiftUI {
         const known = found.includes(id);
         const name = set.id === 'fusions' ? FUSIONS.find((f) => f.id === id)?.name : getBoon(id)?.name;
         const rarity = set.id === 'fusions' ? 'fusion' : (getBoon(id)?.rarity ?? 'common');
-        return h('span', { class: `rift-codex-boon${known ? ` rift-codex-boon--${rarity}` : ' rift-codex-boon--unknown'}`, title: known ? (name ?? id) : 'Not found yet' }, [known ? (name ?? id) : '???']);
+        const iconSlot =
+          set.id === 'fusions'
+            ? artOrSvg('rift/fusions', id, fusionSvg(id), 'rift-codex-art')
+            : artOrSvg('rift/boon-families', getBoon(id)?.family ?? 'luck', boonFamilySvg(getBoon(id)?.family ?? 'luck'), 'rift-codex-art');
+        return h('span', { class: `rift-codex-boon${known ? ` rift-codex-boon--${rarity}` : ' rift-codex-boon--unknown'}`, title: known ? (name ?? id) : 'Not found yet' }, [
+          iconSlot,
+          known ? (name ?? id) : '???',
+        ]);
       });
       const claim = h('button', { class: 'buy-btn buy-btn--sm', type: 'button', 'data-testid': `rift-codex-${set.id}` }, [claimed ? 'Claimed' : `+${set.essence} Essence`]);
       if (claimed || have < set.ids.length) claim.setAttribute('disabled', '');
@@ -781,7 +796,11 @@ export class RiftUI {
     const fusion = level === 0 ? FUSIONS.find((f) => f.parts.includes(def.id) && held.includes(f.parts[0] === def.id ? f.parts[1] : f.parts[0])) : undefined;
     const known = fusion && this.controller.main.state.riftProfile.fusions.includes(fusion.id);
     const next = def.text[Math.min(level, def.text.length - 1)];
+    const familyIcon = fusion
+      ? artOrSvg('rift/fusions', fusion.id, fusionSvg(fusion.id), 'boon-card-icon')
+      : artOrSvg('rift/boon-families', def.family, boonFamilySvg(def.family), 'boon-card-icon');
     const card = h('button', { class: `boon-card boon-card--${def.rarity}${synergy.length ? ' boon-card--synergy' : ''}`, type: 'button', 'data-boon': def.id, 'data-testid': `boon-${def.id}` }, [
+      familyIcon,
       h('span', { class: 'boon-rarity' }, [RARITY_LABEL[def.rarity] + (level > 0 ? ` · Level ${level + 1}` : '')]),
       h('b', { class: 'boon-name' }, [def.name]),
       h('span', { class: 'boon-text' }, [next]),
@@ -879,15 +898,27 @@ export class RiftUI {
       .sort((a, b) => BOONS.indexOf(a.def) - BOONS.indexOf(b.def))
       .map(({ def, level }) =>
         h('div', { class: `rift-boon-row boon--${def.rarity}${rift.run.cleansed.includes(def.id) ? ' boon--cleansed' : ''}` }, [
-          h('b', {}, [def.name]),
-          h('span', { class: 'rift-dim' }, [` ${RARITY_LABEL[def.rarity]}${def.maxLevel > 1 ? ` · ${level}/${def.maxLevel}` : ''}`]),
-          h('p', {}, [def.text[Math.min(level, def.text.length) - 1] ?? def.text[0]]),
+          artOrSvg('rift/boon-families', def.family, boonFamilySvg(def.family), 'rift-boon-row-icon'),
+          h('div', { class: 'rift-boon-row-body' }, [
+            h('b', {}, [def.name]),
+            h('span', { class: 'rift-dim' }, [` ${RARITY_LABEL[def.rarity]}${def.maxLevel > 1 ? ` · ${level}/${def.maxLevel}` : ''}`]),
+            h('p', {}, [def.text[Math.min(level, def.text.length) - 1] ?? def.text[0]]),
+          ]),
         ]),
       );
     const fused = rift.run.fusions
       .map((id) => FUSIONS.find((f) => f.id === id))
       .filter((f): f is (typeof FUSIONS)[number] => !!f)
-      .map((f) => h('div', { class: 'rift-boon-row boon--fusion' }, [h('b', {}, [f.name]), h('span', { class: 'rift-dim' }, [` Fusion of ${f.parts.map((p) => getBoon(p)?.name ?? p).join(' + ')}`]), h('p', {}, [f.text])]));
+      .map((f) =>
+        h('div', { class: 'rift-boon-row boon--fusion' }, [
+          artOrSvg('rift/fusions', f.id, fusionSvg(f.id), 'rift-boon-row-icon rift-boon-row-icon--fusion'),
+          h('div', { class: 'rift-boon-row-body' }, [
+            h('b', {}, [f.name]),
+            h('span', { class: 'rift-dim' }, [` Fusion of ${f.parts.map((p) => getBoon(p)?.name ?? p).join(' + ')}`]),
+            h('p', {}, [f.text]),
+          ]),
+        ]),
+      );
     this.boonsList.replaceChildren(...fused, ...(rows.length ? rows : [h('p', { class: 'rift-dim' }, ['No Boons yet.'])]));
     this.boonsModal.hidden = false;
   }

@@ -106,11 +106,12 @@
 
 .boon-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: 0.6em; }
 .boon-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.35em;
   text-align: left;
-  padding: 0.8em 0.75em;
+  padding: 0.8em 0.75em 0.8em 3.75em;
   border-radius: 0.8em;
   border: 2px solid #6d5a8f;
   background: linear-gradient(180deg, #2c1b4a, #1b0f30);
@@ -125,6 +126,32 @@
 .boon-name { font-family: 'Cinzel', serif; font-size: 1.05em; }
 .boon-text { font-size: 0.88em; line-height: 1.35; }
 .boon-syn { margin-top: auto; font-size: 0.76em; color: #9ff0c8; }
+.boon-card-icon {
+  position: absolute;
+  top: 0.55em;
+  left: 0.55em;
+  display: grid;
+  place-items: center;
+  width: 2.75em;
+  height: 2.75em;
+  padding: 0.4em;
+  border-radius: 0.65em;
+  color: #e8d6ff;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(167, 123, 255, 0.45);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.boon-card-icon.is-painted { padding: 0; border-color: rgba(255, 255, 255, 0.25); }
+.boon-card-icon img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.boon-card--fuse { padding-left: 4.2em; }
+.boon-card--fuse .boon-card-icon.is-painted {
+  width: 3.1em;
+  height: 3.1em;
+  border-color: #7dffc4;
+  box-shadow: 0 0 14px rgba(125, 255, 196, 0.55);
+}
+.boon-card--fuse .boon-card-icon:not(.is-painted) { color: #9ff0c8; border-color: rgba(125, 255, 196, 0.5); }
 .boon-card--rare { border-color: #4fa3ff; box-shadow: 0 0 10px rgba(79, 163, 255, 0.35); }
 .boon-card--legendary { border-color: #ffc24a; box-shadow: 0 0 16px rgba(255, 194, 74, 0.5); background: linear-gradient(180deg, #3d2a12, #1d1208); }
 .boon-card--cursed { border-color: #d0405e; background: linear-gradient(180deg, #3a1020, #1a0710); }
@@ -141,7 +168,28 @@
 }
 .rift-shop-row p, .rift-up p, .rift-boss p, .rift-boon-row p { margin: 0.15em 0 0; font-size: 0.85em; opacity: 0.8; }
 .rift-shop-row--sold { opacity: 0.5; }
-.rift-boon-row { display: block; }
+.rift-boon-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55em;
+}
+.rift-boon-row-body { flex: 1; min-width: 0; }
+.rift-boon-row-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 1.38em;
+  height: 1.38em;
+  padding: 0.2em;
+  border-radius: 0.35em;
+  color: #d8c2ff;
+  background: rgba(255, 255, 255, 0.06);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.rift-boon-row-icon.is-painted { padding: 0; }
+.rift-boon-row-icon--fusion.is-painted { box-shadow: 0 0 8px rgba(125, 255, 196, 0.45); }
+.rift-boon-row-icon img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
 .boon--rare b { color: #8cc6ff; }
 .boon--legendary b { color: #ffd27a; }
 .boon--cursed b { color: #ff8aa2; }
@@ -495,7 +543,29 @@
 .rift-codex-head { display: flex; align-items: center; gap: 0.4em; }
 .rift-codex-head .buy-btn { margin-left: auto; }
 .rift-codex-boons { display: flex; flex-wrap: wrap; gap: 0.3em; margin-top: 0.4em; }
-.rift-codex-boon { font-size: 0.74em; padding: 0.15em 0.5em; border-radius: 0.5em; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); }
+.rift-codex-boon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 0.74em;
+  padding: 0.15em 0.5em;
+  border-radius: 0.5em;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.rift-codex-art {
+  display: grid;
+  place-items: center;
+  width: 1.1em;
+  height: 1.1em;
+  padding: 0.12em;
+  flex: 0 0 auto;
+  color: #d8c2ff;
+  overflow: hidden;
+}
+.rift-codex-art.is-painted { padding: 0; }
+.rift-codex-art img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0.2em; }
+.rift-codex-boon--fusion .rift-codex-art.is-painted { box-shadow: 0 0 6px rgba(125, 255, 196, 0.4); }
 .rift-codex-boon--unknown { opacity: 0.45; }
 .rift-codex-boon--rare { border-color: #4fa3ff; color: #bfe0ff; }
 .rift-codex-boon--legendary { border-color: #ffc24a; color: #ffe7a8; }

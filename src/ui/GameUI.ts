@@ -53,6 +53,7 @@ import { bestUpgrades, itemName } from '../systems/equipment';
 import { skillPointsForRebirth } from '../systems/progression';
 import { gearThumb } from './gearThumb';
 import { chestArt } from './chestArt';
+import { loadPaintedArt } from './paintedArt';
 import type { Item } from '../simulation/state';
 import { TOWER_FLOORS, TOWER_FINALES, getTowerModeDef } from '../content/tower';
 import { getTitleDef } from '../content/titles';
@@ -167,6 +168,7 @@ export class GameUI implements UiBridge {
   constructor(shell: El, controller: GameController) {
     this.shell = shell;
     this.controller = controller;
+    void loadPaintedArt();
     this.cloudPanel = controller.cloud ? new CloudPanel(controller.cloud, (message, tone) => this.toast(message, tone)) : null;
     this.giftCodePanel = controller.giftCodes ? new GiftCodePanel(controller, (message, tone) => this.toast(message, tone)) : null;
     this.companionsPanel = new CompanionsPanel(controller);

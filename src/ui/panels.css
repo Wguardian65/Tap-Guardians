@@ -1075,6 +1075,35 @@
   margin: 4px 0 0;
 }
 
+.journal-row-art {
+  display: grid;
+  place-items: center;
+  width: 2.5em;
+  height: 2.5em;
+  padding: 0.45em;
+  flex: 0 0 auto;
+  border-radius: 0.55em;
+  color: var(--realm-accent, #c9a5ff);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.journal-row-art.is-painted { padding: 0; }
+.journal-row-art img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.journal-row-art--badge { width: 3.1em; height: 3.1em; align-self: center; border-radius: 50%; border: 0; }
+.journal-row-art--badge img { object-fit: contain; }
+.journal-row-art--t1 { box-shadow: 0 0 0 2px #b8763e, 0 0 8px rgba(184, 118, 62, 0.45); }
+.journal-row-art--t2 { box-shadow: 0 0 0 2px #cfd6e2, 0 0 8px rgba(207, 214, 226, 0.45); }
+.journal-row-art--t3 { box-shadow: 0 0 0 2px #f2c14e, 0 0 10px rgba(242, 193, 78, 0.6); }
+.journal-row--locked .journal-row-art,
+.special-row.journal-row--locked .journal-row-art {
+  filter: grayscale(0.85) brightness(0.8);
+  opacity: 0.8;
+}
+.special-row.journal-row--locked { opacity: 0.75; }
+.task-card.journal-row--locked { opacity: 0.85; }
+
 .task-list {
   display: grid;
   gap: 8px;
@@ -1131,11 +1160,18 @@
 }
 
 .special-row {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55em;
   padding: 8px 10px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.04);
+}
+.special-row-body {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
 }
 
 .special-row--seen {
@@ -2544,9 +2580,34 @@
 }
 
 .board-rank {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2em;
   font-family: var(--font-num, inherit);
   font-weight: 700;
   color: var(--gold-hi);
+}
+.board-rank--medal { gap: 0.15em; padding-left: 0.1em; }
+.board-medal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.75em;
+  height: 1.75em;
+  transform: translate(-58%, -52%);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0.35;
+  z-index: 0;
+}
+.board-medal.is-painted { opacity: 1; padding: 0; }
+.board-medal img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.board-rank-num { position: relative; z-index: 1; }
+.board-rank--medal .board-medal.is-painted + .board-rank-num {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
 }
 
 .board-name {

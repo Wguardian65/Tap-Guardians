@@ -2,6 +2,20 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Painted Skills / Rift / Tower / Journal icons
+
+- **`src/ui/paintedArt.ts`:** optional painted WebPs per UI group via `manifest.json`, with SVG fallback until
+  listed. Loaded once from `GameUI`; panels refresh through `onPaintedArtReady`.
+- **Batch assets** under `public/assets/ui/`: Skills paths/nodes/stats/trees/rebirth portal; Rift boon families and
+  fusions; Tower modes and crown; Journal achievement badges and title emblems; leaderboard laurel medals (ranks
+  1–3). Wired in Paths, Rift, Tower, Journal and Leaderboard panels. Class names and test ids unchanged.
+- Unit test `tests/unit/paintedArt.test.ts` checks every painted-art manifest id against content ids and files.
+- Review fixes:
+  - Fusion Boon cards no longer overlap their text.
+  - Achievement badges sit beside the row with a bronze, silver or gold ring for tiers I to III, and unearned badges
+    are dimmed rather than near-black.
+  - The Tower mode art is larger.
+
 ## Unreleased — New Skills screen
 
 - **Rebirth & Skills redone** to match the Equipment, Chests and Rift screens (`src/ui/panels/PathsPanel.ts`,
@@ -19,6 +33,17 @@ All notable changes to Tap Guardians. Dates are in UTC.
     needs. You learn skills from this card: "Level up" buys one level, and the second button buys as many levels as
     your points allow.
   - Before the first Rebirth, the tree shows a preview of the six paths and what opens them.
+- **Painted Arcanist skill nodes (8):** `public/assets/ui/skills/nodes/arcanist-0.webp` through
+  `arcanist-7.webp`, keyed from AI source paintings in `art-src/skills/nodes/` via `scripts/paint_to_webp.py`.
+- **Painted Nightblade and Artificer skill nodes (16):** `nightblade-0.webp`–`nightblade-7.webp` (violet
+  `#c86bff`) and `artificer-0.webp`–`artificer-7.webp` (gold `#ffd166`), Cursor-generated then keyed by
+  `scripts/paint_to_webp.py`; `skills/nodes/manifest.json` lists every non-empty node WebP.
+- **Painted Beastwarden nodes 4–7** (cave den, keystone wolf, antler-eye, sovereign stag skull) and **six skill tree
+  backgrounds** (`public/assets/ui/skills/trees/{vanguard,soulbinder,arcanist,beastwarden,nightblade,artificer}.webp`)
+  at 768×1152 opaque WebP; manifests rebuilt from non-empty files.
+- **Painted Rift fusion icons (15):** `public/assets/ui/rift/fusions/<id>.webp` for every entry in `FUSIONS`
+  (`src/content/rift.ts`), keyed from `art-src/rift/fusions/` via `scripts/paint_to_webp.py`; manifest lists all
+  fifteen.
 - `GameController.upgradePathNodeMax` buys as many levels of a skill as the points allow. Game rules and saves are
   unchanged.
 
