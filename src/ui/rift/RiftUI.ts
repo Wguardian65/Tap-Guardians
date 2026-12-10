@@ -101,7 +101,7 @@ export class RiftUI {
     this.controller = controller;
     this.hooks = hooks;
     this.button = h('button', { class: 'icon-btn rift-btn', type: 'button', 'data-testid': 'rift-button', 'aria-label': 'Rift Runs', title: 'Rift Runs' }, [
-      h('span', { class: 'rift-btn-portal' }),
+      h('img', { class: 'rift-btn-portal', src: '/assets/ui/rift/portal.webp', alt: '', draggable: 'false' }),
       h('span', { class: 'rift-btn-lock' }, [icon('lock', 'icon')]),
     ]) as HTMLButtonElement;
     this.button.addEventListener('click', () => this.onButton());

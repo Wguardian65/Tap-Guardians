@@ -91,7 +91,8 @@ painted tap icons in `public/assets/ui/rift/` (`glyph`, `egg`, `gear`, `skull`, 
 WebPs, Cursor-generated then keyed) are used as `background-image` on `.rift-glyph`, `.rift-egg`,
 `.rift-gear`, `.rift-skull`, `.rift-orb`, `.rift-mash` and `.rift-beat-core`; numbers / STRIKE label and
 lit / done / urgent / stunned states stay in CSS. Twin hitboxes and the closing storm ring stay CSS shapes.
-The Rift button and portals are CSS too.
+The Rift top-bar button uses a painted portal icon (`public/assets/ui/rift/portal.webp`, Cursor-generated
+then keyed by `scripts/paint_to_webp.py`). Lobby hero portals still use CSS.
 
 ## Painted UI icons (Skills, Rift Boons, Tower, Journal, ranks)
 

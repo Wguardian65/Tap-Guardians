@@ -178,8 +178,10 @@ export class PathsPanel {
       h('div', { class: 'sk-d-actions' }, [this.maxBtn, this.learnBtn]),
     ]);
 
-    this.tree = h('div', { class: 'sk-tree-body', 'data-testid': 'tree-body' }, [spHero, cards, ...sections, this.detail]);
-    this.el = h('div', { class: 'sk-panel', 'data-testid': 'paths-panel' }, [rebirthCard, this.lockedCard, this.tree]);
+    // Detail docks under the scroll area so it never covers the tree while you browse.
+    this.tree = h('div', { class: 'sk-tree-body', 'data-testid': 'tree-body' }, [spHero, cards, ...sections]);
+    const scroll = h('div', { class: 'sk-scroll', 'data-scroll': '' }, [rebirthCard, this.lockedCard, this.tree]);
+    this.el = h('div', { class: 'sk-panel', 'data-testid': 'paths-panel' }, [scroll, this.detail]);
     this.el.addEventListener('click', (e) => {
       const card = (e.target as El).closest<HTMLButtonElement>('button[data-path-tab]');
       if (card) {
@@ -362,6 +364,7 @@ export class PathsPanel {
     const treeOpen = s.rebirths > 0;
     this.lockedCard.hidden = treeOpen;
     this.tree.hidden = !treeOpen;
+    this.detail.hidden = !treeOpen;
     if (!treeOpen) {
       this.lockedCard.replaceChildren(
         h(

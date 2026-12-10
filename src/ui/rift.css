@@ -10,20 +10,20 @@
 .hud-top .icon-btn.rift-btn {
   position: relative;
   overflow: visible;
-  padding: 0;
+  padding: 0.12em;
   cursor: pointer;
   touch-action: manipulation;
-  background: radial-gradient(circle at 50% 50%, #2b1550 0%, #12081f 75%);
+  background: radial-gradient(circle at 50% 40%, #2b1550 0%, #12081f 78%);
   box-shadow: var(--rim), inset 0 0 0 1.5px rgba(208, 160, 255, 0.85), 0 0 10px 1px var(--rift-glow);
 }
 .rift-btn.hidden { display: none; }
 .rift-btn-portal {
-  position: absolute;
-  inset: 18%;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, #6b3cff, #e0a8ff, #3a1d8f, #b07cff, #6b3cff);
-  box-shadow: 0 0 6px 1px rgba(208, 139, 255, 0.8);
-  animation: rift-spin 5s linear infinite;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px rgba(167, 123, 255, 0.65));
 }
 .rift-btn-lock {
   position: absolute;
@@ -40,7 +40,7 @@
 }
 .rift-btn-lock .icon { width: 0.7em; height: 0.7em; }
 .hud-top .icon-btn.rift-btn--locked { box-shadow: var(--rim), inset 0 0 0 1.5px rgba(160, 150, 175, 0.5); }
-.rift-btn--locked .rift-btn-portal { animation: none; filter: grayscale(0.9) brightness(0.55); box-shadow: none; }
+.rift-btn--locked .rift-btn-portal { filter: grayscale(0.9) brightness(0.55) drop-shadow(none); }
 .rift-btn--locked .rift-btn-lock { display: grid; }
 @keyframes rift-spin { to { transform: rotate(360deg); } }
 
@@ -51,7 +51,7 @@
 .mode-rift .hub-toggle,
 .mode-rift [data-testid='open-hub'],
 .mode-rift .pill--crystal,
-.mode-rift .pill--keys,
+.mode-rift .nav-key-badge,
 .mode-rift .boss-btn,
 .mode-rift .portrait-btn,
 .mode-rift .tutorial { display: none !important; }

@@ -378,8 +378,8 @@ export class GameUI implements UiBridge {
       icon('crystal', 'icon icon--currency'),
       r.crystals,
     ]);
-    r.keys = h('span', { class: 'pill-value', 'data-testid': 'keys' });
-    const keyPill = h('div', { class: 'pill pill--keys', title: 'Chest keys held. Open chests in the Gear tab.' }, [icon('key', 'icon icon--currency'), r.keys]);
+    // Keys live on the Equipment tab badge so gold and crystals stay readable on the top bar.
+    r.keys = h('span', { class: 'nav-key-count', 'data-testid': 'keys' });
     r.settingsBtn = h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Settings', 'data-testid': 'open-settings' }, [
       icon('settings'),
     ]);
@@ -415,7 +415,7 @@ export class GameUI implements UiBridge {
     this.top = h('header', { class: 'hud-top' }, [
       h('div', { class: 'hud-row' }, [
         h('div', { class: 'stage-badge' }, [r.stageLabel, r.stage, r.highest]),
-        h('div', { class: 'currencies' }, [r.goldPill, crystalPill, keyPill]),
+        h('div', { class: 'currencies' }, [r.goldPill, crystalPill]),
         r.hubBtn,
         r.settingsBtn,
       ]),
@@ -466,12 +466,11 @@ export class GameUI implements UiBridge {
 
     r.nav = h('nav', { class: 'bottom-nav', 'aria-label': 'Game sections' });
     for (const tab of TABS) {
-      r.nav.append(
-        h('button', { class: 'nav-btn', type: 'button', 'data-tab': tab.id, 'aria-label': tab.label }, [
-          icon(tab.icon, 'icon nav-icon'),
-          h('span', { class: 'nav-label' }, [tab.label]),
-        ]),
-      );
+      const kids: (El | string)[] = [icon(tab.icon, 'icon nav-icon'), h('span', { class: 'nav-label' }, [tab.label])];
+      if (tab.id === 'equipment') {
+        kids.push(h('span', { class: 'nav-key-badge', title: 'Chest keys held. Open chests in the Gear tab.' }, [icon('key', 'icon icon--xs'), r.keys]));
+      }
+      r.nav.append(h('button', { class: 'nav-btn', type: 'button', 'data-tab': tab.id, 'aria-label': tab.label }, kids));
     }
 
     this.bottom = h('footer', { class: 'hud-bottom' }, [stats, abilityBar, r.panel, r.nav]);
@@ -1686,6 +1685,8 @@ export class GameUI implements UiBridge {
     const keys = s.keys.reduce((a, b) => a + b, 0);
     this.bumpOnGain(r.keys, keys);
     setText(r.keys, String(keys));
+    const keyBadge = r.keys.parentElement;
+    if (keyBadge) setClass(keyBadge, 'nav-key-badge--empty', keys <= 0);
     setClass(r.trialPill, 'hidden', !tower);
     if (tower) setText(r.trialPill, `${getTowerModeDef(tower.mode)?.name ?? 'Tower'} · floor ${tower.floor}${tower.floor > TOWER_FLOORS ? ' · endless' : ` of ${TOWER_FLOORS}`}`);
 
