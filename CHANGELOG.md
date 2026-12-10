@@ -34,6 +34,15 @@ All notable changes to Tap Guardians. Dates are in UTC.
   stages still run glyph / twins / storm remix rules until their own mechanics ship). Rift enter prefetches boss
   atlases with the stage enemies.
 
+## Unreleased — Painted Rift overlay icons
+
+### Added
+
+- Seven painted tap icons under `public/assets/ui/rift/` (`glyph`, `egg`, `gear`, `skull`, `orb`, `mash`, `strike`)
+  for Rift Boss overlays. Wired as `background-image` on the existing `.rift-glyph` / `.rift-egg` / `.rift-gear` /
+  `.rift-skull` / `.rift-orb` / `.rift-mash` / `.rift-beat-core` classes; lit / done / urgent / stunned stay CSS
+  filters. Class names, test ids and behaviour unchanged.
+
 ## [0.70.2] — 2026-12-10 — Cloud save adopt for pre-gear rows
 
 ### Fixed

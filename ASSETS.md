@@ -84,5 +84,9 @@ Rift stage enemies use their own HD paintings in `public/assets/monsters/hd/` (`
 Rift Bosses use boss-tier HD paintings in the same folder (`rift-glyph-warden`, `rift-mirror-twins`,
 `rift-storm-herald`, `rift-hive-mother`, `rift-clockwork-titan`, `rift-void-weaver`, `rift-frost-colossus`,
 `rift-bone-choir`, `rift-eclipse-serpent`, `rift-sovereign`), built the same way from `rift-src/`.
-`RIFT_BOSSES` points `art` at these ids with `tint: 0xffffff`. Boss-fight overlays (glyphs, rings, twins)
-are still drawn with CSS over the battle area. The Rift button and portals are CSS too.
+`RIFT_BOSSES` points `art` at these ids with `tint: 0xffffff`. Boss-fight overlays sit over the battle area:
+painted tap icons in `public/assets/ui/rift/` (`glyph`, `egg`, `gear`, `skull`, `orb`, `mash`, `strike`
+WebPs, Cursor-generated then keyed) are used as `background-image` on `.rift-glyph`, `.rift-egg`,
+`.rift-gear`, `.rift-skull`, `.rift-orb`, `.rift-mash` and `.rift-beat-core`; numbers / STRIKE label and
+lit / done / urgent / stunned states stay in CSS. Twin hitboxes and the closing storm ring stay CSS shapes.
+The Rift button and portals are CSS too.
