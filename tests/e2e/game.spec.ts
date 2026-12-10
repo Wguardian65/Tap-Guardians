@@ -472,6 +472,7 @@ test.describe('interface', () => {
     const seeded = createInitialState(Date.now());
     seeded.stage = 101;
     seeded.highestStage = 101;
+    seeded.skillPointsEarned = 10; // enough to learn a root skill after the Rebirth
     await page.addInitScript((raw) => {
       if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
     }, encodeSave(seeded));
@@ -495,6 +496,10 @@ test.describe('interface', () => {
     await expect(page.getByTestId('node-vanguard-0')).toBeHidden();
     await expect(page.getByTestId('node-soulbinder-0')).toBeVisible();
     await expect(page.getByTestId('rebirth-count')).toHaveText('1 Rebirth');
+    await page.getByTestId('node-soulbinder-0').click();
+    await expect(page.getByTestId('skill-detail-name')).toHaveText(/\S/);
+    await page.getByTestId('skill-learn').click();
+    await expect(page.getByTestId('node-soulbinder-0')).toContainText('1/');
     expect((await snapshot(page)).rebirths).toBe(1);
   });
 

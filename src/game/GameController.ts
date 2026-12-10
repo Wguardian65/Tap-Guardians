@@ -241,6 +241,14 @@ export class GameController {
     return ok;
   }
 
+  /** Learns as many levels of a skill as the available points buy; returns how many were learned. */
+  upgradePathNodeMax(id: string): number {
+    let levels = 0;
+    while (levels < 100 && this.sim.upgradePathNode(id)) levels++;
+    this.audio.play(levels > 0 ? 'upgrade' : 'denied');
+    return levels;
+  }
+
   claimQuest(period: QuestPeriodId, id: string): boolean {
     const crystals = this.sim.claimQuest(period, id);
     this.audio.play(crystals !== null ? 'discovery' : 'denied');
