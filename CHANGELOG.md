@@ -10,6 +10,11 @@ All notable changes to Tap Guardians. Dates are in UTC.
   fusions; Tower modes and crown; Journal achievement badges and title emblems; leaderboard laurel medals (ranks
   1–3). Wired in Paths, Rift, Tower, Journal and Leaderboard panels. Class names and test ids unchanged.
 - Unit test `tests/unit/paintedArt.test.ts` checks every painted-art manifest id against content ids and files.
+- Review fixes:
+  - Fusion Boon cards no longer overlap their text.
+  - Achievement badges sit beside the row with a bronze, silver or gold ring for tiers I to III, and unearned badges
+    are dimmed rather than near-black.
+  - The Tower mode art is larger.
 
 ## Unreleased — New Skills screen
 

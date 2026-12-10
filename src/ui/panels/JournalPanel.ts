@@ -59,6 +59,7 @@ export class JournalPanel {
         group: 'journal/achievements',
         id: familyKey,
         svg: achievementFamilySvg(familyKey),
+        tier: Number(def.id.match(/-(\d+)$/)?.[1] ?? 1),
       });
       refs.action.dataset.achievement = def.id;
       refs.action.addEventListener('click', () => {
@@ -143,11 +144,11 @@ export class JournalPanel {
     name: string,
     description: string,
     testId: string,
-    painted?: { group: 'journal/achievements'; id: string; svg: string },
+    painted?: { group: 'journal/achievements'; id: string; svg: string; tier: number },
   ): TaskRefs {
     const nameText = h('h3', {}, [name]);
-    const art = painted ? artOrSvg(painted.group, painted.id, painted.svg, 'journal-row-art') : undefined;
-    const nameEl = h('div', { class: 'companion-head' }, [...(art ? [art] : []), nameText]);
+    const art = painted ? artOrSvg(painted.group, painted.id, painted.svg, `journal-row-art journal-row-art--badge journal-row-art--t${painted.tier}`) : undefined;
+    const nameEl = h('div', { class: 'companion-head' }, [nameText]);
     const descEl = h('p', { class: 'companion-lore' }, [description]);
     const fill = h('span', { class: 'task-fill' });
     const bar = h('span', { class: 'task-bar' }, [fill]);
@@ -155,6 +156,7 @@ export class JournalPanel {
     const reward = h('span', { class: 'companion-cost' });
     const action = h('button', { class: 'companion-action', type: 'button', 'data-testid': testId }, ['Claim']) as HTMLButtonElement;
     const root = h('article', { class: 'companion-card task-card' }, [
+      ...(art ? [art] : []),
       h('div', { class: 'companion-body' }, [nameEl, descEl, bar, h('div', { class: 'task-meta' }, [progress, reward])]),
       action,
     ]);
