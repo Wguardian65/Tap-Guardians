@@ -506,3 +506,129 @@ export function essenceUpgradeCost(id: string, level: number): number | null {
 }
 
 export type RiftGrade = 'S' | 'A' | 'B' | 'C';
+
+// ---------------------------------------------------------------- Build stage 3: long-term play
+
+/** Heat: difficulty modifiers chosen before a run, open after a first win. Each level adds 1 Heat. */
+export interface HeatModDef {
+  id: string;
+  name: string;
+  text: string;
+  max: number;
+}
+
+export const HEAT_MODS: HeatModDef[] = [
+  { id: 'short', name: 'Short Fuse', text: 'Stage timers −12% per level', max: 3 },
+  { id: 'armour', name: 'Armoured', text: 'Rift Bosses and Elites +40% health per level', max: 3 },
+  { id: 'steep', name: 'Steeper Rift', text: 'Monster health grows +1.5% faster per stage, per level', max: 3 },
+  { id: 'lean', name: 'Lean Times', text: 'Gold −20% per level', max: 2 },
+  { id: 'narrow', name: 'Narrow Windows', text: 'Boss mechanic windows −15% per level', max: 2 },
+  { id: 'scarce', name: 'Scarcity', text: 'Boon picks offer one fewer choice', max: 1 },
+  { id: 'no-parry', name: 'No Parry', text: 'Parries do nothing, and missed ones heal twice as much', max: 1 },
+];
+
+export const HEAT_MAX = HEAT_MODS.reduce((a, m) => a + m.max, 0);
+
+/** Rewards scale with Heat: Essence and main-game crystals. */
+export const HEAT_REWARD = { essencePerHeat: 0.2, crystalsPerHeat: 0.1 } as const;
+
+export function heatOf(mods: Record<string, number> | undefined): number {
+  if (!mods) return 0;
+  return HEAT_MODS.reduce((a, m) => a + Math.min(m.max, Math.max(0, Math.floor(mods[m.id] ?? 0))), 0);
+}
+
+/** The weekly mutator: one rule change each ISO week, opt-in, for extra Essence. */
+export interface MutatorDef {
+  id: string;
+  name: string;
+  text: string;
+}
+
+export const MUTATORS: MutatorDef[] = [
+  { id: 'twin-week', name: 'Mirror Week', text: 'Every Rift Boss is a pair of Mirror Twins.' },
+  { id: 'tap-time', name: 'Borrowed Seconds', text: 'Every tap adds 0.03 seconds to the stage timer.' },
+  { id: 'glass', name: 'Glass World', text: 'All damage ×3, but stage timers −30%.' },
+  { id: 'gold-rush', name: 'Gold Rush', text: 'Gold ×3, but shop prices ×2.' },
+  { id: 'legends', name: 'Legends Walk', text: 'Legendary Boons are three times as likely.' },
+  { id: 'elite-hunt', name: 'Elite Hunt', text: 'Every section has an Elite on its fifth stage.' },
+  { id: 'swarm', name: 'The Swarm', text: 'Twice the monsters on every stage, each with half the health; +20% time.' },
+  { id: 'cursed-week', name: 'Cursed Week', text: 'Every Boon pick includes a Cursed Boon.' },
+];
+
+export const MUTATOR_ESSENCE = 0.25;
+
+/** ISO week in UTC (Monday to Sunday), as the database writes it: 2026-W50. */
+export function isoWeek(now: number): string {
+  const day = new Date(now);
+  day.setUTCHours(0, 0, 0, 0);
+  const weekday = day.getUTCDay() || 7;
+  day.setUTCDate(day.getUTCDate() + 4 - weekday);
+  const year = day.getUTCFullYear();
+  const week = Math.ceil(((day.getTime() - Date.UTC(year, 0, 1)) / 86_400_000 + 1) / 7);
+  return `${year}-W${String(week).padStart(2, '0')}`;
+}
+
+/** UTC day, e.g. 2026-12-10. */
+export function utcDay(now: number): string {
+  return new Date(now).toISOString().slice(0, 10);
+}
+
+function hashText(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+export function weeklyMutator(now: number): MutatorDef {
+  return MUTATORS[hashText(isoWeek(now)) % MUTATORS.length];
+}
+
+/** The Daily Rift: everyone plays the same seed with the same Guardian (lent if not owned). */
+export function dailyRift(now: number): { day: string; seed: number; guardian: string } {
+  const day = utcDay(now);
+  const seed = hashText(`daily-${day}`);
+  const guardians = Object.keys(GUARDIAN_PERKS);
+  return { day, seed, guardian: guardians[seed % guardians.length] };
+}
+
+export const DAILY_ESSENCE = 0.5;
+
+/** Challenge runs: fixed rule sets with their own records, boards and titles. */
+export interface ChallengeDef {
+  id: string;
+  name: string;
+  text: string;
+  /** Best Rift stage needed to unlock it. */
+  unlock: number;
+  /** Title for clearing stage 100 under it. */
+  title: string;
+}
+
+export const CHALLENGES: ChallengeDef[] = [
+  { id: 'pacifist', name: 'Pacifist', text: 'You cannot tap. Companions deal ×6.', unlock: 40, title: 'challenge-pacifist' },
+  { id: 'glass-cannon', name: 'Glass Cannon', text: 'All damage ×5, but every timer is halved.', unlock: 40, title: 'challenge-glass-cannon' },
+  { id: 'lone-wolf', name: 'Lone Wolf', text: 'No companions. Taps deal ×6.', unlock: 50, title: 'challenge-lone-wolf' },
+  { id: 'cursed-path', name: 'Cursed Path', text: 'Every Boon offered is Cursed or Legendary.', unlock: 60, title: 'challenge-cursed-path' },
+  { id: 'ascetic', name: 'Ascetic', text: 'No shops, no rerolls and no banishes.', unlock: 70, title: 'challenge-ascetic' },
+  { id: 'blitz', name: 'Blitz', text: 'Stage timers −40%, but every kill adds 0.4 seconds.', unlock: 80, title: 'challenge-blitz' },
+];
+
+export function getChallenge(id: string | undefined): ChallengeDef | undefined {
+  return CHALLENGES.find((c) => c.id === id);
+}
+
+/** Boon codex sets: find every Boon of a family (or every fusion) for an Essence reward. */
+export const CODEX_SET_ESSENCE = 25;
+export const CODEX_FUSION_ESSENCE = 60;
+
+export function codexSets(): { id: string; name: string; ids: string[]; essence: number }[] {
+  const families = [...new Set(BOONS.map((b) => b.family))];
+  const label = (f: string) => f.charAt(0).toUpperCase() + f.slice(1);
+  return [
+    ...families.map((f) => ({ id: `family:${f}`, name: label(f), ids: BOONS.filter((b) => b.family === f).map((b) => b.id), essence: CODEX_SET_ESSENCE })),
+    { id: 'fusions', name: 'Fusions', ids: FUSIONS.map((f) => f.id), essence: CODEX_FUSION_ESSENCE },
+  ];
+}

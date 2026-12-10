@@ -74,6 +74,7 @@ test.describe('rift runs', () => {
     await seed(page, 1, ['glyph-warden']);
     await openGame(page);
     await page.getByTestId('rift-button').click();
+    await page.getByTestId('rift-tab-bestiary').click();
     await expect(page.getByTestId('rift-bestiary')).toBeVisible();
     await page.getByTestId('rift-practice-glyph-warden').click();
     await expect(page.getByTestId('rift-strip')).toBeVisible();

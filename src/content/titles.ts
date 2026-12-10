@@ -23,6 +23,13 @@ export const TITLES: TitleDef[] = [
   { id: 'riftwalker', name: 'Riftwalker', description: 'Cleared all 100 stages of a Rift run.' },
   { id: 'deep-diver', name: 'Deep Diver', description: 'Reached stage 150 in the Deep Rift.' },
   { id: 'riftborn', name: 'Riftborn', description: 'Raised a Guardian to Rift mastery level 5.' },
+  { id: 'heatwalker', name: 'Heatwalker', description: 'Cleared the Rift at Heat 10 or more.' },
+  { id: 'challenge-pacifist', name: 'The Untouched', description: 'Cleared the Rift as a Pacifist.' },
+  { id: 'challenge-glass-cannon', name: 'Glass Cannon', description: 'Cleared the Rift as a Glass Cannon.' },
+  { id: 'challenge-lone-wolf', name: 'Lone Wolf', description: 'Cleared the Rift with no companions.' },
+  { id: 'challenge-cursed-path', name: 'The Accursed', description: 'Cleared the Rift on the Cursed Path.' },
+  { id: 'challenge-ascetic', name: 'The Ascetic', description: 'Cleared the Rift with no shops, rerolls or banishes.' },
+  { id: 'challenge-blitz', name: 'Blitzer', description: 'Cleared the Rift in Blitz.' },
 ];
 
 const TITLE_BY_ID = new Map(TITLES.map((t) => [t.id, t]));

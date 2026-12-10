@@ -20,6 +20,39 @@ All notable changes to Tap Guardians. Dates are in UTC.
   Grok Build pack stays under 50 MB. Atlases under `public/assets/` still ship; generative music remains
   the default style.
 
+## Unreleased — Rift Runs (Stage 3: long-term play)
+
+- **Lobby tabs:** Play, Daily, Challenges, Bestiary, Codex and Boards.
+- **Heat** (after a first stage-100 win).
+  - Seven modifiers can be stacked before a run, up to Heat 15: Short Fuse, Armoured, Steeper Rift, Lean Times,
+    Narrow Windows, Scarcity and No Parry.
+  - Each Heat adds +20% Essence and +10% crystals.
+  - The best Heat won is recorded, and a win at Heat 10 earns the Heatwalker title.
+- **Weekly mutator.** One rule change each ISO week, opt-in, for +25% Essence. There are 8: Mirror Week (every Rift
+  Boss is twins), Borrowed Seconds, Glass World, Gold Rush, Legends Walk, Elite Hunt, The Swarm and Cursed Week.
+  The week's best is recorded.
+- **Daily Rift.**
+  - Everyone plays the same seed with the same Guardian (lent if not owned). There are no Essence upgrades or
+    mastery.
+  - What a run offers (Boons, doors, events, Jackpots) now comes from a seeded draw count, so the same choices
+    give the same offers.
+  - One counted attempt a day (it counts from the start), for +50% Essence.
+- **Challenge runs.** Six of them, unlocked by best stage 40 to 80: Pacifist, Glass Cannon, Lone Wolf, Cursed Path,
+  Ascetic and Blitz. Each keeps its own best stage and board, and clearing stage 100 earns its title.
+- **Boon codex.** Every Boon and fusion found is shown by family. A complete family pays 25 Essence, and all fusions
+  pay 60.
+- **Shareable run card.** The summary can make a 1080×1350 picture of the run (stage, Guardian, boss grades,
+  fusions, Boons). It uses the system share sheet where there is one, and downloads otherwise.
+- **Boards and the guild Rift race** (`supabase/migrations/0005_rift.sql`, `src/cloud/RiftBoards.ts`).
+  - Deep Rift, Heat, Daily (per day) and one board per challenge, with the Guardian and build shown.
+  - The weekly guild total of Rift stages cleared, through the existing guilds.
+  - Client-reported, like the main leaderboard.
+  - **The SQL must be run in Supabase once;** until then the Boards tab says the boards are not switched on yet.
+- **Only one Rift run at a time:** a new run, Daily or challenge cannot start over a run in progress (Practice is
+  separate).
+- **Save version 27:** the Rift record gains Heat, the mutator setting, the weekly and daily records, challenge
+  records and claimed codex sets; a run gains its mode, Heat, mutator, challenge and day.
+
 ## Unreleased — Rift Runs (Stage 2: the full Rift)
 
 - **Seven new Rift Bosses**, each with a mechanic to learn (`src/simulation/rift/mechanics.ts`, drawn by

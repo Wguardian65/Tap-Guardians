@@ -43,7 +43,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 26;
+export const SAVE_VERSION = 27;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -566,6 +566,7 @@ export const MIGRATIONS: Record<number, Migration> = {
   /** v25: Rift Runs. The main save keeps the Rift record; a run in progress lives in its own save. */
   24: (data) => ({ ...data, riftProfile: emptyRiftProfile() }),
   25: (data) => ({ ...data, riftProfile: { ...emptyRiftProfile(), ...(isObj(data.riftProfile) ? data.riftProfile : {}) } }),
+  26: (data) => ({ ...data, riftProfile: { ...emptyRiftProfile(), ...(isObj(data.riftProfile) ? data.riftProfile : {}) } }),
 };
 
 /**
@@ -721,6 +722,16 @@ function decodeRiftProfile(raw: unknown): RiftProfile {
     mastery: numMap(raw.mastery, 1e9),
     history: Array.isArray(raw.history) ? raw.history.filter(isHistoryEntry).slice(0, 10).map((e) => structuredClone(e)) : [],
     bestSplits: Array.isArray(raw.bestSplits) ? raw.bestSplits.filter((v): v is number => isNum(v, 0, 1e9)).slice(0, 2000) : [],
+    heatBest: isNum(raw.heatBest, 0, 1000) ? Math.floor(raw.heatBest) : 0,
+    heatPreset: numMap(raw.heatPreset, 10),
+    mutatorOn: raw.mutatorOn === true,
+    weekly: isObj(raw.weekly) && typeof raw.weekly.week === 'string' && isNum(raw.weekly.stage, 0, 1e6) ? { week: raw.weekly.week, stage: Math.floor(raw.weekly.stage) } : { week: '', stage: 0 },
+    daily:
+      isObj(raw.daily) && typeof raw.daily.day === 'string' && isNum(raw.daily.stage, 0, 1e6)
+        ? { day: raw.daily.day, stage: Math.floor(raw.daily.stage), done: raw.daily.done === true }
+        : { day: '', stage: 0, done: false },
+    challenges: numMap(raw.challenges, 1e6),
+    codexClaimed: strList(raw.codexClaimed),
   };
 }
 
@@ -767,6 +778,11 @@ export function decodeRiftRun(raw: unknown): RiftRunState | null {
     built: raw.built === true,
     route: strList(raw.route).slice(0, 100),
     splits: Array.isArray(raw.splits) ? raw.splits.filter((v): v is number => isNum(v, 0, 1e9)).slice(0, 2000) : [],
+    mode: raw.mode === 'daily' || raw.mode === 'challenge' ? raw.mode : 'normal',
+    heat: numMap(raw.heat, 10),
+    challenge: typeof raw.challenge === 'string' ? raw.challenge : undefined,
+    mutator: typeof raw.mutator === 'string' ? raw.mutator : undefined,
+    day: typeof raw.day === 'string' ? raw.day : undefined,
   };
 }
 

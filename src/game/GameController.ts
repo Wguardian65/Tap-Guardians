@@ -7,6 +7,7 @@ import type { BuyMode } from '../economy/formulas';
 import type { CloudSync } from '../cloud/CloudSync';
 import type { Analytics } from '../cloud/Analytics';
 import type { Community } from '../cloud/Community';
+import type { RiftBoards } from '../cloud/RiftBoards';
 import type { GiftCodes, GiftReward } from '../cloud/GiftCodes';
 import type { Leaderboard } from '../cloud/Leaderboard';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
@@ -17,9 +18,9 @@ import type { TowerMode } from '../content/tower';
 import type { VaultSpinCount } from '../content/vaultCatalog';
 import type { StorageAdapter } from '../persistence/storage';
 import { GameSimulation, type ArcadeReward, type DailyClaim, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
-import { createInitialState, type AutoSalvage, type GameState, type Item, type RiftRunEnd, type Settings } from '../simulation/state';
+import { createInitialState, type AutoSalvage, type GameState, type Item, type RiftRunEnd, type RiftRunState, type Settings } from '../simulation/state';
 import { RiftSimulation } from '../simulation/RiftSimulation';
-import { RIFT, essenceUpgradeCost, masteryLevel, riftConfig } from '../content/rift';
+import { FUSIONS, HEAT_MODS, RIFT, RIFT_STAGES, codexSets, dailyRift, essenceUpgradeCost, getBoon, getChallenge, masteryLevel, riftConfig, weeklyMutator } from '../content/rift';
 import { getTitleDef } from '../content/titles';
 import { decodeSave, encodeSave } from '../persistence/saveFormat';
 import { bestUpgrades } from '../systems/equipment';
@@ -76,6 +77,8 @@ export class GameController {
   analytics: Analytics | null = null;
   /** Guilds and the weekly Tower race, alongside cloud saves. */
   community: Community | null = null;
+  /** Rift boards and the guild Rift race, alongside cloud saves. */
+  riftBoards: RiftBoards | null = null;
   giftCodes: GiftCodes | null = null;
 
   constructor(storage: StorageAdapter) {
@@ -553,10 +556,88 @@ export class GameController {
     this.saveNow();
   }
 
+  /** Whether Heat can be chosen: after the first stage-100 win. */
+  get heatUnlocked(): boolean {
+    return this.main.state.riftProfile.wins > 0;
+  }
+
+  /** Whether today's Daily Rift attempt is still unused. */
+  get dailyOpen(): boolean {
+    const d = this.main.state.riftProfile.daily;
+    return d.day !== dailyRift(Date.now()).day;
+  }
+
+  /** Starts today's Daily Rift: one counted attempt, with the day's Guardian (lent if not owned). */
+  startDaily(): boolean {
+    if (!this.riftUnlocked || !this.dailyOpen || this.mode === 'rift') return false;
+    const now = Date.now();
+    const state = RiftSimulation.newRun(this.main.state, '', now, { mode: 'daily' });
+    const p = this.main.state.riftProfile;
+    // The attempt counts from the moment it starts.
+    p.daily = { day: dailyRift(now).day, stage: 0, done: false };
+    return this.beginRun(state);
+  }
+
+  /** Starts a challenge run, once unlocked by the player's best Rift stage. */
+  startChallenge(id: string, guardian: string): boolean {
+    const def = getChallenge(id);
+    if (!def || !this.riftUnlocked || !this.main.ownsGuardian(guardian) || this.main.state.riftProfile.bestStage < def.unlock) return false;
+    return this.beginRun(RiftSimulation.newRun(this.main.state, guardian, Date.now(), { mode: 'challenge', challenge: id }));
+  }
+
+  /** A run is saved and not finished: only one Rift run at a time (Practice aside). */
+  get riftRunActive(): boolean {
+    const saved = this.savedRiftRun();
+    return !!saved?.rift && !saved.rift.over;
+  }
+
+  private beginRun(state: GameState): boolean {
+    if (this.riftRunActive) return false;
+    this.storage.write(RIFT_SAVE_KEY, encodeSave(state));
+    this.main.state.riftProfile.runs++;
+    return this.enterRift(state);
+  }
+
+  /** Chooses Heat levels for future runs (kept in the Rift record). */
+  setHeat(id: string, level: number): void {
+    const def = HEAT_MODS.find((m) => m.id === id);
+    if (!def || !this.heatUnlocked) return;
+    const preset = this.main.state.riftProfile.heatPreset;
+    const next = Math.max(0, Math.min(def.max, Math.floor(level)));
+    if (next) preset[id] = next;
+    else delete preset[id];
+    this.scheduleSave();
+  }
+
+  setMutator(on: boolean): void {
+    this.main.state.riftProfile.mutatorOn = on;
+    this.scheduleSave();
+  }
+
+  /** Pays a Boon codex set once it is complete. */
+  claimCodexSet(id: string): boolean {
+    const p = this.main.state.riftProfile;
+    const set = codexSets().find((x) => x.id === id);
+    if (!set || p.codexClaimed.includes(id)) return false;
+    const found = id === 'fusions' ? p.fusions : p.boonsSeen;
+    if (!set.ids.every((b) => found.includes(b))) return false;
+    p.codexClaimed.push(id);
+    p.essence += set.essence;
+    p.essenceEarned += set.essence;
+    this.audio.play('discovery');
+    this.saveNow();
+    return true;
+  }
+
   /** Starts a fresh Rift run with `guardian` (any the player owns) and opens it. */
   startRift(guardian: string): boolean {
-    if (!this.riftUnlocked || !this.main.ownsGuardian(guardian)) return false;
-    const state = RiftSimulation.newRun(this.main.state, guardian);
+    if (!this.riftUnlocked || !this.main.ownsGuardian(guardian) || this.riftRunActive) return false;
+    const p = this.main.state.riftProfile;
+    const now = Date.now();
+    const state = RiftSimulation.newRun(this.main.state, guardian, now, {
+      heat: this.heatUnlocked ? p.heatPreset : {},
+      mutator: p.mutatorOn ? weeklyMutator(now).id : undefined,
+    });
     this.storage.write(RIFT_SAVE_KEY, encodeSave(state));
     this.main.state.riftProfile.runs++;
     return this.enterRift(state);
@@ -580,6 +661,7 @@ export class GameController {
     rift.events.on('checkpoint', () => this.scheduleSave());
     rift.events.on('riftEnded', ({ end }) => this.bankRift(end));
     rift.events.on('riftNotice', ({ message, tone }) => this.events.emit('toast', { message, tone }));
+    if (!state.rift?.practice) rift.events.on('stageAdvanced', () => this.riftBoards?.addStages(1));
     this.rift = rift;
     this.sim = rift;
     this.mode = 'rift';
@@ -625,10 +707,10 @@ export class GameController {
       return !!again && this.enterRift(again);
     }
     this.storage.remove(RIFT_SAVE_KEY);
-    const state = RiftSimulation.newRun(this.main.state, guardian);
-    this.storage.write(RIFT_SAVE_KEY, encodeSave(state));
-    this.main.state.riftProfile.runs++;
-    return this.enterRift(state);
+    // The same kind of run again; after the Daily Rift (one attempt a day), a normal run.
+    const own = this.main.ownsGuardian(guardian) ? guardian : (this.main.state.cosmetics.character ?? guardian);
+    if (run.mode === 'challenge' && run.challenge) return this.startChallenge(run.challenge, own);
+    return this.startRift(own);
   }
 
   /** A run ended: Essence and crystals go to the main save at once. */
@@ -655,10 +737,30 @@ export class GameController {
       }
     };
     if (end.won) grant('riftwalker');
+    if (end.won && (end.heat ?? 0) >= 10) grant('heatwalker');
+    const run = this.rift?.state.rift;
+    const challenge = getChallenge(run?.challenge);
+    if (end.won && challenge) grant(challenge.title);
+    if (run) this.reportRift(run, end);
     if (end.stage >= 150) grant('deep-diver');
     if (Object.values(p.mastery).some((xp) => masteryLevel(xp) >= 5)) grant('riftborn');
     this.audio.play(end.won ? 'discovery' : 'denied');
     this.saveNow();
+  }
+
+  /** Posts a finished run to the Rift boards that apply to it (Deep Rift, Heat, Daily, challenge). */
+  private reportRift(run: RiftRunState, end: RiftRunEnd): void {
+    const boards = this.riftBoards;
+    if (!boards?.signedIn) return;
+    const build = [...run.fusions.map((id) => FUSIONS.find((f) => f.id === id)?.name ?? id), ...Object.keys(run.boons).map((id) => getBoon(id)?.name ?? id)];
+    const post = (board: string) => void boards.report(board, end.stage, end.heat ?? 0, run.guardian, build).catch(() => undefined);
+    if (run.mode === 'daily') post('daily');
+    else if (run.mode === 'challenge' && run.challenge) post(`ch:${run.challenge}`);
+    else {
+      if (end.stage > RIFT_STAGES) post('deep');
+      if (end.won && (end.heat ?? 0) > 0) post('heat');
+    }
+    void boards.flush();
   }
 
   /** Spends Essence on a permanent Rift upgrade. */

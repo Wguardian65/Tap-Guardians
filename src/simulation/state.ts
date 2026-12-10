@@ -180,6 +180,8 @@ export interface RiftRunEnd {
   won?: boolean;
   /** A Practice fight: no rewards, nothing recorded. */
   practice?: boolean;
+  /** Heat the run was played at. */
+  heat?: number;
 }
 
 /** An open choice pauses a Rift run until the player answers it. */
@@ -248,7 +250,17 @@ export interface RiftRunState {
   route: string[];
   /** Run seconds when each stage was reached (index = stage − 1), for the ghost. */
   splits: number[];
+  /** What kind of run: a normal run (maybe with Heat and the weekly mutator), the Daily Rift or a challenge. */
+  mode?: RiftRunMode;
+  /** Heat modifier id → level. */
+  heat?: Record<string, number>;
+  challenge?: string;
+  mutator?: string;
+  /** The Daily Rift's UTC day. */
+  day?: string;
 }
+
+export type RiftRunMode = 'normal' | 'daily' | 'challenge';
 
 /** One of the player's best runs, kept in the Rift record. */
 export interface RiftHistoryEntry {
@@ -262,6 +274,9 @@ export interface RiftHistoryEntry {
   cause: string;
   seconds: number;
   at: number;
+  mode?: RiftRunMode;
+  heat?: number;
+  challenge?: string;
 }
 
 /** The player's Rift record, kept in the main save. */
@@ -287,10 +302,45 @@ export interface RiftProfile {
   history: RiftHistoryEntry[];
   /** The best run's seconds at each stage, for the ghost. */
   bestSplits: number[];
+  /** Highest Heat at which stage 100 was cleared. */
+  heatBest: number;
+  /** Heat levels chosen last time. */
+  heatPreset: Record<string, number>;
+  /** Whether new runs use the weekly mutator. */
+  mutatorOn: boolean;
+  /** This week's best stage with the mutator. */
+  weekly: { week: string; stage: number };
+  /** Today's Daily Rift: one counted attempt (stage 0 while it is being played). */
+  daily: { day: string; stage: number; done: boolean };
+  /** Challenge id → best stage. */
+  challenges: Record<string, number>;
+  /** Boon codex sets already paid. */
+  codexClaimed: string[];
 }
 
 export function emptyRiftProfile(): RiftProfile {
-  return { essence: 0, essenceEarned: 0, runs: 0, wins: 0, bestStage: 0, upgrades: {}, bosses: {}, boonsSeen: [], fusions: [], hints: [], mastery: {}, history: [], bestSplits: [] };
+  return {
+    essence: 0,
+    essenceEarned: 0,
+    runs: 0,
+    wins: 0,
+    bestStage: 0,
+    upgrades: {},
+    bosses: {},
+    boonsSeen: [],
+    fusions: [],
+    hints: [],
+    mastery: {},
+    history: [],
+    bestSplits: [],
+    heatBest: 0,
+    heatPreset: {},
+    mutatorOn: false,
+    weekly: { week: '', stage: 0 },
+    daily: { day: '', stage: 0, done: false },
+    challenges: {},
+    codexClaimed: [],
+  };
 }
 
 /** A saved set of worn gear: item uid per slot. */

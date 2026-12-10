@@ -27,6 +27,12 @@ import {
   riftBossForStage,
   riftBossKeyTier,
   riftConfig,
+  dailyRift,
+  heatOf,
+  isoWeek,
+  HEAT_REWARD,
+  MUTATOR_ESSENCE,
+  DAILY_ESSENCE,
   type BoonDef,
   type BoonRarity,
   type RiftDoorKind,
@@ -38,7 +44,15 @@ import { monsterGold, monsterHp } from '../economy/formulas';
 import { companionRecruitCost } from '../systems/companions';
 import { GameSimulation } from './GameSimulation';
 import { blocksTaps, createMech, guardOf, inputMech, mistakesOf, tickMech, type MechCtx, type RiftInput, type RiftMech } from './rift/mechanics';
-import { createInitialState, type GameState, type MonsterState, type RiftBoonSource, type RiftEndReason, type RiftProfile, type RiftQueued, type RiftRunState } from './state';
+import { createInitialState, type GameState, type MonsterState, type RiftBoonSource, type RiftEndReason, type RiftProfile, type RiftQueued, type RiftRunMode, type RiftRunState } from './state';
+
+/** How a new run is set up: Heat, the weekly mutator, the Daily Rift or a challenge. */
+export interface RiftRunOptions {
+  mode?: RiftRunMode;
+  heat?: Record<string, number>;
+  mutator?: string;
+  challenge?: string;
+}
 
 export type { RiftMech, RiftInput } from './rift/mechanics';
 
@@ -81,7 +95,7 @@ export class RiftSimulation extends GameSimulation {
     this.rules = {
       beforeTick: (dt) => this.beforeTick(dt),
       bonuses: () => this.boonBonuses(),
-      tapAllowed: () => !this.has('hands-off') && !blocksTaps(this.mech),
+      tapAllowed: () => !this.has('hands-off') && !this.chal('pacifist') && !blocksTaps(this.mech),
       abilitiesAllowed: () => !this.cursed('silence') && !this.run.practice,
       tapDamage: (damage, crit, m) => this.boonTap(damage, crit, m),
       critChance: (c) => this.critChanceFor(c),
@@ -100,7 +114,7 @@ export class RiftSimulation extends GameSimulation {
         return true;
       },
       costMultiplier: (kind) => this.costMultiplier(kind),
-      recruitAllowed: () => !this.cursed('two-for-one') && !this.has('lone-guardian'),
+      recruitAllowed: () => !this.cursed('two-for-one') && !this.has('lone-guardian') && !this.chal('lone-wolf'),
       abilityCost: () => this.abilityCost(),
       onAbilityUsed: (id) => this.onAbilityUsed(id),
       overflowMana: (amount) => {
@@ -116,27 +130,31 @@ export class RiftSimulation extends GameSimulation {
   }
 
   /** A fresh run's state: the Rift's own save, carrying the main game's settings and the chosen Guardian. */
-  static newRun(main: GameState, guardian: string, now = Date.now()): GameState {
+  static newRun(main: GameState, guardian: string, now = Date.now(), opts: RiftRunOptions = {}): GameState {
+    const daily = opts.mode === 'daily' ? dailyRift(now) : null;
+    if (daily) guardian = daily.guardian;
     const state = createInitialState(now);
     state.settings = { ...main.settings, autoBoss: true };
     state.cosmetics = structuredClone(main.cosmetics);
     state.cosmetics.character = guardian;
     const profile = main.riftProfile;
-    const up = profile.upgrades;
-    const mastery = masteryLevel(profile.mastery[guardian] ?? 0);
+    // The Daily Rift is the same for everyone: no Essence upgrades or mastery.
+    const up = daily ? {} : profile.upgrades;
+    const mastery = daily ? 1 : masteryLevel(profile.mastery[guardian] ?? 0);
+    const ascetic = opts.challenge === 'ascetic';
     const boons: Record<string, number> = {};
     const perk = GUARDIAN_PERKS[guardian];
     if (perk) boons[perk.boon] = 1;
     const second = GUARDIAN_SECOND_PERKS[guardian];
     if (second && mastery >= 2) boons[second.boon] = (boons[second.boon] ?? 0) + 1;
     state.rift = {
-      seed: (now ^ 0x5f3759df) >>> 0,
+      seed: daily ? daily.seed : (now ^ 0x5f3759df) >>> 0,
       guardian,
       boons,
       cleansed: [],
       banished: [],
-      rerolls: RIFT.startRerolls + (up.reroll ?? 0) + (mastery >= 3 ? 1 : 0),
-      banishes: RIFT.startBanishes + (up.banish ?? 0),
+      rerolls: ascetic ? 0 : RIFT.startRerolls + ((up as Record<string, number>).reroll ?? 0) + (mastery >= 3 ? 1 : 0),
+      banishes: ascetic ? 0 : RIFT.startBanishes + ((up as Record<string, number>).banish ?? 0),
       timer: 0,
       timerMax: 0,
       potion: 0,
@@ -161,6 +179,11 @@ export class RiftSimulation extends GameSimulation {
       built: false,
       route: [],
       splits: [0],
+      mode: opts.mode ?? 'normal',
+      heat: opts.mode === 'normal' || !opts.mode ? { ...(opts.heat ?? {}) } : {},
+      challenge: opts.mode === 'challenge' ? opts.challenge : undefined,
+      mutator: (opts.mode ?? 'normal') === 'normal' ? opts.mutator : undefined,
+      day: daily?.day,
     };
     return state;
   }
@@ -206,7 +229,7 @@ export class RiftSimulation extends GameSimulation {
     if (r.timerMax <= 0) {
       r.timerMax = this.stageSeconds();
       r.timer = r.timerMax;
-      if ((this.profile.upgrades['head-start'] ?? 0) > 0 && r.seconds === 0 && !r.practice) this.openBoon('start');
+      if ((this.profile.upgrades['head-start'] ?? 0) > 0 && r.seconds === 0 && !r.practice && r.mode !== 'daily') this.openBoon('start');
     }
     super.start();
   }
@@ -226,6 +249,37 @@ export class RiftSimulation extends GameSimulation {
     return this.level(id) > 0 && !this.run.cleansed.includes(id);
   }
 
+  /** Level of a Heat modifier in this run. */
+  private heatLv(id: string): number {
+    return Math.max(0, Math.floor(this.run.heat?.[id] ?? 0));
+  }
+
+  private mut(id: string): boolean {
+    return this.run.mutator === id;
+  }
+
+  private chal(id: string): boolean {
+    return this.run.challenge === id;
+  }
+
+  /** Heat of this run. */
+  get heat(): number {
+    return heatOf(this.run.heat);
+  }
+
+  /**
+   * Randomness for what the run offers (Boons, doors, events, Jackpots), drawn from the run's seed and a draw count,
+   * so the Daily Rift offers everyone the same things in the same order.
+   */
+  private pickRand(): number {
+    const n = this.counter('draws') + 1;
+    this.run.counters.draws = n;
+    let x = (this.run.seed ^ Math.imul(n, 0x9e3779b9)) >>> 0;
+    x = Math.imul(x ^ (x >>> 16), 0x85ebca6b) >>> 0;
+    x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35) >>> 0;
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+
   private counter(key: string): number {
     return this.run.counters[key] ?? 0;
   }
@@ -242,7 +296,8 @@ export class RiftSimulation extends GameSimulation {
     const blind = this.cursed('blindfold') ? 0.6 : 1;
     t.windowSeconds = b.windowSeconds * guard * blind;
     t.guardianWindowSeconds = b.guardianWindowSeconds * guard * blind;
-    t.missHealShare = this.has('iron-will') ? 0 : b.missHealShare;
+    t.missHealShare = this.has('iron-will') ? 0 : b.missHealShare * (this.heatLv('no-parry') ? 2 : 1);
+    this.cfg.stage.monstersPerStage = this.baseCfg.stage.monstersPerStage * (this.mut('swarm') ? 2 : 1);
     this.cfg.stage.spawnSeconds = this.baseCfg.stage.spawnSeconds * (this.has('haste') ? 0.7 : 1);
     this.cfg.stage.deathSeconds = this.baseCfg.stage.deathSeconds * (this.has('haste') ? 0.7 : 1);
   }
@@ -300,6 +355,8 @@ export class RiftSimulation extends GameSimulation {
     if (this.has('thousand-cuts')) d = d.mul(1 + 0.001 * ++this.cuts);
     if (this.has('chrono-blade')) d = d.mul(1 + 0.01 * this.chrono);
     if (this.has('lone-guardian')) d = d.mul(8);
+    if (this.chal('lone-wolf')) d = d.mul(6);
+    if (this.mut('tap-time') && !this.state.boss.active) this.run.timer += 0.03;
     if (this.has('spellblade') && Object.values(this.state.abilities).some((a) => a.active > 0)) d = d.mul(1.5);
     if (this.has('golden-fist')) d = d.add(this.state.gold.mul(0.001).floor());
     if (this.has('mana-tap') && this.tapCount % 20 === 0) this.state.mana = Math.min(this.maxMana, this.state.mana + 2);
@@ -341,6 +398,9 @@ export class RiftSimulation extends GameSimulation {
     // Practice: a fixed par build, so every fight feels the same however strong the account is.
     if (r.practice && !this.aimed) amount = m.maxHp.mul(ally ? 0 : 0.0028);
     let mult = 1;
+    if (this.mut('glass')) mult *= 3;
+    if (this.chal('glass-cannon')) mult *= 5;
+    if (ally && this.chal('pacifist')) mult *= 6;
     if (ally) {
       this.allyCount++;
       if (this.has('hands-off')) mult *= 10;
@@ -440,12 +500,17 @@ export class RiftSimulation extends GameSimulation {
     if (this.cursed('last-stand')) t *= 0.8;
     if (r.door === 'shrine') t *= 0.9;
     if (this.has('living-clock')) t *= 4;
+    t *= 1 - 0.12 * this.heatLv('short');
+    if (this.mut('glass')) t *= 0.7;
+    if (this.mut('swarm')) t *= 1.2;
+    if (this.chal('glass-cannon')) t *= 0.5;
+    if (this.chal('blitz')) t *= 0.6;
     return t;
   }
 
   private bossTimer(m: MonsterState): number {
     if (this.run.practice) return 90;
-    const clock = (this.has('boss-clock') ? 1.2 : 1) * (this.has('living-clock') ? 0.5 : 1);
+    const clock = (this.has('boss-clock') ? 1.2 : 1) * (this.has('living-clock') ? 0.5 : 1) * (this.chal('glass-cannon') ? 0.5 : 1);
     return (m.elite ? RIFT.eliteSeconds : RIFT.bossSeconds) * clock;
   }
 
@@ -569,15 +634,40 @@ export class RiftSimulation extends GameSimulation {
     }
     const reached = r.deep ? s.stage : Math.min(RIFT_STAGES, s.stage);
     const cleared = Math.max(0, Math.min(RIFT_STAGES, s.stage - 1));
-    const crystals = Math.floor(cleared / 10) * RIFT.crystalsPer10Stages + r.firstKills * RIFT.firstBossCrystals;
+    const heat = this.heat;
+    const crystals = Math.floor((Math.floor(cleared / 10) * RIFT.crystalsPer10Stages + r.firstKills * RIFT.firstBossCrystals) * (1 + HEAT_REWARD.crystalsPerHeat * heat));
     const keys = [0, 1, 2, 3, 4].map((t) => this.counter(`key${t}`));
     const won = reason === 'won' || r.deep;
-    r.over = { reason, stage: reached, cause, essence: r.essence, crystals, bossesBeaten: r.bossesBeaten, keys, won };
-    // The Rift record: mastery, history, the ghost.
+    // Essence bonuses: Heat, the weekly mutator, the Daily Rift.
+    const bonus = 1 + HEAT_REWARD.essencePerHeat * heat + (r.mutator ? MUTATOR_ESSENCE : 0) + (r.mode === 'daily' ? DAILY_ESSENCE : 0);
+    const essence = Math.floor(r.essence * bonus);
+    r.over = { reason, stage: reached, cause, essence, crystals, bossesBeaten: r.bossesBeaten, keys, won, heat };
+    // The Rift record: mastery, history, the ghost, and the records for Heat, challenges, the week and the day.
     const p = this.profile;
-    p.mastery[r.guardian] = (p.mastery[r.guardian] ?? 0) + Math.max(0, s.stage - 1);
-    if (reached > p.bestStage || (reached === p.bestStage && p.bestSplits.length === 0)) p.bestSplits = [...r.splits];
-    p.history.push({ stage: reached, guardian: r.guardian, boons: { ...r.boons }, fusions: [...r.fusions], grades: { ...r.grades }, route: [...r.route], reason, cause, seconds: Math.round(r.seconds), at: r.startedAt });
+    if (r.mode !== 'daily') p.mastery[r.guardian] = (p.mastery[r.guardian] ?? 0) + Math.max(0, s.stage - 1);
+    if (r.mode !== 'challenge' && (reached > p.bestStage || (reached === p.bestStage && p.bestSplits.length === 0))) p.bestSplits = [...r.splits];
+    if (won && heat > p.heatBest) p.heatBest = heat;
+    if (r.challenge) p.challenges[r.challenge] = Math.max(p.challenges[r.challenge] ?? 0, reached);
+    if (r.mutator) {
+      const week = isoWeek(r.startedAt);
+      p.weekly = { week, stage: p.weekly.week === week ? Math.max(p.weekly.stage, reached) : reached };
+    }
+    if (r.mode === 'daily' && r.day) p.daily = { day: r.day, stage: reached, done: true };
+    p.history.push({
+      stage: reached,
+      guardian: r.guardian,
+      boons: { ...r.boons },
+      fusions: [...r.fusions],
+      grades: { ...r.grades },
+      route: [...r.route],
+      reason,
+      cause,
+      seconds: Math.round(r.seconds),
+      at: r.startedAt,
+      mode: r.mode,
+      heat,
+      challenge: r.challenge,
+    });
     p.history.sort((a, b) => b.stage - a.stage || a.seconds - b.seconds);
     p.history = p.history.slice(0, 10);
     this.events.emit('riftEnded', { end: r.over });
@@ -595,7 +685,7 @@ export class RiftSimulation extends GameSimulation {
 
   private isEliteStage(stage: number): boolean {
     const r = this.run;
-    return (r.door === 'elite' && stage === r.sectionStart + 4) || this.counter('mimic') === stage;
+    return ((r.door === 'elite' || this.mut('elite-hunt')) && stage === r.sectionStart + 4 && !riftBossForStage(stage)) || this.counter('mimic') === stage;
   }
 
   private dressMonster(m: MonsterState): void {
@@ -603,6 +693,7 @@ export class RiftSimulation extends GameSimulation {
     const boss = m.isBoss ? (r.practice ? getRiftBoss(r.practice) : riftBossForStage(m.stage)) : undefined;
     let goldMul = r.door === 'treasure' ? 2 : 1;
     if (r.jackpot) goldMul *= RIFT_JACKPOT.goldMultiplier;
+    goldMul *= (1 - 0.2 * this.heatLv('lean')) * (this.mut('gold-rush') ? 3 : 1);
     if (boss) {
       m.riftBoss = boss.id;
       m.defId = boss.art;
@@ -610,7 +701,7 @@ export class RiftSimulation extends GameSimulation {
       m.tint = boss.tint;
       if (this.has('bounty-hunter')) goldMul *= 5;
       if (!r.practice && !(boss.id in this.profile.bosses)) this.profile.bosses[boss.id] = '';
-      this.mech = createMech(boss.mechanic, boss.tier, m.uid, this.mechCtx(m));
+      this.mech = createMech(this.mut('twin-week') ? 'twins' : boss.mechanic, boss.tier, m.uid, this.mechCtx(m));
     } else if (m.isBoss) {
       const e = RIFT_ENEMIES[Math.floor(this.rng() * RIFT_ENEMIES.length) % RIFT_ENEMIES.length];
       m.elite = true;
@@ -629,9 +720,13 @@ export class RiftSimulation extends GameSimulation {
     if (goldMul !== 1) m.goldReward = m.goldReward.mul(goldMul).ceil();
     // The late ramp: health climbs faster than gold from stage 30 on.
     const late = Math.max(0, m.stage - RIFT.lateFrom);
-    if (late > 0) {
-      const ramp = Decimal.pow(RIFT.lateRamp, late);
-      m.maxHp = m.maxHp.mul(ramp).ceil();
+    let hpMul = late > 0 ? Decimal.pow(RIFT.lateRamp, late) : new Decimal(1);
+    // Heat and the weekly mutator.
+    if (this.heatLv('steep')) hpMul = hpMul.mul(Decimal.pow(1 + 0.015 * this.heatLv('steep'), m.stage));
+    if (m.isBoss && this.heatLv('armour')) hpMul = hpMul.mul(1 + 0.4 * this.heatLv('armour'));
+    if (!m.isBoss && this.mut('swarm')) hpMul = hpMul.mul(0.5);
+    if (!hpMul.eq(1)) {
+      m.maxHp = m.maxHp.mul(hpMul).ceil().max(1);
       m.hp = m.maxHp;
     }
     // Wildfire: a burn that was on the last monster catches on this one.
@@ -647,6 +742,7 @@ export class RiftSimulation extends GameSimulation {
     this.comboTimer = 2;
     if (this.has('no-mercy') && this.combo > 10) s.gold = s.gold.add(m.goldReward);
     if (this.has('hourglass') && !s.boss.active) r.timer += 0.5;
+    if (this.chal('blitz') && !s.boss.active) r.timer += 0.4;
     if (this.has('chrono-blade')) {
       this.chrono++;
       if (!s.boss.active) r.timer += 0.5;
@@ -683,7 +779,8 @@ export class RiftSimulation extends GameSimulation {
       }
       r.queue.push('boon-boss');
       if (grade === 'S' && this.has('flawless')) r.queue.push('boon-flawless');
-      r.queue.push('shop', 'doors');
+      if (!this.chal('ascetic')) r.queue.push('shop');
+      r.queue.push('doors');
     } else if (m.elite) {
       r.queue.push('boon-elite');
     }
@@ -756,7 +853,7 @@ export class RiftSimulation extends GameSimulation {
     else if (this.cursed('haunted')) s.killsThisStage = -1;
     if (!bossStage && !this.isEliteStage(to)) {
       const chance = RIFT_JACKPOT.chance * (this.has('treasure-sense') ? 2 : 1);
-      r.jackpot = this.rng() < chance;
+      r.jackpot = this.pickRand() < chance;
       if (r.jackpot) this.events.emit('riftStamp', { kind: 'jackpot', title: 'JACKPOT STAGE', text: 'Double gold, and the slots spin a free Boon at the end.' });
     }
     if (from % RIFT.pickEvery === 0 && from % RIFT_BOSS_EVERY !== 0) r.queue.unshift('boon-stage');
@@ -765,13 +862,17 @@ export class RiftSimulation extends GameSimulation {
 
   private jackpotSpin(): void {
     const pool = this.boonPool().filter((b) => b.rarity === 'rare' || b.rarity === 'legendary');
-    const pick = pool[Math.floor(this.rng() * pool.length) % Math.max(1, pool.length)];
+    const pick = pool[Math.floor(this.pickRand() * pool.length) % Math.max(1, pool.length)];
     if (!pick) return;
     this.gainBoon(pick.id);
     this.events.emit('riftStamp', { kind: 'jackpot', title: 'JACKPOT!', text: `The slots land on ${pick.name}.` });
   }
 
   private onRiftParry(early: number): void {
+    if (this.heatLv('no-parry')) {
+      if (this.tell) this.tell.stagger = 0;
+      return;
+    }
     if (this.has('counter-mana')) this.state.mana = Math.min(this.maxMana, this.state.mana + 15);
     if (this.has('stunning-parry') && this.tell) this.tell.stagger *= 2;
     if (this.has('perfect-form') && early >= 2 / 3) {
@@ -812,7 +913,7 @@ export class RiftSimulation extends GameSimulation {
   }
 
   private mechCtx(m: MonsterState): MechCtx {
-    const wide = (this.has('steady-hand') ? 1.5 : 1) * (this.cursed('blindfold') ? 0.6 : 1);
+    const wide = (this.has('steady-hand') ? 1.5 : 1) * (this.cursed('blindfold') ? 0.6 : 1) * (1 - 0.15 * this.heatLv('narrow'));
     return {
       rng: this.rng,
       now: this.run.seconds,
@@ -904,7 +1005,7 @@ export class RiftSimulation extends GameSimulation {
   private openBoon(source: RiftBoonSource): void {
     const penalty = this.counter('penalty') > 0 && source === 'stage' ? 1 : 0;
     if (penalty) delete this.run.counters.penalty;
-    const count = Math.max(1, RIFT.choices + (this.has('fourth-option') ? 1 : 0) - penalty);
+    const count = Math.max(1, RIFT.choices + (this.has('fourth-option') ? 1 : 0) - penalty - this.heatLv('scarce'));
     this.run.choice = { kind: 'boon', options: this.rollBoons(count, source), source };
     this.events.emit('riftChoice', {});
   }
@@ -918,10 +1019,11 @@ export class RiftSimulation extends GameSimulation {
   private rollRarity(source: string, first: boolean): BoonRarity {
     const s = this.state;
     if (source === 'elite' || source === 'legendary') return 'legendary';
+    if (this.chal('cursed-path')) return this.pickRand() < 0.5 ? 'cursed' : 'legendary';
     if (first && this.has('fortunes-favour')) return 'legendary';
     const fortune = 0.06 * (this.profile.upgrades.fortune ?? 0) + (this.has('four-leaf') ? 0.08 : 0);
-    const legendary = RIFT.legendaryChance + RIFT.legendaryPerStage * s.stage + (source === 'boss' || source === 'jackpot' ? 0.08 : 0);
-    const roll = this.rng();
+    const legendary = (RIFT.legendaryChance + RIFT.legendaryPerStage * s.stage + (source === 'boss' || source === 'jackpot' ? 0.08 : 0)) * (this.mut('legends') ? 3 : 1);
+    const roll = this.pickRand();
     if (roll < legendary) return 'legendary';
     if (roll < legendary + 0.07) return 'cursed';
     if (this.cursed('haunted') || ['boss', 'shrine', 'flawless'].includes(source) || roll < legendary + 0.07 + RIFT.rareChance + fortune) return 'rare';
@@ -932,12 +1034,13 @@ export class RiftSimulation extends GameSimulation {
     const pool = this.boonPool().filter((b) => !exclude.includes(b.id));
     const picked: string[] = [];
     for (let i = 0; i < count && pool.length; i++) {
-      const rarity = this.rollRarity(source, i === 0);
+      const forceCurse = this.mut('cursed-week') && i === count - 1 && !picked.some((id) => getBoon(id)?.rarity === 'cursed');
+      const rarity = forceCurse ? 'cursed' : this.rollRarity(source, i === 0);
       let options = pool.filter((b) => b.rarity === rarity && !picked.includes(b.id));
       if (options.length === 0) options = pool.filter((b) => !picked.includes(b.id) && (b.rarity === 'rare' || b.rarity === 'common'));
       if (options.length === 0) options = pool.filter((b) => !picked.includes(b.id));
       if (options.length === 0) break;
-      picked.push(options[Math.floor(this.rng() * options.length) % options.length].id);
+      picked.push(options[Math.floor(this.pickRand() * options.length) % options.length].id);
     }
     return picked;
   }
@@ -1021,7 +1124,7 @@ export class RiftSimulation extends GameSimulation {
   reroll(): boolean {
     const r = this.run;
     const c = r.choice;
-    if (!c || c.kind !== 'boon' || r.rerolls <= 0 || this.has('fortunes-favour')) return false;
+    if (!c || c.kind !== 'boon' || r.rerolls <= 0 || this.has('fortunes-favour') || this.chal('ascetic')) return false;
     r.rerolls--;
     c.options = this.rollBoons(c.options.length, c.source, c.options);
     this.events.emit('riftChoice', {});
@@ -1032,7 +1135,7 @@ export class RiftSimulation extends GameSimulation {
   banish(id: string): boolean {
     const r = this.run;
     const c = r.choice;
-    if (!c || c.kind !== 'boon' || r.banishes <= 0 || !c.options.includes(id)) return false;
+    if (!c || c.kind !== 'boon' || r.banishes <= 0 || !c.options.includes(id) || this.chal('ascetic')) return false;
     r.banishes--;
     r.banished.push(id);
     const [replacement] = this.rollBoons(1, c.source, c.options);
@@ -1054,8 +1157,8 @@ export class RiftSimulation extends GameSimulation {
     const items: RiftShopItem[] = ['reroll', 'potion', 'boon', 'banish'];
     const r = this.run;
     if (Object.keys(r.boons).some((id) => getBoon(id)?.rarity === 'cursed' && !r.cleansed.includes(id))) items.push('cleanse');
-    if (this.rng() < RIFT.relicChance && this.boonPool().some((b) => b.rarity === 'cursed')) items.push('relic');
-    const k = discount * (this.has('tithe') ? 0.7 : 1);
+    if (this.pickRand() < RIFT.relicChance && this.boonPool().some((b) => b.rarity === 'cursed')) items.push('relic');
+    const k = discount * (this.has('tithe') ? 0.7 : 1) * (this.mut('gold-rush') ? 2 : 1);
     r.choice = { kind: 'shop', offers: items.map((item) => ({ item, price: this.shopPrice(item).mul(k).ceil().toString(), sold: false })), discount: k };
   }
 
@@ -1097,7 +1200,7 @@ export class RiftSimulation extends GameSimulation {
   /** Gains a random Boon of `rarity` from the pool. */
   private randomBoon(rarity: BoonRarity): BoonDef | null {
     const pool = this.boonPool().filter((b) => b.rarity === rarity);
-    const pick = pool[Math.floor(this.rng() * pool.length) % Math.max(1, pool.length)];
+    const pick = pool[Math.floor(this.pickRand() * pool.length) % Math.max(1, pool.length)];
     if (!pick) return null;
     this.gainBoon(pick.id);
     return pick;
@@ -1114,10 +1217,10 @@ export class RiftSimulation extends GameSimulation {
   }
 
   private openDoors(): void {
-    const kinds = Object.keys(RIFT_DOORS) as RiftDoorKind[];
+    const kinds = (Object.keys(RIFT_DOORS) as RiftDoorKind[]).filter((k) => !(k === 'shop' && this.chal('ascetic')));
     const doors: string[] = [];
     while (doors.length < 3) {
-      const k = kinds[Math.floor(this.rng() * kinds.length) % kinds.length];
+      const k = kinds[Math.floor(this.pickRand() * kinds.length) % kinds.length];
       if (!doors.includes(k)) doors.push(k);
     }
     this.run.choice = { kind: 'doors', doors };
@@ -1147,7 +1250,7 @@ export class RiftSimulation extends GameSimulation {
     const seen = Object.keys(r.counters).filter((k) => k.startsWith('ev:')).map((k) => k.slice(3));
     const fresh = RIFT_EVENTS.filter((e) => !seen.includes(e.id));
     const pool = fresh.length ? fresh : RIFT_EVENTS;
-    const e = pool[Math.floor(this.rng() * pool.length) % pool.length];
+    const e = pool[Math.floor(this.pickRand() * pool.length) % pool.length];
     r.counters[`ev:${e.id}`] = 1;
     r.choice = { kind: 'event', event: e.id };
   }
