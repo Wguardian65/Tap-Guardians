@@ -71,8 +71,8 @@ export class PathsPanel {
   private readonly summary: El;
   private readonly bonusBtn: HTMLButtonElement;
   private readonly bonusList: El;
-  // Detail card
-  private readonly detail: El;
+  // Detail card — pinned to the Skills screen shell (outside the scroll) by GameUI.
+  readonly detail: El;
   private readonly dIcon: El;
   private readonly dName: El;
   private readonly dTier: El;
@@ -179,7 +179,9 @@ export class PathsPanel {
     ]);
 
     this.tree = h('div', { class: 'sk-tree-body', 'data-testid': 'tree-body' }, [spHero, cards, ...sections]);
-    this.el = h('div', { class: 'sk-panel', 'data-testid': 'paths-panel' }, [rebirthCard, this.lockedCard, this.tree, this.detail]);
+    this.el = h('div', { class: 'sk-panel', 'data-testid': 'paths-panel' }, [rebirthCard, this.lockedCard, this.tree]);
+    // Detail is mounted on the screen shell (not in the scrolling body) so it stays put.
+    this.detail.classList.add('sk-detail--docked');
     this.el.addEventListener('click', (e) => {
       const card = (e.target as El).closest<HTMLButtonElement>('button[data-path-tab]');
       if (card) {
@@ -190,7 +192,6 @@ export class PathsPanel {
       if (node) {
         this.selectedNode = node.dataset.node!;
         this.update();
-        // scroll-margin on .sk-node keeps it clear of the sticky Level-up card.
         node.scrollIntoView({ block: 'nearest', behavior: 'smooth', inline: 'nearest' });
       }
     });

@@ -1971,6 +1971,11 @@
   overscroll-behavior: contain;
 }
 
+/* Room under the tree for the fixed Level-up card on Skills. */
+.screen[data-testid='screen-paths']:has(> .sk-detail:not([hidden])) .screen-body {
+  padding-bottom: calc(12.75rem + var(--safe-bottom));
+}
+
 .equipment-panel {
   display: grid;
   gap: 0.7em;
