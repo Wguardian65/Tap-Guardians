@@ -39,6 +39,8 @@
   animation: sk-glow 2.2s ease-in-out infinite;
 }
 .rb-gate-core {
+  --portal-bg: none;
+  position: relative;
   width: 100%;
   height: 100%;
   border-radius: 50%;
@@ -46,9 +48,23 @@
   place-content: center;
   text-align: center;
   background: radial-gradient(circle at 50% 35%, #3a2160, #120a20 80%);
+  overflow: hidden;
+  z-index: 0;
 }
+.rb-gate-core--painted::before {
+  content: '';
+  position: absolute;
+  inset: -7.5%;
+  border-radius: 50%;
+  background: var(--portal-bg) center / contain no-repeat;
+  animation: rb-portal-spin 28s linear infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+.rb-gate-num, .rb-gate-sub { position: relative; z-index: 1; }
 .rb-gate-num { font-family: 'Lilita One', sans-serif; font-size: 1.45rem; line-height: 1; color: #ffe7a0; }
 .rb-gate-sub { font-size: 0.62rem; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(236, 226, 255, 0.7); }
+@keyframes rb-portal-spin { to { transform: rotate(360deg); } }
 .rb-head { display: grid; gap: 0.35rem; min-width: 0; }
 .rb-title { display: flex; align-items: baseline; gap: 0.55rem; flex-wrap: wrap; }
 .rb-title h3 {
@@ -216,8 +232,14 @@
   background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--path) 30%, #2a1a44), #0d0818 80%);
   box-shadow: 0 0 0 1.5px rgba(5, 3, 9, 0.8), inset 0 0 0 1px color-mix(in srgb, var(--path) 55%, transparent);
   box-sizing: border-box;
+  overflow: hidden;
 }
+.sk-path-emblem.is-painted { padding: 0; }
+.sk-path-emblem img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
 .sk-path-emblem--lg { width: 2.8rem; height: 2.8rem; padding: 0.45rem; flex: 0 0 auto; }
+.sk-path-emblem--lg.is-painted { padding: 0; }
+.sk-bonus-glyph.is-painted, .sk-node-glyph.is-painted, .sk-d-icon.is-painted { padding: 0; color: transparent; }
+.sk-bonus-glyph img, .sk-node-glyph img, .sk-d-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .sk-path-name { font-weight: 800; font-size: 0.8rem; }
 .sk-path-meta { font-size: 0.62rem; color: rgba(236, 226, 255, 0.65); white-space: nowrap; }
 .sk-path-bar { width: 82%; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
@@ -244,6 +266,7 @@
 .sk-path-head p { margin: 0.1rem 0 0; font-size: 0.76rem; color: rgba(236, 226, 255, 0.72); }
 .sk-tree {
   --path: #fff;
+  --tree-bg: none;
   position: relative;
   height: 36rem;
   border-radius: 20px;
@@ -254,6 +277,13 @@
     linear-gradient(180deg, #170e27, #0b0714);
   box-shadow: var(--rim), inset 0 0 0 1px color-mix(in srgb, var(--path) 28%, transparent);
   overflow: hidden;
+}
+.sk-tree--painted {
+  background:
+    linear-gradient(180deg, rgba(12, 7, 22, 0.72), rgba(8, 5, 16, 0.82)),
+    radial-gradient(60% 40% at 50% 8%, color-mix(in srgb, var(--path) 18%, transparent), transparent 70%),
+    var(--tree-bg) center / cover no-repeat,
+    linear-gradient(180deg, #170e27, #0b0714);
 }
 .sk-edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sk-edge { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 3; stroke-dasharray: 2 6; stroke-linecap: round; }
@@ -304,6 +334,11 @@
   box-sizing: border-box;
   color: var(--path);
   background: radial-gradient(circle at 40% 32%, color-mix(in srgb, var(--path) 28%, #2a1a44), #0c0717 80%);
+  overflow: hidden;
+}
+.sk-node-glyph.is-painted {
+  padding: 0;
+  background: radial-gradient(circle at 40% 32%, color-mix(in srgb, var(--path) 18%, #1a1028), #0c0717 85%);
 }
 .sk-node-level {
   margin-top: -0.7rem;
@@ -371,7 +406,9 @@
   border-radius: 50%;
   color: var(--path);
   background: radial-gradient(circle at 40% 32%, color-mix(in srgb, var(--path) 28%, #2a1a44), #0c0717 80%);
+  overflow: hidden;
 }
+.sk-d-icon.is-painted { padding: 0; }
 .sk-d-head { display: grid; gap: 0.1rem; min-width: 0; }
 .sk-d-tier { font-size: 0.64rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--path); }
 .sk-d-name { margin: 0; font-family: 'Cinzel', serif; font-weight: 900; font-size: 1.05rem; }
@@ -411,7 +448,8 @@
 @keyframes sk-flow { to { stroke-dashoffset: -12; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sk-node--ready .sk-node-orb, .rb-gate--ready, .sk-path--ready .sk-path-dot, .sk-edge--open { animation: none; }
+  .sk-node--ready .sk-node-orb, .rb-gate--ready, .sk-path--ready .sk-path-dot, .sk-edge--open,
+  .rb-gate-core--painted::before { animation: none; }
 }
 @media (min-width: 720px) {
   .sk-tree { height: 38rem; }

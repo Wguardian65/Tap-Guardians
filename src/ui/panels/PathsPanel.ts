@@ -4,6 +4,7 @@ import { formatBonus, STAT_INFO, type StatKey } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import { h, icon, setClass, setText, type El } from '../dom';
+import { artOrSvg, fillArtSlot, fillArtSlotChain, loadPaintedArt, onPaintedArtReady, paintedUrl } from '../paintedArt';
 import { PATH_EMBLEM, STAT_GLYPH } from '../skillIcons';
 
 /** Where each of a path's eight nodes sits on its tree (shares of the tree's width and height), and its tier name. */
@@ -56,6 +57,7 @@ export class PathsPanel {
   private readonly rebirthSummary: El;
   private readonly rebirthBtn: HTMLButtonElement;
   private readonly gateRing: El;
+  private readonly gateCore: El;
   private readonly gateText: El;
   private readonly gateSub: El;
   private readonly rewardPoints: El;
@@ -63,6 +65,7 @@ export class PathsPanel {
   // Tree
   private readonly lockedCard: El;
   private readonly tree: El;
+  private readonly treeBoxes = new Map<PathId, El>();
   private readonly spCount: El;
   private readonly spSub: El;
   private readonly summary: El;
@@ -91,7 +94,10 @@ export class PathsPanel {
     this.rebirthBtn.addEventListener('click', onRebirth);
     this.gateText = h('b', { class: 'rb-gate-num' });
     this.gateSub = h('span', { class: 'rb-gate-sub' });
-    this.gateRing = h('div', { class: 'rb-gate', 'aria-hidden': 'true' }, [h('div', { class: 'rb-gate-core' }, [this.gateText, this.gateSub])]);
+    this.gateCore = h('div', { class: 'rb-gate-core' }, [this.gateText, this.gateSub]);
+    this.gateRing = h('div', { class: 'rb-gate', 'aria-hidden': 'true' }, [this.gateCore]);
+    void loadPaintedArt();
+    onPaintedArtReady(() => this.refreshPainted());
     this.rewardPoints = h('span', { class: 'rb-chip rb-chip--sp' });
     this.rewardStart = h('span', { class: 'rb-chip' });
     const keeps = h('div', { class: 'rb-rules' }, [
@@ -133,7 +139,7 @@ export class PathsPanel {
       const meta = h('span', { class: 'sk-path-meta' });
       const bar = h('span', { class: 'sk-path-bar' }, [h('span')]);
       const btn = h('button', { class: 'sk-path', type: 'button', role: 'tab', 'data-path-tab': path.id, 'data-testid': `path-tab-${path.id}`, style: `--path: ${path.color}` }, [
-        h('span', { class: 'sk-path-emblem', html: PATH_EMBLEM[path.id] }),
+        artOrSvg('skills/paths', path.id, PATH_EMBLEM[path.id], 'sk-path-emblem'),
         h('span', { class: 'sk-path-name' }, [path.name.replace(/^The /, '')]),
         meta,
         bar,
@@ -214,6 +220,8 @@ export class PathsPanel {
         this.edges.push({ el, from: req, to: node.id });
       }
       const level = h('span', { class: 'sk-node-level' });
+      const glyph = h('span', { class: 'sk-node-glyph' });
+      fillArtSlotChain(glyph, [{ group: 'skills/nodes', id: node.id }, { group: 'skills/stats', id: node.stat }], STAT_GLYPH[node.stat]);
       const btn = h(
         'button',
         {
@@ -224,17 +232,55 @@ export class PathsPanel {
           style: `left:${seat.x}%;top:${seat.y}%`,
           'aria-label': `${node.name}: ${formatBonus(node.stat, node.perLevel)} ${STAT_INFO[node.stat].label} per level`,
         },
-        [h('span', { class: 'sk-node-orb' }, [h('span', { class: 'sk-node-glyph', html: STAT_GLYPH[node.stat] })]), level, h('span', { class: 'sk-node-name' }, [node.name])],
+        [h('span', { class: 'sk-node-orb' }, [glyph]), level, h('span', { class: 'sk-node-name' }, [node.name])],
       ) as HTMLButtonElement;
       this.nodes.set(node.id, { btn, level, def: node });
       box.append(btn);
     });
+    this.treeBoxes.set(path.id, box);
+    this.applyTreeBg(path.id, box);
     const section = h('section', { class: 'sk-path-section', style: `--path: ${path.color}`, 'data-path': path.id }, [
-      h('div', { class: 'sk-path-head' }, [h('span', { class: 'sk-path-emblem sk-path-emblem--lg', html: PATH_EMBLEM[path.id] }), h('div', {}, [h('h3', {}, [path.name]), h('p', {}, [path.focus])])]),
+      h('div', { class: 'sk-path-head' }, [artOrSvg('skills/paths', path.id, PATH_EMBLEM[path.id], 'sk-path-emblem sk-path-emblem--lg'), h('div', {}, [h('h3', {}, [path.name]), h('p', {}, [path.focus])])]),
       box,
     ]);
     this.pathSections.set(path.id, section);
     return section;
+  }
+
+  private applyTreeBg(pathId: PathId, box: El): void {
+    const url = paintedUrl('skills/trees', pathId);
+    if (url) {
+      box.style.setProperty('--tree-bg', `url("${url}")`);
+      box.classList.add('sk-tree--painted');
+    } else {
+      box.style.removeProperty('--tree-bg');
+      box.classList.remove('sk-tree--painted');
+    }
+  }
+
+  private applyRebirthPortal(): void {
+    const url = paintedUrl('skills/rebirth', 'portal');
+    if (url) {
+      this.gateCore.style.setProperty('--portal-bg', `url("${url}")`);
+      this.gateCore.classList.add('rb-gate-core--painted');
+    } else {
+      this.gateCore.style.removeProperty('--portal-bg');
+      this.gateCore.classList.remove('rb-gate-core--painted');
+    }
+  }
+
+  private refreshPainted(): void {
+    this.applyRebirthPortal();
+    for (const [pathId, box] of this.treeBoxes) this.applyTreeBg(pathId, box);
+    for (const [id, refs] of this.nodes) {
+      const glyph = refs.btn.querySelector('.sk-node-glyph');
+      if (glyph instanceof HTMLElement) {
+        fillArtSlotChain(glyph, [{ group: 'skills/nodes', id }, { group: 'skills/stats', id: refs.def.stat }], STAT_GLYPH[refs.def.stat]);
+      }
+    }
+    this.renderDetail();
+    if (this.showBonuses) this.renderBonuses();
+    this.update();
   }
 
   private selectPath(id: PathId): void {
@@ -297,6 +343,7 @@ export class PathsPanel {
     const progress = Math.max(0, Math.min(1, s.stage / gate));
     this.gateRing.style.setProperty('--p', progress.toFixed(3));
     setClass(this.gateRing, 'rb-gate--ready', preview.allowed);
+    this.applyRebirthPortal();
     setText(this.gateText, preview.allowed ? `+${preview.skillPoints}` : `${s.stage}`);
     setText(this.gateSub, preview.allowed ? 'skill points' : `of ${gate}`);
     if (preview.allowed) {
@@ -317,7 +364,15 @@ export class PathsPanel {
     this.tree.hidden = !treeOpen;
     if (!treeOpen) {
       this.lockedCard.replaceChildren(
-        h('div', { class: 'sk-locked-emblems', 'aria-hidden': 'true' }, PATHS.map((p) => h('span', { class: 'sk-path-emblem', style: `--path: ${p.color}`, html: PATH_EMBLEM[p.id] }))),
+        h(
+          'div',
+          { class: 'sk-locked-emblems', 'aria-hidden': 'true' },
+          PATHS.map((p) => {
+            const emblem = artOrSvg('skills/paths', p.id, PATH_EMBLEM[p.id], 'sk-path-emblem');
+            emblem.style.setProperty('--path', p.color);
+            return emblem;
+          }),
+        ),
         h('h3', {}, ['Rebirth Skill Tree']),
         h('p', {}, [
           preview.allowed
@@ -384,7 +439,7 @@ export class PathsPanel {
     const path = PATHS.find((p) => p.id === node.path)!;
     const index = nodesForPath(node.path).indexOf(node);
     this.detail.style.setProperty('--path', path.color);
-    this.dIcon.innerHTML = STAT_GLYPH[node.stat];
+    fillArtSlotChain(this.dIcon, [{ group: 'skills/nodes', id: node.id }, { group: 'skills/stats', id: node.stat }], STAT_GLYPH[node.stat]);
     this.dRing.style.setProperty('--p', (st.level / node.maxLevel).toFixed(3));
     setText(this.dName, node.name);
     setText(this.dTier, `${path.name.replace(/^The /, '')} · ${SEATS[index]?.tier ?? 'Skill'} · level ${st.level}/${node.maxLevel}`);
@@ -432,9 +487,11 @@ export class PathsPanel {
       return;
     }
     this.bonusList.replaceChildren(
-      ...[...totals.entries()].map(([stat, value]) =>
-        h('span', { class: 'sk-bonus' }, [h('span', { class: 'sk-bonus-glyph', html: STAT_GLYPH[stat] }), h('b', {}, [formatBonus(stat, value)]), h('span', {}, [STAT_INFO[stat].label])]),
-      ),
+      ...[...totals.entries()].map(([stat, value]) => {
+        const glyph = h('span', { class: 'sk-bonus-glyph' });
+        fillArtSlot(glyph, 'skills/stats', stat, STAT_GLYPH[stat]);
+        return h('span', { class: 'sk-bonus' }, [glyph, h('b', {}, [formatBonus(stat, value)]), h('span', {}, [STAT_INFO[stat].label])]);
+      }),
     );
   }
 }
