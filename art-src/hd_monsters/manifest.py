@@ -79,6 +79,16 @@ MANIFEST = {
  'shard-mite': ('1:1', G, 'Shard Mite: a small floating cluster of jagged violet rift-glass with a single glowing eye and tiny crystal legs'),
  'riven-knight': ('3:4', G, 'Riven Knight: a knight in cracked dark-violet plate split open by glowing rift fissures, a broken greatsword, an empty helm with magenta light inside'),
  'rift-maw': ('4:3', G, 'Rift Maw: a floating maw of needle teeth and writhing tendrils bursting out of a tear in the air, with violet void light behind it'),
+ 'rift-glyph-warden': ('3:4', G, 'Rift Glyph Warden: a towering sentinel of dark stone plates with numbered glyph sockets glowing violet across its armour, and a sealed visor face'),
+ 'rift-mirror-twins': ('4:3', G, 'Rift Mirror Twins: two identical sorceresses standing back to back as mirror images, one solid silver-violet and one slightly ghostly and translucent, each holding a hand mirror'),
+ 'rift-storm-herald': ('4:3', G, 'Rift Storm Herald: a storm wyrm wrapped in rings of crackling lightning, with a war horn grown into its jaw and thunderclouds trailing from its fins'),
+ 'rift-hive-mother': ('3:4', M, 'Rift Hive Mother: a bloated insect queen with violet chitin and glowing translucent egg sacs on her back, a crown of antennae and small larvae clinging to her'),
+ 'rift-clockwork-titan': ('3:4', G, 'Rift Clockwork Titan: a brass and violet-steel automaton with four large exposed gears (top, left, right, bottom) set around a caged glowing core behind armour plates'),
+ 'rift-void-weaver': ('3:4', G, 'Rift Void Weaver: a many-armed spider sorceress weaving glowing runes out of threads of void light, her lower body dissolving into a web'),
+ 'rift-frost-colossus': ('3:4', G, 'Rift Frost Colossus: a giant frozen titan with three thick ice armour plates on its chest and a warm cracked core showing beneath, and a huge raised slamming fist'),
+ 'rift-bone-choir': ('3:4', G, 'Rift Bone Choir: a cathedral-like body of fused bone, with four singing skulls set in a row across its chest and ribs like organ pipes, and faint musical light rising'),
+ 'rift-eclipse-serpent': ('4:3', G, 'Rift Eclipse Serpent: a colossal serpent coiled around a black sun, the eclipse\'s fiery corona lighting one half of its body while the other half is in shadow'),
+ 'rift-sovereign': ('1:1', G, 'Rift Sovereign: the heart of the Rift, a crowned void monarch of magenta and violet light, with five orbiting shards that each echo an earlier boss (a glyph, a mirror, a lightning ring, an egg and a skull)'),
 }
 COMMON = ('Single full-body dark-fantasy mobile-game monster illustration. {desc}. '
           'The creature faces and moves toward the LEFT of the image in a menacing combat stance (side or three-quarter view). '

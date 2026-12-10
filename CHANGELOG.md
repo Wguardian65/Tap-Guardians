@@ -15,9 +15,24 @@ All notable changes to Tap Guardians. Dates are in UTC.
 ### Changed
 
 - `RIFT_ENEMIES` now use their own art ids with no tint (`0xffffff`). Renamed **Hollow Knight** to **Riven Knight**
-  (`riven-knight`) so the name does not collide with another game. Rift Bosses still use stand-in art under a tint.
+  (`riven-knight`) so the name does not collide with another game.
 - Entering a Rift run prefetches those enemy atlases, and `swapInMonsterArt` still paints if `modeChanged` cleared the
   actor while the atlas was downloading (otherwise Rift stages stayed on procedural silhouettes).
+
+## Unreleased — Painted Rift bosses
+
+### Added
+
+- Ten boss-tier HD paintings (`rift-glyph-warden`, `rift-mirror-twins`, `rift-storm-herald`, `rift-hive-mother`,
+  `rift-clockwork-titan`, `rift-void-weaver`, `rift-frost-colossus`, `rift-bone-choir`, `rift-eclipse-serpent`,
+  `rift-sovereign`) under `public/assets/monsters/hd/`, with layouts and `MonsterDef` entries. Same pipeline as the
+  Rift enemies (`art-src/hd_monsters/`).
+
+### Changed
+
+- `RIFT_BOSSES` now use those art ids with `tint: 0xffffff` (stages 10–100 map one painting each; Ascended / Unbound
+  stages still run glyph / twins / storm remix rules until their own mechanics ship). Rift enter prefetches boss
+  atlases with the stage enemies.
 
 ## [0.70.2] — 2026-12-10 — Cloud save adopt for pre-gear rows
 

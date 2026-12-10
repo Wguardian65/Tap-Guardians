@@ -2,7 +2,7 @@
  * Rift Runs: the roguelike mode. Content only (no rules): its balance, its enemies and bosses, the Boons, the
  * Guardian perks, the doors, the shop and the Essence upgrades. Rules live in src/simulation/RiftSimulation.ts.
  *
- * Rift enemies use their own HD art ids (`art`); bosses still borrow stand-in art under a tint until painted.
+ * Rift enemies and bosses use their own HD art ids (`art`) with no tint (`0xffffff`).
  */
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import type { StatKey } from './stats';
@@ -121,16 +121,16 @@ export interface RiftBossDef {
  * Stage 1 ships three bosses; stages 40 to 100 bring them back as harder remixes until their own bosses arrive.
  */
 export const RIFT_BOSSES: RiftBossDef[] = [
-  { id: 'glyph-warden', name: 'Glyph Warden', title: 'Keeper of the First Seal', stage: 10, mechanic: 'glyph', tier: 1, art: 'shard-colossus', tint: 0xc4a3ff, howTo: 'Numbered glyphs glow on its armour. Tap them in order, 1 to 4, before they fade, to crack its shell.' },
-  { id: 'mirror-twins', name: 'Mirror Twins', title: 'The One and the Other', stage: 20, mechanic: 'twins', tier: 1, art: 'frozen-sovereign', tint: 0xa8d4ff, howTo: 'Two twins, one real. Tap the real one; the fake flickers. Hitting the fake heals the real one.' },
-  { id: 'storm-herald', name: 'Storm Herald', title: 'Voice of the Tempest', stage: 30, mechanic: 'storm', tier: 1, art: 'thunder-wyrm', tint: 0xb0e0ff, howTo: 'Rings close in on the beat. Tap the ring as it lands: a perfect beat stuns it, a miss heals it.' },
-  { id: 'glyph-warden-ii', name: 'Glyph Warden, Ascended', title: 'Remix', stage: 40, mechanic: 'glyph', tier: 2, art: 'shard-colossus', tint: 0xff9be0, howTo: 'Five glyphs now, and they fade faster.' },
-  { id: 'mirror-twins-ii', name: 'Mirror Twins, Ascended', title: 'Remix', stage: 50, mechanic: 'twins', tier: 2, art: 'frozen-sovereign', tint: 0xff9be0, howTo: 'They swap more often, and the fake flickers less.' },
-  { id: 'storm-herald-ii', name: 'Storm Herald, Ascended', title: 'Remix', stage: 60, mechanic: 'storm', tier: 2, art: 'thunder-wyrm', tint: 0xff9be0, howTo: 'A faster beat and a tighter window.' },
-  { id: 'glyph-warden-iii', name: 'Glyph Warden, Unbound', title: 'Remix', stage: 70, mechanic: 'glyph', tier: 3, art: 'shard-colossus', tint: 0xffd27a, howTo: 'Six glyphs, little time.' },
-  { id: 'mirror-twins-iii', name: 'Mirror Twins, Unbound', title: 'Remix', stage: 80, mechanic: 'twins', tier: 3, art: 'frozen-sovereign', tint: 0xffd27a, howTo: 'Fast swaps and a faint flicker.' },
-  { id: 'storm-herald-iii', name: 'Storm Herald, Unbound', title: 'Remix', stage: 90, mechanic: 'storm', tier: 3, art: 'thunder-wyrm', tint: 0xffd27a, howTo: 'The fastest beat in the Rift.' },
-  { id: 'rift-sovereign', name: 'Rift Sovereign', title: 'Heart of the Rift', stage: 100, mechanic: 'glyph', tier: 4, art: 'void-god', tint: 0xff7ad0, howTo: 'The heart of the Rift: seven glyphs, no mercy. (Its full five-phase fight arrives in build stage 2.)' },
+  { id: 'glyph-warden', name: 'Glyph Warden', title: 'Keeper of the First Seal', stage: 10, mechanic: 'glyph', tier: 1, art: 'rift-glyph-warden', tint: 0xffffff, howTo: 'Numbered glyphs glow on its armour. Tap them in order, 1 to 4, before they fade, to crack its shell.' },
+  { id: 'mirror-twins', name: 'Mirror Twins', title: 'The One and the Other', stage: 20, mechanic: 'twins', tier: 1, art: 'rift-mirror-twins', tint: 0xffffff, howTo: 'Two twins, one real. Tap the real one; the fake flickers. Hitting the fake heals the real one.' },
+  { id: 'storm-herald', name: 'Storm Herald', title: 'Voice of the Tempest', stage: 30, mechanic: 'storm', tier: 1, art: 'rift-storm-herald', tint: 0xffffff, howTo: 'Rings close in on the beat. Tap the ring as it lands: a perfect beat stuns it, a miss heals it.' },
+  { id: 'glyph-warden-ii', name: 'Glyph Warden, Ascended', title: 'Remix', stage: 40, mechanic: 'glyph', tier: 2, art: 'rift-hive-mother', tint: 0xffffff, howTo: 'Five glyphs now, and they fade faster.' },
+  { id: 'mirror-twins-ii', name: 'Mirror Twins, Ascended', title: 'Remix', stage: 50, mechanic: 'twins', tier: 2, art: 'rift-clockwork-titan', tint: 0xffffff, howTo: 'They swap more often, and the fake flickers less.' },
+  { id: 'storm-herald-ii', name: 'Storm Herald, Ascended', title: 'Remix', stage: 60, mechanic: 'storm', tier: 2, art: 'rift-void-weaver', tint: 0xffffff, howTo: 'A faster beat and a tighter window.' },
+  { id: 'glyph-warden-iii', name: 'Glyph Warden, Unbound', title: 'Remix', stage: 70, mechanic: 'glyph', tier: 3, art: 'rift-frost-colossus', tint: 0xffffff, howTo: 'Six glyphs, little time.' },
+  { id: 'mirror-twins-iii', name: 'Mirror Twins, Unbound', title: 'Remix', stage: 80, mechanic: 'twins', tier: 3, art: 'rift-bone-choir', tint: 0xffffff, howTo: 'Fast swaps and a faint flicker.' },
+  { id: 'storm-herald-iii', name: 'Storm Herald, Unbound', title: 'Remix', stage: 90, mechanic: 'storm', tier: 3, art: 'rift-eclipse-serpent', tint: 0xffffff, howTo: 'The fastest beat in the Rift.' },
+  { id: 'rift-sovereign', name: 'Rift Sovereign', title: 'Heart of the Rift', stage: 100, mechanic: 'glyph', tier: 4, art: 'rift-sovereign', tint: 0xffffff, howTo: 'The heart of the Rift: seven glyphs, no mercy. (Its full five-phase fight arrives in build stage 2.)' },
 ];
 
 export function riftBossForStage(stage: number): RiftBossDef | undefined {

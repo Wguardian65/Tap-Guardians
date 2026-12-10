@@ -7,7 +7,7 @@ import { shownCompanions } from '../systems/companions';
 import { companionBlueprint } from '../rendering/art/companions/sprites';
 import { HERO_LOOKS, heroBlueprint } from '../rendering/art/heroArt';
 import { championArtDef, getMonsterDef, guardianArtDef } from '../content/monsters';
-import { RIFT_ENEMIES } from '../content/rift';
+import { RIFT_BOSSES, RIFT_ENEMIES } from '../content/rift';
 import { getSpecialDef, specialArtDef } from '../content/specials';
 import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
 import type { RealmDef } from '../content/types';
@@ -277,10 +277,11 @@ export class BattleScene extends Phaser.Scene {
     if (m) this.spawnActor(m, false);
   }
 
-  /** Fetches every Rift stage enemy painting so swap-in is not racing the modeChanged rebuild. */
+  /** Fetches every Rift enemy and boss painting so swap-in is not racing the modeChanged rebuild. */
   private queueRiftEnemySprites(): void {
     let queued = false;
     for (const e of RIFT_ENEMIES) if (queueMonsterSpriteFor(this, e.art)) queued = true;
+    for (const b of RIFT_BOSSES) if (queueMonsterSpriteFor(this, b.art)) queued = true;
     if (queued && !this.load.isLoading()) this.load.start();
   }
 

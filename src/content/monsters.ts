@@ -390,6 +390,58 @@ export const MONSTERS: MonsterDef[] = [
     palette: { primary: '#1a0a28', secondary: '#5a2a6a', dark: '#080410', accent: '#ff4ae0', eye: '#ff6af0' },
     features: ['tentacles'], lore: 'Teeth and tendrils tearing out of a hole in the air.',
   }),
+
+  // Rift Runs bosses (own HD art; not in any realm monster list).
+  boss({
+    id: 'rift-glyph-warden', name: 'Glyph Warden', realmId: 'endless-void', archetype: 'golem',
+    palette: { primary: '#2a2438', secondary: '#5a4a78', dark: '#100c18', accent: '#c4a3ff', eye: '#e8d0ff' },
+    features: ['crystals'], scale: 1.25, lore: 'Dark stone plates and numbered violet glyphs.',
+  }),
+  boss({
+    id: 'rift-mirror-twins', name: 'Mirror Twins', realmId: 'endless-void', archetype: 'knight',
+    palette: { primary: '#6a7ab0', secondary: '#c8b8ff', dark: '#1a2038', accent: '#a8d4ff', eye: '#ffffff' },
+    features: ['cape'], scale: 1.2, lore: 'One solid, one ghost: only one is real.',
+  }),
+  boss({
+    id: 'rift-storm-herald', name: 'Storm Herald', realmId: 'endless-void', archetype: 'serpent',
+    palette: { primary: '#2a3a5a', secondary: '#6a90c8', dark: '#0a1220', accent: '#b0e0ff', eye: '#ffffff' },
+    features: ['fins', 'horns'], scale: 1.25, lore: 'Lightning rings close on the beat of its horn.',
+  }),
+  boss({
+    id: 'rift-hive-mother', name: 'Hive Mother', realmId: 'endless-void', archetype: 'beast',
+    palette: { primary: '#4a2a5a', secondary: '#8a5a9a', dark: '#180c20', accent: '#ff6af0', eye: '#ff9aff' },
+    features: ['horns'], scale: 1.25, lore: 'Violet chitin and glowing egg sacs.',
+  }),
+  boss({
+    id: 'rift-clockwork-titan', name: 'Clockwork Titan', realmId: 'endless-void', archetype: 'golem',
+    palette: { primary: '#6a4a2a', secondary: '#8a6a4a', dark: '#201408', accent: '#ffc24a', eye: '#ffe08a' },
+    features: ['rings'], scale: 1.25, lore: 'Four gears around a caged glowing core.',
+  }),
+  boss({
+    id: 'rift-void-weaver', name: 'Void Weaver', realmId: 'endless-void', archetype: 'wraith',
+    palette: { primary: '#1a0a28', secondary: '#5a2a6a', dark: '#080410', accent: '#ff4ae0', eye: '#ff6af0' },
+    features: ['tentacles'], scale: 1.2, lore: 'Many arms weaving runes from void light.',
+  }),
+  boss({
+    id: 'rift-frost-colossus', name: 'Frost Colossus', realmId: 'endless-void', archetype: 'golem',
+    palette: { primary: '#4a6a8a', secondary: '#9fc8e8', dark: '#0f1c2a', accent: '#ff9a6a', eye: '#ffffff' },
+    features: ['icicles'], scale: 1.3, lore: 'Three ice plates over a warm cracked core.',
+  }),
+  boss({
+    id: 'rift-bone-choir', name: 'Bone Choir', realmId: 'endless-void', archetype: 'golem',
+    palette: { primary: '#d8c8b0', secondary: '#a09080', dark: '#2a2018', accent: '#ffd27a', eye: '#ffe8b0' },
+    features: ['crown'], scale: 1.25, lore: 'Four singing skulls set in a cathedral of bone.',
+  }),
+  boss({
+    id: 'rift-eclipse-serpent', name: 'Eclipse Serpent', realmId: 'endless-void', archetype: 'serpent',
+    palette: { primary: '#1a0a18', secondary: '#5a2a28', dark: '#080408', accent: '#ff8a3a', eye: '#ffd27a' },
+    features: ['fins'], scale: 1.3, lore: 'Coiled around a black sun, half in fire, half in shadow.',
+  }),
+  boss({
+    id: 'rift-sovereign', name: 'Rift Sovereign', realmId: 'endless-void', archetype: 'elemental',
+    palette: { primary: '#2a0a40', secondary: '#7a2a9a', dark: '#0a0414', accent: '#ff4ae0', eye: '#ffffff' },
+    features: ['crown', 'rings'], scale: 1.4, lore: 'The heart of the Rift, five shards orbiting its crown.',
+  }),
 ];
 
 const BY_ID = new Map(MONSTERS.map((m) => [m.id, m]));

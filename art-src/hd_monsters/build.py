@@ -30,6 +30,10 @@ ARCHETYPE_OVERRIDE = {
     'rift-shade': 'wraith', 'void-hound': 'beast', 'prism-leech': 'serpent', 'frost-echo': 'wraith',
     'ember-husk': 'golem', 'drowned-echo': 'wraith', 'null-stalker': 'beast', 'shard-mite': 'elemental',
     'riven-knight': 'knight', 'rift-maw': 'beast',
+    'rift-glyph-warden': 'golem', 'rift-mirror-twins': 'knight', 'rift-storm-herald': 'serpent',
+    'rift-hive-mother': 'beast', 'rift-clockwork-titan': 'golem', 'rift-void-weaver': 'wraith',
+    'rift-frost-colossus': 'golem', 'rift-bone-choir': 'golem', 'rift-eclipse-serpent': 'serpent',
+    'rift-sovereign': 'elemental',
 }
 FALLBACK_REF = {
     'nhal-zeroth': (300, 430, 40),
@@ -43,9 +47,20 @@ FALLBACK_REF = {
     'shard-mite': (342, 464, 40),
     'riven-knight': (312, 384, 0),
     'rift-maw': (399, 414, 0),
+    'rift-glyph-warden': (307, 480, 0),
+    'rift-mirror-twins': (322, 480, 10),
+    'rift-storm-herald': (485, 376, 0),
+    'rift-hive-mother': (307, 480, 0),
+    'rift-clockwork-titan': (322, 480, 10),
+    'rift-void-weaver': (485, 376, 0),
+    'rift-frost-colossus': (307, 480, 0),
+    'rift-bone-choir': (322, 480, 10),
+    'rift-eclipse-serpent': (485, 376, 0),
+    'rift-sovereign': (339, 480, 40),
 }
 GLOW = {'elemental', 'wraith'} | {
     'crystal-golem', 'lava-golem', 'crystal-mimic', 'gilded-golem', 'shard-colossus', 'spire-golem', 'sandstone-sentinel',
+    'rift-glyph-warden', 'rift-clockwork-titan', 'rift-frost-colossus', 'rift-bone-choir', 'rift-sovereign',
 }
 
 IDLE = {
