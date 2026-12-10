@@ -2,6 +2,47 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Painted Rift enemies
+
+### Added
+
+- Ten original HD paintings for Rift stage enemies (`rift-shade`, `void-hound`, `prism-leech`, `frost-echo`,
+  `ember-husk`, `drowned-echo`, `null-stalker`, `shard-mite`, `riven-knight`, `rift-maw`) under
+  `public/assets/monsters/hd/`, with layouts in `layouts.hd.json`. Built via `art-src/hd_monsters/build.py` from
+  gitignored sources in `art-src/hd_monsters/rift-src/`. Matching `MonsterDef` entries live in `src/content/monsters.ts`
+  so BattleScene can resolve them.
+
+### Changed
+
+- `RIFT_ENEMIES` now use their own art ids with no tint (`0xffffff`). Renamed **Hollow Knight** to **Riven Knight**
+  (`riven-knight`) so the name does not collide with another game.
+- Entering a Rift run prefetches those enemy atlases, and `swapInMonsterArt` still paints if `modeChanged` cleared the
+  actor while the atlas was downloading (otherwise Rift stages stayed on procedural silhouettes).
+
+## Unreleased — Painted Rift bosses
+
+### Added
+
+- Ten boss-tier HD paintings (`rift-glyph-warden`, `rift-mirror-twins`, `rift-storm-herald`, `rift-hive-mother`,
+  `rift-clockwork-titan`, `rift-void-weaver`, `rift-frost-colossus`, `rift-bone-choir`, `rift-eclipse-serpent`,
+  `rift-sovereign`) under `public/assets/monsters/hd/`, with layouts and `MonsterDef` entries. Same pipeline as the
+  Rift enemies (`art-src/hd_monsters/`).
+
+### Changed
+
+- `RIFT_BOSSES` now use those art ids with `tint: 0xffffff` (stages 10–100 map one painting each; Ascended / Unbound
+  stages still run glyph / twins / storm remix rules until their own mechanics ship). Rift enter prefetches boss
+  atlases with the stage enemies.
+
+## Unreleased — Painted Rift overlay icons
+
+### Added
+
+- Seven painted tap icons under `public/assets/ui/rift/` (`glyph`, `egg`, `gear`, `skull`, `orb`, `mash`, `strike`)
+  for Rift Boss overlays. Wired as `background-image` on the existing `.rift-glyph` / `.rift-egg` / `.rift-gear` /
+  `.rift-skull` / `.rift-orb` / `.rift-mash` / `.rift-beat-core` classes; lit / done / urgent / stunned stay CSS
+  filters. Class names, test ids and behaviour unchanged.
+
 ## [0.70.2] — 2026-12-10 — Cloud save adopt for pre-gear rows
 
 ### Fixed
@@ -138,8 +179,8 @@ A roguelike mode with its own save. Plan: the "Tap Guardians: Rift Runs plan" do
 - **Rewards.** Essence on every run, win or lose, spent on five permanent Rift upgrades; a few Realm Crystals for the
   main game every 10 stages and for each first boss kill.
 - **Save version 25:** the main save gains the Rift record (`riftProfile`).
-- **Placeholder enemies.** Rift enemies and bosses reuse existing monster art with a violet tint until their own art
-  is made (`RIFT_ENEMIES`, `RIFT_BOSSES` in `src/content/rift.ts`).
+- **Enemies.** Stage enemies use painted HD art (`RIFT_ENEMIES`); bosses still reuse stand-in art with a violet tint
+  (`RIFT_BOSSES` in `src/content/rift.ts`).
 - *Departs from GAME_DESIGN.md*, which has no roguelike mode: added at the owner's request.
 - Tuning: `scripts/balance/riftSweep.ts` (bots at three skill levels, 120 runs). Median stage reached: 41 for weak
   bots, 50 for average ones and 86 for strong ones, who win 45% of runs (a winning run takes about 30–40 minutes).

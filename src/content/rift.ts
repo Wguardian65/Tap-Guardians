@@ -2,8 +2,7 @@
  * Rift Runs: the roguelike mode. Content only (no rules): its balance, its enemies and bosses, the Boons, the
  * Guardian perks, the doors, the shop and the Essence upgrades. Rules live in src/simulation/RiftSimulation.ts.
  *
- * The Rift's enemies are placeholders drawn with existing monster art under a Rift tint; swap `art` and `tint` for
- * real Rift art later without touching any rule.
+ * Rift enemies and bosses use their own HD art ids (`art`) with no tint (`0xffffff`).
  */
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import type { StatKey } from './stats';
@@ -90,24 +89,24 @@ export function riftConfig(base: BalanceConfig = BALANCE): BalanceConfig {
 export interface RiftEnemyDef {
   id: string;
   name: string;
-  /** Monster whose art stands in until the Rift has its own. */
+  /** HD monster art id (layouts.hd.json / public/assets/monsters/hd). */
   art: string;
-  /** Tint over the stand-in art. */
+  /** Tint over the sprite; white means no tint. */
   tint: number;
 }
 
-/** Placeholder Rift enemies: borrowed art under a Rift tint, new names. */
+/** Rift stage enemies: painted HD art, no tint. */
 export const RIFT_ENEMIES: RiftEnemyDef[] = [
-  { id: 'rift-shade', name: 'Rift Shade', art: 'forest-wraith', tint: 0xc9a7ff },
-  { id: 'void-hound', name: 'Void Hound', art: 'hollow-wolf', tint: 0xb48cff },
-  { id: 'prism-leech', name: 'Prism Leech', art: 'prism-serpent', tint: 0xd8b4ff },
-  { id: 'frost-echo', name: 'Frost Echo', art: 'frost-wraith', tint: 0xa9c8ff },
-  { id: 'ember-husk', name: 'Ember Husk', art: 'ash-demon', tint: 0xff9bd2 },
-  { id: 'drowned-echo', name: 'Drowned Echo', art: 'deep-wraith', tint: 0x9fe6ff },
-  { id: 'null-stalker', name: 'Null Stalker', art: 'void-stalker', tint: 0xe0c2ff },
-  { id: 'shard-mite', name: 'Shard Mite', art: 'shardling', tint: 0xf0b8ff },
-  { id: 'hollow-knight', name: 'Hollow Knight', art: 'frozen-knight', tint: 0xbfa6ff },
-  { id: 'rift-maw', name: 'Rift Maw', art: 'nightmare-beast', tint: 0xff8fd6 },
+  { id: 'rift-shade', name: 'Rift Shade', art: 'rift-shade', tint: 0xffffff },
+  { id: 'void-hound', name: 'Void Hound', art: 'void-hound', tint: 0xffffff },
+  { id: 'prism-leech', name: 'Prism Leech', art: 'prism-leech', tint: 0xffffff },
+  { id: 'frost-echo', name: 'Frost Echo', art: 'frost-echo', tint: 0xffffff },
+  { id: 'ember-husk', name: 'Ember Husk', art: 'ember-husk', tint: 0xffffff },
+  { id: 'drowned-echo', name: 'Drowned Echo', art: 'drowned-echo', tint: 0xffffff },
+  { id: 'null-stalker', name: 'Null Stalker', art: 'null-stalker', tint: 0xffffff },
+  { id: 'shard-mite', name: 'Shard Mite', art: 'shard-mite', tint: 0xffffff },
+  { id: 'riven-knight', name: 'Riven Knight', art: 'riven-knight', tint: 0xffffff },
+  { id: 'rift-maw', name: 'Rift Maw', art: 'rift-maw', tint: 0xffffff },
 ];
 
 /** Interactive mechanics a Rift Boss can use. */
@@ -131,16 +130,16 @@ export interface RiftBossDef {
 
 /** The ten Rift Bosses, one every tenth stage. Past stage 100 (the Deep Rift) the first nine return remixed. */
 export const RIFT_BOSSES: RiftBossDef[] = [
-  { id: 'glyph-warden', name: 'Glyph Warden', title: 'Keeper of the First Seal', stage: 10, mechanic: 'glyph', tier: 1, art: 'shard-colossus', tint: 0xc4a3ff, howTo: 'Numbered glyphs glow on its armour. Tap them in order before they fade, to crack its shell.', hint: 'Look at all the numbers first, then tap. A wrong glyph shields it for two seconds, so slow and right beats fast and wrong.' },
-  { id: 'mirror-twins', name: 'Mirror Twins', title: 'The One and the Other', stage: 20, mechanic: 'twins', tier: 1, art: 'frozen-sovereign', tint: 0xa8d4ff, howTo: 'Two twins, one real. Tap the real one; the fake flickers. Hitting the fake heals the real one.', hint: 'Watch one twin for a full second before you strike. After they shuffle, wait for the flicker again; True Sight makes it obvious.' },
-  { id: 'storm-herald', name: 'Storm Herald', title: 'Voice of the Tempest', stage: 30, mechanic: 'storm', tier: 1, art: 'thunder-wyrm', tint: 0xb0e0ff, howTo: 'Rings close in on the beat. Strike as the ring lands: a perfect beat stuns it, a miss heals it.', hint: 'Count the beat out loud and tap on the count, not on the flash. Between beats, tap the boss itself while it is stunned.' },
-  { id: 'hive-mother', name: 'Hive Mother', title: 'Queen of the Brood', stage: 40, mechanic: 'hive', tier: 1, art: 'blight-queen', tint: 0xc6ff9e, howTo: 'Eggs appear around her. Pop them before they hatch: each hatch heals her. She is open only while no eggs are left.', hint: 'Pop the egg closest to hatching first (the one whose ring is nearly gone), then sweep the rest. Quick Hands halves the work late on.' },
-  { id: 'clockwork-titan', name: 'Clockwork Titan', title: 'The Turning Engine', stage: 50, mechanic: 'gears', tier: 2, art: 'gilded-golem', tint: 0xffd88a, howTo: 'Four gears light up in a pattern. Repeat it to open its core, then burst it down before the plates close.', hint: 'Say the pattern to yourself as it plays: "top, left, top, right". Memory Palace plays it twice.' },
-  { id: 'void-weaver', name: 'Void Weaver', title: 'She Who Writes the Dark', stage: 60, mechanic: 'rune', tier: 2, art: 'astral-horror', tint: 0xd09bff, howTo: 'She draws a rune in the air. Swipe the same shape (or use the arrows) to break her shield.', hint: 'Each stroke is one straight line: up, down, left or right. Make each one long and clear, and turn sharply between them.' },
-  { id: 'frost-colossus', name: 'Frost Colossus', title: 'The Long Winter', stage: 70, mechanic: 'frost', tier: 2, art: 'ice-golem', tint: 0x9ee4ff, howTo: 'Tap heat orbs to melt its three armour plates. When it freezes you, mash to break free. Parry its slam.', hint: 'Mash first, always: frozen time heals it. Then go back to orbs. With no plates left, everything you have lands.' },
-  { id: 'bone-choir', name: 'Bone Choir', title: 'Four Who Sing as One', stage: 80, mechanic: 'choir', tier: 2, art: 'tomb-knight', tint: 0xf3e9cf, howTo: 'Four skulls sing a sequence; repeat it. It grows longer every time. Three misses and the run ends.', hint: 'The new note is always the last one: remember the old song and listen for the end. Grace forgives one slip per song.' },
-  { id: 'eclipse-serpent', name: 'Eclipse Serpent', title: 'The Swallowed Sun', stage: 90, mechanic: 'serpent', tier: 2, art: 'abyssal-serpent', tint: 0xffb36b, howTo: 'One side of the screen lights up before it strikes. Tap the safe side to dodge and counter. Glyphs return between strikes.', hint: 'Tap the dark side, not the bright one. A dodge opens it for a few seconds; spend them tapping.' },
-  { id: 'rift-sovereign', name: 'Rift Sovereign', title: 'Heart of the Rift', stage: 100, mechanic: 'sovereign', tier: 4, art: 'void-god', tint: 0xff7ad0, howTo: 'Five phases, each a twisted earlier boss: glyphs, twins, storm, brood and choir. The phase changes every fifth of its health.', hint: 'Every phase is a boss you have beaten, only faster. Practise them in the Bestiary, and keep a save Boon for the choir.' },
+  { id: 'glyph-warden', name: 'Glyph Warden', title: 'Keeper of the First Seal', stage: 10, mechanic: 'glyph', tier: 1, art: 'rift-glyph-warden', tint: 0xffffff, howTo: 'Numbered glyphs glow on its armour. Tap them in order before they fade, to crack its shell.', hint: 'Look at all the numbers first, then tap. A wrong glyph shields it for two seconds, so slow and right beats fast and wrong.' },
+  { id: 'mirror-twins', name: 'Mirror Twins', title: 'The One and the Other', stage: 20, mechanic: 'twins', tier: 1, art: 'rift-mirror-twins', tint: 0xffffff, howTo: 'Two twins, one real. Tap the real one; the fake flickers. Hitting the fake heals the real one.', hint: 'Watch one twin for a full second before you strike. After they shuffle, wait for the flicker again; True Sight makes it obvious.' },
+  { id: 'storm-herald', name: 'Storm Herald', title: 'Voice of the Tempest', stage: 30, mechanic: 'storm', tier: 1, art: 'rift-storm-herald', tint: 0xffffff, howTo: 'Rings close in on the beat. Strike as the ring lands: a perfect beat stuns it, a miss heals it.', hint: 'Count the beat out loud and tap on the count, not on the flash. Between beats, tap the boss itself while it is stunned.' },
+  { id: 'hive-mother', name: 'Hive Mother', title: 'Queen of the Brood', stage: 40, mechanic: 'hive', tier: 1, art: 'rift-hive-mother', tint: 0xffffff, howTo: 'Eggs appear around her. Pop them before they hatch: each hatch heals her. She is open only while no eggs are left.', hint: 'Pop the egg closest to hatching first (the one whose ring is nearly gone), then sweep the rest. Quick Hands halves the work late on.' },
+  { id: 'clockwork-titan', name: 'Clockwork Titan', title: 'The Turning Engine', stage: 50, mechanic: 'gears', tier: 2, art: 'rift-clockwork-titan', tint: 0xffffff, howTo: 'Four gears light up in a pattern. Repeat it to open its core, then burst it down before the plates close.', hint: 'Say the pattern to yourself as it plays: "top, left, top, right". Memory Palace plays it twice.' },
+  { id: 'void-weaver', name: 'Void Weaver', title: 'She Who Writes the Dark', stage: 60, mechanic: 'rune', tier: 2, art: 'rift-void-weaver', tint: 0xffffff, howTo: 'She draws a rune in the air. Swipe the same shape (or use the arrows) to break her shield.', hint: 'Each stroke is one straight line: up, down, left or right. Make each one long and clear, and turn sharply between them.' },
+  { id: 'frost-colossus', name: 'Frost Colossus', title: 'The Long Winter', stage: 70, mechanic: 'frost', tier: 2, art: 'rift-frost-colossus', tint: 0xffffff, howTo: 'Tap heat orbs to melt its three armour plates. When it freezes you, mash to break free. Parry its slam.', hint: 'Mash first, always: frozen time heals it. Then go back to orbs. With no plates left, everything you have lands.' },
+  { id: 'bone-choir', name: 'Bone Choir', title: 'Four Who Sing as One', stage: 80, mechanic: 'choir', tier: 2, art: 'rift-bone-choir', tint: 0xffffff, howTo: 'Four skulls sing a sequence; repeat it. It grows longer every time. Three misses and the run ends.', hint: 'The new note is always the last one: remember the old song and listen for the end. Grace forgives one slip per song.' },
+  { id: 'eclipse-serpent', name: 'Eclipse Serpent', title: 'The Swallowed Sun', stage: 90, mechanic: 'serpent', tier: 2, art: 'rift-eclipse-serpent', tint: 0xffffff, howTo: 'One side of the screen lights up before it strikes. Tap the safe side to dodge and counter. Glyphs return between strikes.', hint: 'Tap the dark side, not the bright one. A dodge opens it for a few seconds; spend them tapping.' },
+  { id: 'rift-sovereign', name: 'Rift Sovereign', title: 'Heart of the Rift', stage: 100, mechanic: 'sovereign', tier: 4, art: 'rift-sovereign', tint: 0xffffff, howTo: 'Five phases, each a twisted earlier boss: glyphs, twins, storm, brood and choir. The phase changes every fifth of its health.', hint: 'Every phase is a boss you have beaten, only faster. Practise them in the Bestiary, and keep a save Boon for the choir.' },
 ];
 
 /** The Rift Boss on `stage`, including Deep Rift remixes past stage 100. */

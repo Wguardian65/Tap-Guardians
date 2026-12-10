@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import type { PartSpec, RigBlueprint } from '../../../rig/types';
 import { MONSTERS } from '../../../../content/monsters';
+import { RIFT_BOSSES, RIFT_ENEMIES } from '../../../../content/rift';
+
+const RIFT_ART = new Set([...RIFT_ENEMIES, ...RIFT_BOSSES].map((d) => d.art));
 import layouts from './layouts.json';
 import hdLayouts from './layouts.hd.json';
 
@@ -69,7 +72,8 @@ function queueAtlas(scene: Phaser.Scene, id: string): boolean {
 const SPECIAL_ART_IDS = ['gilded-mimic', 'crystal-mimic', 'rift-walker', 'mana-wraith', 'time-phantom', 'vault-keeper', 'mimic-chest'];
 
 function realmArtIds(realmId: string): string[] {
-  return MONSTERS.filter((m) => m.realmId === realmId && m.id in LAYOUTS).map((m) => m.id);
+  // Rift Runs art is fetched when the Rift opens, not with the Endless Void realm.
+  return MONSTERS.filter((m) => m.realmId === realmId && m.id in LAYOUTS && !RIFT_ART.has(m.id)).map((m) => m.id);
 }
 
 /** Queues the art for one realm's monsters (HD art is fetched realm by realm). Returns false when nothing was queued. */
