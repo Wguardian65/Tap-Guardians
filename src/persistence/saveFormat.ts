@@ -26,6 +26,9 @@ import {
   type AbilityRuntime,
   type AutoSalvage,
   type GearLoadout,
+  type RiftProfile,
+  type RiftRunState,
+  emptyRiftProfile,
   type DailyLogin,
   type Cosmetics,
   type GameState,
@@ -38,7 +41,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 24;
+export const SAVE_VERSION = 25;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -73,6 +76,9 @@ export interface SaveDataV8 extends SaveRunFields {
   codexClaimed: number[];
   loadouts: (GearLoadout | null)[];
   autoSalvage: AutoSalvage;
+  riftProfile: RiftProfile;
+  /** Only in the Rift's own save: the run in progress. */
+  rift?: RiftRunState | null;
   fragments: string;
   rebirths: number;
   keys: number[];
@@ -170,6 +176,8 @@ export function toSaveData(state: GameState): SaveDataV8 {
     codexClaimed: [...state.codexClaimed],
     loadouts: state.loadouts.map((l) => (l ? { name: l.name, uids: { ...l.uids } } : null)),
     autoSalvage: { ...state.autoSalvage },
+    riftProfile: structuredClone(state.riftProfile),
+    ...(state.rift ? { rift: structuredClone(state.rift) } : {}),
     fragments: serializeDecimal(state.fragments),
     towers: {
       normal: { ...state.towers.normal },
@@ -553,6 +561,8 @@ export const MIGRATIONS: Record<number, Migration> = {
     }
     return { ...data, codex, codexClaimed: [] };
   },
+  /** v25: Rift Runs. The main save keeps the Rift record; a run in progress lives in its own save. */
+  24: (data) => ({ ...data, riftProfile: emptyRiftProfile() }),
 };
 
 /**
@@ -677,6 +687,66 @@ function decodeItem(raw: unknown, field: string): Item {
     locked: bool(raw.locked, `${field}.locked`),
     ...(raw.plus === undefined || raw.plus === 0 ? {} : { plus: int(raw.plus, `${field}.plus`, 0, 1000) }),
     ...(raw.fresh === true ? { fresh: true } : {}),
+  };
+}
+
+const isNum = (v: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): v is number => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
+const strList = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 500) : []);
+const numMap = (v: unknown, max: number): Record<string, number> => {
+  const out: Record<string, number> = {};
+  if (isObj(v)) for (const [k, n] of Object.entries(v)) if (isNum(n, 0, max)) out[k] = Math.floor(n);
+  return out;
+};
+
+/** The Rift record. Lenient: a broken record resets rather than blocking the whole save. */
+function decodeRiftProfile(raw: unknown): RiftProfile {
+  const d = emptyRiftProfile();
+  if (!isObj(raw)) return d;
+  const bosses: Record<string, string> = {};
+  if (isObj(raw.bosses)) for (const [k, v] of Object.entries(raw.bosses)) if (typeof v === 'string' && /^[SABC]?$/.test(v)) bosses[k] = v;
+  return {
+    essence: isNum(raw.essence, 0, 1e12) ? Math.floor(raw.essence) : 0,
+    essenceEarned: isNum(raw.essenceEarned, 0, 1e12) ? Math.floor(raw.essenceEarned) : 0,
+    runs: isNum(raw.runs, 0, 1e9) ? Math.floor(raw.runs) : 0,
+    wins: isNum(raw.wins, 0, 1e9) ? Math.floor(raw.wins) : 0,
+    bestStage: isNum(raw.bestStage, 0, 1e6) ? Math.floor(raw.bestStage) : 0,
+    upgrades: numMap(raw.upgrades, 100),
+    bosses,
+    boonsSeen: strList(raw.boonsSeen),
+  };
+}
+
+/** A Rift run from the Rift's own save; anything malformed drops the run (null) instead of failing the load. */
+export function decodeRiftRun(raw: unknown): RiftRunState | null {
+  if (!isObj(raw) || typeof raw.guardian !== 'string' || !isObj(raw.boons)) return null;
+  const choice = isObj(raw.choice) && typeof raw.choice.kind === 'string' ? (structuredClone(raw.choice) as unknown as RiftRunState['choice']) : null;
+  const over = isObj(raw.over) && typeof raw.over.reason === 'string' ? (structuredClone(raw.over) as unknown as RiftRunState['over']) : null;
+  const queue = strList(raw.queue).filter((q): q is RiftRunState['queue'][number] => ['boon-stage', 'boon-boss', 'boon-elite', 'shop', 'doors'].includes(q));
+  const num = (v: unknown, fallback = 0) => (isNum(v, 0, 1e15) ? v : fallback);
+  return {
+    seed: Math.floor(num(raw.seed, 1)),
+    guardian: raw.guardian,
+    boons: numMap(raw.boons, 10),
+    cleansed: strList(raw.cleansed),
+    banished: strList(raw.banished),
+    rerolls: Math.floor(num(raw.rerolls)),
+    banishes: Math.floor(num(raw.banishes)),
+    timer: num(raw.timer),
+    timerMax: num(raw.timerMax),
+    potion: num(raw.potion),
+    choice,
+    queue,
+    door: typeof raw.door === 'string' ? raw.door : null,
+    sectionStart: Math.max(1, Math.floor(num(raw.sectionStart, 1))),
+    used: strList(raw.used),
+    kills: Math.floor(num(raw.kills)),
+    bossesBeaten: Math.floor(num(raw.bossesBeaten)),
+    firstKills: Math.floor(num(raw.firstKills)),
+    grades: isObj(raw.grades) ? (Object.fromEntries(Object.entries(raw.grades).filter(([, v]) => typeof v === 'string')) as Record<string, string>) : {},
+    essence: Math.floor(num(raw.essence)),
+    over,
+    startedAt: num(raw.startedAt),
+    seconds: num(raw.seconds),
   };
 }
 
@@ -965,6 +1035,8 @@ export function decodeSave(
   state.realmCrystals = dec(data.realmCrystals, 'realmCrystals');
   state.vaultSigils = int(data.vaultSigils, 'vaultSigils', 0, 1_000_000_000);
   decodeGear(data, state);
+  state.riftProfile = decodeRiftProfile(data.riftProfile);
+  state.rift = decodeRiftRun(data.rift);
   state.fragments = dec(data.fragments, 'fragments');
   state.rebirths = int(data.rebirths, 'rebirths', 0, 1_000_000);
   state.keys = decodeKeys(data.keys);

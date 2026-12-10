@@ -54,7 +54,7 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
       lastUser = user;
     }
     if (status.kind === 'synced') {
-      const st = controller.sim.state;
+      const st = controller.main.state;
       void board.report(st.highestStage, st.rebirths).catch(() => undefined);
     }
   });
@@ -87,10 +87,10 @@ function setupCommunity(controller: GameController, community: Community, cloud:
   controller.community = community;
   const cfg = BALANCE.community;
   const bind = () => {
-    const ev = controller.sim.events;
+    const ev = controller.main.events;
     ev.on('monsterKilled', ({ monster }) => community.addHits(monster.isBoss ? cfg.guildBoss.bossHits : cfg.guildBoss.killHits));
     ev.on('towerFloorCleared', ({ mode, floor }) => {
-      if (mode === 'mythic' && controller.sim.state.tower?.startFloor === 1) void community.reportRaceFloor(floor);
+      if (mode === 'mythic' && controller.main.state.tower?.startFloor === 1) void community.reportRaceFloor(floor);
     });
   };
   bind();
@@ -127,7 +127,7 @@ function setupCommunity(controller: GameController, community: Community, cloud:
 function payRace(controller: GameController, rank: number, floor: number): void {
   const race = BALANCE.community.towerRace;
   const crystals = (race.prizes[rank - 1] ?? 0) + race.racerCrystals;
-  controller.sim.grantReward({ crystals, keys: race.racerKeys, keyMinTier: race.racerKeyMinTier });
+  controller.main.grantReward({ crystals, keys: race.racerKeys, keyMinTier: race.racerKeyMinTier });
   controller.saveNow();
   const place = rank <= race.prizes.length ? `You placed #${rank}` : `You finished #${rank}`;
   controller.events.emit('toast', {

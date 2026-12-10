@@ -17,7 +17,10 @@ import type { TowerMode } from '../content/tower';
 import type { VaultSpinCount } from '../content/vaultCatalog';
 import type { StorageAdapter } from '../persistence/storage';
 import { GameSimulation, type ArcadeReward, type DailyClaim, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
-import { createInitialState, type AutoSalvage, type Item, type Settings } from '../simulation/state';
+import { createInitialState, type AutoSalvage, type GameState, type Item, type RiftRunEnd, type Settings } from '../simulation/state';
+import { RiftSimulation } from '../simulation/RiftSimulation';
+import { RIFT, essenceUpgradeCost, riftConfig } from '../content/rift';
+import { decodeSave, encodeSave } from '../persistence/saveFormat';
 import { bestUpgrades } from '../systems/equipment';
 
 export interface ControllerEvents {
@@ -27,7 +30,14 @@ export interface ControllerEvents {
   buyModeChanged: { mode: BuyMode };
   reset: Record<string, never>;
   characterChanged: { id: string };
+  /** The screen now shows the other game: the Rift or the main game. */
+  modeChanged: { mode: GameMode };
 }
+
+export type GameMode = 'main' | 'rift';
+
+/** Where a Rift run in progress is saved, apart from the main save. */
+export const RIFT_SAVE_KEY = 'tap-guardians.rift';
 
 /**
  * Owns the simulation and everything that is not rendering: the fixed-step clock, saving,
@@ -37,7 +47,16 @@ export class GameController {
   readonly events = new Emitter<ControllerEvents>();
   readonly audio = new AudioEngine();
   readonly saves: SaveManager;
+  /** The game on screen: the main game, or the Rift while a run is open. */
   sim: GameSimulation;
+  /** Always the main game, whatever is on screen. Saves, cloud, leaderboard and rewards use this. */
+  main: GameSimulation;
+  /** The open Rift run, while the Rift is on screen. */
+  rift: RiftSimulation | null = null;
+  mode: GameMode = 'main';
+  /** When the Rift was entered, so the main game is credited offline time on return. */
+  private riftEnteredAt = 0;
+  private readonly storage: StorageAdapter;
   buyMode: BuyMode = 1;
   loadResult: LoadResult | null = null;
   /** Progress credited for time spent away on the most recent boot. The welcome-back screen reads it once. */
@@ -60,13 +79,16 @@ export class GameController {
 
   constructor(storage: StorageAdapter) {
     this.saves = new SaveManager(storage);
+    this.storage = storage;
     this.sim = new GameSimulation({ state: createInitialState(), bossTells: true });
+    this.main = this.sim;
   }
 
   boot(): LoadResult {
     const result = this.saves.load();
     this.loadResult = result;
     this.sim = new GameSimulation({ state: result.state, bossTells: true });
+    this.main = this.sim;
     this.wireSimulation();
     this.sim.start();
     this.audio.setVolumes(result.state.settings.sfxVolume, result.state.settings.musicVolume);
@@ -83,7 +105,7 @@ export class GameController {
   }
 
   get settings(): Settings {
-    return this.sim.state.settings;
+    return this.main.state.settings;
   }
 
   /** Advances the simulation with a bounded fixed timestep. */
@@ -121,7 +143,7 @@ export class GameController {
   async redeemGiftCode(code: string): Promise<GiftReward> {
     if (!this.giftCodes) throw new Error('Gift codes need the online services.');
     const gift = await this.giftCodes.redeem(code);
-    this.sim.grantGift(gift);
+    this.main.grantGift(gift);
     this.audio.play('discovery');
     this.saveNow();
     return gift;
@@ -419,8 +441,9 @@ export class GameController {
   }
 
   updateSettings(patch: Partial<Settings>): void {
-    Object.assign(this.sim.state.settings, patch);
-    const s = this.sim.state.settings;
+    Object.assign(this.main.state.settings, patch);
+    if (this.rift) Object.assign(this.rift.state.settings, patch, { autoBoss: true });
+    const s = this.main.state.settings;
     this.audio.setVolumes(s.sfxVolume, s.musicVolume);
     this.audio.setTapSound(s.tapSound);
     this.audio.setMusicStyle(s.musicStyle);
@@ -443,7 +466,15 @@ export class GameController {
       window.clearTimeout(this.saveTimeout);
       this.saveTimeout = null;
     }
-    const ok = this.saves.save(this.sim.state);
+    // While the Rift is open the main save keeps the moment it was left, so a reload credits the time away.
+    const ok = this.saves.save(this.main.state, this.mode === 'rift' ? this.riftEnteredAt : Date.now());
+    if (this.rift) {
+      try {
+        this.storage.write(RIFT_SAVE_KEY, encodeSave(this.rift.state));
+      } catch {
+        /* the main save above is what matters most */
+      }
+    }
     this.events.emit('saved', { at: Date.now(), ok });
     if (!ok) this.events.emit('toast', { message: 'Could not save progress (storage full or blocked).', tone: 'warn' });
     return ok;
@@ -466,17 +497,153 @@ export class GameController {
   }
 
   resetProgress(): void {
-    const settings = { ...this.sim.state.settings };
+    const settings = { ...this.main.state.settings };
     this.saves.wipe();
-    this.sim.events.clear();
+    this.storage.remove(RIFT_SAVE_KEY);
+    this.rift?.events.clear();
+    this.rift = null;
+    this.mode = 'main';
+    this.main.events.clear();
     const state = createInitialState();
     state.settings = settings;
     this.sim = new GameSimulation({ state, bossTells: true });
+    this.main = this.sim;
     this.wireSimulation();
     this.offlineReport = null;
     this.events.emit('reset', {});
     this.sim.start();
     this.saveNow();
+  }
+
+  // ---------------------------------------------------------------- Rift Runs
+
+  /** The Rift opens after the main game's first Rebirth. */
+  get riftUnlocked(): boolean {
+    return this.main.state.rebirths >= RIFT.unlockRebirths;
+  }
+
+  /** The Rift run saved on this device, if any (finished runs wait here until their summary is closed). */
+  savedRiftRun(): GameState | null {
+    const raw = this.storage.read(RIFT_SAVE_KEY);
+    if (!raw) return null;
+    try {
+      const state = decodeSave(raw, riftConfig().guardian.maxLevel, riftConfig().stage.monstersPerStage);
+      return state.rift ? state : null;
+    } catch {
+      this.storage.remove(RIFT_SAVE_KEY);
+      return null;
+    }
+  }
+
+  /** Forgets a finished run left on this device (its rewards were paid when it ended). */
+  discardRiftRun(): void {
+    this.storage.remove(RIFT_SAVE_KEY);
+  }
+
+  /** Gives up the saved run without opening it. Essence for the stages cleared is still paid. */
+  abandonRiftRun(): void {
+    const state = this.savedRiftRun();
+    if (state?.rift && !state.rift.over) {
+      const sim = new RiftSimulation({ state, profile: this.main.state.riftProfile });
+      sim.events.on('riftEnded', ({ end }) => this.bankRift(end));
+      sim.abandon();
+    }
+    this.storage.remove(RIFT_SAVE_KEY);
+    this.saveNow();
+  }
+
+  /** Starts a fresh Rift run with `guardian` (any the player owns) and opens it. */
+  startRift(guardian: string): boolean {
+    if (!this.riftUnlocked || !this.main.ownsGuardian(guardian)) return false;
+    const state = RiftSimulation.newRun(this.main.state, guardian);
+    this.storage.write(RIFT_SAVE_KEY, encodeSave(state));
+    this.main.state.riftProfile.runs++;
+    return this.enterRift(state);
+  }
+
+  /** Opens the saved Rift run (or `state`) on screen; the main game pauses. */
+  enterRift(state: GameState | null = this.savedRiftRun()): boolean {
+    if (!state || !this.riftUnlocked) return false;
+    if (this.mode === 'rift') return true;
+    if (this.main.state.tower) return false;
+    this.saveNow();
+    state.settings = { ...this.main.state.settings, autoBoss: true };
+    const rift = new RiftSimulation({ state, profile: this.main.state.riftProfile });
+    rift.events.on('checkpoint', () => this.scheduleSave());
+    rift.events.on('riftEnded', ({ end }) => this.bankRift(end));
+    rift.events.on('riftNotice', ({ message, tone }) => this.events.emit('toast', { message, tone }));
+    this.rift = rift;
+    this.sim = rift;
+    this.mode = 'rift';
+    this.riftEnteredAt = Date.now();
+    this.accumulator = 0;
+    rift.start();
+    this.events.emit('modeChanged', { mode: 'rift' });
+    this.saveNow();
+    return true;
+  }
+
+  /** Back to the main game. The run (if still going) stays saved; the main game is paid for the time away. */
+  leaveRift(): boolean {
+    if (this.mode !== 'rift' || !this.rift) return false;
+    this.saveNow();
+    const finished = !!this.rift.state.rift?.over;
+    if (finished) this.storage.remove(RIFT_SAVE_KEY);
+    this.rift.events.clear();
+    this.rift = null;
+    this.sim = this.main;
+    this.mode = 'main';
+    this.accumulator = 0;
+    const away = (Date.now() - this.riftEnteredAt) / 1000;
+    const report = this.main.applyOffline(away);
+    this.main.start();
+    this.events.emit('modeChanged', { mode: 'main' });
+    if (report && report.gold.gt(0)) this.events.emit('toast', { message: 'Your companions kept fighting while you were in the Rift.', tone: 'good' });
+    this.saveNow();
+    return true;
+  }
+
+  /** After a run's summary: start another with the same Guardian, without leaving the Rift screen. */
+  runRiftAgain(): boolean {
+    const guardian = this.rift?.state.rift?.guardian;
+    if (!this.rift || !guardian || !this.rift.state.rift?.over) return false;
+    this.rift.events.clear();
+    this.rift = null;
+    this.sim = this.main;
+    this.mode = 'main';
+    this.storage.remove(RIFT_SAVE_KEY);
+    const state = RiftSimulation.newRun(this.main.state, guardian);
+    this.storage.write(RIFT_SAVE_KEY, encodeSave(state));
+    this.main.state.riftProfile.runs++;
+    return this.enterRift(state);
+  }
+
+  /** A run ended: Essence and crystals go to the main save at once. */
+  private bankRift(end: RiftRunEnd): void {
+    const p = this.main.state.riftProfile;
+    p.essence += end.essence;
+    p.essenceEarned += end.essence;
+    p.bestStage = Math.max(p.bestStage, end.stage);
+    if (end.reason === 'won') p.wins++;
+    if (end.crystals > 0) this.main.state.realmCrystals = this.main.state.realmCrystals.add(end.crystals);
+    this.audio.play(end.reason === 'won' ? 'discovery' : 'denied');
+    this.saveNow();
+  }
+
+  /** Spends Essence on a permanent Rift upgrade. */
+  buyRiftUpgrade(id: string): boolean {
+    const p = this.main.state.riftProfile;
+    const level = p.upgrades[id] ?? 0;
+    const cost = essenceUpgradeCost(id, level);
+    if (cost === null || p.essence < cost) {
+      this.audio.play('denied');
+      return false;
+    }
+    p.essence -= cost;
+    p.upgrades[id] = level + 1;
+    this.audio.play('ui');
+    this.saveNow();
+    return true;
   }
 
   /** Saves when the page is hidden or closed, and pauses audio in the background. */

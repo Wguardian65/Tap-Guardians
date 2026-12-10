@@ -2,6 +2,37 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Rift Runs (Stage 1)
+
+A roguelike mode with its own save. Plan: the "Tap Guardians: Rift Runs plan" doc.
+
+- **Unlock.** A Rift portal button sits in the top bar, next to the menu. It is locked (with a hint) until the main game's first
+  Rebirth (`RIFT.unlockRebirths`).
+- **Separate save.** A run lives under its own storage key (`tap-guardians.rift`) and its own `RiftSimulation`
+  (a `GameSimulation` subclass that layers rules through new `SimRules` hooks, so combat is not forked). Players can
+  leave and come back at any time; the main game is paid offline time for the time spent in the Rift. Cloud saves,
+  the leaderboard, Tower prizes, gift codes and telemetry always read the main game (`controller.main`).
+- **The run.** 100 stages of 10 monsters, each stage on a collapse timer (42s); the timer running out, or a Rift Boss
+  outlasting its timer, ends the run. Health ramps much faster than the main game, and harder still after stage 30.
+  Every run starts at stage 1 with no levels, gear or companions; the chosen Guardian brings a perk Boon.
+- **Boons.** 47 Boons (common, rare, legendary and cursed; stat Boons evolve over three picks) chosen from three
+  cards every third stage and after bosses and Elites, with rerolls, banishes and synergy glows.
+- **Between sections.** After each Rift Boss: a Boon, the Rift Merchant (rerolls, banishes, time potion, a sealed
+  Rare Boon, cleanse a curse; paid in run gold) and a choice of path (Treasure, Elite or Shrine).
+- **Rift Bosses.** Glyph Warden (tap glyphs in order to break its guard), Mirror Twins (hit the real twin; the fake
+  flickers and heals when hit) and Storm Herald (strike as the ring closes; off-beat strikes heal it) at stages 10,
+  20 and 30, with faster "Ascended" and "Unbound" remixes up to stage 90 and the Rift Sovereign at 100. Each is
+  graded S–C and the best grade is kept.
+- **Rewards.** Essence on every run, win or lose, spent on five permanent Rift upgrades; a few Realm Crystals for the
+  main game every 10 stages and for each first boss kill.
+- **Save version 25:** the main save gains the Rift record (`riftProfile`).
+- **Placeholder enemies.** Rift enemies and bosses reuse existing monster art with a violet tint until their own art
+  is made (`RIFT_ENEMIES`, `RIFT_BOSSES` in `src/content/rift.ts`).
+- *Departs from GAME_DESIGN.md*, which has no roguelike mode: added at the owner's request.
+- Tuning: `scripts/balance/riftSweep.ts` (bots at three skill levels, 120 runs). Median stage reached: 41 for weak
+  bots, 50 for average ones and 86 for strong ones, who win 45% of runs (a winning run takes about 30–40 minutes).
+  The most common boss wall is the Mirror Twins.
+
 ## Unreleased — Balance pass (100-game sweep)
 
 A headless sweep played the real simulation 100 times (10 playstyles × 10 seeds, 3–6 hours of play each, with

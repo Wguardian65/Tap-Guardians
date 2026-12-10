@@ -184,6 +184,7 @@ export class BattleScene extends Phaser.Scene {
     this.unsubscribers.push(
       this.controller.events.on('settingsChanged', () => this.applySettings()),
       this.controller.events.on('reset', () => this.handleReset()),
+      this.controller.events.on('modeChanged', () => this.handleReset()),
       this.controller.events.on('characterChanged', () => this.buildHero()),
     );
     this.events.once('shutdown', () => this.unsubscribers.forEach((u) => u()));
@@ -257,6 +258,7 @@ export class BattleScene extends Phaser.Scene {
     this.unsubscribers = [
       this.controller.events.on('settingsChanged', () => this.applySettings()),
       this.controller.events.on('reset', () => this.handleReset()),
+      this.controller.events.on('modeChanged', () => this.handleReset()),
       this.controller.events.on('characterChanged', () => this.buildHero()),
     ];
     this.buildHero();
@@ -268,6 +270,8 @@ export class BattleScene extends Phaser.Scene {
     this.setRealm(realmForStage(this.controller.sim.state.stage), false);
     this.guardian.setWeaponTier(weaponTier(this.controller.sim.state.guardianLevel), false);
     this.syncCompanions();
+    const m = this.controller.sim.state.monster;
+    if (m) this.spawnActor(m, false);
   }
 
   private visibleCompanions(): typeof COMPANIONS {
@@ -887,6 +891,7 @@ export class BattleScene extends Phaser.Scene {
     actor.setDepth(DEPTH.monster);
     this.positionMonster(actor);
     this.monster = actor;
+    if (monster.tint !== undefined) actor.rig.setBaseTint(monster.tint);
     this.layoutCompanions();
     const seconds = monster.isBoss ? BALANCE.stage.bossSpawnSeconds : BALANCE.stage.spawnSeconds;
     actor.enter(animate ? monster.phaseTimer || seconds : 0.12, monster.isBoss);
