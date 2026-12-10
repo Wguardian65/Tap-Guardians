@@ -24,6 +24,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - **Painted Nightblade and Artificer skill nodes (16):** `nightblade-0.webp`–`nightblade-7.webp` (violet
   `#c86bff`) and `artificer-0.webp`–`artificer-7.webp` (gold `#ffd166`), Cursor-generated then keyed by
   `scripts/paint_to_webp.py`; `skills/nodes/manifest.json` lists every non-empty node WebP.
+- **Painted Beastwarden nodes 4–7** (cave den, keystone wolf, antler-eye, sovereign stag skull) and **six skill tree
+  backgrounds** (`public/assets/ui/skills/trees/{vanguard,soulbinder,arcanist,beastwarden,nightblade,artificer}.webp`)
+  at 768×1152 opaque WebP; manifests rebuilt from non-empty files.
 - `GameController.upgradePathNodeMax` buys as many levels of a skill as the points allow. Game rules and saves are
   unchanged.
 

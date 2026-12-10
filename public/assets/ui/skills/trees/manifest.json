@@ -1,1 +1,10 @@
-{ "painted": [] }
+{
+  "painted": [
+    "arcanist",
+    "artificer",
+    "beastwarden",
+    "nightblade",
+    "soulbinder",
+    "vanguard"
+  ]
+}
