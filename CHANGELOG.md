@@ -4,8 +4,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 ## Unreleased — HUD and Skills layout
 
-- **Skills detail card** docks under the scroll area on Rebirth & Skills, so it stays at the bottom and no longer
-  covers the tree while you browse (`PathsPanel`, `skills.css`, `panels.css`).
+- **Skills detail card** sticks to the bottom of the Rebirth & Skills scroll with clearance under the tree so nodes
+  can scroll above it; tapping a skill scrolls it into view (`PathsPanel`, `skills.css`).
 - **Top bar currencies:** chest key totals move to a badge on the Equipment tab so gold and Realm Crystals stay
   readable (no more ellipsis cut-off on phones).
 - **Rift button:** painted portal icon (`public/assets/ui/rift/portal.webp`) replaces the spinning CSS disk.

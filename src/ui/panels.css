@@ -1971,14 +1971,6 @@
   overscroll-behavior: contain;
 }
 
-/* Skills owns its own scroll + docked detail card. */
-.screen[data-testid='screen-paths'] .screen-body {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding-bottom: 0.35em;
-}
-
 .equipment-panel {
   display: grid;
   gap: 0.7em;

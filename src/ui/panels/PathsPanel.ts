@@ -178,10 +178,8 @@ export class PathsPanel {
       h('div', { class: 'sk-d-actions' }, [this.maxBtn, this.learnBtn]),
     ]);
 
-    // Detail docks under the scroll area so it never covers the tree while you browse.
     this.tree = h('div', { class: 'sk-tree-body', 'data-testid': 'tree-body' }, [spHero, cards, ...sections]);
-    const scroll = h('div', { class: 'sk-scroll', 'data-scroll': '' }, [rebirthCard, this.lockedCard, this.tree]);
-    this.el = h('div', { class: 'sk-panel', 'data-testid': 'paths-panel' }, [scroll, this.detail]);
+    this.el = h('div', { class: 'sk-panel', 'data-testid': 'paths-panel' }, [rebirthCard, this.lockedCard, this.tree, this.detail]);
     this.el.addEventListener('click', (e) => {
       const card = (e.target as El).closest<HTMLButtonElement>('button[data-path-tab]');
       if (card) {
@@ -192,6 +190,8 @@ export class PathsPanel {
       if (node) {
         this.selectedNode = node.dataset.node!;
         this.update();
+        // scroll-margin on .sk-node keeps it clear of the sticky Level-up card.
+        node.scrollIntoView({ block: 'nearest', behavior: 'smooth', inline: 'nearest' });
       }
     });
     this.selectPath(this.selectedPath);
