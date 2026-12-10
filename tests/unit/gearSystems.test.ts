@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/config/balance';
 import { GameSimulation } from '../../src/simulation/GameSimulation';
 import { createInitialState, type Item } from '../../src/simulation/state';
-import { decodeSave, encodeSave, migrate, SAVE_VERSION, toSaveData } from '../../src/persistence/saveFormat';
+import { checksumOf, decodeSave, encodeSave, migrate, SAVE_VERSION, toSaveData } from '../../src/persistence/saveFormat';
 import { codexBases, codexProgress, itemScore, salvageDust, upgradeCost } from '../../src/systems/equipment';
 
 function sim(): GameSimulation {
@@ -178,5 +178,22 @@ describe('save format v23', () => {
     const { found, total } = codexProgress(g.state.codex);
     expect(found).toBe(total);
     expect(total).toBeGreaterThan(codexBases().length * 5);
+  });
+
+  it('loads a v24-stamped save that is missing gear fields (bad cloud rows)', () => {
+    const g = sim();
+    g.state.highestStage = 904;
+    g.state.stage = 895;
+    g.state.rebirths = 2;
+    const env = JSON.parse(encodeSave(g.state)) as { checksum: string; data: Record<string, unknown>; version: number };
+    for (const key of ['gearDust', 'chestPity', 'codex', 'codexClaimed', 'loadouts', 'autoSalvage', 'riftProfile']) {
+      delete env.data[key];
+    }
+    env.version = 24;
+    env.checksum = checksumOf(env.data);
+    const restored = decodeSave(JSON.stringify(env), 1_000_000, 10);
+    expect(restored.highestStage).toBe(904);
+    expect(restored.gearDust).toBe(0);
+    expect(restored.riftProfile).toBeTruthy();
   });
 });

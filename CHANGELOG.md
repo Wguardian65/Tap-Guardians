@@ -2,6 +2,14 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## [0.70.2] — 2026-12-10 — Cloud save adopt for pre-gear rows
+
+### Fixed
+
+- Cloud saves stamped past v22 without Gear Dust / Codex fields no longer fail to load. The game re-runs
+  the gear migrations when those fields are missing, so sign-in can adopt the cloud row instead of leaving
+  the player on a blank local save.
+
 ## [0.70.1] — 2026-12-10 — Slimmer publish pack
 
 ### Technical

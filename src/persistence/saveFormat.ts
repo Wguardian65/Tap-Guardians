@@ -1025,7 +1025,11 @@ export function decodeSave(
   if (typeof parsed.checksum !== 'string' || parsed.checksum !== checksumOf(parsed.data)) {
     throw new SaveError('Checksum mismatch');
   }
-  const data = migrate(parsed.data, version);
+  // Some older cloud rows were stamped past v22 without gear fields. If gearDust is missing,
+  // re-run migrations from v22 so those saves still load instead of failing adopt/sync.
+  let from = version;
+  if (version > 22 && typeof (parsed.data as { gearDust?: unknown }).gearDust !== 'number') from = 22;
+  const data = migrate(parsed.data, from);
   const stats = isObj(data.stats) ? data.stats : null;
   if (!stats) throw new SaveError('Missing stats');
   const limits: DecodeLimits = { maxGuardianLevel, monstersPerStage };
