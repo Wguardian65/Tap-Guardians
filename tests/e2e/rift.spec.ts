@@ -3,8 +3,9 @@ import { encodeSave } from '../../src/persistence/saveFormat';
 import { createInitialState } from '../../src/simulation/state';
 import { monsterPoint, openGame, tapAt } from './helpers';
 
-async function seed(page: Page, rebirths: number) {
+async function seed(page: Page, rebirths: number, met: string[] = []) {
   const s = createInitialState(Date.now());
+  for (const id of met) s.riftProfile.bosses[id] = 'B';
   s.stage = 14;
   s.highestStage = 40;
   s.guardianLevel = 30;
@@ -65,6 +66,24 @@ test.describe('rift runs', () => {
     await page.getByTestId('rift-abandon').click();
     await expect(page.getByTestId('rift-start')).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('tap-guardians.rift'))).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  test('Practice a met Rift Boss from the Bestiary, play its mechanic, and leave without touching anything', async ({ page }) => {
+    const errors = watchErrors(page);
+    await seed(page, 1, ['glyph-warden']);
+    await openGame(page);
+    await page.getByTestId('rift-button').click();
+    await expect(page.getByTestId('rift-bestiary')).toBeVisible();
+    await page.getByTestId('rift-practice-glyph-warden').click();
+    await expect(page.getByTestId('rift-strip')).toBeVisible();
+    await expect(page.getByTestId('rift-stage')).toContainText('Practice');
+    // The glyphs appear after a short pause; tap the first one.
+    await expect(page.getByTestId('rift-glyph-0')).toBeVisible({ timeout: 8000 });
+    await page.getByTestId('rift-glyph-0').dispatchEvent('pointerdown');
+    expect(await page.evaluate(() => localStorage.getItem('tap-guardians.rift'))).toBeNull();
+    await page.getByTestId('rift-leave').click();
+    await expect(page.getByTestId('rift-strip')).toBeHidden();
     expect(errors).toEqual([]);
   });
 });

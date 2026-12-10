@@ -73,6 +73,9 @@ Painted chest sprites for all five tiers live in `public/assets/ui/chests/` as c
 
 ## Rift enemies (placeholders)
 
-Rift Runs reuse existing monster and boss art with a violet tint (`RIFT_ENEMIES` and `RIFT_BOSSES` in
+Rift Runs reuse existing monster and boss art with a violet tint (the ten Rift Bosses too: Hive Mother uses the
+Blight Queen, Clockwork Titan the Gilded Golem, Void Weaver the Astral Horror, Frost Colossus the Ice Golem, Bone
+Choir the Tomb Knight, Eclipse Serpent the Abyssal Serpent, Rift Sovereign the Void God). Boss overlays (eggs, gears,
+skulls, runes, orbs) are CSS shapes. All are placeholders (`RIFT_ENEMIES` and `RIFT_BOSSES` in
 `src/content/rift.ts`, field `art`). The Rift button, portals and boss overlays are drawn with CSS. These are
 placeholders until the Rift's own enemy art is made; swap the `art` ids (and drop the `tint`) to replace them.

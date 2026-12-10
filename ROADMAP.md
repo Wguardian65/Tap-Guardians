@@ -113,7 +113,7 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Worn armor and held weapons | Replaced | Superseded by playable Guardians (0.64.0): gear is stats only. The armor paintings live on as Guardians |
 | Gear Dust, upgrades, loadouts, Codex | Done | Salvage, +10 upgrades, auto-salvage, chest pity, 3 loadouts, set tracker, Codex with milestone chests; see CHANGELOG "Gear systems" |
 | Balance pass            | Done     | 100-game sweep (`scripts/balance/sim100.ts`): taps scale with companions, Rebirth preview, chest reminder, Codex by rarity, endless Mythic Tower; see CHANGELOG |
-| Rift Runs (roguelike)   | Stage 1 done | Separate save, 100 stages, 47 Boons, 3 Rift Bosses and remixes, shop, paths, Essence upgrades; placeholder enemy art. Next: Boon fusions, Daily Rift, more Boons and bosses, own art |
+| Rift Runs (roguelike)   | Stage 2 done | All 10 Rift Bosses, Deep Rift, 105 Boons and 15 fusions, events and doors, mastery and second perks, Bestiary and Practice, keys, run history; placeholder enemy art. Next (stage 3): Heat levels, Daily Rift, weekly mutator, challenge runs, Boon codex, run cards, guild Rift race |
 | Painted chest art       | Done | Drop `<tier>.webp` and `<tier>-open.webp` in `public/assets/ui/chests/` and list the tier in its `manifest.json` |
 | Gift codes              | Done     | Owner-made codes in Supabase give sigils, crystals or keys once per account; see CHANGELOG 0.66.0 |
 | Playable Guardians      | Done     | 3 starters, 12 earned, 7 Vault; livelier animation; see CHANGELOG 0.64.0. More Guardians: `art-src/guardians/` |

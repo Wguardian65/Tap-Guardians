@@ -19,7 +19,8 @@ import type { StorageAdapter } from '../persistence/storage';
 import { GameSimulation, type ArcadeReward, type DailyClaim, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
 import { createInitialState, type AutoSalvage, type GameState, type Item, type RiftRunEnd, type Settings } from '../simulation/state';
 import { RiftSimulation } from '../simulation/RiftSimulation';
-import { RIFT, essenceUpgradeCost, riftConfig } from '../content/rift';
+import { RIFT, essenceUpgradeCost, masteryLevel, riftConfig } from '../content/rift';
+import { getTitleDef } from '../content/titles';
 import { decodeSave, encodeSave } from '../persistence/saveFormat';
 import { bestUpgrades } from '../systems/equipment';
 
@@ -468,7 +469,7 @@ export class GameController {
     }
     // While the Rift is open the main save keeps the moment it was left, so a reload credits the time away.
     const ok = this.saves.save(this.main.state, this.mode === 'rift' ? this.riftEnteredAt : Date.now());
-    if (this.rift) {
+    if (this.rift && !this.rift.state.rift?.practice) {
       try {
         this.storage.write(RIFT_SAVE_KEY, encodeSave(this.rift.state));
       } catch {
@@ -561,6 +562,13 @@ export class GameController {
     return this.enterRift(state);
   }
 
+  /** Starts a Practice fight against a Rift Boss the player has reached. Nothing is saved or paid. */
+  startPractice(guardian: string, bossId: string): boolean {
+    if (!this.riftUnlocked || !this.main.ownsGuardian(guardian)) return false;
+    const state = RiftSimulation.newPractice(this.main.state, guardian, bossId);
+    return !!state && this.enterRift(state);
+  }
+
   /** Opens the saved Rift run (or `state`) on screen; the main game pauses. */
   enterRift(state: GameState | null = this.savedRiftRun()): boolean {
     if (!state || !this.riftUnlocked) return false;
@@ -587,8 +595,8 @@ export class GameController {
   leaveRift(): boolean {
     if (this.mode !== 'rift' || !this.rift) return false;
     this.saveNow();
-    const finished = !!this.rift.state.rift?.over;
-    if (finished) this.storage.remove(RIFT_SAVE_KEY);
+    const run = this.rift.state.rift;
+    if (run?.over && !run.practice) this.storage.remove(RIFT_SAVE_KEY);
     this.rift.events.clear();
     this.rift = null;
     this.sim = this.main;
@@ -605,12 +613,17 @@ export class GameController {
 
   /** After a run's summary: start another with the same Guardian, without leaving the Rift screen. */
   runRiftAgain(): boolean {
-    const guardian = this.rift?.state.rift?.guardian;
-    if (!this.rift || !guardian || !this.rift.state.rift?.over) return false;
+    const run = this.rift?.state.rift;
+    const guardian = run?.guardian;
+    if (!this.rift || !run || !guardian || !run.over) return false;
     this.rift.events.clear();
     this.rift = null;
     this.sim = this.main;
     this.mode = 'main';
+    if (run.practice) {
+      const again = RiftSimulation.newPractice(this.main.state, guardian, run.practice);
+      return !!again && this.enterRift(again);
+    }
     this.storage.remove(RIFT_SAVE_KEY);
     const state = RiftSimulation.newRun(this.main.state, guardian);
     this.storage.write(RIFT_SAVE_KEY, encodeSave(state));
@@ -620,13 +633,31 @@ export class GameController {
 
   /** A run ended: Essence and crystals go to the main save at once. */
   private bankRift(end: RiftRunEnd): void {
-    const p = this.main.state.riftProfile;
+    if (end.practice) {
+      this.audio.play(end.reason === 'won' ? 'discovery' : 'denied');
+      return;
+    }
+    const main = this.main.state;
+    const p = main.riftProfile;
     p.essence += end.essence;
     p.essenceEarned += end.essence;
     p.bestStage = Math.max(p.bestStage, end.stage);
-    if (end.reason === 'won') p.wins++;
-    if (end.crystals > 0) this.main.state.realmCrystals = this.main.state.realmCrystals.add(end.crystals);
-    this.audio.play(end.reason === 'won' ? 'discovery' : 'denied');
+    if (end.won) p.wins++;
+    if (end.crystals > 0) main.realmCrystals = main.realmCrystals.add(end.crystals);
+    end.keys?.forEach((n, tier) => {
+      if (n > 0 && tier < main.keys.length) main.keys[tier] += n;
+    });
+    // Titles for the main game.
+    const grant = (id: string) => {
+      if (!main.titles.includes(id)) {
+        main.titles.push(id);
+        this.events.emit('toast', { message: `New title: ${getTitleDef(id)?.name ?? id}`, tone: 'good' });
+      }
+    };
+    if (end.won) grant('riftwalker');
+    if (end.stage >= 150) grant('deep-diver');
+    if (Object.values(p.mastery).some((xp) => masteryLevel(xp) >= 5)) grant('riftborn');
+    this.audio.play(end.won ? 'discovery' : 'denied');
     this.saveNow();
   }
 

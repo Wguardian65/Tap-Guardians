@@ -1692,7 +1692,8 @@ export class GameUI implements UiBridge {
     setClass(r.pips, 'hidden', boss);
     const pipEls = r.pips.children;
     const need = this.controller.sim.cfg.stage.monstersPerStage;
-    for (let i = 0; i < pipEls.length; i++) setClass(pipEls[i] as El, 'on', i < s.killsThisStage);
+    const filled = Math.floor((Math.max(0, s.killsThisStage) * pipEls.length) / Math.max(1, need));
+    for (let i = 0; i < pipEls.length; i++) setClass(pipEls[i] as El, 'on', i < filled);
     if (boss) {
       const frac = s.boss.duration > 0 ? s.boss.timeLeft / s.boss.duration : 0;
       r.timerFill.style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`;
