@@ -19,6 +19,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
     needs. You learn skills from this card: "Level up" buys one level, and the second button buys as many levels as
     your points allow.
   - Before the first Rebirth, the tree shows a preview of the six paths and what opens them.
+- **Painted Arcanist skill nodes (8):** `public/assets/ui/skills/nodes/arcanist-0.webp` through
+  `arcanist-7.webp`, keyed from AI source paintings in `art-src/skills/nodes/` via `scripts/paint_to_webp.py`.
 - `GameController.upgradePathNodeMax` buys as many levels of a skill as the points allow. Game rules and saves are
   unchanged.
 
