@@ -9,7 +9,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - Ten original HD paintings for Rift stage enemies (`rift-shade`, `void-hound`, `prism-leech`, `frost-echo`,
   `ember-husk`, `drowned-echo`, `null-stalker`, `shard-mite`, `riven-knight`, `rift-maw`) under
   `public/assets/monsters/hd/`, with layouts in `layouts.hd.json`. Built via `art-src/hd_monsters/build.py` from
-  gitignored sources in `art-src/hd_monsters/rift-src/`.
+  gitignored sources in `art-src/hd_monsters/rift-src/`. Matching `MonsterDef` entries live in `src/content/monsters.ts`
+  so BattleScene can resolve them.
 
 ### Changed
 
