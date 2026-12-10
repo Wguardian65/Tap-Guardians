@@ -753,7 +753,7 @@ export class GameController {
     const boards = this.riftBoards;
     if (!boards?.signedIn) return;
     const build = [...run.fusions.map((id) => FUSIONS.find((f) => f.id === id)?.name ?? id), ...Object.keys(run.boons).map((id) => getBoon(id)?.name ?? id)];
-    const post = (board: string) => void boards.report(board, end.stage, end.heat ?? 0, run.guardian, build).catch(() => undefined);
+    const post = (board: string) => void boards.report(board, end.stage, end.heat ?? 0, run.guardian, build, run.seconds).catch(() => undefined);
     if (run.mode === 'daily') post('daily');
     else if (run.mode === 'challenge' && run.challenge) post(`ch:${run.challenge}`);
     else {
