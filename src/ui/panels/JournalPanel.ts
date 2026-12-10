@@ -5,6 +5,8 @@ import { SPECIALS } from '../../content/specials';
 import { TITLES } from '../../content/titles';
 import type { GameController } from '../../game/GameController';
 import { h, setClass, setText, type El } from '../dom';
+import { artOrSvg, loadPaintedArt, onPaintedArtReady } from '../paintedArt';
+import { achievementFamilySvg, titleSvg } from '../paintedIcons';
 
 interface TaskRefs {
   root: El;
@@ -14,6 +16,7 @@ interface TaskRefs {
   progress: El;
   reward: El;
   action: HTMLButtonElement;
+  art?: El;
 }
 
 const PERIOD_LABEL: Record<QuestPeriodId, string> = { daily: 'Daily quests', weekly: 'Weekly quests' };
@@ -39,7 +42,7 @@ export class JournalPanel {
   private collection: Record<'companions' | 'specials', { count: El; total: number }>;
   private specialRows = new Map<string, { root: El; name: El; lore: El }>();
   private titleSummary: El;
-  private titleRows = new Map<string, { root: El; name: El; lore: El }>();
+  private titleRows = new Map<string, { root: El; name: El; lore: El; art: El }>();
 
   constructor(controller: GameController) {
     this.controller = controller;
@@ -51,7 +54,12 @@ export class JournalPanel {
     this.achievementSummary = h('p', { class: 'panel-intro', 'data-testid': 'achievement-summary' });
     const achievementList = h('div', { class: 'task-list', 'data-testid': 'achievement-list' });
     for (const def of ACHIEVEMENTS) {
-      const refs = this.makeTask(def.name, def.description, `claim-ach-${def.id}`);
+      const familyKey = def.id.replace(/-\d+$/, '');
+      const refs = this.makeTask(def.name, def.description, `claim-ach-${def.id}`, {
+        group: 'journal/achievements',
+        id: familyKey,
+        svg: achievementFamilySvg(familyKey),
+      });
       refs.action.dataset.achievement = def.id;
       refs.action.addEventListener('click', () => {
         this.controller.claimAchievement(def.id);
@@ -69,7 +77,7 @@ export class JournalPanel {
     for (const special of SPECIALS) {
       const name = h('span', { class: 'node-name' });
       const lore = h('span', { class: 'node-hint' });
-      const root = h('li', { class: 'special-row', 'data-special': special.id }, [name, lore]);
+      const root = h('li', { class: 'special-row', 'data-special': special.id }, [h('div', { class: 'special-row-body' }, [name, lore])]);
       this.specialRows.set(special.id, { root, name, lore });
       specialList.append(root);
     }
@@ -79,10 +87,14 @@ export class JournalPanel {
     for (const title of TITLES) {
       const name = h('span', { class: 'node-name' });
       const lore = h('span', { class: 'node-hint' });
-      const root = h('li', { class: 'special-row', 'data-title': title.id }, [name, lore]);
-      this.titleRows.set(title.id, { root, name, lore });
+      const art = artOrSvg('journal/titles', title.id, titleSvg(title.id), 'journal-row-art');
+      const root = h('li', { class: 'special-row', 'data-title': title.id }, [art, h('div', { class: 'special-row-body' }, [name, lore])]);
+      this.titleRows.set(title.id, { root, name, lore, art });
       titleList.append(root);
     }
+
+    void loadPaintedArt();
+    onPaintedArtReady(() => this.update());
 
     this.el = h('div', { class: 'journal-panel', 'data-testid': 'journal-panel' }, [
       this.summary,
@@ -127,9 +139,15 @@ export class JournalPanel {
     return { count, total };
   }
 
-  private makeTask(name: string, description: string, testId: string): TaskRefs {
+  private makeTask(
+    name: string,
+    description: string,
+    testId: string,
+    painted?: { group: 'journal/achievements'; id: string; svg: string },
+  ): TaskRefs {
     const nameText = h('h3', {}, [name]);
-    const nameEl = h('div', { class: 'companion-head' }, [nameText]);
+    const art = painted ? artOrSvg(painted.group, painted.id, painted.svg, 'journal-row-art') : undefined;
+    const nameEl = h('div', { class: 'companion-head' }, [...(art ? [art] : []), nameText]);
     const descEl = h('p', { class: 'companion-lore' }, [description]);
     const fill = h('span', { class: 'task-fill' });
     const bar = h('span', { class: 'task-bar' }, [fill]);
@@ -140,7 +158,7 @@ export class JournalPanel {
       h('div', { class: 'companion-body' }, [nameEl, descEl, bar, h('div', { class: 'task-meta' }, [progress, reward])]),
       action,
     ]);
-    return { root, name: nameText, desc: descEl, fill, progress, reward, action };
+    return { root, name: nameText, desc: descEl, fill, progress, reward, action, art };
   }
 
   /** Quests and achievements that are finished and waiting to be claimed. */
@@ -219,6 +237,7 @@ export class JournalPanel {
         reward: def.crystals,
         claimed,
       });
+      setClass(refs.root, 'journal-row--locked', !ready);
     }
     setText(this.achievementSummary, `${unlocked} of ${ACHIEVEMENTS.length} unlocked. Achievement rewards are paid in Realm Crystals.`);
 
@@ -249,6 +268,7 @@ export class JournalPanel {
       setText(refs.name, earned ? title.name : 'Unknown title');
       setText(refs.lore, earned ? title.description : 'Earn it to reveal it.');
       setClass(refs.root, 'special-row--seen', earned);
+      setClass(refs.root, 'journal-row--locked', !earned);
     }
   }
 

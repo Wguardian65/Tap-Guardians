@@ -44,13 +44,19 @@ def crop_pad(im: Image.Image, pad: int = 8) -> Image.Image:
 def save_icon(im: Image.Image, dest: Path, size: tuple[int, int], quality: int, max_kb: int) -> None:
   dest.parent.mkdir(parents=True, exist_ok=True)
   max_bytes = max_kb * 1024
-  for thumb in (size[0] - 32, size[0] - 80, 400, 360):
+  for thumb in (size[0] - 32, size[0] - 80, 400, 360, 300, 256):
     work = im.copy()
+    # Drop soft alpha fringe that bloats WebP
+    arr = np.array(work)
+    alpha = arr[:, :, 3]
+    alpha[alpha < 48] = 0
+    arr[:, :, 3] = alpha
+    work = Image.fromarray(arr)
     work.thumbnail((thumb, thumb), Image.Resampling.LANCZOS)
     canvas = Image.new('RGBA', size, (0, 0, 0, 0))
     canvas.paste(work, ((size[0] - work.size[0]) // 2, (size[1] - work.size[1]) // 2), work)
     q = quality
-    while q >= 30:
+    while q >= 20:
       canvas.save(dest, 'WEBP', quality=q, method=6)
       if dest.stat().st_size <= max_bytes and dest.stat().st_size > 0:
         try:

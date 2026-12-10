@@ -17,6 +17,8 @@ import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import { h, icon, setClass, setText, type El } from '../dom';
 import { monsterPortrait, realmBackdropUrl, setMonsterPortrait } from '../monsterPortrait';
+import { artOrSvg, loadPaintedArt, onPaintedArtReady } from '../paintedArt';
+import { towerCrownSvg, towerModeSvg } from '../paintedIcons';
 
 /** "37/100", or for the endless Mythic Tower past its finale "142 · endless". */
 function bestLabel(mode: TowerMode, best: number): string {
@@ -49,7 +51,8 @@ export class TowerPanel {
   private selected: Record<TowerMode, number> = { normal: 1, hard: 1, mythic: 1 };
   private lastNext: Record<TowerMode, number> = { normal: 0, hard: 0, mythic: 0 };
 
-  private readonly tiles = new Map<TowerMode, { root: HTMLButtonElement; progress: El; fill: El; lock: El }>();
+  private readonly tiles = new Map<TowerMode, { root: HTMLButtonElement; progress: El; fill: El; lock: El; art: El }>();
+  private readonly crown: El;
   private readonly hero: El;
   private readonly spireFloors: El[] = [];
   private readonly spire: El;
@@ -84,14 +87,16 @@ export class TowerPanel {
       const fill = h('i', { class: 'tower-mode-fill' });
       const progress = h('span', { class: 'tower-mode-progress' });
       const lock = h('span', { class: 'tower-mode-lock' }, [icon('lock', 'icon icon--sm')]);
+      const modeArt = artOrSvg('tower', def.id, towerModeSvg(def.id), 'tower-mode-art');
       const root = h('button', { class: `tower-mode ${MODE_THEME[def.id]}`, type: 'button', role: 'tab', 'data-mode': def.id, 'data-testid': `tower-mode-${def.id}` }, [
+        modeArt,
         h('span', { class: 'tower-mode-name' }, [def.name.replace(' Tower', '')]),
         progress,
         h('span', { class: 'tower-mode-bar' }, [fill]),
         lock,
       ]) as HTMLButtonElement;
       root.addEventListener('click', () => this.choose(def.id));
-      this.tiles.set(def.id, { root, progress, fill, lock });
+      this.tiles.set(def.id, { root, progress, fill, lock, art: modeArt });
       tileRow.append(root);
     }
 
@@ -105,7 +110,7 @@ export class TowerPanel {
       this.spireFloors[f] = floor;
       this.spire.append(floor);
     }
-    const crown = h('span', { class: 'spire-crown' }, [icon('flag', 'icon icon--sm')]);
+    this.crown = artOrSvg('tower', 'crown', towerCrownSvg(), 'spire-crown');
 
     // Enemy card
     this.portrait = monsterPortrait('corrupted-treant', 'tower-portrait');
@@ -115,7 +120,7 @@ export class TowerPanel {
     this.badges = h('div', { class: 'tower-badges' });
 
     this.hero = h('section', { class: 'tower-hero', 'data-testid': 'tower-hero' }, [
-      h('div', { class: 'tower-spire-wrap' }, [crown, this.spire]),
+      h('div', { class: 'tower-spire-wrap' }, [this.crown, this.spire]),
       h('div', { class: 'tower-stage' }, [
         this.floorBig,
         this.portrait,
@@ -169,6 +174,9 @@ export class TowerPanel {
 
     this.lastResult = h('p', { class: 'trial-last', 'data-testid': 'tower-last' });
     this.details = h('div', { class: 'tower-details' });
+
+    void loadPaintedArt();
+    onPaintedArtReady(() => this.update());
 
     this.el = h('div', { class: 'tower-page', 'data-testid': 'tower-panel' }, [
       tileRow,

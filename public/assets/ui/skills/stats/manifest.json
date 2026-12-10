@@ -1,17 +1,17 @@
 {
   "painted": [
-    "abilityDuration",
-    "abilityPower",
+    "tapDamage",
     "allDamage",
-    "attackSpeed",
-    "companionDamage",
     "critChance",
     "critDamage",
     "goldGain",
+    "companionDamage",
+    "attackSpeed",
     "manaRegen",
     "maxMana",
+    "abilityPower",
+    "abilityDuration",
     "offlineHours",
-    "startStage",
-    "tapDamage"
+    "startStage"
   ]
 }

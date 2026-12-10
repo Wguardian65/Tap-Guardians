@@ -42,6 +42,22 @@
   transform: scale(0.97);
 }
 
+.tower-mode-art {
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  padding: 0.35em;
+  border-radius: 0.55em;
+  color: color-mix(in srgb, var(--tm) 70%, white);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid color-mix(in srgb, var(--tm) 35%, transparent);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.tower-mode-art.is-painted { padding: 0; }
+.tower-mode-art img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+
 .tower-mode-name {
   font-family: var(--font-title);
   font-weight: 900;
@@ -150,11 +166,18 @@
   place-items: center;
   width: 1.8em;
   height: 1.8em;
+  padding: 0.3em;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.5);
   border: 1px solid rgba(255, 214, 90, 0.5);
   color: #ffd65a;
+  box-sizing: border-box;
+  overflow: hidden;
 }
+.spire-crown.is-painted { padding: 0; }
+.spire-crown img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.spire-crown .icon { width: 100%; height: 100%; }
+.spire-crown .icon img { width: 100%; height: 100%; object-fit: contain; }
 
 .tower-spire-wrap--done .spire-crown {
   background: radial-gradient(circle, #ffd65a, #a8701a);
