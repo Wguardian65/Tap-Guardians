@@ -7,6 +7,7 @@ import { shownCompanions } from '../systems/companions';
 import { companionBlueprint } from '../rendering/art/companions/sprites';
 import { HERO_LOOKS, heroBlueprint } from '../rendering/art/heroArt';
 import { championArtDef, getMonsterDef, guardianArtDef } from '../content/monsters';
+import { RIFT_ENEMIES } from '../content/rift';
 import { getSpecialDef, specialArtDef } from '../content/specials';
 import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
 import type { RealmDef } from '../content/types';
@@ -270,8 +271,17 @@ export class BattleScene extends Phaser.Scene {
     this.setRealm(realmForStage(this.controller.sim.state.stage), false);
     this.guardian.setWeaponTier(weaponTier(this.controller.sim.state.guardianLevel), false);
     this.syncCompanions();
+    // Rift enemies are not in any realm list, so their atlases are not prefetched with the backdrop.
+    if (this.controller.mode === 'rift') this.queueRiftEnemySprites();
     const m = this.controller.sim.state.monster;
     if (m) this.spawnActor(m, false);
+  }
+
+  /** Fetches every Rift stage enemy painting so swap-in is not racing the modeChanged rebuild. */
+  private queueRiftEnemySprites(): void {
+    let queued = false;
+    for (const e of RIFT_ENEMIES) if (queueMonsterSpriteFor(this, e.art)) queued = true;
+    if (queued && !this.load.isLoading()) this.load.start();
   }
 
   private visibleCompanions(): typeof COMPANIONS {
@@ -930,16 +940,27 @@ export class BattleScene extends Phaser.Scene {
 
   /** A monster whose painting had not arrived when it spawned is redrawn with the real art as soon as it loads. */
   private swapInMonsterArt(defId: string, uid: number): void {
-    const key = queueMonsterSpriteFor(this, defId);
-    if (!key) return;
-    this.load.once(`filecomplete-atlas-${key}`, () => {
-      if (!this.monster || this.monster.uid !== uid) return;
+    const apply = () => {
       const live = this.controller.sim.state.monster;
+      // modeChanged may have cleared this.monster while the atlas was still downloading; still paint once ready.
       if (!live || live.uid !== uid) return;
-      this.monster.destroy();
-      this.monster = null;
+      if (spriteArtPending(defId)) return;
+      if (this.monster) {
+        if (this.monster.uid !== uid) return;
+        this.monster.destroy();
+        this.monster = null;
+      }
       this.spawnActor(live, false);
-    });
+    };
+    const key = queueMonsterSpriteFor(this, defId);
+    if (!key) {
+      // Atlas already cached (or unknown art). Rebuild immediately if painted art is ready.
+      if (!spriteArtPending(defId)) this.time.delayedCall(0, apply);
+      return;
+    }
+    this.load.once(`filecomplete-atlas-${key}`, apply);
+    // Backup: colon-bearing atlas keys can miss the typed filecomplete event on some Phaser builds.
+    this.load.once('complete', apply);
     if (!this.load.isLoading()) this.load.start();
   }
 

@@ -16,6 +16,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 - `RIFT_ENEMIES` now use their own art ids with no tint (`0xffffff`). Renamed **Hollow Knight** to **Riven Knight**
   (`riven-knight`) so the name does not collide with another game. Rift Bosses still use stand-in art under a tint.
+- Entering a Rift run prefetches those enemy atlases, and `swapInMonsterArt` still paints if `modeChanged` cleared the
+  actor while the atlas was downloading (otherwise Rift stages stayed on procedural silhouettes).
 
 ## [0.70.2] — 2026-12-10 — Cloud save adopt for pre-gear rows
 
