@@ -1,10 +1,10 @@
 {
   "painted": [
-    "vanguard",
-    "soulbinder",
     "arcanist",
+    "artificer",
     "beastwarden",
     "nightblade",
-    "artificer"
+    "soulbinder",
+    "vanguard"
   ]
 }
