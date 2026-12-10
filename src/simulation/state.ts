@@ -174,15 +174,29 @@ export interface RiftRunEnd {
   essence: number;
   crystals: number;
   bossesBeaten: number;
+  /** Chest keys for the main game, by tier (wooden … celestial). */
+  keys?: number[];
+  /** Stage 100 was cleared (the run may have gone on into the Deep Rift). */
+  won?: boolean;
+  /** A Practice fight: no rewards, nothing recorded. */
+  practice?: boolean;
+  /** Heat the run was played at. */
+  heat?: number;
 }
 
 /** An open choice pauses a Rift run until the player answers it. */
 export type RiftChoice =
-  | { kind: 'boon'; options: string[]; source: 'stage' | 'boss' | 'elite' | 'shrine' | 'start' | 'shop' }
-  | { kind: 'shop'; offers: { item: string; price: string; sold: boolean }[] }
-  | { kind: 'doors'; doors: string[] };
+  | { kind: 'boon'; options: string[]; source: RiftBoonSource }
+  | { kind: 'shop'; offers: { item: string; price: string; sold: boolean }[]; discount?: number }
+  | { kind: 'doors'; doors: string[] }
+  | { kind: 'event'; event: string }
+  /** Stage 100 cleared: seal the Rift (end the run as a win) or go on into the Deep Rift. */
+  | { kind: 'deep' };
 
-export type RiftQueued = 'boon-stage' | 'boon-boss' | 'boon-elite' | 'shop' | 'doors';
+export type RiftBoonSource = 'stage' | 'boss' | 'elite' | 'shrine' | 'start' | 'shop' | 'jackpot' | 'event' | 'flawless' | 'two' | 'legendary';
+
+export const RIFT_QUEUED = ['boon-stage', 'boon-boss', 'boon-elite', 'boon-jackpot', 'boon-flawless', 'boon-two', 'boon-legendary', 'shop', 'doors', 'event', 'deep'] as const;
+export type RiftQueued = (typeof RIFT_QUEUED)[number];
 
 /** A Rift run in progress. Lives only in the Rift's own save. */
 export interface RiftRunState {
@@ -218,6 +232,51 @@ export interface RiftRunState {
   startedAt: number;
   /** Seconds played in this run. */
   seconds: number;
+  /** Practice: the Rift Boss being practised. No fail, no rewards, not saved. */
+  practice?: string;
+  /** Fusions found in this run. */
+  fusions: string[];
+  /** Run counters for Boons and events (Guardian levels bought, streak stacks and so on). */
+  counters: Record<string, number>;
+  /** Damage waiting to hit the next monster (Overkill, Cleave, Chain Tap), as a Decimal string. */
+  carry: string;
+  /** This stage is a Jackpot stage. */
+  jackpot: boolean;
+  /** Past stage 100. */
+  deep: boolean;
+  /** BUILD COMPLETE has been stamped. */
+  built: boolean;
+  /** Doors chosen, in order. */
+  route: string[];
+  /** Run seconds when each stage was reached (index = stage − 1), for the ghost. */
+  splits: number[];
+  /** What kind of run: a normal run (maybe with Heat and the weekly mutator), the Daily Rift or a challenge. */
+  mode?: RiftRunMode;
+  /** Heat modifier id → level. */
+  heat?: Record<string, number>;
+  challenge?: string;
+  mutator?: string;
+  /** The Daily Rift's UTC day. */
+  day?: string;
+}
+
+export type RiftRunMode = 'normal' | 'daily' | 'challenge';
+
+/** One of the player's best runs, kept in the Rift record. */
+export interface RiftHistoryEntry {
+  stage: number;
+  guardian: string;
+  boons: Record<string, number>;
+  fusions: string[];
+  grades: Record<string, string>;
+  route: string[];
+  reason: string;
+  cause: string;
+  seconds: number;
+  at: number;
+  mode?: RiftRunMode;
+  heat?: number;
+  challenge?: string;
 }
 
 /** The player's Rift record, kept in the main save. */
@@ -233,10 +292,55 @@ export interface RiftProfile {
   bosses: Record<string, string>;
   /** Boon ids ever picked, for the codex later. */
   boonsSeen: string[];
+  /** Fusions ever found. */
+  fusions: string[];
+  /** Rift Bosses whose Bestiary hint is unlocked (by losing to them). */
+  hints: string[];
+  /** Guardian id → mastery points (stages cleared in the Rift with it). */
+  mastery: Record<string, number>;
+  /** Best ten runs, best first. */
+  history: RiftHistoryEntry[];
+  /** The best run's seconds at each stage, for the ghost. */
+  bestSplits: number[];
+  /** Highest Heat at which stage 100 was cleared. */
+  heatBest: number;
+  /** Heat levels chosen last time. */
+  heatPreset: Record<string, number>;
+  /** Whether new runs use the weekly mutator. */
+  mutatorOn: boolean;
+  /** This week's best stage with the mutator. */
+  weekly: { week: string; stage: number };
+  /** Today's Daily Rift: one counted attempt (stage 0 while it is being played). */
+  daily: { day: string; stage: number; done: boolean };
+  /** Challenge id → best stage. */
+  challenges: Record<string, number>;
+  /** Boon codex sets already paid. */
+  codexClaimed: string[];
 }
 
 export function emptyRiftProfile(): RiftProfile {
-  return { essence: 0, essenceEarned: 0, runs: 0, wins: 0, bestStage: 0, upgrades: {}, bosses: {}, boonsSeen: [] };
+  return {
+    essence: 0,
+    essenceEarned: 0,
+    runs: 0,
+    wins: 0,
+    bestStage: 0,
+    upgrades: {},
+    bosses: {},
+    boonsSeen: [],
+    fusions: [],
+    hints: [],
+    mastery: {},
+    history: [],
+    bestSplits: [],
+    heatBest: 0,
+    heatPreset: {},
+    mutatorOn: false,
+    weekly: { week: '', stage: 0 },
+    daily: { day: '', stage: 0, done: false },
+    challenges: {},
+    codexClaimed: [],
+  };
 }
 
 /** A saved set of worn gear: item uid per slot. */

@@ -1,5 +1,23 @@
 import { CHARACTERS, getCharacter } from '../../content/characters';
-import { BOONS, ESSENCE_UPGRADES, GUARDIAN_PERKS, RIFT, RIFT_BOSSES, RIFT_DOORS, RIFT_BOSS_EVERY, RIFT_SHOP, RIFT_STAGES, essenceUpgradeCost, getBoon, riftBossForStage, type BoonDef, type RiftShopItem } from '../../content/rift';
+import { BossOverlay } from './BossOverlay';
+import { drawRunCard, shareRunCard } from './runCard';
+import { RiftCloudError } from '../../cloud/RiftBoards';
+import { getTitleDef } from '../../content/titles';
+import {
+  CHALLENGES,
+  DAILY_ESSENCE,
+  HEAT_MODS,
+  HEAT_REWARD,
+  MUTATORS,
+  MUTATOR_ESSENCE,
+  codexSets,
+  dailyRift,
+  getChallenge,
+  heatOf,
+  isoWeek,
+  weeklyMutator,
+} from '../../content/rift';
+import { BOONS, ESSENCE_UPGRADES, FUSIONS, GUARDIAN_SECOND_PERKS, MASTERY_LEVELS, MASTERY_REWARDS, RIFT_EVENTS, getRiftBoss, masteryLevel, GUARDIAN_PERKS, RIFT, RIFT_BOSSES, RIFT_DOORS, RIFT_BOSS_EVERY, RIFT_SHOP, RIFT_STAGES, essenceUpgradeCost, getBoon, riftBossForStage, type BoonDef, type RiftShopItem } from '../../content/rift';
 import { Decimal } from '../../core/bignum';
 import { formatDuration, formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
@@ -14,6 +32,7 @@ export interface RiftUIHooks {
   banner(title: string, sub: string, kind: 'boss' | 'realm' | 'stage' | 'fail' | 'special'): void;
 }
 
+const RARITY_ORDER = ['legendary', 'rare', 'cursed', 'common'];
 const RARITY_LABEL: Record<string, string> = { common: 'Common', rare: 'Rare', legendary: 'Legendary', cursed: 'Cursed' };
 const SOURCE_TITLE: Record<string, string> = {
   stage: 'Choose a Boon',
@@ -23,6 +42,19 @@ const SOURCE_TITLE: Record<string, string> = {
   start: 'Head Start: choose a Boon',
   shop: 'Choose a Boon',
 };
+type LobbyTab = 'play' | 'daily' | 'challenges' | 'bestiary' | 'codex' | 'boards';
+
+/** Short tags for a run: Heat, the weekly mutator, Daily, challenge. */
+export function runTags(r: { mode?: string; heat?: Record<string, number>; mutator?: string; challenge?: string }): string {
+  const tags: string[] = [];
+  if (r.mode === 'daily') tags.push('Daily');
+  if (r.challenge) tags.push(getChallenge(r.challenge)?.name ?? r.challenge);
+  const heat = heatOf(r.heat);
+  if (heat) tags.push(`Heat ${heat}`);
+  if (r.mutator) tags.push(MUTATORS.find((m) => m.id === r.mutator)?.name ?? r.mutator);
+  return tags.join(' · ');
+}
+
 const END_TITLE: Record<string, string> = { won: 'The Rift is sealed!', timer: 'The stage collapsed', boss: 'Defeated by a Rift Boss', abandoned: 'Run abandoned' };
 
 /**
@@ -34,6 +66,10 @@ export class RiftUI {
   readonly button: HTMLButtonElement;
   readonly strip: El;
   readonly mechLayer: El;
+  readonly stamp: El;
+  private readonly overlay = new BossOverlay();
+  private readonly ghostText: El;
+  private stampTimer = 0;
   readonly choiceModal: El;
   readonly summaryModal: El;
   readonly boonsModal: El;
@@ -52,9 +88,8 @@ export class RiftUI {
   private choiceKey = '';
   private banishing = false;
   private pickGuardian: string | null = null;
-  private mechKey = '';
-  private mechEls: El[] = [];
-  private beatRing: El | null = null;
+  private lobbyTab: LobbyTab = 'play';
+  private boardKind = 'deep';
   private unsubs: (() => void)[] = [];
 
   private readonly controller: GameController;
@@ -74,19 +109,23 @@ export class RiftUI {
     this.timerText = h('span', { class: 'rift-timer-text', 'data-testid': 'rift-timer' });
     this.timerWrap = h('div', { class: 'rift-timer' }, [h('span', { class: 'rift-timer-label' }, ['Collapse']), h('div', { class: 'rift-timer-track' }, [this.timerFill]), this.timerText]);
     this.tokens = h('span', { class: 'rift-tokens' });
+    this.ghostText = h('span', { class: 'rift-ghost', 'data-testid': 'rift-ghost' });
     this.boonsBtn = h('button', { class: 'rift-chip', type: 'button', 'data-testid': 'rift-boons' }, ['Boons']) as HTMLButtonElement;
     const leave = h('button', { class: 'rift-chip rift-chip--leave', type: 'button', 'data-testid': 'rift-leave' }, ['Leave']);
     this.strip = h('div', { class: 'rift-strip hidden', 'data-testid': 'rift-strip' }, [
       h('div', { class: 'rift-strip-row' }, [this.stageText, this.tokens, this.boonsBtn, leave]),
       this.timerWrap,
+      this.ghostText,
     ]);
     this.boonsBtn.addEventListener('click', () => this.openBoons());
     leave.addEventListener('click', () => {
+      const practice = !!this.rift?.run.practice;
       this.controller.leaveRift();
-      this.hooks.toast('Rift run saved. Come back any time from the Rift button.', 'info');
+      if (!practice) this.hooks.toast('Rift run saved. Come back any time from the Rift button.', 'info');
     });
 
-    this.mechLayer = h('div', { class: 'rift-mech hidden', 'data-testid': 'rift-mech' });
+    this.mechLayer = this.overlay.el;
+    this.stamp = h('div', { class: 'rift-stamp hidden', 'data-testid': 'rift-stamp', 'aria-live': 'polite' });
 
     this.choiceDialog = h('div', { class: 'dialog rift-dialog', role: 'dialog', 'aria-modal': 'true' });
     this.choiceModal = h('div', { class: 'modal modal--rift', hidden: '', 'data-testid': 'rift-choice' }, [this.choiceDialog]);
@@ -112,7 +151,7 @@ export class RiftUI {
   }
 
   get elements(): El[] {
-    return [this.button, this.strip, this.mechLayer, this.lobby.el, this.choiceModal, this.boonsModal, this.summaryModal];
+    return [this.button, this.strip, this.mechLayer, this.stamp, this.lobby.el, this.choiceModal, this.boonsModal, this.summaryModal];
   }
 
   private get rift(): RiftSimulation | null {
@@ -130,9 +169,9 @@ export class RiftUI {
     this.unsubs.forEach((u) => u());
     this.unsubs = [];
     this.choiceKey = '';
-    this.mechKey = '';
     this.banishing = false;
-    this.mechLayer.replaceChildren();
+    this.overlay.clear();
+    this.hideStamp();
     this.choiceModal.hidden = true;
     this.boonsModal.hidden = true;
     this.lobby.close();
@@ -147,9 +186,10 @@ export class RiftUI {
       ev.on('riftEnded', ({ end }) => this.showSummary(end)),
       ev.on('riftBossBeaten', ({ name, grade }) => this.hooks.banner(`${name} defeated`, `Grade ${grade}`, 'realm')),
       ev.on('riftMech', ({ result }) => this.flashMech(result)),
+      ev.on('riftStamp', ({ title, text, kind }) => this.showStamp(title, text, kind)),
       ev.on('monsterSpawned', ({ monster }) => {
         if (monster.riftBoss) {
-          const boss = riftBossForStage(rift.state.stage);
+          const boss = getRiftBoss(monster.riftBoss);
           if (boss) this.hooks.banner(boss.name, boss.howTo, 'boss');
         } else if (monster.elite) this.hooks.banner('Elite', 'A stronger foe. Beat it for a Legendary choice.', 'special');
       }),
@@ -222,39 +262,335 @@ export class RiftUI {
       });
       parts.push(
         h('section', { class: 'rift-card rift-card--run' }, [
-          h('h4', {}, ['Run in progress']),
-          h('p', {}, [`${g?.name ?? 'Guardian'} · stage ${run.stage} of ${RIFT_STAGES} · ${Object.keys(r.boons).length} Boons`]),
+          h('h4', {}, [r.mode === 'daily' ? 'Daily Rift in progress' : r.challenge ? `${getChallenge(r.challenge)?.name ?? 'Challenge'} in progress` : 'Run in progress']),
+          h('p', {}, [`${g?.name ?? 'Guardian'} · stage ${run.stage} of ${RIFT_STAGES} · ${Object.keys(r.boons).length} Boons${runTags(r) ? ` · ${runTags(r)}` : ''}`]),
           h('div', { class: 'rift-actions' }, [abandon, cont]),
         ]),
       );
-    } else {
-      parts.push(this.guardianPicker());
     }
 
-    parts.push(this.upgradesCard());
-    parts.push(this.bossesCard());
+    const tabs: [LobbyTab, string][] = [
+      ['play', 'Play'],
+      ['daily', 'Daily'],
+      ['challenges', 'Challenges'],
+      ['bestiary', 'Bestiary'],
+      ['codex', 'Codex'],
+      ['boards', 'Boards'],
+    ];
+    parts.push(
+      h(
+        'div',
+        { class: 'rift-tabs', role: 'tablist' },
+        tabs.map(([id, label]) => {
+          const b = h('button', { class: `rift-tab${this.lobbyTab === id ? ' rift-tab--on' : ''}`, type: 'button', role: 'tab', 'data-testid': `rift-tab-${id}`, 'aria-selected': String(this.lobbyTab === id) }, [label]);
+          b.addEventListener('click', () => {
+            this.lobbyTab = id;
+            this.renderLobby();
+          });
+          return b;
+        }),
+      ),
+    );
+    const busy = !!run;
+    if (this.lobbyTab === 'play') {
+      if (!busy) parts.push(this.guardianPicker(), this.heatCard());
+      parts.push(this.upgradesCard());
+      const history = this.historyCard();
+      if (history) parts.push(history);
+    } else if (this.lobbyTab === 'daily') parts.push(this.dailyCard(busy));
+    else if (this.lobbyTab === 'challenges') parts.push(this.challengesCard(busy));
+    else if (this.lobbyTab === 'bestiary') parts.push(this.bossesCard());
+    else if (this.lobbyTab === 'codex') parts.push(this.codexCard());
+    else parts.push(this.boardsCard());
     this.lobbyBody.replaceChildren(...parts);
+  }
+
+  // ---------------------------------------------------------------- Lobby: Heat, Daily, challenges, codex, boards
+
+  private heatCard(): El {
+    const c = this.controller;
+    const p = c.main.state.riftProfile;
+    const mut = weeklyMutator(Date.now());
+    const toggle = h('button', { class: `rift-chip${p.mutatorOn ? ' rift-chip--on' : ''}`, type: 'button', 'data-testid': 'rift-mutator' }, [p.mutatorOn ? 'On' : 'Off']);
+    toggle.addEventListener('click', () => {
+      c.setMutator(!p.mutatorOn);
+      this.renderLobby();
+    });
+    const weekly = h('div', { class: 'rift-mod' }, [
+      h('div', {}, [
+        h('b', {}, [`This week: ${mut.name}`]),
+        h('p', {}, [`${mut.text} +${Math.round(MUTATOR_ESSENCE * 100)}% Essence.${p.weekly.week === isoWeek(Date.now()) && p.weekly.stage ? ` Your best this week: stage ${p.weekly.stage}.` : ''}`]),
+      ]),
+      toggle,
+    ]);
+    if (!c.heatUnlocked) {
+      return h('section', { class: 'rift-card' }, [
+        h('h4', {}, ['Weekly mutator']),
+        weekly,
+        h('p', { class: 'rift-dim rift-locked' }, ['Heat (harder runs for bigger rewards) opens after your first win at stage 100.']),
+      ]);
+    }
+    const heat = heatOf(p.heatPreset);
+    const rows = HEAT_MODS.map((m) => {
+      const level = p.heatPreset[m.id] ?? 0;
+      const minus = h('button', { class: 'rift-step', type: 'button', 'aria-label': `Lower ${m.name}` }, ['−']);
+      const plus = h('button', { class: 'rift-step', type: 'button', 'aria-label': `Raise ${m.name}`, 'data-testid': `rift-heat-${m.id}` }, ['+']);
+      if (level <= 0) minus.setAttribute('disabled', '');
+      if (level >= m.max) plus.setAttribute('disabled', '');
+      minus.addEventListener('click', () => {
+        c.setHeat(m.id, level - 1);
+        this.renderLobby();
+      });
+      plus.addEventListener('click', () => {
+        c.setHeat(m.id, level + 1);
+        this.renderLobby();
+      });
+      return h('div', { class: 'rift-mod' }, [
+        h('div', {}, [h('b', {}, [m.name]), h('span', { class: 'rift-pips' }, [`${level}/${m.max}`]), h('p', {}, [m.text])]),
+        h('div', { class: 'rift-stepper' }, [minus, plus]),
+      ]);
+    });
+    return h('section', { class: 'rift-card', 'data-testid': 'rift-heat' }, [
+      h('h4', {}, [`Heat ${heat}`, h('span', { class: 'rift-dim' }, [` · best won: ${p.heatBest}`])]),
+      h('p', { class: 'rift-dim' }, [`Each Heat adds +${Math.round(HEAT_REWARD.essencePerHeat * 100)}% Essence and +${Math.round(HEAT_REWARD.crystalsPerHeat * 100)}% crystals. Win at Heat 10 for the Heatwalker title.`]),
+      ...rows,
+      h('h4', { class: 'rift-subhead' }, ['Weekly mutator']),
+      weekly,
+    ]);
+  }
+
+  private dailyCard(busy: boolean): El {
+    const c = this.controller;
+    const p = c.main.state.riftProfile;
+    const today = dailyRift(Date.now());
+    const g = getCharacter(today.guardian);
+    const done = p.daily.day === today.day;
+    const start = h('button', { class: 'buy-btn', type: 'button', 'data-testid': 'rift-daily-start' }, [c.dailyOpen ? 'Start the Daily Rift' : 'Come back tomorrow']);
+    if (!c.dailyOpen || busy) start.setAttribute('disabled', '');
+    else start.classList.add('buy-btn--ready');
+    start.addEventListener('click', () => {
+      this.lobby.close();
+      if (!c.startDaily()) this.hooks.toast('The Daily Rift could not start.', 'warn');
+    });
+    const board = h('div', { class: 'rift-board', 'data-testid': 'rift-daily-board' });
+    this.loadBoard(board, 'daily', today.day);
+    return h('section', { class: 'rift-card', 'data-testid': 'rift-daily' }, [
+      h('h4', {}, [`Daily Rift · ${today.day}`]),
+      h('p', {}, [
+        `Everyone plays the same Rift today: the same Guardian (${g?.name ?? today.guardian}, lent to you if needed), the same Boon offers, doors and events. No Essence upgrades or mastery: pure skill. `,
+        h('b', {}, ['One counted attempt a day.']),
+        ` +${Math.round(DAILY_ESSENCE * 100)}% Essence.`,
+      ]),
+      h('p', { class: 'rift-dim' }, [done ? (p.daily.done ? `Today's attempt: stage ${p.daily.stage}.` : 'Today’s attempt is in progress.') : busy ? 'Finish or abandon your current run first.' : 'You have not played today.']),
+      h('div', { class: 'rift-actions' }, [start]),
+      h('h4', { class: 'rift-subhead' }, ["Today's board"]),
+      board,
+    ]);
+  }
+
+  private challengesCard(busy: boolean): El {
+    const c = this.controller;
+    const p = c.main.state.riftProfile;
+    const guardian = this.pickGuardian ?? c.main.state.cosmetics.character ?? '';
+    const rows = CHALLENGES.map((ch) => {
+      const open = p.bestStage >= ch.unlock;
+      const best = p.challenges[ch.id] ?? 0;
+      const won = c.main.state.titles.includes(ch.title);
+      const go = h('button', { class: 'buy-btn buy-btn--sm', type: 'button', 'data-testid': `rift-challenge-${ch.id}` }, [open ? 'Start' : `Stage ${ch.unlock}`]);
+      if (open && !busy) go.classList.add('buy-btn--ready');
+      else go.setAttribute('disabled', '');
+      go.addEventListener('click', () => {
+        this.lobby.close();
+        if (!c.startChallenge(ch.id, guardian)) this.hooks.toast('That challenge could not start.', 'warn');
+      });
+      return h('div', { class: `rift-mod${open ? '' : ' rift-locked'}` }, [
+        h('div', {}, [
+          h('b', {}, [ch.name]),
+          h('span', { class: 'rift-dim' }, [best ? ` · best stage ${best}` : '']),
+          ...(won ? [h('span', { class: 'rift-title-badge' }, [getTitleDef(ch.title)?.name ?? ''])] : []),
+          h('p', {}, [open ? ch.text : `Reach stage ${ch.unlock} in the Rift to unlock.`]),
+        ]),
+        go,
+      ]);
+    });
+    return h('section', { class: 'rift-card', 'data-testid': 'rift-challenges' }, [
+      h('h4', {}, ['Challenge runs']),
+      h('p', { class: 'rift-dim' }, [
+        `Fixed rules, their own boards, and a title for clearing stage 100. They use the Guardian chosen on the Play tab (${getCharacter(guardian)?.name ?? 'none'}).${busy ? ' Finish or abandon your current run first.' : ''}`,
+      ]),
+      ...rows,
+    ]);
+  }
+
+  private codexCard(): El {
+    const c = this.controller;
+    const p = c.main.state.riftProfile;
+    const sets = codexSets().map((set) => {
+      const found = set.id === 'fusions' ? p.fusions : p.boonsSeen;
+      const have = set.ids.filter((id) => found.includes(id)).length;
+      const claimed = p.codexClaimed.includes(set.id);
+      const names = set.ids.map((id) => {
+        const known = found.includes(id);
+        const name = set.id === 'fusions' ? FUSIONS.find((f) => f.id === id)?.name : getBoon(id)?.name;
+        const rarity = set.id === 'fusions' ? 'fusion' : (getBoon(id)?.rarity ?? 'common');
+        return h('span', { class: `rift-codex-boon${known ? ` rift-codex-boon--${rarity}` : ' rift-codex-boon--unknown'}`, title: known ? (name ?? id) : 'Not found yet' }, [known ? (name ?? id) : '???']);
+      });
+      const claim = h('button', { class: 'buy-btn buy-btn--sm', type: 'button', 'data-testid': `rift-codex-${set.id}` }, [claimed ? 'Claimed' : `+${set.essence} Essence`]);
+      if (claimed || have < set.ids.length) claim.setAttribute('disabled', '');
+      else claim.classList.add('buy-btn--ready');
+      claim.addEventListener('click', () => {
+        if (c.claimCodexSet(set.id)) this.renderLobby();
+      });
+      return h('div', { class: 'rift-codex-set' }, [
+        h('div', { class: 'rift-codex-head' }, [h('b', {}, [set.name]), h('span', { class: 'rift-dim' }, [` ${have}/${set.ids.length}`]), claim]),
+        h('div', { class: 'rift-codex-boons' }, names),
+      ]);
+    });
+    const total = BOONS.length + FUSIONS.length;
+    const have = p.boonsSeen.filter((id) => getBoon(id)).length + p.fusions.length;
+    return h('section', { class: 'rift-card', 'data-testid': 'rift-codex' }, [
+      h('h4', {}, [`Boon codex · ${have}/${total}`]),
+      h('p', { class: 'rift-dim' }, ['Every Boon you pick and every fusion you make is recorded. Complete a family for Essence.']),
+      ...sets,
+    ]);
+  }
+
+  private boardsCard(): El {
+    const kinds: [string, string][] = [
+      ['deep', 'Deep Rift'],
+      ['heat', 'Heat'],
+      ['daily', 'Daily'],
+      ...CHALLENGES.map((ch) => [`ch:${ch.id}`, ch.name] as [string, string]),
+    ];
+    const board = h('div', { class: 'rift-board', 'data-testid': 'rift-board' });
+    const pick = h(
+      'div',
+      { class: 'rift-board-pick' },
+      kinds.map(([id, label]) => {
+        const b = h('button', { class: `rift-chip${this.boardKind === id ? ' rift-chip--on' : ''}`, type: 'button', 'data-testid': `rift-board-${id}` }, [label]);
+        b.addEventListener('click', () => {
+          this.boardKind = id;
+          this.renderLobby();
+        });
+        return b;
+      }),
+    );
+    this.loadBoard(board, this.boardKind, null);
+    const race = h('div', { class: 'rift-board', 'data-testid': 'rift-guild-race' });
+    this.loadGuildRace(race);
+    return h('section', { class: 'rift-card' }, [
+      h('h4', {}, ['Rift boards']),
+      h('p', { class: 'rift-dim' }, [this.controller.riftBoards?.signedIn ? 'Your runs post here as they end.' : 'Sign in and choose a leaderboard name (Ranks) to post your runs.']),
+      pick,
+      board,
+      h('h4', { class: 'rift-subhead' }, ['Guild Rift race (this week)']),
+      h('p', { class: 'rift-dim' }, ['Every Rift stage a guild member clears counts for their guild.']),
+      race,
+    ]);
+  }
+
+  private loadBoard(el: El, kind: string, period: string | null): void {
+    const boards = this.controller.riftBoards;
+    if (!boards) {
+      el.replaceChildren(h('p', { class: 'rift-dim' }, ['Boards need an internet connection and cloud saves.']));
+      return;
+    }
+    el.replaceChildren(h('p', { class: 'rift-dim' }, ['Loading…']));
+    boards
+      .board(kind, period)
+      .then((b) => {
+        if (!el.isConnected) return;
+        if (!b.top.length) {
+          el.replaceChildren(h('p', { class: 'rift-dim' }, ['No runs posted yet. Be the first!']));
+          return;
+        }
+        el.replaceChildren(
+          ...b.top.map((row) =>
+            h('div', { class: `rift-board-row${row.you ? ' rift-board-row--you' : ''}` }, [
+              h('span', { class: 'rift-history-rank' }, [`#${row.rank}`]),
+              h('div', {}, [
+                h('b', {}, [row.name]),
+                h('span', { class: 'rift-dim' }, [` · ${getCharacter(row.guardian)?.name ?? row.guardian}`]),
+                h('p', {}, [row.build.slice(0, 4).join(', ')]),
+              ]),
+              h('span', { class: 'rift-board-score' }, [kind === 'heat' ? `Heat ${row.heat} · ${row.stage}` : `Stage ${row.stage}`]),
+            ]),
+          ),
+          ...(b.me && !b.top.some((r) => r.you) ? [h('p', { class: 'rift-dim' }, [`You: #${b.me.rank}, stage ${b.me.stage} (of ${b.players})`])] : []),
+        );
+      })
+      .catch((e: unknown) => {
+        if (!el.isConnected) return;
+        el.replaceChildren(h('p', { class: 'rift-dim' }, [e instanceof RiftCloudError && e.missing ? 'Rift boards are not switched on yet.' : 'The boards could not load. Try again later.']));
+      });
+  }
+
+  private loadGuildRace(el: El): void {
+    const boards = this.controller.riftBoards;
+    if (!boards) {
+      el.replaceChildren(h('p', { class: 'rift-dim' }, ['Needs cloud saves.']));
+      return;
+    }
+    el.replaceChildren(h('p', { class: 'rift-dim' }, ['Loading…']));
+    boards
+      .guildRace()
+      .then((race) => {
+        if (!el.isConnected) return;
+        const rows: El[] = race.top.map((g) =>
+          h('div', { class: `rift-board-row${g.yours ? ' rift-board-row--you' : ''}` }, [h('span', { class: 'rift-history-rank' }, [`#${g.rank}`]), h('b', {}, [g.name]), h('span', { class: 'rift-board-score' }, [`${g.stages} stages`])]),
+        );
+        if (race.mine) {
+          rows.push(
+            h('p', { class: 'rift-dim' }, [`${race.mine.name}: ${race.mine.stages} stages${race.mine.rank ? `, #${race.mine.rank}` : ''}. ${race.mine.members.map((m) => `${m.name} ${m.stages}`).join(' · ')}`]),
+          );
+        } else rows.push(h('p', { class: 'rift-dim' }, ['Join a guild (Guilds, in the menu) to race.']));
+        el.replaceChildren(...(rows.length ? rows : [h('p', { class: 'rift-dim' }, ['No guild has cleared a Rift stage this week yet.'])]));
+      })
+      .catch((e: unknown) => {
+        if (!el.isConnected) return;
+        el.replaceChildren(h('p', { class: 'rift-dim' }, [e instanceof RiftCloudError && e.missing ? 'The guild Rift race is not switched on yet.' : 'The race could not load. Try again later.']));
+      });
   }
 
   private guardianPicker(): El {
     const c = this.controller;
     const owned = CHARACTERS.filter((def) => c.main.ownsGuardian(def.id));
     if (!this.pickGuardian || !owned.some((d) => d.id === this.pickGuardian)) this.pickGuardian = c.main.state.cosmetics.character ?? owned[0]?.id ?? null;
-    const detail = h('p', { class: 'rift-perk-detail', 'data-testid': 'rift-perk' });
+    const detail = h('div', { class: 'rift-perk-detail', 'data-testid': 'rift-perk' });
     const start = h('button', { class: 'buy-btn buy-btn--ready', type: 'button', 'data-testid': 'rift-start' }, ['Enter the Rift']);
     const grid = h('div', { class: 'rift-guardians' });
     const pending: [HTMLCanvasElement, (typeof owned)[number]][] = [];
     const showDetail = () => {
-      const perk = this.pickGuardian ? GUARDIAN_PERKS[this.pickGuardian] : undefined;
+      const id = this.pickGuardian;
+      const perk = id ? GUARDIAN_PERKS[id] : undefined;
+      const second = id ? GUARDIAN_SECOND_PERKS[id] : undefined;
       const boon = perk ? getBoon(perk.boon) : undefined;
-      setText(detail, perk && boon ? `${perk.name}: starts every run with ${boon.name} (${boon.text[0]}).` : '');
+      const boon2 = second ? getBoon(second.boon) : undefined;
+      const xp = id ? (c.main.state.riftProfile.mastery[id] ?? 0) : 0;
+      const level = masteryLevel(xp);
+      const next = MASTERY_LEVELS[level];
+      const lines: El[] = [];
+      if (perk && boon) lines.push(h('p', {}, [h('b', {}, [perk.name]), `: starts every run with ${boon.name} (${boon.text[0]}).`]));
+      if (second && boon2)
+        lines.push(h('p', { class: level >= 2 ? '' : 'rift-locked' }, [h('b', {}, [second.name]), level >= 2 ? `: also starts with ${boon2.name}.` : `: unlocks at mastery 2 (${boon2.name}).`]));
+      const bar = h('div', { class: 'rift-mastery-bar' }, [h('div', { class: 'rift-mastery-fill', style: `transform:scaleX(${next ? Math.min(1, xp / next) : 1})` })]);
+      lines.push(
+        h('div', { class: 'rift-mastery', 'data-testid': 'rift-mastery' }, [
+          h('span', {}, [`Mastery ${level}/${MASTERY_LEVELS.length}`]),
+          bar,
+          h('span', { class: 'rift-dim' }, [next ? `${xp}/${next}: ${MASTERY_REWARDS[level]}` : 'Mastered']),
+        ]),
+      );
+      detail.replaceChildren(...lines);
     };
     for (const def of owned) {
       const canvas = h('canvas', { class: 'rift-g-art', width: '96', height: '120', 'aria-hidden': 'true' }) as HTMLCanvasElement;
       pending.push([canvas, def]);
       const perk = GUARDIAN_PERKS[def.id];
+      const mastery = masteryLevel(c.main.state.riftProfile.mastery[def.id] ?? 0);
       const btn = h('button', { class: `rift-g${def.id === this.pickGuardian ? ' rift-g--on' : ''}`, type: 'button', 'data-guardian': def.id, 'data-testid': `rift-g-${def.id}` }, [
         canvas,
+        ...(mastery > 1 ? [h('span', { class: 'rift-g-mastery' }, [String(mastery)])] : []),
         h('span', { class: 'rift-g-name' }, [def.name]),
         h('span', { class: 'rift-g-perk' }, [perk?.name ?? '']),
       ]);
@@ -311,22 +647,75 @@ export class RiftUI {
   }
 
   private bossesCard(): El {
-    const p = this.controller.main.state.riftProfile;
-    const seen = new Set<string>();
+    const c = this.controller;
+    const p = c.main.state.riftProfile;
     const rows: El[] = [];
-    for (const boss of RIFT_BOSSES) {
-      const met = p.bestStage >= boss.stage || boss.id in p.bosses;
-      if (seen.has(boss.name)) continue;
-      seen.add(boss.name);
-      const grade = p.bosses[boss.id];
-      rows.push(
-        h('div', { class: `rift-boss${met ? '' : ' rift-boss--hidden'}` }, [
-          h('span', { class: `rift-grade${grade ? ` rift-grade--${grade}` : ''}` }, [grade ?? '–']),
-          h('div', {}, [h('b', {}, [met ? boss.name : '???']), h('span', { class: 'rift-dim' }, [` · stage ${boss.stage}`]), h('p', {}, [met ? boss.howTo : `Reach stage ${boss.stage} to meet it.`])]),
-        ]),
-      );
+    for (const base of RIFT_BOSSES) {
+      for (const boss of [base, getRiftBoss(`${base.id}-deep`)]) {
+        if (!boss) continue;
+        const met = boss.id in p.bosses;
+        if (boss.stage > RIFT_STAGES && !met) continue;
+        const grade = p.bosses[boss.id];
+        const hint = p.hints.includes(base.id);
+        const practice = h('button', { class: 'rift-chip', type: 'button', 'data-testid': `rift-practice-${boss.id}` }, ['Practice']);
+        if (!met) practice.setAttribute('disabled', '');
+        practice.addEventListener('click', () => {
+          const guardian = this.pickGuardian ?? c.main.state.cosmetics.character;
+          if (!guardian) return;
+          // A run in progress stays saved; Practice runs beside it and never touches it.
+          this.lobby.close();
+          if (!c.startPractice(guardian, boss.id)) this.hooks.toast('Practice could not start right now.', 'warn');
+        });
+        rows.push(
+          h('div', { class: `rift-boss${met ? '' : ' rift-boss--hidden'}` }, [
+            h('span', { class: `rift-grade${grade ? ` rift-grade--${grade}` : ''}` }, [grade || '–']),
+            h('div', { class: 'rift-boss-text' }, [
+              h('b', {}, [met ? boss.name : '???']),
+              h('span', { class: 'rift-dim' }, [` · stage ${boss.stage}`]),
+              h('p', {}, [met ? boss.howTo : `Reach stage ${boss.stage} to meet it.`]),
+              ...(met && hint ? [h('p', { class: 'rift-hint' }, [h('b', {}, ['Hint: ']), base.hint])] : met ? [h('p', { class: 'rift-hint rift-hint--locked' }, ['Lose to it once to unlock a hint.'])] : []),
+            ]),
+            practice,
+          ]),
+        );
+      }
     }
-    return h('section', { class: 'rift-card' }, [h('h4', {}, ['Rift Bosses']), h('p', { class: 'rift-dim' }, ['Each one has a trick to learn. Best grade shown.']), ...rows]);
+    return h('section', { class: 'rift-card', 'data-testid': 'rift-bestiary' }, [
+      h('h4', {}, ['Rift Bestiary']),
+      h('p', { class: 'rift-dim' }, ['Every boss has a trick to learn. Practice any boss you have met: no rewards, no fail, just learning.']),
+      ...rows,
+    ]);
+  }
+
+  private historyCard(): El | null {
+    const p = this.controller.main.state.riftProfile;
+    if (!p.history.length) return null;
+    const rows = p.history.map((e, i) =>
+      h('div', { class: 'rift-history-row' }, [
+        h('span', { class: 'rift-history-rank' }, [`#${i + 1}`]),
+        h('div', {}, [
+          h('b', {}, [`Stage ${e.stage}`]),
+          h('span', { class: 'rift-dim' }, [` · ${getCharacter(e.guardian)?.name ?? e.guardian} · ${formatDuration(e.seconds)}`]),
+          h('p', {}, [
+            [
+              ...e.fusions.map((id) => FUSIONS.find((f) => f.id === id)?.name ?? id),
+              ...Object.keys(e.boons)
+                .map((id) => getBoon(id))
+                .filter((b): b is BoonDef => !!b && b.rarity === 'legendary')
+                .map((b) => b.name),
+            ]
+              .slice(0, 4)
+              .join(', ') || `${Object.keys(e.boons).length} Boons`,
+          ]),
+        ]),
+        h('span', { class: 'rift-grades' }, Object.values(e.grades).slice(-5).map((g) => h('span', { class: `rift-grade rift-grade--${g}` }, [g]))),
+      ]),
+    );
+    return h('section', { class: 'rift-card', 'data-testid': 'rift-history' }, [
+      h('h4', {}, ['Best runs']),
+      h('p', { class: 'rift-dim' }, [`Fusions found: ${p.fusions.length}/${FUSIONS.length}. During a run, the bar under the timer shows how you compare with your best run.`]),
+      ...rows,
+    ]);
   }
 
   // ---------------------------------------------------------------- Choices: Boons, shop, doors
@@ -344,21 +733,61 @@ export class RiftUI {
     this.choiceKey = key;
     this.choiceModal.hidden = false;
     if (choice.kind === 'boon') this.renderBoonChoice(rift, choice.options, choice.source);
-    else if (choice.kind === 'shop') this.renderShop(rift, choice.offers);
-    else this.renderDoors(rift, choice.doors);
+    else if (choice.kind === 'shop') this.renderShop(rift, choice.offers, choice.discount ?? 1);
+    else if (choice.kind === 'doors') this.renderDoors(rift, choice.doors);
+    else if (choice.kind === 'event') this.renderEvent(rift, choice.event);
+    else this.renderDeep(rift);
+  }
+
+  private renderEvent(rift: RiftSimulation, id: string): void {
+    const def = RIFT_EVENTS.find((e) => e.id === id);
+    if (!def) return;
+    const options = def.options.map((o) => {
+      const b = h('button', { class: 'rift-event-opt', type: 'button', 'data-testid': `rift-event-${o.id}` }, [h('b', {}, [o.label]), h('span', {}, [o.text])]);
+      b.addEventListener('click', () => {
+        if (rift.chooseEvent(o.id)) this.controller.audio.play('ui');
+        this.renderChoice(true);
+      });
+      return b;
+    });
+    this.choiceDialog.replaceChildren(
+      h('div', { class: 'dialog-head' }, [h('h2', {}, [def.name]), h('span', { class: 'rift-dim' }, ['Mystery'])]),
+      h('div', { class: 'dialog-body', 'data-scroll': '' }, [h('p', { class: 'rift-event-text' }, [def.text]), h('div', { class: 'rift-event-opts' }, options)]),
+    );
+  }
+
+  private renderDeep(rift: RiftSimulation): void {
+    const seal = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'rift-seal' }, ['Seal the Rift (end as a win)']);
+    const deeper = h('button', { class: 'buy-btn buy-btn--ready', type: 'button', 'data-testid': 'rift-deeper' }, ['Go deeper']);
+    seal.addEventListener('click', () => rift.chooseDeep(false));
+    deeper.addEventListener('click', () => {
+      rift.chooseDeep(true);
+      this.renderChoice(true);
+    });
+    this.choiceDialog.replaceChildren(
+      h('div', { class: 'dialog-head' }, [h('h2', {}, ['The Rift is sealed… almost']), h('span')]),
+      h('div', { class: 'dialog-body' }, [
+        h('p', {}, ['You cleared all 100 stages. The win is yours either way.']),
+        h('p', { class: 'rift-dim' }, ['Seal it now and bank everything, or step into the Deep Rift: endless stages, every boss remixed and harder, for a high score and more rewards. The run still ends on the first fail.']),
+      ]),
+      h('div', { class: 'dialog-actions' }, [seal, deeper]),
+    );
   }
 
   private boonCard(rift: RiftSimulation, def: BoonDef, onPick: () => void): El {
     const level = rift.level(def.id);
     const held = Object.keys(rift.run.boons);
     const synergy = (def.synergy ?? []).filter((id) => held.includes(id));
+    const fusion = level === 0 ? FUSIONS.find((f) => f.parts.includes(def.id) && held.includes(f.parts[0] === def.id ? f.parts[1] : f.parts[0])) : undefined;
+    const known = fusion && this.controller.main.state.riftProfile.fusions.includes(fusion.id);
     const next = def.text[Math.min(level, def.text.length - 1)];
     const card = h('button', { class: `boon-card boon-card--${def.rarity}${synergy.length ? ' boon-card--synergy' : ''}`, type: 'button', 'data-boon': def.id, 'data-testid': `boon-${def.id}` }, [
       h('span', { class: 'boon-rarity' }, [RARITY_LABEL[def.rarity] + (level > 0 ? ` · Level ${level + 1}` : '')]),
       h('b', { class: 'boon-name' }, [def.name]),
       h('span', { class: 'boon-text' }, [next]),
-      ...(synergy.length ? [h('span', { class: 'boon-syn' }, [`Combos with ${synergy.map((id) => getBoon(id)?.name ?? id).join(', ')}`])] : []),
+      ...(fusion ? [h('span', { class: 'boon-fuse' }, [known ? `Fuses into ${fusion.name}` : 'Fuses with a Boon you hold!'])] : synergy.length ? [h('span', { class: 'boon-syn' }, [`Combos with ${synergy.map((id) => getBoon(id)?.name ?? id).join(', ')}`])] : []),
     ]);
+    if (fusion) card.classList.add('boon-card--fuse');
     card.addEventListener('click', onPick);
     return card;
   }
@@ -380,7 +809,7 @@ export class RiftUI {
     const banish = h('button', { class: `rift-chip${this.banishing ? ' rift-chip--armed' : ''}`, type: 'button', 'data-testid': 'rift-banish' }, [
       this.banishing ? 'Tap a Boon to banish it' : `Banish (${rift.run.banishes})`,
     ]);
-    if (rift.run.rerolls <= 0) reroll.setAttribute('disabled', '');
+    if (rift.run.rerolls <= 0 || rift.level('fortunes-favour') > 0) reroll.setAttribute('disabled', '');
     if (rift.run.banishes <= 0 && !this.banishing) banish.setAttribute('disabled', '');
     reroll.addEventListener('click', () => {
       if (rift.reroll()) this.controller.audio.play('ui');
@@ -397,7 +826,7 @@ export class RiftUI {
     );
   }
 
-  private renderShop(rift: RiftSimulation, offers: { item: string; price: string; sold: boolean }[]): void {
+  private renderShop(rift: RiftSimulation, offers: { item: string; price: string; sold: boolean }[], discount: number): void {
     const rows = offers.map((o, i) => {
       const def = RIFT_SHOP[o.item as RiftShopItem];
       const price = new Decimal(o.price);
@@ -417,7 +846,10 @@ export class RiftUI {
     });
     this.choiceDialog.replaceChildren(
       h('div', { class: 'dialog-head' }, [h('h2', {}, ['Rift Merchant']), h('span', { class: 'rift-gold' }, [icon('gold', 'icon icon--xs'), this.fmt(rift.state.gold)])]),
-      h('div', { class: 'dialog-body', 'data-scroll': '' }, [h('p', { class: 'rift-dim' }, ['Spend this run’s gold. It does not carry over.']), ...rows]),
+      h('div', { class: 'dialog-body', 'data-scroll': '' }, [
+        h('p', { class: 'rift-dim' }, [`Spend this run’s gold. It does not carry over.${discount < 1 ? ` Everything is ${Math.round((1 - discount) * 100)}% off.` : ''}`]),
+        ...rows,
+      ]),
       h('div', { class: 'dialog-actions' }, [leave]),
     );
   }
@@ -452,7 +884,11 @@ export class RiftUI {
           h('p', {}, [def.text[Math.min(level, def.text.length) - 1] ?? def.text[0]]),
         ]),
       );
-    this.boonsList.replaceChildren(...(rows.length ? rows : [h('p', { class: 'rift-dim' }, ['No Boons yet.'])]));
+    const fused = rift.run.fusions
+      .map((id) => FUSIONS.find((f) => f.id === id))
+      .filter((f): f is (typeof FUSIONS)[number] => !!f)
+      .map((f) => h('div', { class: 'rift-boon-row boon--fusion' }, [h('b', {}, [f.name]), h('span', { class: 'rift-dim' }, [` Fusion of ${f.parts.map((p) => getBoon(p)?.name ?? p).join(' + ')}`]), h('p', {}, [f.text])]));
+    this.boonsList.replaceChildren(...fused, ...(rows.length ? rows : [h('p', { class: 'rift-dim' }, ['No Boons yet.'])]));
     this.boonsModal.hidden = false;
   }
 
@@ -461,10 +897,10 @@ export class RiftUI {
   private showSummary(end: RiftRunEnd): void {
     const rift = this.rift;
     this.choiceModal.hidden = true;
-    this.mechLayer.replaceChildren();
-    setClass(this.mechLayer, 'hidden', true);
-    const boons = rift ? Object.keys(rift.run.boons).map((id) => getBoon(id)?.name ?? id) : [];
-    const again = h('button', { class: 'buy-btn buy-btn--ready', type: 'button', 'data-testid': 'rift-again' }, ['Run again']);
+    this.overlay.clear();
+    this.hideStamp();
+    const run = rift?.run;
+    const again = h('button', { class: 'buy-btn buy-btn--ready', type: 'button', 'data-testid': 'rift-again' }, [end.practice ? 'Practise again' : 'Run again']);
     const back = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'rift-back' }, ['Back to the main game']);
     again.addEventListener('click', () => {
       this.summaryModal.hidden = true;
@@ -474,18 +910,74 @@ export class RiftUI {
       this.summaryModal.hidden = true;
       this.controller.leaveRift();
     });
+    if (end.practice) {
+      this.summaryDialog.replaceChildren(
+        h('div', { class: 'dialog-head' }, [h('h2', {}, [end.reason === 'won' ? 'Practice: beaten!' : 'Practice over']), h('span')]),
+        h('div', { class: 'dialog-body' }, [
+          h('p', {}, [end.reason === 'won' ? `You beat ${end.cause === 'practice' ? 'it' : end.cause}. It counts for nothing, but now you know how.` : 'No harm done: Practice never ends a run or costs anything.']),
+          h('p', { class: 'rift-dim' }, [`Time ${formatDuration(run?.seconds ?? 0)}`]),
+        ]),
+        h('div', { class: 'dialog-actions' }, [back, again]),
+      );
+      this.summaryModal.hidden = false;
+      return;
+    }
+    const best = this.controller.main.state.riftProfile.history[0];
+    const keyNames = ['Wooden', 'Bronze', 'Silver', 'Golden', 'Celestial'];
+    const keys = (end.keys ?? []).map((n, tier) => (n > 0 ? `${n} ${keyNames[tier]}` : '')).filter(Boolean);
     const rows: [string, string][] = [
-      ['Reached', `Stage ${end.stage} of ${RIFT_STAGES}`],
+      ['Reached', run?.deep ? `Deep Rift stage ${end.stage}` : `Stage ${end.stage} of ${RIFT_STAGES}`],
       ['Rift Bosses beaten', String(end.bossesBeaten)],
-      ['Time', formatDuration(rift?.run.seconds ?? 0)],
+      ['Time', formatDuration(run?.seconds ?? 0)],
       ['Essence earned', `+${end.essence}`],
+      ...(run && runTags(run) ? ([['Run', runTags(run)]] as [string, string][]) : []),
       ...(end.crystals > 0 ? ([['Realm Crystals', `+${end.crystals} (to your main game)`]] as [string, string][]) : []),
+      ...(keys.length ? ([['Chest keys', `${keys.join(', ')} (to your main game)`]] as [string, string][]) : []),
+      ...(best && best.at !== run?.startedAt ? ([['Your best run', `Stage ${best.stage}`]] as [string, string][]) : best ? ([['Your best run', 'This one!']] as [string, string][]) : []),
     ];
+    const grades = run
+      ? Object.entries(run.grades).map(([id, g]) => h('span', { class: `rift-grade rift-grade--${g}`, title: getRiftBoss(id)?.name ?? id }, [g]))
+      : [];
+    const boons = run ? Object.keys(run.boons).map((id) => getBoon(id)?.name ?? id) : [];
+    const fused = run ? run.fusions.map((id) => FUSIONS.find((f) => f.id === id)?.name ?? id) : [];
+    const cause =
+      end.reason === 'won'
+        ? 'You cleared every stage of the Rift.'
+        : end.reason === 'abandoned'
+          ? 'You gave up the run. Essence for the stages you cleared is still yours.'
+          : end.reason === 'timer'
+            ? `Stage ${end.stage} collapsed before it was cleared.`
+            : `${end.cause} won the fight.${this.controller.main.state.riftProfile.hints.length ? ' Its hint is now in the Bestiary.' : ''}`;
+    const share = h('button', { class: 'rift-chip', type: 'button', 'data-testid': 'rift-share' }, ['Share run card']);
+    share.addEventListener('click', () => {
+      if (!run) return;
+      const canvas = drawRunCard({
+        title: end.won && end.reason !== 'won' ? 'Into the Deep Rift' : end.won ? 'The Rift is sealed' : 'Rift run',
+        stage: run.deep ? `Deep ${end.stage}` : `Stage ${end.stage}`,
+        guardian: getCharacter(run.guardian)?.name ?? run.guardian,
+        tags: runTags(run),
+        grades: Object.entries(run.grades).map(([id, grade]) => ({ name: getRiftBoss(id)?.name ?? id, grade })),
+        fusions: run.fusions.map((id) => FUSIONS.find((f) => f.id === id)?.name ?? id),
+        boons: Object.keys(run.boons)
+          .map((id) => getBoon(id))
+          .filter((b): b is BoonDef => !!b)
+          .sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity))
+          .map((b) => b.name),
+        time: formatDuration(run.seconds),
+        date: new Date(run.startedAt).toISOString().slice(0, 10),
+      });
+      void shareRunCard(canvas).then((how) => {
+        if (how === 'downloaded') this.hooks.toast('Run card saved as a picture.', 'good');
+        else if (how === 'failed') this.hooks.toast('The run card could not be made on this device.', 'warn');
+      });
+    });
     this.summaryDialog.replaceChildren(
-      h('div', { class: 'dialog-head' }, [h('h2', {}, [END_TITLE[end.reason] ?? 'Run over']), h('span')]),
+      h('div', { class: 'dialog-head' }, [h('h2', {}, [end.won && end.reason !== 'won' ? 'The Deep Rift took you' : (END_TITLE[end.reason] ?? 'Run over')]), share]),
       h('div', { class: 'dialog-body', 'data-scroll': '' }, [
-        h('p', { class: 'rift-cause' }, [end.reason === 'won' ? 'You cleared every stage of the Rift.' : end.reason === 'abandoned' ? 'You gave up the run. Essence for the stages you cleared is still yours.' : end.reason === 'timer' ? `Stage ${end.stage} collapsed before it was cleared.` : `${end.cause} won the fight.`]),
+        h('p', { class: 'rift-cause' }, [end.won && end.reason !== 'won' ? `You cleared the Rift, then reached stage ${end.stage} in the Deep Rift.` : cause]),
         h('dl', { class: 'rift-record rift-record--wide' }, rows.flatMap(([k, v]) => [h('dt', {}, [k]), h('dd', {}, [v])])),
+        ...(grades.length ? [h('div', { class: 'rift-grades' }, [h('span', { class: 'rift-dim' }, ['Boss grades ']), ...grades])] : []),
+        ...(fused.length ? [h('p', { class: 'rift-fused' }, [`Fusions: ${fused.join(', ')}`])] : []),
         ...(boons.length ? [h('p', { class: 'rift-dim' }, [`Boons: ${boons.join(', ')}`])] : []),
       ]),
       h('div', { class: 'dialog-actions' }, [back, again]),
@@ -509,12 +1001,23 @@ export class RiftUI {
     const rift = this.rift;
     const run = rift.run;
     const s = rift.state;
-    const boss = riftBossForStage(s.stage);
-    setText(this.stageText, `Stage ${Math.min(s.stage, RIFT_STAGES)}/${RIFT_STAGES}${boss ? ` · ${boss.name}` : ''}`);
-    setText(this.tokens, `Rerolls ${run.rerolls} · Banish ${run.banishes}`);
-    setText(this.boonsBtn, `Boons ${Object.keys(run.boons).length}`);
+    const boss = run.practice ? getRiftBoss(run.practice) : riftBossForStage(s.stage);
+    const tags = runTags(run);
+    const where = run.practice ? 'Practice' : `${tags ? `${tags} · ` : ''}${run.deep ? `Deep Rift · stage ${s.stage}` : `Stage ${Math.min(s.stage, RIFT_STAGES)}/${RIFT_STAGES}`}`;
+    setText(this.stageText, `${where}${boss ? ` · ${boss.name}` : ''}${run.jackpot ? ' · JACKPOT' : ''}`);
+    setClass(this.strip, 'rift-strip--jackpot', run.jackpot);
+    setText(this.tokens, `Rerolls ${run.rerolls} · Banish ${run.banishes}${rift.comboCount >= 3 ? ` · Combo ${rift.comboCount}` : ''}`);
+    setText(this.boonsBtn, `Boons ${Object.keys(run.boons).length}${run.fusions.length ? ` +${run.fusions.length}` : ''}`);
+    // The ghost: how this run compares with your best one at the same stage.
+    const best = c.main.state.riftProfile.bestSplits[s.stage - 1];
+    const mine = run.splits[s.stage - 1];
+    if (!run.practice && best !== undefined && mine !== undefined && s.stage > 1) {
+      const delta = mine - best;
+      setText(this.ghostText, `Best run: ${delta <= 0 ? `${Math.abs(delta).toFixed(0)}s ahead` : `${delta.toFixed(0)}s behind`}`);
+      setClass(this.ghostText, 'ahead', delta <= 0);
+    } else setText(this.ghostText, '');
     const bossFight = s.boss.active;
-    setClass(this.timerWrap, 'hidden', bossFight);
+    setClass(this.timerWrap, 'hidden', bossFight || !!run.practice || rift.level('living-clock') > 0);
     if (!bossFight) {
       const frac = run.timerMax > 0 ? run.timer / run.timerMax : 0;
       this.timerFill.style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`;
@@ -522,86 +1025,24 @@ export class RiftUI {
       setClass(this.timerWrap, 'urgent', run.timer <= RIFT.urgentSeconds);
     }
     this.renderChoice();
-    this.renderMech(rift);
-  }
-
-  private renderMech(rift: RiftSimulation): void {
-    const mech = rift.riftMech;
-    const m = rift.state.monster;
-    const show = !!mech && !!m && mech.uid === m.uid && m.phase === 'alive' && !rift.run.choice && !rift.run.over;
-    setClass(this.mechLayer, 'hidden', !show);
-    if (!show || !mech) {
-      if (this.mechKey) this.mechLayer.replaceChildren();
-      this.mechKey = '';
-      return;
-    }
-    if (mech.kind === 'glyph') {
-      const key = `glyph-${mech.uid}-${mech.phase}-${mech.glyphs.map((g) => `${g.x.toFixed(3)},${g.y.toFixed(3)}`).join(';')}`;
-      if (key !== this.mechKey) {
-        this.mechKey = key;
-        this.mechEls = mech.glyphs.map((g, i) => {
-          const b = h('button', { class: 'rift-glyph', type: 'button', 'data-testid': `rift-glyph-${i}`, style: `left:${g.x * 100}%;top:${g.y * 100}%` }, [String(i + 1)]);
-          b.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            rift.riftGlyph(i);
-          });
-          return b;
-        });
-        const label = h('div', { class: 'rift-mech-label' }, [
-          mech.phase === 'show' ? 'Tap the glyphs in order' : mech.phase === 'open' ? 'Guard broken! Attack!' : mech.phase === 'shielded' ? 'Wrong glyph: shielded' : 'Watch for the glyphs…',
-        ]);
-        this.mechLayer.replaceChildren(label, ...(mech.phase === 'show' ? this.mechEls : []));
-        this.mechLayer.dataset.kind = 'glyph';
-        this.mechLayer.dataset.phase = mech.phase;
-      }
-      if (mech.phase === 'show') {
-        this.mechEls.forEach((el, i) => setClass(el, 'done', i < mech.next));
-        this.mechLayer.style.setProperty('--left', String(Math.max(0, mech.timer / mech.window)));
-      }
-    } else if (mech.kind === 'twins') {
-      const key = `twins-${mech.uid}`;
-      if (key !== this.mechKey) {
-        this.mechKey = key;
-        this.mechEls = [0, 1].map((side) => {
-          const b = h('button', { class: `rift-twin rift-twin--${side ? 'right' : 'left'}`, type: 'button', 'data-testid': `rift-twin-${side}`, 'aria-label': side ? 'Right twin' : 'Left twin' }, [h('span', { class: 'rift-twin-face' })]);
-          b.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            rift.riftTwin(side);
-          });
-          return b;
-        });
-        this.mechLayer.replaceChildren(h('div', { class: 'rift-mech-label' }, ['Strike the real twin. The fake flickers.']), ...this.mechEls);
-        this.mechLayer.dataset.kind = 'twins';
-      }
-      const fakeFlicker = rift.run.seconds % mech.flickerEvery < 0.16;
-      this.mechEls.forEach((el, side) => {
-        setClass(el, 'shuffling', mech.shuffling > 0);
-        setClass(el, 'flicker', mech.shuffling <= 0 && side !== mech.real && fakeFlicker);
-      });
-    } else {
-      const key = `storm-${mech.uid}`;
-      if (key !== this.mechKey) {
-        this.mechKey = key;
-        this.beatRing = h('span', { class: 'rift-beat-ring' });
-        const b = h('button', { class: 'rift-beat', type: 'button', 'data-testid': 'rift-beat' }, [this.beatRing, h('span', { class: 'rift-beat-core' }, ['STRIKE'])]);
-        b.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          rift.riftBeat();
-        });
-        this.mechEls = [b];
-        this.mechLayer.replaceChildren(h('div', { class: 'rift-mech-label' }, ['Strike as the ring closes. Off-beat strikes heal it.']), b);
-        this.mechLayer.dataset.kind = 'storm';
-      }
-      const p = Math.max(0, Math.min(1, rift.beatIn / mech.period));
-      this.beatRing?.style.setProperty('--p', p.toFixed(3));
-      setClass(this.mechEls[0], 'stunned', mech.stun > 0);
-    }
+    this.overlay.render(rift);
   }
 
   private flashMech(result: 'hit' | 'miss' | 'open'): void {
-    this.mechLayer.classList.remove('flash-hit', 'flash-miss', 'flash-open');
-    void this.mechLayer.offsetWidth;
-    this.mechLayer.classList.add(`flash-${result}`);
+    this.overlay.flash(result);
     this.controller.audio.play(result === 'miss' ? 'denied' : 'ui');
   }
+
+  private showStamp(title: string, text: string, kind: string): void {
+    this.stamp.className = `rift-stamp rift-stamp--${kind}`;
+    this.stamp.replaceChildren(h('b', {}, [title]), h('span', {}, [text]));
+    window.clearTimeout(this.stampTimer);
+    this.stampTimer = window.setTimeout(() => this.hideStamp(), kind === 'fusion' ? 3600 : 2600);
+    this.controller.audio.play('discovery');
+  }
+
+  private hideStamp(): void {
+    setClass(this.stamp, 'hidden', true);
+  }
+
 }

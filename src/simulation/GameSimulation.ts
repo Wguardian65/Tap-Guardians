@@ -210,6 +210,8 @@ export interface SimEvents {
   riftBossBeaten: { name: string; grade: string };
   riftMech: { result: 'hit' | 'miss' | 'open' };
   riftNotice: { message: string; tone: 'info' | 'good' | 'warn' };
+  /** A big moment: a fusion found, BUILD COMPLETE, a Jackpot, a last-second boss kill. */
+  riftStamp: { kind: 'fusion' | 'build' | 'jackpot' | 'clutch' | 'deep'; title: string; text: string };
   /** The pack was full, so gear was salvaged automatically to make room. */
   autoSalvaged: { count: number; dust: number };
   /** A new Codex entry (first time this item was ever found). */
@@ -229,7 +231,7 @@ export interface TapResult {
   killed: boolean;
 }
 
-interface Derived {
+export interface Derived {
   guardianLevel: number;
   bonuses: Bonuses;
   mods: StatModifiers;
@@ -267,7 +269,21 @@ export interface SimRules {
   tells?(monster: MonsterState): boolean;
   onKill?(monster: MonsterState): void;
   onStageAdvanced?(from: number, to: number): void;
-  onParry?(): void;
+  /** A parry landed; `early` is the share of the window still left (1 = the instant it opened). */
+  onParry?(early: number): void;
+  /** Multiplies what Guardian levels or companions cost. */
+  costMultiplier?(kind: 'guardian' | 'companion'): number;
+  /** False blocks recruiting companions. */
+  recruitAllowed?(): boolean;
+  /** Replaces a tap's crit chance (for example 1 to force a crit, 0 for none). */
+  critChance?(chance: number): number;
+  /** Multiplies an ability's mana cost and cooldown. */
+  abilityCost?(id: string): { mana: number; cooldown: number };
+  onAbilityUsed?(id: string): void;
+  /** Mana regeneration past the cap goes here (true when the mode kept it). */
+  overflowMana?(amount: number): void;
+  /** Extra damage dealt by the hit that killed a monster, past its remaining health. */
+  onOverkill?(amount: Decimal, monster: MonsterState): void;
   /** A boss timer ran out. True when the mode handled it, so the normal retreat-and-farm does not happen. */
   onBossTimeout?(monster: MonsterState): boolean;
   /** No retreating from bosses in this mode. */
@@ -340,7 +356,7 @@ export class GameSimulation {
     return fight && fight.banishTimer > 0 ? fight.banishedCompanion : null;
   }
 
-  private derive(): Derived {
+  protected derive(): Derived {
     const s = this.state;
     if (this.derived && this.derived.guardianLevel === s.guardianLevel) return this.derived;
     const bonuses = computeBonuses({
@@ -535,7 +551,9 @@ export class GameSimulation {
 
   private tickMana(dt: number): void {
     const d = this.derive();
-    this.state.mana = Math.min(d.maxMana, Math.max(0, this.state.mana) + d.manaRegen * dt);
+    const mana = Math.max(0, this.state.mana) + d.manaRegen * dt;
+    if (mana > d.maxMana && this.rules.overflowMana) this.rules.overflowMana(mana - Math.max(d.maxMana, this.state.mana));
+    this.state.mana = Math.min(d.maxMana, mana);
   }
 
   private tickAbilities(dt: number): void {
@@ -615,7 +633,9 @@ export class GameSimulation {
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return null;
     if (this.rules.tapAllowed && !this.rules.tapAllowed()) return null;
-    const roll = rollTapDamage(this.guardianStats, this.rng);
+    const base = this.guardianStats;
+    const chance = this.rules.critChance ? this.rules.critChance(base.critChance) : base.critChance;
+    const roll = rollTapDamage(chance === base.critChance ? base : { ...base, critChance: chance }, this.rng);
     let damage = this.debuffed(roll.damage, 'tap');
     if (this.rules.tapDamage) damage = this.rules.tapDamage(damage, roll.crit, m);
     this.state.stats.taps++;
@@ -689,10 +709,11 @@ export class GameSimulation {
     const t = this.tell;
     if (!m || !t || t.uid !== m.uid || t.windup <= 0 || m.phase !== 'alive') return false;
     const cfg = this.cfg.bossTells;
+    const early = t.window > 0 ? t.windup / t.window : 0;
     t.windup = 0;
     t.stagger = cfg.staggerSeconds;
     t.next = this.between(cfg.interval);
-    this.rules.onParry?.();
+    this.rules.onParry?.(early);
     this.events.emit('bossParried', { monster: m, seconds: t.stagger, multiplier: cfg.staggerDamageMultiplier });
     return true;
   }
@@ -747,6 +768,7 @@ export class GameSimulation {
     const reduced = m.fight ? this.realityReduced(m.fight, amount) : amount;
     const dealt = m.fight ? this.absorbBossDamage(m, reduced) : reduced;
     if (!dealt) return false;
+    if (this.rules.onOverkill && dealt.gt(m.hp)) this.rules.onOverkill(dealt.sub(m.hp), m);
     m.hp = Decimal.max(0, m.hp.sub(dealt));
     this.events.emit('monsterDamaged', { monster: m, amount: dealt, crit, ally });
     if (m.hp.lte(0) && this.tryRebirth(m)) return false;
@@ -1328,7 +1350,9 @@ export class GameSimulation {
   }
 
   quoteGuardian(mode: BuyMode): PurchaseQuote {
-    return quoteGuardianPurchase(this.state.guardianLevel, this.state.gold, mode, this.cfg);
+    const k = this.rules.costMultiplier?.('guardian') ?? 1;
+    if (k === 1) return quoteGuardianPurchase(this.state.guardianLevel, this.state.gold, mode, this.cfg);
+    return scaleQuote(quoteGuardianPurchase(this.state.guardianLevel, this.state.gold.div(k), mode, this.cfg), k);
   }
 
   buyGuardianLevels(mode: BuyMode): PurchaseQuote | null {
@@ -1367,7 +1391,8 @@ export class GameSimulation {
     const s = this.state;
     if (!def || s.companions[id]) return false;
     if (!canRecruit(def, s.companions)) return false;
-    const cost = companionRecruitCost(def, this.cfg);
+    if (this.rules.recruitAllowed && !this.rules.recruitAllowed()) return false;
+    const cost = companionRecruitCost(def, this.cfg).mul(this.rules.costMultiplier?.('companion') ?? 1).ceil();
     if (s.gold.lt(cost)) return false;
     s.gold = s.gold.sub(cost);
     s.companions[id] = 1;
@@ -1399,8 +1424,8 @@ export class GameSimulation {
     const s = this.state;
     const level = s.companions[id];
     if (!def || !level) return false;
-    const quote = quoteCompanionPurchase(def, level, s.gold, mode, this.cfg);
-    if (!quote.affordable || quote.levels <= 0) return false;
+    const quote = this.quoteCompanionUpgrade(id, mode);
+    if (!quote || !quote.affordable || quote.levels <= 0) return false;
     s.gold = s.gold.sub(quote.cost);
     s.companions[id] = level + quote.levels;
     this.companionChanged(id, level + quote.levels, true, 'upgrade');
@@ -1411,7 +1436,9 @@ export class GameSimulation {
     const def = getCompanionDef(id);
     const level = this.state.companions[id];
     if (!def || !level) return null;
-    return quoteCompanionPurchase(def, level, this.state.gold, mode, this.cfg);
+    const k = this.rules.costMultiplier?.('companion') ?? 1;
+    if (k === 1) return quoteCompanionPurchase(def, level, this.state.gold, mode, this.cfg);
+    return scaleQuote(quoteCompanionPurchase(def, level, this.state.gold.div(k), mode, this.cfg), k);
   }
 
   private companionChanged(id: string, level: number, recruited: boolean, reason: string): void {
@@ -1747,14 +1774,17 @@ export class GameSimulation {
     const runtime: AbilityRuntime = s.abilities[id] ?? { level: 0, cooldown: 0, active: 0 };
     if (runtime.level < 1) return false;
     const stats = abilityStatsAt(def, runtime.level, this.cfg);
-    if (runtime.cooldown > 0 || runtime.active > 0 || s.mana < stats.manaCost) return false;
-    s.mana -= stats.manaCost;
-    runtime.cooldown = stats.cooldownSeconds;
+    const k = this.rules.abilityCost?.(id) ?? { mana: 1, cooldown: 1 };
+    const manaCost = stats.manaCost * k.mana;
+    if (runtime.cooldown > 0 || runtime.active > 0 || s.mana < manaCost) return false;
+    s.mana -= manaCost;
+    runtime.cooldown = stats.cooldownSeconds * k.cooldown;
     runtime.active = stats.durationSeconds * (1 + this.derive().bonuses.abilityDuration);
     s.abilities[id] = runtime;
     this.abilityPulses[id] = 0;
     s.stats.abilitiesUsed++;
     this.invalidate();
+    this.rules.onAbilityUsed?.(id);
     this.events.emit('abilityUsed', { abilityId: id });
     this.events.emit('loadoutChanged', {});
     return true;
@@ -2326,4 +2356,9 @@ export class GameSimulation {
     this.events.emit('monsterSpawned', { monster });
     this.events.emit('bossStarted', { monster, duration });
   }
+}
+
+/** A purchase quote worked out against gold ÷ k, with its cost scaled back up: prices × k. */
+function scaleQuote(q: PurchaseQuote, k: number): PurchaseQuote {
+  return { ...q, cost: q.cost.mul(k).ceil() };
 }

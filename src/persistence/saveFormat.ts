@@ -28,6 +28,8 @@ import {
   type GearLoadout,
   type RiftProfile,
   type RiftRunState,
+  type RiftHistoryEntry,
+  RIFT_QUEUED,
   emptyRiftProfile,
   type DailyLogin,
   type Cosmetics,
@@ -41,7 +43,7 @@ import {
   type ArcadeState,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 25;
+export const SAVE_VERSION = 27;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -563,6 +565,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   },
   /** v25: Rift Runs. The main save keeps the Rift record; a run in progress lives in its own save. */
   24: (data) => ({ ...data, riftProfile: emptyRiftProfile() }),
+  25: (data) => ({ ...data, riftProfile: { ...emptyRiftProfile(), ...(isObj(data.riftProfile) ? data.riftProfile : {}) } }),
+  26: (data) => ({ ...data, riftProfile: { ...emptyRiftProfile(), ...(isObj(data.riftProfile) ? data.riftProfile : {}) } }),
 };
 
 /**
@@ -713,7 +717,26 @@ function decodeRiftProfile(raw: unknown): RiftProfile {
     upgrades: numMap(raw.upgrades, 100),
     bosses,
     boonsSeen: strList(raw.boonsSeen),
+    fusions: strList(raw.fusions),
+    hints: strList(raw.hints),
+    mastery: numMap(raw.mastery, 1e9),
+    history: Array.isArray(raw.history) ? raw.history.filter(isHistoryEntry).slice(0, 10).map((e) => structuredClone(e)) : [],
+    bestSplits: Array.isArray(raw.bestSplits) ? raw.bestSplits.filter((v): v is number => isNum(v, 0, 1e9)).slice(0, 2000) : [],
+    heatBest: isNum(raw.heatBest, 0, 1000) ? Math.floor(raw.heatBest) : 0,
+    heatPreset: numMap(raw.heatPreset, 10),
+    mutatorOn: raw.mutatorOn === true,
+    weekly: isObj(raw.weekly) && typeof raw.weekly.week === 'string' && isNum(raw.weekly.stage, 0, 1e6) ? { week: raw.weekly.week, stage: Math.floor(raw.weekly.stage) } : { week: '', stage: 0 },
+    daily:
+      isObj(raw.daily) && typeof raw.daily.day === 'string' && isNum(raw.daily.stage, 0, 1e6)
+        ? { day: raw.daily.day, stage: Math.floor(raw.daily.stage), done: raw.daily.done === true }
+        : { day: '', stage: 0, done: false },
+    challenges: numMap(raw.challenges, 1e6),
+    codexClaimed: strList(raw.codexClaimed),
   };
+}
+
+function isHistoryEntry(e: unknown): e is RiftHistoryEntry {
+  return isObj(e) && typeof e.guardian === 'string' && isNum(e.stage, 0, 1e6) && isObj(e.boons) && isObj(e.grades) && Array.isArray(e.route) && Array.isArray(e.fusions);
 }
 
 /** A Rift run from the Rift's own save; anything malformed drops the run (null) instead of failing the load. */
@@ -721,7 +744,7 @@ export function decodeRiftRun(raw: unknown): RiftRunState | null {
   if (!isObj(raw) || typeof raw.guardian !== 'string' || !isObj(raw.boons)) return null;
   const choice = isObj(raw.choice) && typeof raw.choice.kind === 'string' ? (structuredClone(raw.choice) as unknown as RiftRunState['choice']) : null;
   const over = isObj(raw.over) && typeof raw.over.reason === 'string' ? (structuredClone(raw.over) as unknown as RiftRunState['over']) : null;
-  const queue = strList(raw.queue).filter((q): q is RiftRunState['queue'][number] => ['boon-stage', 'boon-boss', 'boon-elite', 'shop', 'doors'].includes(q));
+  const queue = strList(raw.queue).filter((q): q is RiftRunState['queue'][number] => (RIFT_QUEUED as readonly string[]).includes(q));
   const num = (v: unknown, fallback = 0) => (isNum(v, 0, 1e15) ? v : fallback);
   return {
     seed: Math.floor(num(raw.seed, 1)),
@@ -747,6 +770,19 @@ export function decodeRiftRun(raw: unknown): RiftRunState | null {
     over,
     startedAt: num(raw.startedAt),
     seconds: num(raw.seconds),
+    fusions: strList(raw.fusions),
+    counters: numMap(raw.counters, 1e12),
+    carry: typeof raw.carry === 'string' && /^[0-9.e+]+$/i.test(raw.carry) ? raw.carry : '0',
+    jackpot: raw.jackpot === true,
+    deep: raw.deep === true,
+    built: raw.built === true,
+    route: strList(raw.route).slice(0, 100),
+    splits: Array.isArray(raw.splits) ? raw.splits.filter((v): v is number => isNum(v, 0, 1e9)).slice(0, 2000) : [],
+    mode: raw.mode === 'daily' || raw.mode === 'challenge' ? raw.mode : 'normal',
+    heat: numMap(raw.heat, 10),
+    challenge: typeof raw.challenge === 'string' ? raw.challenge : undefined,
+    mutator: typeof raw.mutator === 'string' ? raw.mutator : undefined,
+    day: typeof raw.day === 'string' ? raw.day : undefined,
   };
 }
 

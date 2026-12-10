@@ -240,5 +240,17 @@ Rebirths, tap share of damage, gear, Codex, crystals, Tower). Bundle it with esb
   them and emit `modeChanged`; `GameUI` and `BattleScene` rebind to the new simulation. `saveNow` always writes the
   main save; the run goes to `RIFT_SAVE_KEY`. Code that reports or pays out (cloud, leaderboard, gift codes,
   telemetry) uses `main`.
-- `src/ui/rift/RiftUI.ts` and `src/ui/rift.css`: the Rift button, lobby, run strip, choice dialogs, boss overlays
-  and summary. `.mode-rift` on the shell hides main-game features during a run.
+- `src/simulation/rift/mechanics.ts`: every Rift Boss mechanic as plain rules (create, tick, guard, input). The
+  Rift Sovereign wraps the others. Player inputs go through `RiftSimulation.riftInput`; the bot sweep and tests use
+  the same entry point.
+- Practice fights are `RiftSimulation.newPractice` states (`run.practice` set): never saved, nothing paid.
+- Run kinds: `RiftSimulation.newRun(main, guardian, now, { mode, heat, mutator, challenge })`. Heat, the weekly
+  mutator and challenges are rules inside `RiftSimulation` (`heatLv`, `mut`, `chal`). What a run offers is drawn by
+  `pickRand` from the seed and a draw count (`counters.draws`), which makes the Daily Rift the same for everyone.
+- Online: `src/cloud/RiftBoards.ts` calls `report_rift`, `rift_board`, `add_rift_stages` and `rift_guild_race` from
+  `supabase/migrations/0005_rift.sql`; `GameController.reportRift` posts finished runs. Guild stages are batched in
+  local storage and sent every minute.
+- `src/ui/rift/RiftUI.ts`, `src/ui/rift/BossOverlay.ts` and `src/ui/rift.css`: the Rift button, lobby (Guardians and
+  mastery, Essence upgrades, Bestiary and Practice, best runs), run strip, choice dialogs (Boons, shop, doors,
+  events, Deep Rift), boss overlays, stamps and summary. `.mode-rift` on the shell hides main-game features during
+  a run.

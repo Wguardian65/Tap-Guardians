@@ -6,7 +6,11 @@
  */
 import { ABILITIES } from '../../src/content/abilities';
 import { COMPANIONS } from '../../src/content/companions';
-import { getBoon } from '../../src/content/rift';
+import { RIFT_EVENTS, getBoon } from '../../src/content/rift';
+import { activeMech, type GlyphMech, type RiftMech } from '../../src/simulation/rift/mechanics';
+
+/** Whether bots go on into the Deep Rift after stage 100 (DEEP=1). */
+const DEEP = process.env.DEEP === '1';
 import { createRng } from '../../src/core/rng';
 import { RiftSimulation } from '../../src/simulation/RiftSimulation';
 import { createInitialState } from '../../src/simulation/state';
@@ -61,26 +65,58 @@ function answer(sim: RiftSimulation, rng: () => number, skill: number) {
       if (rng() < 0.5) sim.buy(i);
     });
     sim.leaveShop();
-  } else {
+  } else if (c.kind === 'doors') {
     sim.chooseDoor(c.doors[Math.floor(rng() * c.doors.length)]);
+  } else if (c.kind === 'event') {
+    const def = RIFT_EVENTS.find((e) => e.id === c.event)!;
+    sim.chooseEvent(def.options[Math.floor(rng() * def.options.length)].id);
+  } else {
+    sim.chooseDeep(DEEP);
   }
 }
 
-function playMech(sim: RiftSimulation, rng: () => number, skill: number, t: number) {
-  const mech = sim.riftMech;
-  if (!mech) return;
-  if (mech.kind === 'glyph' && mech.phase === 'show' && rng() < 0.25) {
-    // A good player taps the right glyph; a weaker one sometimes taps the wrong one.
-    sim.riftGlyph(rng() < 0.75 + 0.24 * skill ? mech.next : (mech.next + 1) % mech.glyphs.length);
-  } else if (mech.kind === 'twins' && mech.shuffling === 0 && rng() < 0.6) {
-    sim.riftTwin(rng() < 0.6 + 0.38 * skill ? mech.real : 1 - mech.real);
-  } else if (mech.kind === 'storm') {
-    const until = sim.beatIn;
-    // Aim for the beat with a timing error that shrinks with skill.
-    const err = (rng() - 0.5) * (0.5 - 0.42 * skill);
-    if (Math.abs(until - Math.abs(err)) < STEP / 2 && rng() < 0.9) sim.riftBeat();
+function playMech(sim: RiftSimulation, rng: () => number, skill: number) {
+  const outer = sim.riftMech as RiftMech | null;
+  if (!outer) return;
+  const mech = activeMech(outer);
+  const right = (base: number) => rng() < base + (0.99 - base) * skill;
+  const glyph = (g: GlyphMech) => {
+    if (g.phase === 'show' && rng() < 0.25) sim.riftInput({ kind: 'glyph', index: right(0.75) ? g.next : (g.next + 1) % g.glyphs.length });
+  };
+  switch (mech.kind) {
+    case 'glyph':
+      return glyph(mech);
+    case 'twins':
+      if (mech.shuffling === 0 && rng() < 0.6) sim.riftInput({ kind: 'twin', side: right(0.6) ? mech.real : 1 - mech.real });
+      return;
+    case 'storm': {
+      const err = (rng() - 0.5) * (0.5 - 0.42 * skill);
+      if (Math.abs(sim.beatIn - Math.abs(err)) < STEP / 2 && rng() < 0.9) sim.riftInput({ kind: 'beat' });
+      return;
+    }
+    case 'hive':
+      if (mech.eggs.length && rng() < 0.3 + 0.45 * skill) {
+        const sorted = [...mech.eggs].sort((a, b) => a.left - b.left);
+        const egg = right(0.5) ? sorted[0] : mech.eggs[Math.floor(rng() * mech.eggs.length)];
+        sim.riftInput({ kind: 'egg', id: egg.id });
+      }
+      return;
+    case 'sequence':
+      if (mech.phase === 'input' && rng() < 0.3) sim.riftInput({ kind: 'gear', index: right(mech.variant === 'choir' ? 0.85 : 0.8) ? mech.pattern[mech.next] : (mech.pattern[mech.next] + 1) % 4 });
+      return;
+    case 'rune':
+      if (mech.phase === 'input' && mech.t > 1.2 - 0.6 * skill && rng() < 0.2) sim.riftInput({ kind: 'rune', dirs: right(0.7) ? mech.rune : mech.rune.split('').reverse().join('') });
+      return;
+    case 'frost':
+      if (mech.frozen > 0) {
+        for (let i = 0; i < Math.round((3 + 7 * skill) * STEP * 1.5); i++) sim.riftInput({ kind: 'mash' });
+      } else if (mech.orb && rng() < 0.25 + 0.4 * skill) sim.riftInput({ kind: 'orb' });
+      return;
+    case 'serpent':
+      if (mech.glyph) return glyph(mech.glyph);
+      if (mech.side !== null && !mech.safe && rng() < 0.2 + 0.5 * skill) sim.riftInput({ kind: 'side', side: right(0.8) ? 1 - mech.side : mech.side });
+      return;
   }
-  void t;
 }
 
 export function runRift(seed: number, skill: number) {
@@ -91,6 +127,8 @@ export function runRift(seed: number, skill: number) {
   let t = 0;
   const sim = new RiftSimulation({ state: RiftSimulation.newRun(main, guardian, 1000 + seed), profile: main.riftProfile, now: () => 1000 + t * 1000 });
   sim.setAutoBoss(true);
+  // BAN='id,id' keeps Boons out of the pool, to measure what each one adds.
+  if (process.env.BAN) sim.run.banished.push(...process.env.BAN.split(','));
   sim.start();
   const tps = 3 + 7 * skill;
   let debt = 0;
@@ -101,12 +139,15 @@ export function runRift(seed: number, skill: number) {
     sim.tick(STEP);
     t += STEP;
     debt += STEP * tps;
-    const busy = sim.riftMech?.kind === 'twins';
+    const outer = sim.riftMech as RiftMech | null;
+    // Hands busy with the mechanic: twins always; gears, skulls and runes until they open.
+    const inner = outer ? activeMech(outer) : null;
+    const busy = !!inner && (inner.kind === 'twins' || ((inner.kind === 'sequence' || inner.kind === 'rune') && inner.phase !== 'open'));
     while (debt >= 1) {
       debt--;
       if (!busy) sim.tap();
     }
-    playMech(sim, rng, skill, t);
+    playMech(sim, rng, skill);
     const tell = sim.bossTell;
     if (tell && tell.windup > 0 && rng() < 0.1 * skill) sim.parryBoss();
     manage += STEP;
@@ -121,7 +162,7 @@ export function runRift(seed: number, skill: number) {
   return {
     seed, skill, guardian, minutes: +(t / 60).toFixed(1), stage: r.over?.stage ?? sim.state.stage, reason: r.over?.reason ?? 'timeout',
     cause: r.over?.cause, essence: r.essence, bosses: r.bossesBeaten, boons: Object.keys(r.boons).length,
-    grades: r.grades, firstBossMin: bossTimes[10] !== undefined ? +(bossTimes[10] / 60).toFixed(1) : null,
+    grades: r.grades, fusions: r.fusions, deep: r.deep, firstBossMin: bossTimes[10] !== undefined ? +(bossTimes[10] / 60).toFixed(1) : null,
   };
 }
 

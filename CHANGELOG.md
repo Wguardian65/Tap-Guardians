@@ -20,6 +20,100 @@ All notable changes to Tap Guardians. Dates are in UTC.
   Grok Build pack stays under 50 MB. Atlases under `public/assets/` still ship; generative music remains
   the default style.
 
+## Unreleased — Rift Runs (Stage 3: long-term play)
+
+- **Lobby tabs:** Play, Daily, Challenges, Bestiary, Codex and Boards.
+- **Heat** (after a first stage-100 win).
+  - Seven modifiers can be stacked before a run, up to Heat 15: Short Fuse, Armoured, Steeper Rift, Lean Times,
+    Narrow Windows, Scarcity and No Parry.
+  - Each Heat adds +20% Essence and +10% crystals.
+  - The best Heat won is recorded, and a win at Heat 10 earns the Heatwalker title.
+- **Weekly mutator.** One rule change each ISO week, opt-in, for +25% Essence. There are 8: Mirror Week (every Rift
+  Boss is twins), Borrowed Seconds, Glass World, Gold Rush, Legends Walk, Elite Hunt, The Swarm and Cursed Week.
+  The week's best is recorded.
+- **Daily Rift.**
+  - Everyone plays the same seed with the same Guardian (lent if not owned). There are no Essence upgrades or
+    mastery.
+  - What a run offers (Boons, doors, events, Jackpots) now comes from a seeded draw count, so the same choices
+    give the same offers.
+  - One counted attempt a day (it counts from the start), for +50% Essence.
+- **Challenge runs.** Six of them, unlocked by best stage 40 to 80: Pacifist, Glass Cannon, Lone Wolf, Cursed Path,
+  Ascetic and Blitz. Each keeps its own best stage and board, and clearing stage 100 earns its title.
+- **Boon codex.** Every Boon and fusion found is shown by family. A complete family pays 25 Essence, and all fusions
+  pay 60.
+- **Shareable run card.** The summary can make a 1080×1350 picture of the run (stage, Guardian, boss grades,
+  fusions, Boons). It uses the system share sheet where there is one, and downloads otherwise.
+- **Boards and the guild Rift race** (`supabase/migrations/0005_rift.sql`, `src/cloud/RiftBoards.ts`).
+  - Deep Rift, Heat, Daily (per day) and one board per challenge, with the Guardian and build shown.
+  - The weekly guild total of Rift stages cleared, through the existing guilds.
+  - Client-reported, like the main leaderboard.
+  - **The SQL must be run in Supabase once;** until then the Boards tab says the boards are not switched on yet.
+- **Only one Rift run at a time:** a new run, Daily or challenge cannot start over a run in progress (Practice is
+  separate).
+- **Save version 27:** the Rift record gains Heat, the mutator setting, the weekly and daily records, challenge
+  records and claimed codex sets; a run gains its mode, Heat, mutator, challenge and day.
+
+## Unreleased — Rift Runs (Stage 2: the full Rift)
+
+- **Seven new Rift Bosses**, each with a mechanic to learn (`src/simulation/rift/mechanics.ts`, drawn by
+  `src/ui/rift/BossOverlay.ts`):
+
+  | Stage | Boss | Mechanic |
+  | --- | --- | --- |
+  | 40 | Hive Mother | Pop eggs before they hatch; she is open while none are left. |
+  | 50 | Clockwork Titan | Repeat a pattern on four gears to open its core. |
+  | 60 | Void Weaver | Swipe her rune, or tap it on arrows. |
+  | 70 | Frost Colossus | Tap heat orbs to melt three armour plates, mash to break free when frozen, and parry its slam. |
+  | 80 | Bone Choir | Repeat the skulls' song, which grows each time; three misses end the run. |
+  | 90 | Eclipse Serpent | Tap the safe side before each strike; glyphs return between strikes. |
+  | 100 | Rift Sovereign | Five phases (glyphs, twins, storm, brood, choir), changing with its health. |
+
+  The stage 1 remixes at 40–90 are gone.
+- **Deep Rift.** After stage 100: seal the Rift (a win) or go deeper. Past 100 the nine bosses return faster and
+  stricter (`riftBossForStage`), endlessly.
+- **The full Boon catalogue: 105 Boons and 15 fusions.**
+  - Holding both parts of a fusion makes it (Thunderclap, Inferno, War Band, Undying…). Fusions are stamped on
+    screen, recorded in the Rift record and hinted on Boon cards.
+  - New base-game hooks support them: cost multipliers, recruiting, crit chance, ability costs, mana overflow and
+    overkill.
+- **Between sections.**
+  - Doors are now 3 of 5: Treasure, Elite, Shrine, Mystery (one of 12 events) and Bazaar (the shop at 30% off).
+  - Shops sometimes carry a Cursed Relic.
+- **Rare moments.**
+  - Jackpot stages: gold, then a free Boon.
+  - Last-second boss kills: +3 Essence and a reroll.
+  - A BUILD COMPLETE stamp when Boons pass ×100 damage.
+- **Guardians.**
+  - Every Guardian has a second Rift perk, unlocked at mastery 2. Mastery comes from stages cleared.
+  - Mastery levels 3–5 give a reroll, +5% time and the Riftborn title.
+- **Bestiary and Practice.**
+  - Losing to a boss unlocks its hint.
+  - Any boss you have met can be fought in Practice: a fixed par build, a 90-second timer, no rewards and no
+    fail. Practice never touches the saved run.
+- **Rewards.**
+  - Rift Bosses now pay chest keys to the main game (Wooden at 10 up to Celestial at 100).
+  - New titles: Riftwalker (first win), Deep Diver (Deep Rift stage 150) and Riftborn.
+- **Run history and ghost.** The Rift record keeps your best 10 runs. During a run, the strip shows how far ahead
+  or behind your best run you are.
+- **Pacing.**
+  - The new Boons made builds much stronger, so the run was re-tuned with the bot sweep.
+  - Stages now have 15 monsters and a 60-second collapse timer.
+  - A Rift Boss's raised guard lets through 4% of damage (was 8%), so its mechanic matters even for strong builds.
+  - The strongest Boons were capped: Guardian's Fury, Commander, Clean Sweep, Mana Engine, Golden Fist, Battle Mage
+    and Archmage. Living Clock now makes stage timers four times longer instead of removing them.
+  - Results over 120 runs:
+
+    | Bots | Median stage | Wins |
+    | --- | --- | --- |
+    | Weak | 41 | 3 of 40 |
+    | Average | 52 | 15 of 40 |
+    | Strong | 90 | 19 of 40 |
+
+  - *Departs from the plan's 40–60 minute target:* winning runs take about 18–25 minutes, because strong builds
+    snowball through ordinary stages. The Rift Bosses set the pace instead.
+- **Save version 26:** the Rift record gains fusions, hints, mastery, history and best-run splits; a run in progress
+  gains its fusions, counters, route and splits.
+
 ## Unreleased — Rift Runs (Stage 1)
 
 A roguelike mode with its own save. Plan: the "Tap Guardians: Rift Runs plan" doc.

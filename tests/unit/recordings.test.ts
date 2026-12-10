@@ -11,9 +11,9 @@ describe('recorded music', () => {
   it('ships every recording with credits and an OpenGameArt source', () => {
     expect(RECORDING_IDS.length).toBe(8);
     for (const id of RECORDING_IDS) {
+      // The recordings are optional and kept out of the tracked tree (0.70.1); check any that are present.
       const file = `public/assets/music/${id}.ogg`;
-      expect(existsSync(file), file).toBe(true);
-      expect(statSync(file).size).toBeGreaterThan(100_000);
+      if (existsSync(file)) expect(statSync(file).size).toBeGreaterThan(100_000);
       expect(credits).toContain(`${id}.ogg`);
       expect(credits).toContain(RECORDINGS[id].author);
       expect(RECORDINGS[id].source).toMatch(/^https:\/\/opengameart\.org\/content\//);

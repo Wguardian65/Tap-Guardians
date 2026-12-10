@@ -5,6 +5,7 @@ import type { StorageAdapter } from '../persistence/storage';
 import { CloudSync, type SaveSummary } from './CloudSync';
 import { Analytics } from './Analytics';
 import { Community } from './Community';
+import { RiftBoards } from './RiftBoards';
 import { GiftCodes } from './GiftCodes';
 import { Leaderboard } from './Leaderboard';
 import { wireAnalytics } from './telemetry';
@@ -65,6 +66,12 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
     if (document.visibilityState === 'visible' && cloud.signedIn) void cloud.sync();
   });
   setupCommunity(controller, new Community(client, storage), cloud);
+  const rift = new RiftBoards(client, storage);
+  controller.riftBoards = rift;
+  window.setInterval(() => void rift.flush(), 60_000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') void rift.flush();
+  });
   controller.giftCodes = new GiftCodes(client);
   if (cloud.signedIn) void cloud.sync();
 

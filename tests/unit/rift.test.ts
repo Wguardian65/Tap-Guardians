@@ -221,8 +221,12 @@ describe('Rift Bosses', () => {
     expect(sim.buy(0)).toBe(true);
     sim.leaveShop();
     expect(choice()?.kind).toBe('doors');
-    expect(sim.chooseDoor('elite')).toBe(true);
-    expect(sim.run.door).toBe('elite');
+    const doors = choice();
+    if (doors?.kind !== 'doors') throw new Error('expected doors');
+    expect(doors.doors).toHaveLength(3);
+    const door = doors.doors.find((d) => d !== 'mystery' && d !== 'shop' && d !== 'shrine') ?? doors.doors[0];
+    expect(sim.chooseDoor(door)).toBe(true);
+    expect(sim.run.door).toBe(door);
   });
 
   it('there is a Rift Boss every tenth stage up to 100', () => {
