@@ -1,1 +1,8 @@
-{ "painted": [] }
+{
+  "painted": [
+    "crown",
+    "hard",
+    "mythic",
+    "normal"
+  ]
+}

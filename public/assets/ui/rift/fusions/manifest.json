@@ -1,1 +1,19 @@
-{ "painted": [] }
+{
+  "painted": [
+    "avalanche-combo",
+    "battle-mage",
+    "chrono-blade",
+    "elemental-storm",
+    "executioner",
+    "glacier",
+    "golden-fist",
+    "hunters-mark",
+    "inferno",
+    "iron-riposte",
+    "perfect-rhythm",
+    "thunderclap",
+    "treasure-king",
+    "undying",
+    "war-band"
+  ]
+}

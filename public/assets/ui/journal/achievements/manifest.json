@@ -1,1 +1,14 @@
-{ "painted": [] }
+{
+  "painted": [
+    "bosses",
+    "companions",
+    "kills",
+    "legendary",
+    "paths",
+    "quests",
+    "rebirth",
+    "specials",
+    "stage",
+    "taps"
+  ]
+}
