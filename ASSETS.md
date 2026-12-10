@@ -71,11 +71,22 @@ Record every new asset here with its creator, source and licence before merging 
 
 Painted chest sprites for all five tiers live in `public/assets/ui/chests/` as closed `<tier>.webp` and open `<tier>-open.webp` (wooden, bronze, silver, golden, celestial). They are original art made for Tap Guardians (Cursor image generation, then keyed and exported to 512×512 WebP with transparency). Each open sprite was then scaled and shifted so its chest body lines up with the closed one (the golden pair was shrunk slightly so its open lid fits the frame), which keeps the chest from jumping when the reveal swaps them. Enabled via `public/assets/ui/chests/manifest.json`. `src/ui/chestArt.ts` remains the fallback for any tier not listed in the manifest.
 
-## Rift enemies (placeholders)
+## Rift enemies (painted)
 
-Rift Runs reuse existing monster and boss art with a violet tint (the ten Rift Bosses too: Hive Mother uses the
-Blight Queen, Clockwork Titan the Gilded Golem, Void Weaver the Astral Horror, Frost Colossus the Ice Golem, Bone
-Choir the Tomb Knight, Eclipse Serpent the Abyssal Serpent, Rift Sovereign the Void God). Boss overlays (eggs, gears,
-skulls, runes, orbs) are CSS shapes. All are placeholders (`RIFT_ENEMIES` and `RIFT_BOSSES` in
-`src/content/rift.ts`, field `art`). The Rift button, portals and boss overlays are drawn with CSS. These are
-placeholders until the Rift's own enemy art is made; swap the `art` ids (and drop the `tint`) to replace them.
+Rift stage enemies use their own HD paintings in `public/assets/monsters/hd/` (`rift-shade`, `void-hound`,
+`prism-leech`, `frost-echo`, `ember-husk`, `drowned-echo`, `null-stalker`, `shard-mite`, `riven-knight`,
+`rift-maw`). Original art made for Tap Guardians (Cursor image generation, then chroma-keyed via
+`art-src/hd_monsters/build.py`). Source JPGs live under `art-src/hd_monsters/rift-src/` (gitignored).
+`RIFT_ENEMIES` in `src/content/rift.ts` points `art` at these ids with `tint: 0xffffff`.
+
+## Rift bosses (painted)
+
+Rift Bosses use boss-tier HD paintings in the same folder (`rift-glyph-warden`, `rift-mirror-twins`,
+`rift-storm-herald`, `rift-hive-mother`, `rift-clockwork-titan`, `rift-void-weaver`, `rift-frost-colossus`,
+`rift-bone-choir`, `rift-eclipse-serpent`, `rift-sovereign`), built the same way from `rift-src/`.
+`RIFT_BOSSES` points `art` at these ids with `tint: 0xffffff`. Boss-fight overlays sit over the battle area:
+painted tap icons in `public/assets/ui/rift/` (`glyph`, `egg`, `gear`, `skull`, `orb`, `mash`, `strike`
+WebPs, Cursor-generated then keyed) are used as `background-image` on `.rift-glyph`, `.rift-egg`,
+`.rift-gear`, `.rift-skull`, `.rift-orb`, `.rift-mash` and `.rift-beat-core`; numbers / STRIKE label and
+lit / done / urgent / stunned states stay in CSS. Twin hitboxes and the closing storm ring stay CSS shapes.
+The Rift button and portals are CSS too.

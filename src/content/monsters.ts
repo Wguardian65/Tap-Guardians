@@ -338,6 +338,110 @@ export const MONSTERS: MonsterDef[] = [
     features: ['wings', 'crown'], scale: 1.5,
     lore: 'It was here before the first star and will be here after the last. Nothing it has faced has finished it.',
   }),
+
+  // Rift Runs stage enemies (own HD art; not in any realm monster list).
+  regular({
+    id: 'rift-shade', name: 'Rift Shade', realmId: 'endless-void', archetype: 'wraith',
+    palette: { primary: '#3a1a5a', secondary: '#7a3ab0', dark: '#12081e', accent: '#ff4ae0', eye: '#ff6af0' },
+    features: ['chains', 'crystals'], lore: 'Violet smoke wearing a cracked porcelain face.',
+  }),
+  regular({
+    id: 'void-hound', name: 'Void Hound', realmId: 'endless-void', archetype: 'beast',
+    palette: { primary: '#140a22', secondary: '#4a2a6a', dark: '#05030b', accent: '#ff4ae0', eye: '#ff6af0' },
+    features: ['mane'], lore: 'A lean night of stars that learned to hunt.',
+  }),
+  regular({
+    id: 'prism-leech', name: 'Prism Leech', realmId: 'endless-void', archetype: 'serpent',
+    palette: { primary: '#5a2a8a', secondary: '#c88cff', dark: '#1a0a30', accent: '#6af0ff', eye: '#ffffff' },
+    features: ['crystals'], lore: 'A crystal slug whose mouth is a ring of fangs.',
+  }),
+  regular({
+    id: 'frost-echo', name: 'Frost Echo', realmId: 'endless-void', archetype: 'wraith',
+    palette: { primary: '#6a7ab0', secondary: '#c8b8ff', dark: '#1a2038', accent: '#a8e0ff', eye: '#e8f0ff' },
+    features: ['icicles'], lore: 'An icy afterimage that leaves two ghosts of itself.',
+  }),
+  regular({
+    id: 'ember-husk', name: 'Ember Husk', realmId: 'endless-void', archetype: 'golem',
+    palette: { primary: '#2a2428', secondary: '#5a4a48', dark: '#100c0e', accent: '#ff6ab0', eye: '#ff9ad0' },
+    features: ['lavaCracks'], lore: 'Cool ash armour with a violet heart still burning.',
+  }),
+  regular({
+    id: 'drowned-echo', name: 'Drowned Echo', realmId: 'endless-void', archetype: 'wraith',
+    palette: { primary: '#1a4a4a', secondary: '#3a7a7a', dark: '#061818', accent: '#7ad0ff', eye: '#c8f0ff' },
+    features: ['chains'], lore: 'A sailor ghost draped in kelp and iron.',
+  }),
+  regular({
+    id: 'null-stalker', name: 'Null Stalker', realmId: 'endless-void', archetype: 'beast',
+    palette: { primary: '#0a0a12', secondary: '#2a2a3a', dark: '#030308', accent: '#6af0ff', eye: '#ffffff' },
+    features: ['horns'], lore: 'Blade arms and a blank white face in the dark.',
+  }),
+  regular({
+    id: 'shard-mite', name: 'Shard Mite', realmId: 'endless-void', archetype: 'elemental',
+    palette: { primary: '#5a2a8a', secondary: '#9a5ad0', dark: '#1a0a30', accent: '#ff4ae0', eye: '#ff6af0' },
+    features: ['crystals'], scale: 0.9, lore: 'A floating knot of rift-glass with one angry eye.',
+  }),
+  regular({
+    id: 'riven-knight', name: 'Riven Knight', realmId: 'endless-void', archetype: 'knight',
+    palette: { primary: '#2a1a3a', secondary: '#5a3a6a', dark: '#0c0814', accent: '#ff4ae0', eye: '#ff6af0' },
+    features: ['cape'], lore: 'Cracked violet plate with magenta void in the helm.',
+  }),
+  regular({
+    id: 'rift-maw', name: 'Rift Maw', realmId: 'endless-void', archetype: 'beast',
+    palette: { primary: '#1a0a28', secondary: '#5a2a6a', dark: '#080410', accent: '#ff4ae0', eye: '#ff6af0' },
+    features: ['tentacles'], lore: 'Teeth and tendrils tearing out of a hole in the air.',
+  }),
+
+  // Rift Runs bosses (own HD art; not in any realm monster list).
+  boss({
+    id: 'rift-glyph-warden', name: 'Glyph Warden', realmId: 'endless-void', archetype: 'golem',
+    palette: { primary: '#2a2438', secondary: '#5a4a78', dark: '#100c18', accent: '#c4a3ff', eye: '#e8d0ff' },
+    features: ['crystals'], scale: 1.25, lore: 'Dark stone plates and numbered violet glyphs.',
+  }),
+  boss({
+    id: 'rift-mirror-twins', name: 'Mirror Twins', realmId: 'endless-void', archetype: 'knight',
+    palette: { primary: '#6a7ab0', secondary: '#c8b8ff', dark: '#1a2038', accent: '#a8d4ff', eye: '#ffffff' },
+    features: ['cape'], scale: 1.2, lore: 'One solid, one ghost: only one is real.',
+  }),
+  boss({
+    id: 'rift-storm-herald', name: 'Storm Herald', realmId: 'endless-void', archetype: 'serpent',
+    palette: { primary: '#2a3a5a', secondary: '#6a90c8', dark: '#0a1220', accent: '#b0e0ff', eye: '#ffffff' },
+    features: ['fins', 'horns'], scale: 1.25, lore: 'Lightning rings close on the beat of its horn.',
+  }),
+  boss({
+    id: 'rift-hive-mother', name: 'Hive Mother', realmId: 'endless-void', archetype: 'beast',
+    palette: { primary: '#4a2a5a', secondary: '#8a5a9a', dark: '#180c20', accent: '#ff6af0', eye: '#ff9aff' },
+    features: ['horns'], scale: 1.25, lore: 'Violet chitin and glowing egg sacs.',
+  }),
+  boss({
+    id: 'rift-clockwork-titan', name: 'Clockwork Titan', realmId: 'endless-void', archetype: 'golem',
+    palette: { primary: '#6a4a2a', secondary: '#8a6a4a', dark: '#201408', accent: '#ffc24a', eye: '#ffe08a' },
+    features: ['rings'], scale: 1.25, lore: 'Four gears around a caged glowing core.',
+  }),
+  boss({
+    id: 'rift-void-weaver', name: 'Void Weaver', realmId: 'endless-void', archetype: 'wraith',
+    palette: { primary: '#1a0a28', secondary: '#5a2a6a', dark: '#080410', accent: '#ff4ae0', eye: '#ff6af0' },
+    features: ['tentacles'], scale: 1.2, lore: 'Many arms weaving runes from void light.',
+  }),
+  boss({
+    id: 'rift-frost-colossus', name: 'Frost Colossus', realmId: 'endless-void', archetype: 'golem',
+    palette: { primary: '#4a6a8a', secondary: '#9fc8e8', dark: '#0f1c2a', accent: '#ff9a6a', eye: '#ffffff' },
+    features: ['icicles'], scale: 1.3, lore: 'Three ice plates over a warm cracked core.',
+  }),
+  boss({
+    id: 'rift-bone-choir', name: 'Bone Choir', realmId: 'endless-void', archetype: 'golem',
+    palette: { primary: '#d8c8b0', secondary: '#a09080', dark: '#2a2018', accent: '#ffd27a', eye: '#ffe8b0' },
+    features: ['crown'], scale: 1.25, lore: 'Four singing skulls set in a cathedral of bone.',
+  }),
+  boss({
+    id: 'rift-eclipse-serpent', name: 'Eclipse Serpent', realmId: 'endless-void', archetype: 'serpent',
+    palette: { primary: '#1a0a18', secondary: '#5a2a28', dark: '#080408', accent: '#ff8a3a', eye: '#ffd27a' },
+    features: ['fins'], scale: 1.3, lore: 'Coiled around a black sun, half in fire, half in shadow.',
+  }),
+  boss({
+    id: 'rift-sovereign', name: 'Rift Sovereign', realmId: 'endless-void', archetype: 'elemental',
+    palette: { primary: '#2a0a40', secondary: '#7a2a9a', dark: '#0a0414', accent: '#ff4ae0', eye: '#ffffff' },
+    features: ['crown', 'rings'], scale: 1.4, lore: 'The heart of the Rift, five shards orbiting its crown.',
+  }),
 ];
 
 const BY_ID = new Map(MONSTERS.map((m) => [m.id, m]));
