@@ -129,6 +129,10 @@ describe('rebirth skill tree', () => {
     expect(at(500)).toBeGreaterThan(at(100));
   });
 
+  it('a deep push past a later gate pays hundreds of skill points', () => {
+    expect(skillPointsForRebirth(892, 3)).toBe(296);
+  });
+
   it('raises the Rebirth gate by 100 stages after each Rebirth', () => {
     const sim = atRebirthStage();
     expect(sim.rebirthPreview().requiredStage).toBe(BALANCE.rebirth.stage);

@@ -401,9 +401,9 @@ export const BALANCE: BalanceConfig = {
     /** Flat points for Rebirthing right at the gate — trees take many Rebirths to finish. */
     rebirthBase: 4,
     /** Extra points per stage past this Rebirth's gate. */
-    perStagePast: 0.04,
-    /** Mild quadratic so deep pushes help without flooding the tree. */
-    curve: 0.00002,
+    perStagePast: 0.4,
+    /** Quadratic so deep pushes past the gate pay off against the steep node costs. */
+    curve: 0.0004,
   },
   tower: {
     unlockStage: 10,
