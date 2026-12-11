@@ -8,7 +8,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
   stays put while the tree scrolls; tapping a skill scrolls it into view (`PathsPanel`, `GameUI`, `skills.css`).
 - **Top bar currencies:** chest key totals move to a badge on the Equipment tab so gold and Realm Crystals stay
   readable (no more ellipsis cut-off on phones).
-- **Rift button:** painted portal icon (`public/assets/ui/rift/portal.webp`) replaces the spinning CSS disk.
+- **Rift button:** painted portal icon (`public/assets/ui/rift/portal.webp`) replaces the spinning CSS disk, on the
+  top-bar button and in the Rift lobby's "Enter the Rift" card.
 - **Rebirth skill points:** pushing past the gate now pays about ten times more (`perStagePast` 0.04 → 0.4,
   `curve` 0.00002 → 0.0004). Stage 892 on the fourth Rebirth (gate 400) pays 296 points instead of 28; the flat
   4 points at the gate are unchanged. The old payout could not keep up with node costs.

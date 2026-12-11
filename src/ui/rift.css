@@ -42,8 +42,6 @@
 .hud-top .icon-btn.rift-btn--locked { box-shadow: var(--rim), inset 0 0 0 1.5px rgba(160, 150, 175, 0.5); }
 .rift-btn--locked .rift-btn-portal { filter: grayscale(0.9) brightness(0.55) drop-shadow(none); }
 .rift-btn--locked .rift-btn-lock { display: grid; }
-@keyframes rift-spin { to { transform: rotate(360deg); } }
-
 /* ------------------------------------------------------------------ Rift mode: hide what belongs to the main game */
 .mode-rift .bottom-nav button[data-tab='equipment'],
 .mode-rift .bottom-nav button[data-tab='paths'],
@@ -224,10 +222,9 @@
 .rift-hero p { margin: 0; font-size: 0.88em; line-height: 1.4; opacity: 0.85; }
 .rift-hero .rift-record { grid-column: 1 / -1; grid-template-columns: repeat(4, auto auto); }
 .rift-hero-portal {
-  width: 4.5em; height: 4.5em; border-radius: 50%;
-  background: conic-gradient(from 0deg, #6b3cff, #d08bff, #3a1d8f, #9f6bff, #6b3cff);
-  box-shadow: 0 0 22px 6px var(--rift-glow);
-  animation: rift-spin 8s linear infinite;
+  display: block; width: 4.5em; height: 4.5em;
+  object-fit: contain; pointer-events: none;
+  filter: drop-shadow(0 0 10px var(--rift-glow));
 }
 .rift-card { padding: 0.8em 0.9em; border-radius: 1em; background: rgba(28, 16, 51, 0.92); border: 1px solid rgba(167, 123, 255, 0.35); color: #efe7ff; }
 .rift-card h4 { margin: 0 0 0.3em; font-family: 'Cinzel', serif; color: #e2ccff; }

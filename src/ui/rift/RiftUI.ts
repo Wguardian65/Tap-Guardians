@@ -229,7 +229,7 @@ export class RiftUI {
 
     parts.push(
       h('div', { class: 'rift-hero' }, [
-        h('div', { class: 'rift-hero-portal' }),
+        h('img', { class: 'rift-hero-portal', src: '/assets/ui/rift/portal.webp', alt: '', draggable: 'false' }),
         h('div', {}, [
           h('h3', {}, ['Enter the Rift']),
           h('p', {}, [
