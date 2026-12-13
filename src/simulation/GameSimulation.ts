@@ -40,6 +40,7 @@ import {
   canRecruit,
   companionDps,
   companionRecruitCost,
+  companionUpgradeCost,
   quoteCompanionPurchase,
   MAX_SHOWN_COMPANIONS,
   shownCompanions,
@@ -399,6 +400,41 @@ export class GameSimulation {
       companionStrikeDamage,
     };
     return this.derived;
+  }
+
+  /**
+   * True when gold now goes much further on companions than on the Guardian: the best affordable companion recruit
+   * or level adds at least `behindValueRatio` times more damage per second per gold than the next Guardian level
+   * (tapping at `behindTapsPerSecond`). This is why a Guardian-first player stalls: Guardian levels gain a little
+   * less damage than monster health grows each stage, while companions keep pace with it.
+   */
+  get companionsFallingBehind(): boolean {
+    const c = this.cfg.companions;
+    const s = this.state;
+    const d = this.derive();
+    const guardianCost = this.quoteGuardian(1).cost;
+    if (guardianCost.lte(0)) return false;
+    const nextTap = computeGuardianStats(s.guardianLevel + 1, d.mods, this.cfg).tapDamage;
+    const guardianGain = nextTap.sub(computeGuardianStats(s.guardianLevel, d.mods, this.cfg).tapDamage).max(0).mul(c.behindTapsPerSecond);
+    const guardianValue = guardianGain.div(guardianCost);
+    const companionScale = d.mods.companionMultiplier.mul(d.mods.attackSpeedMultiplier);
+    const k = this.rules.costMultiplier?.('companion') ?? 1;
+    for (const def of COMPANIONS) {
+      const level = s.companions[def.id];
+      let gain: Decimal;
+      let cost: Decimal;
+      if (level) {
+        gain = companionDps(def, level + 1, this.cfg).sub(companionDps(def, level, this.cfg));
+        cost = companionUpgradeCost(def, level, this.cfg).mul(k);
+      } else {
+        if (!canRecruit(def, s.companions)) continue;
+        gain = companionDps(def, 1, this.cfg);
+        cost = companionRecruitCost(def, this.cfg).mul(k);
+      }
+      if (s.gold.lt(cost)) continue;
+      if (gain.mul(companionScale).div(cost).gte(guardianValue.mul(c.behindValueRatio))) return true;
+    }
+    return false;
   }
 
   get guardianStats(): GuardianStats {

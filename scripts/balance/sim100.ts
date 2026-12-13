@@ -36,6 +36,8 @@ export interface Profile {
   /** How often (seconds) the player manages upgrades. */
   manageEvery: number;
   spend: 'balanced' | 'companions' | 'guardian';
+  /** Never acts on the in-game hints (models a player who ignores them). */
+  ignoreHints?: boolean;
   abilities: boolean;
   /** Chance to parry each boss wind-up (0 = never). */
   parry: number;
@@ -87,8 +89,14 @@ function spendSkillPoints(sim: GameSimulation): number {
 function spendGold(sim: GameSimulation, p: Profile, m: Metrics) {
   const s = sim.state;
   const before = s.gold;
-  const doCompanions = p.spend !== 'guardian';
-  for (let guard = 0; guard < 60 && doCompanions; guard++) {
+  // A Guardian-first player still follows the "companions are falling behind" hint after a failed boss.
+  if (process.env.HT && s.bossFailed && sim.companionsFallingBehind) m.hintTicks = (m.hintTicks ?? 0) + 1;
+  // After the first hint (shown on a failed boss), they keep their companions from falling behind again.
+  if (p.spend === 'guardian' && !p.ignoreHints && s.bossFailed && sim.companionsFallingBehind) m.hintSeenAtMin ??= m.activeMin;
+  const hinted = p.spend === 'guardian' && m.hintSeenAtMin !== undefined && sim.companionsFallingBehind;
+  const doCompanions = p.spend !== 'guardian' || hinted;
+  for (let guard = 0; guard < (hinted ? 200 : 60) && doCompanions; guard++) {
+    if (hinted && !sim.companionsFallingBehind) break;
     const next = COMPANIONS.find((c) => !s.companions[c.id]);
     let acted = false;
     if (next && s.gold.gte(companionRecruitCost(next, sim.cfg)) && sim.recruitCompanion(next.id)) acted = true;
@@ -98,7 +106,7 @@ function spendGold(sim: GameSimulation, p: Profile, m: Metrics) {
         const level = s.companions[c.id];
         if (!level) continue;
         const cost = companionUpgradeCost(c, level, sim.cfg);
-        if (s.gold.mul(p.spend === 'companions' ? 1 : 0.5).lt(cost)) continue;
+        if (s.gold.mul(p.spend === 'companions' || hinted ? 1 : 0.5).lt(cost)) continue;
         const value = companionDps(c, level + 1, sim.cfg).sub(companionDps(c, level, sim.cfg)).div(cost).toNumber();
         if (!best || value > best.value) best = { id: c.id, value };
       }
@@ -284,6 +292,10 @@ interface Metrics {
   tapShare: Record<number, number>;
   tapMult: Record<number, number>;
   towerReason?: string | null;
+  /** Active minute when a Guardian-first bot first saw the "companions are falling behind" hint. */
+  hintSeenAtMin?: number;
+  /** Management ticks on which the hint would show (a failed boss while companions are the better buy). */
+  hintTicks?: number;
   error?: string;
 }
 

@@ -74,6 +74,12 @@ export interface BalanceConfig {
     /** Upgrade cost for level 1 → 2 as a fraction of the recruit cost. */
     upgradeFraction: number;
     upgradeGrowth: number;
+    /**
+     * "Companions are falling behind" hint after a failed boss: shown when a companion recruit or level adds this many
+     * times more damage per gold than a Guardian level (the Guardian tapping behindTapsPerSecond).
+     */
+    behindValueRatio: number;
+    behindTapsPerSecond: number;
   };
   abilities: {
     manaBase: number;
@@ -320,6 +326,8 @@ export const BALANCE: BalanceConfig = {
     recruitTierGrowth: 6.1,
     upgradeFraction: 0.3,
     upgradeGrowth: 1.12,
+    behindValueRatio: 3,
+    behindTapsPerSecond: 6,
   },
   abilities: {
     manaBase: 100,
