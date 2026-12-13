@@ -210,7 +210,7 @@
 .ev-stats { margin: 0; font-size: 0.7rem; text-align: center; color: rgba(236, 244, 255, 0.55); }
 
 /* Frostfall portrait border (drawn in CSS until its painted frame lands). */
-.portrait-frame--frostfall {
+.portrait-frame.portrait-frame--frostfall {
   border: 3px solid transparent;
   background:
     linear-gradient(#14213a, #14213a) padding-box,
