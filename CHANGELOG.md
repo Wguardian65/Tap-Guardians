@@ -34,8 +34,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
   trail; Frostfall Aura and Border; event-screen snowflake, present and banner. Season monster art preloads with the
   shared specials while Frostfall runs.
 - Review fixes for the painted Frostfall art: the snowflake icon had a checkerboard background baked in, now removed.
-  The painted present was too faint to read, so it is left out, and the drawn gift icon shows until it is
-  repainted.
+  The painted present was too faint and was dropped; it is restored as a solid deep-red gift with a gold-trimmed
+  green ribbon (`public/assets/ui/season/present.webp`).
 
 ## Unreleased — Art touchups (shadow barrier, rune-sun, Hard Tower, Riftborn)
 
