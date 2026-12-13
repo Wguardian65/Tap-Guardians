@@ -17,6 +17,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - **Companion cards** show the Evolve offer once a companion is halfway to the next level gate. They also show the
   form badge and the evolved name and title, and a painted evolved portrait when one exists
   (`public/assets/ui/companions/evolved/<id>-<2|3>.webp`, listed in its `manifest.json`).
+- **Art:** painted Awakened and Transcendent portraits for all 12 companions (24 WebPs) on a dark navy card
+  background, Cursor-generated Dec 2026 from each companion card as reference.
 - **On the battlefield**, evolved companions glow: warm gold when Awakened, violet with a turning halo when
   Transcendent.
 - **New titles:** The Awakener (first evolution) and Soulforged (all twelve Transcendent).
@@ -53,6 +55,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - **Ascendant skills:** every Guardian Path gains a 9th node, which opens after the first Ascension and needs the
   keystone. The six nodes are Starforged Will, Astral Host, Celestial Conduit, Primal Constellation, Eclipse Edge and
   Star Engine.
+- **Art:** painted Constellation emblems (6) under `public/assets/ui/skills/ascension/` and Ascendant skill-node
+  icons (`*-8.webp`, 6) under `public/assets/ui/skills/nodes/`, Cursor-generated Dec 2026.
 - **Leaderboard:** Rebirths now count lifetime Rebirths (`pastRebirths`), so Ascending never drops a player's rank.
   The Rift stays open after an Ascension.
 - **Balance** (`sim100`, new `ASCEND_AT` / `ASCEND_MAX` options):
@@ -98,8 +102,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
   A score that cannot reach the server is kept on the device and sent later.
 - **Saves:** SAVE_VERSION 29 adds `raidProgress` (medals, purchases, paid tiers).
-- **Art:** the raid bosses use the drawn archetype art until their paintings land. The HD monster test allows this
-  for `raid:` monsters only.
+- **Art:** painted HD raid bosses (Gorrak, Sylvanyx, Vyrmathra, Hollow King) in the Krampus pipeline, plus the
+  Warlord Aura Raid Shop cosmetic (`fx-cos-warlord-aura`). Cursor-generated Dec 2026.
 
 ## Unreleased — Frostfall Christmas event (13 Dec 2026 to 7 Jan 2027, UTC)
 
