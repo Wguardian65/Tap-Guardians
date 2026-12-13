@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { PartSpec, RigBlueprint } from '../../../rig/types';
 import { MONSTERS } from '../../../../content/monsters';
 import { RIFT_BOSSES, RIFT_ENEMIES } from '../../../../content/rift';
+import { activeSeasonEvent } from '../../../../content/seasons';
 
 const RIFT_ART = new Set([...RIFT_ENEMIES, ...RIFT_BOSSES].map((d) => d.art));
 import layouts from './layouts.json';
@@ -71,6 +72,13 @@ function queueAtlas(scene: Phaser.Scene, id: string): boolean {
 /** Art ids shared by every realm's special encounters. */
 const SPECIAL_ART_IDS = ['gilded-mimic', 'crystal-mimic', 'rift-walker', 'mana-wraith', 'time-phantom', 'vault-keeper', 'mimic-chest'];
 
+/** Seasonal event monsters appear in every realm while their season runs, so preload them with the shared specials. */
+function seasonArtIds(): string[] {
+  const season = activeSeasonEvent(Date.now())?.event;
+  if (!season) return [];
+  return [...season.monsters, season.boss].filter((id) => id in LAYOUTS);
+}
+
 function realmArtIds(realmId: string): string[] {
   // Rift Runs art is fetched when the Rift opens, not with the Endless Void realm.
   return MONSTERS.filter((m) => m.realmId === realmId && m.id in LAYOUTS && !RIFT_ART.has(m.id)).map((m) => m.id);
@@ -106,6 +114,7 @@ export function preloadMonsterSprites(scene: Phaser.Scene, realmId?: string): vo
   if (HD_MONSTERS && realmId) {
     queueRealmMonsterSprites(scene, realmId);
     for (const id of SPECIAL_ART_IDS) if (id in LAYOUTS) queueAtlas(scene, id);
+    for (const id of seasonArtIds()) queueAtlas(scene, id);
     return;
   }
   for (const id of SPRITE_MONSTER_IDS) queueAtlas(scene, id);

@@ -188,6 +188,10 @@ function claimRewards(sim: GameSimulation, m: Metrics) {
   }
   for (const a of ACHIEVEMENTS) if (sim.claimAchievement(a.id)) m.achievements++;
   if (sim.claimDaily()) m.dailies++;
+  // Seasonal event (only while one runs: SEASON=1 starts the clock on the first day of Frostfall Christmas).
+  if (sim.openSeasonPresent()) m.seasonPresents = (m.seasonPresents ?? 0) + 1;
+  for (let i = 0; i < 40; i++) sim.claimSeasonMilestone(i);
+  while (sim.claimSeasonBonus()) m.seasonBonus = (m.seasonBonus ?? 0) + 1;
 }
 
 function spendCrystals(sim: GameSimulation, p: Profile, m: Metrics) {
@@ -296,6 +300,12 @@ interface Metrics {
   hintSeenAtMin?: number;
   /** Management ticks on which the hint would show (a failed boss while companions are the better buy). */
   hintTicks?: number;
+  seasonPresents?: number;
+  seasonBonus?: number;
+  /** Snowflakes earned by these active minutes (SEASON=1 only). */
+  seasonAt?: Record<string, number>;
+  seasonFromKills?: number;
+  seasonDays?: number;
   error?: string;
 }
 
@@ -305,7 +315,7 @@ export function runInstance(index: number): Metrics {
   const p: Profile = process.env.OVERRIDE ? { ...base, ...JSON.parse(process.env.OVERRIDE), id: `${base.id}+` } : base;
   const seed = 1000 + index;
   const rng = createRng(seed * 7 + 3);
-  const clock = { t: Date.parse('2026-06-01T08:00:00Z') };
+  const clock = { t: Date.parse(process.env.SEASON ? '2026-12-13T08:00:00Z' : '2026-06-01T08:00:00Z') };
   const sim = new GameSimulation({ rng: createRng(seed), now: () => clock.t });
   sim.start();
   const m: Metrics = {
@@ -365,6 +375,11 @@ export function runInstance(index: number): Metrics {
 
       const stage = sim.state.stage;
       const minutes = t / 60;
+      if (process.env.SEASON) {
+        for (const mark of [30, 60, 120, 240, 360]) {
+          if (minutes >= mark && (m.seasonAt ??= {})[mark] === undefined) m.seasonAt![mark] = sim.state.seasonEvent?.earned ?? 0;
+        }
+      }
       for (const mark of [10, 25, 50, 75, 100, 150, 200, 250, 300]) {
         if (m.marks[mark] === undefined && sim.state.highestStage >= mark) {
           m.marks[mark] = +minutes.toFixed(1);
@@ -442,6 +457,11 @@ export function runInstance(index: number): Metrics {
   m.offlineGoldShare = s.stats.totalGoldEarned.gt(0) ? +offlineGold.div(s.stats.totalGoldEarned).toNumber().toFixed(3) : 0;
   m.towerReason = s.lastTower?.reason ?? null;
   m.highestStage = s.highestStage;
+  if (process.env.SEASON) {
+    const ev = s.seasonEvent;
+    m.seasonFromKills = ev ? ev.earned - ev.presentsOpened * sim.cfg.season.presentReward : 0;
+    m.seasonDays = +((clock.t - Date.parse('2026-12-13T08:00:00Z')) / 86_400_000).toFixed(1);
+  }
   m.companions = Object.keys(s.companions).length;
   m.guardianLevel = s.guardianLevel;
   m.keysHeld = [...s.keys];

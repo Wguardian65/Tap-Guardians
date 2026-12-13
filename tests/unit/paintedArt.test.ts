@@ -50,6 +50,7 @@ const ALLOWED: Record<string, Set<string>> = {
   'journal/achievements': ACH_FAMILIES,
   'journal/titles': TITLE_IDS,
   ranks: RANK_IDS,
+  season: new Set(['snowflake', 'present', 'banner']),
 };
 
 describe('painted art manifests', () => {

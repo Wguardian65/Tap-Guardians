@@ -30,6 +30,7 @@ export const TITLES: TitleDef[] = [
   { id: 'challenge-cursed-path', name: 'The Accursed', description: 'Cleared the Rift on the Cursed Path.' },
   { id: 'challenge-ascetic', name: 'The Ascetic', description: 'Cleared the Rift with no shops, rerolls or banishes.' },
   { id: 'challenge-blitz', name: 'Blitzer', description: 'Cleared the Rift in Blitz.' },
+  { id: 'frostfall-hero', name: 'Frostfall Hero', description: 'Finished the Frostfall Christmas reward track (2026).' },
 ];
 
 const TITLE_BY_ID = new Map(TITLES.map((t) => [t.id, t]));

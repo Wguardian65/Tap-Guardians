@@ -234,6 +234,11 @@ export class BattleScene extends Phaser.Scene {
         this.syncCompanions();
       }),
       ev.on('specialFound', () => this.onSpecialDefeated()),
+      ev.on('seasonCurrency', ({ amount, source }) => {
+        // Only kills pop a number on the battlefield; the daily present shows in its own screen.
+        if (source !== 'kill') return;
+        this.numbers.spawn(this.monsterX(), this.monsterGround() - 220, `+${amount} ${amount === 1 ? 'Snowflake' : 'Snowflakes'}`, amount > 1);
+      }),
       ev.on('towerStarted', () => this.onRunSwapped()),
       ev.on('towerEnded', () => this.onRunSwapped()),
       ev.on('rebirthed', ({ stage }) => this.onRebirthed(stage)),
@@ -1472,6 +1477,7 @@ export class BattleScene extends Phaser.Scene {
     this.guarded('monster', () => this.ensureMonsterActor());
     this.guarded('actors', () => {
       this.battlefield.update(dt);
+      this.battlefield.setSeasonSnow(this.controller.sim.seasonEvent?.event.weather === 'snow');
       this.guardian.update(dt);
       this.monster?.update(dt);
       this.followPerches();

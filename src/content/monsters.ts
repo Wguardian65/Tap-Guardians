@@ -6,6 +6,32 @@ const regular = (d: Def): MonsterDef => ({ ...d, isBoss: false, scale: d.scale ?
 const boss = (d: Def): MonsterDef => ({ ...d, isBoss: true, scale: d.scale ?? 1.22 });
 
 export const MONSTERS: MonsterDef[] = [
+  // Frostfall Christmas (seasonal; they replace some ordinary monsters in every realm while the season runs)
+  regular({
+    id: 'gingerbread-brute', name: 'Gingerbread Brute', realmId: 'season:frostfall-christmas', archetype: 'golem',
+    palette: { primary: '#a0602e', secondary: '#f4e9dc', dark: '#4a2a12', accent: '#ff4d5e', eye: '#ffffff' },
+    features: ['crown'], scale: 1.05, lore: 'Baked too long in a giant\'s oven, it guards its sugar buttons jealously.',
+  }),
+  regular({
+    id: 'frost-sprite', name: 'Frost Sprite', realmId: 'season:frostfall-christmas', archetype: 'elemental',
+    palette: { primary: '#bfeaff', secondary: '#ffffff', dark: '#3b6f9c', accent: '#9fe9ff', eye: '#e0faff' },
+    features: ['icicles', 'wings'], scale: 0.9, lore: 'A giggling flurry that steals warmth from anything it touches.',
+  }),
+  regular({
+    id: 'coal-imp', name: 'Coal Imp', realmId: 'season:frostfall-christmas', archetype: 'wraith',
+    palette: { primary: '#2a2326', secondary: '#ff7a3d', dark: '#0e0a0b', accent: '#ffb347', eye: '#ffde7a' },
+    features: ['horns', 'flames'], scale: 0.9, lore: 'It hands out lumps of coal and keeps every present it can carry.',
+  }),
+  regular({
+    id: 'snowman-golem', name: 'Snowman Golem', realmId: 'season:frostfall-christmas', archetype: 'golem',
+    palette: { primary: '#eef6ff', secondary: '#ff4d5e', dark: '#7d93ad', accent: '#2e7d4f', eye: '#1b1b1b' },
+    features: ['icicles'], scale: 1.1, lore: 'Built by children, animated by a stray frost spell, and very proud of its scarf.',
+  }),
+  boss({
+    id: 'krampus', name: 'Krampus', realmId: 'season:frostfall-christmas', archetype: 'beast',
+    palette: { primary: '#3a2a26', secondary: '#c9302c', dark: '#140c0a', accent: '#f2c14e', eye: '#ff3b2f' },
+    features: ['horns', 'fur', 'mane'], scale: 1.3, lore: 'The winter warden drags a sack of Snowflakes from realm to realm. Beat him and it spills.',
+  }),
   // The Hollowwood
   regular({
     id: 'corrupted-treant', name: 'Corrupted Treant', realmId: 'hollowwood', archetype: 'treant',

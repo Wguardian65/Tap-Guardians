@@ -10,7 +10,7 @@ import { createInitialState, type GameState } from '../../src/simulation/state';
 import { cloneConfig } from './helpers';
 
 const NOON_UTC = Date.UTC(2026, 10, 24, 12);
-const IN_SEASON = Date.UTC(2026, 11, 15, 12);
+const IN_SEASON = Date.UTC(2026, 11, 5, 12);
 
 function sim(options: { state?: GameState; now?: number; cfg?: ReturnType<typeof cloneConfig>; seed?: number } = {}) {
   const now = { t: options.now ?? NOON_UTC };
@@ -41,7 +41,7 @@ describe('seasons', () => {
     expect(activeSeason(IN_SEASON)?.id).toBe('lantern-festival');
     expect(activeSeason(NOON_UTC)).toBeNull();
     expect(nextSeason(NOON_UTC)?.id).toBe('lantern-festival');
-    expect(nextSeason(IN_SEASON)).toBeNull();
+    expect(nextSeason(IN_SEASON)?.id).toBe('frostfall-christmas');
   });
 
   it('starts the festival on the first UTC day of the season', () => {
@@ -108,7 +108,7 @@ describe('slash trail shop', () => {
 
 describe('save format v5', () => {
   it('bumps the save version', () => {
-    expect(SAVE_VERSION).toBe(27);
+    expect(SAVE_VERSION).toBe(28);
   });
 
   it('round-trips Tower records, the last climb and cosmetics', () => {

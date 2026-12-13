@@ -41,9 +41,10 @@ import {
   type TowerRecord,
   type TowerResult,
   type ArcadeState,
+  type SeasonEventProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 27;
+export const SAVE_VERSION = 28;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -79,6 +80,7 @@ export interface SaveDataV8 extends SaveRunFields {
   loadouts: (GearLoadout | null)[];
   autoSalvage: AutoSalvage;
   riftProfile: RiftProfile;
+  seasonEvent?: SeasonEventProgress | null;
   /** Only in the Rift's own save: the run in progress. */
   rift?: RiftRunState | null;
   fragments: string;
@@ -179,6 +181,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     loadouts: state.loadouts.map((l) => (l ? { name: l.name, uids: { ...l.uids } } : null)),
     autoSalvage: { ...state.autoSalvage },
     riftProfile: structuredClone(state.riftProfile),
+    seasonEvent: state.seasonEvent ? structuredClone(state.seasonEvent) : null,
     ...(state.rift ? { rift: structuredClone(state.rift) } : {}),
     fragments: serializeDecimal(state.fragments),
     towers: {
@@ -567,6 +570,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   24: (data) => ({ ...data, riftProfile: emptyRiftProfile() }),
   25: (data) => ({ ...data, riftProfile: { ...emptyRiftProfile(), ...(isObj(data.riftProfile) ? data.riftProfile : {}) } }),
   26: (data) => ({ ...data, riftProfile: { ...emptyRiftProfile(), ...(isObj(data.riftProfile) ? data.riftProfile : {}) } }),
+  /** v28: seasonal events with their own currency and reward track. */
+  27: (data) => ({ ...data, seasonEvent: null }),
 };
 
 /**
@@ -703,6 +708,23 @@ const numMap = (v: unknown, max: number): Record<string, number> => {
 };
 
 /** The Rift record. Lenient: a broken record resets rather than blocking the whole save. */
+/** Season progress, validated; anything malformed starts the season fresh rather than failing the load. */
+function decodeSeasonEvent(raw: unknown): SeasonEventProgress | null {
+  if (!isObj(raw) || typeof raw.id !== 'string' || raw.id.length > 64) return null;
+  const count = (v: unknown, max = 100_000_000) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
+  const claimed = Array.isArray(raw.claimed) ? [...new Set(raw.claimed.filter((n): n is number => Number.isInteger(n) && n >= 0 && n < 100))] : [];
+  return {
+    id: raw.id,
+    earned: count(raw.earned),
+    claimed,
+    bonusClaimed: count(raw.bonusClaimed, 1_000_000),
+    presentDay: typeof raw.presentDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.presentDay) ? raw.presentDay : '',
+    presentsOpened: count(raw.presentsOpened, 10_000),
+    monstersDefeated: count(raw.monstersDefeated),
+    bossesDefeated: count(raw.bossesDefeated),
+  };
+}
+
 function decodeRiftProfile(raw: unknown): RiftProfile {
   const d = emptyRiftProfile();
   if (!isObj(raw)) return d;
@@ -1076,6 +1098,7 @@ export function decodeSave(
   state.vaultSigils = int(data.vaultSigils, 'vaultSigils', 0, 1_000_000_000);
   decodeGear(data, state);
   state.riftProfile = decodeRiftProfile(data.riftProfile);
+  state.seasonEvent = decodeSeasonEvent(data.seasonEvent);
   state.rift = decodeRiftRun(data.rift);
   state.fragments = dec(data.fragments, 'fragments');
   state.rebirths = int(data.rebirths, 'rebirths', 0, 1_000_000);

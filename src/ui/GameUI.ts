@@ -27,6 +27,8 @@ import { GiftCodePanel } from './GiftCodePanel';
 import { PathsPanel } from './panels/PathsPanel';
 import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
+import { SeasonPanel } from './panels/SeasonPanel';
+import { activeSeasonEvent } from '../content/seasons';
 import { ArcadePanel } from './panels/ArcadePanel';
 import { ArcadeOverlay } from './ArcadeOverlay';
 import { VaultOverlay } from './VaultOverlay';
@@ -75,7 +77,7 @@ const TABS: TabDef[] = [
 ];
 
 interface HubDef {
-  id: 'journal' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
+  id: 'event' | 'journal' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
   label: string;
   icon: IconName;
   /** Why the page cannot be opened yet; null when it can. */
@@ -83,6 +85,7 @@ interface HubDef {
 }
 
 const HUB_ITEMS: HubDef[] = [
+  { id: 'event', label: 'Christmas', icon: 'gift', locked: null },
   { id: 'journal', label: 'Journal', icon: 'journal', locked: null },
   { id: 'daily', label: 'Daily reward', icon: 'daily', locked: null },
   { id: 'arcade', label: 'Arcade', icon: 'arcade', locked: null },
@@ -92,6 +95,12 @@ const HUB_ITEMS: HubDef[] = [
 ];
 
 const BARRIER_NOUN: Record<BarrierKind, string> = { crystal: 'crystal', seal: 'seal', shadow: 'shadow' };
+
+/** CSS frame class for each exclusive portrait border. */
+const PORTRAIT_BORDER_CLASS: Record<string, string> = {
+  'eternity-border': 'portrait-frame--eternity',
+  'frostfall-border': 'portrait-frame--frostfall',
+};
 
 const MAX_TOASTS = 2;
 const TOAST_VISIBLE_MS = 2600;
@@ -150,6 +159,8 @@ export class GameUI implements UiBridge {
   private journalScreen: ScreenOverlay;
   private arcadeScreen: ScreenOverlay;
   private shopScreen: ScreenOverlay;
+  private readonly seasonPanel: SeasonPanel;
+  private readonly seasonScreen: ScreenOverlay;
   private readonly dailyDialog: DailyDialog;
   private readonly reportDialog: ReportDialog | null;
   private readonly leaderboardPanel: LeaderboardPanel;
@@ -173,12 +184,7 @@ export class GameUI implements UiBridge {
     onPaintedArtReady(() => {
       // Swap late-loaded HUD / portrait art without rebuilding the tree.
       const s = this.controller.sim.state;
-      const eternity = s.cosmetics.profileBorder === 'eternity-border';
-      const borderUrl = eternity ? paintedUrl('cosmetics', 'eternity-border') : null;
-      if (this.refs.changeHero) {
-        setClass(this.refs.changeHero, 'portrait-frame--eternity', eternity);
-        setClass(this.refs.changeHero, 'is-painted-border', !!borderUrl);
-      }
+      if (this.refs.changeHero) this.applyPortraitBorder(this.refs.changeHero, s.cosmetics.profileBorder);
     });
     this.cloudPanel = controller.cloud ? new CloudPanel(controller.cloud, (message, tone) => this.toast(message, tone)) : null;
     this.giftCodePanel = controller.giftCodes ? new GiftCodePanel(controller, (message, tone) => this.toast(message, tone)) : null;
@@ -209,6 +215,10 @@ export class GameUI implements UiBridge {
     this.journalScreen = new ScreenOverlay({ id: 'journal', title: 'Journal' }, this.journalPanel.el, { onOpen: () => this.journalPanel.update() });
     this.arcadeScreen = new ScreenOverlay({ id: 'arcade', title: 'Arcade' }, this.arcadePanel.el, { onOpen: () => this.arcadePanel.update() });
     this.shopScreen = new ScreenOverlay({ id: 'shop', title: 'Shop' }, this.shopPanel.el, { onOpen: () => this.shopPanel.update() });
+    this.seasonPanel = new SeasonPanel(controller);
+    this.seasonScreen = new ScreenOverlay({ id: 'event', title: activeSeasonEvent(Date.now())?.name ?? 'Event' }, this.seasonPanel.el, {
+      onOpen: () => this.seasonPanel.update(),
+    });
     this.dailyDialog = new DailyDialog(controller, (message, tone) => this.toast(message, tone));
     this.reportDialog = controller.cloud ? new ReportDialog(controller, (message, tone) => this.toast(message, tone)) : null;
     this.leaderboardPanel = new LeaderboardPanel(controller, () => {
@@ -509,7 +519,7 @@ export class GameUI implements UiBridge {
     });
     this.offerStarter();
     this.riftUI = new RiftUI(this.controller, { toast: (m, t) => this.toast(m, t), banner: (a, b, k) => this.banner(a, b, k) });
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
     this.top.append(this.riftUI.strip);
     this.refs.hubBtn.before(this.riftUI.button);
     this.renderTab();
@@ -1338,6 +1348,10 @@ export class GameUI implements UiBridge {
       const def = getSpecialDef(kind);
       if (def) this.toast(`${def.name} defeated: ${def.reward}`, 'good');
     });
+    ev.on('monsterSpawned', ({ monster }) => {
+      if (monster.seasonal === 'boss') this.toast(`${monster.name} has come for the boss stage. Beat him for a sack of Snowflakes.`, 'good');
+    });
+    ev.on('seasonClaimed', () => this.toast('Christmas reward claimed.', 'good'));
     ev.on('specialFled', ({ kind }) => {
       const def = getSpecialDef(kind);
       if (def) this.toast(`${def.name} escaped.`, 'warn');
@@ -1574,6 +1588,10 @@ export class GameUI implements UiBridge {
       this.shopPanel.update();
       this.shopScreen.setMeta(this.shopPanel.headline());
     }
+    if (this.seasonScreen.isOpen) {
+      this.seasonPanel.update();
+      this.seasonScreen.setMeta(this.seasonPanel.headline());
+    }
     if (this.vaultOverlay.isOpen) this.vaultOverlay.update();
     if (this.towerScreen.isOpen) {
       this.towerPanel.update();
@@ -1595,17 +1613,43 @@ export class GameUI implements UiBridge {
       journal: this.journalScreen,
       arcade: this.arcadeScreen,
       shop: this.shopScreen,
+      event: this.seasonScreen,
       ranks: this.leaderboardScreen,
       guilds: this.guildScreen,
       tower: this.towerScreen,
     };
   }
 
+  /** The worn exclusive portrait border: its CSS frame, plus its painted frame when that art exists. */
+  private applyPortraitBorder(frame: HTMLElement, border: string | undefined): void {
+    for (const [id, cls] of Object.entries(PORTRAIT_BORDER_CLASS)) setClass(frame, cls, border === id);
+    const borderUrl = border ? paintedUrl('cosmetics', border) : null;
+    setClass(frame, 'is-painted-border', !!borderUrl);
+    let borderArt = frame.querySelector<HTMLImageElement>('.portrait-eternity-art');
+    if (borderUrl) {
+      if (!borderArt) {
+        borderArt = document.createElement('img');
+        borderArt.className = 'portrait-eternity-art';
+        borderArt.alt = '';
+        borderArt.draggable = false;
+        frame.append(borderArt);
+      }
+      if (borderArt.getAttribute('src') !== borderUrl) borderArt.src = borderUrl;
+    } else {
+      borderArt?.remove();
+    }
+  }
+
   /** A dot on the Journal button while quests or achievements wait to be claimed. */
   private refreshJournalNav(): void {
     const ready = this.journalPanel.claimableCount() > 0;
     const daily = this.dailyDialog.available;
-    setClass(this.refs.hubBtn, 'hub-ready', ready || daily);
+    const eventTile = this.refs.hub.querySelector<HTMLElement>('button[data-hub="event"]')!;
+    const eventOn = !!activeSeasonEvent(Date.now());
+    eventTile.hidden = !eventOn;
+    const eventReady = eventOn && this.seasonPanel.ready;
+    setClass(eventTile, 'hub-ready', eventReady);
+    setClass(this.refs.hubBtn, 'hub-ready', ready || daily || eventReady);
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="journal"]')!, 'hub-ready', ready);
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="daily"]')!, 'hub-ready', daily);
     if (!this.refs.hub.hidden) this.refreshHubSubs();
@@ -1644,6 +1688,7 @@ export class GameUI implements UiBridge {
   }
 
   private refreshHubSubs(): void {
+    setText(this.hubSubs.event, this.seasonPanel.headline());
     setText(this.hubSubs.journal, this.journalPanel.headline());
     setText(this.hubSubs.arcade, this.arcadePanel.headline());
     setText(this.hubSubs.shop, this.shopPanel.headline());
@@ -1851,23 +1896,7 @@ export class GameUI implements UiBridge {
         else this.portraitKey = '';
       }
     }
-    const eternity = s.cosmetics.profileBorder === 'eternity-border';
-    setClass(r.changeHero, 'portrait-frame--eternity', eternity);
-    const borderUrl = eternity ? paintedUrl('cosmetics', 'eternity-border') : null;
-    setClass(r.changeHero, 'is-painted-border', !!borderUrl);
-    let borderArt = r.changeHero.querySelector<HTMLImageElement>('.portrait-eternity-art');
-    if (borderUrl) {
-      if (!borderArt) {
-        borderArt = document.createElement('img');
-        borderArt.className = 'portrait-eternity-art';
-        borderArt.alt = '';
-        borderArt.draggable = false;
-        r.changeHero.append(borderArt);
-      }
-      if (borderArt.getAttribute('src') !== borderUrl) borderArt.src = borderUrl;
-    } else {
-      borderArt?.remove();
-    }
+    this.applyPortraitBorder(r.changeHero, s.cosmetics.profileBorder);
     setText(r.gLevel, `Lv ${s.guardianLevel}`);
     setText(r.gDamage, `${this.fmt(stats.tapDamage)} damage per tap`);
     setText(r.gMilestone, `Lv ${stats.nextMilestone}: damage x${BALANCE.guardian.milestoneMultiplier}`);

@@ -19,7 +19,8 @@ export type ArtGroup =
   | 'hud'
   | 'arcade'
   | 'shop'
-  | 'cosmetics';
+  | 'cosmetics'
+  | 'season';
 
 const GROUPS: ArtGroup[] = [
   'skills/paths',
@@ -37,6 +38,7 @@ const GROUPS: ArtGroup[] = [
   'arcade',
   'shop',
   'cosmetics',
+  'season',
 ];
 
 const painted = new Map<ArtGroup, Set<string>>();

@@ -199,6 +199,11 @@ phones.
   While a trial runs, `tickTrial` counts down in `tick`, `advanceStage` does not raise the main
   `highestStage`, `rebirthPreview` is blocked, `applyOffline` credits nothing, and Void multipliers
   apply in `spawnRegular` and `spawnBoss`.
+- **Seasonal events.** A season with an `event` (`SeasonEvent` in `src/content/seasons.ts`) runs its own currency,
+  monsters, boss, daily present and reward track inside `GameSimulation` (`seasonEvent`, `seasonProgress`,
+  `openSeasonPresent`, `claimSeasonMilestone`, `claimSeasonBonus`; tunables in `BALANCE.season`). Progress lives
+  in `state.seasonEvent` and resets when a new season starts. The Rift sets `seasonalEvents = false`, and the Tower
+  is skipped. `SeasonPanel` is the event screen. `Battlefield.setSeasonSnow` adds the snowfall.
 - **Seasons and cosmetics.** `src/content/seasons.ts` defines dated seasons (UTC). `rollSpecial`
   multiplies the special chance by the active season's multiplier, which reads the injected clock.
   `src/content/cosmetics.ts` defines slash trails. `buySlashTrail` and `equipSlashTrail` live in the

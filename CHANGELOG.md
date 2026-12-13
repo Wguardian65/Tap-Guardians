@@ -2,6 +2,41 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Frostfall Christmas event (13 Dec 2026 to 7 Jan 2027, UTC)
+
+- **The first full seasonal event.** `src/content/seasons.ts` gains `SeasonEvent`: a currency, monsters, a boss, a
+  reward track and weather. The Lantern Festival now ends on 12 December, and anyone who bought the Lantern Arc
+  keeps it.
+- **Snowflakes** are the event currency. They are saved per season (`state.seasonEvent`; SAVE_VERSION 28 with a
+  migration) and kept through Rebirth.
+- **Christmas monsters:** the Gingerbread Brute, Frost Sprite, Coal Imp and Snowman Golem take the place of ordinary
+  monsters in every realm and pay 1 Snowflake each.
+  - They are paced by play time, not kills: after one appears, none can for 110 seconds of play, then each spawn has a
+    35% chance.
+  - They never appear in the Tower or the Rift.
+- **Krampus** takes the place of an ordinary boss (never a Realm Guardian) at most once every 15 minutes of play and
+  pays 8 Snowflakes.
+- **Daily present:** once per UTC day, 15 Snowflakes and 5 Realm Crystals.
+- **Reward track:** 12 milestones up to 1,000 Snowflakes.
+  - Rewards include crystals, Bronze, Silver and Golden keys, the **Candy Cane Arc** slash trail, the **Frostfall
+    Border**, the **Frostfall Aura** and the title **Frostfall Hero**.
+  - After the track, every 100 Snowflakes adds a gift box (15 crystals and a key).
+- **Event screen:** a new **Christmas** tile in the menu, shown only while the event runs. It has the countdown, the
+  Snowflake total, the present, the track with Claim buttons and the event monsters. The tile gets a dot when
+  something is ready.
+- **Snowfall** on every battlefield during the event. "+1 Snowflake" pops over an event monster when it falls, and
+  Krampus is announced when he appears.
+- **Reward-only cosmetics:** reward trails (`reward: true`) cannot be bought. Exclusive cosmetics show where they are
+  earned (`source`), and portrait borders are no longer hard-wired to the Eternity Border.
+- **Pacing (balance sims):** 35–65 Snowflakes per active hour on every profile, plus the present. About 30 minutes a
+  day finishes the track in roughly 23 days, an hour a day in about 2 weeks, and 3 hours a day in about 6 days.
+- **Art:** painted HD monsters for Gingerbread Brute, Frost Sprite, Coal Imp, Snowman Golem and Krampus; Candy Cane Arc
+  trail; Frostfall Aura and Border; event-screen snowflake, present and banner. Season monster art preloads with the
+  shared specials while Frostfall runs.
+- Review fixes for the painted Frostfall art: the snowflake icon had a checkerboard background baked in, now removed.
+  The painted present was too faint to read, so it is left out, and the drawn gift icon shows until it is
+  repainted.
+
 ## Unreleased — Art touchups (shadow barrier, rune-sun, Hard Tower, Riftborn)
 
 - Repainted `fx/barriers/shadow.webp` with a brighter violet rim so it reads on dark battlefields; listed again in

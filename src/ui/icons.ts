@@ -23,6 +23,12 @@ export const ICONS = {
   skillPoint: uiImg('skill-point'),
   daily: uiImg('menu-daily'),
   settings: uiImg('menu-settings'),
+  snowflake: svg(
+    '<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="M9.6 4.2 12 6.4l2.4-2.2M9.6 19.8 12 17.6l2.4 2.2M4.6 10.6l3.1-1-0.7-3.2M19.4 13.4l-3.1 1 .7 3.2M4.6 13.4l3.1 1-.7 3.2M19.4 10.6l-3.1-1 .7-3.2"/></g>',
+  ),
+  gift: svg(
+    '<path fill="currentColor" d="M3.5 9.5h17v3h-17zM5 12.5h14V21H5z" opacity=".95"/><path fill="#0d0912" opacity=".35" d="M10.8 9.5h2.4V21h-2.4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 9.5C10.5 6 7 5.2 7 7.3c0 1.6 2.6 2.2 5 2.2 2.4 0 5-.6 5-2.2C17 5.2 13.5 6 12 9.5z"/>',
+  ),
   lock: svg(
     '<path fill="currentColor" d="M7.5 10V7.6a4.5 4.5 0 0 1 9 0V10h1.2c.7 0 1.3.6 1.3 1.3v8.4c0 .7-.6 1.3-1.3 1.3H6.3c-.7 0-1.3-.6-1.3-1.3v-8.4c0-.7.6-1.3 1.3-1.3Zm2 0h5V7.6a2.5 2.5 0 0 0-5 0Z"/>',
   ),

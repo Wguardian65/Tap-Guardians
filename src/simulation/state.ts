@@ -91,6 +91,8 @@ export interface MonsterState {
   tower?: { mode: TowerMode; floor: number; finale: boolean };
   /** Drawn as an Ascendant: Realm Guardians and the Tower finales. */
   ascendant?: boolean;
+  /** Set on a seasonal event monster or boss: it pays the season's currency when defeated. */
+  seasonal?: 'monster' | 'boss';
   /** Live state of a finale's mechanics. Not saved: a fight never survives a reload. */
   fight?: BossFightState;
   /** Rift: tint over the stand-in art, the Rift Boss this is, or an Elite. */
@@ -462,6 +464,22 @@ export interface ActiveTower {
 }
 
 /** Everything the simulation owns. Rendering and UI read from this, they never write to it. */
+export interface SeasonEventProgress {
+  /** Season id this progress belongs to. */
+  id: string;
+  /** Currency earned this season (the track counts this; nothing spends it). */
+  earned: number;
+  /** Milestone indexes already claimed. */
+  claimed: number[];
+  /** Bonus gift boxes claimed after the last milestone. */
+  bonusClaimed: number;
+  /** UTC day (YYYY-MM-DD) the daily present was last opened. */
+  presentDay: string;
+  presentsOpened: number;
+  monstersDefeated: number;
+  bossesDefeated: number;
+}
+
 export interface GameState {
   stage: number;
   highestStage: number;
@@ -489,6 +507,8 @@ export interface GameState {
   rift: RiftRunState | null;
   /** Rift record (Essence, upgrades, bosses), kept in the main save. */
   riftProfile: RiftProfile;
+  /** Progress in the seasonal event (Snowflakes, claimed milestones, presents). Reset when a new season starts. */
+  seasonEvent: SeasonEventProgress | null;
   /** Saved gear sets (cleared by Rebirth, since the gear is). */
   loadouts: (GearLoadout | null)[];
   autoSalvage: AutoSalvage;
@@ -573,6 +593,7 @@ export function createInitialState(now = Date.now()): GameState {
     loadouts: [null, null, null],
     rift: null,
     riftProfile: emptyRiftProfile(),
+    seasonEvent: null,
     autoSalvage: { enabled: false, maxRarity: 1 },
     guardianLevel: 1,
     companions: {},

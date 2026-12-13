@@ -69,6 +69,8 @@ export class Battlefield {
   private fogBack: Phaser.GameObjects.TileSprite | null = null;
   private fogFront: Phaser.GameObjects.TileSprite | null = null;
   private ambient: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
+  /** Seasonal snowfall on top of the realm's own ambience (Frostfall Christmas). Survives realm changes. */
+  private seasonSnow: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
   private groundGlow: Phaser.GameObjects.Image | null = null;
   private realm: RealmDef | null = null;
   private width = 720;
@@ -140,10 +142,46 @@ export class Battlefield {
   }
 
   /** Positions every layer for the current view size and ground line. */
+  /** Turns the seasonal snowfall on or off. Cheap to call every frame. */
+  setSeasonSnow(on: boolean): void {
+    if (on === !!this.seasonSnow) return;
+    if (!on) {
+      this.seasonSnow?.destroy();
+      this.seasonSnow = null;
+      return;
+    }
+    const count = this.reducedEffects ? 25 : 70;
+    const life = 11000;
+    this.seasonSnow = this.scene.add.particles(0, 0, FX.snow, {
+      lifespan: life,
+      speedX: { min: -35, max: 35 },
+      speedY: { min: 90, max: 150 },
+      scale: { min: 0.9, max: 1.9 },
+      alpha: {
+        onEmit: () => 0,
+        onUpdate: (_p: Phaser.GameObjects.Particles.Particle, _k: string, t: number) => Math.min(1, Math.sin(t * Math.PI) * 1.4) * 0.85,
+      },
+      tint: [0xffffff, 0xdff4ff],
+      frequency: life / count,
+      maxParticles: count + 4,
+    });
+    this.seasonSnow.setDepth(57);
+    this.updateSeasonSnowZone();
+    this.seasonSnow.fastForward(life * 0.6);
+  }
+
+  private updateSeasonSnowZone(): void {
+    if (!this.seasonSnow) return;
+    const rect = new Phaser.Geom.Rectangle(-20, -40, this.width + 40, 40);
+    this.seasonSnow.clearEmitZones();
+    this.seasonSnow.addEmitZone({ type: 'random', source: rect as unknown as Phaser.Types.GameObjects.Particles.RandomZoneSource, quantity: 1 });
+  }
+
   layout(width: number, height: number, groundY: number): void {
     this.width = width;
     this.height = height;
     this.groundY = groundY;
+    this.updateSeasonSnowZone();
     if (this.realm && this.backdrop) {
       this.backdrop.layout(width, height, groundY, this.realm.background.groundAt);
       this.updateAmbientZone();
