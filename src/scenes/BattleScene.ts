@@ -1318,7 +1318,15 @@ export class BattleScene extends Phaser.Scene {
         const x = x0 + Math.cos(angle) * 105;
         const y = y0 - 70 + Math.sin(angle) * 34;
         const pulse = 1 + 0.06 * Math.sin(t * 3 + i * 1.3);
+        if (kind === 'shadow') {
+          // The smoke wisps are dark violet: a dark core behind them keeps the token readable on purple realms.
+          g.fillStyle(0x07030f, 0.7);
+          g.fillCircle(x, y, 24 * pulse);
+          g.lineStyle(2, color, 0.7);
+          g.strokeCircle(x, y, 26 * pulse);
+        }
         sprite
+          .setBlendMode(kind === 'shadow' ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL)
           .setTexture(tex)
           .setPosition(x, y)
           .setDisplaySize(64 * pulse, 64 * pulse)

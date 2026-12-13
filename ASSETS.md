@@ -28,7 +28,7 @@ from Tap Titans or any other commercial game.
 | Painted companions (12: Kael, Lyra, Thorne, Seraphina, Vex, Darius, Brannoc, Sylvara, Nerith, Ysolde, Orin, Morrigan) | `public/assets/companions/<id>.png` + `.json`, rigs in `src/rendering/art/companions/layouts.json` | Modular-parts character sheets (`Tap_Guardians_Characters_batch_01/02`, 1055 px wide) supplied by the project owner (`art-src/companion-sheets/<id>.png`), cut into half-size atlases by `art-src/companions.py` and posed as animated rigs (per-companion specs in `art-src/companion_specs/`, boxes read off each sheet in `_humanoid.py` coordinates) | Supplied by the project owner; only art they made or have rights to may be added. Companions are drawn small on the battlefield, so fine detail only shows in the gallery view. Legs are cut as one piece per leg, so the walk is a gentle sway rather than a stride |
 | Companion fallback | `src/rendering/art/heroArt.ts`, `src/content/companions.ts` | Drawn in code with the monster rig (`heroBlueprint`, `companionArtDef`) | Original, project code. **Temporary placeholder art**, used only if a companion atlas fails to load |
 | Slash trails (6) | `public/assets/fx/trails/<trailId>.webp`, loaded as `fx-trail-<trailId>` | Cursor-generated Dec 2026 (steel, ember, frost, void, gilded, lantern), keyed by `scripts/paint_fx_to_webp.py`. Untinted when painted; otherwise tinted `FX.slash` | Generated for this project; no third-party or Tap Titans material |
-| Boss barriers | `public/assets/fx/barriers/{crystal,seal,shadow,shield}.webp` | Cursor-generated Dec 2026, keyed by `scripts/paint_fx_to_webp.py`. Count pips stay drawn on top | Generated for this project |
+| Boss barriers | `public/assets/fx/barriers/{crystal,seal,shadow,shield}.webp` | Cursor-generated Dec 2026, keyed by `scripts/paint_fx_to_webp.py`. Shadow barrier repainted Dec 2026 with a brighter violet rim for contrast on dark battlefields; count pips stay drawn on top | Generated for this project |
 | Interface icons | `src/ui/icons.ts`, currency art in `public/assets/ui/{gold,crystal,key}.webp`, HUD glyphs in `public/assets/ui/hud/` | Nav and ability glyphs are painted WebPs or inline SVG; gold / crystal / key use painted WebP icons from `art-src/ui/icon-sheet.jpg`. HUD sword/crit/shield/skull/lock/flag/armor/aura/trail/heart are optional painted icons via `paintedArt` group `hud` | Currency and HUD painted icons are production art for this project; chevron/close/menu/retreat stay SVG |
 | App icons | `public/favicon-v2.png`, `apple-touch-icon-v2.png`, `icon-192-v2.png`, `icon-512-v2.png` | Supplied by the project owner (Tap Guardians logo) | Project-owned |
 | Sound effects, tap sounds, music styles and the 16 songs (`src/audio/songs.ts`) | `src/audio/AudioEngine.ts`, `src/audio/musicStyles.ts`, `src/audio/tapSounds.ts` | Layered synthesized SFX and songs at runtime with Web Audio; no sample packs (except the recorded music row below) | Original, project code. No third-party audio, so no copyright or attribution obligations |
@@ -112,12 +112,12 @@ Project-owned temporary art; no third-party or Tap Titans material. Source PNGs 
 | Rebirth portal | `public/assets/ui/skills/rebirth/portal.webp` | 1 |
 | Boon families | `public/assets/ui/rift/boon-families/` | 14 |
 | Fusions | `public/assets/ui/rift/fusions/` | 15 |
-| Tower | `public/assets/ui/tower/` | 4 (modes + crown) |
+| Tower | `public/assets/ui/tower/` | 4 (modes + crown); `hard.webp` repainted brighter with red lightning (Dec 2026) |
 | Achievement badges | `public/assets/ui/journal/achievements/` | 10 |
-| Title emblems | `public/assets/ui/journal/titles/` | 13 |
+| Title emblems | `public/assets/ui/journal/titles/` | 13; `riftborn.webp` repainted without letterforms (Dec 2026) |
 | Leaderboard medals | `public/assets/ui/ranks/` | 3 |
 | HUD glyphs | `public/assets/ui/hud/` | 10 |
-| Arcade (orbs, fallers, runes) | `public/assets/ui/arcade/` | 11 |
+| Arcade (orbs, fallers, runes) | `public/assets/ui/arcade/` | 11; `rune-sun.webp` repainted as a sun disc (no letter, Dec 2026) |
 | Crystal Shop offers | `public/assets/ui/shop/` | 9 |
 | Exclusive border | `public/assets/ui/cosmetics/` | 1 |
 
