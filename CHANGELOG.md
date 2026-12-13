@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Painted combat FX, trails, cosmetics, barriers, HUD, Arcade and Shop
+
+- Optional painted WebPs for combat effects (`public/assets/fx/`), slash trails, exclusive cosmetics,
+  boss barriers, HUD glyphs, Arcade orbs/fallers/runes and Crystal Shop offers. Every image is
+  manifest-driven; missing files keep the previous code-drawn art.
+- `BootScene` loads FX manifests before baking procedural textures so painted keys win.
+- `HitEffects` uses trail / weapon-skin textures untinted when present; Shop swatches show trail and
+  offer art; Eternity Aura / Border / Oblivion's Edge and barrier shells use painted sprites with
+  Graphics/CSS fallbacks.
+- Unit test `tests/unit/paintedFx.test.ts` checks manifests against content ids and files.
+- Converter: `scripts/paint_fx_to_webp.py` (luminance-to-alpha for additive FX).
+
 ## Unreleased — Guardian-first players no longer stall
 
 - **Why they stalled:** each Guardian level adds a little less damage than monster health grows per stage, while

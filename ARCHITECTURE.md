@@ -148,6 +148,11 @@ competition, not prizes.
 - **Effects.** Damage numbers, coins, slash arcs and rings are pooled. Sparks, debris, souls and
   ambient realm particles use Phaser particle emitters. Reduced-effects mode lowers particle counts
   and motion.
+- **Painted FX overrides.** `BootScene.preload` calls `queuePaintedFx` (`src/rendering/art/paintedFx.ts`),
+  which loads `public/assets/fx/**/manifest.json` and queues listed WebPs. In `create()`,
+  `ensureTexture` skips any key that already exists, so painted combat FX, trails (`fx-trail-*`),
+  cosmetics (`fx-cos-*`) and barriers (`fx-barrier-*`) win over the procedural bake in `fxTextures.ts`.
+  Missing files keep the drawn fallbacks. Soft / shadow / beam / fog / vignette stay procedural.
 - **Replacing art.** Each actor reads a `RigBlueprint` (textures + part layout). To swap in painted
   or skeletal art later, provide a blueprint whose textures are loaded images (or replace the actor
   with a Spine/sprite-sheet actor that implements the same methods: `enter`, `hit`, `die`, `leave`,
@@ -251,7 +256,8 @@ Rebirths, tap share of damage, gear, Codex, crystals, Tower). Bundle it with esb
   `supabase/migrations/0005_rift.sql`; `GameController.reportRift` posts finished runs. Guild stages are batched in
   local storage and sent every minute.
 - `src/ui/paintedArt.ts` and `src/ui/paintedIcons.ts`: optional painted WebP icons (Skills, Rift Boons, Tower, Journal,
-  ranks) with SVG fallbacks; manifests under `public/assets/ui/<group>/manifest.json`.
+  ranks, HUD, Arcade, Crystal Shop, cosmetics) with SVG fallbacks; manifests under
+  `public/assets/ui/<group>/manifest.json`.
 - `src/ui/panels/PathsPanel.ts`, `src/ui/skills.css` and `src/ui/skillIcons.ts`: the Rebirth & Skills screen (Rebirth
   card, path cards, drawn skill trees and the skill detail card). The stat and path glyphs are inline SVG.
 - `src/ui/rift/RiftUI.ts`, `src/ui/rift/BossOverlay.ts` and `src/ui/rift.css`: the Rift button, lobby (Guardians and
