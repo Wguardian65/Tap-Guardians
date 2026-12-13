@@ -2,6 +2,12 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Skill card only when needed
+
+- The Level-up card on the Skills screen no longer stays on screen while you scroll. It now opens when you tap a
+  skill and closes with its × button, a tap anywhere else on the screen, a switch of path, or when the screen is
+  reopened. While it is open it sits at the bottom of the screen, as before.
+
 ## Unreleased — HUD and Skills layout
 
 - **Skills detail card** is pinned to the Rebirth & Skills screen shell (outside the scroll), so the Level-up panel

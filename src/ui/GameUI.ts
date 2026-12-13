@@ -182,7 +182,12 @@ export class GameUI implements UiBridge {
     this.starterPicker = new StarterPicker(controller, () => this.offerTutorial());
     this.pathsPanel = new PathsPanel(controller, () => this.openRebirth());
     this.equipmentScreen = new ScreenOverlay({ id: 'equipment', title: 'Equipment' }, this.equipmentPanel.el, { onOpen: () => this.equipmentPanel.update() });
-    this.pathsScreen = new ScreenOverlay({ id: 'paths', title: 'Rebirth & Skills' }, this.pathsPanel.el, { onOpen: () => this.pathsPanel.update() });
+    this.pathsScreen = new ScreenOverlay({ id: 'paths', title: 'Rebirth & Skills' }, this.pathsPanel.el, {
+      onOpen: () => {
+        this.pathsPanel.closeDetail();
+        this.pathsPanel.update();
+      },
+    });
     // Level-up card sits on the screen shell, not in the scrolling body, so it does not move.
     this.pathsScreen.el.append(this.pathsPanel.detail);
     this.journalPanel = new JournalPanel(controller);
