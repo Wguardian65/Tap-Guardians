@@ -55,7 +55,7 @@ import { bestUpgrades, itemName } from '../systems/equipment';
 import { skillPointsForRebirth } from '../systems/progression';
 import { gearThumb } from './gearThumb';
 import { chestArt } from './chestArt';
-import { loadPaintedArt, onPaintedArtReady, paintedUrl } from './paintedArt';
+import { loadPaintedArt, onPaintedArtReady } from './paintedArt';
 import type { Item } from '../simulation/state';
 import { TOWER_FLOORS, TOWER_FINALES, getTowerModeDef } from '../content/tower';
 import { getTitleDef } from '../content/titles';
@@ -1620,24 +1620,14 @@ export class GameUI implements UiBridge {
     };
   }
 
-  /** The worn exclusive portrait border: its CSS frame, plus its painted frame when that art exists. */
+  /**
+   * The worn exclusive portrait border, drawn as a CSS frame that follows the square portrait. The painted border
+   * art is round, so it no longer overlays the portrait (it still shows on the cosmetic's own card).
+   */
   private applyPortraitBorder(frame: HTMLElement, border: string | undefined): void {
     for (const [id, cls] of Object.entries(PORTRAIT_BORDER_CLASS)) setClass(frame, cls, border === id);
-    const borderUrl = border ? paintedUrl('cosmetics', border) : null;
-    setClass(frame, 'is-painted-border', !!borderUrl);
-    let borderArt = frame.querySelector<HTMLImageElement>('.portrait-eternity-art');
-    if (borderUrl) {
-      if (!borderArt) {
-        borderArt = document.createElement('img');
-        borderArt.className = 'portrait-eternity-art';
-        borderArt.alt = '';
-        borderArt.draggable = false;
-        frame.append(borderArt);
-      }
-      if (borderArt.getAttribute('src') !== borderUrl) borderArt.src = borderUrl;
-    } else {
-      borderArt?.remove();
-    }
+    setClass(frame, 'is-painted-border', false);
+    frame.querySelector('.portrait-eternity-art')?.remove();
   }
 
   /** A dot on the Journal button while quests or achievements wait to be claimed. */
