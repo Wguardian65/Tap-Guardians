@@ -16,11 +16,14 @@ export const STAT_KEYS = [
   'abilityDuration',
   'offlineHours',
   'startStage',
+  'starPower',
+  'starWealth',
 ] as const;
 
 export type StatKey = (typeof STAT_KEYS)[number];
 
-export type StatUnit = 'percent' | 'multiplier' | 'hours' | 'stages';
+/** `doublings`: the value counts doublings (Star Power and Star Wealth multiply by 2 to that power). */
+export type StatUnit = 'percent' | 'multiplier' | 'hours' | 'stages' | 'doublings';
 
 export interface StatInfo {
   label: string;
@@ -41,6 +44,8 @@ export const STAT_INFO: Record<StatKey, StatInfo> = {
   abilityDuration: { label: 'Ability duration', unit: 'percent' },
   offlineHours: { label: 'Offline cap', unit: 'hours' },
   startStage: { label: 'Starting stage', unit: 'stages' },
+  starPower: { label: 'Star Power (all damage)', unit: 'doublings' },
+  starWealth: { label: 'Star Wealth (gold)', unit: 'doublings' },
 };
 
 export type Bonuses = Record<StatKey, number>;
@@ -67,5 +72,9 @@ export function formatBonus(stat: StatKey, value: number): string {
       return `+${trimNumber(value, 2)} hr`;
     case 'stages':
       return `+${trimNumber(value, 0)} stage${value === 1 ? '' : 's'}`;
+    case 'doublings': {
+      const factor = Math.pow(2, value);
+      return `x${factor < 1e6 ? trimNumber(factor, factor < 10 ? 2 : 0) : factor.toExponential(2).replace('e+', 'e')}`;
+    }
   }
 }

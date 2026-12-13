@@ -1,3 +1,4 @@
+import { CONSTELLATIONS } from '../../src/content/ascension';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -44,6 +45,7 @@ const ALLOWED: Record<string, Set<string>> = {
   'skills/stats': STAT_KEYS,
   'skills/trees': PATH_IDS,
   'skills/rebirth': new Set(['portal']),
+  'skills/ascension': new Set(CONSTELLATIONS.map((c) => c.id)),
   'rift/boon-families': BOON_FAMILIES,
   'rift/fusions': FUSION_IDS,
   tower: TOWER_IDS,

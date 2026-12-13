@@ -546,6 +546,14 @@ export interface GameState {
   /** Progress in the seasonal event (Snowflakes, claimed milestones, presents). Reset when a new season starts. */
   seasonEvent: SeasonEventProgress | null;
   raidProgress: RaidProgress;
+  /** Ascensions completed (the second prestige layer). */
+  ascensions: number;
+  /** Rebirths spent on earlier Ascensions, so lifetime Rebirths survive an Ascension (leaderboard). */
+  pastRebirths: number;
+  /** Ascension Stars earned in all; spent ones are counted in `constellations`. */
+  starsEarned: number;
+  /** Constellation levels bought with Ascension Stars; never reset. */
+  constellations: Record<string, number>;
   /** Raid attempt in progress (never saved). */
   raid: RaidRun | null;
   lastRaid: RaidResult | null;
@@ -635,6 +643,10 @@ export function createInitialState(now = Date.now()): GameState {
     riftProfile: emptyRiftProfile(),
     seasonEvent: null,
     raidProgress: { medals: 0, bought: [], paidTiers: {}, attempts: 0, bestPoints: 0 },
+    ascensions: 0,
+    pastRebirths: 0,
+    starsEarned: 0,
+    constellations: {},
     raid: null,
     lastRaid: null,
     autoSalvage: { enabled: false, maxRarity: 1 },

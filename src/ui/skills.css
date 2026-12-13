@@ -485,3 +485,38 @@
 @media (min-width: 720px) {
   .sk-tree { height: 38rem; }
 }
+
+/* ------------------------------------------------------------------ Ascension card */
+.asc-card {
+  margin-top: 0.8rem;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(120, 170, 255, 0.26), transparent 60%),
+    radial-gradient(90% 80% at 0% 100%, rgba(200, 140, 255, 0.24), transparent 60%),
+    var(--glass);
+  box-shadow: var(--rim), inset 0 0 0 1px rgba(170, 200, 255, 0.4), 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.asc-card[hidden] { display: none; }
+.asc-btn.buy-btn--ready { background: linear-gradient(180deg, #a9c8ff, #7b6cff); color: #10122a; }
+.asc-btn--armed.buy-btn--ready { background: linear-gradient(180deg, #ffe08a, #ff9a3d); animation: asc-pulse 0.8s ease-in-out infinite alternate; }
+@keyframes asc-pulse { to { filter: brightness(1.18); } }
+.asc-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 0.2rem; }
+.asc-head h4 { margin: 0; font-size: 0.95rem; letter-spacing: 0.02em; }
+.asc-stars { font-weight: 800; color: #cfe0ff; }
+.asc-list { display: grid; gap: 0.45rem; }
+.asc-row {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 12px;
+  background: rgba(10, 14, 34, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(170, 200, 255, 0.18);
+}
+.asc-glyph { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; color: #bcd3ff; }
+.asc-glyph svg, .asc-glyph img { width: 100%; height: 100%; object-fit: contain; }
+.asc-info { display: grid; gap: 0.1rem; min-width: 0; font-size: 0.82rem; }
+.asc-info b { font-size: 0.9rem; }
+.asc-level { opacity: 0.7; font-weight: 600; font-size: 0.78rem; }
+.asc-value { color: #9fe8ff; font-size: 0.78rem; }
+.asc-buy { min-width: 4.4rem; padding: 0.45rem 0.6rem; }

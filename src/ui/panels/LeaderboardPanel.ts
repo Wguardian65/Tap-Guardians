@@ -213,7 +213,7 @@ export class LeaderboardPanel {
     setText(this.nameNote, 'Saving…');
     try {
       const st = this.controller.sim.state;
-      await board.setName(this.nameInput.value, st.highestStage, st.rebirths);
+      await board.setName(this.nameInput.value, st.highestStage, st.rebirths + st.pastRebirths);
       setText(this.nameNote, '');
       this.controller.audio.play('discovery');
       await this.update();

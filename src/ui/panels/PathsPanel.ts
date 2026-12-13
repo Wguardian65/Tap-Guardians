@@ -1,13 +1,14 @@
 import { BALANCE } from '../../config/balance';
+import { CONSTELLATIONS, constellationCost, constellationValue } from '../../content/ascension';
 import { nodesForPath, pathNodeCost, PATHS, PATH_NODES, type PathDef, type PathId, type PathNodeDef } from '../../content/paths';
 import { formatBonus, STAT_INFO, type StatKey } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import { h, icon, setClass, setText, type El } from '../dom';
 import { artOrSvg, fillArtSlot, fillArtSlotChain, loadPaintedArt, onPaintedArtReady, paintedUrl } from '../paintedArt';
-import { PATH_EMBLEM, STAT_GLYPH } from '../skillIcons';
+import { PATH_EMBLEM, STAR_SVG, STAT_GLYPH } from '../skillIcons';
 
-/** Where each of a path's eight nodes sits on its tree (shares of the tree's width and height), and its tier name. */
+/** Where each of a path's nine nodes sits on its tree (shares of the tree's width and height), and its tier name. */
 const SEATS: { x: number; y: number; tier: string }[] = [
   { x: 50, y: 8, tier: 'Root' },
   { x: 23, y: 23, tier: 'Branch' },
@@ -15,8 +16,9 @@ const SEATS: { x: number; y: number; tier: string }[] = [
   { x: 23, y: 39, tier: 'Advanced' },
   { x: 77, y: 39, tier: 'Advanced' },
   { x: 50, y: 55, tier: 'Keystone' },
-  { x: 50, y: 71, tier: 'Ascendant' },
+  { x: 50, y: 71, tier: 'Exalted' },
   { x: 50, y: 87, tier: 'Sovereign' },
+  { x: 82, y: 71, tier: 'Ascendant' },
 ];
 
 interface NodeRefs {
@@ -30,6 +32,7 @@ interface NodeState {
   maxed: boolean;
   cost: number;
   rebirthLocked: boolean;
+  ascensionLocked: boolean;
   missing: string[];
   open: boolean;
   affordable: boolean;
@@ -64,6 +67,16 @@ export class PathsPanel {
   private readonly gateSub: El;
   private readonly rewardPoints: El;
   private readonly rewardStart: El;
+  // Ascension card
+  private readonly ascCard: El;
+  private readonly ascCount: El;
+  private readonly ascStars: El;
+  private readonly ascSummary: El;
+  private readonly ascBtn: HTMLButtonElement;
+  private readonly ascList: El;
+  private readonly constRows = new Map<string, { btn: HTMLButtonElement; level: El; value: El }>();
+  /** The Ascend button asks for a second tap within a few seconds. */
+  private ascArmedUntil = 0;
   // Tree
   private readonly lockedCard: El;
   private readonly tree: El;
@@ -113,6 +126,52 @@ export class PathsPanel {
       ]),
       keeps,
       h('div', { class: 'rb-actions' }, [this.rebirthBtn]),
+    ]);
+
+    // ------------------------------------------------------------ Ascension
+    this.ascCount = h('span', { class: 'rb-count', 'data-testid': 'ascension-count' });
+    this.ascStars = h('span', { class: 'asc-stars', 'data-testid': 'ascension-stars' });
+    this.ascSummary = h('p', { class: 'rb-summary', 'data-testid': 'ascension-summary' });
+    this.ascBtn = h('button', { class: 'buy-btn asc-btn', type: 'button', 'data-testid': 'ascend-button' }, ['Ascend']) as HTMLButtonElement;
+    this.ascBtn.addEventListener('click', () => {
+      const now = Date.now();
+      if (now > this.ascArmedUntil) {
+        this.ascArmedUntil = now + 4000;
+        this.update();
+        window.setTimeout(() => this.update(), 4100);
+        return;
+      }
+      this.ascArmedUntil = 0;
+      if (this.controller.ascend()) {
+        this.detailOpen = false;
+      }
+      this.update();
+    });
+    this.ascList = h('div', { class: 'asc-list', 'data-testid': 'constellations' });
+    for (const def of CONSTELLATIONS) {
+      const level = h('span', { class: 'asc-level' });
+      const value = h('span', { class: 'asc-value' });
+      const btn = h('button', { class: 'buy-btn asc-buy', type: 'button', 'data-testid': `constellation-${def.id}` }) as HTMLButtonElement;
+      btn.addEventListener('click', () => {
+        this.controller.buyConstellation(def.id);
+        this.update();
+      });
+      const star = h('span', { class: 'asc-glyph', 'aria-hidden': 'true' });
+      fillArtSlot(star, 'skills/ascension', def.id, STAR_SVG);
+      this.ascList.append(
+        h('div', { class: 'asc-row' }, [star, h('div', { class: 'asc-info' }, [h('b', {}, [def.name, ' ', level]), h('span', {}, [def.description]), value]), btn]),
+      );
+      this.constRows.set(def.id, { btn, level, value });
+    }
+    this.ascCard = h('section', { class: 'rb-card asc-card', 'data-testid': 'ascension-card' }, [
+      h('div', { class: 'rb-head' }, [h('div', { class: 'rb-title' }, [h('h3', {}, ['Ascension']), this.ascCount]), this.ascSummary]),
+      h('div', { class: 'rb-rules' }, [
+        h('div', { class: 'rb-rule rb-rule--keep' }, [h('b', {}, ['Kept']), h('span', {}, ['Stars and Constellations · Realm Crystals · cosmetics and titles · Tower floors · Rift profile · Raid Medals · best stage and records'])]),
+        h('div', { class: 'rb-rule rb-rule--lose' }, [h('b', {}, ['Reset']), h('span', {}, ['Everything a Rebirth resets, plus your Rebirths, skill points and every learned skill'])]),
+      ]),
+      h('div', { class: 'rb-actions' }, [this.ascBtn]),
+      h('div', { class: 'asc-head' }, [h('h4', {}, ['Constellations']), this.ascStars]),
+      this.ascList,
     ]);
 
     // ------------------------------------------------------------ Locked tree
@@ -183,7 +242,7 @@ export class PathsPanel {
     ]);
 
     this.tree = h('div', { class: 'sk-tree-body', 'data-testid': 'tree-body' }, [spHero, cards, ...sections]);
-    this.el = h('div', { class: 'sk-panel', 'data-testid': 'paths-panel' }, [rebirthCard, this.lockedCard, this.tree]);
+    this.el = h('div', { class: 'sk-panel', 'data-testid': 'paths-panel' }, [rebirthCard, this.ascCard, this.lockedCard, this.tree]);
     // Detail is mounted on the screen shell (not in the scrolling body) so it stays put.
     this.detail.classList.add('sk-detail--docked');
     this.el.addEventListener('click', (e) => {
@@ -330,9 +389,10 @@ export class PathsPanel {
     const maxed = level >= node.maxLevel;
     const cost = maxed ? 0 : pathNodeCost(node, level);
     const rebirthLocked = s.rebirths < node.rebirths;
+    const ascensionLocked = s.ascensions < node.ascensions;
     const missing = node.requires.filter((r) => (s.paths[r] ?? 0) <= 0).map((r) => PATH_NODES.find((n) => n.id === r)?.name ?? r);
-    const open = !maxed && !rebirthLocked && missing.length === 0;
-    return { level, maxed, cost, rebirthLocked, missing, open, affordable: this.controller.sim.skillPointsAvailable >= cost };
+    const open = !maxed && !rebirthLocked && !ascensionLocked && missing.length === 0;
+    return { level, maxed, cost, rebirthLocked, ascensionLocked, missing, open, affordable: this.controller.sim.skillPointsAvailable >= cost };
   }
 
   /** Hides the skill card (it opens again when a skill is tapped). */
@@ -376,6 +436,8 @@ export class PathsPanel {
     }
     this.rebirthBtn.disabled = !preview.allowed;
     setClass(this.rebirthBtn, 'buy-btn--ready', preview.allowed);
+
+    this.updateAscension();
 
     // ------------------------------------------------------------ Locked tree (before the first Rebirth)
     const treeOpen = s.rebirths > 0;
@@ -434,7 +496,7 @@ export class PathsPanel {
       setClass(btn, 'sk-node--locked', !st.open && !st.maxed);
       setClass(btn, 'sk-node--ready', st.open && st.affordable);
       setClass(btn, 'sk-node--selected', id === this.selectedNode);
-      setText(refs.level, st.maxed ? 'MAX' : st.rebirthLocked ? `R${refs.def.rebirths}` : `${st.level}/${refs.def.maxLevel}`);
+      setText(refs.level, st.maxed ? 'MAX' : st.ascensionLocked ? 'ASC' : st.rebirthLocked ? `R${refs.def.rebirths}` : `${st.level}/${refs.def.maxLevel}`);
     }
     for (const edge of this.edges) {
       const on = (s.paths[edge.from] ?? 0) > 0 && (s.paths[edge.to] ?? 0) > 0;
@@ -443,7 +505,7 @@ export class PathsPanel {
     }
     for (const [id, card] of this.pathCards) {
       const t = spentByPath.get(id) ?? { nodes: 0, levels: 0, max: 1 };
-      setText(card.meta, `${t.nodes}/8 skills · ${Math.round((t.levels / t.max) * 100)}%`);
+      setText(card.meta, `${t.nodes}/${nodesForPath(id).length} skills · ${Math.round((t.levels / t.max) * 100)}%`);
       (card.bar.firstChild as El).style.transform = `scaleX(${(t.levels / t.max).toFixed(3)})`;
       setClass(card.btn, 'sk-path--ready', (readyByPath.get(id) ?? 0) > 0);
     }
@@ -469,6 +531,7 @@ export class PathsPanel {
     const available = this.controller.sim.skillPointsAvailable;
     let note = '';
     if (st.maxed) note = 'Mastered: this skill is at its highest level.';
+    else if (st.ascensionLocked) note = 'Opens after your first Ascension.';
     else if (st.rebirthLocked) note = `Opens after ${node.rebirths} Rebirths (you have ${this.controller.sim.state.rebirths}).`;
     else if (st.missing.length) note = `Learn ${st.missing.join(' and ')} first.`;
     else if (!st.affordable) note = `Needs ${st.cost} skill points: ${st.cost - available} more.`;
@@ -493,6 +556,42 @@ export class PathsPanel {
     }
     this.maxBtn.hidden = levels < 2;
     setText(this.maxBtn, `+${levels} levels · ${total} SP`);
+  }
+
+  private updateAscension(): void {
+    const sim = this.controller.sim;
+    const s = sim.state;
+    const cfg = sim.cfg.ascension;
+    // The card shows once the climb to the first Ascension is half done, and stays after it.
+    const visible = s.ascensions > 0 || s.rebirths >= Math.floor(cfg.minRebirths / 2);
+    this.ascCard.hidden = !visible;
+    if (!visible) return;
+    const preview = sim.ascensionPreview();
+    setText(this.ascCount, `${s.ascensions} ${s.ascensions === 1 ? 'Ascension' : 'Ascensions'}`);
+    const stars = sim.starsAvailable;
+    setText(this.ascStars, `${stars} ${stars === 1 ? 'Star' : 'Stars'}`);
+    if (preview.allowed) {
+      setText(this.ascSummary, `Ascend for ${preview.stars} Ascension Stars. More Rebirths before you Ascend pay more Stars (+${cfg.starsPerRebirth} each). Stars buy Constellations that never reset, and every Ascension opens the Ascendant skill of each path.`);
+    } else {
+      setText(this.ascSummary, `Reach ${cfg.minRebirths} Rebirths to Ascend (you have ${s.rebirths}). Ascending trades your Rebirths and skill tree for Ascension Stars: permanent power that makes every later climb faster.`);
+    }
+    const armed = Date.now() < this.ascArmedUntil && preview.allowed;
+    this.ascBtn.disabled = !preview.allowed;
+    setClass(this.ascBtn, 'buy-btn--ready', preview.allowed);
+    setClass(this.ascBtn, 'asc-btn--armed', armed);
+    setText(this.ascBtn, armed ? 'Tap again to Ascend' : preview.allowed ? `Ascend · +${preview.stars} Stars` : `Ascend at ${cfg.minRebirths} Rebirths`);
+    for (const def of CONSTELLATIONS) {
+      const row = this.constRows.get(def.id);
+      if (!row) continue;
+      const level = s.constellations[def.id] ?? 0;
+      const lock = sim.constellationLockReason(def.id);
+      setText(row.level, `${level}/${def.maxLevel}`);
+      const now = constellationValue(def, level);
+      setText(row.value, def.effect.kind === 'stat' ? (level > 0 ? `Now ${formatBonus(def.effect.stat, now)} ${STAT_INFO[def.effect.stat].label}` : `${formatBonus(def.effect.stat, def.effect.perLevel)} ${STAT_INFO[def.effect.stat].label} per level`) : `${level > 0 ? `Now +${Math.round(now * 100)}%` : `+${Math.round(def.effect.perLevel * 100)}% per level`} skill points`);
+      row.btn.disabled = lock !== null;
+      setClass(row.btn, 'buy-btn--ready', lock === null);
+      setText(row.btn, level >= def.maxLevel ? 'Mastered' : `${constellationCost(def, level)} ★`);
+    }
   }
 
   private renderBonuses(): void {

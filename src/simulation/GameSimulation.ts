@@ -14,6 +14,7 @@ import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
 import { getVaultPack, rollVaultRarity, type VaultSpinCount } from '../content/vaultCatalog';
 import { sanitizeVaultCosmetics } from '../persistence/saveFormat';
 import { getRaidBoss, RAID_SHOP, raidTierKeyTier } from '../content/raids';
+import { CONSTELLATIONS, constellationCost, constellationSkillPointBonus, getConstellation } from '../content/ascension';
 import { activeSeason, activeSeasonEvent, seasonDayKey, type SeasonDef, type SeasonEvent, type SeasonReward } from '../content/seasons';
 import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, towerTopFloor, type BossFightDef, type TowerBossAbility, type TowerMode } from '../content/tower';
 import { getMonsterDef } from '../content/monsters';
@@ -175,6 +176,7 @@ export interface SimEvents {
   towerFloorCleared: { mode: TowerMode; floor: number; first: boolean; crystals: number };
   towerEnded: TowerResult;
   raidStarted: { bossId: string; tier: number };
+  ascended: { stars: number; ascensions: number };
   raidEnded: RaidResult;
   bossPhase: { monster: MonsterState; index: number; name: string; description: string };
   bossAbility: { monster: MonsterState; ability: TowerBossAbility; phase: number };
@@ -383,6 +385,7 @@ export class GameSimulation {
       rebirths: s.rebirths,
       // Endless Mythic floors past 100 pay crystals and keys, not more permanent damage.
       towerFloors: { normal: s.towers.normal.best, hard: s.towers.hard.best, mythic: Math.min(TOWER_FLOORS, s.towers.mythic.best) },
+      constellations: s.constellations,
     }, this.cfg);
     const extra = this.rules.bonuses?.();
     if (extra) for (const [key, value] of Object.entries(extra)) bonuses[key as StatKey] += value ?? 0;
@@ -1662,12 +1665,13 @@ export class GameSimulation {
     const s = this.state;
     const allowed = rebirthGuardianBeaten(s.stage, s.rebirths, this.cfg) && !s.tower;
     const rb = this.cfg.rebirth;
-    const headStart = Math.min((s.rebirths + 1) * rb.startStagePerRebirth, Math.floor(s.highestStage * rb.startStageMaxShare));
+    const perRebirth = rb.startStagePerRebirth + this.cfg.ascension.startStagePerRebirth * s.ascensions;
+    const headStart = Math.min((s.rebirths + 1) * perRebirth, Math.floor(s.highestStage * rb.startStageMaxShare));
     const startStage = Math.max(1, Math.min(1 + Math.floor(this.derive().bonuses.startStage + headStart), s.highestStage));
     const startGold = rb.startGoldKills > 0 ? monsterGold(startStage, 1, this.cfg).mul(rb.startGoldKills) : ZERO;
     return {
       allowed,
-      skillPoints: skillPointsForRebirth(s.stage, s.rebirths, this.cfg),
+      skillPoints: Math.floor(skillPointsForRebirth(s.stage, s.rebirths, this.cfg) * (1 + constellationSkillPointBonus(s.constellations))),
       startStage,
       startGold,
       requiredStage: rebirthRequiredStage(s.rebirths, this.cfg),
@@ -1715,12 +1719,106 @@ export class GameSimulation {
     return true;
   }
 
+  // ------------------------------------------------------------------ Ascension
+
+  /** Whether the player may Ascend now, the Stars it pays and the Rebirths it needs. */
+  ascensionPreview(): { allowed: boolean; stars: number; requiredRebirths: number; reason: string | null } {
+    const s = this.state;
+    const cfg = this.cfg.ascension;
+    const stars = cfg.starsBase + cfg.starsPerRebirth * Math.max(0, s.rebirths - cfg.minRebirths) + Math.floor(Math.max(0, s.stage) / cfg.stagesPerStar);
+    let reason: string | null = null;
+    if (s.rebirths < cfg.minRebirths) reason = `Needs ${cfg.minRebirths} Rebirths (you have ${s.rebirths}).`;
+    else if (s.raid || s.tower) reason = 'Finish the current fight first.';
+    return { allowed: reason === null, stars, requiredRebirths: cfg.minRebirths, reason };
+  }
+
+  /** Rebirths over the whole save, including those spent on Ascensions. */
+  get lifetimeRebirths(): number {
+    return this.state.rebirths + this.state.pastRebirths;
+  }
+
+  /** Ascension Stars not yet spent on Constellations. */
+  get starsAvailable(): number {
+    let spent = 0;
+    for (const def of CONSTELLATIONS) {
+      const level = this.state.constellations[def.id] ?? 0;
+      for (let l = 0; l < level; l++) spent += constellationCost(def, l);
+    }
+    return Math.max(0, this.state.starsEarned - spent);
+  }
+
+  /**
+   * Resets Rebirths and the skill tree (and everything a Rebirth resets) for Ascension Stars. Kept: Stars and
+   * Constellations, Realm Crystals, cosmetics, titles, records, Tower floors, the Rift profile and Raid Medals.
+   */
+  ascend(): boolean {
+    const preview = this.ascensionPreview();
+    if (!preview.allowed) return false;
+    const s = this.state;
+    s.ascensions++;
+    s.starsEarned += preview.stars;
+    s.pastRebirths += s.rebirths;
+    s.rebirths = 0;
+    s.paths = {};
+    s.skillPointsEarned = 0;
+    s.gold = ZERO;
+    s.stage = 1;
+    s.killsThisStage = 0;
+    s.bossFailed = false;
+    s.farmKillsSinceFail = 0;
+    s.guardianLevel = 1;
+    s.companions = {};
+    s.mana = 0;
+    s.abilities = {};
+    s.inventory = [];
+    s.equipped = {};
+    s.nextItemUid = 1;
+    s.gearDust = 0;
+    s.loadouts = s.loadouts.map(() => null);
+    s.fragments = ZERO;
+    s.keys = s.keys.map(() => 0);
+    s.monster = null;
+    s.boss = { active: false, timeLeft: 0, duration: 0 };
+    this.companionTimers = {};
+    this.allyQueue = ZERO;
+    this.abilityPulses = {};
+    this.invalidate();
+    // Comet's Path (and any other start-stage bonus that survives) still gives a head start.
+    s.stage = Math.max(1, Math.min(1 + Math.floor(this.derive().bonuses.startStage), s.highestStage));
+    this.spawnNext();
+    this.events.emit('ascended', { stars: preview.stars, ascensions: s.ascensions });
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'ascend' });
+    return true;
+  }
+
+  /** Why a Constellation cannot be raised now, or null if it can. */
+  constellationLockReason(id: string): string | null {
+    const def = getConstellation(id);
+    if (!def) return 'Unknown';
+    const level = this.state.constellations[id] ?? 0;
+    if (level >= def.maxLevel) return 'Mastered';
+    const cost = constellationCost(def, level);
+    if (this.starsAvailable < cost) return `Needs ${cost - this.starsAvailable} more Stars`;
+    return null;
+  }
+
+  buyConstellation(id: string): boolean {
+    if (this.constellationLockReason(id) !== null) return false;
+    this.state.constellations[id] = (this.state.constellations[id] ?? 0) + 1;
+    this.invalidate();
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'ascend' });
+    return true;
+  }
+
   pathNodeAvailable(id: string): boolean {
     const node = getPathNode(id);
     if (!node) return false;
     const s = this.state;
     if ((s.paths[id] ?? 0) >= node.maxLevel) return false;
     if (s.rebirths < node.rebirths) return false;
+    if (s.ascensions < node.ascensions) return false;
     return node.requires.every((r) => (s.paths[r] ?? 0) > 0);
   }
 

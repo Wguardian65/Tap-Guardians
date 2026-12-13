@@ -8,6 +8,42 @@ All notable changes to Tap Guardians. Dates are in UTC.
   portrait, which didn't fit some Guardians. The portrait now shows the animated square border in the cosmetic's
   colours. The painted rings still show on the cosmetics' own cards.
 
+## Unreleased — Ascension
+
+- **Ascension, a second prestige layer.** It opens at 12 Rebirths, in Rebirth & Skills.
+  - **What resets:** everything a Rebirth resets, plus your Rebirths, skill points and every learned skill.
+  - **What you get:** Ascension Stars. Each Ascension pays 8 Stars, plus 3 for every Rebirth past 12, plus 1 per
+    150 stages reached.
+  - **What's kept:** Stars, Constellations, Realm Crystals, cosmetics and titles, Tower floors, the Rift profile,
+    Raid Medals, and your best stage and records.
+  - **Confirmation:** the Ascend button asks for a second tap.
+- **Constellations:** six permanent upgrades bought with Stars that never reset.
+
+  | Constellation | Effect per level |
+  | --- | --- |
+  | Starfire | ×2 all damage, multiplying every other bonus |
+  | Stellar Wealth | ×2 gold |
+  | Star Harvest | +20% skill points per Rebirth |
+  | Celestial Bond | +200% companion damage |
+  | Comet's Path | +10 starting stages |
+  | Astral Edge | Critical damage |
+
+  - Two new stats (`starPower`, `starWealth`) count doublings. Monster health grows ×1.14 per stage, so only
+    multiplying bonuses shift progress by meaningful stage counts.
+- **Each Ascension adds +40 stages of Rebirth head start per Rebirth**, so the climb back is mostly a fast replay.
+- **Ascendant skills:** every Guardian Path gains a 9th node, which opens after the first Ascension and needs the
+  keystone. The six nodes are Starforged Will, Astral Host, Celestial Conduit, Primal Constellation, Eclipse Edge and
+  Star Engine.
+- **Leaderboard:** Rebirths now count lifetime Rebirths (`pastRebirths`), so Ascending never drops a player's rank.
+  The Rift stays open after an Ascension.
+- **Balance** (`sim100`, new `ASCEND_AT` / `ASCEND_MAX` options):
+  - The optimizer reaches Rebirth 12 at about 17 active hours.
+  - Ascending once at 12 costs about 10 hours to climb back. After that it overtakes not Ascending: stage 2501
+    arrives about 12 hours sooner (3,086 vs 3,786 active minutes).
+  - Repeated Ascensions speed up each loop, from about 650 minutes per loop down to about 170.
+  - Default profiles are unchanged.
+- **Save version 30:** `ascensions`, `pastRebirths`, `starsEarned` and `constellations`.
+
 ## Unreleased — Guild Raids
 
 - **Guild Raids replace the passive weekly guild boss**, which used to count kills.

@@ -126,10 +126,11 @@ Project-owned temporary art; no third-party or Tap Titans material. Source PNGs 
 | Group | Path | Count |
 | ----- | ---- | ----- |
 | Path emblems | `public/assets/ui/skills/paths/` | 6 |
-| Skill nodes | `public/assets/ui/skills/nodes/` | 48 |
+| Skill nodes | `public/assets/ui/skills/nodes/` | 48 (the 6 Ascendant nodes fall back to stat icons) |
 | Stat icons | `public/assets/ui/skills/stats/` | 13 |
 | Tree backgrounds | `public/assets/ui/skills/trees/` | 6 |
 | Rebirth portal | `public/assets/ui/skills/rebirth/portal.webp` | 1 |
+| Constellations (optional; drawn star glyph until painted) | `public/assets/ui/skills/ascension/<id>.webp` | 0 of 6 |
 | Boon families | `public/assets/ui/rift/boon-families/` | 14 |
 | Fusions | `public/assets/ui/rift/fusions/` | 15 |
 | Tower | `public/assets/ui/tower/` | 4 (modes + crown); `hard.webp` repainted brighter with red lightning (Dec 2026) |

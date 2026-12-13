@@ -244,6 +244,7 @@ export class BattleScene extends Phaser.Scene {
       ev.on('raidStarted', () => this.onRunSwapped()),
       ev.on('raidEnded', () => this.onRunSwapped()),
       ev.on('rebirthed', ({ stage }) => this.onRebirthed(stage)),
+      ev.on('ascended', () => this.onRebirthed(this.controller.sim.state.stage)),
       ev.on('abilityUsed', ({ abilityId }) => this.onAbilityUsed(abilityId)),
       ev.on('abilityPulse', (pulse) => this.onAbilityPulse(pulse)),
       ev.on('autoTapped', ({ crit }) => this.onAutoTapped(crit)),

@@ -21,6 +21,8 @@ export interface PathNodeDef {
   requires: string[];
   /** Rebirths completed before the node unlocks (advanced and capstone nodes). */
   rebirths: number;
+  /** Ascensions completed before the node unlocks (the Ascendant node; 0 for the rest). */
+  ascensions: number;
   stat: StatKey;
   /** Bonus per node level, in the stat's units. */
   perLevel: number;
@@ -37,47 +39,47 @@ export const PATHS: PathDef[] = [
 
 interface PathSpec {
   path: PathId;
-  names: [string, string, string, string, string, string, string, string];
-  stats: [StatKey, StatKey, StatKey, StatKey, StatKey, StatKey, StatKey, StatKey];
-  values: [number, number, number, number, number, number, number, number];
+  names: [string, string, string, string, string, string, string, string, string];
+  stats: [StatKey, StatKey, StatKey, StatKey, StatKey, StatKey, StatKey, StatKey, StatKey];
+  values: [number, number, number, number, number, number, number, number, number];
 }
 
 const SPECS: PathSpec[] = [
   {
     path: 'vanguard',
-    names: ['Steady Grip', 'Keen Edge', 'Heavy Blows', 'Battle Rhythm', 'Iron Resolve', "Warlord's Cry", 'Forward March', 'Vanguard Sovereign'],
-    stats: ['tapDamage', 'critChance', 'critDamage', 'attackSpeed', 'allDamage', 'tapDamage', 'startStage', 'allDamage'],
-    values: [0.1, 0.004, 0.1, 0.03, 0.05, 0.25, 2, 0.4],
+    names: ['Steady Grip', 'Keen Edge', 'Heavy Blows', 'Battle Rhythm', 'Iron Resolve', "Warlord's Cry", 'Forward March', 'Vanguard Sovereign', 'Starforged Will'],
+    stats: ['tapDamage', 'critChance', 'critDamage', 'attackSpeed', 'allDamage', 'tapDamage', 'startStage', 'allDamage', 'tapDamage'],
+    values: [0.1, 0.004, 0.1, 0.03, 0.05, 0.25, 2, 0.4, 1.2],
   },
   {
     path: 'soulbinder',
-    names: ['Spirit Bond', 'Restless Dead', 'Soul Tithe', 'Spectral Ranks', 'Idle Ward', 'Choir of Shades', 'Veil Walker', 'Soulbinder Sovereign'],
-    stats: ['companionDamage', 'attackSpeed', 'goldGain', 'companionDamage', 'offlineHours', 'companionDamage', 'attackSpeed', 'companionDamage'],
-    values: [0.12, 0.03, 0.05, 0.15, 0.5, 0.3, 0.02, 0.6],
+    names: ['Spirit Bond', 'Restless Dead', 'Soul Tithe', 'Spectral Ranks', 'Idle Ward', 'Choir of Shades', 'Veil Walker', 'Soulbinder Sovereign', 'Astral Host'],
+    stats: ['companionDamage', 'attackSpeed', 'goldGain', 'companionDamage', 'offlineHours', 'companionDamage', 'attackSpeed', 'companionDamage', 'companionDamage'],
+    values: [0.12, 0.03, 0.05, 0.15, 0.5, 0.3, 0.02, 0.6, 1.2],
   },
   {
     path: 'arcanist',
-    names: ['Mana Well', 'Arcane Focus', 'Quickening', 'Resonance', 'Spell Weaving', 'Ley Surge', 'Astral Pact', 'Archmage'],
-    stats: ['maxMana', 'abilityPower', 'manaRegen', 'abilityDuration', 'abilityPower', 'manaRegen', 'abilityPower', 'maxMana'],
-    values: [0.06, 0.05, 0.06, 0.05, 0.06, 0.12, 0.1, 0.4],
+    names: ['Mana Well', 'Arcane Focus', 'Quickening', 'Resonance', 'Spell Weaving', 'Ley Surge', 'Astral Pact', 'Archmage', 'Celestial Conduit'],
+    stats: ['maxMana', 'abilityPower', 'manaRegen', 'abilityDuration', 'abilityPower', 'manaRegen', 'abilityPower', 'maxMana', 'abilityPower'],
+    values: [0.06, 0.05, 0.06, 0.05, 0.06, 0.12, 0.1, 0.4, 0.25],
   },
   {
     path: 'beastwarden',
-    names: ['Kinship', 'Bond of Claw', 'Wild Pulse', 'Shared Hunt', 'Den Keeper', 'Pack Leader', 'Wyrd Sight', 'Beast Sovereign'],
-    stats: ['companionDamage', 'companionDamage', 'critChance', 'companionDamage', 'allDamage', 'companionDamage', 'allDamage', 'companionDamage'],
-    values: [0.1, 0.08, 0.003, 0.12, 0.05, 0.2, 0.08, 0.5],
+    names: ['Kinship', 'Bond of Claw', 'Wild Pulse', 'Shared Hunt', 'Den Keeper', 'Pack Leader', 'Wyrd Sight', 'Beast Sovereign', 'Primal Constellation'],
+    stats: ['companionDamage', 'companionDamage', 'critChance', 'companionDamage', 'allDamage', 'companionDamage', 'allDamage', 'companionDamage', 'allDamage'],
+    values: [0.1, 0.08, 0.003, 0.12, 0.05, 0.2, 0.08, 0.5, 0.35],
   },
   {
     path: 'nightblade',
-    names: ['Swift Steel', 'Shadow Strike', 'Lethal Mark', 'Phantom Edge', 'Blade Storm', "Night's Embrace", 'Void Dance', 'Nightblade Sovereign'],
-    stats: ['attackSpeed', 'critChance', 'critDamage', 'attackSpeed', 'companionDamage', 'critChance', 'critDamage', 'attackSpeed'],
-    values: [0.04, 0.005, 0.1, 0.05, 0.08, 0.008, 0.4, 0.25],
+    names: ['Swift Steel', 'Shadow Strike', 'Lethal Mark', 'Phantom Edge', 'Blade Storm', "Night's Embrace", 'Void Dance', 'Nightblade Sovereign', 'Eclipse Edge'],
+    stats: ['attackSpeed', 'critChance', 'critDamage', 'attackSpeed', 'companionDamage', 'critChance', 'critDamage', 'attackSpeed', 'critDamage'],
+    values: [0.04, 0.005, 0.1, 0.05, 0.08, 0.008, 0.4, 0.25, 1],
   },
   {
     path: 'artificer',
-    names: ['Clockwork Gears', 'Sparkwork', "Tinker's Luck", 'Auto-Forge', 'Gilded Gears', 'Engine Heart', 'Overclock', 'Artificer Sovereign'],
-    stats: ['companionDamage', 'goldGain', 'goldGain', 'companionDamage', 'goldGain', 'allDamage', 'attackSpeed', 'goldGain'],
-    values: [0.08, 0.08, 0.06, 0.1, 0.1, 0.1, 0.05, 0.3],
+    names: ['Clockwork Gears', 'Sparkwork', "Tinker's Luck", 'Auto-Forge', 'Gilded Gears', 'Engine Heart', 'Overclock', 'Artificer Sovereign', 'Star Engine'],
+    stats: ['companionDamage', 'goldGain', 'goldGain', 'companionDamage', 'goldGain', 'allDamage', 'attackSpeed', 'goldGain', 'goldGain'],
+    values: [0.08, 0.08, 0.06, 0.1, 0.1, 0.1, 0.05, 0.3, 1],
   },
 ];
 
@@ -86,7 +88,7 @@ const SPECS: PathSpec[] = [
  * middle branches, then two rebirth-gated advanced nodes. `requires` holds indices into this list.
  * Costs rise steeply with every level, and the late nodes cost far more, so a full tree takes many Rebirths.
  */
-const LAYOUT: Array<{ baseCost: number; costGrowth: number; maxLevel: number; requires: number[]; rebirths: number }> = [
+const LAYOUT: Array<{ baseCost: number; costGrowth: number; maxLevel: number; requires: number[]; rebirths: number; ascensions?: number }> = [
   { baseCost: 5, costGrowth: 1.32, maxLevel: 25, requires: [], rebirths: 1 },
   { baseCost: 6, costGrowth: 1.32, maxLevel: 25, requires: [0], rebirths: 1 },
   { baseCost: 6, costGrowth: 1.32, maxLevel: 25, requires: [0], rebirths: 1 },
@@ -95,6 +97,8 @@ const LAYOUT: Array<{ baseCost: number; costGrowth: number; maxLevel: number; re
   { baseCost: 55, costGrowth: 1.4, maxLevel: 15, requires: [3, 4], rebirths: 4 },
   { baseCost: 160, costGrowth: 1.48, maxLevel: 12, requires: [5], rebirths: 7 },
   { baseCost: 420, costGrowth: 1.58, maxLevel: 8, requires: [6], rebirths: 12 },
+  // The Ascendant node: opens after the first Ascension, from the keystone, so it is reachable early in every climb.
+  { baseCost: 120, costGrowth: 1.45, maxLevel: 10, requires: [5], rebirths: 4, ascensions: 1 },
 ];
 
 /** Every node gives this much more per level than its listed value. */
@@ -112,6 +116,7 @@ export const PATH_NODES: PathNodeDef[] = SPECS.flatMap((spec) =>
     maxLevel: layout.maxLevel,
     requires: layout.requires.map((r) => `${spec.path}-${r}`),
     rebirths: layout.rebirths,
+    ascensions: layout.ascensions ?? 0,
     stat: spec.stats[i],
     perLevel: Math.round(spec.values[i] * NODE_POWER * 10000) / 10000,
   })),

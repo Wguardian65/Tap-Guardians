@@ -20,6 +20,8 @@ export const STAT_GLYPH: Record<StatKey, string> = {
   abilityDuration: svg(line('M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9', 2)),
   offlineHours: svg(fill('M14.5 3.2A8.5 8.5 0 1 0 20.8 15 7 7 0 0 1 14.5 3.2Z')),
   startStage: svg(line('M6 21V4') + fill('M6 4h11l-2.5 4L17 12H6z')),
+  starPower: svg(fill('M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z')),
+  starWealth: svg(`<circle cx="10" cy="13" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/>` + fill('M18.5 2l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z')),
 };
 
 export const PATH_EMBLEM: Record<PathId, string> = {
@@ -30,3 +32,6 @@ export const PATH_EMBLEM: Record<PathId, string> = {
   nightblade: svg(fill('M15.5 2.5a9 9 0 1 0 6 13.6A7.5 7.5 0 0 1 15.5 2.5Z') + line('M7 17 17 7', 2.4)),
   artificer: svg(fill('M10.5 2h3l.5 2.6 1.8.8 2.2-1.5 2.1 2.1-1.5 2.2.8 1.8 2.6.5v3l-2.6.5-.8 1.8 1.5 2.2-2.1 2.1-2.2-1.5-1.8.8-.5 2.6h-3l-.5-2.6-1.8-.8-2.2 1.5-2.1-2.1 1.5-2.2-.8-1.8L2 13.5v-3l2.6-.5.8-1.8-1.5-2.2 2.1-2.1 2.2 1.5 1.8-.8z') + `<circle cx="12" cy="12" r="3.2" fill="#160d24"/>`),
 };
+
+/** The Constellation glyph on the Ascension card: a four-point star with a small companion star. */
+export const STAR_SVG = svg(fill('M10 2l1.9 6.1L18 10l-6.1 1.9L10 18l-1.9-6.1L2 10l6.1-1.9z') + fill('M18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z'));
