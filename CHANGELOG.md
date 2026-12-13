@@ -2,6 +2,26 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Guardian-first players no longer stall
+
+- **Why they stalled:** each Guardian level adds a little less damage than monster health grows per stage, while
+  companions keep pace with it. A player who spent all their gold on the Guardian hit a hard wall around stage 135.
+  In the balance sims, the Guardian-first "tapper" sat there for about 55 minutes and never reached a second Rebirth.
+- **The fix is a hint, not a stat change.**
+  - After a failed boss, if a companion recruit or level gives at least 3× more damage per gold than the next Guardian
+    level (with the Guardian tapping 6 times a second), the game says "Your companions are falling behind" and offers
+    a **Level companions** button that opens the Companions tab.
+  - The Companions tab also shows its ready dot while that is true.
+  - The hint shows at most once every 4 minutes.
+  - Code: `GameSimulation.companionsFallingBehind`, with the tunables `companions.behindValueRatio` and
+    `companions.behindTapsPerSecond` in `balance.ts`.
+- **Balance sims, 6 seeds per profile, 300 active minutes:**
+  - The Guardian-first tapper that follows the hint goes from stage **138 (1 Rebirth)** to **687 (6 Rebirths)**.
+    Tapping still makes up 40–70% of its damage.
+  - Every other profile's results are identical to before.
+  - `scripts/balance/sim100.ts`: the Guardian-first bot follows the hint once it has seen it (`ignoreHints` turns
+    this off).
+
 ## Unreleased — Skill card only when needed
 
 - The Level-up card on the Skills screen no longer stays on screen while you scroll. It now opens when you tap a

@@ -113,6 +113,7 @@ export class GameUI implements UiBridge {
   private rebirthNudgeAt = 0;
   /** When the last chest reminder was shown (ms), to keep them occasional. */
   private chestNudgeAt = 0;
+  private companionNudgeAt = 0;
   private readonly cloudPanel: CloudPanel | null;
   /** Boss uid the missed-parry hint was last shown for. */
   private lastTellToast = -1;
@@ -995,6 +996,25 @@ export class GameUI implements UiBridge {
    * Gear is a big part of a Guardian's power, and players who never open chests stall near stage 100. When a boss
    * beats the player while chests are waiting, or keys pile up, offer a one-tap way to the Chests tab.
    */
+  /** After a failed boss: if the companions lag far behind the Guardian's tapping, say so and offer to open them. */
+  private maybeNudgeCompanions(): boolean {
+    const sim = this.controller.sim;
+    if (sim.state.tower || !sim.companionsFallingBehind) return false;
+    const now = Date.now();
+    if (now - this.companionNudgeAt < 240_000) return false;
+    this.companionNudgeAt = now;
+    this.toast('Your companions are falling behind. Level them up: the Guardian alone cannot keep pace with boss health.', 'warn', 7000, {
+      label: 'Level companions',
+      testid: 'companion-nudge',
+      run: () => {
+        this.activeTab = 'companions';
+        this.renderTab();
+        this.setExpanded(true);
+      },
+    });
+    return true;
+  }
+
   private maybeNudgeChests(reason: 'boss' | 'keys'): void {
     const s = this.controller.sim.state;
     if (s.tower) return;
@@ -1256,7 +1276,9 @@ export class GameUI implements UiBridge {
       if (tier >= 1) this.toast(`${CHEST_TIERS[tier].keyName} found. Open chests in the Gear tab.`, 'good');
       this.maybeNudgeChests('keys');
     });
-    ev.on('bossFailed', () => this.maybeNudgeChests('boss'));
+    ev.on('bossFailed', () => {
+      if (!this.maybeNudgeCompanions()) this.maybeNudgeChests('boss');
+    });
     ev.on('monsterSpawned', ({ monster }) => {
       const def = monster.special ? getSpecialDef(monster.special) : null;
       if (def) this.banner(def.name, 'A special monster appears. Defeat it before it flees.', 'special');
@@ -1640,7 +1662,7 @@ export class GameUI implements UiBridge {
       const btn = nav(id);
       if (btn) setClass(btn, 'nav-btn--ready', on && this.activeTab !== id);
     };
-    set('companions', recruit);
+    set('companions', recruit || (s.bossFailed && c.sim.companionsFallingBehind));
     set('guardian', learn);
     set('equipment', chest);
 

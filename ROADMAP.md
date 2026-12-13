@@ -10,8 +10,9 @@ playtesting on real phones is still the final check.
 the leaderboard, guilds, gift codes, reports and analytics, and the Rift boards. Its database is set up by the SQL
 files in `supabase/migrations/` (0001 to 0006), each run once in the Supabase SQL Editor.
 
-**Open items:** real-money purchases (not approved), a way to earn Vault Sigils, a second seasonal event with
-its own monsters and gear, painted art where procedural fallbacks remain.
+**Open items:** real-money purchases (not approved yet; Vault Sigils will be sold only for real money, with no way
+to earn them in play), a second seasonal event with its own monsters and gear, painted art where procedural
+fallbacks remain.
 
 ## Phase 1 — Playable Core (done)
 
