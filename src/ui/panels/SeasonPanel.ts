@@ -5,8 +5,9 @@ import { activeSeasonEvent, seasonEnd, type SeasonReward } from '../../content/s
 import { getTitleDef } from '../../content/titles';
 import { formatDuration, formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
+import { loadPaintedFxDom, paintedCosmeticPreviewUrl, paintedTrailPreviewUrl } from '../../rendering/art/paintedFx';
 import { h, icon, setClass, setText, type El } from '../dom';
-import { fillArtSlot } from '../paintedArt';
+import { fillArtSlot, onPaintedArtReady, paintedUrl } from '../paintedArt';
 
 const DAY_MS = 86_400_000;
 
@@ -41,6 +42,7 @@ interface MilestoneRefs {
 export class SeasonPanel {
   readonly el: El;
   private readonly controller: GameController;
+  private readonly hero: El;
   private readonly title: El;
   private readonly when: El;
   private readonly lore: El;
@@ -87,13 +89,22 @@ export class SeasonPanel {
     this.monsters = h('div', { class: 'ev-monsters' });
     this.stats = h('p', { class: 'ev-stats' });
 
+    this.hero = h('section', { class: 'ev-hero' }, [
+      h('div', { class: 'ev-snow', 'aria-hidden': 'true' }),
+      h('div', { class: 'ev-head' }, [this.title, this.when]),
+      this.lore,
+      h('div', { class: 'ev-currency' }, [flake, h('div', {}, [this.total, this.nextText]), this.nextBar]),
+    ]);
+    this.syncBanner();
+    onPaintedArtReady(() => this.syncBanner());
+    void loadPaintedFxDom().then(() => {
+      // Rebuild track once FX manifests land so trail/aura previews appear.
+      this.builtFor = '';
+      this.build();
+    });
+
     this.el = h('div', { class: 'ev-panel', 'data-testid': 'season-panel' }, [
-      h('section', { class: 'ev-hero' }, [
-        h('div', { class: 'ev-snow', 'aria-hidden': 'true' }),
-        h('div', { class: 'ev-head' }, [this.title, this.when]),
-        this.lore,
-        h('div', { class: 'ev-currency' }, [flake, h('div', {}, [this.total, this.nextText]), this.nextBar]),
-      ]),
+      this.hero,
       h('section', { class: 'ev-present' }, [gift, h('div', { class: 'ev-present-body' }, [h('h4', {}, ['Daily present']), this.presentText]), this.presentBtn]),
       h('h4', { class: 'ev-section' }, ['Reward track']),
       this.track,
@@ -128,6 +139,50 @@ export class SeasonPanel {
     return sim.seasonPresentReady || sim.seasonBonusReady > 0 || season.event.milestones.some((_, i) => sim.seasonMilestoneReady(i));
   }
 
+  private syncBanner(): void {
+    const url = paintedUrl('season', 'banner');
+    if (url) {
+      this.hero.style.setProperty('--ev-banner', `url("${url}")`);
+      this.hero.classList.add('ev-hero--painted');
+    } else {
+      this.hero.style.removeProperty('--ev-banner');
+      this.hero.classList.remove('ev-hero--painted');
+    }
+  }
+
+  private rewardArt(reward: SeasonReward): El | null {
+    if (reward.kind === 'trail') {
+      const url = paintedTrailPreviewUrl(reward.id);
+      if (!url) return null;
+      const swatch = h('span', { class: 'ev-ms-art', 'aria-hidden': 'true' });
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = '';
+      img.draggable = false;
+      swatch.append(img);
+      return swatch;
+    }
+    if (reward.kind === 'cosmetic') {
+      const def = getExclusiveCosmetic(reward.id);
+      if (!def) return null;
+      if (def.kind === 'profileBorder' && paintedUrl('cosmetics', def.id)) {
+        const swatch = h('span', { class: 'ev-ms-art', 'aria-hidden': 'true' });
+        fillArtSlot(swatch, 'cosmetics', def.id, '');
+        return swatch;
+      }
+      const fxUrl = paintedCosmeticPreviewUrl(reward.id);
+      if (!fxUrl) return null;
+      const swatch = h('span', { class: 'ev-ms-art', 'aria-hidden': 'true' });
+      const img = document.createElement('img');
+      img.src = fxUrl;
+      img.alt = '';
+      img.draggable = false;
+      swatch.append(img);
+      return swatch;
+    }
+    return null;
+  }
+
   private build(): void {
     const season = activeSeasonEvent(Date.now());
     if (!season || this.builtFor === season.id) return;
@@ -140,9 +195,14 @@ export class SeasonPanel {
       claim.addEventListener('click', () => {
         if (this.controller.claimSeasonMilestone(i)) this.update();
       });
+      const art = m.rewards.map((r) => this.rewardArt(r)).find(Boolean) ?? null;
       const root = h('article', { class: 'ev-ms', 'data-testid': `season-milestone-${i}` }, [
-        h('span', { class: 'ev-ms-at' }, [formatNumber(m.at)]),
-        h('div', { class: 'ev-ms-body' }, [h('b', {}, [m.rewards.map(describeSeasonReward).join(' + ')]), status]),
+        art ?? h('span', { class: 'ev-ms-at' }, [formatNumber(m.at)]),
+        h('div', { class: 'ev-ms-body' }, [
+          art ? h('span', { class: 'ev-ms-at ev-ms-at--inline' }, [formatNumber(m.at)]) : null,
+          h('b', {}, [m.rewards.map(describeSeasonReward).join(' + ')]),
+          status,
+        ].filter(Boolean) as El[]),
         claim,
       ]);
       return { root, status, claim };
