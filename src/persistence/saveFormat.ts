@@ -42,9 +42,10 @@ import {
   type TowerResult,
   type ArcadeState,
   type SeasonEventProgress,
+  type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 28;
+export const SAVE_VERSION = 29;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -81,6 +82,7 @@ export interface SaveDataV8 extends SaveRunFields {
   autoSalvage: AutoSalvage;
   riftProfile: RiftProfile;
   seasonEvent?: SeasonEventProgress | null;
+  raidProgress?: RaidProgress;
   /** Only in the Rift's own save: the run in progress. */
   rift?: RiftRunState | null;
   fragments: string;
@@ -182,6 +184,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     autoSalvage: { ...state.autoSalvage },
     riftProfile: structuredClone(state.riftProfile),
     seasonEvent: state.seasonEvent ? structuredClone(state.seasonEvent) : null,
+    raidProgress: structuredClone(state.raidProgress),
     ...(state.rift ? { rift: structuredClone(state.rift) } : {}),
     fragments: serializeDecimal(state.fragments),
     towers: {
@@ -572,6 +575,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   26: (data) => ({ ...data, riftProfile: { ...emptyRiftProfile(), ...(isObj(data.riftProfile) ? data.riftProfile : {}) } }),
   /** v28: seasonal events with their own currency and reward track. */
   27: (data) => ({ ...data, seasonEvent: null }),
+  /** v29: Guild Raids (Raid Medals and shop purchases). */
+  28: (data) => ({ ...data, raidProgress: { medals: 0, bought: [], paidTiers: {}, attempts: 0, bestPoints: 0 } }),
 };
 
 /**
@@ -708,6 +713,19 @@ const numMap = (v: unknown, max: number): Record<string, number> => {
 };
 
 /** The Rift record. Lenient: a broken record resets rather than blocking the whole save. */
+function decodeRaidProgress(raw: unknown): RaidProgress {
+  const count = (v: unknown, max = 1_000_000_000) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
+  if (!isObj(raw)) return { medals: 0, bought: [], paidTiers: {}, attempts: 0, bestPoints: 0 };
+  const bought = Array.isArray(raw.bought) ? [...new Set(raw.bought.filter((x): x is string => typeof x === 'string' && x.length <= 40))] : [];
+  const paidTiers: Record<string, number> = {};
+  if (isObj(raw.paidTiers)) {
+    for (const [week, tiers] of Object.entries(raw.paidTiers).slice(-12)) {
+      if (/^\d{4}-W\d{2}$/.test(week)) paidTiers[week] = count(tiers, 1000);
+    }
+  }
+  return { medals: count(raw.medals), bought, paidTiers, attempts: count(raw.attempts), bestPoints: count(raw.bestPoints, 1_000_000) };
+}
+
 /** Season progress, validated; anything malformed starts the season fresh rather than failing the load. */
 function decodeSeasonEvent(raw: unknown): SeasonEventProgress | null {
   if (!isObj(raw) || typeof raw.id !== 'string' || raw.id.length > 64) return null;
@@ -1099,6 +1117,7 @@ export function decodeSave(
   decodeGear(data, state);
   state.riftProfile = decodeRiftProfile(data.riftProfile);
   state.seasonEvent = decodeSeasonEvent(data.seasonEvent);
+  state.raidProgress = decodeRaidProgress(data.raidProgress);
   state.rift = decodeRiftRun(data.rift);
   state.fragments = dec(data.fragments, 'fragments');
   state.rebirths = int(data.rebirths, 'rebirths', 0, 1_000_000);

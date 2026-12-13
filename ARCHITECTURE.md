@@ -199,6 +199,11 @@ phones.
   While a trial runs, `tickTrial` counts down in `tick`, `advanceStage` does not raise the main
   `highestStage`, `rebirthPreview` is blocked, `applyOffline` credits nothing, and Void multipliers
   apply in `spawnRegular` and `spawnBoss`.
+- **Guild Raids.** `src/content/raids.ts` defines the Raid Bosses (their fights reuse the Tower finale
+  `BossFightDef` mechanics), the weekly rotation and the Raid Shop. `GameSimulation.startRaid` runs a timed attempt
+  like a Tower climb (`state.raid`, never saved; `MonsterState.raid`). `endRaid` scores it with `raidPoints` and
+  emits `raidEnded`. `src/cloud/setup.ts` sends the score with `Community.finishRaidAttempt` and pays cleared tiers
+  with `payRaidTiers`. The server rules live in `supabase/migrations/0007_raids.sql`.
 - **Seasonal events.** A season with an `event` (`SeasonEvent` in `src/content/seasons.ts`) runs its own currency,
   monsters, boss, daily present and reward track inside `GameSimulation` (`seasonEvent`, `seasonProgress`,
   `openSeasonPresent`, `claimSeasonMilestone`, `claimSeasonBonus`; tunables in `BALANCE.season`). Progress lives

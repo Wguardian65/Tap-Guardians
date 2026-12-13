@@ -89,6 +89,8 @@ export interface MonsterState {
   fleeTimer: number;
   /** Set for Tower floors, which are not part of the main stage run. */
   tower?: { mode: TowerMode; floor: number; finale: boolean };
+  /** Set on a Raid Boss during a raid attempt. */
+  raid?: { bossId: string; tier: number };
   /** Drawn as an Ascendant: Realm Guardians and the Tower finales. */
   ascendant?: boolean;
   /** Set on a seasonal event monster or boss: it pays the season's currency when defeated. */
@@ -464,6 +466,40 @@ export interface ActiveTower {
 }
 
 /** Everything the simulation owns. Rendering and UI read from this, they never write to it. */
+/** A raid attempt in progress (not saved: a reload ends it unscored). */
+export interface RaidRun {
+  bossId: string;
+  tier: number;
+  /** Server id of the attempt, or null in Practice. */
+  attemptId: string | null;
+  /** Boss health of the player's best stage: 100 Raid Points of damage. */
+  refHp: Decimal;
+  damage: Decimal;
+  killed: boolean;
+}
+
+export interface RaidResult {
+  bossId: string;
+  tier: number;
+  attemptId: string | null;
+  points: number;
+  medals: number;
+  killed: boolean;
+  /** Seconds left on the clock when it ended. */
+  secondsLeft: number;
+}
+
+/** Raid progress kept in the save: medals, shop purchases and the last raid week seen. */
+export interface RaidProgress {
+  medals: number;
+  /** Shop items bought once (cosmetics, titles). */
+  bought: string[];
+  /** Raid tiers already paid, by ISO week. Only the latest weeks are kept. */
+  paidTiers: Record<string, number>;
+  attempts: number;
+  bestPoints: number;
+}
+
 export interface SeasonEventProgress {
   /** Season id this progress belongs to. */
   id: string;
@@ -509,6 +545,10 @@ export interface GameState {
   riftProfile: RiftProfile;
   /** Progress in the seasonal event (Snowflakes, claimed milestones, presents). Reset when a new season starts. */
   seasonEvent: SeasonEventProgress | null;
+  raidProgress: RaidProgress;
+  /** Raid attempt in progress (never saved). */
+  raid: RaidRun | null;
+  lastRaid: RaidResult | null;
   /** Saved gear sets (cleared by Rebirth, since the gear is). */
   loadouts: (GearLoadout | null)[];
   autoSalvage: AutoSalvage;
@@ -594,6 +634,9 @@ export function createInitialState(now = Date.now()): GameState {
     rift: null,
     riftProfile: emptyRiftProfile(),
     seasonEvent: null,
+    raidProgress: { medals: 0, bought: [], paidTiers: {}, attempts: 0, bestPoints: 0 },
+    raid: null,
+    lastRaid: null,
     autoSalvage: { enabled: false, maxRarity: 1 },
     guardianLevel: 1,
     companions: {},

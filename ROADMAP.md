@@ -112,7 +112,7 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Save format version 5               | Done             | Migration from version 4 adds trial state, trial records, the last trial result and cosmetics |
 | Balance                             | Tuned (sim playtest) | Tower stage curve hardened so stage-30 clears land near floor 30; cosmetic trail costs lowered; achievement/quest crystals bumped. Device playtesting still welcome |
 | Accounts and cloud saves (Supabase) | Done             | See "Cloud saves and sign-in" below |
-| Guilds                              | Done             | Weekly guild boss and the guild Rift race; Realm Raids as such were not built |
+| Guilds                              | Done             | Weekly **Guild Raids** (four rotating Raid Bosses, tiers, 3 attempts a day, Raid Medals and Raid Shop; migration 0007) and the guild Rift race |
 | Real-money purchases                | Not built        | Disabled until explicitly approved |
 
 ## After Phase 6 — owner requests
@@ -131,6 +131,6 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Daily reward and streak | Done     | 7-day streak, one claim per UTC day; see CHANGELOG 0.61.0 |
 | Leaderboard             | Done     | Best stage and Rebirths, public names, needs sign-in to join |
 | Leaderboard hardening   | Done     | `supabase/migrations/0006_hardening.sql`: the board can't be ahead of the player's cloud save, growth is limited to what play allows, Rift scores need a believable run time, rate limits. Still client-reported, so not fully cheat-proof |
-| Guilds and weekly guild boss | Done | Up to 20 members, open or invite code; see CHANGELOG 0.62.0 |
+| Guilds and Guild Raids | Done | Up to 20 members, open or invite code. Guild Raids replaced the passive weekly guild boss (see CHANGELOG) |
 | Mythic Tower and weekly race | Done | Opens at Hard floor 50; race prizes paid the following week |
 | Bug reports and play analytics | Done | Read them in Supabase's Table Editor (`reports`, `events`) |

@@ -6,6 +6,27 @@ const regular = (d: Def): MonsterDef => ({ ...d, isBoss: false, scale: d.scale ?
 const boss = (d: Def): MonsterDef => ({ ...d, isBoss: true, scale: d.scale ?? 1.22 });
 
 export const MONSTERS: MonsterDef[] = [
+  // Guild Raid bosses (src/content/raids.ts); fought only in raid attempts
+  boss({
+    id: 'raid-gorrak', name: 'Gorrak', realmId: 'raid:guild', archetype: 'golem',
+    palette: { primary: '#6b5a4a', secondary: '#a89a86', dark: '#2a221c', accent: '#7fd6ff', eye: '#ffb347' },
+    features: ['crystals', 'horns'], scale: 1.45, lore: 'A living mountain that eats the road that leads to it.',
+  }),
+  boss({
+    id: 'raid-sylvanyx', name: 'Sylvanyx', realmId: 'raid:guild', archetype: 'treant',
+    palette: { primary: '#2f5a32', secondary: '#9bd17a', dark: '#14261a', accent: '#d94f8a', eye: '#f7ff9e' },
+    features: ['thorns', 'crown', 'moss'], scale: 1.45, lore: 'The forest crowned her when the last druid died.',
+  }),
+  boss({
+    id: 'raid-vyrmathra', name: 'Vyrmathra', realmId: 'raid:guild', archetype: 'serpent',
+    palette: { primary: '#2c3f73', secondary: '#9fc4ff', dark: '#111a33', accent: '#f6f17a', eye: '#ffffff' },
+    features: ['wings', 'horns'], scale: 1.45, lore: 'She sleeps inside thunderheads and wakes to the smell of magic.',
+  }),
+  boss({
+    id: 'raid-hollow-king', name: 'The Hollow King', realmId: 'raid:guild', archetype: 'wraith',
+    palette: { primary: '#2a2438', secondary: '#8a7fa8', dark: '#0d0a14', accent: '#f2c14e', eye: '#7cf2ff' },
+    features: ['crown', 'cape'], scale: 1.45, lore: 'The century ended; the crown did not let him go.',
+  }),
   // Frostfall Christmas (seasonal; they replace some ordinary monsters in every realm while the season runs)
   regular({
     id: 'gingerbread-brute', name: 'Gingerbread Brute', realmId: 'season:frostfall-christmas', archetype: 'golem',

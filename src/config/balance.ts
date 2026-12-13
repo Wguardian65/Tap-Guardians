@@ -135,6 +135,27 @@ export interface BalanceConfig {
     guardianMinTier: number;
     crystalMimicMinTier: number;
   };
+  /**
+   * Guild Raids (src/content/raids.ts). An attempt is a timed fight against the Raid Boss. 100 Raid Points is the
+   * damage the player's own companions and steady tapping deal over one attempt (GameSimulation.raidPointUnit), so
+   * every member's attempts count about the same; a raid boss that falls inside the attempt adds a bonus per
+   * second left. The server keeps its own copies of
+   * attemptsPerDay, maxPoints and the tier health, so changing them here also needs a migration.
+   */
+  raid: {
+    attemptSeconds: number;
+    attemptsPerDay: number;
+    /** The raid boss in an attempt has this many times 100 Raid Points of health (it can fall to a perfect attempt). */
+    hpMultiplier: number;
+    killBonusPerSecond: number;
+    maxPoints: number;
+    /** Raid Medals per attempt: one per this many points, up to medalsMaxPerAttempt. */
+    pointsPerMedal: number;
+    medalsMaxPerAttempt: number;
+    /** Per raid tier cleared (times the tier number): Realm Crystals and Raid Medals for every member who attacked. */
+    tierCrystals: number;
+    tierMedals: number;
+  };
   /** Seasonal events (src/content/seasons.ts): how often their monsters and boss appear and what they pay. */
   season: {
     /**
@@ -397,6 +418,17 @@ export const BALANCE: BalanceConfig = {
     milestoneMinTier: 1,
     guardianMinTier: 2,
     crystalMimicMinTier: 1,
+  },
+  raid: {
+    attemptSeconds: 30,
+    attemptsPerDay: 3,
+    hpMultiplier: 5,
+    killBonusPerSecond: 10,
+    maxPoints: 1200,
+    pointsPerMedal: 15,
+    medalsMaxPerAttempt: 30,
+    tierCrystals: 8,
+    tierMedals: 25,
   },
   season: {
     monsterCooldownSeconds: 110,
