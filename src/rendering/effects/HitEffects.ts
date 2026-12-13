@@ -79,7 +79,14 @@ export class HitEffects {
     return pool.find((p) => !p.active) ?? pool.reduce((a, b) => (a.life / a.maxLife > b.life / b.maxLife ? a : b));
   }
 
-  slash(x: number, y: number, angleDeg: number, crit: boolean, tint: number): void {
+  /**
+   * @param textureKey Optional painted slash (trail / weapon skin). When present and loaded, the
+   * sprite uses that texture without a tint so the painted colour shows. Otherwise FX.slash is tinted.
+   */
+  slash(x: number, y: number, angleDeg: number, crit: boolean, tint: number, textureKey?: string): void {
+    const painted = textureKey && this.scene.textures.exists(textureKey) ? textureKey : null;
+    const key = painted ?? FX.slash;
+    const color = painted ? 0xffffff : crit ? 0xffd27a : tint;
     const s = this.take(this.slashes);
     s.active = true;
     s.life = 0;
@@ -87,7 +94,14 @@ export class HitEffects {
     s.startScale = crit ? 0.75 : 0.5;
     s.endScale = crit ? 1.15 : 0.8;
     s.startAlpha = 1;
-    s.img.setPosition(x, y).setAngle(angleDeg).setTint(crit ? 0xffd27a : tint).setVisible(true).setAlpha(1).setScale(s.startScale, s.startScale * 0.8);
+    s.img
+      .setTexture(key)
+      .setPosition(x, y)
+      .setAngle(angleDeg)
+      .setTint(color)
+      .setVisible(true)
+      .setAlpha(1)
+      .setScale(s.startScale, s.startScale * 0.8);
     if (crit && !this.reducedEffects) {
       const s2 = this.take(this.slashes);
       s2.active = true;
@@ -96,7 +110,14 @@ export class HitEffects {
       s2.startScale = 0.6;
       s2.endScale = 1;
       s2.startAlpha = 0.9;
-      s2.img.setPosition(x, y).setAngle(angleDeg + 70 + Math.random() * 30).setTint(0xffffff).setVisible(true).setAlpha(0.9).setScale(0.6);
+      s2.img
+        .setTexture(key)
+        .setPosition(x, y)
+        .setAngle(angleDeg + 70 + Math.random() * 30)
+        .setTint(painted ? 0xffffff : 0xffffff)
+        .setVisible(true)
+        .setAlpha(0.9)
+        .setScale(0.6);
     }
   }
 

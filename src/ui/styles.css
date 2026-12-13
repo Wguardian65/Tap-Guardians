@@ -813,6 +813,24 @@ input:focus-visible {
     conic-gradient(from var(--eternity-angle), #b07cff, #5ad8ff, #ffd76a, #ff7ad9, #b07cff) border-box;
   box-shadow: 0 0 14px rgba(176, 124, 255, 0.55);
   animation: eternity-border-spin 4s linear infinite;
+  position: relative;
+}
+.portrait-frame--eternity.is-painted-border {
+  animation: none;
+  border-color: transparent;
+  background: linear-gradient(#1b1228, #1b1228);
+  box-shadow: 0 0 14px rgba(176, 124, 255, 0.45);
+}
+.portrait-eternity-art {
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  left: -10%;
+  top: -10%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
 }
 
 @keyframes eternity-border-spin {

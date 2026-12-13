@@ -15,7 +15,11 @@ export type ArtGroup =
   | 'tower'
   | 'journal/achievements'
   | 'journal/titles'
-  | 'ranks';
+  | 'ranks'
+  | 'hud'
+  | 'arcade'
+  | 'shop'
+  | 'cosmetics';
 
 const GROUPS: ArtGroup[] = [
   'skills/paths',
@@ -29,6 +33,10 @@ const GROUPS: ArtGroup[] = [
   'journal/achievements',
   'journal/titles',
   'ranks',
+  'hud',
+  'arcade',
+  'shop',
+  'cosmetics',
 ];
 
 const painted = new Map<ArtGroup, Set<string>>();

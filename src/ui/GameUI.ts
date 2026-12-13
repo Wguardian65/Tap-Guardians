@@ -53,7 +53,7 @@ import { bestUpgrades, itemName } from '../systems/equipment';
 import { skillPointsForRebirth } from '../systems/progression';
 import { gearThumb } from './gearThumb';
 import { chestArt } from './chestArt';
-import { loadPaintedArt } from './paintedArt';
+import { loadPaintedArt, onPaintedArtReady, paintedUrl } from './paintedArt';
 import type { Item } from '../simulation/state';
 import { TOWER_FLOORS, TOWER_FINALES, getTowerModeDef } from '../content/tower';
 import { getTitleDef } from '../content/titles';
@@ -170,6 +170,16 @@ export class GameUI implements UiBridge {
     this.shell = shell;
     this.controller = controller;
     void loadPaintedArt();
+    onPaintedArtReady(() => {
+      // Swap late-loaded HUD / portrait art without rebuilding the tree.
+      const s = this.controller.sim.state;
+      const eternity = s.cosmetics.profileBorder === 'eternity-border';
+      const borderUrl = eternity ? paintedUrl('cosmetics', 'eternity-border') : null;
+      if (this.refs.changeHero) {
+        setClass(this.refs.changeHero, 'portrait-frame--eternity', eternity);
+        setClass(this.refs.changeHero, 'is-painted-border', !!borderUrl);
+      }
+    });
     this.cloudPanel = controller.cloud ? new CloudPanel(controller.cloud, (message, tone) => this.toast(message, tone)) : null;
     this.giftCodePanel = controller.giftCodes ? new GiftCodePanel(controller, (message, tone) => this.toast(message, tone)) : null;
     this.companionsPanel = new CompanionsPanel(controller);
@@ -1841,7 +1851,23 @@ export class GameUI implements UiBridge {
         else this.portraitKey = '';
       }
     }
-    setClass(r.changeHero, 'portrait-frame--eternity', s.cosmetics.profileBorder === 'eternity-border');
+    const eternity = s.cosmetics.profileBorder === 'eternity-border';
+    setClass(r.changeHero, 'portrait-frame--eternity', eternity);
+    const borderUrl = eternity ? paintedUrl('cosmetics', 'eternity-border') : null;
+    setClass(r.changeHero, 'is-painted-border', !!borderUrl);
+    let borderArt = r.changeHero.querySelector<HTMLImageElement>('.portrait-eternity-art');
+    if (borderUrl) {
+      if (!borderArt) {
+        borderArt = document.createElement('img');
+        borderArt.className = 'portrait-eternity-art';
+        borderArt.alt = '';
+        borderArt.draggable = false;
+        r.changeHero.append(borderArt);
+      }
+      if (borderArt.getAttribute('src') !== borderUrl) borderArt.src = borderUrl;
+    } else {
+      borderArt?.remove();
+    }
     setText(r.gLevel, `Lv ${s.guardianLevel}`);
     setText(r.gDamage, `${this.fmt(stats.tapDamage)} damage per tap`);
     setText(r.gMilestone, `Lv ${stats.nextMilestone}: damage x${BALANCE.guardian.milestoneMultiplier}`);

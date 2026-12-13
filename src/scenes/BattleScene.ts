@@ -115,6 +115,9 @@ export class BattleScene extends Phaser.Scene {
   private pointerWatchdog!: PointerWatchdog;
   private crystalGfx: Phaser.GameObjects.Graphics | null = null;
   private auraGfx: Phaser.GameObjects.Graphics | null = null;
+  private auraSprite: Phaser.GameObjects.Image | null = null;
+  private barrierSprite: Phaser.GameObjects.Image | null = null;
+  private shieldFlash: Phaser.GameObjects.Image | null = null;
   private bossGlow: Phaser.GameObjects.Image | null = null;
   private unstableIn = 2;
   /** Boss tell: warning ring while the boss winds up, cool ring while it is staggered. */
@@ -348,6 +351,20 @@ export class BattleScene extends Phaser.Scene {
     const own = (getCharacter(this.controller.character) ?? getCharacter(DEFAULT_CHARACTER)!).accent;
     if (cosmetics.equippedTrail) return getSlashTrail(cosmetics.equippedTrail)?.color ?? own;
     return own;
+  }
+
+  /** Painted trail / weapon-skin texture when present; otherwise undefined so HitEffects tints FX.slash. */
+  private slashTextureKey(): string | undefined {
+    const cosmetics = this.controller.sim.state.cosmetics;
+    if (cosmetics.weaponSkin) {
+      const key = `fx-cos-${cosmetics.weaponSkin}`;
+      if (this.textures.exists(key)) return key;
+    }
+    if (cosmetics.equippedTrail) {
+      const key = `fx-trail-${cosmetics.equippedTrail}`;
+      if (this.textures.exists(key)) return key;
+    }
+    return undefined;
   }
 
   private onRebirthed(stage: number): void {
@@ -1031,7 +1048,7 @@ export class BattleScene extends Phaser.Scene {
     if (!ally) {
       const angle = -35 + Math.random() * 70 + (Math.random() < 0.5 ? 0 : 180);
       const slash = this.slashColor();
-      this.fx.slash(p.x, p.y, angle, crit, slash);
+      this.fx.slash(p.x, p.y, angle, crit, slash, this.slashTextureKey());
       this.fx.impact(p.x, p.y, crit, tint);
       this.fx.weaponBurst(p.x, p.y, slash, weaponTier(this.controller.sim.state.guardianLevel));
     }
@@ -1127,7 +1144,20 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     const c = actor.center();
-    this.fx.ring(c.x, c.y, 0x9fe9ff, 0.25, 1.6, 0.35);
+    if (this.textures.exists('fx-barrier-shield')) {
+      const flash = (this.shieldFlash ??= this.add
+        .image(0, 0, 'fx-barrier-shield')
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setDepth(DEPTH.monster + 2)
+        .setVisible(false));
+      const r = actor.blueprint.radius;
+      const scale = (Math.max(r.x, r.y) * actor.scale * 2.4) / 256;
+      flash.setTexture('fx-barrier-shield').setPosition(c.x, c.y).setScale(scale).setAlpha(0.95).setVisible(true);
+      this.tweens.killTweensOf(flash);
+      this.tweens.add({ targets: flash, alpha: 0, scale: scale * 1.25, duration: 320, ease: 'Quad.easeOut', onComplete: () => flash.setVisible(false) });
+    } else {
+      this.fx.ring(c.x, c.y, 0x9fe9ff, 0.25, 1.6, 0.35);
+    }
   }
 
   private onBarrierBroken(monster: MonsterState, kind: BarrierKind): void {
@@ -1245,6 +1275,7 @@ export class BattleScene extends Phaser.Scene {
     if (!fight || !actor || m?.phase !== 'alive') {
       this.crystalGfx?.clear();
       this.bossGlow?.setVisible(false);
+      this.barrierSprite?.setVisible(false);
       return;
     }
     const c = actor.center();
@@ -1261,6 +1292,7 @@ export class BattleScene extends Phaser.Scene {
     g.clear();
     const barrier = fight.barrier;
     if (barrier) this.drawBarrier(g, barrier.kind, barrier.count, c.x, c.y, t);
+    else this.barrierSprite?.setVisible(false);
 
     if (fight.phase >= 2) {
       this.unstableIn -= dt;
@@ -1273,6 +1305,28 @@ export class BattleScene extends Phaser.Scene {
 
   private drawBarrier(g: Phaser.GameObjects.Graphics, kind: BarrierKind, count: number, x0: number, y0: number, t: number): void {
     const color = BARRIER_COLOR[kind];
+    const tex = `fx-barrier-${kind}`;
+    if (this.textures.exists(tex)) {
+      const sprite = (this.barrierSprite ??= this.add
+        .image(0, 0, tex)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setDepth(DEPTH.monster + 1)
+        .setVisible(false));
+      const pulse = 0.92 + 0.06 * Math.sin(t * 2.2);
+      sprite.setTexture(tex).setPosition(x0, y0 - 20).setScale(1.05 * pulse).setAlpha(0.9).setVisible(true).setAngle(t * 8);
+      // Remaining charges stay readable as small pips under the painted shell.
+      for (let i = 0; i < count; i++) {
+        const angle = t * 0.9 + (i * Math.PI * 2) / Math.max(1, count);
+        const x = x0 + Math.cos(angle) * 92;
+        const y = y0 - 20 + Math.sin(angle) * 28;
+        g.fillStyle(color, 0.95);
+        g.fillCircle(x, y, 5);
+        g.lineStyle(2, 0xffffff, 0.85);
+        g.strokeCircle(x, y, 5);
+      }
+      return;
+    }
+    this.barrierSprite?.setVisible(false);
     for (let i = 0; i < count; i++) {
       const angle = t * 0.9 + (i * Math.PI * 2) / count;
       const x = x0 + Math.cos(angle) * 105;
@@ -1313,13 +1367,33 @@ export class BattleScene extends Phaser.Scene {
     const def = id ? getExclusiveCosmetic(id) : undefined;
     if (!def) {
       this.auraGfx?.clear();
+      this.auraSprite?.setVisible(false);
       return;
     }
-    const g = (this.auraGfx ??= this.add.graphics().setDepth(DEPTH.guardian - 1));
     const t = this.tapClock;
     const cx = this.guardian.x;
     const cy = this.guardian.y - this.heroHeight() * 0.5;
     const r = this.heroHeight() * 0.42;
+    const tex = `fx-cos-${def.id}`;
+    if (this.textures.exists(tex)) {
+      this.auraGfx?.clear();
+      const sprite = (this.auraSprite ??= this.add
+        .image(0, 0, tex)
+        .setBlendMode(Phaser.BlendModes.ADD)
+        .setDepth(DEPTH.guardian - 1)
+        .setVisible(false));
+      const pulse = 0.92 + 0.08 * Math.sin(t * 2);
+      sprite
+        .setTexture(tex)
+        .setPosition(cx, cy)
+        .setDisplaySize(r * 2.4 * pulse, r * 1.55 * pulse)
+        .setAlpha(0.75 + 0.15 * Math.sin(t * 2))
+        .setAngle(t * 12)
+        .setVisible(true);
+      return;
+    }
+    this.auraSprite?.setVisible(false);
+    const g = (this.auraGfx ??= this.add.graphics().setDepth(DEPTH.guardian - 1));
     g.clear();
     g.lineStyle(3, def.color, 0.55 + 0.2 * Math.sin(t * 2));
     g.strokeEllipse(cx, cy, r * 2, r * 1.2);

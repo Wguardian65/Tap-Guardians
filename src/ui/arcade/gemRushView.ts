@@ -1,5 +1,6 @@
 import { ORB_RUSH, OrbRush, type Orb, type OrbKind } from '../../arcade/games';
 import { h, setClass, setText, type El } from '../dom';
+import { fillArtSlot, loadPaintedArt, onPaintedArtReady } from '../paintedArt';
 import type { GameView, ViewContext } from './types';
 
 const GLYPHS: Record<OrbKind, string> = {
@@ -13,8 +14,10 @@ const LABELS: Record<OrbKind, string> = { gem: 'Gem', gold: 'Golden gem', bomb: 
 
 /** Gem Rush: pop gems before they fade, chain a combo, grab clocks, avoid bombs. */
 export function buildGemRush(ctx: ViewContext): GameView {
+  void loadPaintedArt();
   const round = new OrbRush();
   const nodes = new Map<number, HTMLButtonElement>();
+  const glyphs = new Map<number, El>();
 
   const timeFill = h('span', { class: 'gr-time-fill' });
   const timeBar = h('div', { class: 'gr-time', 'data-testid': 'orb-timer' }, [timeFill]);
@@ -81,21 +84,32 @@ export function buildGemRush(ctx: ViewContext): GameView {
   const sync = (orb: Orb) => {
     let node = nodes.get(orb.id);
     if (!node) {
+      const glyph = h('span', { class: 'gr-glyph', html: GLYPHS[orb.kind] });
+      fillArtSlot(glyph, 'arcade', `orb-${orb.kind}`, GLYPHS[orb.kind]);
       node = h(
         'button',
         { class: `gr-orb gr-orb--${orb.kind}`, type: 'button', 'data-orb': String(orb.id), 'data-kind': orb.kind, 'aria-label': LABELS[orb.kind], style: `left:${orb.x * 100}%;top:${orb.y * 100}%` },
         [
           h('span', { class: 'gr-ring', html: '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" pathLength="100"/></svg>' }),
-          h('span', { class: 'gr-glyph', html: GLYPHS[orb.kind] }),
+          glyph,
         ],
       ) as HTMLButtonElement;
       nodes.set(orb.id, node);
+      glyphs.set(orb.id, glyph);
       field.append(node);
     }
+    const glyph = glyphs.get(orb.id);
+    if (glyph) fillArtSlot(glyph, 'arcade', `orb-${orb.kind}`, GLYPHS[orb.kind]);
     const life = Math.max(0, orb.life / orb.maxLife);
     node.style.setProperty('--life', life.toFixed(3));
     setClass(node, 'gr-orb--fading', life < 0.3);
   };
+  onPaintedArtReady(() => {
+    for (const orb of round.orbs) {
+      const glyph = glyphs.get(orb.id);
+      if (glyph) fillArtSlot(glyph, 'arcade', `orb-${orb.kind}`, GLYPHS[orb.kind]);
+    }
+  });
 
   return {
     round,

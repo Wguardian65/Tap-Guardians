@@ -6,12 +6,19 @@ import { activeSeason, nextSeason, SEASONS, type SeasonDef } from '../../content
 import { TOWER_FLOORS, getTowerModeDef } from '../../content/tower';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
+import {
+  loadPaintedFxDom,
+  paintedCosmeticPreviewUrl,
+  paintedTrailPreviewUrl,
+} from '../../rendering/art/paintedFx';
 import { h, icon, setClass, setText, type El } from '../dom';
+import { fillArtSlot, loadPaintedArt, onPaintedArtReady, paintedUrl } from '../paintedArt';
 
 const DAY_MS = 86_400_000;
 
 interface TrailRefs {
   root: El;
+  swatch: El;
   price: El;
   buy: HTMLButtonElement;
   equip: HTMLButtonElement;
@@ -19,12 +26,14 @@ interface TrailRefs {
 
 interface ExclusiveRefs {
   root: El;
+  swatch: El;
   status: El;
   action: HTMLButtonElement;
 }
 
 interface OfferRefs {
   root: El;
+  badge: El;
   price: El;
   buy: HTMLButtonElement;
 }
@@ -54,6 +63,9 @@ export class ShopPanel {
   constructor(controller: GameController, onEnterVault: () => void = () => {}) {
     this.controller = controller;
     this.onEnterVault = onEnterVault;
+    void loadPaintedArt();
+    void loadPaintedFxDom().then(() => this.update());
+    onPaintedArtReady(() => this.update());
     this.crystals = h('p', { class: 'collection-count', 'data-testid': 'crystal-balance' });
     this.season = h('div', { class: 'season-banner', 'data-testid': 'season-banner' });
     this.vaultCount = h('span', { class: 'trail-price', 'data-testid': 'vault-set-count' });
@@ -129,7 +141,7 @@ export class ShopPanel {
       ]),
       h('div', { class: 'trail-actions' }, [buy]),
     ]);
-    return { root, price, buy };
+    return { root, badge, price, buy };
   }
 
   private makeRow(def: SlashTrailDef): TrailRefs {
@@ -155,7 +167,7 @@ export class ShopPanel {
       ]),
       h('div', { class: 'trail-actions' }, [buy, equip]),
     ]);
-    return { root, price, buy, equip };
+    return { root, swatch, price, buy, equip };
   }
 
   private makeExclusiveRow(def: ExclusiveCosmeticDef): ExclusiveRefs {
@@ -177,7 +189,54 @@ export class ShopPanel {
       ]),
       h('div', { class: 'trail-actions' }, [action]),
     ]);
-    return { root, status, action };
+    return { root, swatch, status, action };
+  }
+
+  private fillTrailSwatch(swatch: El, trailId: string, color: number): void {
+    const url = paintedTrailPreviewUrl(trailId);
+    swatch.style.setProperty('--trail-color', hex(color));
+    if (url) {
+      swatch.classList.add('is-painted');
+      const existing = swatch.firstElementChild;
+      if (existing instanceof HTMLImageElement && existing.getAttribute('src') === url) return;
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = '';
+      img.draggable = false;
+      img.decoding = 'async';
+      swatch.replaceChildren(img);
+      return;
+    }
+    swatch.classList.remove('is-painted');
+    swatch.replaceChildren();
+  }
+
+  private fillExclusiveSwatch(swatch: El, def: ExclusiveCosmeticDef): void {
+    swatch.style.setProperty('--trail-color', hex(def.color));
+    if (def.kind === 'profileBorder' && paintedUrl('cosmetics', def.id)) {
+      fillArtSlot(swatch, 'cosmetics', def.id, '');
+      return;
+    }
+    const fxUrl = paintedCosmeticPreviewUrl(def.id);
+    if (fxUrl) {
+      swatch.classList.add('is-painted');
+      const existing = swatch.firstElementChild;
+      if (existing instanceof HTMLImageElement && existing.getAttribute('src') === fxUrl) return;
+      const img = document.createElement('img');
+      img.src = fxUrl;
+      img.alt = '';
+      img.draggable = false;
+      img.decoding = 'async';
+      swatch.replaceChildren(img);
+      return;
+    }
+    swatch.classList.remove('is-painted');
+    swatch.replaceChildren();
+  }
+
+  private fillOfferBadge(badge: El, offerId: string): void {
+    const crystalSvg = icon('crystal', 'icon').innerHTML;
+    fillArtSlot(badge, 'shop', offerId, crystalSvg);
   }
 
   /** A short line for the screen header: the Realm Crystals available to spend. */
@@ -201,6 +260,7 @@ export class ShopPanel {
     for (const def of CRYSTAL_OFFERS) {
       const refs = this.offerRows.get(def.id);
       if (!refs) continue;
+      this.fillOfferBadge(refs.badge, def.id);
       const lock = c.sim.crystalOfferLockReason(def.id);
       const detail =
         def.kind === 'keys' && def.keyTier !== undefined
@@ -221,6 +281,7 @@ export class ShopPanel {
     for (const def of SLASH_TRAILS) {
       const refs = this.rows.get(def.id);
       if (!refs) continue;
+      this.fillTrailSwatch(refs.swatch, def.id, def.color);
       const isOwned = owned.includes(def.id);
       const isEquipped = equippedTrail === def.id;
       const season = seasonFor(def.season);
@@ -242,6 +303,7 @@ export class ShopPanel {
     for (const def of EXCLUSIVE_COSMETICS) {
       const refs = this.exclusiveRows.get(def.id);
       if (!refs) continue;
+      this.fillExclusiveSwatch(refs.swatch, def);
       const earned = state.cosmetics.exclusive?.includes(def.id) ?? false;
       const worn = state.cosmetics[def.kind] === def.id;
       setText(refs.status, !earned ? `Locked · ${EXCLUSIVE_SOURCE}` : worn ? 'Worn' : 'Earned');

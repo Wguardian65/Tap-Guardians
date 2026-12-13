@@ -5,6 +5,7 @@ import { fxTextures } from '../rendering/art/fxTextures';
 import { guardianBlueprint } from '../rendering/art/guardianArt';
 import { ensureGearHdImages, preloadGearHd } from '../rendering/art/gearHd';
 import { ensureGuardianHdImage, preloadGuardianHd } from '../rendering/art/guardianHd';
+import { queuePaintedFx } from '../rendering/art/paintedFx';
 import { queueRealmBackdrop } from '../rendering/art/backgrounds';
 import { preloadCompanionSprites, registerLoadedCompanionSprites } from '../rendering/art/companions/sprites';
 import { preloadMonsterSprites, registerLoadedMonsterSprites } from '../rendering/art/monsters/sprites';
@@ -24,6 +25,8 @@ export class BootScene extends Phaser.Scene {
     preloadCompanionSprites(this);
     preloadGuardianHd(this);
     preloadGearHd(this);
+    // Optional painted FX / trails / cosmetics / barriers. Listed keys win over procedural bake.
+    queuePaintedFx(this);
     void ensureGuardianHdImage();
     void ensureGearHdImages();
     this.load.on('loaderror', (file: Phaser.Loader.File) => {
@@ -34,6 +37,7 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     registerLoadedMonsterSprites(this);
     registerLoadedCompanionSprites(this);
+    // ensureTexture skips keys that already exist — painted WebPs loaded above take priority.
     for (const t of fxTextures()) ensureTexture(this, t);
     // Painted gear is already loaded as images; only bake procedural leftovers (attack effects).
     for (const t of guardianBlueprint().textures) ensureTexture(this, t);

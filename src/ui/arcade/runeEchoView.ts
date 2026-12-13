@@ -1,5 +1,6 @@
 import { RUNE_ECHO, RuneEcho } from '../../arcade/games';
-import { h, setClass, setText, type El } from '../dom';
+import { h, icon, setClass, setText, type El } from '../dom';
+import { fillArtSlot, loadPaintedArt, onPaintedArtReady } from '../paintedArt';
 import type { GameView, ViewContext } from './types';
 
 const SHAPES = [
@@ -8,17 +9,19 @@ const SHAPES = [
   '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="6" width="20" height="20" rx="2"/></svg>',
   '<svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="16,3 29,16 16,29 3,16"/></svg>',
 ];
+const RUNE_IDS = ['ember', 'moss', 'tide', 'sun'] as const;
 const NAMES = ['Ember', 'Moss', 'Tide', 'Sun'];
 /** Keyboard order matches the board: top, right, bottom, left. */
 const KEYS: Record<string, number> = { arrowup: 0, arrowright: 1, arrowdown: 2, arrowleft: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
 
 /** Rune Echo: four glowing runes on a ring. Watch the pattern, repeat it, and keep your hearts. */
 export function buildRuneEcho(ctx: ViewContext): GameView {
+  void loadPaintedArt();
   const round = new RuneEcho();
   const hearts: El[] = [];
   const heartRow = h('div', { class: 'md-hearts', 'data-testid': 'rune-hearts' });
   for (let i = 0; i < RUNE_ECHO.lives; i++) {
-    const heart = h('span', { class: 'heart', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>' });
+    const heart = icon('heart', 'heart');
     hearts.push(heart);
     heartRow.append(heart);
   }
@@ -33,11 +36,15 @@ export function buildRuneEcho(ctx: ViewContext): GameView {
   for (let i = 0; i < RUNE_ECHO.runes; i++) {
     const b = h(
       'button',
-      { class: `rune rune--${i}`, type: 'button', 'data-rune': String(i), 'data-testid': `rune-${i}`, 'aria-label': `${NAMES[i]} rune`, html: SHAPES[i] },
+      { class: `rune rune--${i}`, type: 'button', 'data-rune': String(i), 'data-testid': `rune-${i}`, 'aria-label': `${NAMES[i]} rune` },
     ) as HTMLButtonElement;
+    fillArtSlot(b, 'arcade', `rune-${RUNE_IDS[i]}`, SHAPES[i]!);
     buttons.push(b);
     ring.append(b);
   }
+  onPaintedArtReady(() => {
+    buttons.forEach((b, i) => fillArtSlot(b, 'arcade', `rune-${RUNE_IDS[i]}`, SHAPES[i]!));
+  });
   const pips = h('div', { class: 'rune-pips', 'data-testid': 'rune-pips' });
   const board = h('div', { class: 'rune-board' }, [ring, pips]);
   ctx.stage.append(board);

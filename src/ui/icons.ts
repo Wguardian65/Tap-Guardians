@@ -64,6 +64,9 @@ export const ICONS = {
   skull: svg(
     '<path fill="currentColor" d="M12 2.5c4.7 0 8 3.2 8 7.6 0 2.6-1.3 4.5-3 5.6V19c0 .8-.7 1.5-1.5 1.5h-7C7.7 20.5 7 19.8 7 19v-3.3c-1.7-1.1-3-3-3-5.6 0-4.4 3.3-7.6 8-7.6Z"/><circle cx="8.8" cy="11" r="2.1" fill="#0d0912"/><circle cx="15.2" cy="11" r="2.1" fill="#0d0912"/><path fill="#0d0912" d="M11 14.5h2l-1 2z"/>',
   ),
+  heart: svg(
+    '<path fill="currentColor" d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/>',
+  ),
   chevronDown: svg('<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>'),
   chevronUp: svg('<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m6 15 6-6 6 6"/>'),
   close: svg('<path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/>'),
