@@ -50,6 +50,8 @@ export class PathsPanel {
   private readonly pathSections = new Map<PathId, El>();
   private selectedPath: PathId = PATHS[0].id;
   private selectedNode: string = `${PATHS[0].id}-0`;
+  /** The skill card only shows after a skill is tapped, and closes again with its close button or a tap elsewhere. */
+  private detailOpen = false;
   private showBonuses = false;
 
   // Rebirth card
@@ -171,8 +173,10 @@ export class PathsPanel {
       if (this.controller.upgradePathNodeMax(this.selectedNode) > 0) this.pulse(this.selectedNode);
       this.update();
     });
+    const closeBtn = h('button', { class: 'sk-d-close', type: 'button', 'aria-label': 'Close', 'data-testid': 'skill-detail-close' }, ['×']);
+    closeBtn.addEventListener('click', () => this.closeDetail());
     this.detail = h('section', { class: 'sk-detail', 'data-testid': 'skill-detail', 'aria-live': 'polite' }, [
-      h('div', { class: 'sk-d-top' }, [this.dRing, h('div', { class: 'sk-d-head' }, [this.dTier, this.dName, this.dEffect])]),
+      h('div', { class: 'sk-d-top' }, [this.dRing, h('div', { class: 'sk-d-head' }, [this.dTier, this.dName, this.dEffect]), closeBtn]),
       h('div', { class: 'sk-d-vals' }, [h('div', {}, [h('small', {}, ['Now']), this.dNow]), h('span', { class: 'sk-d-arrow', 'aria-hidden': 'true' }, ['→']), h('div', {}, [h('small', {}, ['Next level']), this.dNext])]),
       this.dNote,
       h('div', { class: 'sk-d-actions' }, [this.maxBtn, this.learnBtn]),
@@ -185,15 +189,20 @@ export class PathsPanel {
     this.el.addEventListener('click', (e) => {
       const card = (e.target as El).closest<HTMLButtonElement>('button[data-path-tab]');
       if (card) {
+        this.detailOpen = false;
         this.selectPath(card.dataset.pathTab as PathId);
         return;
       }
       const node = (e.target as El).closest<HTMLButtonElement>('button[data-node]');
       if (node) {
         this.selectedNode = node.dataset.node!;
+        this.detailOpen = true;
         this.update();
         node.scrollIntoView({ block: 'nearest', behavior: 'smooth', inline: 'nearest' });
+        return;
       }
+      // A tap anywhere else on the screen puts the skill card away.
+      if (this.detailOpen) this.closeDetail();
     });
     this.selectPath(this.selectedPath);
   }
@@ -326,6 +335,13 @@ export class PathsPanel {
     return { level, maxed, cost, rebirthLocked, missing, open, affordable: this.controller.sim.skillPointsAvailable >= cost };
   }
 
+  /** Hides the skill card (it opens again when a skill is tapped). */
+  closeDetail(): void {
+    if (!this.detailOpen) return;
+    this.detailOpen = false;
+    this.update();
+  }
+
   /** The short line shown in the screen header. */
   headline(): string {
     const s = this.controller.sim.state;
@@ -365,7 +381,7 @@ export class PathsPanel {
     const treeOpen = s.rebirths > 0;
     this.lockedCard.hidden = treeOpen;
     this.tree.hidden = !treeOpen;
-    this.detail.hidden = !treeOpen;
+    this.detail.hidden = !treeOpen || !this.detailOpen;
     if (!treeOpen) {
       this.lockedCard.replaceChildren(
         h(
