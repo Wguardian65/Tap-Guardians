@@ -1,5 +1,6 @@
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import { abilityEffectsAt, getAbilityDef, type AbilityEffect } from '../content/abilities';
+import { CONSTELLATIONS, constellationValue } from '../content/ascension';
 import { COMPANIONS } from '../content/companions';
 import { PATH_NODES } from '../content/paths';
 import { getItemBase, getSetDef, type Slot } from '../content/equipment';
@@ -20,6 +21,8 @@ export interface BonusSources {
   rebirths: number;
   /** Highest floor cleared in each Tower mode. */
   towerFloors?: Record<'normal' | 'hard' | 'mythic', number>;
+  /** Constellation levels (Ascension). */
+  constellations?: Record<string, number>;
 }
 
 export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE): Bonuses {
@@ -63,6 +66,11 @@ export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE):
     add('allDamage', src.towerFloors.mythic * cfg.tower.damagePerFloor.mythic);
   }
   add('goldGain', cfg.rebirth.goldPerRebirth * src.rebirths);
+  for (const def of CONSTELLATIONS) {
+    if (def.effect.kind !== 'stat') continue;
+    const level = src.constellations?.[def.id] ?? 0;
+    if (level > 0) add(def.effect.stat, constellationValue(def, level));
+  }
 
   return out;
 }
@@ -80,7 +88,9 @@ export function activeEffects(abilities: Record<string, AbilityRuntime>): Abilit
 /** Converts raw bonuses and running ability effects into the multipliers the combat formulas read. */
 export function computeModifiers(bonuses: Bonuses, effects: readonly AbilityEffect[]): StatModifiers {
   let tap = 1 + bonuses.tapDamage;
-  let companion = (1 + bonuses.companionDamage) * (1 + bonuses.allDamage);
+  // Star Power (Ascension) multiplies every other damage bonus instead of adding to them.
+  const star = Math.pow(2, bonuses.starPower);
+  let companion = (1 + bonuses.companionDamage) * (1 + bonuses.allDamage) * star;
   let guaranteedCrits = false;
   let critChance = bonuses.critChance;
   let critDamage = bonuses.critDamage;
@@ -120,8 +130,8 @@ export function computeModifiers(bonuses: Bonuses, effects: readonly AbilityEffe
   return {
     ...neutralModifiers(),
     tapDamageMultiplier: new Decimal(tap),
-    allDamageMultiplier: new Decimal(1 + bonuses.allDamage),
-    goldMultiplier: new Decimal(1 + bonuses.goldGain),
+    allDamageMultiplier: new Decimal((1 + bonuses.allDamage) * star),
+    goldMultiplier: new Decimal((1 + bonuses.goldGain) * Math.pow(2, bonuses.starWealth)),
     critChanceBonus: critChance,
     critMultiplierBonus: critDamage,
     guaranteedCrits,

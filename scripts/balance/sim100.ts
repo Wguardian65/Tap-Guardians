@@ -1,3 +1,4 @@
+import { CONSTELLATIONS, constellationCost } from '../../src/content/ascension';
 /**
  * Balance sweep (not part of the game build): plays the real simulation headless with many playstyles and seeds, and writes one JSON line per
  * instance. Bundle with esbuild for node and run:
@@ -84,6 +85,22 @@ function spendSkillPoints(sim: GameSimulation): number {
     else return bought;
   }
   return bought;
+}
+
+const ASCEND_AT = Number(process.env.ASCEND_AT ?? 0);
+const ASCEND_MAX = Number(process.env.ASCEND_MAX ?? 99);
+const STAR_WEIGHT: Record<string, number> = { starfire: 1, 'celestial-bond': 0.35, 'stellar-wealth': 0.6, 'star-harvest': 0.5, 'astral-edge': 0.15, 'comet-path': 0.3 };
+
+function spendStars(sim: GameSimulation): void {
+  for (let guard = 0; guard < 500; guard++) {
+    let best: { id: string; score: number } | null = null;
+    for (const def of CONSTELLATIONS) {
+      if (sim.constellationLockReason(def.id) !== null) continue;
+      const score = (STAR_WEIGHT[def.id] ?? 0.1) / constellationCost(def, sim.state.constellations[def.id] ?? 0);
+      if (!best || score > best.score) best = { id: def.id, score };
+    }
+    if (!best || !sim.buyConstellation(best.id)) return;
+  }
 }
 
 function spendGold(sim: GameSimulation, p: Profile, m: Metrics) {
@@ -254,6 +271,7 @@ interface Metrics {
   highestStage: number;
   rebirths: number;
   rebirthAtMin: number[];
+  ascendAtMin: number[];
   rebirthStage: number[];
   marks: Record<number, number>;
   /** Longest stretch (minutes) without a new best stage, and where. */
@@ -319,7 +337,7 @@ export function runInstance(index: number): Metrics {
   const sim = new GameSimulation({ rng: createRng(seed), now: () => clock.t });
   sim.start();
   const m: Metrics = {
-    profile: p.id, seed, activeMin: 0, offlineHours: 0, highestStage: 1, rebirths: 0, rebirthAtMin: [], rebirthStage: [], marks: {},
+    profile: p.id, seed, activeMin: 0, offlineHours: 0, highestStage: 1, rebirths: 0, rebirthAtMin: [], ascendAtMin: [], rebirthStage: [], marks: {},
     longestWallMin: 0, longestWallStage: 0, walls: [], bossFails: 0, bossKills: 0, guardianFightMin: [], parries: 0, goldSpent: 0,
     companions: 0, guardianLevel: 1, chestsOpened: 0, rarityFound: {}, pityHits: 0, keysHeld: [], dustEarned: 0, dustSpent: 0, upgrades: 0,
     maxPlus: 0, codexFound: 0, codexTotal: codexBases().length, codexClaims: 0, crystalsEarned: 0, crystalsSpent: 0, offersBought: {},
@@ -425,6 +443,11 @@ export function runInstance(index: number): Metrics {
             m.rebirths++;
             m.rebirthAtMin.push(+minutes.toFixed(1));
             m.rebirthStage.push(stuckStage);
+            // Ascension (opt-in: ASCEND_AT=<Rebirths> in the environment) — Ascend, then spend the Stars greedily.
+            if (ASCEND_AT > 0 && sim.state.rebirths >= ASCEND_AT && sim.state.ascensions < ASCEND_MAX && sim.ascend()) {
+              m.ascendAtMin.push(+minutes.toFixed(1));
+              spendStars(sim);
+            }
             if (p.skillTree) m.skillNodes += spendSkillPoints(sim);
             bestStage = sim.state.highestStage;
             bestAt = minutes;

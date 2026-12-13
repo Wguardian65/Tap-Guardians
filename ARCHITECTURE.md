@@ -199,6 +199,10 @@ phones.
   While a trial runs, `tickTrial` counts down in `tick`, `advanceStage` does not raise the main
   `highestStage`, `rebirthPreview` is blocked, `applyOffline` credits nothing, and Void multipliers
   apply in `spawnRegular` and `spawnBoss`.
+- **Ascension.** `src/content/ascension.ts` defines the Constellations. `GameSimulation.ascensionPreview`, `ascend`
+  and `buyConstellation` hold the rules (tunables in `BALANCE.ascension`). Constellation levels feed
+  `computeBonuses`; `starPower` and `starWealth` are doublings that `computeModifiers` applies as 2^n on top of
+  everything else. Path nodes carry an `ascensions` requirement for the Ascendant node.
 - **Guild Raids.** `src/content/raids.ts` defines the Raid Bosses (their fights reuse the Tower finale
   `BossFightDef` mechanics), the weekly rotation and the Raid Shop. `GameSimulation.startRaid` runs a timed attempt
   like a Tower climb (`state.raid`, never saved; `MonsterState.raid`). `endRaid` scores it with `raidPoints` and

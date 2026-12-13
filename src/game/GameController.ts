@@ -235,6 +235,18 @@ export class GameController {
     return ok;
   }
 
+  ascend(): boolean {
+    const ok = this.sim.ascend();
+    this.audio.play(ok ? 'discovery' : 'denied');
+    return ok;
+  }
+
+  buyConstellation(id: string): boolean {
+    const ok = this.sim.buyConstellation(id);
+    this.audio.play(ok ? 'upgrade' : 'denied');
+    return ok;
+  }
+
   upgradePathNode(id: string): boolean {
     const ok = this.sim.upgradePathNode(id);
     this.audio.play(ok ? 'upgrade' : 'denied');
@@ -553,7 +565,7 @@ export class GameController {
 
   /** The Rift opens after the main game's first Rebirth. */
   get riftUnlocked(): boolean {
-    return this.main.state.rebirths >= RIFT.unlockRebirths;
+    return this.main.state.rebirths >= RIFT.unlockRebirths || this.main.state.ascensions > 0;
   }
 
   /** The Rift run saved on this device, if any (finished runs wait here until their summary is closed). */

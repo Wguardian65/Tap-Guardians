@@ -63,6 +63,7 @@ export function wireAnalytics(controller: GameController, analytics: Analytics):
     ev.on('bossParried', () => parries++);
     ev.on('bossTellMissed', () => missedTells++);
     ev.on('rebirthed', ({ rebirths, stage }) => analytics.track('rebirth', { rebirths, stage }));
+    ev.on('ascended', ({ ascensions, stars }) => analytics.track('ascend', { ascensions, stars }));
     ev.on('towerEnded', (r) => analytics.track('tower_end', { mode: r.mode, floor: r.floor, reason: r.reason, new_floors: r.newFloors }));
     ev.on('dailyClaimed', ({ day, streak }) => analytics.track('daily_claim', { day, streak }));
   };

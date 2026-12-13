@@ -56,7 +56,7 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
     }
     if (status.kind === 'synced') {
       const st = controller.main.state;
-      void board.report(st.highestStage, st.rebirths).catch(() => undefined);
+      void board.report(st.highestStage, st.rebirths + st.pastRebirths).catch(() => undefined);
     }
   });
   controller.events.on('saved', ({ ok }) => {

@@ -136,6 +136,19 @@ export interface BalanceConfig {
     crystalMimicMinTier: number;
   };
   /**
+   * Ascension (src/content/ascension.ts): after `minRebirths` Rebirths the player may reset Rebirths and the skill
+   * tree for Ascension Stars: `starsBase`, plus `starsPerRebirth` for every Rebirth past the minimum, plus one per
+   * `stagesPerStar` of the stage reached.
+   */
+  ascension: {
+    minRebirths: number;
+    starsBase: number;
+    starsPerRebirth: number;
+    stagesPerStar: number;
+    /** Extra Rebirth head start (stages per Rebirth) for every Ascension completed. */
+    startStagePerRebirth: number;
+  };
+  /**
    * Guild Raids (src/content/raids.ts). An attempt is a timed fight against the Raid Boss. 100 Raid Points is the
    * damage the player's own companions and steady tapping deal over one attempt (GameSimulation.raidPointUnit), so
    * every member's attempts count about the same; a raid boss that falls inside the attempt adds a bonus per
@@ -418,6 +431,13 @@ export const BALANCE: BalanceConfig = {
     milestoneMinTier: 1,
     guardianMinTier: 2,
     crystalMimicMinTier: 1,
+  },
+  ascension: {
+    minRebirths: 12,
+    starsBase: 8,
+    starsPerRebirth: 3,
+    stagesPerStar: 150,
+    startStagePerRebirth: 40,
   },
   raid: {
     attemptSeconds: 30,

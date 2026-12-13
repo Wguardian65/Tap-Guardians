@@ -1290,6 +1290,10 @@ export class GameUI implements UiBridge {
     ev.on('rebirthed', () => {
       this.rebirthNudgeAt = 0;
     });
+    ev.on('ascended', ({ stars, ascensions }) => {
+      this.rebirthNudgeAt = 0;
+      this.toast(`Ascension ${ascensions}: +${stars} Ascension Stars. Spend them on Constellations in Skills.`, 'good');
+    });
     ev.on('codexFound', ({ baseId, rarity }) => this.newCodex.add(`${baseId}:${rarity}`));
     ev.on('autoSalvaged', ({ count, dust }) => this.toast(`Pack full: auto-salvaged ${count} item${count === 1 ? '' : 's'} for ${dust} Gear Dust.`, 'info'));
     ev.on('chestOpened', ({ tier, items, opened }) => this.openChestReveal(tier, items, opened));
