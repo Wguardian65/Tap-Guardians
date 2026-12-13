@@ -219,6 +219,8 @@ function claimRewards(sim: GameSimulation, m: Metrics) {
 function spendCrystals(sim: GameSimulation, p: Profile, m: Metrics) {
   const s = sim.state;
   if (p.crystals === 'none') return;
+  // Save crystals for a Companion Evolution that only lacks crystals.
+  if (process.env.EVO !== '0' && COMPANIONS.some((c) => (sim.evolutionLockReason(c.id) ?? '').includes('Realm Crystals'))) return;
   const before = s.realmCrystals.toNumber();
   for (const trail of SLASH_TRAILS) {
     if (trail.cost <= 0 || trail.season || s.cosmetics.owned.includes(trail.id)) continue;
@@ -269,6 +271,7 @@ function pushTower(sim: GameSimulation, p: Profile, m: Metrics, clock: { t: numb
 }
 
 interface Metrics {
+  timeline?: Array<Record<string, number | number[]>>;
   profile: string;
   seed: number;
   activeMin: number;
@@ -339,10 +342,15 @@ interface Metrics {
 export function runInstance(index: number): Metrics {
   const base = PROFILES[index % PROFILES.length];
   // OVERRIDE='{"tps":12}' runs a controlled variant of every profile with the same seeds.
-  const p: Profile = process.env.OVERRIDE ? { ...base, ...JSON.parse(process.env.OVERRIDE), id: `${base.id}+` } : base;
+  const over: Profile = process.env.OVERRIDE ? { ...base, ...JSON.parse(process.env.OVERRIDE), id: `${base.id}+` } : base;
+  // DAYS=<n> sets the active minutes to what the profile's session rhythm fits into n calendar days.
+  const p: Profile = process.env.DAYS
+    ? { ...over, activeMin: Math.round((Number(process.env.DAYS) * 1440 * over.sessionMin) / (over.sessionMin + over.offlineHours * 60)) }
+    : over;
+  const startT = Date.parse(process.env.SEASON ? '2026-12-13T08:00:00Z' : '2026-06-01T08:00:00Z');
   const seed = 1000 + index;
   const rng = createRng(seed * 7 + 3);
-  const clock = { t: Date.parse(process.env.SEASON ? '2026-12-13T08:00:00Z' : '2026-06-01T08:00:00Z') };
+  const clock = { t: startT };
   const sim = new GameSimulation({ rng: createRng(seed), now: () => clock.t });
   sim.start();
   const m: Metrics = {
@@ -458,7 +466,8 @@ export function runInstance(index: number): Metrics {
             m.rebirthAtMin.push(+minutes.toFixed(1));
             m.rebirthStage.push(stuckStage);
             // Ascension (opt-in: ASCEND_AT=<Rebirths> in the environment) — Ascend, then spend the Stars greedily.
-            if (ASCEND_AT > 0 && sim.state.rebirths >= ASCEND_AT && sim.state.ascensions < ASCEND_MAX && sim.ascend()) {
+            // Ascends ASCEND_AT Rebirths past each Ascension's requirement (ASCEND_AT=12 ascends as soon as allowed).
+            if (ASCEND_AT > 0 && sim.ascensionPreview().allowed && sim.state.rebirths >= sim.ascensionPreview().requiredRebirths + ASCEND_AT - 12 && sim.state.ascensions < ASCEND_MAX && sim.ascend()) {
               m.ascendAtMin.push(+minutes.toFixed(1));
               spendStars(sim);
             }
@@ -479,6 +488,25 @@ export function runInstance(index: number): Metrics {
         clock.t += secs * 1000;
         sim.applyOffline(secs);
         m.offlineHours += p.offlineHours;
+        if (process.env.TIMELINE) {
+          const st = sim.state;
+          const ev = Object.values(st.evolutions);
+          m.timeline ??= [];
+          m.timeline.push({
+            day: +((clock.t - startT) / 86_400_000).toFixed(2),
+            act: Math.round(t / 60),
+            best: st.highestStage,
+            reb: st.rebirths + st.pastRebirths,
+            asc: st.ascensions,
+            evo2: ev.filter((x) => x >= 2).length,
+            evo3: ev.filter((x) => x >= 3).length,
+            tw: [st.towers.normal.best, st.towers.hard.best, st.towers.mythic.best],
+            crys: Math.floor(st.realmCrystals.toNumber()),
+            ses: st.seasonEvent?.earned ?? 0,
+            gl: st.guardianLevel,
+            cos: st.cosmetics.owned.length,
+          });
+        }
         const gain = sim.state.gold.sub(goldBefore);
         if (gain.gt(0)) {
           m.offlineGoldLog10.push(+gain.log10().toFixed(2));

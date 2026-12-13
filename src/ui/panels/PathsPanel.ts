@@ -571,15 +571,15 @@ export class PathsPanel {
     const stars = sim.starsAvailable;
     setText(this.ascStars, `${stars} ${stars === 1 ? 'Star' : 'Stars'}`);
     if (preview.allowed) {
-      setText(this.ascSummary, `Ascend for ${preview.stars} Ascension Stars. More Rebirths before you Ascend pay more Stars (+${cfg.starsPerRebirth} each). Stars buy Constellations that never reset, and every Ascension opens the Ascendant skill of each path.`);
+      setText(this.ascSummary, `Ascend for ${preview.stars} Ascension Stars. More Rebirths before you Ascend pay more Stars (+${cfg.starsPerRebirth} each). Each Ascension raises the next one's Rebirth goal by ${cfg.rebirthsPerAscension}. Stars buy Constellations that never reset, and every Ascension opens the Ascendant skill of each path.`);
     } else {
-      setText(this.ascSummary, `Reach ${cfg.minRebirths} Rebirths to Ascend (you have ${s.rebirths}). Ascending trades your Rebirths and skill tree for Ascension Stars: permanent power that makes every later climb faster.`);
+      setText(this.ascSummary, `Reach ${preview.requiredRebirths} Rebirths to Ascend (you have ${s.rebirths}). Ascending trades your Rebirths and skill tree for Ascension Stars: permanent power that makes every later climb faster.`);
     }
     const armed = Date.now() < this.ascArmedUntil && preview.allowed;
     this.ascBtn.disabled = !preview.allowed;
     setClass(this.ascBtn, 'buy-btn--ready', preview.allowed);
     setClass(this.ascBtn, 'asc-btn--armed', armed);
-    setText(this.ascBtn, armed ? 'Tap again to Ascend' : preview.allowed ? `Ascend · +${preview.stars} Stars` : `Ascend at ${cfg.minRebirths} Rebirths`);
+    setText(this.ascBtn, armed ? 'Tap again to Ascend' : preview.allowed ? `Ascend · +${preview.stars} Stars` : `Ascend at ${preview.requiredRebirths} Rebirths`);
     for (const def of CONSTELLATIONS) {
       const row = this.constRows.get(def.id);
       if (!row) continue;

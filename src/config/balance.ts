@@ -142,6 +142,8 @@ export interface BalanceConfig {
    */
   ascension: {
     minRebirths: number;
+    /** Each Ascension already completed raises the Rebirths the next one needs by this many. */
+    rebirthsPerAscension: number;
     starsBase: number;
     starsPerRebirth: number;
     stagesPerStar: number;
@@ -434,6 +436,7 @@ export const BALANCE: BalanceConfig = {
   },
   ascension: {
     minRebirths: 12,
+    rebirthsPerAscension: 4,
     starsBase: 8,
     starsPerRebirth: 3,
     stagesPerStar: 150,
@@ -451,10 +454,10 @@ export const BALANCE: BalanceConfig = {
     tierMedals: 25,
   },
   season: {
-    monsterCooldownSeconds: 110,
+    monsterCooldownSeconds: 240,
     monsterChance: 0.35,
     monsterReward: 1,
-    bossCooldownSeconds: 900,
+    bossCooldownSeconds: 1800,
     bossChance: 0.5,
     bossReward: 8,
     presentReward: 15,
@@ -501,8 +504,8 @@ export const BALANCE: BalanceConfig = {
     unlockStage: 10,
     floorSeconds: 34,
     bossSeconds: 52,
-    stageBase: { normal: 8, hard: 70, mythic: 260 },
-    stagePerFloor: { normal: 1.85, hard: 3.2, mythic: 6.5 },
+    stageBase: { normal: 10, hard: 450, mythic: 1250 },
+    stagePerFloor: { normal: 11, hard: 16, mythic: 32 },
     goldShare: 0.5,
     crystalsPerFloor: { normal: 0, hard: 0, mythic: 0 },
     milestoneCrystals: { normal: 1, hard: 1, mythic: 2 },

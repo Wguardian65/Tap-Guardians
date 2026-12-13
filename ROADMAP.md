@@ -110,7 +110,7 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Realm Exchange                      | Done             | Crystal sink: arcade refill, mana surge, key bundles, fortune pull, stage skips. Crystals persist through Rebirth; trails stay optional Looks |
 | Relic Vault                         | Built, closed | Spins win Vault Guardians (Ascendant–Absolute), looks only, no combat power. Paid in Vault Sigils, which nothing awards yet; the real-money checkout that would sell them is not built |
 | Save format version 5               | Done             | Migration from version 4 adds trial state, trial records, the last trial result and cosmetics |
-| Balance                             | Tuned (sim playtest) | Tower stage curve hardened so stage-30 clears land near floor 30; cosmetic trail costs lowered; achievement/quest crystals bumped. Device playtesting still welcome |
+| Balance                             | Tuned (sim playtest) | Full-game pass (Dec 2026): 25-day sims of every play style. Towers re-paced (Normal 100 ≈ 10 h, Hard 100 ≈ 37 h, Mythic 100 long-term), rising Ascension goal, Evolutions cost crystals, Christmas track ≈ 28 h of play. Device playtesting still welcome |
 | Accounts and cloud saves (Supabase) | Done             | See "Cloud saves and sign-in" below |
 | Guilds                              | Done             | Weekly **Guild Raids** (four rotating Raid Bosses, tiers, 3 attempts a day, Raid Medals and Raid Shop; migration 0007) and the guild Rift race |
 | Real-money purchases                | Not built        | Disabled until explicitly approved |

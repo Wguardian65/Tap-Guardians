@@ -38,9 +38,13 @@ describe('Companion Evolutions', () => {
     const [awakened, transcendent] = EVOLUTION_TIERS;
     g.state.companions[KAEL.id] = awakened.level - 1;
     g.state.gold = new Decimal('1e300');
+    g.state.realmCrystals = new Decimal(1000);
     g.invalidate();
     expect(g.evolutionLockReason(KAEL.id)).toBe(`Reach level ${awakened.level}`);
     g.state.companions[KAEL.id] = awakened.level;
+    g.state.realmCrystals = new Decimal(awakened.crystals - 1);
+    expect(g.evolutionLockReason(KAEL.id)).toBe(`Needs ${awakened.crystals} Realm Crystals`);
+    g.state.realmCrystals = new Decimal(awakened.crystals);
     g.state.gold = new Decimal(0);
     expect(g.evolutionLockReason(KAEL.id)).toBe('Not enough gold');
     const price = g.evolutionPrice(KAEL.id);
@@ -50,12 +54,14 @@ describe('Companion Evolutions', () => {
     const tapBefore = g.bonuses.tapDamage;
     expect(g.evolveCompanion(KAEL.id)).toBe(true);
     expect(g.state.gold.eq(0)).toBe(true);
+    expect(g.state.realmCrystals.eq(0)).toBe(true);
     expect(g.evolutionOf(KAEL.id)).toBe(2);
     expect(g.companionDps(KAEL.id).div(before).toNumber()).toBeCloseTo(awakened.damage, 5);
     expect(g.bonuses.tapDamage).toBeGreaterThan(tapBefore);
     expect(g.state.titles).toContain('awakener');
     // The second evolution needs the higher level.
     g.state.gold = new Decimal('1e300');
+    g.state.realmCrystals = new Decimal(1000);
     expect(g.evolutionLockReason(KAEL.id)).toBe(`Reach level ${transcendent.level}`);
     g.state.companions[KAEL.id] = transcendent.level;
     expect(g.evolveCompanion(KAEL.id)).toBe(true);
@@ -85,6 +91,7 @@ describe('Companion Evolutions', () => {
     delete g.state.evolutions[KAEL.id];
     g.state.evolutions[KAEL.id] = 2;
     g.state.gold = new Decimal('1e300');
+    g.state.realmCrystals = new Decimal(1000);
     expect(g.evolveCompanion(KAEL.id)).toBe(true);
     expect(g.state.titles).toContain('soulforged');
   });

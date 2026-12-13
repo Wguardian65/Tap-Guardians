@@ -1632,6 +1632,7 @@ export class GameSimulation {
     if (this.rules.recruitAllowed && !this.rules.recruitAllowed()) return 'Not in this mode';
     const level = this.state.companions[id] ?? 0;
     if (level < next.level) return `Reach level ${next.level}`;
+    if (this.state.realmCrystals.lt(next.crystals)) return `Needs ${next.crystals} Realm Crystals`;
     if (this.state.gold.lt(this.evolutionPrice(id))) return 'Not enough gold';
     return null;
   }
@@ -1650,6 +1651,7 @@ export class GameSimulation {
     const s = this.state;
     const next = nextEvolution(this.evolutionOf(id))!;
     s.gold = s.gold.sub(this.evolutionPrice(id));
+    s.realmCrystals = s.realmCrystals.sub(next.crystals);
     s.evolutions[id] = next.tier;
     const titles: string[] = ['awakener'];
     if (COMPANIONS.every((c) => (s.evolutions[c.id] ?? 1) >= 3)) titles.push('soulforged');
@@ -1779,11 +1781,12 @@ export class GameSimulation {
   ascensionPreview(): { allowed: boolean; stars: number; requiredRebirths: number; reason: string | null } {
     const s = this.state;
     const cfg = this.cfg.ascension;
-    const stars = cfg.starsBase + cfg.starsPerRebirth * Math.max(0, s.rebirths - cfg.minRebirths) + Math.floor(Math.max(0, s.stage) / cfg.stagesPerStar);
+    const required = cfg.minRebirths + cfg.rebirthsPerAscension * s.ascensions;
+    const stars = cfg.starsBase + cfg.starsPerRebirth * Math.max(0, s.rebirths - required) + Math.floor(Math.max(0, s.stage) / cfg.stagesPerStar);
     let reason: string | null = null;
-    if (s.rebirths < cfg.minRebirths) reason = `Needs ${cfg.minRebirths} Rebirths (you have ${s.rebirths}).`;
+    if (s.rebirths < required) reason = `Needs ${required} Rebirths (you have ${s.rebirths}).`;
     else if (s.raid || s.tower) reason = 'Finish the current fight first.';
-    return { allowed: reason === null, stars, requiredRebirths: cfg.minRebirths, reason };
+    return { allowed: reason === null, stars, requiredRebirths: required, reason };
   }
 
   /** Rebirths over the whole save, including those spent on Ascensions. */

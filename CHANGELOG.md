@@ -2,6 +2,27 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Full-game balance pass
+
+I ran 100 short games (10 play styles, first 1–3 days) and 25-day simulations of every play style, with the
+Christmas event on. I then tuned whatever was too fast. The pace targets are in hours of active play.
+
+| System | Before | After |
+| --- | --- | --- |
+| **Towers** | An engaged player cleared Normal 100 in about 2 hours, Hard 100 in about 3 and Mythic 100 on day 1 | Normal 100 in about 9–11 hours, Hard 100 in about 37 hours (about a week of daily play), Mythic 100 is a long-term goal (about 25 days at heavy play). Floor health now maps to stages 10–1,100 (Normal), 450–2,034 (Hard) and 1,250–4,418 (Mythic) |
+| **Ascension** | Repeated Ascensions shrank to minutes each; one bot did 62 in 25 days | Each Ascension raises the next one's Rebirth goal by 4 (12, 16, 20…), so later Ascensions stay meaningful. Heavy play: first Ascension in about 14 hours, third in about 39 hours |
+| **Companion Evolutions** | A casual player had all 12 Transcendent in about 5 hours of play, because gold costs stop mattering at depth | Evolving also costs Realm Crystals: 25 for Awakened, 80 for Transcendent (1,260 for the full set). Heavy play: all 12 Awakened in about 10 hours, all 12 Transcendent in about 50–55 hours. A casual player (about 70 min a day) has every companion Awakened by day 5 and the first Transcendent by day 10 |
+| **Frostfall Christmas event** | Snowflake monsters were limited only by their cooldowns, so engaged players finished the 1,000-Snowflake track on day 2 | Snowflake monsters wait 4 minutes (was 110 s) and Krampus 30 minutes (was 15). The track now takes about 28 hours of play: day 22 at about 70 minutes a day (the event lasts 25 days), about 2 weeks at 2 hours a day |
+
+Unchanged, because the sims found them in range:
+- **Early game:** the first Realm Guardian falls at 25–50 active minutes, and the first Rebirth comes at 26–60 minutes for engaged players.
+- **Rebirth cadence and stage depth:** unchanged.
+- **Chests, the Codex and the Arcade:** unchanged.
+- **Guild Raids:** tiers per week depend on participation. A full guild clears about 3 tiers a week.
+
+The balance sweep gained `DAYS=<n>` (calendar days at each profile's play rhythm), `TIMELINE=1` (per-session
+snapshots) and `ASCEND_AT`, which now ascends relative to each Ascension's goal.
+
 ## Unreleased — Portrait border fix
 
 - The Eternity and Frostfall portrait borders no longer lay their round painted ring over the square Guardian

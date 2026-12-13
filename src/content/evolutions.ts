@@ -26,11 +26,16 @@ export interface EvolutionTierDef {
   perkMilestones: number;
   /** Gold cost: this many times the cost of the companion's next level at the required level. */
   costLevels: number;
+  /**
+   * Realm Crystals it also costs. Gold alone stops mattering once the player is far past the level gate (everything
+   * gold buys grows exponentially with stage), so crystals, which come in at a steady rate, set the pace.
+   */
+  crystals: number;
 }
 
 export const EVOLUTION_TIERS: EvolutionTierDef[] = [
-  { tier: 2, label: 'Awakened', level: 500, damage: 2, passive: 1.5, perkMilestones: 3, costLevels: 30 },
-  { tier: 3, label: 'Transcendent', level: 1500, damage: 5, passive: 2, perkMilestones: 8, costLevels: 60 },
+  { tier: 2, label: 'Awakened', level: 500, damage: 2, passive: 1.5, perkMilestones: 3, costLevels: 30, crystals: 25 },
+  { tier: 3, label: 'Transcendent', level: 1500, damage: 5, passive: 2, perkMilestones: 8, costLevels: 60, crystals: 80 },
 ];
 
 /** The two evolved forms of every companion: [Awakened, Transcendent]. */
