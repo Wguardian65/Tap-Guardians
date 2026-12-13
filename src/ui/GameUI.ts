@@ -29,6 +29,7 @@ import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
 import { SeasonPanel } from './panels/SeasonPanel';
 import { activeSeasonEvent } from '../content/seasons';
+import { getRaidBoss } from '../content/raids';
 import { ArcadePanel } from './panels/ArcadePanel';
 import { ArcadeOverlay } from './ArcadeOverlay';
 import { VaultOverlay } from './VaultOverlay';
@@ -1303,6 +1304,16 @@ export class GameUI implements UiBridge {
       const def = monster.special ? getSpecialDef(monster.special) : null;
       if (def) this.banner(def.name, 'A special monster appears. Defeat it before it flees.', 'special');
     });
+    ev.on('raidStarted', ({ bossId, tier }) => {
+      for (const screen of Object.values(this.screens)) screen.close();
+      this.setHub(false);
+      const boss = getRaidBoss(bossId);
+      this.banner(boss ? `${boss.name}, ${boss.title}` : 'Raid Boss', `Guild Raid, tier ${tier}. Your main run waits until the attempt ends.`, 'boss');
+    });
+    ev.on('raidEnded', ({ points, medals, attemptId, killed }) => {
+      this.banner(killed ? 'Raid Boss staggered!' : 'Raid attempt over', `${points} Raid Points${attemptId ? ` · +${medals} Raid Medals` : ' (practice)'}`, 'realm');
+      this.toast('Your main run is back.', 'info');
+    });
     ev.on('towerStarted', ({ mode, floor }) => {
       this.banner(getTowerModeDef(mode)?.name ?? 'Tower', `Floor ${floor}. Your main run waits until you leave.`, 'realm');
     });
@@ -1807,7 +1818,7 @@ export class GameUI implements UiBridge {
   private refreshFight(m: MonsterState | null): void {
     const r = this.refs;
     const fight = m?.fight;
-    const finale = m?.tower?.finale ? TOWER_FINALES[m.tower.mode].fight : null;
+    const finale = m?.raid ? (getRaidBoss(m.raid.bossId)?.fight ?? null) : m?.tower?.finale ? TOWER_FINALES[m.tower.mode].fight : null;
     setClass(r.fightStatus, 'hidden', !fight || !finale);
     if (!fight || !finale) {
       r.fightStatus.replaceChildren();
@@ -1851,7 +1862,7 @@ export class GameUI implements UiBridge {
     // In a boss fight the boss tag takes the realm line's place, so the name stays centred under it.
     setClass(this.top, 'hud-top--boss', m.isBoss);
     setClass(r.bossTag, 'boss-tag--guardian', !!m.ascendant);
-    setText(r.bossLabel, m.tower?.finale ? 'TOWER BOSS' : m.ascendant ? 'REALM GUARDIAN' : 'BOSS');
+    setText(r.bossLabel, m.raid ? `RAID BOSS · TIER ${m.raid.tier}` : m.tower?.finale ? 'TOWER BOSS' : m.ascendant ? 'REALM GUARDIAN' : 'BOSS');
     setClass(r.hpBar, 'hp-bar--boss', m.isBoss);
     const pct = m.maxHp.gt(0) ? Math.max(0, Math.min(1, m.hp.div(m.maxHp).toNumber())) : 0;
     if (pct !== this.hpPercent) {

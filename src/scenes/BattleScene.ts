@@ -241,6 +241,8 @@ export class BattleScene extends Phaser.Scene {
       }),
       ev.on('towerStarted', () => this.onRunSwapped()),
       ev.on('towerEnded', () => this.onRunSwapped()),
+      ev.on('raidStarted', () => this.onRunSwapped()),
+      ev.on('raidEnded', () => this.onRunSwapped()),
       ev.on('rebirthed', ({ stage }) => this.onRebirthed(stage)),
       ev.on('abilityUsed', ({ abilityId }) => this.onAbilityUsed(abilityId)),
       ev.on('abilityPulse', (pulse) => this.onAbilityPulse(pulse)),
@@ -325,7 +327,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Tower floors are fought against enemies from every realm, so the backdrop follows the enemy on the current floor. */
   private followTowerRealm(monster: MonsterState): void {
-    if (!monster.tower || monster.realmId === this.realm?.id) return;
+    if (!(monster.tower || monster.raid) || monster.realmId === this.realm?.id) return;
     const realm = REALMS.find((r) => r.id === monster.realmId);
     if (realm) this.setRealm(realm, true);
   }
@@ -344,7 +346,7 @@ export class BattleScene extends Phaser.Scene {
     this.controller.audio.setBossMode(s.boss.active);
     this.ensureMonsterActor();
     this.guardian.setWeaponTier(weaponTier(s.guardianLevel), false);
-    const towerRealm = s.tower && s.monster ? REALMS.find((r) => r.id === s.monster?.realmId) : undefined;
+    const towerRealm = (s.tower || s.raid) && s.monster ? REALMS.find((r) => r.id === s.monster?.realmId) : undefined;
     this.setRealm(towerRealm ?? realmForStage(s.stage), false);
     this.syncCompanions();
   }
@@ -1093,7 +1095,11 @@ export class BattleScene extends Phaser.Scene {
       this.controller.audio.setBossMode(false);
       this.controller.audio.play('stageClear');
       this.cameras.main.flash(180, 255, 240, 200, false);
-      if (monster.tower?.finale) {
+      if (monster.raid) {
+        this.shake(900, 0.02);
+        this.cameras.main.flash(420, 255, 225, 150, false);
+        this.ui.banner(`${monster.name} staggered`, 'A perfect attempt: bonus points for every second left.', 'stage');
+      } else if (monster.tower?.finale) {
         this.shake(900, 0.02);
         this.cameras.main.flash(420, 255, 225, 150, false);
         this.coins.burst(c.x, c.y, this.monsterGround() + 30, 30);
@@ -1427,7 +1433,9 @@ export class BattleScene extends Phaser.Scene {
     const seconds = Math.round(this.controller.sim.state.boss.duration);
     this.ui.banner(
       monster.name,
-      monster.tower
+      monster.raid
+        ? `Raid Boss, tier ${monster.raid.tier}. Deal as much damage as you can in ${seconds}s`
+        : monster.tower
         ? `${monster.tower.finale ? 'The summit' : 'Boss'} of floor ${monster.tower.floor} — defeat it in ${seconds}s`
         : guardian
           ? `Realm Guardian of Stage ${monster.stage} — defeat it in ${seconds}s`

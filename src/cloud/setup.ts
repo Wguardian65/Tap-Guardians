@@ -4,7 +4,7 @@ import { decodeSave, savedAtOf } from '../persistence/saveFormat';
 import type { StorageAdapter } from '../persistence/storage';
 import { CloudSync, type SaveSummary } from './CloudSync';
 import { Analytics } from './Analytics';
-import { Community } from './Community';
+import { Community, type RaidView } from './Community';
 import { RiftBoards } from './RiftBoards';
 import { GiftCodes } from './GiftCodes';
 import { Leaderboard } from './Leaderboard';
@@ -86,16 +86,22 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
 }
 
 /**
- * Guild boss hits and the weekly race: counts hits as monsters fall, sends them every minute and when
- * the page is hidden, reports Mythic floors reached in climbs from floor 1, and pays last week's race
- * placing and nothing twice (the database confirms every payout once).
+ * Guild Raids and the weekly race: sends each finished raid attempt's score, pays raid tier rewards (this week's
+ * and last week's, once each), reports Mythic floors reached in climbs from floor 1, and pays last week's race
+ * placing (the database confirms every race payout once). The old passive guild boss no longer collects hits;
+ * any left on the device are still sent.
  */
 function setupCommunity(controller: GameController, community: Community, cloud: CloudSync): void {
   controller.community = community;
-  const cfg = BALANCE.community;
   const bind = () => {
     const ev = controller.main.events;
-    ev.on('monsterKilled', ({ monster }) => community.addHits(monster.isBoss ? cfg.guildBoss.bossHits : cfg.guildBoss.killHits));
+    ev.on('raidEnded', ({ attemptId, points }) => {
+      if (!attemptId) return;
+      void community
+        .finishRaidAttempt(attemptId, points)
+        .then((view) => payRaid(controller, view))
+        .catch(() => undefined); // kept on the device; flushRaid sends it later
+    });
     ev.on('towerFloorCleared', ({ mode, floor }) => {
       if (mode === 'mythic' && controller.main.state.tower?.startFloor === 1) void community.reportRaceFloor(floor);
     });
@@ -110,8 +116,8 @@ function setupCommunity(controller: GameController, community: Community, cloud:
     checkedFor = user;
     try {
       await community.myGuild();
-      // Kills made by companions while the player was away count too.
-      if (controller.offlineReport) community.addHits(controller.offlineReport.kills * cfg.guildBoss.killHits);
+      await community.flushRaid();
+      if (community.inGuild) payRaid(controller, await community.myRaid());
       const result = await community.claimRaceReward();
       if (result) payRace(controller, result.rank, result.floor);
     } catch {
@@ -129,6 +135,19 @@ function setupCommunity(controller: GameController, community: Community, cloud:
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') void community.flushHits();
   });
+}
+
+/** Pays raid tiers this save has not been paid yet: last week's and this week's, for weeks the player attacked. */
+export function payRaid(controller: GameController, view: RaidView | null): void {
+  if (!view) return;
+  const sim = controller.main;
+  let paid = 0;
+  if (view.prev.attacked) paid += sim.payRaidTiers(view.prev.week, view.prev.cleared);
+  if (view.myAttempts > 0) paid += sim.payRaidTiers(view.week, view.tier - 1);
+  if (paid <= 0) return;
+  controller.saveNow();
+  controller.audio.play('discovery');
+  controller.events.emit('toast', { message: `Guild Raid: rewards for ${paid} cleared tier${paid === 1 ? '' : 's'} added.`, tone: 'good' });
 }
 
 function payRace(controller: GameController, rank: number, floor: number): void {

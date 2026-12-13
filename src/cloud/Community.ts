@@ -35,6 +35,45 @@ export interface MyGuild extends GuildSummary {
   roster: RosterEntry[];
 }
 
+export interface RaidMember {
+  name: string;
+  you: boolean;
+  points: number;
+  attempts: number;
+}
+
+/** The caller's guild raid this week (from my_raid). */
+export interface RaidView {
+  week: string;
+  boss: string;
+  tier: number;
+  tierDamage: number;
+  tierHp: number;
+  total: number;
+  size: number;
+  attemptsToday: number;
+  attemptsLeft: number;
+  myPoints: number;
+  myAttempts: number;
+  members: RaidMember[];
+  /** Last week: tiers the guild cleared and whether the caller attacked. */
+  prev: { week: string; cleared: number; attacked: boolean };
+}
+
+export interface RaidAttempt {
+  id: string;
+  boss: string;
+  tier: number;
+}
+
+export interface RaidBoardEntry {
+  rank: number;
+  name: string;
+  tier: number;
+  total: number;
+  mine: boolean;
+}
+
 export interface RaceEntry {
   rank: number;
   floor: number;
@@ -59,6 +98,7 @@ export const GUILD_MAX_MEMBERS = 20;
 export const GUILD_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _.'-]{1,18}[A-Za-z0-9]$/;
 const HITS_KEY = 'tap-guardians.guild-hits';
 const RACE_KEY = 'tap-guardians.race';
+const RAID_PENDING_KEY = 'tap-guardians.raid-pending';
 const MAX_HITS_PER_CALL = 5000;
 
 const MESSAGES: Record<string, string> = {
@@ -69,6 +109,9 @@ const MESSAGES: Record<string, string> = {
   NO_GUILD: 'No guild has that code, or it is no longer open.',
   GUILD_FULL: `That guild is full (${GUILD_MAX_MEMBERS} members).`,
   NOT_LEADER: 'Only the guild leader can do that.',
+  NO_GUILD_RAID: 'Join a guild to raid.',
+  NO_ATTEMPTS: 'No raid attempts left today. They come back at midnight UTC.',
+  NO_ATTEMPT: 'That raid attempt was already scored.',
 };
 
 /** ISO week in UTC, Monday to Sunday, written like the database writes it: 2026-W50. */
@@ -220,6 +263,56 @@ export class Community {
     } finally {
       this.flushing = false;
     }
+  }
+
+  // ------------------------------------------------------------------ Guild Raids
+
+  myRaid(): Promise<RaidView | null> {
+    if (!this.signedIn) return Promise.resolve(null);
+    return this.rpc<RaidView | null>('my_raid');
+  }
+
+  /** Opens an attempt on the server (uses one of today's). */
+  startRaidAttempt(): Promise<RaidAttempt> {
+    return this.rpc<RaidAttempt>('start_raid_attempt');
+  }
+
+  /**
+   * Sends a finished attempt's Raid Points. The result is kept on the device first, so a dropped connection is
+   * retried by flushRaid() instead of losing the attempt.
+   */
+  async finishRaidAttempt(attemptId: string, points: number): Promise<RaidView | null> {
+    try {
+      this.storage.write(RAID_PENDING_KEY, JSON.stringify({ user: this.client.session?.userId, attemptId, points }));
+    } catch {
+      /* best effort */
+    }
+    const view = await this.rpc<RaidView | null>('finish_raid_attempt', { p_attempt: attemptId, p_points: Math.max(0, Math.floor(points)) });
+    this.storage.remove(RAID_PENDING_KEY);
+    return view;
+  }
+
+  /** Retries an attempt whose score never reached the server. */
+  async flushRaid(): Promise<void> {
+    if (!this.signedIn) return;
+    const raw = this.storage.read(RAID_PENDING_KEY);
+    if (!raw) return;
+    try {
+      const p = JSON.parse(raw) as { user?: string; attemptId?: string; points?: number };
+      if (p.user !== this.client.session?.userId || typeof p.attemptId !== 'string') {
+        this.storage.remove(RAID_PENDING_KEY);
+        return;
+      }
+      await this.finishRaidAttempt(p.attemptId, p.points ?? 0);
+    } catch (e) {
+      // Already scored (or gone): nothing left to send.
+      if (e instanceof CloudError && e.status < 500) this.storage.remove(RAID_PENDING_KEY);
+    }
+  }
+
+  raidBoard(): Promise<RaidBoardEntry[]> {
+    if (!this.signedIn) return Promise.resolve([]);
+    return this.rpc<RaidBoardEntry[]>('raid_board').then((list) => list ?? []);
   }
 
   // ------------------------------------------------------------------ Weekly Tower race

@@ -133,6 +133,14 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     color: 0x9fe9ff,
     source: 'Frostfall Christmas, 420 Snowflakes',
   },
+  {
+    id: 'warlord-aura',
+    kind: 'guardianAura',
+    name: 'Warlord Aura',
+    description: 'A ring of battle standards and drifting embers circles your Guardian.',
+    color: 0xff9a3d,
+    source: 'Raid Shop, 1500 Raid Medals',
+  },
 ];
 
 export function getExclusiveCosmetic(id: string): ExclusiveCosmeticDef | undefined {

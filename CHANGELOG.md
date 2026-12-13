@@ -8,6 +8,44 @@ All notable changes to Tap Guardians. Dates are in UTC.
   portrait, which didn't fit some Guardians. The portrait now shows the animated square border in the cosmetic's
   colours. The painted rings still show on the cosmetics' own cards.
 
+## Unreleased — Guild Raids
+
+- **Guild Raids replace the passive weekly guild boss**, which used to count kills.
+  - Each ISO week every guild fights one Raid Boss with a shared health bar. Four bosses rotate:
+    - **Gorrak, the Mountain Maw:** tap debuff, stone shield, crystal armour.
+    - **Sylvanyx, Queen of Thorns:** companion debuff, banishment, seals.
+    - **Vyrmathra, the Storm Wyrm:** mana drain, damage collapse, companion freeze.
+    - **The Hollow King:** shade courtiers, mana drain, rises once more.
+  - All four reuse the Tower finale fight mechanics, with two phases and a last stand.
+  - When a tier's health runs out, the next, harder tier begins: 400 Raid Points per member (counting at least 3)
+    for tier 1, ×1.5 per tier.
+- **Attempts:** 3 per UTC day, each a 30-second fight using the player's Guardian, companions and abilities.
+  - 100 Raid Points is what the player's own companions and steady tapping deal in 30 seconds
+    (`GameSimulation.raidPointUnit`), so a new member's attempt is worth about as much as a veteran's. Abilities,
+    crits and fast tapping score more.
+  - A boss that falls inside the attempt adds 10 points per second left.
+  - Points are capped at 1,200 per attempt.
+  - Retreat ends the attempt early and keeps the points.
+  - **Practice** runs an unscored attempt.
+- **Rewards:**
+  - Every tier the guild clears pays each member who attacked that week: 8 Realm Crystals and 25 Raid Medals times
+    the tier, plus a Bronze key (tiers 1–2), Silver (3–5) or Golden (6+).
+  - Last week's tiers are paid on the next visit. Each tier is paid once per save (`raidProgress.paidTiers`).
+  - Attempts also pay Raid Medals: one per 15 points, up to 30.
+- **Raid Shop:** Bronze, Silver and Golden keys, a Crystal Cache, the title **Raidbreaker** and the **Warlord Aura**.
+- **Top guilds this week** board, and a per-member points list.
+- **Server:** `supabase/migrations/0007_raids.sql` adds `raid_weeks`, `raid_attempts`, `my_raid`,
+  `start_raid_attempt`, `finish_raid_attempt` and `raid_board`. It:
+  - uses up an attempt when the attempt opens (3 a day);
+  - caps points at 1,200, and at 60 a second plus 300 since the attempt opened;
+  - scores nothing for an attempt finished after 15 minutes;
+  - freezes the guild's size for the week when its first attempt starts.
+
+  A score that cannot reach the server is kept on the device and sent later.
+- **Saves:** SAVE_VERSION 29 adds `raidProgress` (medals, purchases, paid tiers).
+- **Art:** the raid bosses use the drawn archetype art until their paintings land. The HD monster test allows this
+  for `raid:` monsters only.
+
 ## Unreleased — Frostfall Christmas event (13 Dec 2026 to 7 Jan 2027, UTC)
 
 - **The first full seasonal event.** `src/content/seasons.ts` gains `SeasonEvent`: a currency, monsters, a boss, a

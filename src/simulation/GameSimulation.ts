@@ -13,8 +13,9 @@ import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from 
 import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
 import { getVaultPack, rollVaultRarity, type VaultSpinCount } from '../content/vaultCatalog';
 import { sanitizeVaultCosmetics } from '../persistence/saveFormat';
+import { getRaidBoss, RAID_SHOP, raidTierKeyTier } from '../content/raids';
 import { activeSeason, activeSeasonEvent, seasonDayKey, type SeasonDef, type SeasonEvent, type SeasonReward } from '../content/seasons';
-import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, towerTopFloor, type TowerBossAbility, type TowerMode } from '../content/tower';
+import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, towerTopFloor, type BossFightDef, type TowerBossAbility, type TowerMode } from '../content/tower';
 import { getMonsterDef } from '../content/monsters';
 import { realmForStage, realmIndexForStage } from '../content/realms';
 import type { RealmDef } from '../content/types';
@@ -75,6 +76,7 @@ import {
   type Item,
   type MonsterState,
   type SeasonEventProgress,
+  type RaidResult,
   type RiftRunEnd,
   type TowerResult,
 } from './state';
@@ -172,6 +174,8 @@ export interface SimEvents {
   towerStarted: { mode: TowerMode; floor: number };
   towerFloorCleared: { mode: TowerMode; floor: number; first: boolean; crystals: number };
   towerEnded: TowerResult;
+  raidStarted: { bossId: string; tier: number };
+  raidEnded: RaidResult;
   bossPhase: { monster: MonsterState; index: number; name: string; description: string };
   bossAbility: { monster: MonsterState; ability: TowerBossAbility; phase: number };
   bossLastStand: { monster: MonsterState; name: string; description: string };
@@ -245,6 +249,8 @@ export interface Derived {
   maxMana: number;
   manaRegen: number;
   companionStrikeDamage: Record<string, Decimal>;
+  /** Companions' damage per second, after attack speed. */
+  companionDps: Decimal;
 }
 
 /**
@@ -408,6 +414,7 @@ export class GameSimulation {
       maxMana: maxManaFor(s.guardianLevel, mods, this.cfg),
       manaRegen: manaRegenFor(s.guardianLevel, mods, this.cfg),
       companionStrikeDamage,
+      companionDps: companionDpsTotal,
     };
     return this.derived;
   }
@@ -513,11 +520,12 @@ export class GameSimulation {
           return;
         }
       }
-      if (m.isBoss && !m.tower && s.boss.active && (this.rules.tells?.(m) ?? true)) this.tickBossTell(m, dt);
+      if (m.isBoss && !m.tower && !m.raid && s.boss.active && (this.rules.tells?.(m) ?? true)) this.tickBossTell(m, dt);
       if ((m.isBoss || m.tower) && s.boss.active) {
         s.boss.timeLeft = Math.max(0, s.boss.timeLeft - dt);
         if (s.boss.timeLeft <= 0) {
           if (m.tower) this.failTower();
+          else if (m.raid) this.endRaid(false);
           else if (!this.rules.onBossTimeout?.(m)) this.failBoss('timeout');
         }
       }
@@ -816,6 +824,7 @@ export class GameSimulation {
     const dealt = m.fight ? this.absorbBossDamage(m, reduced) : reduced;
     if (!dealt) return false;
     if (this.rules.onOverkill && dealt.gt(m.hp)) this.rules.onOverkill(dealt.sub(m.hp), m);
+    if (m.raid && this.state.raid) this.state.raid.damage = this.state.raid.damage.add(Decimal.min(dealt, m.hp));
     m.hp = Decimal.max(0, m.hp.sub(dealt));
     this.events.emit('monsterDamaged', { monster: m, amount: dealt, crit, ally });
     if (m.hp.lte(0) && this.tryRebirth(m)) return false;
@@ -866,10 +875,16 @@ export class GameSimulation {
     return amount;
   }
 
+  /** The scripted fight a monster runs: a Tower finale or a Raid Boss. */
+  private fightDefFor(m: MonsterState): BossFightDef | null {
+    if (m.raid) return getRaidBoss(m.raid.bossId)?.fight ?? null;
+    return m.tower?.finale ? TOWER_FINALES[m.tower.mode].fight : null;
+  }
+
   /** Eternal Rebirth: the first lethal blow after the rebirth phase restores part of the boss's health instead. */
   private tryRebirth(m: MonsterState): boolean {
     const fight = m.fight;
-    const finale = m.tower?.finale ? TOWER_FINALES[m.tower.mode].fight : null;
+    const finale = this.fightDefFor(m);
     const ability = finale?.abilities.find((a) => a.kind === 'eternal-rebirth');
     if (!fight || !ability || ability.kind !== 'eternal-rebirth' || fight.rebirthUsed || fight.phase < ability.fromPhase) return false;
     fight.rebirthUsed = true;
@@ -880,7 +895,7 @@ export class GameSimulation {
 
   private tickBossFight(m: MonsterState, dt: number): void {
     const fight = m.fight;
-    const finale = m.tower?.finale ? TOWER_FINALES[m.tower.mode].fight : null;
+    const finale = this.fightDefFor(m);
     if (!fight || !finale) return;
     const s = this.state;
     fight.wrathTimer = Math.max(0, fight.wrathTimer - dt);
@@ -979,6 +994,14 @@ export class GameSimulation {
 
   private killMonster(m: MonsterState): void {
     if (m.rewarded) return;
+    if (m.raid) {
+      m.rewarded = true;
+      m.phase = 'dying';
+      m.phaseTimer = this.cfg.stage.deathSeconds;
+      this.events.emit('monsterKilled', { monster: m, gold: ZERO });
+      this.endRaid(true);
+      return;
+    }
     if (m.tower) {
       this.killTowerMonster(m);
       return;
@@ -1496,6 +1519,7 @@ export class GameSimulation {
   retreatFromBoss(): boolean {
     if (this.rules.noRetreat) return false;
     const m = this.state.monster;
+    if (this.state.raid) return this.leaveRaid();
     if (this.state.tower) return this.leaveTower();
     if (!m || !m.isBoss || m.phase === 'dying') return false;
     this.failBoss('retreat');
@@ -1655,6 +1679,7 @@ export class GameSimulation {
    * keys). Skill points, the skill tree, Realm Crystals, cosmetics and records survive.
    */
   rebirth(): boolean {
+    if (this.state.raid) return false;
     const preview = this.rebirthPreview();
     if (!preview.allowed) return false;
     const s = this.state;
@@ -2011,6 +2036,10 @@ export class GameSimulation {
   private spawnNext(): void {
     const s = this.state;
     s.monster = null;
+    if (s.raid) {
+      this.spawnRaidBoss();
+      return;
+    }
     if (s.tower) {
       if (s.tower.finished) this.endTower('cleared');
       else this.spawnTowerFloor();
@@ -2079,7 +2108,7 @@ export class GameSimulation {
   }
 
   canStartTower(mode: TowerMode): boolean {
-    return !this.state.tower && TOWER_MODES.includes(mode) && this.towerLockReason(mode) === null;
+    return !this.state.tower && !this.state.raid && TOWER_MODES.includes(mode) && this.towerLockReason(mode) === null;
   }
 
   /** Starts a climb on `floor`, which can be any floor up to the next uncleared one. */
@@ -2231,6 +2260,179 @@ export class GameSimulation {
     this.restartRun();
     this.events.emit('towerEnded', result);
     this.events.emit('checkpoint', { reason: 'towerEnd' });
+  }
+
+  // ------------------------------------------------------------------ Guild Raids
+
+  /**
+   * Damage worth 100 Raid Points: what the player's companions and steady tapping
+   * (`behindTapsPerSecond` taps a second) deal over one attempt. Scoring against the player's own strength keeps
+   * every member's attempts worth about the same, new or veteran.
+   */
+  raidPointUnit(): Decimal {
+    const d = this.derive();
+    const perSecond = d.companionDps.add(d.guardian.tapDamage.mul(this.cfg.companions.behindTapsPerSecond));
+    return Decimal.max(1, perSecond.mul(this.cfg.raid.attemptSeconds).div(100));
+  }
+
+  /** Starts a raid attempt against `bossId` on `tier`. `attemptId` is the server's id, or null for practice. */
+  startRaid(bossId: string, tier: number, attemptId: string | null): boolean {
+    const s = this.state;
+    if (s.raid || s.tower || !getRaidBoss(bossId)) return false;
+    s.raid = { bossId, tier: Math.max(1, Math.floor(tier)), attemptId, refHp: this.raidPointUnit(), damage: ZERO, killed: false };
+    this.restartRun();
+    this.events.emit('raidStarted', { bossId, tier: s.raid.tier });
+    return true;
+  }
+
+  /** Ends the attempt now; the damage dealt so far still counts. */
+  leaveRaid(): boolean {
+    if (!this.state.raid) return false;
+    this.endRaid(false);
+    return true;
+  }
+
+  private spawnRaidBoss(): void {
+    const s = this.state;
+    const raid = s.raid!;
+    const def = getRaidBoss(raid.bossId)!;
+    const monsterDef = getMonsterDef(def.monsterId);
+    const hp = raid.refHp.mul(100).mul(this.cfg.raid.hpMultiplier).ceil();
+    const monster: MonsterState = {
+      uid: this.nextUid++,
+      defId: monsterDef.id,
+      name: def.name,
+      realmId: def.realmId,
+      isBoss: true,
+      stage: Math.max(1, s.highestStage),
+      maxHp: hp,
+      hp,
+      phase: 'spawning',
+      phaseTimer: this.cfg.stage.bossSpawnSeconds,
+      goldReward: ZERO,
+      rewarded: false,
+      special: null,
+      fleeTimer: 0,
+      raid: { bossId: raid.bossId, tier: raid.tier },
+      ascendant: false,
+      fight: createBossFight(def.fight),
+    };
+    s.monster = monster;
+    const duration = this.cfg.raid.attemptSeconds;
+    s.boss = { active: true, timeLeft: duration, duration };
+    this.events.emit('monsterSpawned', { monster });
+    this.events.emit('bossStarted', { monster, duration });
+  }
+
+  /** Raid Points for a finished attempt. */
+  raidPoints(damage: Decimal, unit: Decimal, killed: boolean, secondsLeft: number): number {
+    const cfg = this.cfg.raid;
+    const base = unit.gt(0) ? damage.div(unit).toNumber() : 0;
+    const bonus = killed ? Math.max(0, secondsLeft) * cfg.killBonusPerSecond : 0;
+    return Math.max(0, Math.min(cfg.maxPoints, Math.floor((Number.isFinite(base) ? base : cfg.maxPoints) + bonus)));
+  }
+
+  private endRaid(killed: boolean): void {
+    const s = this.state;
+    const raid = s.raid;
+    if (!raid) return;
+    const cfg = this.cfg.raid;
+    const secondsLeft = s.boss.active ? s.boss.timeLeft : 0;
+    raid.killed = killed;
+    const points = this.raidPoints(raid.damage, raid.refHp, killed, secondsLeft);
+    const medals = raid.attemptId ? Math.min(cfg.medalsMaxPerAttempt, Math.floor(points / cfg.pointsPerMedal)) : 0;
+    const p = s.raidProgress;
+    if (raid.attemptId) {
+      p.medals += medals;
+      p.attempts++;
+      p.bestPoints = Math.max(p.bestPoints, points);
+    }
+    const result: RaidResult = { bossId: raid.bossId, tier: raid.tier, attemptId: raid.attemptId, points, medals, killed, secondsLeft };
+    s.lastRaid = result;
+    s.raid = null;
+    s.boss = { active: false, timeLeft: 0, duration: 0 };
+    if (!killed) {
+      const m = s.monster;
+      if (m) this.events.emit('monsterDespawned', { monster: m, reason: 'bossTimeout' });
+      this.restartRun();
+    }
+    this.events.emit('raidEnded', result);
+    this.events.emit('checkpoint', { reason: 'raid' });
+  }
+
+  /**
+   * Pays the tier rewards for `week` up to `clearedTiers` that this save has not been paid yet (for players who
+   * attacked that week; the server says how many tiers their guild cleared). Returns how many tiers were paid.
+   */
+  payRaidTiers(week: string, clearedTiers: number): number {
+    const s = this.state;
+    const p = s.raidProgress;
+    const cfg = this.cfg.raid;
+    const from = p.paidTiers[week] ?? 0;
+    const to = Math.max(0, Math.min(100, Math.floor(clearedTiers)));
+    if (to <= from) return 0;
+    for (let tier = from + 1; tier <= to; tier++) {
+      s.realmCrystals = s.realmCrystals.add(cfg.tierCrystals * tier);
+      p.medals += cfg.tierMedals * tier;
+      this.grantKey(raidTierKeyTier(tier));
+    }
+    p.paidTiers[week] = to;
+    const weeks = Object.keys(p.paidTiers).sort();
+    for (const old of weeks.slice(0, Math.max(0, weeks.length - 8))) delete p.paidTiers[old];
+    this.events.emit('checkpoint', { reason: 'raid' });
+    return to - from;
+  }
+
+  /** Why a Raid Shop item cannot be bought, or null if it can. */
+  raidShopLockReason(id: string): string | null {
+    const item = RAID_SHOP.find((i) => i.id === id);
+    if (!item) return 'Unknown item';
+    const p = this.state.raidProgress;
+    if (item.once && p.bought.includes(id)) return 'Owned';
+    if (p.medals < item.cost) return `Needs ${item.cost - p.medals} more Raid Medals`;
+    return null;
+  }
+
+  buyRaidItem(id: string): boolean {
+    if (this.raidShopLockReason(id) !== null) return false;
+    const item = RAID_SHOP.find((i) => i.id === id)!;
+    const s = this.state;
+    const p = s.raidProgress;
+    p.medals -= item.cost;
+    if (item.once) p.bought.push(id);
+    const r = item.reward;
+    switch (r.kind) {
+      case 'keys':
+        for (let i = 0; i < r.count; i++) {
+          const tier = Math.max(0, Math.min(s.keys.length - 1, r.tier));
+          s.keys[tier] = (s.keys[tier] ?? 0) + 1;
+          this.events.emit('keyFound', { tier, total: s.keys[tier] });
+        }
+        break;
+      case 'crystals':
+        s.realmCrystals = s.realmCrystals.add(r.amount);
+        break;
+      case 'title':
+        if (!s.titles.includes(r.id)) {
+          s.titles.push(r.id);
+          this.events.emit('titleEarned', { id: r.id });
+        }
+        break;
+      case 'cosmetic': {
+        const def = getExclusiveCosmetic(r.id);
+        if (!def) break;
+        s.cosmetics.exclusive ??= [];
+        if (!s.cosmetics.exclusive.includes(r.id)) {
+          s.cosmetics.exclusive.push(r.id);
+          if (!s.cosmetics[def.kind]) s.cosmetics[def.kind] = r.id;
+          this.events.emit('cosmeticEarned', { id: r.id });
+          this.events.emit('loadoutChanged', {});
+        }
+        break;
+      }
+    }
+    this.events.emit('checkpoint', { reason: 'raid' });
+    return true;
   }
 
   /** Last resort after an unexpected error: drops the live fight and starts a fresh monster for the same stage. */
