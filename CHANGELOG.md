@@ -2,6 +2,11 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Portrait border fix
+
+- The Eternity and Frostfall portrait borders no longer lay their round painted ring over the square Guardian
+  portrait, which didn't fit some Guardians. The portrait now shows the animated square border in the cosmetic's
+  colours. The painted rings still show on the cosmetics' own cards.
 ## Unreleased — Guild Raids
 
 - **Guild Raids replace the passive weekly guild boss**, which used to count kills.

@@ -806,7 +806,7 @@ input:focus-visible {
   initial-value: 0deg;
 }
 
-.portrait-frame--eternity {
+.portrait-frame.portrait-frame--eternity {
   border: 3px solid transparent;
   background:
     linear-gradient(#1b1228, #1b1228) padding-box,
