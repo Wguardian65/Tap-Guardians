@@ -1,6 +1,21 @@
 import { ICONS, type IconName } from './icons';
+import { fillArtSlot, onPaintedArtReady } from './paintedArt';
 
 export type El = HTMLElement;
+
+/** HUD glyphs that may be swapped for painted WebPs under `public/assets/ui/hud/`. */
+const PAINTED_HUD: ReadonlySet<IconName> = new Set([
+  'sword',
+  'crit',
+  'shield',
+  'skull',
+  'lock',
+  'flag',
+  'armor',
+  'aura',
+  'trail',
+  'heart',
+]);
 
 export function h<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -18,7 +33,12 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 }
 
 export function icon(name: IconName, cls = 'icon'): El {
-  return h('span', { class: cls, html: ICONS[name] });
+  const el = h('span', { class: cls, html: ICONS[name] });
+  if (PAINTED_HUD.has(name)) {
+    fillArtSlot(el, 'hud', name, ICONS[name]);
+    onPaintedArtReady(() => fillArtSlot(el, 'hud', name, ICONS[name]));
+  }
+  return el;
 }
 
 /** Writes text only when it changed, to keep per-frame DOM work minimal. */

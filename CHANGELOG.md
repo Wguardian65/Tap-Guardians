@@ -2,6 +2,34 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Art touchups (shadow barrier, rune-sun, Hard Tower, Riftborn)
+
+- Repainted `fx/barriers/shadow.webp` with a brighter violet rim so it reads on dark battlefields; listed again in
+  the barriers manifest.
+- Repainted `arcade/rune-sun.webp` (sun disc, no letter) and `journal/titles/riftborn.webp` (figure from a rift,
+  no letter).
+- Brightened `tower/hard.webp` with red lightning and ember glow so Hard mode stays readable when locked.
+- The shadow barrier token gets a dark core and a violet rim behind the painted wisps, so it still reads on the purple
+  realms.
+
+## Unreleased — Painted combat FX, trails, cosmetics, barriers, HUD, Arcade and Shop
+
+- Optional painted WebPs for combat effects (`public/assets/fx/`), slash trails, exclusive cosmetics,
+  boss barriers, HUD glyphs, Arcade orbs/fallers/runes and Crystal Shop offers. Every image is
+  manifest-driven; missing files keep the previous code-drawn art.
+- `BootScene` loads FX manifests before baking procedural textures so painted keys win.
+- `HitEffects` uses trail / weapon-skin textures untinted when present; Shop swatches show trail and
+  offer art; Eternity Aura / Border / Oblivion's Edge and barrier shells use painted sprites with
+  Graphics/CSS fallbacks.
+- Unit test `tests/unit/paintedFx.test.ts` checks manifests against content ids and files.
+- Converter: `scripts/paint_fx_to_webp.py` (luminance-to-alpha for additive FX).
+- Review fixes:
+  - Boss barriers show one painted token per remaining barrier, on the same orbit as before, so the count stays
+    readable. Before, one big shell covered the boss's face.
+  - The faint painted shadow barrier was left out until the Dec 2026 touchup (now restored in the barriers manifest).
+  - Arcade hearts are sized correctly in Meteor Dash and Rune Echo. Before, they were huge and overlapped the field.
+  - Gem Rush orbs show the painted gem at full size.
+
 ## Unreleased — Guardian-first players no longer stall
 
 - **Why they stalled:** each Guardian level adds a little less damage than monster health grows per stage, while

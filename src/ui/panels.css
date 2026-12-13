@@ -1313,6 +1313,19 @@
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #ffffff, var(--trail-color, #e8fbff));
   box-shadow: 0 0 12px var(--trail-color, #e8fbff);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.trail-swatch.is-painted {
+  background: rgba(12, 8, 20, 0.85);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--trail-color, #e8fbff) 45%, transparent);
+}
+.trail-swatch.is-painted img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .vault-swatch {

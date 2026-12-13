@@ -322,10 +322,13 @@
   transition: transform 0.2s, opacity 0.2s, filter 0.2s;
 }
 
-.heart svg {
+.heart svg,
+.heart img {
+  display: block;
   width: 100%;
   height: 100%;
   fill: currentColor;
+  object-fit: contain;
 }
 
 .heart--lost {
@@ -459,6 +462,23 @@
   stroke-dashoffset: calc(100 - var(--life, 1) * 100);
 }
 
+.gr-glyph.is-painted {
+  width: 94%;
+  height: 94%;
+  background: transparent;
+}
+.gr-glyph.is-painted img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.rune.is-painted img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  pointer-events: none;
+}
 .gr-glyph {
   width: 56%;
   height: 56%;

@@ -1,5 +1,6 @@
 import { METEOR_DASH, MeteorDash, type Faller } from '../../arcade/games';
-import { h, setClass, setText, type El } from '../dom';
+import { h, icon, setClass, setText, type El } from '../dom';
+import { loadPaintedArt, paintedUrl } from '../paintedArt';
 import type { GameView, ViewContext } from './types';
 
 interface Spark {
@@ -34,14 +35,28 @@ function rockShape(id: number): number[] {
 
 /** Meteor Dash: slide a catcher along the bottom of a canvas to scoop gems and dodge rocks. */
 export function buildMeteorDash(ctx: ViewContext): GameView {
+  void loadPaintedArt();
   const round = new MeteorDash();
   const hearts: El[] = [];
   const heartRow = h('div', { class: 'md-hearts', 'data-testid': 'dash-hearts' });
   for (let i = 0; i < METEOR_DASH.lives; i++) {
-    const heart = h('span', { class: 'heart', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg>' });
+    const heart = icon('heart', 'heart');
     hearts.push(heart);
     heartRow.append(heart);
   }
+  const fallerImgs: Partial<Record<Faller['kind'], HTMLImageElement>> = {};
+  const ensureFaller = (kind: Faller['kind']) => {
+    const url = paintedUrl('arcade', `faller-${kind}`);
+    if (!url) return null;
+    let img = fallerImgs[kind];
+    if (!img) {
+      img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+      fallerImgs[kind] = img;
+    }
+    return img.complete && img.naturalWidth > 0 ? img : null;
+  };
   const timeFill = h('span', { class: 'gr-time-fill' });
   const comboValue = h('b', {}, ['0']);
   const multValue = h('span', { class: 'gr-mult' }, ['x1']);
@@ -120,6 +135,14 @@ export function buildMeteorDash(ctx: ViewContext): GameView {
     const r = item.radius * width;
     g.save();
     g.translate(cx, cy);
+    const painted = ensureFaller(item.kind);
+    if (painted) {
+      const size = r * (item.kind === 'rock' ? 4.6 : 2.4);
+      g.rotate(item.kind === 'rock' ? item.spin : item.kind === 'gold' ? 0 : Math.sin(item.spin) * 0.25);
+      g.drawImage(painted, -size / 2, -size / 2, size, size);
+      g.restore();
+      return;
+    }
     if (item.kind === 'rock') {
       const trail = g.createLinearGradient(0, -r * 4.2, 0, 0);
       trail.addColorStop(0, 'rgba(255,120,60,0)');
