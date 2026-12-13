@@ -30,8 +30,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
   earned (`source`), and portrait borders are no longer hard-wired to the Eternity Border.
 - **Pacing (balance sims):** 35–65 Snowflakes per active hour on every profile, plus the present. About 30 minutes a
   day finishes the track in roughly 23 days, an hour a day in about 2 weeks, and 3 hours a day in about 6 days.
-- **Art:** the event monsters and Krampus use the drawn archetype art until their paintings land. The HD monster test
-  allows that for `season:` monsters only.
+- **Art:** painted HD monsters for Gingerbread Brute, Frost Sprite, Coal Imp, Snowman Golem and Krampus; Candy Cane Arc
+  trail; Frostfall Aura and Border; event-screen snowflake, present and banner. Season monster art preloads with the
+  shared specials while Frostfall runs.
 
 ## Unreleased — Art touchups (shadow barrier, rune-sun, Hard Tower, Riftborn)
 
