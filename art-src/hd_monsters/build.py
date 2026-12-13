@@ -34,6 +34,8 @@ ARCHETYPE_OVERRIDE = {
     'rift-hive-mother': 'beast', 'rift-clockwork-titan': 'golem', 'rift-void-weaver': 'wraith',
     'rift-frost-colossus': 'golem', 'rift-bone-choir': 'golem', 'rift-eclipse-serpent': 'serpent',
     'rift-sovereign': 'elemental',
+    'gingerbread-brute': 'golem', 'frost-sprite': 'elemental', 'coal-imp': 'wraith',
+    'snowman-golem': 'golem', 'krampus': 'beast',
 }
 FALLBACK_REF = {
     'nhal-zeroth': (300, 430, 40),
@@ -57,10 +59,16 @@ FALLBACK_REF = {
     'rift-bone-choir': (322, 480, 10),
     'rift-eclipse-serpent': (485, 376, 0),
     'rift-sovereign': (339, 480, 40),
+    'gingerbread-brute': (320, 430, 0),
+    'frost-sprite': (280, 320, 40),
+    'coal-imp': (260, 360, 10),
+    'snowman-golem': (300, 460, 0),
+    'krampus': (340, 480, 0),
 }
 GLOW = {'elemental', 'wraith'} | {
     'crystal-golem', 'lava-golem', 'crystal-mimic', 'gilded-golem', 'shard-colossus', 'spire-golem', 'sandstone-sentinel',
     'rift-glyph-warden', 'rift-clockwork-titan', 'rift-frost-colossus', 'rift-bone-choir', 'rift-sovereign',
+    'gingerbread-brute', 'snowman-golem', 'krampus',
 }
 
 IDLE = {

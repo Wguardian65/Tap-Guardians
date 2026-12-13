@@ -58,3 +58,4 @@ art-src/hd_attack_sheets/
 # Optional CC0 recordings — generative music is the default; keeps Grok pack under 50 MB
 public/assets/music/*.ogg
 art-src/hd_monsters/rift-src/
+art-src/hd_monsters/season-src/

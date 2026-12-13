@@ -88,6 +88,11 @@ MANIFEST = {
  'rift-frost-colossus': ('3:4', G, 'Rift Frost Colossus: a giant frozen titan with three thick ice armour plates on its chest and a warm cracked core showing beneath, and a huge raised slamming fist'),
  'rift-bone-choir': ('3:4', G, 'Rift Bone Choir: a cathedral-like body of fused bone, with four singing skulls set in a row across its chest and ribs like organ pipes, and faint musical light rising'),
  'rift-eclipse-serpent': ('4:3', G, 'Rift Eclipse Serpent: a colossal serpent coiled around a black sun, the eclipse\'s fiery corona lighting one half of its body while the other half is in shadow'),
+ 'gingerbread-brute': ('3:4', G, 'Gingerbread Brute: a hulking gingerbread golem with cracked white icing veins, gumdrop buttons, a broken candy-cane club, sugar-glass glow in the cracks, warm brown cookie body, menacing cracked face'),
+ 'frost-sprite': ('1:1', G, 'Frost Sprite: a small floating ice fairy-elemental with translucent pale-blue icicle wings, mischievous face, swirling snowflakes, cyan glow'),
+ 'coal-imp': ('3:4', G, 'Coal Imp: a soot-black imp with ember eyes, small horns, glowing coal lumps in each hand, a stolen present under one arm'),
+ 'snowman-golem': ('3:4', G, 'Snowman Golem: a towering three-ball snowman golem with a red knitted scarf, faintly glowing coal eyes, stick arms of frozen evergreen branches, hanging icicles'),
+ 'krampus': ('3:4', G, 'Krampus: a horned fur-covered winter demon boss with a long tongue, rusted chains and gold bells, birch switch, and a bulging sack spilling glowing snowflakes, crimson accents'),
  'rift-sovereign': ('1:1', G, 'Rift Sovereign: the heart of the Rift, a crowned void monarch of magenta and violet light, with five orbiting shards that each echo an earlier boss (a glyph, a mirror, a lightning ring, an egg and a skull)'),
 }
 COMMON = ('Single full-body dark-fantasy mobile-game monster illustration. {desc}. '
