@@ -2,6 +2,31 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Companion Evolutions
+
+- **Companions can evolve twice. Each evolution is permanent:** it is kept through every Rebirth and Ascension.
+
+  | Form | Level needed | Gold cost | Damage | Milestone passive | Perk |
+  | --- | --- | --- | --- | --- | --- |
+  | Awakened | 500 | 30× the next level's cost | ×2 | ×1.5 | +3 milestones' worth of the passive stat |
+  | Transcendent | 1500 | 60× the next level's cost | ×5 | ×2 | +8 milestones' worth of the passive stat |
+
+  - The perk applies from level 1, so an evolved companion helps as soon as it is recruited again after a Rebirth.
+- **Named forms:** every companion has two evolved forms, 24 in all (for example Kael, Dawnblade, then Kael, the
+  Undying Dawn), each with its own name and title.
+- **Companion cards** show the Evolve offer once a companion is halfway to the next level gate. They also show the
+  form badge and the evolved name and title, and a painted evolved portrait when one exists
+  (`public/assets/ui/companions/evolved/<id>-<2|3>.webp`, listed in its `manifest.json`).
+- **On the battlefield**, evolved companions glow: warm gold when Awakened, violet with a turning halo when
+  Transcendent.
+- **New titles:** The Awakener (first evolution) and Soulforged (all twelve Transcendent).
+- **Balance** (`sim100`, `EVO=0` to compare):
+  - Awakened forms arrive mid-game, around Rebirths 4–5 for the optimizer. Transcendent forms arrive late, when a
+    run reaches stage 1250 or more.
+  - The optimizer, tapper, idle and grinder profiles move little.
+  - Long pushers and casual players gain the most: they pass walls they used to stall at.
+- **Save version 31:** `evolutions`.
+
 ## Unreleased — Ascension
 
 - **Ascension, a second prestige layer.** It opens at 12 Rebirths, in Rebirth & Skills.

@@ -4,7 +4,9 @@ import { formatNumber } from '../../core/format';
 import { BUY_MODES, type BuyMode } from '../../economy/formulas';
 import type { GameController } from '../../game/GameController';
 import { canRecruit, companionPassive, companionRecruitCost, MAX_SHOWN_COMPANIONS, milestonesReached, quoteCompanionPurchase, shownCompanions } from '../../systems/companions';
+import { EVOLUTION_TIERS, evolutionTierDef, evolvedForm, nextEvolution } from '../../content/evolutions';
 import { h, setClass, setText, type El } from '../dom';
+import { onPaintedArtReady, paintedUrl } from '../paintedArt';
 
 interface CardRefs {
   root: El;
@@ -17,6 +19,14 @@ interface CardRefs {
   actionLabel: El;
   cost: El;
   show: HTMLButtonElement;
+  name: El;
+  title: El;
+  form: El;
+  portraitImg: HTMLImageElement;
+  evoBox: El;
+  evoText: El;
+  evoBtn: HTMLButtonElement;
+  evoCost: El;
 }
 
 const ATTACK_LABEL = { melee: 'Melee', ranged: 'Ranged', magic: 'Magic' } as const;
@@ -31,6 +41,7 @@ export class CompanionsPanel {
 
   constructor(controller: GameController) {
     this.controller = controller;
+    onPaintedArtReady(() => this.update());
     this.summary = h('p', { class: 'panel-intro', 'data-testid': 'companion-summary' });
     this.buyModes = h('div', { class: 'segmented companion-buy-modes', role: 'radiogroup', 'aria-label': 'Companion upgrade amount', 'data-testid': 'companion-buy-modes' });
     for (const mode of BUY_MODES) {
@@ -56,6 +67,12 @@ export class CompanionsPanel {
       list.append(card.root);
     }
     list.addEventListener('click', (e) => {
+      const evolve = (e.target as El).closest<HTMLButtonElement>('button[data-evolve]');
+      if (evolve) {
+        if (!evolve.disabled) this.controller.evolveCompanion(evolve.dataset.evolve!);
+        this.update();
+        return;
+      }
       const toggle = (e.target as El).closest<HTMLButtonElement>('button[data-companion-show]');
       if (toggle) {
         if (!toggle.disabled) this.controller.toggleCompanionShown(toggle.dataset.companionShow!);
@@ -91,14 +108,26 @@ export class CompanionsPanel {
       h('span', { class: 'companion-cost' }, [cost]),
     ]);
     const show = h('button', { class: 'companion-show', type: 'button', 'data-companion-show': def.id, 'data-testid': `companion-show-${def.id}`, 'aria-pressed': 'false' }, ['On the field']);
+    const name = h('h3', {}, [def.name]);
+    const title = h('p', { class: 'companion-title' }, [def.title]);
+    const form = h('span', { class: 'companion-form', 'data-testid': `companion-form-${def.id}`, hidden: '' });
+    const evoText = h('span', { class: 'companion-evo-text' });
+    const evoCost = h('span', { class: 'buy-cost' });
+    const evoBtn = h('button', { class: 'companion-evolve', type: 'button', 'data-evolve': def.id, 'data-testid': `companion-evolve-${def.id}` }, [
+      h('span', {}, ['Evolve']),
+      h('span', { class: 'companion-cost' }, [evoCost]),
+    ]) as HTMLButtonElement;
+    const evoBox = h('div', { class: 'companion-evo', 'data-testid': `companion-evo-${def.id}`, hidden: '' }, [evoText, evoBtn]);
+    const portrait = this.portrait(def);
     const root = h('article', { class: 'companion-card', 'data-companion-card': def.id }, [
-      this.portrait(def),
+      portrait,
       h('div', { class: 'companion-body' }, [
         h('div', { class: 'companion-head' }, [
-          h('h3', {}, [def.name]),
+          name,
+          form,
           h('span', { class: 'companion-attack' }, [ATTACK_LABEL[def.attack]]),
         ]),
-        h('p', { class: 'companion-title' }, [def.title]),
+        title,
         h('p', { class: 'companion-lore' }, [def.lore]),
         h('dl', { class: 'companion-stats' }, [
           h('dt', {}, ['Level']),
@@ -111,10 +140,12 @@ export class CompanionsPanel {
           h('dd', {}, [next]),
         ]),
         lock,
+        evoBox,
       ]),
       h('div', { class: 'companion-buttons' }, [action, show]),
     ]);
-    return { root, level, dps, passive, next, lock, action, actionLabel, cost, show };
+    const portraitImg = portrait.querySelector('img') as HTMLImageElement;
+    return { root, level, dps, passive, next, lock, action, actionLabel, cost, show, name, title, form, portraitImg, evoBox, evoText, evoBtn, evoCost };
   }
 
   /** The companion's card portrait, with a letter badge kept underneath in case the file is missing. */
@@ -122,6 +153,41 @@ export class CompanionsPanel {
     const img = h('img', { class: 'companion-portrait', src: companionPortraitUrl(def.id), alt: '', loading: 'lazy', draggable: 'false' });
     img.addEventListener('error', () => img.remove());
     return h('div', { class: 'companion-badge companion-badge--art', style: `--badge: ${def.art.palette.accent}`, 'aria-hidden': 'true' }, [def.name.charAt(0), img]);
+  }
+
+  /** Evolved name, title, portrait, form badge and the Evolve button. */
+  private updateEvolution(def: CompanionDef, refs: CardRefs, level: number): void {
+    const c = this.controller;
+    const tier = c.sim.evolutionOf(def.id);
+    const form = evolvedForm(def.id, tier);
+    setText(refs.name, form?.name ?? def.name);
+    setText(refs.title, form?.title ?? def.title);
+    refs.form.hidden = tier < 2;
+    setText(refs.form, evolutionTierDef(tier)?.label ?? '');
+    refs.root.dataset.evolution = String(tier);
+    const evolvedArt = tier >= 2 ? paintedUrl('companions/evolved', `${def.id}-${tier}`) : null;
+    const src = evolvedArt ?? companionPortraitUrl(def.id);
+    if (refs.portraitImg && refs.portraitImg.getAttribute('src') !== src) refs.portraitImg.setAttribute('src', src);
+    const next = nextEvolution(tier);
+    // Shown once the companion is within reach of its next form (half the level), or after any evolution.
+    const visible = !!next ? level >= next.level / 2 || tier >= 2 : tier >= 2;
+    refs.evoBox.hidden = !visible;
+    if (!visible) return;
+    if (!next) {
+      setText(refs.evoText, `Fully evolved: ×${EVOLUTION_TIERS[EVOLUTION_TIERS.length - 1].damage} damage and a stronger passive, kept forever.`);
+      refs.evoBtn.hidden = true;
+      return;
+    }
+    const nextForm = evolvedForm(def.id, next.tier);
+    const reason = c.sim.evolutionLockReason(def.id);
+    setText(
+      refs.evoText,
+      `${next.label}: ${nextForm?.name ?? def.name}. ×${next.damage} damage and a stronger passive, kept through every Rebirth.${level < next.level ? ` Reach level ${next.level}.` : ''}`,
+    );
+    refs.evoBtn.hidden = false;
+    setText(refs.evoCost, formatNumber(c.sim.evolutionPrice(def.id), { notation: c.settings.notation }));
+    refs.evoBtn.disabled = reason !== null;
+    setClass(refs.evoBtn, 'companion-evolve--ready', reason === null);
   }
 
   update(): void {
@@ -150,7 +216,8 @@ export class CompanionsPanel {
       setText(refs.level, recruited ? String(level) : '—');
       setText(refs.dps, recruited ? formatNumber(c.sim.companionDps(def.id), { notation: c.settings.notation }) : '—');
 
-      const passive = companionPassive(def, Math.max(1, level));
+      this.updateEvolution(def, refs, level);
+      const passive = companionPassive(def, Math.max(1, level), c.sim.evolutionOf(def.id));
       setText(refs.passive, recruited ? `${formatBonus(passive.stat, passive.value)} ${STAT_INFO[passive.stat].label}` : `${formatBonus(def.passive.stat, def.passive.perMilestone)} ${STAT_INFO[def.passive.stat].label} per milestone`);
 
       const reached = milestonesReached(level, def.milestones);

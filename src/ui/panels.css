@@ -2752,3 +2752,51 @@
 .tower-race {
   color: #7fffd4;
 }
+
+/* ------------------------------------------------------------------ Companion Evolutions */
+.companion-form {
+  padding: 0.1em 0.5em;
+  border-radius: 999px;
+  font-size: 0.68em;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #1d1203;
+  background: linear-gradient(180deg, #ffe7a0, #f0a83a);
+  white-space: nowrap;
+}
+.companion-form[hidden] { display: none; }
+.companion-card[data-evolution='3'] .companion-form { background: linear-gradient(180deg, #f4d8ff, #a477ff); color: #160a2a; }
+.companion-card[data-evolution='2'] { border-color: rgba(255, 210, 120, 0.45); box-shadow: inset 0 0 0 1px rgba(255, 200, 100, 0.18), 0 0 14px rgba(255, 180, 70, 0.14); }
+.companion-card[data-evolution='3'] { border-color: rgba(200, 160, 255, 0.55); box-shadow: inset 0 0 0 1px rgba(190, 150, 255, 0.22), 0 0 18px rgba(170, 120, 255, 0.22); }
+.companion-card[data-evolution='2'] .companion-badge--art { box-shadow: 0 0 0 2px #f2b632, 0 0 12px rgba(242, 182, 50, 0.55); }
+.companion-card[data-evolution='3'] .companion-badge--art { box-shadow: 0 0 0 2px #c69bff, 0 0 16px rgba(198, 155, 255, 0.7); }
+.companion-evo {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: 0.45em;
+  padding: 0.45em 0.55em;
+  border-radius: 0.55em;
+  background: linear-gradient(90deg, rgba(255, 190, 80, 0.12), rgba(170, 120, 255, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(255, 220, 150, 0.2);
+  font-size: 0.78em;
+}
+.companion-evo[hidden] { display: none; }
+.companion-evo-text { flex: 1; min-width: 0; line-height: 1.3; }
+.companion-evolve {
+  flex: none;
+  display: grid;
+  gap: 0.1em;
+  padding: 0.4em 0.7em;
+  border: 0;
+  border-radius: 0.55em;
+  font: inherit;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+.companion-evolve[hidden] { display: none; }
+.companion-evolve--ready { color: #1d1203; background: linear-gradient(180deg, #ffe7a0, #f0a83a); box-shadow: 0 0 10px rgba(255, 190, 80, 0.45); }
+.companion-evolve:disabled { cursor: default; }

@@ -546,6 +546,8 @@ export interface GameState {
   /** Progress in the seasonal event (Snowflakes, claimed milestones, presents). Reset when a new season starts. */
   seasonEvent: SeasonEventProgress | null;
   raidProgress: RaidProgress;
+  /** Companion Evolutions reached (2 Awakened, 3 Transcendent); permanent, kept through Rebirth and Ascension. */
+  evolutions: Record<string, number>;
   /** Ascensions completed (the second prestige layer). */
   ascensions: number;
   /** Rebirths spent on earlier Ascensions, so lifetime Rebirths survive an Ascension (leaderboard). */
@@ -643,6 +645,7 @@ export function createInitialState(now = Date.now()): GameState {
     riftProfile: emptyRiftProfile(),
     seasonEvent: null,
     raidProgress: { medals: 0, bought: [], paidTiers: {}, attempts: 0, bestPoints: 0 },
+    evolutions: {},
     ascensions: 0,
     pastRebirths: 0,
     starsEarned: 0,

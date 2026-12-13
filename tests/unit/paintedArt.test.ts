@@ -1,3 +1,4 @@
+import { COMPANIONS } from '../../src/content/companions';
 import { CONSTELLATIONS } from '../../src/content/ascension';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -46,6 +47,7 @@ const ALLOWED: Record<string, Set<string>> = {
   'skills/trees': PATH_IDS,
   'skills/rebirth': new Set(['portal']),
   'skills/ascension': new Set(CONSTELLATIONS.map((c) => c.id)),
+  'companions/evolved': new Set([...COMPANIONS.flatMap((c) => [`${c.id}-2`, `${c.id}-3`])]),
   'rift/boon-families': BOON_FAMILIES,
   'rift/fusions': FUSION_IDS,
   tower: TOWER_IDS,

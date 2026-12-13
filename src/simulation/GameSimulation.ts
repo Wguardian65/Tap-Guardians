@@ -14,6 +14,7 @@ import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
 import { getVaultPack, rollVaultRarity, type VaultSpinCount } from '../content/vaultCatalog';
 import { sanitizeVaultCosmetics } from '../persistence/saveFormat';
 import { getRaidBoss, RAID_SHOP, raidTierKeyTier } from '../content/raids';
+import { nextEvolution } from '../content/evolutions';
 import { CONSTELLATIONS, constellationCost, constellationSkillPointBonus, getConstellation } from '../content/ascension';
 import { activeSeason, activeSeasonEvent, seasonDayKey, type SeasonDef, type SeasonEvent, type SeasonReward } from '../content/seasons';
 import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, towerTopFloor, type BossFightDef, type TowerBossAbility, type TowerMode } from '../content/tower';
@@ -43,6 +44,7 @@ import {
   companionDps,
   companionRecruitCost,
   companionUpgradeCost,
+  evolutionCost,
   quoteCompanionPurchase,
   MAX_SHOWN_COMPANIONS,
   shownCompanions,
@@ -177,6 +179,7 @@ export interface SimEvents {
   towerEnded: TowerResult;
   raidStarted: { bossId: string; tier: number };
   ascended: { stars: number; ascensions: number };
+  companionEvolved: { companionId: string; tier: number };
   raidEnded: RaidResult;
   bossPhase: { monster: MonsterState; index: number; name: string; description: string };
   bossAbility: { monster: MonsterState; ability: TowerBossAbility; phase: number };
@@ -386,6 +389,7 @@ export class GameSimulation {
       // Endless Mythic floors past 100 pay crystals and keys, not more permanent damage.
       towerFloors: { normal: s.towers.normal.best, hard: s.towers.hard.best, mythic: Math.min(TOWER_FLOORS, s.towers.mythic.best) },
       constellations: s.constellations,
+      evolutions: s.evolutions,
     }, this.cfg);
     const extra = this.rules.bonuses?.();
     if (extra) for (const [key, value] of Object.entries(extra)) bonuses[key as StatKey] += value ?? 0;
@@ -396,7 +400,7 @@ export class GameSimulation {
     for (const def of COMPANIONS) {
       const level = s.companions[def.id];
       if (!level) continue;
-      companionStrikeDamage[def.id] = companionDps(def, level, this.cfg)
+      companionStrikeDamage[def.id] = companionDps(def, level, this.cfg, s.evolutions[def.id] ?? 1)
         .mul(this.cfg.companions.strikeSeconds)
         .mul(mods.companionMultiplier);
     }
@@ -444,11 +448,12 @@ export class GameSimulation {
       let gain: Decimal;
       let cost: Decimal;
       if (level) {
-        gain = companionDps(def, level + 1, this.cfg).sub(companionDps(def, level, this.cfg));
+        const evo = s.evolutions[def.id] ?? 1;
+        gain = companionDps(def, level + 1, this.cfg, evo).sub(companionDps(def, level, this.cfg, evo));
         cost = companionUpgradeCost(def, level, this.cfg).mul(k);
       } else {
         if (!canRecruit(def, s.companions)) continue;
-        gain = companionDps(def, 1, this.cfg);
+        gain = companionDps(def, 1, this.cfg, s.evolutions[def.id] ?? 1);
         cost = companionRecruitCost(def, this.cfg).mul(k);
       }
       if (s.gold.lt(cost)) continue;
@@ -1608,6 +1613,55 @@ export class GameSimulation {
     const chosen = s.cosmetics.shownCompanions;
     if (chosen && chosen.length < MAX_SHOWN_COMPANIONS) chosen.push(id);
     this.companionChanged(id, 1, true, 'recruit');
+    return true;
+  }
+
+  // ------------------------------------------------------------------ Companion Evolutions
+
+  /** The companion's current form: 1 as recruited, 2 Awakened, 3 Transcendent. */
+  evolutionOf(id: string): number {
+    return this.state.evolutions[id] ?? 1;
+  }
+
+  /** Why the companion cannot evolve now, or null if it can. */
+  evolutionLockReason(id: string): string | null {
+    const def = getCompanionDef(id);
+    if (!def) return 'Unknown';
+    const next = nextEvolution(this.evolutionOf(id));
+    if (!next) return 'Fully evolved';
+    if (this.rules.recruitAllowed && !this.rules.recruitAllowed()) return 'Not in this mode';
+    const level = this.state.companions[id] ?? 0;
+    if (level < next.level) return `Reach level ${next.level}`;
+    if (this.state.gold.lt(this.evolutionPrice(id))) return 'Not enough gold';
+    return null;
+  }
+
+  /** Gold for the companion's next evolution (zero when fully evolved). */
+  evolutionPrice(id: string): Decimal {
+    const def = getCompanionDef(id);
+    const next = nextEvolution(this.evolutionOf(id));
+    if (!def || !next) return ZERO;
+    return evolutionCost(def, next.tier, this.cfg).mul(this.rules.costMultiplier?.('companion') ?? 1).ceil();
+  }
+
+  /** Evolves a companion into its next form for gold. Permanent: kept through Rebirth and Ascension. */
+  evolveCompanion(id: string): boolean {
+    if (this.evolutionLockReason(id) !== null) return false;
+    const s = this.state;
+    const next = nextEvolution(this.evolutionOf(id))!;
+    s.gold = s.gold.sub(this.evolutionPrice(id));
+    s.evolutions[id] = next.tier;
+    const titles: string[] = ['awakener'];
+    if (COMPANIONS.every((c) => (s.evolutions[c.id] ?? 1) >= 3)) titles.push('soulforged');
+    for (const title of titles) {
+      if (s.titles.includes(title)) continue;
+      s.titles.push(title);
+      this.events.emit('titleEarned', { id: title });
+    }
+    this.invalidate();
+    this.events.emit('companionEvolved', { companionId: id, tier: next.tier });
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'purchase' });
     return true;
   }
 

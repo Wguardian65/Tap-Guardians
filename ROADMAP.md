@@ -131,6 +131,7 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Daily reward and streak | Done     | 7-day streak, one claim per UTC day; see CHANGELOG 0.61.0 |
 | Leaderboard             | Done     | Best stage and Rebirths, public names, needs sign-in to join |
 | Leaderboard hardening   | Done     | `supabase/migrations/0006_hardening.sql`: the board can't be ahead of the player's cloud save, growth is limited to what play allows, Rift scores need a believable run time, rate limits. Still client-reported, so not fully cheat-proof |
+| Companion Evolutions | Done | Awakened (level 500) and Transcendent (level 1500) forms for all 12 companions, permanent; code-drawn aura until evolved paintings land |
 | Ascension | Done | Second prestige at 12 Rebirths: Ascension Stars, six Constellations, an Ascendant skill per path; see CHANGELOG |
 | Guilds and Guild Raids | Done | Up to 20 members, open or invite code. Guild Raids replaced the passive weekly guild boss (see CHANGELOG) |
 | Mythic Tower and weekly race | Done | Opens at Hard floor 50; race prizes paid the following week |

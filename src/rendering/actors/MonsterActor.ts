@@ -99,6 +99,8 @@ export class MonsterActor {
   private readonly framePart: string | null;
   private readonly framedAttacks: boolean;
   private poseFrame = IDLE_FRAME;
+  /** Evolution aura (companions): a soft glow and, for the last form, a turning halo, drawn behind the figure. */
+  private aura: Phaser.GameObjects.Image[] = [];
 
   constructor(scene: Phaser.Scene, def: MonsterDef, uid: number, x: number, y: number, options: ActorOptions = {}) {
     this.def = def;
@@ -197,6 +199,30 @@ export class MonsterActor {
   /** Makes the actor larger or smaller than its art default; call fit() afterwards. */
   setBoost(boost: number): void {
     this.boost = boost;
+  }
+
+  /**
+   * Marks an evolved companion: tier 2 gets a warm glow behind the figure, tier 3 a stronger violet glow with a
+   * turning halo. Tier 1 removes it. Drawn in code; painted evolved figures can replace it later.
+   */
+  setEvolution(tier: number): void {
+    for (const img of this.aura) img.destroy();
+    this.aura = [];
+    if (tier < 2) return;
+    const scene = this.holder.scene;
+    const bp = this.blueprint;
+    const cy = bp.center.y - bp.hover;
+    const size = Math.max(bp.width, bp.height);
+    const color = tier >= 3 ? 0xb98cff : 0xffc457;
+    const glow = scene.add.image(bp.center.x, cy, FX.soft).setBlendMode(Phaser.BlendModes.ADD).setTint(color);
+    glow.setScale((size * (tier >= 3 ? 1.35 : 1.15)) / 64).setAlpha(tier >= 3 ? 0.55 : 0.42);
+    this.aura.push(glow);
+    if (tier >= 3) {
+      const halo = scene.add.image(bp.center.x, cy, FX.ring).setBlendMode(Phaser.BlendModes.ADD).setTint(0xe6d0ff);
+      halo.setScale((size * 1.05) / Math.max(1, halo.width)).setAlpha(0.5);
+      this.aura.push(halo);
+    }
+    this.holder.addAt(this.aura, 0);
   }
 
   /** A short stretch used when an ally attacks. */
@@ -320,6 +346,11 @@ export class MonsterActor {
     if (this.swingPart) this.swingPart.offset.rot = this.swing.value;
     this.playMotion(dt);
     this.rig.update(dt);
+    if (this.aura.length) {
+      const pulse = 0.5 + 0.5 * Math.sin(this.time * 2.2);
+      this.aura[0].setAlpha((this.aura.length > 1 ? 0.55 : 0.45) + pulse * 0.2);
+      if (this.aura[1]) this.aura[1].rotation = this.time * 0.6;
+    }
     this.knock.update(dt);
     this.squash.update(dt);
     if (this.flashTimer > 0) {

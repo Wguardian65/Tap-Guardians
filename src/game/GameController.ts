@@ -235,6 +235,12 @@ export class GameController {
     return ok;
   }
 
+  evolveCompanion(id: string): boolean {
+    const ok = this.sim.evolveCompanion(id);
+    this.audio.play(ok ? 'discovery' : 'denied');
+    return ok;
+  }
+
   ascend(): boolean {
     const ok = this.sim.ascend();
     this.audio.play(ok ? 'discovery' : 'denied');

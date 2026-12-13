@@ -112,6 +112,10 @@ function spendGold(sim: GameSimulation, p: Profile, m: Metrics) {
   if (p.spend === 'guardian' && !p.ignoreHints && s.bossFailed && sim.companionsFallingBehind) m.hintSeenAtMin ??= m.activeMin;
   const hinted = p.spend === 'guardian' && m.hintSeenAtMin !== undefined && sim.companionsFallingBehind;
   const doCompanions = p.spend !== 'guardian' || hinted;
+  // Companion Evolutions: evolve as soon as the level and gold allow (EVO=0 turns this off for comparisons).
+  if (doCompanions && process.env.EVO !== '0') {
+    for (const c of COMPANIONS) if (sim.evolutionLockReason(c.id) === null && sim.evolveCompanion(c.id)) m.evolvedAt.push(`${Math.round(m.activeMin)}:${c.id.split('-')[0]}${sim.evolutionOf(c.id)}`);
+  }
   for (let guard = 0; guard < (hinted ? 200 : 60) && doCompanions; guard++) {
     if (hinted && !sim.companionsFallingBehind) break;
     const next = COMPANIONS.find((c) => !s.companions[c.id]);
@@ -124,7 +128,8 @@ function spendGold(sim: GameSimulation, p: Profile, m: Metrics) {
         if (!level) continue;
         const cost = companionUpgradeCost(c, level, sim.cfg);
         if (s.gold.mul(p.spend === 'companions' || hinted ? 1 : 0.5).lt(cost)) continue;
-        const value = companionDps(c, level + 1, sim.cfg).sub(companionDps(c, level, sim.cfg)).div(cost).toNumber();
+        const evo = sim.evolutionOf(c.id);
+        const value = companionDps(c, level + 1, sim.cfg, evo).sub(companionDps(c, level, sim.cfg, evo)).div(cost).toNumber();
         if (!best || value > best.value) best = { id: c.id, value };
       }
       if (best && sim.upgradeCompanion(best.id)) acted = true;
@@ -272,6 +277,10 @@ interface Metrics {
   rebirths: number;
   rebirthAtMin: number[];
   ascendAtMin: number[];
+  /** Highest companion level and how many companions were at least level 100 / 300 / 600, at each Rebirth. */
+  companionLevelsAtRebirth: string[];
+  /** Active minute of each evolution, as companion:tier. */
+  evolvedAt: string[];
   rebirthStage: number[];
   marks: Record<number, number>;
   /** Longest stretch (minutes) without a new best stage, and where. */
@@ -337,7 +346,7 @@ export function runInstance(index: number): Metrics {
   const sim = new GameSimulation({ rng: createRng(seed), now: () => clock.t });
   sim.start();
   const m: Metrics = {
-    profile: p.id, seed, activeMin: 0, offlineHours: 0, highestStage: 1, rebirths: 0, rebirthAtMin: [], ascendAtMin: [], rebirthStage: [], marks: {},
+    profile: p.id, seed, activeMin: 0, offlineHours: 0, highestStage: 1, rebirths: 0, rebirthAtMin: [], ascendAtMin: [], companionLevelsAtRebirth: [], evolvedAt: [], rebirthStage: [], marks: {},
     longestWallMin: 0, longestWallStage: 0, walls: [], bossFails: 0, bossKills: 0, guardianFightMin: [], parries: 0, goldSpent: 0,
     companions: 0, guardianLevel: 1, chestsOpened: 0, rarityFound: {}, pityHits: 0, keysHeld: [], dustEarned: 0, dustSpent: 0, upgrades: 0,
     maxPlus: 0, codexFound: 0, codexTotal: codexBases().length, codexClaims: 0, crystalsEarned: 0, crystalsSpent: 0, offersBought: {},
@@ -439,6 +448,11 @@ export function runInstance(index: number): Metrics {
           }
           // Try the Tower at peak power, just before resetting.
           if (p.tower) pushTower(sim, p, m, clock);
+          {
+            const lv = Object.values(sim.state.companions);
+            const mx = lv.length ? Math.max(...lv) : 0;
+            m.companionLevelsAtRebirth.push(`${mx}/${lv.filter((l) => l >= 100).length}/${lv.filter((l) => l >= 300).length}/${lv.filter((l) => l >= 600).length}`);
+          }
           if (sim.rebirth()) {
             m.rebirths++;
             m.rebirthAtMin.push(+minutes.toFixed(1));

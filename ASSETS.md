@@ -130,6 +130,7 @@ Project-owned temporary art; no third-party or Tap Titans material. Source PNGs 
 | Stat icons | `public/assets/ui/skills/stats/` | 13 |
 | Tree backgrounds | `public/assets/ui/skills/trees/` | 6 |
 | Rebirth portal | `public/assets/ui/skills/rebirth/portal.webp` | 1 |
+| Evolved companion portraits (optional; recruited portrait until painted) | `public/assets/ui/companions/evolved/<id>-2.webp`, `<id>-3.webp` | 0 of 24 |
 | Constellations (optional; drawn star glyph until painted) | `public/assets/ui/skills/ascension/<id>.webp` | 0 of 6 |
 | Boon families | `public/assets/ui/rift/boon-families/` | 14 |
 | Fusions | `public/assets/ui/rift/fusions/` | 15 |

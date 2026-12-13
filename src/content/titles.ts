@@ -31,6 +31,8 @@ export const TITLES: TitleDef[] = [
   { id: 'challenge-ascetic', name: 'The Ascetic', description: 'Cleared the Rift with no shops, rerolls or banishes.' },
   { id: 'challenge-blitz', name: 'Blitzer', description: 'Cleared the Rift in Blitz.' },
   { id: 'raidbreaker', name: 'Raidbreaker', description: 'Bought with Raid Medals from the Raid Shop.' },
+  { id: 'awakener', name: 'The Awakener', description: 'Evolved a companion for the first time.' },
+  { id: 'soulforged', name: 'Soulforged', description: 'Evolved all twelve companions to their Transcendent form.' },
   { id: 'frostfall-hero', name: 'Frostfall Hero', description: 'Finished the Frostfall Christmas reward track (2026).' },
 ];
 
