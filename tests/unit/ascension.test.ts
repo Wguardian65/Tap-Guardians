@@ -105,8 +105,8 @@ describe('Ascension', () => {
     expect(g.upgradePathNode(node.id)).toBe(true);
   });
 
-  it('saves Ascension progress (SAVE_VERSION 30) and migrates older saves', () => {
-    expect(SAVE_VERSION).toBe(30);
+  it('saves Ascension progress and migrates older saves', () => {
+    expect(SAVE_VERSION).toBe(31);
     const g = sim();
     g.state.ascensions = 2;
     g.state.pastRebirths = 27;

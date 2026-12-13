@@ -21,6 +21,8 @@ export interface BonusSources {
   rebirths: number;
   /** Highest floor cleared in each Tower mode. */
   towerFloors?: Record<'normal' | 'hard' | 'mythic', number>;
+  /** Companion Evolutions (2 or 3) by companion id. */
+  evolutions?: Record<string, number>;
   /** Constellation levels (Ascension). */
   constellations?: Record<string, number>;
 }
@@ -50,7 +52,7 @@ export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE):
   for (const def of COMPANIONS) {
     const level = src.companions[def.id];
     if (!level) continue;
-    const passive = companionPassive(def, level);
+    const passive = companionPassive(def, level, src.evolutions?.[def.id] ?? 1);
     add(passive.stat, passive.value);
   }
 

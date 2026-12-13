@@ -229,6 +229,7 @@ export class BattleScene extends Phaser.Scene {
       ev.on('bossRebirth', ({ monster }) => this.onBossRebirth(monster)),
       ev.on('companionStrike', ({ companionId }) => this.onCompanionStrike(companionId)),
       ev.on('companionChanged', () => this.syncCompanions()),
+      ev.on('companionEvolved', ({ companionId, tier }) => this.companionActors.get(companionId)?.setEvolution(tier)),
       ev.on('loadoutChanged', () => {
         this.buildHero();
         this.syncCompanions();
@@ -321,6 +322,7 @@ export class BattleScene extends Phaser.Scene {
       actor.setDepth(DEPTH.guardian - 1);
       actor.setReducedEffects(this.controller.settings.reducedEffects);
       actor.enter(0.35, false);
+      actor.setEvolution(this.controller.sim.evolutionOf(def.id));
       this.companionActors.set(def.id, actor);
     });
     this.layoutCompanions();

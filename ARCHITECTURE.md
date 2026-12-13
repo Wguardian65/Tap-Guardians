@@ -199,6 +199,10 @@ phones.
   While a trial runs, `tickTrial` counts down in `tick`, `advanceStage` does not raise the main
   `highestStage`, `rebirthPreview` is blocked, `applyOffline` credits nothing, and Void multipliers
   apply in `spawnRegular` and `spawnBoss`.
+- **Companion Evolutions.** `src/content/evolutions.ts` holds the tiers and the 24 evolved forms. `state.evolutions`
+  is meta state (not reset by Rebirth or Ascension). `companionDps` and `companionPassive` in
+  `src/systems/companions.ts` take the form, and `GameSimulation.evolveCompanion` spends gold and emits
+  `companionEvolved`. `MonsterActor.setEvolution` draws the battlefield aura.
 - **Ascension.** `src/content/ascension.ts` defines the Constellations. `GameSimulation.ascensionPreview`, `ascend`
   and `buyConstellation` hold the rules (tunables in `BALANCE.ascension`). Constellation levels feed
   `computeBonuses`; `starPower` and `starWealth` are doublings that `computeModifiers` applies as 2^n on top of

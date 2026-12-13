@@ -46,7 +46,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 30;
+export const SAVE_VERSION = 31;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -84,6 +84,7 @@ export interface SaveDataV8 extends SaveRunFields {
   riftProfile: RiftProfile;
   seasonEvent?: SeasonEventProgress | null;
   raidProgress?: RaidProgress;
+  evolutions?: Record<string, number>;
   ascensions?: number;
   pastRebirths?: number;
   starsEarned?: number;
@@ -190,6 +191,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     riftProfile: structuredClone(state.riftProfile),
     seasonEvent: state.seasonEvent ? structuredClone(state.seasonEvent) : null,
     raidProgress: structuredClone(state.raidProgress),
+    evolutions: { ...state.evolutions },
     ascensions: state.ascensions,
     pastRebirths: state.pastRebirths,
     starsEarned: state.starsEarned,
@@ -588,6 +590,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   28: (data) => ({ ...data, raidProgress: { medals: 0, bought: [], paidTiers: {}, attempts: 0, bestPoints: 0 } }),
   /** v30: Ascension (Stars and Constellations). */
   29: (data) => ({ ...data, ascensions: 0, pastRebirths: 0, starsEarned: 0, constellations: {} }),
+  /** v31: Companion Evolutions. */
+  30: (data) => ({ ...data, evolutions: {} }),
 };
 
 /**
@@ -724,6 +728,16 @@ const numMap = (v: unknown, max: number): Record<string, number> => {
 };
 
 /** The Rift record. Lenient: a broken record resets rather than blocking the whole save. */
+function decodeEvolutions(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!isObj(raw)) return out;
+  for (const def of COMPANIONS) {
+    const v = raw[def.id];
+    if (v === 2 || v === 3) out[def.id] = v;
+  }
+  return out;
+}
+
 function decodeConstellations(raw: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   if (!isObj(raw)) return out;
@@ -1140,6 +1154,7 @@ export function decodeSave(
   state.seasonEvent = decodeSeasonEvent(data.seasonEvent);
   state.raidProgress = decodeRaidProgress(data.raidProgress);
   state.ascensions = typeof data.ascensions === 'number' && Number.isInteger(data.ascensions) ? Math.max(0, Math.min(10_000, data.ascensions)) : 0;
+  state.evolutions = decodeEvolutions(data.evolutions);
   state.pastRebirths = typeof data.pastRebirths === 'number' && Number.isInteger(data.pastRebirths) ? Math.max(0, data.pastRebirths) : 0;
   state.starsEarned = typeof data.starsEarned === 'number' && Number.isFinite(data.starsEarned) ? Math.max(0, Math.floor(data.starsEarned)) : 0;
   state.constellations = decodeConstellations(data.constellations);

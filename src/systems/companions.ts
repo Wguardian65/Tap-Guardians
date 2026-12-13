@@ -3,6 +3,7 @@ import { COMPANIONS, COMPANION_MILESTONES, type CompanionDef } from '../content/
 import type { StatKey } from '../content/stats';
 import { Decimal, ZERO } from '../core/bignum';
 import type { BuyMode, PurchaseQuote } from '../economy/formulas';
+import { evolutionDamage, evolutionPassive, evolutionPerkMilestones, evolutionTierDef } from '../content/evolutions';
 
 /** Companion milestone bonuses are this much stronger now that they stand alone. */
 const PASSIVE_POWER = 1.25;
@@ -10,9 +11,10 @@ const PASSIVE_POWER = 1.25;
 /** Soft cap so Max buy mode cannot hang on infinite levels. */
 export const COMPANION_MAX_LEVEL = 100_000;
 
-export function companionDps(def: CompanionDef, level: number, cfg: BalanceConfig = BALANCE): Decimal {
+export function companionDps(def: CompanionDef, level: number, cfg: BalanceConfig = BALANCE, evolution = 1): Decimal {
   if (level <= 0) return ZERO;
   return new Decimal(cfg.companions.dpsBase)
+    .mul(evolutionDamage(evolution))
     .mul(Decimal.pow(cfg.companions.dpsTierGrowth, def.tier))
     .mul(Decimal.pow(cfg.companions.levelGrowth, level - 1));
 }
@@ -84,8 +86,21 @@ export function milestonesReached(level: number, milestones: readonly number[] =
   return milestones.filter((m) => level >= m).length;
 }
 
-export function companionPassive(def: CompanionDef, level: number): { stat: StatKey; value: number } {
-  return { stat: def.passive.stat, value: def.passive.perMilestone * PASSIVE_POWER * milestonesReached(level, def.milestones) };
+/**
+ * The companion's passive bonus. Evolution strengthens the milestones and adds a perk (a flat bonus in the same
+ * stat) that applies at any level, so an evolved companion helps as soon as it is recruited again after a Rebirth.
+ */
+export function companionPassive(def: CompanionDef, level: number, evolution = 1): { stat: StatKey; value: number } {
+  const milestones = milestonesReached(level, def.milestones) * evolutionPassive(evolution);
+  const perk = level > 0 ? evolutionPerkMilestones(evolution) : 0;
+  return { stat: def.passive.stat, value: def.passive.perMilestone * PASSIVE_POWER * (milestones + perk) };
+}
+
+/** Gold to evolve a companion into `tier`: the cost of its next level at the required level, many times over. */
+export function evolutionCost(def: CompanionDef, tier: number, cfg: BalanceConfig = BALANCE): Decimal {
+  const t = evolutionTierDef(tier);
+  if (!t) return ZERO;
+  return companionUpgradeCost(def, t.level, cfg).mul(t.costLevels).ceil();
 }
 
 /** The recruitment chain: each companion needs the one of the previous tier first. */

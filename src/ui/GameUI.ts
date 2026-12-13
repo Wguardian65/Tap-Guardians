@@ -1,3 +1,4 @@
+import { evolutionTierDef, evolvedForm } from '../content/evolutions';
 import { BALANCE } from '../config/balance';
 import { ABILITIES } from '../content/abilities';
 import { abilityStatsAt } from '../systems/abilities';
@@ -1289,6 +1290,11 @@ export class GameUI implements UiBridge {
     });
     ev.on('rebirthed', () => {
       this.rebirthNudgeAt = 0;
+    });
+    ev.on('companionEvolved', ({ companionId, tier }) => {
+      const form = evolvedForm(companionId, tier);
+      const label = evolutionTierDef(tier)?.label ?? 'Evolved';
+      this.toast(`${label}! ${form?.name ?? 'Your companion'} joins the fight, stronger for good.`, 'good');
     });
     ev.on('ascended', ({ stars, ascensions }) => {
       this.rebirthNudgeAt = 0;

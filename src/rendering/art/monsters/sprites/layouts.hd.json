@@ -3862,5 +3862,205 @@
     }
    }
   ]
+ },
+ "raid-gorrak": {
+  "monster": "raid-gorrak",
+  "unit": 0.6029,
+  "imgScale": 0.6029,
+  "hover": 0,
+  "height": 463,
+  "width": 373,
+  "center": {
+   "x": 0,
+   "y": -231.5
+  },
+  "radius": {
+   "x": 123.1,
+   "y": 162.0
+  },
+  "parts": [
+   {
+    "name": "body",
+    "img": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "idle": {
+     "sy": 0.009,
+     "sx": 0.005,
+     "scaleSpeed": 0.9,
+     "rot": 0.005,
+     "rotSpeed": 0.6
+    }
+   },
+   {
+    "name": "glow",
+    "img": "body",
+    "parent": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "blend": "add",
+    "alpha": 0.1,
+    "noFlash": true,
+    "idle": {
+     "alpha": 0.09,
+     "alphaSpeed": 1.1
+    }
+   }
+  ]
+ },
+ "raid-sylvanyx": {
+  "monster": "raid-sylvanyx",
+  "unit": 0.6127,
+  "imgScale": 0.6127,
+  "hover": 10,
+  "height": 471,
+  "width": 347,
+  "center": {
+   "x": 0,
+   "y": -235.5
+  },
+  "radius": {
+   "x": 114.5,
+   "y": 164.8
+  },
+  "parts": [
+   {
+    "name": "body",
+    "img": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "idle": {
+     "sy": 0.012,
+     "sx": 0.006,
+     "scaleSpeed": 1.0,
+     "rot": 0.012,
+     "rotSpeed": 0.7
+    }
+   },
+   {
+    "name": "glow",
+    "img": "body",
+    "parent": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "blend": "add",
+    "alpha": 0.1,
+    "noFlash": true,
+    "idle": {
+     "alpha": 0.09,
+     "alphaSpeed": 1.7
+    }
+   }
+  ]
+ },
+ "raid-vyrmathra": {
+  "monster": "raid-vyrmathra",
+  "unit": 0.625,
+  "imgScale": 0.625,
+  "hover": 0,
+  "height": 480,
+  "width": 379,
+  "center": {
+   "x": 0,
+   "y": -240.0
+  },
+  "radius": {
+   "x": 125.1,
+   "y": 168.0
+  },
+  "parts": [
+   {
+    "name": "body",
+    "img": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "idle": {
+     "sy": 0.014,
+     "sx": 0.01,
+     "scaleSpeed": 1.4,
+     "rot": 0.028,
+     "rotSpeed": 1.1,
+     "x": 4,
+     "moveSpeed": 0.8
+    }
+   },
+   {
+    "name": "glow",
+    "img": "body",
+    "parent": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "blend": "add",
+    "alpha": 0.1,
+    "noFlash": true,
+    "idle": {
+     "alpha": 0.09,
+     "alphaSpeed": 1.7
+    }
+   }
+  ]
+ },
+ "raid-hollow-king": {
+  "monster": "raid-hollow-king",
+  "unit": 0.6171,
+  "imgScale": 0.6171,
+  "hover": 20,
+  "height": 474,
+  "width": 344,
+  "center": {
+   "x": 0,
+   "y": -237.0
+  },
+  "radius": {
+   "x": 113.5,
+   "y": 165.9
+  },
+  "parts": [
+   {
+    "name": "body",
+    "img": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "idle": {
+     "sy": 0.014,
+     "sx": 0.012,
+     "scaleSpeed": 1.2,
+     "rot": 0.022,
+     "rotSpeed": 0.9,
+     "y": -9,
+     "moveSpeed": 1.3
+    }
+   },
+   {
+    "name": "glow",
+    "img": "body",
+    "parent": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "blend": "add",
+    "alpha": 0.1,
+    "noFlash": true,
+    "idle": {
+     "alpha": 0.09,
+     "alphaSpeed": 1.7
+    }
+   }
+  ]
  }
 }
