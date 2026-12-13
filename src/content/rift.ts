@@ -21,8 +21,14 @@ export const RIFT = {
   /** Extra health step after every Rift Boss: each section starts with a wall. */
   sectionHpStep: 1.7,
   /** From `lateFrom`, monsters gain this much extra health per stage (gold does not follow): late stages need a build. */
-  lateRamp: 1.05,
+  lateRamp: 1.04,
   lateFrom: 30,
+  /**
+   * Past stage 100 (the Deep Rift) health climbs `deepRamp` more per stage, and the climb itself speeds up
+   * (`deepCurve` to the power of depth squared), so even a run holding every Boon meets its end.
+   */
+  deepRamp: 1.15,
+  deepCurve: 1.002,
   /** Gold per point of monster health (the main game uses 0.305): power has to come from Boons. */
   goldPerHp: 0.07,
   /** Seconds before an ordinary stage collapses, before Boons. */

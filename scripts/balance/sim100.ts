@@ -19,6 +19,7 @@ import { PATH_NODES, pathNodeCost } from '../../src/content/paths';
 import { createRng } from '../../src/core/rng';
 import { Decimal } from '../../src/core/bignum';
 import { GameSimulation } from '../../src/simulation/GameSimulation';
+import { RAID_BOSSES } from '../../src/content/raids';
 import { bestUpgrades, codexBases, codexProgress, itemScore, upgradeCost } from '../../src/systems/equipment';
 import { companionDps, companionRecruitCost, companionUpgradeCost } from '../../src/systems/companions';
 
@@ -216,11 +217,33 @@ function claimRewards(sim: GameSimulation, m: Metrics) {
   while (sim.claimSeasonBonus()) m.seasonBonus = (m.seasonBonus ?? 0) + 1;
 }
 
+/**
+ * A practice Raid attempt on a throwaway copy of the player's game, played at the profile's tap rate (with abilities
+ * when the profile uses them): the Raid Points this player would score right now.
+ */
+function raidProbe(sim: GameSimulation, p: Profile, rng: () => number): number {
+  // RAWRAID=1: no point cap and an unkillable boss, to see the raw score.
+  const cfg = process.env.RAWRAID ? { ...sim.cfg, raid: { ...sim.cfg.raid, maxPoints: 1e12, hpMultiplier: 1e9 } } : sim.cfg;
+  const copy = new GameSimulation({ state: structuredClone(sim.state), cfg, rng, now: () => Date.parse('2026-06-01T08:00:00Z') });
+  copy.start();
+  if (!copy.startRaid(RAID_BOSSES[0].id, 1, null)) return -1;
+  const dt = 0.1;
+  let debt = 0;
+  for (let t = 0; t < 40 && copy.state.raid; t += dt) {
+    debt += p.tps * dt;
+    while (debt >= 1) {
+      copy.tap();
+      debt -= 1;
+    }
+    if (p.abilities && Math.round(t * 10) % 10 === 0) for (const a of ABILITIES) copy.useAbility(a.id);
+    copy.tick(dt);
+  }
+  return copy.state.lastRaid?.points ?? -1;
+}
+
 function spendCrystals(sim: GameSimulation, p: Profile, m: Metrics) {
   const s = sim.state;
   if (p.crystals === 'none') return;
-  // Save crystals for a Companion Evolution that only lacks crystals.
-  if (process.env.EVO !== '0' && COMPANIONS.some((c) => (sim.evolutionLockReason(c.id) ?? '').includes('Realm Crystals'))) return;
   const before = s.realmCrystals.toNumber();
   for (const trail of SLASH_TRAILS) {
     if (trail.cost <= 0 || trail.season || s.cosmetics.owned.includes(trail.id)) continue;
@@ -505,6 +528,8 @@ export function runInstance(index: number): Metrics {
             ses: st.seasonEvent?.earned ?? 0,
             gl: st.guardianLevel,
             cos: st.cosmetics.owned.length,
+            ess: st.evolutionEssence,
+            ...(process.env.RAIDPROBE ? { raid: raidProbe(sim, p, rng) } : {}),
           });
         }
         const gain = sim.state.gold.sub(goldBefore);

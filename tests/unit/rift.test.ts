@@ -261,3 +261,37 @@ describe('Rift saves', () => {
     expect(back.rift).toBeNull();
   });
 });
+
+describe('Rift balance fixes (December 2026)', () => {
+  it('skips a Boon pick when nothing is left to offer, instead of waiting forever', () => {
+    const { sim } = makeRift();
+    sim.run.banished.push(...BOONS.map((b) => b.id));
+    sim.run.timer = 1000;
+    for (let i = 0; i < RIFT.monstersPerStage * 4; i++) {
+      kill(sim);
+      expect(sim.run.choice?.kind).not.toBe('boon');
+    }
+    expect(sim.state.stage).toBeGreaterThanOrEqual(4);
+  });
+
+  it('a burn does not feed itself: its ticks are not multiplied again', () => {
+    const { sim } = makeRift();
+    sim.run.boons.kindling = 3;
+    sim.run.boons.inferno = 1;
+    sim.run.boons['hands-off'] = 1;
+    const m = sim.state.monster!;
+    run(sim, 1.6);
+    m.maxHp = new Decimal('1e60');
+    m.hp = m.maxHp;
+    sim.applyDamage(new Decimal(1000), false, true);
+    const burn = (sim as unknown as { burn: { perSecond: Decimal } }).burn;
+    const first = burn.perSecond;
+    run(sim, 3);
+    expect(burn.perSecond.lte(first.mul(1.0001))).toBe(true);
+  });
+
+  it('Deep Rift health climbs faster the deeper the run goes', () => {
+    expect(RIFT.deepRamp).toBeGreaterThan(1);
+    expect(RIFT.deepCurve).toBeGreaterThan(1);
+  });
+});

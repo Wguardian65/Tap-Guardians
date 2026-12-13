@@ -46,7 +46,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 31;
+export const SAVE_VERSION = 32;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -85,6 +85,8 @@ export interface SaveDataV8 extends SaveRunFields {
   seasonEvent?: SeasonEventProgress | null;
   raidProgress?: RaidProgress;
   evolutions?: Record<string, number>;
+  evolutionEssence?: number;
+  essenceToday?: { day: string; amount: number };
   ascensions?: number;
   pastRebirths?: number;
   starsEarned?: number;
@@ -192,6 +194,8 @@ export function toSaveData(state: GameState): SaveDataV8 {
     seasonEvent: state.seasonEvent ? structuredClone(state.seasonEvent) : null,
     raidProgress: structuredClone(state.raidProgress),
     evolutions: { ...state.evolutions },
+    evolutionEssence: state.evolutionEssence,
+    essenceToday: { ...state.essenceToday },
     ascensions: state.ascensions,
     pastRebirths: state.pastRebirths,
     starsEarned: state.starsEarned,
@@ -592,6 +596,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   29: (data) => ({ ...data, ascensions: 0, pastRebirths: 0, starsEarned: 0, constellations: {} }),
   /** v31: Companion Evolutions. */
   30: (data) => ({ ...data, evolutions: {} }),
+  /** v32: Evolution Essence. */
+  31: (data) => ({ ...data, evolutionEssence: 0, essenceToday: { day: '', amount: 0 } }),
 };
 
 /**
@@ -1155,6 +1161,11 @@ export function decodeSave(
   state.raidProgress = decodeRaidProgress(data.raidProgress);
   state.ascensions = typeof data.ascensions === 'number' && Number.isInteger(data.ascensions) ? Math.max(0, Math.min(10_000, data.ascensions)) : 0;
   state.evolutions = decodeEvolutions(data.evolutions);
+  state.essenceToday =
+    isObj(data.essenceToday) && typeof data.essenceToday.day === 'string' && typeof data.essenceToday.amount === 'number'
+      ? { day: data.essenceToday.day.slice(0, 10), amount: Math.max(0, Math.floor(data.essenceToday.amount)) }
+      : { day: '', amount: 0 };
+  state.evolutionEssence = typeof data.evolutionEssence === 'number' && Number.isFinite(data.evolutionEssence) ? Math.max(0, Math.min(1e9, Math.floor(data.evolutionEssence))) : 0;
   state.pastRebirths = typeof data.pastRebirths === 'number' && Number.isInteger(data.pastRebirths) ? Math.max(0, data.pastRebirths) : 0;
   state.starsEarned = typeof data.starsEarned === 'number' && Number.isFinite(data.starsEarned) ? Math.max(0, Math.floor(data.starsEarned)) : 0;
   state.constellations = decodeConstellations(data.constellations);

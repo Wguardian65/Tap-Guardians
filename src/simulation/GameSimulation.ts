@@ -180,6 +180,7 @@ export interface SimEvents {
   raidStarted: { bossId: string; tier: number };
   ascended: { stars: number; ascensions: number };
   companionEvolved: { companionId: string; tier: number };
+  essenceGained: { amount: number; total: number };
   raidEnded: RaidResult;
   bossPhase: { monster: MonsterState; index: number; name: string; description: string };
   bossAbility: { monster: MonsterState; ability: TowerBossAbility; phase: number };
@@ -1036,6 +1037,9 @@ export class GameSimulation {
         const rg = this.cfg.realmGuardian;
         s.realmCrystals = s.realmCrystals.add(rg.crystals);
         this.grantKey(this.cfg.keys.guardianMinTier);
+        this.addEssence(this.cfg.essence.realmGuardian, true);
+      } else if (m.stage >= this.cfg.essence.bossMinStage && !s.tower && !s.raid && this.rng() < this.cfg.essence.bossChance) {
+        this.addEssence(1, true);
       }
       this.advanceStage();
     } else if (s.bossFailed) {
@@ -1430,6 +1434,7 @@ export class GameSimulation {
       s.keys[tier] -= def.keysRequired;
       const item = createItem({ uid: s.nextItemUid++, stage: itemStage, rarity: this.rollChestWithPity(tier) }, this.rng);
       this.addToPack(item);
+      this.addEssence(this.cfg.essence.perChest[tier] ?? 0, true);
       items.push(item);
       s.stats.chestsOpened++;
     }
@@ -1632,9 +1637,24 @@ export class GameSimulation {
     if (this.rules.recruitAllowed && !this.rules.recruitAllowed()) return 'Not in this mode';
     const level = this.state.companions[id] ?? 0;
     if (level < next.level) return `Reach level ${next.level}`;
-    if (this.state.realmCrystals.lt(next.crystals)) return `Needs ${next.crystals} Realm Crystals`;
+    if (this.state.evolutionEssence < next.essence) return `Needs ${next.essence} Evolution Essence`;
     if (this.state.gold.lt(this.evolutionPrice(id))) return 'Not enough gold';
     return null;
+  }
+
+  /** Adds Evolution Essence (main game only; the Rift and other modes keep none). `capped` counts it to the daily cap. */
+  private addEssence(amount: number, capped = false): void {
+    if (amount <= 0 || !this.seasonalEvents) return;
+    const s = this.state;
+    if (capped) {
+      const day = seasonDayKey(this.clock());
+      if (s.essenceToday.day !== day) s.essenceToday = { day, amount: 0 };
+      amount = Math.min(amount, Math.max(0, this.cfg.essence.dailyCap - s.essenceToday.amount));
+      if (amount <= 0) return;
+      s.essenceToday.amount += amount;
+    }
+    s.evolutionEssence += amount;
+    this.events.emit('essenceGained', { amount, total: this.state.evolutionEssence });
   }
 
   /** Gold for the companion's next evolution (zero when fully evolved). */
@@ -1651,7 +1671,7 @@ export class GameSimulation {
     const s = this.state;
     const next = nextEvolution(this.evolutionOf(id))!;
     s.gold = s.gold.sub(this.evolutionPrice(id));
-    s.realmCrystals = s.realmCrystals.sub(next.crystals);
+    s.evolutionEssence -= next.essence;
     s.evolutions[id] = next.tier;
     const titles: string[] = ['awakener'];
     if (COMPANIONS.every((c) => (s.evolutions[c.id] ?? 1) >= 3)) titles.push('soulforged');
@@ -2479,10 +2499,16 @@ export class GameSimulation {
     this.events.emit('bossStarted', { monster, duration });
   }
 
-  /** Raid Points for a finished attempt. */
+  /**
+   * Raid Points for a finished attempt. `damage / unit` is the damage dealt against what 30 seconds of steady
+   * tapping (6 a second) plus the companions should deal: 1 for that steady attempt. Crits, abilities and the
+   * skill tree can push it to thousands or millions, so it counts on a log scale: 1 scores 100, 10 about 200,
+   * 1,000 about 400. Fast tapping and a strong build still score more, but nobody carries a guild alone.
+   */
   raidPoints(damage: Decimal, unit: Decimal, killed: boolean, secondsLeft: number): number {
     const cfg = this.cfg.raid;
-    const base = unit.gt(0) ? damage.div(unit).toNumber() : 0;
+    const ratio = unit.gt(0) ? damage.div(unit).div(100) : new Decimal(0);
+    const base = ratio.gt(0) ? 100 * ratio.mul(9).add(1).log10().toNumber() : 0;
     const bonus = killed ? Math.max(0, secondsLeft) * cfg.killBonusPerSecond : 0;
     return Math.max(0, Math.min(cfg.maxPoints, Math.floor((Number.isFinite(base) ? base : cfg.maxPoints) + bonus)));
   }
@@ -2530,6 +2556,7 @@ export class GameSimulation {
       s.realmCrystals = s.realmCrystals.add(cfg.tierCrystals * tier);
       p.medals += cfg.tierMedals * tier;
       this.grantKey(raidTierKeyTier(tier));
+      this.addEssence(this.cfg.essence.raidTier * tier);
     }
     p.paidTiers[week] = to;
     const weeks = Object.keys(p.paidTiers).sort();
