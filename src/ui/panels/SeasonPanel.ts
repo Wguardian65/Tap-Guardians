@@ -96,7 +96,12 @@ export class SeasonPanel {
       h('div', { class: 'ev-currency' }, [flake, h('div', {}, [this.total, this.nextText]), this.nextBar]),
     ]);
     this.syncBanner();
-    onPaintedArtReady(() => this.syncBanner());
+    // The painted art manifests load after the panel is built, so the icons are filled again once they arrive.
+    onPaintedArtReady(() => {
+      this.syncBanner();
+      fillArtSlot(flake, 'season', 'snowflake', iconHtml('snowflake'));
+      fillArtSlot(gift, 'season', 'present', iconHtml('gift'));
+    });
     void loadPaintedFxDom().then(() => {
       // Rebuild track once FX manifests land so trail/aura previews appear.
       this.builtFor = '';

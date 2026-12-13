@@ -2,6 +2,11 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Christmas present art
+
+- The Christmas screen and its hub tile now show the painted present (and snowflake). The screen was built before
+  the art list loaded and never refreshed, so the drawn icon stayed.
+
 ## Unreleased — Portrait border fix
 
 - The Eternity and Frostfall portrait borders no longer lay their round painted ring over the square Guardian
