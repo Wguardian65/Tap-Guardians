@@ -88,7 +88,7 @@ Event monsters and cosmetics for the Frostfall Christmas season (13 Dec 2026 to 
 | `candy-cane-arc.webp` | `public/assets/fx/trails/` | Cursor generation on black, luminance-to-alpha via `scripts/paint_fx_to_webp.py` (`--keep-color`); own red/white colours, drawn untinted | same |
 | `frostfall-aura.webp` | `public/assets/fx/cosmetics/` | Cursor generation, keyed with keep-colour and a clear centre hole; loaded as `fx-cos-frostfall-aura` | same |
 | `frostfall-border.webp` | `public/assets/ui/cosmetics/` | Cursor generation, dark-key to transparent WebP for `GameUI.applyPortraitBorder` | same |
-| `snowflake.webp`, `present.webp` | `public/assets/ui/season/` | Cursor generation, dark-key to 256×256 WebP; used by `SeasonPanel` via `fillArtSlot(..., 'season', ...)` | same |
+| `snowflake.webp`, `present.webp` | `public/assets/ui/season/` | Cursor generation keyed to 256×256 WebP; `present.webp` is a solid deep-red gift with gold-trimmed green ribbon (green-screen key, Dec 2026). Used by `SeasonPanel` via `fillArtSlot(..., 'season', ...)` | same |
 | `banner.webp` | `public/assets/ui/season/` | Cursor generation, opaque 1024×400 wintry header with darkened edges for title readability; `.ev-hero--painted` background | same |
 
 Layouts for the five monsters live in `src/rendering/art/monsters/sprites/layouts.hd.json`. While the season
