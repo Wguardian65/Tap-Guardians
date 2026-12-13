@@ -9,6 +9,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - Repainted `arcade/rune-sun.webp` (sun disc, no letter) and `journal/titles/riftborn.webp` (figure from a rift,
   no letter).
 - Brightened `tower/hard.webp` with red lightning and ember glow so Hard mode stays readable when locked.
+- The shadow barrier token gets a dark core and a violet rim behind the painted wisps, so it still reads on the purple
+  realms.
 
 ## Unreleased — Painted combat FX, trails, cosmetics, barriers, HUD, Arcade and Shop
 
