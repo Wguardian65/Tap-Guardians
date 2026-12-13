@@ -263,6 +263,28 @@ export class GameController {
     return claim;
   }
 
+  /** Opens today's seasonal present. Saves straight away so a reload cannot open it twice. */
+  openSeasonPresent(): boolean {
+    const ok = this.sim.openSeasonPresent();
+    this.audio.play(ok ? 'discovery' : 'denied');
+    if (ok) this.saveNow();
+    return ok;
+  }
+
+  claimSeasonMilestone(index: number): boolean {
+    const ok = this.sim.claimSeasonMilestone(index);
+    this.audio.play(ok ? 'discovery' : 'denied');
+    if (ok) this.saveNow();
+    return ok;
+  }
+
+  claimSeasonBonus(): boolean {
+    const ok = this.sim.claimSeasonBonus();
+    this.audio.play(ok ? 'discovery' : 'denied');
+    if (ok) this.saveNow();
+    return ok;
+  }
+
   claimAchievement(id: string): boolean {
     const crystals = this.sim.claimAchievement(id);
     this.audio.play(crystals !== null ? 'discovery' : 'denied');

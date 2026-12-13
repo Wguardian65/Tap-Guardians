@@ -13,7 +13,7 @@ import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from 
 import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
 import { getVaultPack, rollVaultRarity, type VaultSpinCount } from '../content/vaultCatalog';
 import { sanitizeVaultCosmetics } from '../persistence/saveFormat';
-import { activeSeason } from '../content/seasons';
+import { activeSeason, activeSeasonEvent, seasonDayKey, type SeasonDef, type SeasonEvent, type SeasonReward } from '../content/seasons';
 import { TOWER_FINALES, TOWER_FLOORS, TOWER_MODES, towerFloorDef, towerTopFloor, type TowerBossAbility, type TowerMode } from '../content/tower';
 import { getMonsterDef } from '../content/monsters';
 import { realmForStage, realmIndexForStage } from '../content/realms';
@@ -74,6 +74,7 @@ import {
   type BossFightState,
   type Item,
   type MonsterState,
+  type SeasonEventProgress,
   type RiftRunEnd,
   type TowerResult,
 } from './state';
@@ -165,6 +166,8 @@ export interface SimEvents {
   /** A monster removed without a kill (boss timeout, retreat, or replaced by a boss challenge). */
   monsterDespawned: { monster: MonsterState; reason: 'bossTimeout' | 'retreat' | 'replaced' | 'fled' };
   specialFound: { kind: SpecialKind; stage: number };
+  seasonCurrency: { amount: number; total: number; source: 'kill' | 'present' };
+  seasonClaimed: { index: number };
   specialFled: { kind: SpecialKind };
   towerStarted: { mode: TowerMode; floor: number };
   towerFloorCleared: { mode: TowerMode; floor: number; first: boolean; crystals: number };
@@ -302,6 +305,11 @@ export class GameSimulation {
   protected rng: Rng;
   /** Mode rules (the Rift); empty in the main game. */
   protected rules: SimRules = {};
+  /** Seasonal event monsters, boss and currency run in the main game only (not the Rift). */
+  protected seasonalEvents = true;
+  /** Play seconds until a seasonal monster / boss may appear again (not saved: half a cooldown after each load). */
+  private seasonMonsterWait = 0;
+  private seasonBossWait = 0;
   private nextUid = 1;
   private limiter: TapLimiter;
   private lastRegularId: string | null = null;
@@ -328,6 +336,8 @@ export class GameSimulation {
   ) {
     this.bossTellsOn = options.bossTells ?? false;
     this.cfg = options.cfg ?? BALANCE;
+    this.seasonMonsterWait = this.cfg.season.monsterCooldownSeconds * 0.5;
+    this.seasonBossWait = this.cfg.season.bossCooldownSeconds * 0.5;
     this.state = options.state ?? createInitialState();
     sanitizeVaultCosmetics(this.state);
     this.clock = options.now ?? Date.now;
@@ -476,6 +486,7 @@ export class GameSimulation {
     this.tickMana(dt);
     this.tickAbilities(dt);
     this.tickIdleAutoTap(dt);
+    this.tickSeasonWaits(dt);
     const haste = this.hasteSeconds > 0 ? 2 : 1;
     this.hasteSeconds = Math.max(0, this.hasteSeconds - dt);
     this.tickCompanions(dt * haste);
@@ -1004,6 +1015,141 @@ export class GameSimulation {
       if (this.rules.stageHasBoss && !this.rules.stageHasBoss(s.stage) && s.killsThisStage >= this.cfg.stage.monstersPerStage) this.advanceStage();
     }
     if (m.special) this.resolveSpecial(m.special, m.stage);
+    if (m.seasonal) this.paySeasonalKill(m.seasonal);
+  }
+
+  // ------------------------------------------------------------------ Seasonal event
+
+  /** The season event running now, when this simulation runs events (main game, not in the Tower). */
+  get seasonEvent(): (SeasonDef & { event: SeasonEvent }) | null {
+    if (!this.seasonalEvents || this.state.tower) return null;
+    return activeSeasonEvent(this.clock());
+  }
+
+  private tickSeasonWaits(dt: number): void {
+    this.seasonMonsterWait = Math.max(0, this.seasonMonsterWait - dt);
+    this.seasonBossWait = Math.max(0, this.seasonBossWait - dt);
+  }
+
+  /** Progress for the running season, started fresh when the season changed. Null when no event runs. */
+  seasonProgress(): SeasonEventProgress | null {
+    const season = activeSeasonEvent(this.clock());
+    if (!season || !this.seasonalEvents) return null;
+    const s = this.state;
+    if (s.seasonEvent?.id !== season.id) {
+      s.seasonEvent = { id: season.id, earned: 0, claimed: [], bonusClaimed: 0, presentDay: '', presentsOpened: 0, monstersDefeated: 0, bossesDefeated: 0 };
+    }
+    return s.seasonEvent;
+  }
+
+  private addSeasonCurrency(amount: number, source: 'kill' | 'present'): void {
+    const progress = this.seasonProgress();
+    if (!progress || amount <= 0) return;
+    progress.earned += amount;
+    this.events.emit('seasonCurrency', { amount, total: progress.earned, source });
+  }
+
+  private paySeasonalKill(kind: 'monster' | 'boss'): void {
+    const progress = this.seasonProgress();
+    if (!progress) return;
+    if (kind === 'boss') progress.bossesDefeated++;
+    else progress.monstersDefeated++;
+    this.addSeasonCurrency(kind === 'boss' ? this.cfg.season.bossReward : this.cfg.season.monsterReward, 'kill');
+    if (kind === 'boss') this.events.emit('checkpoint', { reason: 'season' });
+  }
+
+  /** True when today's present has not been opened yet. */
+  get seasonPresentReady(): boolean {
+    const progress = this.seasonProgress();
+    return !!progress && progress.presentDay !== seasonDayKey(this.clock());
+  }
+
+  /** Opens today's present: currency and Realm Crystals. Returns false when there is none to open. */
+  openSeasonPresent(): boolean {
+    const progress = this.seasonProgress();
+    if (!progress || !this.seasonPresentReady) return false;
+    const cfg = this.cfg.season;
+    progress.presentDay = seasonDayKey(this.clock());
+    progress.presentsOpened++;
+    this.state.realmCrystals = this.state.realmCrystals.add(cfg.presentCrystals);
+    this.addSeasonCurrency(cfg.presentReward, 'present');
+    this.events.emit('checkpoint', { reason: 'season' });
+    return true;
+  }
+
+  /** Whether milestone `index` of the running season can be claimed now. */
+  seasonMilestoneReady(index: number): boolean {
+    const season = activeSeasonEvent(this.clock());
+    const progress = this.seasonProgress();
+    const milestone = season?.event.milestones[index];
+    return !!milestone && !!progress && progress.earned >= milestone.at && !progress.claimed.includes(index);
+  }
+
+  claimSeasonMilestone(index: number): boolean {
+    if (!this.seasonMilestoneReady(index)) return false;
+    const season = activeSeasonEvent(this.clock())!;
+    const progress = this.seasonProgress()!;
+    progress.claimed.push(index);
+    for (const reward of season.event.milestones[index].rewards) this.paySeasonReward(reward);
+    this.events.emit('seasonClaimed', { index });
+    this.events.emit('checkpoint', { reason: 'season' });
+    return true;
+  }
+
+  /** Bonus gift boxes earned after the last milestone and not yet opened. */
+  get seasonBonusReady(): number {
+    const season = activeSeasonEvent(this.clock());
+    const progress = this.seasonProgress();
+    if (!season || !progress) return 0;
+    const last = season.event.milestones[season.event.milestones.length - 1]?.at ?? 0;
+    const earnedBoxes = Math.max(0, Math.floor((progress.earned - last) / season.event.bonusEvery));
+    return Math.max(0, earnedBoxes - progress.bonusClaimed);
+  }
+
+  claimSeasonBonus(): boolean {
+    if (this.seasonBonusReady <= 0) return false;
+    const progress = this.seasonProgress()!;
+    progress.bonusClaimed++;
+    this.state.realmCrystals = this.state.realmCrystals.add(this.cfg.season.bonusCrystals);
+    this.grantKey(this.cfg.season.bonusKeyMinTier);
+    this.events.emit('checkpoint', { reason: 'season' });
+    return true;
+  }
+
+  private paySeasonReward(reward: SeasonReward): void {
+    const s = this.state;
+    switch (reward.kind) {
+      case 'crystals':
+        s.realmCrystals = s.realmCrystals.add(reward.amount);
+        break;
+      case 'keys': {
+        const tier = Math.max(0, Math.min(s.keys.length - 1, reward.tier));
+        s.keys[tier] = (s.keys[tier] ?? 0) + reward.count;
+        this.events.emit('keyFound', { tier, total: s.keys[tier] });
+        break;
+      }
+      case 'trail':
+        if (getSlashTrail(reward.id) && !s.cosmetics.owned.includes(reward.id)) s.cosmetics.owned.push(reward.id);
+        break;
+      case 'cosmetic': {
+        const def = getExclusiveCosmetic(reward.id);
+        if (!def) break;
+        s.cosmetics.exclusive ??= [];
+        if (!s.cosmetics.exclusive.includes(reward.id)) {
+          s.cosmetics.exclusive.push(reward.id);
+          if (!s.cosmetics[def.kind]) s.cosmetics[def.kind] = reward.id;
+          this.events.emit('cosmeticEarned', { id: reward.id });
+          this.events.emit('loadoutChanged', {});
+        }
+        break;
+      }
+      case 'title':
+        if (!s.titles.includes(reward.id)) {
+          s.titles.push(reward.id);
+          this.events.emit('titleEarned', { id: reward.id });
+        }
+        break;
+    }
   }
 
   private resolveSpecial(kind: SpecialKind, stage: number): void {
@@ -2108,7 +2254,7 @@ export class GameSimulation {
   buySlashTrail(id: string): boolean {
     const s = this.state;
     const def = getSlashTrail(id);
-    if (!def || s.cosmetics.owned.includes(id)) return false;
+    if (!def || def.reward || s.cosmetics.owned.includes(id)) return false;
     if (def.season && activeSeason(this.clock())?.id !== def.season) return false;
     if (s.realmCrystals.lt(def.cost)) return false;
     s.realmCrystals = s.realmCrystals.sub(def.cost);
@@ -2329,14 +2475,18 @@ export class GameSimulation {
     if (pool.length > 1 && this.lastRegularId) pool = pool.filter((id) => id !== this.lastRegularId);
     const defId = pool[Math.floor(this.rng() * pool.length) % pool.length];
     this.lastRegularId = defId;
-    const def = getMonsterDef(defId);
+    let def = getMonsterDef(defId);
     const special = this.rollSpecial();
+    const season = special ? null : this.seasonEvent;
+    const seasonal = !!season && season.event.monsters.length > 0 && this.seasonMonsterWait === 0 && this.rng() < this.cfg.season.monsterChance;
+    if (seasonal) this.seasonMonsterWait = this.cfg.season.monsterCooldownSeconds;
+    if (seasonal) def = getMonsterDef(season.event.monsters[Math.floor(this.rng() * season.event.monsters.length) % season.event.monsters.length]);
     const baseHp = monsterHp(s.stage, this.cfg);
     const hp = special ? baseHp.mul(this.cfg.specials.hpMultiplier) : baseHp;
     const goldReward = monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg);
     const monster: MonsterState = {
       uid: this.nextUid++,
-      defId,
+      defId: def.id,
       name: special ? getSpecialDef(special)?.name ?? def.name : def.name,
       realmId: realm.id,
       isBoss: false,
@@ -2349,6 +2499,7 @@ export class GameSimulation {
       rewarded: false,
       special,
       fleeTimer: special ? this.cfg.specials.fleeSeconds : 0,
+      ...(seasonal ? { seasonal: 'monster' as const } : {}),
     };
     this.rules.onSpawn?.(monster);
     s.monster = monster;
@@ -2365,8 +2516,11 @@ export class GameSimulation {
   private spawnBoss(): void {
     const s = this.state;
     const realm = this.realm;
-    const def = getMonsterDef(this.bossDefId(realm));
     const guardian = isRealmGuardianStage(s.stage, this.cfg);
+    const season = guardian ? null : this.seasonEvent;
+    const seasonal = !!season && this.seasonBossWait === 0 && this.rng() < this.cfg.season.bossChance;
+    if (seasonal) this.seasonBossWait = this.cfg.season.bossCooldownSeconds;
+    const def = getMonsterDef(seasonal ? season!.event.boss : this.bossDefId(realm));
     const hp = bossHp(s.stage, this.cfg);
     const monster: MonsterState = {
       uid: this.nextUid++,
@@ -2384,6 +2538,7 @@ export class GameSimulation {
       special: null,
       fleeTimer: 0,
       ascendant: guardian,
+      ...(seasonal ? { seasonal: 'boss' as const } : {}),
     };
     this.rules.onSpawn?.(monster);
     s.monster = monster;

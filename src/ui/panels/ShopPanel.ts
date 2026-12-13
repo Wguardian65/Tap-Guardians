@@ -3,7 +3,6 @@ import { CRYSTAL_OFFERS, type CrystalOfferDef } from '../../content/crystalShop'
 import { CHEST_TIERS } from '../../content/chests';
 import { VAULT_GUARDIANS } from '../../content/characters';
 import { activeSeason, nextSeason, SEASONS, type SeasonDef } from '../../content/seasons';
-import { TOWER_FLOORS, getTowerModeDef } from '../../content/tower';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import {
@@ -46,7 +45,6 @@ function seasonFor(id: string | null): SeasonDef | undefined {
   return SEASONS.find((s) => s.id === id);
 }
 
-const EXCLUSIVE_SOURCE = `${getTowerModeDef('hard')?.name ?? 'the Hard Tower'}, floor ${TOWER_FLOORS}`;
 
 /** Realm Exchange (useful crystal spends) plus cosmetic Looks and the Relic Vault entrance. */
 export class ShopPanel {
@@ -119,7 +117,7 @@ export class ShopPanel {
       h('p', { class: 'panel-intro' }, ["Slash trails change how your Guardian's attack looks. Optional, not the main sink."]),
       list,
       h('h3', { class: 'shop-heading' }, ['Exclusive']),
-      h('p', { class: 'panel-intro' }, [`Earned on the first clear of ${EXCLUSIVE_SOURCE}. Never sold.`]),
+      h('p', { class: 'panel-intro' }, ['Earned in the Tower and in seasonal events. Never sold.']),
       exclusive,
     ]);
   }
@@ -290,11 +288,12 @@ export class ShopPanel {
 
       if (isEquipped) setText(refs.price, 'Equipped');
       else if (isOwned) setText(refs.price, 'Owned');
+      else if (def.reward) setText(refs.price, `${season?.name ?? 'Seasonal'} reward · not sold`);
       else if (seasonClosed) setText(refs.price, `${def.cost} crystals · sold only during ${season!.name}`);
       else setText(refs.price, `${def.cost} crystals`);
 
-      setText(refs.buy, isOwned ? 'Owned' : `Buy · ${def.cost}`);
-      refs.buy.disabled = isOwned || seasonClosed || !canAfford;
+      setText(refs.buy, isOwned ? 'Owned' : def.reward ? 'Reward' : `Buy · ${def.cost}`);
+      refs.buy.disabled = isOwned || !!def.reward || seasonClosed || !canAfford;
       setText(refs.equip, isEquipped ? 'Equipped' : 'Equip');
       refs.equip.disabled = !isOwned || isEquipped;
       setClass(refs.root, 'trail-card--equipped', isEquipped);
@@ -306,7 +305,7 @@ export class ShopPanel {
       this.fillExclusiveSwatch(refs.swatch, def);
       const earned = state.cosmetics.exclusive?.includes(def.id) ?? false;
       const worn = state.cosmetics[def.kind] === def.id;
-      setText(refs.status, !earned ? `Locked · ${EXCLUSIVE_SOURCE}` : worn ? 'Worn' : 'Earned');
+      setText(refs.status, !earned ? `Locked · ${def.source}` : worn ? 'Worn' : 'Earned');
       setText(refs.action, worn ? 'Take off' : 'Wear');
       refs.action.disabled = !earned;
       setClass(refs.root, 'trail-card--equipped', worn);

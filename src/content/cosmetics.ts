@@ -8,6 +8,8 @@ export interface SlashTrailDef {
   cost: number;
   /** Season id when the trail is only sold during that season. */
   season: string | null;
+  /** Earned from a season's reward track instead of sold. */
+  reward?: boolean;
 }
 
 export const DEFAULT_SLASH_TRAIL = 'steel-arc';
@@ -61,6 +63,15 @@ export const SLASH_TRAILS: SlashTrailDef[] = [
     cost: 40,
     season: 'lantern-festival',
   },
+  {
+    id: 'candy-cane-arc',
+    name: 'Candy Cane Arc',
+    description: 'A red-and-white striped arc with a dusting of sugar snow. Frostfall Christmas reward.',
+    color: 0xff4d5e,
+    cost: 0,
+    season: 'frostfall-christmas',
+    reward: true,
+  },
 ];
 
 export function getSlashTrail(id: string): SlashTrailDef | undefined {
@@ -77,6 +88,8 @@ export interface ExclusiveCosmeticDef {
   description: string;
   /** Colour of the effect. Borders are drawn in CSS and do not use it. */
   color: number;
+  /** Where it is earned, shown while it is locked. */
+  source: string;
 }
 
 export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
@@ -86,6 +99,7 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     name: 'Eternity Aura',
     description: 'A slow violet ring with motes that drift around your Guardian in every fight.',
     color: 0xb07cff,
+    source: 'Hard Tower, floor 100',
   },
   {
     id: 'eternity-border',
@@ -93,6 +107,7 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     name: 'Eternity Border',
     description: 'A starlit frame that shifts around your hero portrait.',
     color: 0xb07cff,
+    source: 'Hard Tower, floor 100',
   },
   {
     id: 'oblivions-edge',
@@ -100,6 +115,23 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     name: "Oblivion's Edge",
     description: 'The Guardian\'s blade leaves a black-violet arc with a trail of dying light.',
     color: 0x6b2cff,
+    source: 'Hard Tower, floor 100',
+  },
+  {
+    id: 'frostfall-aura',
+    kind: 'guardianAura',
+    name: 'Frostfall Aura',
+    description: 'A ring of falling snow and ice crystals circles your Guardian in every fight.',
+    color: 0x9fe9ff,
+    source: 'Frostfall Christmas, 1000 Snowflakes',
+  },
+  {
+    id: 'frostfall-border',
+    kind: 'profileBorder',
+    name: 'Frostfall Border',
+    description: 'A frosted frame of holly and ice around your hero portrait.',
+    color: 0x9fe9ff,
+    source: 'Frostfall Christmas, 420 Snowflakes',
   },
 ];
 

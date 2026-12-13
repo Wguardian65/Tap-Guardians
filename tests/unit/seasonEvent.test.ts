@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest';
+import { getSeason, activeSeasonEvent } from '../../src/content/seasons';
+import { createRng } from '../../src/core/rng';
+import { checksumOf, decodeSave, encodeSave, SAVE_VERSION } from '../../src/persistence/saveFormat';
+import { GameSimulation } from '../../src/simulation/GameSimulation';
+import { createInitialState } from '../../src/simulation/state';
+import { cloneConfig, killCurrent } from './helpers';
+
+const DAY = 86_400_000;
+const IN_SEASON = Date.parse('2026-12-20T12:00:00Z');
+const AFTER = Date.parse('2027-01-08T12:00:00Z');
+const SEASON = getSeason('frostfall-christmas')!;
+
+function seasonSim(now: { t: number }, tune: (cfg: ReturnType<typeof cloneConfig>) => void = () => {}): GameSimulation {
+  const cfg = cloneConfig((c) => {
+    c.specials.spawnChance = 0;
+    c.specials.mimicChestChance = 0;
+    tune(c);
+  });
+  const sim = new GameSimulation({ state: createInitialState(1), cfg, rng: createRng(7), now: () => now.t });
+  sim.start();
+  return sim;
+}
+
+describe('Frostfall Christmas', () => {
+  it('runs from 13 December 2026 to 7 January 2027 and replaces the Lantern Festival', () => {
+    expect(activeSeasonEvent(Date.parse('2026-12-12T23:00:00Z'))).toBeNull();
+    expect(activeSeasonEvent(Date.parse('2026-12-13T00:00:00Z'))?.id).toBe('frostfall-christmas');
+    expect(activeSeasonEvent(Date.parse('2027-01-07T23:59:00Z'))?.id).toBe('frostfall-christmas');
+    expect(activeSeasonEvent(AFTER)).toBeNull();
+  });
+
+  it('swaps ordinary monsters for event monsters that pay Snowflakes', () => {
+    const now = { t: IN_SEASON };
+    const sim = seasonSim(now, (c) => {
+      c.season.monsterChance = 1;
+      c.season.monsterCooldownSeconds = 0;
+    });
+    const first = sim.state.monster!;
+    expect(first.seasonal).toBe('monster');
+    expect(SEASON.event!.monsters).toContain(first.defId);
+    killCurrent(sim);
+    expect(sim.state.seasonEvent?.earned).toBe(sim.cfg.season.monsterReward);
+    expect(sim.state.seasonEvent?.monstersDefeated).toBe(1);
+  });
+
+  it('spawns nothing seasonal outside the season', () => {
+    const now = { t: AFTER };
+    const sim = seasonSim(now, (c) => {
+      c.season.monsterChance = 1;
+      c.season.monsterCooldownSeconds = 0;
+    });
+    expect(sim.state.monster?.seasonal).toBeUndefined();
+    killCurrent(sim);
+    expect(sim.state.seasonEvent).toBeNull();
+  });
+
+  it('opens one present per UTC day', () => {
+    const now = { t: IN_SEASON };
+    const sim = seasonSim(now);
+    const crystals = sim.state.realmCrystals.toNumber();
+    expect(sim.openSeasonPresent()).toBe(true);
+    expect(sim.openSeasonPresent()).toBe(false);
+    expect(sim.state.seasonEvent?.earned).toBe(sim.cfg.season.presentReward);
+    expect(sim.state.realmCrystals.toNumber()).toBe(crystals + sim.cfg.season.presentCrystals);
+    now.t += DAY;
+    expect(sim.seasonPresentReady).toBe(true);
+    expect(sim.openSeasonPresent()).toBe(true);
+    expect(sim.state.seasonEvent?.presentsOpened).toBe(2);
+  });
+
+  it('pays each milestone once, then bonus gift boxes', () => {
+    const now = { t: IN_SEASON };
+    const sim = seasonSim(now);
+    const progress = sim.seasonProgress()!;
+    expect(sim.claimSeasonMilestone(0)).toBe(false);
+    progress.earned = 1250;
+    const milestones = SEASON.event!.milestones;
+    for (let i = 0; i < milestones.length; i++) expect(sim.claimSeasonMilestone(i)).toBe(true);
+    expect(sim.claimSeasonMilestone(0)).toBe(false);
+    expect(sim.state.cosmetics.owned).toContain('candy-cane-arc');
+    expect(sim.state.cosmetics.exclusive).toEqual(expect.arrayContaining(['frostfall-aura', 'frostfall-border']));
+    expect(sim.state.titles).toContain('frostfall-hero');
+    expect(sim.seasonBonusReady).toBe(2);
+    expect(sim.claimSeasonBonus()).toBe(true);
+    expect(sim.claimSeasonBonus()).toBe(true);
+    expect(sim.claimSeasonBonus()).toBe(false);
+  });
+
+  it('paces event monsters by play time, not by kills', () => {
+    const now = { t: IN_SEASON };
+    const sim = seasonSim(now, (c) => {
+      c.season.monsterChance = 1;
+      c.season.monsterCooldownSeconds = 60;
+    });
+    sim.state.guardianLevel = 400;
+    sim.invalidate();
+    let seasonal = 0;
+    let played = 0;
+    for (let i = 0; i < 400; i++) {
+      if (sim.state.monster?.seasonal) seasonal++;
+      killCurrent(sim);
+      for (let k = 0; k < 20; k++) sim.tick(0.05);
+      played += 1;
+    }
+    const seconds = sim.state.stats.playTimeSeconds;
+    void played;
+    expect(seasonal).toBeGreaterThan(0);
+    expect(seasonal).toBeLessThanOrEqual(Math.ceil(seconds / 60) + 1);
+  });
+
+  it('cannot buy the reward trail in the Shop', () => {
+    const now = { t: IN_SEASON };
+    const sim = seasonSim(now);
+    sim.state.realmCrystals = sim.state.realmCrystals.add(1000);
+    expect(sim.buySlashTrail('candy-cane-arc')).toBe(false);
+  });
+
+  it('sends Krampus in place of an ordinary boss, never a Realm Guardian', () => {
+    const now = { t: IN_SEASON };
+    const sim = seasonSim(now, (c) => {
+      c.season.bossChance = 1;
+      c.season.bossCooldownSeconds = 0;
+    });
+    sim.state.stage = 10;
+    sim.state.guardianLevel = 400;
+    sim.invalidate();
+    sim.state.killsThisStage = sim.cfg.stage.monstersPerStage - 1;
+    killCurrent(sim);
+    for (let i = 0; i < 200 && !sim.state.monster?.isBoss; i++) sim.tick(0.05);
+    expect(sim.state.monster?.defId).toBe('krampus');
+    killCurrent(sim);
+    expect(sim.state.seasonEvent?.earned).toBe(sim.cfg.season.bossReward);
+  });
+
+  it('keeps season progress through a save round trip and migrates v27 saves', () => {
+    const now = { t: IN_SEASON };
+    const sim = seasonSim(now);
+    sim.openSeasonPresent();
+    const restored = decodeSave(encodeSave(sim.state), 1_000_000, 10);
+    expect(restored.seasonEvent).toEqual(sim.state.seasonEvent);
+    expect(SAVE_VERSION).toBe(28);
+    const data = { ...JSON.parse(encodeSave(createInitialState())).data };
+    delete data.seasonEvent;
+    const env = { game: 'tap-guardians', version: 27, savedAt: 1, checksum: checksumOf(data), data };
+    const migrated = decodeSave(JSON.stringify(env), 1_000_000, 10);
+    expect(migrated.seasonEvent).toBeNull();
+  });
+});

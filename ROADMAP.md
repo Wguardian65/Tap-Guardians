@@ -11,8 +11,7 @@ the leaderboard, guilds, gift codes, reports and analytics, and the Rift boards.
 files in `supabase/migrations/` (0001 to 0006), each run once in the Supabase SQL Editor.
 
 **Open items:** real-money purchases (not approved yet; Vault Sigils will be sold only for real money, with no way
-to earn them in play), a second seasonal event with its own monsters and gear, painted art where procedural
-fallbacks remain.
+to earn them in play), painted art for the Frostfall Christmas monsters, Krampus and cosmetics.
 
 ## Phase 1 — Playable Core (done)
 
@@ -106,7 +105,7 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Realm Trial                         | Done             | Unlocks at highest stage 10. 15 minutes. The main run is set aside and restored exactly when the trial ends. Pays 3 Realm Crystals per 10 stages reached |
 | Void Trial                          | Done             | Unlocks at highest stage 40. 10 minutes. Monsters have 2x health and drop 3x gold. Pays 6 Realm Crystals per 10 stages reached |
 | Trial rules                         | Done             | Rebirth and offline progress are paused during a trial. Trial stages never raise the main Best stage |
-| Seasonal events                     | Done (one season) | Lantern Festival, 1 Dec 2026 to 10 Jan 2027 (UTC): special monsters twice as likely and the Lantern Arc sold. Further seasons are entries in `src/content/seasons.ts`. Seasonal monsters and equipment are not built |
+| Seasonal events                     | Done (two seasons) | Lantern Festival (1–12 Dec 2026). **Frostfall Christmas** (13 Dec 2026 to 7 Jan 2027, UTC): Snowflakes, four Christmas monsters and Krampus, a daily present, a 12-step reward track (Candy Cane Arc, Frostfall Border and Aura, title), snowfall and an event screen. Further seasons are entries in `src/content/seasons.ts`. Painted art for the event monsters is pending |
 | Cosmetic shop                       | Done             | Six slash trails for Realm Crystals. Cosmetics only; no combat effect |
 | Realm Exchange                      | Done             | Crystal sink: arcade refill, mana surge, key bundles, fortune pull, stage skips. Crystals persist through Rebirth; trails stay optional Looks |
 | Relic Vault                         | Built, closed | Spins win Vault Guardians (Ascendant–Absolute), looks only, no combat power. Paid in Vault Sigils, which nothing awards yet; the real-money checkout that would sell them is not built |

@@ -135,6 +135,26 @@ export interface BalanceConfig {
     guardianMinTier: number;
     crystalMimicMinTier: number;
   };
+  /** Seasonal events (src/content/seasons.ts): how often their monsters and boss appear and what they pay. */
+  season: {
+    /**
+     * Event monsters are paced by play time, not kills, so fast players do not race through the track: after one
+     * appears, none can for `monsterCooldownSeconds` of play, then each ordinary spawn has `monsterChance`.
+     */
+    monsterCooldownSeconds: number;
+    monsterChance: number;
+    monsterReward: number;
+    /** The same for the event boss, which replaces an ordinary boss (never a Realm Guardian). */
+    bossCooldownSeconds: number;
+    bossChance: number;
+    bossReward: number;
+    /** Currency in the once-a-day present, plus Realm Crystals. */
+    presentReward: number;
+    presentCrystals: number;
+    /** Each bonus gift box after the track: Realm Crystals and one key of at least this tier. */
+    bonusCrystals: number;
+    bonusKeyMinTier: number;
+  };
   specials: {
     /** Chance that a regular spawn is a special encounter. */
     spawnChance: number;
@@ -377,6 +397,18 @@ export const BALANCE: BalanceConfig = {
     milestoneMinTier: 1,
     guardianMinTier: 2,
     crystalMimicMinTier: 1,
+  },
+  season: {
+    monsterCooldownSeconds: 110,
+    monsterChance: 0.35,
+    monsterReward: 1,
+    bossCooldownSeconds: 900,
+    bossChance: 0.5,
+    bossReward: 8,
+    presentReward: 15,
+    presentCrystals: 5,
+    bonusCrystals: 15,
+    bonusKeyMinTier: 1,
   },
   specials: {
     spawnChance: 0.02,

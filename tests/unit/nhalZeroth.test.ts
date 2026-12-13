@@ -132,8 +132,8 @@ describe("Nhal'Zeroth content", () => {
     }
   });
 
-  it('defines exactly three exclusive cosmetics in the three kinds the player sees', () => {
-    expect(EXCLUSIVE_COSMETICS.map((c) => c.id).sort()).toEqual(['eternity-aura', 'eternity-border', 'oblivions-edge']);
+  it('defines the three Hard Tower exclusive cosmetics in the three kinds the player sees', () => {
+    expect(EXCLUSIVE_COSMETICS.map((c) => c.id)).toEqual(expect.arrayContaining(['eternity-aura', 'eternity-border', 'oblivions-edge']));
     expect(getExclusiveCosmetic('eternity-aura')?.kind).toBe('guardianAura');
     expect(getExclusiveCosmetic('eternity-border')?.kind).toBe('profileBorder');
     expect(getExclusiveCosmetic("oblivions-edge")?.kind).toBe('weaponSkin');
