@@ -33,6 +33,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - **Art:** painted HD monsters for Gingerbread Brute, Frost Sprite, Coal Imp, Snowman Golem and Krampus; Candy Cane Arc
   trail; Frostfall Aura and Border; event-screen snowflake, present and banner. Season monster art preloads with the
   shared specials while Frostfall runs.
+- Review fixes for the painted Frostfall art: the snowflake icon had a checkerboard background baked in, now removed.
+  The painted present was too faint to read, so it is left out, and the drawn gift icon shows until it is
+  repainted.
 
 ## Unreleased — Art touchups (shadow barrier, rune-sun, Hard Tower, Riftborn)
 
