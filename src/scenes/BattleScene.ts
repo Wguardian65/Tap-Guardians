@@ -116,7 +116,7 @@ export class BattleScene extends Phaser.Scene {
   private crystalGfx: Phaser.GameObjects.Graphics | null = null;
   private auraGfx: Phaser.GameObjects.Graphics | null = null;
   private auraSprite: Phaser.GameObjects.Image | null = null;
-  private barrierSprite: Phaser.GameObjects.Image | null = null;
+  private readonly barrierSprites: Phaser.GameObjects.Image[] = [];
   private shieldFlash: Phaser.GameObjects.Image | null = null;
   private bossGlow: Phaser.GameObjects.Image | null = null;
   private unstableIn = 2;
@@ -1275,7 +1275,7 @@ export class BattleScene extends Phaser.Scene {
     if (!fight || !actor || m?.phase !== 'alive') {
       this.crystalGfx?.clear();
       this.bossGlow?.setVisible(false);
-      this.barrierSprite?.setVisible(false);
+      for (const sprite of this.barrierSprites) sprite.setVisible(false);
       return;
     }
     const c = actor.center();
@@ -1292,7 +1292,7 @@ export class BattleScene extends Phaser.Scene {
     g.clear();
     const barrier = fight.barrier;
     if (barrier) this.drawBarrier(g, barrier.kind, barrier.count, c.x, c.y, t);
-    else this.barrierSprite?.setVisible(false);
+    else for (const sprite of this.barrierSprites) sprite.setVisible(false);
 
     if (fight.phase >= 2) {
       this.unstableIn -= dt;
@@ -1307,26 +1307,27 @@ export class BattleScene extends Phaser.Scene {
     const color = BARRIER_COLOR[kind];
     const tex = `fx-barrier-${kind}`;
     if (this.textures.exists(tex)) {
-      const sprite = (this.barrierSprite ??= this.add
-        .image(0, 0, tex)
-        .setBlendMode(Phaser.BlendModes.ADD)
-        .setDepth(DEPTH.monster + 1)
-        .setVisible(false));
-      const pulse = 0.92 + 0.06 * Math.sin(t * 2.2);
-      sprite.setTexture(tex).setPosition(x0, y0 - 20).setScale(1.05 * pulse).setAlpha(0.9).setVisible(true).setAngle(t * 8);
-      // Remaining charges stay readable as small pips under the painted shell.
-      for (let i = 0; i < count; i++) {
-        const angle = t * 0.9 + (i * Math.PI * 2) / Math.max(1, count);
-        const x = x0 + Math.cos(angle) * 92;
-        const y = y0 - 20 + Math.sin(angle) * 28;
-        g.fillStyle(color, 0.95);
-        g.fillCircle(x, y, 5);
-        g.lineStyle(2, 0xffffff, 0.85);
-        g.strokeCircle(x, y, 5);
+      // One painted token per remaining barrier, on the same orbit as the drawn ones, so the count stays readable.
+      for (let i = 0; i < Math.max(count, this.barrierSprites.length); i++) {
+        const sprite = (this.barrierSprites[i] ??= this.add.image(0, 0, tex).setDepth(DEPTH.monster + 1).setVisible(false));
+        if (i >= count) {
+          sprite.setVisible(false);
+          continue;
+        }
+        const angle = t * 0.9 + (i * Math.PI * 2) / count;
+        const x = x0 + Math.cos(angle) * 105;
+        const y = y0 - 70 + Math.sin(angle) * 34;
+        const pulse = 1 + 0.06 * Math.sin(t * 3 + i * 1.3);
+        sprite
+          .setTexture(tex)
+          .setPosition(x, y)
+          .setDisplaySize(64 * pulse, 64 * pulse)
+          .setAngle(kind === 'seal' ? t * 40 + i * 30 : Math.sin(t * 1.5 + i) * 8)
+          .setVisible(true);
       }
       return;
     }
-    this.barrierSprite?.setVisible(false);
+    for (const sprite of this.barrierSprites) sprite.setVisible(false);
     for (let i = 0; i < count; i++) {
       const angle = t * 0.9 + (i * Math.PI * 2) / count;
       const x = x0 + Math.cos(angle) * 105;

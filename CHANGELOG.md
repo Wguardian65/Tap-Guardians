@@ -13,6 +13,12 @@ All notable changes to Tap Guardians. Dates are in UTC.
   Graphics/CSS fallbacks.
 - Unit test `tests/unit/paintedFx.test.ts` checks manifests against content ids and files.
 - Converter: `scripts/paint_fx_to_webp.py` (luminance-to-alpha for additive FX).
+- Review fixes:
+  - Boss barriers show one painted token per remaining barrier, on the same orbit as before, so the count stays
+    readable. Before, one big shell covered the boss's face.
+  - The faint painted shadow barrier is left out, so the drawn shadow orbs stay until it is repainted.
+  - Arcade hearts are sized correctly in Meteor Dash and Rune Echo. Before, they were huge and overlapped the field.
+  - Gem Rush orbs show the painted gem at full size.
 
 ## Unreleased — Guardian-first players no longer stall
 

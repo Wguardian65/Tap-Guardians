@@ -322,10 +322,13 @@
   transition: transform 0.2s, opacity 0.2s, filter 0.2s;
 }
 
-.heart svg {
+.heart svg,
+.heart img {
+  display: block;
   width: 100%;
   height: 100%;
   fill: currentColor;
+  object-fit: contain;
 }
 
 .heart--lost {
@@ -460,6 +463,8 @@
 }
 
 .gr-glyph.is-painted {
+  width: 94%;
+  height: 94%;
   background: transparent;
 }
 .gr-glyph.is-painted img {
