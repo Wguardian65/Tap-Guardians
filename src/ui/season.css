@@ -19,7 +19,16 @@
     radial-gradient(120% 90% at 100% 0%, rgba(255, 77, 94, 0.32), transparent 60%),
     radial-gradient(110% 90% at 0% 100%, rgba(46, 125, 79, 0.42), transparent 60%),
     linear-gradient(180deg, #1b2a4a, #0d1424);
+  background-size: cover;
+  background-position: center;
   box-shadow: var(--rim), inset 0 0 0 1px rgba(159, 233, 255, 0.45), 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.ev-hero--painted {
+  background-image:
+    linear-gradient(180deg, rgba(8, 14, 28, 0.72), rgba(8, 14, 28, 0.55) 45%, rgba(8, 14, 28, 0.78)),
+    var(--ev-banner);
+  background-size: cover;
+  background-position: center;
 }
 .ev-snow {
   position: absolute;
@@ -141,6 +150,30 @@
   color: #dff6ff;
   background: rgba(95, 185, 230, 0.15);
   box-shadow: inset 0 0 0 1px rgba(159, 233, 255, 0.4);
+}
+.ev-ms-at--inline {
+  display: inline-grid;
+  height: 1.35rem;
+  padding: 0 0.45rem;
+  font-size: 0.78rem;
+  margin-bottom: 0.15rem;
+  justify-self: start;
+}
+.ev-ms-art {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(8, 14, 28, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(159, 233, 255, 0.35);
+}
+.ev-ms-art img,
+.ev-ms-art .art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .ev-ms-body { display: grid; gap: 0.1rem; min-width: 0; font-size: 0.8rem; }
 .ev-ms-status { font-size: 0.68rem; color: rgba(236, 244, 255, 0.6); }
