@@ -2,6 +2,12 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Portrait border fix
+
+- The Eternity and Frostfall portrait borders no longer lay their round painted ring over the square Guardian
+  portrait, which didn't fit some Guardians. The portrait now shows the animated square border in the cosmetic's
+  colours. The painted rings still show on the cosmetics' own cards.
+
 ## Unreleased — Frostfall Christmas event (13 Dec 2026 to 7 Jan 2027, UTC)
 
 - **The first full seasonal event.** `src/content/seasons.ts` gains `SeasonEvent`: a currency, monsters, a boss, a
