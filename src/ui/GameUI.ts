@@ -881,7 +881,9 @@ export class GameUI implements UiBridge {
       h('span', { class: 'welcome-hero-art', 'aria-hidden': 'true' }),
       h('div', { class: 'welcome-hero-text' }, [h('h2', { id: 'welcome-title' }, ['Welcome back, Guardian']), h('p', { class: 'welcome-away', 'data-testid': 'welcome-away' })]),
     ]);
-    fillArtSlot(hero.firstElementChild as HTMLElement, 'offline', 'banner', '');
+    const banner = hero.firstElementChild as HTMLElement;
+    fillArtSlot(banner, 'offline', 'banner', '');
+    onPaintedArtReady(() => fillArtSlot(banner, 'offline', 'banner', ''));
     const dialog = h('div', { class: 'dialog dialog--welcome', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'welcome-title' }, [
       hero,
       h('div', { class: 'dialog-body', 'data-scroll': '' }, [r.welcomeBody]),

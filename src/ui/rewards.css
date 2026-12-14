@@ -305,3 +305,5 @@
 
 .daily-streak-badge.is-empty { display: none; }
 .welcome-tiles--2 .welcome-tile:not(.welcome-tile--gold) { grid-column: 1 / -1; }
+.daily-hero-art img { object-position: 62% 40%; }
+.welcome-hero-art img { object-position: 50% 35%; }

@@ -7,7 +7,7 @@ import type { DailyReward } from '../simulation/GameSimulation';
 import { chestArt } from './chestArt';
 import { h, icon, setClass, setText, type El } from './dom';
 import { essenceIcon } from './essenceIcon';
-import { fillArtSlot } from './paintedArt';
+import { fillArtSlot, onPaintedArtReady } from './paintedArt';
 
 type Toast = (message: string, tone?: 'info' | 'warn' | 'good') => void;
 
@@ -55,7 +55,13 @@ export class DailyDialog {
       ]),
       this.streakBadge,
     ]);
-    fillArtSlot(hero.firstElementChild as El, 'daily', 'banner', '');
+    // The art manifests load after the dialog is built, so the banner is filled again once they arrive.
+    const banner = hero.firstElementChild as El;
+    fillArtSlot(banner, 'daily', 'banner', '');
+    onPaintedArtReady(() => {
+      fillArtSlot(banner, 'daily', 'banner', '');
+      if (this.isOpen) this.render();
+    });
     const week = h('div', { class: 'daily-week' }, [
       h('span', { class: 'daily-week-track' }, [this.streakBar]),
       this.countdown,
