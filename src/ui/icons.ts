@@ -30,9 +30,6 @@ export const ICONS = {
   gift: svg(
     '<path fill="currentColor" d="M3.5 9.5h17v3h-17zM5 12.5h14V21H5z" opacity=".95"/><path fill="#0d0912" opacity=".35" d="M10.8 9.5h2.4V21h-2.4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 9.5C10.5 6 7 5.2 7 7.3c0 1.6 2.6 2.2 5 2.2 2.4 0 5-.6 5-2.2C17 5.2 13.5 6 12 9.5z"/>',
   ),
-  bestiary: svg(
-    '<path fill="currentColor" d="M4 4.5c2.6-.9 5.3-.7 7.3.9v14.2c-2-1.4-4.7-1.6-7.3-.8z" opacity=".9"/><path fill="currentColor" d="M20 4.5c-2.6-.9-5.3-.7-7.3.9v14.2c2-1.4 4.7-1.6 7.3-.8z" opacity=".6"/><path fill="none" stroke="#0d0912" stroke-width="1.3" stroke-linecap="round" d="M6.2 8.2 8.6 12M7.6 7.6l2.3 4M14.6 8.8l3 1.4M14.4 11l3 1.4" opacity=".7"/>',
-  ),
   lock: svg(
     '<path fill="currentColor" d="M7.5 10V7.6a4.5 4.5 0 0 1 9 0V10h1.2c.7 0 1.3.6 1.3 1.3v8.4c0 .7-.6 1.3-1.3 1.3H6.3c-.7 0-1.3-.6-1.3-1.3v-8.4c0-.7.6-1.3 1.3-1.3Zm2 0h5V7.6a2.5 2.5 0 0 0-5 0Z"/>',
   ),
