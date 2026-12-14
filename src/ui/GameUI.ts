@@ -43,7 +43,7 @@ import { LeaderboardPanel } from './panels/LeaderboardPanel';
 import { GuildPanel } from './panels/GuildPanel';
 import { cloudEnv } from '../cloud/supabase';
 import { getCharacter, DEFAULT_CHARACTER } from '../content/characters';
-import { ensureGearHdImages } from '../rendering/art/gearHd';
+import { ensureGearHdImages, equippedGearIds } from '../rendering/art/gearHd';
 import { drawGuardianPortrait, loadoutForGuardian } from '../rendering/art/guardianArt';
 import { ensureGuardianHdImage } from '../rendering/art/guardianHd';
 import { TowerPanel } from './panels/TowerPanel';
@@ -260,10 +260,13 @@ export class GameUI implements UiBridge {
     this.shell.append(this.root);
     this.build();
     this.bind();
-    void Promise.all([ensureGuardianHdImage(), ensureGearHdImages()]).then(() => {
+    // The portrait needs only the gear being worn; every other gear painting follows a few seconds later, so the
+    // first screen is not waiting on the whole armoury.
+    void Promise.all([ensureGuardianHdImage(), ensureGearHdImages(equippedGearIds(controller.main.state))]).then(() => {
       this.portraitKey = '';
       this.refreshGuardian(true);
     });
+    window.setTimeout(() => void ensureGearHdImages(), 8000);
     const ro = new ResizeObserver(() => this.notifyLayout());
     ro.observe(this.top);
     ro.observe(this.bottom);

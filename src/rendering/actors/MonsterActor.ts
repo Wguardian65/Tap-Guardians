@@ -79,6 +79,8 @@ export class MonsterActor {
   private readonly swing = new Spring(190, 11);
   private readonly swingPart: ReturnType<Rig['part']>;
   private flashTimer = 0;
+  /** Real seconds before the next hit may flash the monster white again. */
+  private flashGap = 0;
   private time = Math.random() * 10;
   private baseScale: number;
   private fitScale = 1;
@@ -316,8 +318,13 @@ export class MonsterActor {
       this.motionT = 0;
       this.motionFrom = { ...this.motion };
     }
-    this.flashTimer = crit ? 0.1 : 0.06;
-    this.rig.flash(true);
+    // A short white blink, then a gap before the next one: under rapid hits a flash on every hit kept the
+    // monster solid white. Light hits (companions) never flash.
+    if (strength >= 0.5 && this.flashGap <= 0) {
+      this.flashTimer = crit ? 0.08 : 0.05;
+      this.flashGap = this.flashTimer + 0.12;
+      this.rig.flash(true);
+    }
   }
 
   die(seconds: number, onGone: () => void): void {
@@ -339,7 +346,8 @@ export class MonsterActor {
     this.onGone = onGone;
   }
 
-  update(dt: number): void {
+  /** `real` is unslowed time; the hit flash runs on it so hit-stop can never leave the monster white. */
+  update(dt: number, real = dt): void {
     if (this.state === 'gone') return;
     this.time += dt;
     this.swing.update(dt);
@@ -353,14 +361,15 @@ export class MonsterActor {
     }
     this.knock.update(dt);
     this.squash.update(dt);
+    this.flashGap = Math.max(0, this.flashGap - real);
     if (this.flashTimer > 0) {
-      this.flashTimer -= dt;
+      this.flashTimer -= real;
       if (this.flashTimer <= 0 && this.state !== 'dying') this.rig.flash(false);
     }
     const bp = this.blueprint;
     const hoverBob = bp.hover > 0 ? Math.sin(this.time * 1.8) * 8 : 0;
     const root = this.rig.root;
-    const sq = this.squash.value;
+    const sq = Math.max(-0.35, Math.min(0.35, this.squash.value));
     let sx = 1 - sq * 0.35;
     let sy = 1 + sq * 0.5;
     let alpha = 1;

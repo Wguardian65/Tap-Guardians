@@ -4,7 +4,13 @@ import { PointerWatchdog } from '../input/PointerWatchdog';
 import { getExclusiveCosmetic, getSlashTrail } from '../content/cosmetics';
 import { COMPANIONS, companionArtDef } from '../content/companions';
 import { shownCompanions } from '../systems/companions';
-import { companionBlueprint } from '../rendering/art/companions/sprites';
+import {
+  companionArtLoaded,
+  companionBlueprint,
+  preloadCompanionSprites,
+  registerLoadedCompanionSprites,
+  SPRITE_COMPANION_IDS,
+} from '../rendering/art/companions/sprites';
 import { HERO_LOOKS, heroBlueprint } from '../rendering/art/heroArt';
 import { championArtDef, getMonsterDef, guardianArtDef } from '../content/monsters';
 import { RIFT_BOSSES, RIFT_ENEMIES } from '../content/rift';
@@ -20,7 +26,7 @@ import { MonsterActor } from '../rendering/actors/MonsterActor';
 import { loadoutForGuardian } from '../rendering/art/guardianArt';
 import { guardianBodyForLoadout, loadGuardianBody } from '../rendering/art/guardianHd';
 import { getScene, LAYERED_SCENES, queueFlatBackdrop, queueRealmBackdrop, realmBackdropReady, SCENE_H, SCENE_W } from '../rendering/art/backgrounds';
-import { queueMonsterSpriteFor, queueRealmMonsterSprites, realmMonsterSpritesReady, spriteArtPending } from '../rendering/art/monsters/sprites';
+import { queueExtraMonsterSprites, queueMonsterSpriteFor, queueRealmMonsterSprites, realmMonsterSpritesReady, spriteArtPending } from '../rendering/art/monsters/sprites';
 import { FX } from '../rendering/art/fxTextures';
 import { hexToInt } from '../rendering/art/paint';
 import { Battlefield } from '../rendering/Battlefield';
@@ -96,6 +102,11 @@ export class BattleScene extends Phaser.Scene {
   /** Seconds of hit-stop left, and how fast the figures move meanwhile. */
   private hitStop = 0;
   private hitStopScale = 1;
+  /** Real seconds before another hit-stop may start. Without it, a late-game player who crits on nearly
+   *  every tap kept the whole battle in slow motion: numbers piled up and the monster stayed flashed white. */
+  private hitStopCooldown = 0;
+  /** Last real time (ms) a crit shook the camera and burst, so constant crits don't stack effects. */
+  private lastCritFxAt = 0;
   private battlefield!: Battlefield;
   private guardian!: GuardianActor;
   private monster: MonsterActor | null = null;
@@ -132,6 +143,8 @@ export class BattleScene extends Phaser.Scene {
   private realmToken = 0;
   private realmTimer: Phaser.Time.TimerEvent | null = null;
   private loadingRealms = new Set<string>();
+  /** Companions shown with stand-in art because their painting had not loaded yet. */
+  private readonly companionsDrawnWithoutArt = new Set<string>();
   private companionActors = new Map<string, MonsterActor>();
   /** Companion ids in the order they take their perches, and how far each perch has already carried them. */
   private partyOrder: string[] = [];
@@ -168,6 +181,7 @@ export class BattleScene extends Phaser.Scene {
     this.abilityFx = new AbilityFx(this, DEPTH.fx + 4);
     this.abilityFx.textResolution = this.renderScale * 1.25;
     this.dimmer = this.add.rectangle(0, 0, 10, 10, 0x000000, 1).setOrigin(0).setDepth(65).setAlpha(0);
+    this.time.delayedCall(2500, () => this.loadRestInBackground());
 
     this.applySettings();
     this.setRealm(realmForStage(this.controller.sim.state.stage), false);
@@ -302,6 +316,31 @@ export class BattleScene extends Phaser.Scene {
     return shownCompanions(state.companions, state.cosmetics.shownCompanions);
   }
 
+  /**
+   * After the first screen is up: fetches the companions not yet recruited and the special and seasonal monsters
+   * (the boot skipped them to start faster). A companion recruited before its painting arrived is redrawn with it.
+   */
+  private loadRestInBackground(): void {
+    const queuedCompanions = SPRITE_COMPANION_IDS.some((id) => !companionArtLoaded(id));
+    if (queuedCompanions) preloadCompanionSprites(this);
+    const queuedMonsters = queueExtraMonsterSprites(this);
+    if (!queuedCompanions && !queuedMonsters) return;
+    this.load.once('complete', () => {
+      registerLoadedCompanionSprites(this);
+      let redraw = false;
+      for (const [id, actor] of this.companionActors) {
+        if (!this.companionsDrawnWithoutArt.has(id) || !companionArtLoaded(id)) continue;
+        this.stopNudge(actor);
+        actor.destroy();
+        this.companionActors.delete(id);
+        redraw = true;
+      }
+      this.companionsDrawnWithoutArt.clear();
+      if (redraw) this.syncCompanions();
+    });
+    if (!this.load.isLoading()) this.load.start();
+  }
+
   private syncCompanions(): void {
     const visible = this.visibleCompanions();
     const visibleIds = new Set(visible.map((c) => c.id));
@@ -315,6 +354,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.companionActors.has(def.id)) return;
       const index = COMPANIONS.indexOf(def);
       const painted = companionBlueprint(def.id);
+      if (!painted && !companionArtLoaded(def.id)) this.companionsDrawnWithoutArt.add(def.id);
       const look = HERO_LOOKS[def.id];
       const life = { id: def.id, accent: hexToInt(def.art.palette.accent), kind: def.attack };
       const options = painted ? { blueprint: painted, artDir: 1 as const, baseScale: 1, life } : look ? { blueprint: heroBlueprint(look), artDir: 1 as const, baseScale: 1 } : {};
@@ -1067,11 +1107,18 @@ export class BattleScene extends Phaser.Scene {
     }
     if (ally) return;
     const now = performance.now();
-    if (crit) {
+    if (crit && now - this.lastCritFxAt > 140) {
+      this.lastCritFxAt = now;
       this.controller.audio.play('crit');
       this.shake(110, 0.0045);
       this.freeze(0.055, 0.08);
       if (!this.controller.settings.reducedEffects) this.fx.critBurst(p.x, p.y);
+    } else if (crit) {
+      // Rapid crits: still sound like hits, without restarting shake, hit-stop and bursts each time.
+      if (now - this.lastHitSoundAt > 80) {
+        this.lastHitSoundAt = now;
+        this.controller.audio.play('hit');
+      }
     } else if (now - this.lastHitSoundAt > 80) {
       this.lastHitSoundAt = now;
       this.controller.audio.play('hit');
@@ -1481,6 +1528,7 @@ export class BattleScene extends Phaser.Scene {
     // The simulation and tap handling keep running at full speed.
     const slow = this.hitStop > 0 ? this.hitStopScale : 1;
     this.hitStop = Math.max(0, this.hitStop - real);
+    this.hitStopCooldown = Math.max(0, this.hitStopCooldown - real);
     const dt = real * slow;
     // Every stage runs on its own so a fault in one effect can never stop the simulation, the next
     // frame, or tap handling. An uncaught error here would end Phaser's frame loop for good.
@@ -1490,7 +1538,7 @@ export class BattleScene extends Phaser.Scene {
       this.battlefield.update(dt);
       this.battlefield.setSeasonSnow(this.controller.sim.seasonEvent?.event.weather === 'snow');
       this.guardian.update(dt);
-      this.monster?.update(dt);
+      this.monster?.update(dt, real);
       this.followPerches();
     });
     this.guarded('companions', () => {
@@ -1498,7 +1546,7 @@ export class BattleScene extends Phaser.Scene {
       for (const a of this.leaving) a.update(dt);
     });
     this.guarded('numbers', () => {
-      this.numbers.update(dt);
+      this.numbers.update(real);
       this.coins.update(dt);
       this.fx.update(dt);
     });
@@ -1518,8 +1566,11 @@ export class BattleScene extends Phaser.Scene {
   private freeze(seconds: number, scale: number): void {
     if (this.controller.settings.reducedEffects) return;
     if (this.hitStop > 0 && this.hitStopScale <= scale && this.hitStop >= seconds) return;
+    // Boss kills and other big moments (longer freezes) always land; routine crit freezes wait out the cooldown.
+    if (seconds < 0.1 && this.hitStopCooldown > 0) return;
     this.hitStop = seconds;
     this.hitStopScale = scale;
+    this.hitStopCooldown = seconds + 0.45;
   }
 
   private guarded(stage: string, fn: () => void): void {
