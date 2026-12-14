@@ -553,6 +553,8 @@ export interface GameState {
   evolutionEssence: number;
   /** Monster Bestiary: kills and claimed rank per realm monster id (src/content/bestiary.ts); kept through Rebirth and Ascension. */
   bestiary: Record<string, BestiaryRecord>;
+  /** Corruption Seals earned ("tier:realmId", src/content/corruption.ts); kept through Rebirth and Ascension. */
+  corruptionSeals: string[];
   /** Essence from bosses, Realm Guardians and chests today: the UTC day ('2026-12-13') and the amount (daily cap). */
   essenceToday: { day: string; amount: number };
   /** Ascensions completed (the second prestige layer). */
@@ -655,6 +657,7 @@ export function createInitialState(now = Date.now()): GameState {
     evolutions: {},
     evolutionEssence: 0,
     bestiary: {},
+    corruptionSeals: [],
     essenceToday: { day: '', amount: 0 },
     ascensions: 0,
     pastRebirths: 0,

@@ -1,3 +1,4 @@
+import { blightAt, corruptionTier, sealId, sealMultiplier } from '../content/corruption';
 import { bestiaryIdOf, bestiaryRank, bestiaryUnclaimed, getBestiaryEntry, realmBestiaryMultiplier } from '../content/bestiary';
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import { rollTapDamage, TapLimiter } from '../combat/combat';
@@ -176,6 +177,8 @@ export interface SimEvents {
   monsterSpawned: { monster: MonsterState };
   monsterDamaged: { monster: MonsterState; amount: Decimal; crit: boolean; ally: boolean };
   monsterKilled: { monster: MonsterState; gold: Decimal };
+  /** The first win against a corrupted realm's Realm Guardian at a tier earned a Seal. */
+  corruptionSeal: { id: string; tier: number; realmId: string; seals: number };
   /** A Bestiary page reached a new rank (1 = Discovered, 5 = Mythic). */
   bestiaryRank: { id: string; rank: number };
   /** A monster removed without a kill (boss timeout, retreat, or replaced by a boss challenge). */
@@ -329,6 +332,9 @@ export class GameSimulation {
   protected rules: SimRules = {};
   /** Seasonal event monsters, boss and currency run in the main game only (not the Rift). */
   protected seasonalEvents = true;
+  /** Corruption Blights and Seals apply (main game only). */
+  protected corruptionEnabled = true;
+  private sealMult: number | null = null;
   /** Kills count toward the Monster Bestiary and its damage bonus applies (main game only). */
   protected bestiaryEnabled = true;
   /** Damage multiplier per realm from the Bestiary, rebuilt whenever a rank changes. */
@@ -386,6 +392,7 @@ export class GameSimulation {
   invalidate(): void {
     this.derived = null;
     this.bestiaryMultipliers.clear();
+    this.sealMult = null;
   }
 
   /** The companion the boss has banished right now, if any. */
@@ -545,6 +552,8 @@ export class GameSimulation {
         }
       }
       if (m.isBoss && !m.tower && !m.raid && s.boss.active && (this.rules.tells?.(m) ?? true)) this.tickBossTell(m, dt);
+      const regen = this.corruptionEnabled && !m.tower && !m.raid ? blightAt(m.stage, this.cfg)?.regen : undefined;
+      if (regen && m.hp.lt(m.maxHp)) m.hp = Decimal.min(m.maxHp, m.hp.add(m.maxHp.mul(regen * dt)));
       if ((m.isBoss || m.tower) && s.boss.active) {
         s.boss.timeLeft = Math.max(0, s.boss.timeLeft - dt);
         if (s.boss.timeLeft <= 0) {
@@ -845,6 +854,12 @@ export class GameSimulation {
       const mult = this.bestiaryMultiplier(m.realmId);
       if (mult !== 1) amount = amount.mul(mult);
     }
+    if (this.corruptionEnabled && !m.tower && !m.raid) {
+      let mult = (this.sealMult ??= sealMultiplier(this.state.corruptionSeals.length, this.cfg));
+      const blight = blightAt(m.stage, this.cfg);
+      if (blight) mult *= (ally ? blight.ally ?? 1 : blight.tap ?? 1) * (crit ? blight.crit ?? 1 : blight.nonCrit ?? 1);
+      if (mult !== 1) amount = amount.mul(mult);
+    }
     if (this.tell && this.tell.uid === m.uid && this.tell.stagger > 0) {
       amount = amount.mul(this.cfg.bossTells.staggerDamageMultiplier);
     }
@@ -1043,7 +1058,7 @@ export class GameSimulation {
     s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(reward);
     s.stats.kills++;
     this.recordQuest('kills', 1);
-    if (!m.seasonal) this.recordBestiaryKill(m.defId);
+    if (!m.seasonal) this.recordBestiaryKill(m.defId, this.corruptionEnabled && !m.tower && !m.raid && corruptionTier(m.stage, this.cfg) > 0 ? this.cfg.corruption.bestiaryKills : 1);
     this.events.emit('monsterKilled', { monster: m, gold: reward });
     this.rules.onKill?.(m);
 
@@ -1056,6 +1071,7 @@ export class GameSimulation {
       if (isRealmGuardianStage(m.stage, this.cfg)) {
         const rg = this.cfg.realmGuardian;
         s.realmCrystals = s.realmCrystals.add(rg.crystals);
+        if (this.corruptionEnabled && !m.tower && !m.raid) this.rewardCorruptedGuardian(m);
         this.grantKey(this.cfg.keys.guardianMinTier);
         this.addEssence(this.cfg.essence.realmGuardian, true);
       } else if (m.stage >= this.cfg.essence.bossMinStage && !s.tower && !s.raid && this.rng() < this.cfg.essence.bossChance) {
@@ -1375,6 +1391,26 @@ export class GameSimulation {
   }
 
   /** Pays the reward for an unlocked achievement. Returns the crystals paid, or null if it cannot be claimed. */
+  // ------------------------------------------------------------------ Corruption
+
+  /** Damage multiplier in the realms from Corruption Seals. */
+  get sealDamage(): number {
+    return (this.sealMult ??= sealMultiplier(this.state.corruptionSeals.length, this.cfg));
+  }
+
+  private rewardCorruptedGuardian(m: MonsterState): void {
+    const tier = corruptionTier(m.stage, this.cfg);
+    if (tier <= 0) return;
+    const s = this.state;
+    s.realmCrystals = s.realmCrystals.add(tier * this.cfg.corruption.guardianCrystalsPerTier);
+    const id = sealId(tier, m.realmId);
+    if (s.corruptionSeals.includes(id)) return;
+    s.corruptionSeals.push(id);
+    this.sealMult = null;
+    this.events.emit('corruptionSeal', { id, tier, realmId: m.realmId, seals: s.corruptionSeals.length });
+    this.events.emit('checkpoint', { reason: 'seal' });
+  }
+
   // ------------------------------------------------------------------ Monster Bestiary
 
   /** Damage multiplier against a realm's monsters from its Bestiary ranks. */
@@ -1387,14 +1423,14 @@ export class GameSimulation {
     return mult;
   }
 
-  private recordBestiaryKill(defId: string): void {
+  private recordBestiaryKill(defId: string, count = 1): void {
     if (!this.bestiaryEnabled) return;
     const id = bestiaryIdOf(defId);
     const entry = getBestiaryEntry(id);
     if (!entry) return;
     const rec = (this.state.bestiary[id] ??= { kills: 0, claimed: 0 });
     const before = bestiaryRank(entry, rec.kills, this.cfg);
-    rec.kills++;
+    rec.kills += count;
     const after = bestiaryRank(entry, rec.kills, this.cfg);
     if (after > before) {
       this.bestiaryMultipliers.delete(entry.realmId);
@@ -2939,13 +2975,15 @@ export class GameSimulation {
     const seasonal = !!season && season.event.monsters.length > 0 && this.seasonMonsterWait === 0 && this.rng() < this.cfg.season.monsterChance;
     if (seasonal) this.seasonMonsterWait = this.cfg.season.monsterCooldownSeconds;
     if (seasonal) def = getMonsterDef(season.event.monsters[Math.floor(this.rng() * season.event.monsters.length) % season.event.monsters.length]);
-    const baseHp = monsterHp(s.stage, this.cfg);
+    const blight = this.corruptionEnabled && !s.tower && !s.raid ? blightAt(s.stage, this.cfg) : null;
+    const elite = !!blight?.elites && !special && !seasonal && this.rng() < this.cfg.corruption.eliteChance;
+    const baseHp = monsterHp(s.stage, this.cfg).mul((blight?.hp ?? 1) * (elite ? this.cfg.corruption.eliteHp : 1));
     const hp = special ? baseHp.mul(this.cfg.specials.hpMultiplier) : baseHp;
-    const goldReward = monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg);
+    const goldReward = monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg).mul((blight?.gold ?? 1) * (elite ? this.cfg.corruption.eliteGold : 1));
     const monster: MonsterState = {
       uid: this.nextUid++,
       defId: def.id,
-      name: special ? getSpecialDef(special)?.name ?? def.name : def.name,
+      name: special ? getSpecialDef(special)?.name ?? def.name : elite ? `Elite ${def.name}` : def.name,
       realmId: realm.id,
       isBoss: false,
       stage: s.stage,
@@ -2958,6 +2996,7 @@ export class GameSimulation {
       special,
       fleeTimer: special ? this.cfg.specials.fleeSeconds : 0,
       ...(seasonal ? { seasonal: 'monster' as const } : {}),
+      ...(elite ? { elite: true, tint: ELITE_TINT } : {}),
     };
     this.rules.onSpawn?.(monster);
     s.monster = monster;
@@ -2979,7 +3018,8 @@ export class GameSimulation {
     const seasonal = !!season && this.seasonBossWait === 0 && this.rng() < this.cfg.season.bossChance;
     if (seasonal) this.seasonBossWait = this.cfg.season.bossCooldownSeconds;
     const def = getMonsterDef(seasonal ? season!.event.boss : this.bossDefId(realm));
-    const hp = bossHp(s.stage, this.cfg);
+    const blight = this.corruptionEnabled && !s.tower && !s.raid ? blightAt(s.stage, this.cfg) : null;
+    const hp = bossHp(s.stage, this.cfg).mul((blight?.hp ?? 1) * (blight?.bossHp ?? 1));
     const monster: MonsterState = {
       uid: this.nextUid++,
       defId: def.id,
@@ -2991,7 +3031,7 @@ export class GameSimulation {
       hp,
       phase: 'spawning',
       phaseTimer: this.cfg.stage.bossSpawnSeconds,
-      goldReward: bossGold(s.stage, this.guardianStats.goldMultiplier, this.cfg),
+      goldReward: bossGold(s.stage, this.guardianStats.goldMultiplier, this.cfg).mul(blight?.gold ?? 1),
       rewarded: false,
       special: null,
       fleeTimer: 0,
@@ -3000,12 +3040,16 @@ export class GameSimulation {
     };
     this.rules.onSpawn?.(monster);
     s.monster = monster;
-    const duration = this.rules.bossSeconds?.(monster) ?? (guardian ? this.cfg.realmGuardian.timerSeconds : this.cfg.stage.bossTimerSeconds);
+    const duration =
+      this.rules.bossSeconds?.(monster) ?? (guardian ? this.cfg.realmGuardian.timerSeconds : this.cfg.stage.bossTimerSeconds) * (blight?.bossTimer ?? 1);
     s.boss = { active: true, timeLeft: duration, duration };
     this.events.emit('monsterSpawned', { monster });
     this.events.emit('bossStarted', { monster, duration });
   }
 }
+
+/** Corrupted Elites glow ember-red over their usual art. */
+const ELITE_TINT = 0xff9a8a;
 
 /** A purchase quote worked out against gold ÷ k, with its cost scaled back up: prices × k. */
 function scaleQuote(q: PurchaseQuote, k: number): PurchaseQuote {

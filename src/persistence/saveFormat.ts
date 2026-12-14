@@ -1,4 +1,5 @@
 import { bestiaryRank, getBestiaryEntry, type BestiaryRecord } from '../content/bestiary';
+import { isSealId } from '../content/corruption';
 import { CONSTELLATIONS } from '../content/ascension';
 import { BALANCE } from '../config/balance';
 import { skillPointsSpent } from '../systems/progression';
@@ -47,7 +48,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 33;
+export const SAVE_VERSION = 34;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -88,6 +89,7 @@ export interface SaveDataV8 extends SaveRunFields {
   evolutions?: Record<string, number>;
   evolutionEssence?: number;
   bestiary?: Record<string, { kills: number; claimed: number }>;
+  corruptionSeals?: string[];
   essenceToday?: { day: string; amount: number };
   ascensions?: number;
   pastRebirths?: number;
@@ -198,6 +200,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     evolutions: { ...state.evolutions },
     evolutionEssence: state.evolutionEssence,
     bestiary: structuredClone(state.bestiary),
+    corruptionSeals: [...state.corruptionSeals],
     essenceToday: { ...state.essenceToday },
     ascensions: state.ascensions,
     pastRebirths: state.pastRebirths,
@@ -603,6 +606,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   31: (data) => ({ ...data, evolutionEssence: 0, essenceToday: { day: '', amount: 0 } }),
   /** v33: Monster Bestiary (starts empty: earlier kills were not counted per monster). */
   32: (data) => ({ ...data, bestiary: {} }),
+  /** v34: Corruption Seals. */
+  33: (data) => ({ ...data, corruptionSeals: [] }),
 };
 
 /**
@@ -1171,6 +1176,9 @@ export function decodeSave(
       ? { day: data.essenceToday.day.slice(0, 10), amount: Math.max(0, Math.floor(data.essenceToday.amount)) }
       : { day: '', amount: 0 };
   state.bestiary = decodeBestiary(data.bestiary);
+  state.corruptionSeals = Array.isArray(data.corruptionSeals)
+    ? [...new Set(data.corruptionSeals.filter((id): id is string => typeof id === 'string' && isSealId(id)))]
+    : [];
   state.evolutionEssence = typeof data.evolutionEssence === 'number' && Number.isFinite(data.evolutionEssence) ? Math.max(0, Math.min(1e9, Math.floor(data.evolutionEssence))) : 0;
   state.pastRebirths = typeof data.pastRebirths === 'number' && Number.isInteger(data.pastRebirths) ? Math.max(0, data.pastRebirths) : 0;
   state.starsEarned = typeof data.starsEarned === 'number' && Number.isFinite(data.starsEarned) ? Math.max(0, Math.floor(data.starsEarned)) : 0;

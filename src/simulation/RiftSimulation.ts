@@ -96,6 +96,7 @@ export class RiftSimulation extends GameSimulation {
     this.profile = options.profile;
     this.seasonalEvents = false;
     this.bestiaryEnabled = false;
+    this.corruptionEnabled = false;
     this.rules = {
       beforeTick: (dt) => this.beforeTick(dt),
       bonuses: () => this.boonBonuses(),
