@@ -109,15 +109,25 @@ export function spriteArtPending(defId: string): boolean {
 }
 
 /** Queues the art needed at start: the realm being played and the shared special encounters. */
-export function preloadMonsterSprites(scene: Phaser.Scene, realmId?: string): void {
+export function preloadMonsterSprites(scene: Phaser.Scene, realmId?: string, extras = true): void {
   textures = scene.textures;
   if (HD_MONSTERS && realmId) {
     queueRealmMonsterSprites(scene, realmId);
-    for (const id of SPECIAL_ART_IDS) if (id in LAYOUTS) queueAtlas(scene, id);
-    for (const id of seasonArtIds()) queueAtlas(scene, id);
+    if (extras) queueExtraMonsterSprites(scene);
     return;
   }
   for (const id of SPRITE_MONSTER_IDS) queueAtlas(scene, id);
+}
+
+/**
+ * Queues the specials (mimics, Rift Walker and so on) and the seasonal monsters. The boot skips them, since they
+ * only appear now and then and are fetched on demand if they spawn first; they load in the background after.
+ */
+export function queueExtraMonsterSprites(scene: Phaser.Scene): boolean {
+  let queued = false;
+  for (const id of SPECIAL_ART_IDS) if (id in LAYOUTS) queued = queueAtlas(scene, id) || queued;
+  for (const id of seasonArtIds()) queued = queueAtlas(scene, id) || queued;
+  return queued;
 }
 
 export function registerLoadedMonsterSprites(scene: Phaser.Scene): void {

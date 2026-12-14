@@ -19,9 +19,14 @@ export const SPRITE_COMPANION_IDS: string[] = Object.keys(LAYOUTS);
 
 const atlasKey = (id: string) => `sprite-companion:${id}`;
 
-export function preloadCompanionSprites(scene: Phaser.Scene): void {
+/**
+ * Queues companion paintings. `only` limits it to those ids (the boot loads just the companions already recruited;
+ * the rest follow in the background once the battle runs).
+ */
+export function preloadCompanionSprites(scene: Phaser.Scene, only?: string[]): void {
   const base = import.meta.env.BASE_URL;
   for (const id of SPRITE_COMPANION_IDS) {
+    if (only && !only.includes(id)) continue;
     if (scene.textures.exists(atlasKey(id))) continue;
     if (HD_COMPANIONS && id in HD_LAYOUTS) {
       scene.load.atlas(atlasKey(id), `${base}assets/companions/hd/${id}.webp`, `${base}assets/companions/hd/${id}.json`);
@@ -38,6 +43,11 @@ export function registerLoadedCompanionSprites(scene: Phaser.Scene): void {
     loaded.add(id);
     frames.set(id, new Set(scene.textures.get(atlasKey(id)).getFrameNames()));
   }
+}
+
+/** Whether a companion's painting has loaded (until then it is drawn with the stand-in art). */
+export function companionArtLoaded(id: string): boolean {
+  return loaded.has(id) || !(id in LAYOUTS);
 }
 
 export function companionBlueprint(id: string): RigBlueprint | null {

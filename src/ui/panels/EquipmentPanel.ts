@@ -7,7 +7,7 @@ import { formatBonus, STAT_INFO, type StatKey } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import { drawGuardianPortrait, loadoutForGuardian } from '../../rendering/art/guardianArt';
-import { ensureGearHdImages } from '../../rendering/art/gearHd';
+import { ensureGearHdImages, equippedGearIds } from '../../rendering/art/gearHd';
 import { gearThumb } from '../gearThumb';
 import { chestArt } from '../chestArt';
 import { BALANCE } from '../../config/balance';
@@ -132,7 +132,8 @@ export class EquipmentPanel {
     this.controller = controller;
     this.openGuardians = openGuardians;
     this.portrait = h('canvas', { class: 'equip-portrait', width: '240', height: '240', 'aria-hidden': 'true', 'data-testid': 'equip-doll' }) as HTMLCanvasElement;
-    void ensureGearHdImages().then(() => {
+    // The doll draws the worn gear; the rest of the armoury's paintings load a few seconds after start (GameUI).
+    void ensureGearHdImages(equippedGearIds(controller.main.state)).then(() => {
       this.lastKey = '';
       this.update();
     });

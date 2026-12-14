@@ -4,7 +4,13 @@ import { PointerWatchdog } from '../input/PointerWatchdog';
 import { getExclusiveCosmetic, getSlashTrail } from '../content/cosmetics';
 import { COMPANIONS, companionArtDef } from '../content/companions';
 import { shownCompanions } from '../systems/companions';
-import { companionBlueprint } from '../rendering/art/companions/sprites';
+import {
+  companionArtLoaded,
+  companionBlueprint,
+  preloadCompanionSprites,
+  registerLoadedCompanionSprites,
+  SPRITE_COMPANION_IDS,
+} from '../rendering/art/companions/sprites';
 import { HERO_LOOKS, heroBlueprint } from '../rendering/art/heroArt';
 import { championArtDef, getMonsterDef, guardianArtDef } from '../content/monsters';
 import { RIFT_BOSSES, RIFT_ENEMIES } from '../content/rift';
@@ -20,7 +26,7 @@ import { MonsterActor } from '../rendering/actors/MonsterActor';
 import { loadoutForGuardian } from '../rendering/art/guardianArt';
 import { guardianBodyForLoadout, loadGuardianBody } from '../rendering/art/guardianHd';
 import { getScene, LAYERED_SCENES, queueFlatBackdrop, queueRealmBackdrop, realmBackdropReady, SCENE_H, SCENE_W } from '../rendering/art/backgrounds';
-import { queueMonsterSpriteFor, queueRealmMonsterSprites, realmMonsterSpritesReady, spriteArtPending } from '../rendering/art/monsters/sprites';
+import { queueExtraMonsterSprites, queueMonsterSpriteFor, queueRealmMonsterSprites, realmMonsterSpritesReady, spriteArtPending } from '../rendering/art/monsters/sprites';
 import { FX } from '../rendering/art/fxTextures';
 import { hexToInt } from '../rendering/art/paint';
 import { Battlefield } from '../rendering/Battlefield';
@@ -132,6 +138,8 @@ export class BattleScene extends Phaser.Scene {
   private realmToken = 0;
   private realmTimer: Phaser.Time.TimerEvent | null = null;
   private loadingRealms = new Set<string>();
+  /** Companions shown with stand-in art because their painting had not loaded yet. */
+  private readonly companionsDrawnWithoutArt = new Set<string>();
   private companionActors = new Map<string, MonsterActor>();
   /** Companion ids in the order they take their perches, and how far each perch has already carried them. */
   private partyOrder: string[] = [];
@@ -168,6 +176,7 @@ export class BattleScene extends Phaser.Scene {
     this.abilityFx = new AbilityFx(this, DEPTH.fx + 4);
     this.abilityFx.textResolution = this.renderScale * 1.25;
     this.dimmer = this.add.rectangle(0, 0, 10, 10, 0x000000, 1).setOrigin(0).setDepth(65).setAlpha(0);
+    this.time.delayedCall(2500, () => this.loadRestInBackground());
 
     this.applySettings();
     this.setRealm(realmForStage(this.controller.sim.state.stage), false);
@@ -302,6 +311,31 @@ export class BattleScene extends Phaser.Scene {
     return shownCompanions(state.companions, state.cosmetics.shownCompanions);
   }
 
+  /**
+   * After the first screen is up: fetches the companions not yet recruited and the special and seasonal monsters
+   * (the boot skipped them to start faster). A companion recruited before its painting arrived is redrawn with it.
+   */
+  private loadRestInBackground(): void {
+    const queuedCompanions = SPRITE_COMPANION_IDS.some((id) => !companionArtLoaded(id));
+    if (queuedCompanions) preloadCompanionSprites(this);
+    const queuedMonsters = queueExtraMonsterSprites(this);
+    if (!queuedCompanions && !queuedMonsters) return;
+    this.load.once('complete', () => {
+      registerLoadedCompanionSprites(this);
+      let redraw = false;
+      for (const [id, actor] of this.companionActors) {
+        if (!this.companionsDrawnWithoutArt.has(id) || !companionArtLoaded(id)) continue;
+        this.stopNudge(actor);
+        actor.destroy();
+        this.companionActors.delete(id);
+        redraw = true;
+      }
+      this.companionsDrawnWithoutArt.clear();
+      if (redraw) this.syncCompanions();
+    });
+    if (!this.load.isLoading()) this.load.start();
+  }
+
   private syncCompanions(): void {
     const visible = this.visibleCompanions();
     const visibleIds = new Set(visible.map((c) => c.id));
@@ -315,6 +349,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.companionActors.has(def.id)) return;
       const index = COMPANIONS.indexOf(def);
       const painted = companionBlueprint(def.id);
+      if (!painted && !companionArtLoaded(def.id)) this.companionsDrawnWithoutArt.add(def.id);
       const look = HERO_LOOKS[def.id];
       const life = { id: def.id, accent: hexToInt(def.art.palette.accent), kind: def.attack };
       const options = painted ? { blueprint: painted, artDir: 1 as const, baseScale: 1, life } : look ? { blueprint: heroBlueprint(look), artDir: 1 as const, baseScale: 1 } : {};

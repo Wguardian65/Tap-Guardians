@@ -1,3 +1,4 @@
+import { getGearLook } from '../../content/gearLooks';
 import type { Slot } from '../../content/equipment';
 
 /** Canvas sizes for painted gear (match exported PNGs). */
@@ -161,9 +162,21 @@ export function hasPaintedGear(baseId: string): boolean {
   return PAINTED.has(baseId);
 }
 
-/** Queue Phaser image loads for painted gear (keys match `gear:${id}`). */
+/** The painted gear the Guardian wears right now. */
+export function equippedGearIds(state: { equipped: Partial<Record<string, { baseId: string } | undefined>> }): string[] {
+  return Object.values(state.equipped)
+    .map((item) => item?.baseId)
+    .filter((id): id is string => !!id && PAINTED.has(id));
+}
+
+/**
+ * Queue Phaser image loads for painted gear (keys match `gear:${id}`). The battlefield only draws auras from these
+ * textures (worn armour, helmets and weapons are part of the painted bodies), so only auras are loaded here; the
+ * inventory and the Equipment doll use the HTML images from ensureGearHdImages.
+ */
 export function preloadGearHd(scene: LoadScene): void {
   for (const id of PAINTED_GEAR_IDS) {
+    if (getGearLook(id)?.slot !== 'aura') continue;
     const key = `gear:${id}`;
     if (scene.textures.exists(key)) continue;
     scene.load.image(key, gearHdUrl(id));
@@ -171,9 +184,10 @@ export function preloadGearHd(scene: LoadScene): void {
 }
 
 /** Preload painted gear into HTMLImages for canvas doll / portrait. */
-export function ensureGearHdImages(): Promise<void> {
+export function ensureGearHdImages(only?: string[]): Promise<void> {
   const pending: Promise<void>[] = [];
-  for (const id of PAINTED_GEAR_IDS) {
+  for (const id of only ?? PAINTED_GEAR_IDS) {
+    if (!PAINTED.has(id)) continue;
     if (ready.has(id) || images.has(id)) continue;
     const img = new Image();
     images.set(id, img);
@@ -192,8 +206,12 @@ export function ensureGearHdImages(): Promise<void> {
   return Promise.all(pending).then(() => undefined);
 }
 
+/**
+ * The loaded painting for a gear piece, or null while it loads. Looking does not start a download: the worn gear
+ * loads at boot and the rest a few seconds later (ensureGearHdImages), so baking every gear texture at boot does not
+ * pull the whole armoury before the first screen.
+ */
 export function paintedGearImage(baseId: string): HTMLImageElement | null {
   if (!PAINTED.has(baseId)) return null;
-  if (!images.has(baseId)) void ensureGearHdImages();
   return ready.has(baseId) ? images.get(baseId) ?? null : null;
 }

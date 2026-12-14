@@ -3,7 +3,7 @@ import { realmForStage } from '../content/realms';
 import type { GameController } from '../game/GameController';
 import { fxTextures } from '../rendering/art/fxTextures';
 import { guardianBlueprint } from '../rendering/art/guardianArt';
-import { ensureGearHdImages, preloadGearHd } from '../rendering/art/gearHd';
+import { ensureGearHdImages, equippedGearIds, preloadGearHd } from '../rendering/art/gearHd';
 import { ensureGuardianHdImage, preloadGuardianHd } from '../rendering/art/guardianHd';
 import { queuePaintedFx } from '../rendering/art/paintedFx';
 import { queueRealmBackdrop } from '../rendering/art/backgrounds';
@@ -21,14 +21,18 @@ export class BootScene extends Phaser.Scene {
     const controller = this.registry.get('controller') as GameController;
     const realm = realmForStage(controller.sim.state.stage);
     queueRealmBackdrop(this, realm);
-    preloadMonsterSprites(this, realm.id);
-    preloadCompanionSprites(this);
+    // Only what the first screen needs: this realm's monsters and the companions already recruited. The rest of
+    // the companions, the special and seasonal monsters and the gear paintings follow in the background once the
+    // battle runs (BattleScene.loadRestInBackground), which takes several megabytes off the first load.
+    preloadMonsterSprites(this, realm.id, false);
+    const recruited = new Set([...Object.keys(controller.main.state.companions), ...Object.keys(controller.sim.state.companions)]);
+    preloadCompanionSprites(this, [...recruited]);
     preloadGuardianHd(this);
     preloadGearHd(this);
     // Optional painted FX / trails / cosmetics / barriers. Listed keys win over procedural bake.
     queuePaintedFx(this);
     void ensureGuardianHdImage();
-    void ensureGearHdImages();
+    void ensureGearHdImages(equippedGearIds(controller.main.state));
     this.load.on('loaderror', (file: Phaser.Loader.File) => {
       console.warn('Failed to load', file.key);
     });
