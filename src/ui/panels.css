@@ -2800,3 +2800,5 @@
 .companion-evolve[hidden] { display: none; }
 .companion-evolve--ready { color: #1d1203; background: linear-gradient(180deg, #ffe7a0, #f0a83a); box-shadow: 0 0 10px rgba(255, 190, 80, 0.45); }
 .companion-evolve:disabled { cursor: default; }
+.hub-icon.is-painted { background: none; }
+.hub-icon.is-painted img { width: 100%; height: 100%; object-fit: contain; display: block; }
