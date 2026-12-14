@@ -76,7 +76,7 @@ export class BestiaryPanel {
       this.realms.push(refs);
       return root;
     });
-    this.el = h('div', { class: 'panel bestiary-panel', 'data-testid': 'bestiary-panel' }, [
+    this.el = h('div', { class: 'bestiary-panel', 'data-testid': 'bestiary-panel' }, [
       h('div', { class: 'bestiary-top' }, [this.summary, this.claimAll]),
       intro,
       ...sections,

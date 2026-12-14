@@ -1,5 +1,9 @@
 /* Monster Bestiary (src/ui/panels/BestiaryPanel.ts) */
 
+.bestiary-panel {
+  padding: 0.5em 0.7em 0.6em;
+}
+
 .bestiary-top {
   display: flex;
   align-items: center;
