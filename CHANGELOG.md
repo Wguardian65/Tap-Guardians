@@ -2,7 +2,23 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## Unreleased — Release check: late-game tap lag and faster first load
+## Unreleased — Release check: saves, accounts and legal pages
+
+- **One copy of the game plays at a time.** Opening the game in a second tab or window (for example the home-screen
+  app and a browser tab) now stops the older copy. It stops saving and shows a "Playing somewhere else" card with a
+  **Play here** button. Before this, two copies took turns overwriting each other's progress.
+- **Saves from a newer version are kept safe.** If an older, cached copy of the game opens a save written by a newer
+  version, it shows an "Update needed" card and leaves the save untouched. Before this, it set the save aside and
+  started a new game over it.
+- **Delete cloud account.** Settings, Account & cloud save, has a **Delete cloud account** button. You tap it twice
+  to confirm. It permanently erases the player's cloud save, leaderboard name, guild membership and scores, signs
+  them out, and keeps the progress on the device. It needs `supabase/migrations/0008_delete_account.sql` to be run
+  once.
+- **Privacy Policy and Terms of Service.** Two new pages, `privacy.html` and `terms.html`. They are linked from the
+  bottom of Settings and next to the Google sign-in button.
+- **Reduced motion.** A new player whose device asks for less motion starts with **Reduce effects** on.
+
+## Release check: late-game tap lag and faster first load
 
 - **Late-game tapping no longer lags.** When nearly every tap is a critical hit, the battle stays smooth.
   - **Hit-stop cooldown.** Each crit's brief slow motion now has a cooldown. Before this, constant crits kept the whole

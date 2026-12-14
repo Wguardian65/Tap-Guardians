@@ -347,3 +347,9 @@
   min-height: 44px;
   font-size: 16px;
 }
+
+.legal-links a,
+.cloud-legal a {
+  color: #c9a8ff;
+  text-decoration: underline;
+}

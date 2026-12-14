@@ -28,6 +28,7 @@ interface Row {
 /** An in-memory stand-in for the Supabase auth and REST endpoints the client uses. */
 class FakeSupabase {
   rows = new Map<string, Row>();
+  refuseDelete = false;
   refreshes = 0;
   calls: string[] = [];
   now = 1_000_000;
@@ -45,6 +46,11 @@ class FakeSupabase {
     }
     if (url.pathname === '/auth/v1/otp') return json({});
     if (url.pathname === '/auth/v1/logout') return new Response(null, { status: 204 });
+    if (url.pathname === '/rest/v1/rpc/delete_my_account') {
+      if (this.refuseDelete) return json({ message: 'nope' }, 500);
+      this.rows.clear();
+      return new Response(null, { status: 204 });
+    }
     if (url.pathname !== '/rest/v1/saves') return json({ message: 'not found' }, 404);
 
     const auth = headers.get('Authorization') ?? '';
@@ -312,3 +318,27 @@ describe('cloud sync', () => {
     expect(a.sync.status.kind).toBe('signedOut');
   });
 });
+
+describe('cloud account deletion', () => {
+  it('deletes the account, signs out and keeps local progress', async () => {
+    const server = new FakeSupabase();
+    const local = save(12, 1, 400);
+    const d = device(server, local);
+    await d.sync.sync();
+    expect(server.rows.size).toBe(1);
+    await d.sync.deleteAccount();
+    expect(server.rows.size).toBe(0);
+    expect(d.sync.signedIn).toBe(false);
+    expect(d.sync.status.kind).toBe('signedOut');
+    expect(d.host.local).toBe(local);
+  });
+
+  it('stays signed in when the server refuses', async () => {
+    const server = new FakeSupabase();
+    server.refuseDelete = true;
+    const d = device(server, save(3, 0, 20));
+    await expect(d.sync.deleteAccount()).rejects.toThrow();
+    expect(d.sync.signedIn).toBe(true);
+  });
+});
+

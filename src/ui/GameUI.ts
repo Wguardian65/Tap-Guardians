@@ -739,6 +739,11 @@ export class GameUI implements UiBridge {
         h('p', { class: 'fineprint' }, [
           'Heroes, companions, monsters and realm backdrops are AI-generated paintings made for this game; music and sound are generated in the browser. See ASSETS.md.',
         ]),
+        h('p', { class: 'fineprint legal-links' }, [
+          h('a', { href: './privacy.html', target: '_blank', rel: 'noopener', 'data-testid': 'link-privacy' }, ['Privacy Policy']),
+          ' · ',
+          h('a', { href: './terms.html', target: '_blank', rel: 'noopener', 'data-testid': 'link-terms' }, ['Terms of Service']),
+        ]),
       ]),
     ]);
     r.modal = h('div', { class: 'modal', hidden: '' }, [dialog]);

@@ -101,6 +101,11 @@ async function start(): Promise<void> {
   const storage = createDefaultStorage();
   const controller = new GameController(storage);
   const load = controller.boot();
+  // A brand-new player who asked their device for less motion starts with calmer effects in the battle too
+  // (the menus already follow that setting through CSS).
+  if (load.source === 'new' && !load.problem && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    controller.main.state.settings.reducedEffects = true;
+  }
   controller.installLifecycle();
   const signIn = setupCloud(controller, storage);
   const ui = new GameUI(shell, controller);
