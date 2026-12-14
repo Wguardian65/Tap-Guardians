@@ -25,6 +25,7 @@ import { installInputGuard } from './input/InputGuard';
 import { createDefaultStorage } from './persistence/storage';
 import { BattleScene } from './scenes/BattleScene';
 import { BootScene } from './scenes/BootScene';
+import { showBlockedScreen } from './ui/BlockedScreen';
 import { GameUI } from './ui/GameUI';
 
 export const LOGICAL_WIDTH = 720;
@@ -106,7 +107,9 @@ async function start(): Promise<void> {
   if (signIn.kind === 'signedIn') ui.toast(`Signed in${signIn.session.email ? ` as ${signIn.session.email}` : ''}. Your progress now saves to the cloud.`, 'good');
   else if (signIn.kind === 'error') ui.toast(`Sign-in failed: ${signIn.message}`, 'warn');
 
-  if (load.problem) {
+  if (load.source === 'newer') {
+    // Handled by the blocked screen below; the save itself is untouched.
+  } else if (load.problem) {
     const message =
       load.source === 'backup'
         ? 'Your latest save could not be read, so the backup save was restored.'
@@ -160,6 +163,15 @@ async function start(): Promise<void> {
     },
     scene: scenes,
   });
+
+  // Another tab took over, or the save is from a newer build: stop drawing and ask for a reload.
+  const onBlocked = (reason: NonNullable<GameController['blocked']>) => {
+    showBlockedScreen(reason);
+    game.loop.sleep();
+  };
+  const blockedAtBoot = controller.blocked;
+  if (blockedAtBoot) game.events.once(Phaser.Core.Events.READY, () => onBlocked(blockedAtBoot));
+  controller.events.on('blocked', ({ reason }) => onBlocked(reason));
 
   const resize = () => {
     sizeShell(shell);

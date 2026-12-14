@@ -63,7 +63,8 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
     if (ok) void cloud.maybeUpload();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && cloud.signedIn) void cloud.sync();
+    // A blocked copy (another tab took over) must not sync: adopting or linking here would act for the other tab.
+    if (document.visibilityState === 'visible' && cloud.signedIn && !controller.blocked) void cloud.sync();
   });
   setupCommunity(controller, new Community(client, storage), cloud);
   const rift = new RiftBoards(client, storage);
@@ -73,7 +74,7 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
     if (document.visibilityState === 'hidden') void rift.flush();
   });
   controller.giftCodes = new GiftCodes(client);
-  if (cloud.signedIn) void cloud.sync();
+  if (cloud.signedIn && !controller.blocked) void cloud.sync();
 
   // Play analytics, only in builds testers play (not local development or the browser tests).
   if (!import.meta.env.DEV && import.meta.env.MODE !== 'e2e') {

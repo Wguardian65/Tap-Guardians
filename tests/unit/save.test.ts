@@ -125,6 +125,18 @@ describe('SaveManager', () => {
     expect(storage.keys().some((k) => k.startsWith(SAVE_KEYS.corruptPrefix))).toBe(true);
   });
 
+  it('leaves a save from a newer build untouched instead of setting it aside', () => {
+    const storage = new MemoryStorageAdapter();
+    const newer = JSON.parse(encodeSave(sampleState())) as { version: number };
+    newer.version += 1;
+    const raw = JSON.stringify(newer);
+    storage.write(SAVE_KEYS.primary, raw);
+    const result = new SaveManager(storage).load();
+    expect(result.source).toBe('newer');
+    expect(storage.read(SAVE_KEYS.primary)).toBe(raw);
+    expect(storage.keys().some((k) => k.startsWith(SAVE_KEYS.corruptPrefix))).toBe(false);
+  });
+
   it('starts a new game when nothing is recoverable, without throwing', () => {
     const storage = new MemoryStorageAdapter();
     storage.write(SAVE_KEYS.primary, 'garbage');

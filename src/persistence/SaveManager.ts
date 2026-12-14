@@ -1,6 +1,6 @@
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import { createInitialState, type GameState } from '../simulation/state';
-import { decodeSave, encodeSave, savedAtOf } from './saveFormat';
+import { decodeSave, encodeSave, SaveError, savedAtOf } from './saveFormat';
 import type { StorageAdapter } from './storage';
 
 export const SAVE_KEYS = {
@@ -9,7 +9,8 @@ export const SAVE_KEYS = {
   corruptPrefix: 'tap-guardians.save.corrupt.',
 } as const;
 
-export type LoadSource = 'primary' | 'backup' | 'new';
+/** 'newer': the save was written by a newer build. It is left untouched and this build must not play over it. */
+export type LoadSource = 'primary' | 'backup' | 'new' | 'newer';
 
 export interface LoadResult {
   state: GameState;
@@ -46,6 +47,10 @@ export class SaveManager {
       try {
         return { state: this.decode(primary), source: 'primary', savedAt: savedAtOf(primary), problem: null };
       } catch (err) {
+        if (isNewerSaveError(err)) {
+          // Opened in an older cached copy of the game. The save is fine: leave it exactly where it is.
+          return { state: createInitialState(), source: 'newer', savedAt: null, problem: (err as Error).message };
+        }
         problem = err instanceof Error ? err.message : 'Unreadable save';
         this.quarantine(primary);
       }
@@ -130,4 +135,9 @@ export class SaveManager {
     this.storage.remove(SAVE_KEYS.primary);
     this.storage.remove(SAVE_KEYS.backup);
   }
+}
+
+/** True for the error a save from a newer build raises; such a save is valid and must never be set aside. */
+export function isNewerSaveError(err: unknown): boolean {
+  return err instanceof SaveError && / is newer than this build$/.test(err.message);
 }
