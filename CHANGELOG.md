@@ -17,7 +17,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
     Shadow Drake. Guardian: the Obsidian King.
 - **Codex and Tower:** the Codex lists the 24 new monsters, and the Tower's floor rotation now draws from all 14 realms.
 - **No balance change:** monster health and rewards depend on the stage, not the realm.
-- **Art:** the backdrops (`public/assets/backgrounds/<realm>.jpg`) and the 24 monster paintings come from Cursor.
+- **Art:** painted backdrops for all four late realms and HD paintings for all 24 of their monsters (Cursor generation
+  Dec 2026, same Krampus / raid-boss pipeline).
 - **Tests:** the switched-off layered-scene test now only covers the original ten realms.
 
 ## Unreleased
