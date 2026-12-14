@@ -2,6 +2,11 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Christmas present art
+
+- The Christmas screen and its hub tile now show the painted present (and snowflake). The screen was built before
+  the art list loaded and never refreshed, so the drawn icon stayed.
+
 ## Unreleased — Full-game balance pass
 
 I ran 100 short games (10 play styles, first 1–3 days) and 25-day simulations of every play style, with the

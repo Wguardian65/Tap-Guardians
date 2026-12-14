@@ -57,7 +57,7 @@ import { bestUpgrades, itemName } from '../systems/equipment';
 import { skillPointsForRebirth } from '../systems/progression';
 import { gearThumb } from './gearThumb';
 import { chestArt } from './chestArt';
-import { loadPaintedArt, onPaintedArtReady } from './paintedArt';
+import { fillArtSlot, loadPaintedArt, onPaintedArtReady } from './paintedArt';
 import type { Item } from '../simulation/state';
 import { TOWER_FLOORS, TOWER_FINALES, getTowerModeDef } from '../content/tower';
 import { getTitleDef } from '../content/titles';
@@ -1680,6 +1680,12 @@ export class GameUI implements UiBridge {
           { class: `hub-tile${item.locked ? ' hub-tile--locked' : ''}`, type: 'button', 'data-hub': item.id, 'data-testid': `hub-${item.id}`, ...(item.locked ? { 'aria-disabled': 'true' } : {}) },
           [icon(item.icon, 'icon hub-icon'), h('span', { class: 'hub-label' }, [item.label]), sub],
         );
+        if (item.id === 'event') {
+          // The Christmas tile shows the painted present once the art manifests have loaded.
+          const slot = tile.firstElementChild as HTMLElement;
+          const drawn = slot.innerHTML;
+          onPaintedArtReady(() => fillArtSlot(slot, 'season', 'present', drawn));
+        }
         if (item.locked) tile.append(icon('lock', 'icon hub-lock'));
         return tile;
       }),
