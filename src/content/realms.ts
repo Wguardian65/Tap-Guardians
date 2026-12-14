@@ -99,6 +99,44 @@ export const REALMS: RealmDef[] = [
     monsters: ['seraph-guard', 'halo-wraith', 'gilded-golem', 'star-hound', 'radiant-elemental'],
     boss: 'fallen-archon',
   },
+  // Late-game realms (stages 1001-1400 on the first pass). Their backdrops and monsters are painted in
+  // public/assets/backgrounds/<id>.jpg and public/assets/monsters/hd/<monster>.webp.
+  {
+    id: 'clockwork-depths', index: 10, name: 'The Clockwork Depths', tagline: 'A buried city, still ticking in the dark',
+    background: { key: 'bg-clockwork-depths', path: 'assets/backgrounds/clockwork-depths.jpg', groundAt: 0.7 },
+    palette: { accent: '#ffb347', fog: '#4a3420', shade: '#120a04' },
+    ambient: { kind: 'embers', color: '#ffcf7a', secondary: '#8affd8', density: 0.9 },
+    music: { rootMidi: 47, scale: HARMONIC, tempo: 92, song: 'drive' },
+    monsters: ['gear-golem', 'steam-wraith', 'brass-sentinel', 'cog-spider', 'furnace-automaton'],
+    boss: 'iron-overseer',
+  },
+  {
+    id: 'bloodmoon-reach', index: 11, name: 'The Bloodmoon Reach', tagline: 'Moors that drink the light of a crimson moon',
+    background: { key: 'bg-bloodmoon-reach', path: 'assets/backgrounds/bloodmoon-reach.jpg', groundAt: 0.7 },
+    palette: { accent: '#ff3a4a', fog: '#4a0f1a', shade: '#12040a' },
+    ambient: { kind: 'motes', color: '#ff6a6a', secondary: '#ffb0a0', density: 1 },
+    music: { rootMidi: 45, scale: MINOR, tempo: 68, song: 'dirge' },
+    monsters: ['moon-ghoul', 'crimson-wraith', 'gargoyle-sentry', 'blood-hound', 'crimson-knight'],
+    boss: 'crimson-countess',
+  },
+  {
+    id: 'dreaming-garden', index: 12, name: 'The Dreaming Garden', tagline: 'Flowers the size of towers, and a sleep that never ends',
+    background: { key: 'bg-dreaming-garden', path: 'assets/backgrounds/dreaming-garden.jpg', groundAt: 0.7 },
+    palette: { accent: '#ff9af2', fog: '#4a2a5a', shade: '#10081a' },
+    ambient: { kind: 'wisps', color: '#ffb8f4', secondary: '#8af6ff', density: 1.1 },
+    music: { rootMidi: 55, scale: LYDIAN, tempo: 72, song: 'lullaby' },
+    monsters: ['bloom-golem', 'spore-wisp', 'petal-mantis', 'dream-moth', 'vine-hydra'],
+    boss: 'somnia',
+  },
+  {
+    id: 'obsidian-throne', index: 13, name: 'The Obsidian Throne', tagline: 'A fortress of black glass above a sea of night',
+    background: { key: 'bg-obsidian-throne', path: 'assets/backgrounds/obsidian-throne.jpg', groundAt: 0.7 },
+    palette: { accent: '#b36bff', fog: '#1e1030', shade: '#050208' },
+    ambient: { kind: 'shards', color: '#c9a0ff', secondary: '#ff6ad8', density: 1 },
+    music: { rootMidi: 41, scale: PHRYGIAN, tempo: 80, song: 'march' },
+    monsters: ['obsidian-knight', 'glass-wraith', 'throne-guard', 'molten-hound', 'shadow-drake'],
+    boss: 'obsidian-king',
+  },
 ];
 
 export function realmIndexForStage(stage: number, stagesPerRealm = BALANCE.stage.stagesPerRealm): number {

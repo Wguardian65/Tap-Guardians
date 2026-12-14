@@ -386,6 +386,134 @@ export const MONSTERS: MonsterDef[] = [
     lore: 'It was here before the first star and will be here after the last. Nothing it has faced has finished it.',
   }),
 
+  // The Clockwork Depths
+  regular({
+    id: 'gear-golem', name: 'Gear Golem', realmId: 'clockwork-depths', archetype: 'golem',
+    palette: { primary: '#7a5a2e', secondary: '#c8913a', dark: '#2a1c0c', accent: '#ffcf6a', eye: '#8affd8' },
+    features: ['rings', 'chains'], lore: 'Every gear in its chest turns a different way, and all of them toward you.',
+  }),
+  regular({
+    id: 'steam-wraith', name: 'Steam Wraith', realmId: 'clockwork-depths', archetype: 'wraith',
+    palette: { primary: '#b8b0a0', secondary: '#e8e0d0', dark: '#4a4234', accent: '#8affd8', eye: '#ffcf6a' },
+    features: ['rings'], lore: 'The last breath of a furnace that refused to go cold.',
+  }),
+  regular({
+    id: 'brass-sentinel', name: 'Brass Sentinel', realmId: 'clockwork-depths', archetype: 'knight',
+    palette: { primary: '#8a6a30', secondary: '#d0a24a', dark: '#2e2010', accent: '#ffe08a', eye: '#8affd8' },
+    features: ['shield', 'staff'], lore: 'Wound up once, a thousand years ago, and never told to stop.',
+  }),
+  regular({
+    id: 'cog-spider', name: 'Cog Spider', realmId: 'clockwork-depths', archetype: 'beast',
+    palette: { primary: '#5a4428', secondary: '#a07a40', dark: '#1e140a', accent: '#ffb347', eye: '#ff5a3a' },
+    features: ['manyEyes', 'horns'], lore: 'It spins its web from copper wire and waits for the clicking to stop.',
+  }),
+  regular({
+    id: 'furnace-automaton', name: 'Furnace Automaton', realmId: 'clockwork-depths', archetype: 'elemental',
+    palette: { primary: '#6a3a1a', secondary: '#c85a20', dark: '#200c04', accent: '#ffb347', eye: '#fff0b0' },
+    features: ['flames', 'lavaCracks'], lore: 'A walking boiler with a grudge and no off switch.',
+  }),
+  boss({
+    id: 'iron-overseer', name: 'The Iron Overseer', realmId: 'clockwork-depths', archetype: 'knight',
+    palette: { primary: '#4a4a52', secondary: '#9a8a6a', dark: '#16161a', accent: '#ffb347', eye: '#8affd8' },
+    features: ['crown', 'chains', 'axe'], scale: 1.4, lore: 'It built the city, then built the city to obey it.',
+  }),
+
+  // The Bloodmoon Reach
+  regular({
+    id: 'moon-ghoul', name: 'Moon Ghoul', realmId: 'bloodmoon-reach', archetype: 'beast',
+    palette: { primary: '#5a4a52', secondary: '#8a7280', dark: '#1e161a', accent: '#ff3a4a', eye: '#ff6a6a' },
+    features: ['fur', 'horns'], lore: 'It only hunts when the moon is red, and the moon here is always red.',
+  }),
+  regular({
+    id: 'crimson-wraith', name: 'Crimson Wraith', realmId: 'bloodmoon-reach', archetype: 'wraith',
+    palette: { primary: '#6a1a24', secondary: '#b02a3a', dark: '#22060c', accent: '#ff6a6a', eye: '#ffd0c0' },
+    features: ['chains', 'cape'], lore: 'A noble who swore never to leave the ball. It kept the promise.',
+  }),
+  regular({
+    id: 'gargoyle-sentry', name: 'Gargoyle Sentry', realmId: 'bloodmoon-reach', archetype: 'golem',
+    palette: { primary: '#4a4448', secondary: '#7a7076', dark: '#18141a', accent: '#ff3a4a', eye: '#ff8a5a' },
+    features: ['wings', 'horns'], lore: 'Stone by day. There has not been a day here in centuries.',
+  }),
+  regular({
+    id: 'blood-hound', name: 'Blood Hound', realmId: 'bloodmoon-reach', archetype: 'beast',
+    palette: { primary: '#3a1a1e', secondary: '#7a2a32', dark: '#120608', accent: '#ff3a4a', eye: '#ffe08a' },
+    features: ['mane'], lore: 'It can smell a heartbeat through a castle wall.',
+  }),
+  regular({
+    id: 'crimson-knight', name: 'Crimson Knight', realmId: 'bloodmoon-reach', archetype: 'knight',
+    palette: { primary: '#4a1418', secondary: '#9a2a30', dark: '#160406', accent: '#ff6a6a', eye: '#ffd0c0' },
+    features: ['cape', 'shield'], lore: 'Sworn to the Countess, in a vow written in something other than ink.',
+  }),
+  boss({
+    id: 'crimson-countess', name: 'The Crimson Countess', realmId: 'bloodmoon-reach', archetype: 'wraith',
+    palette: { primary: '#2a0a14', secondary: '#8a1a30', dark: '#0c0206', accent: '#ff3a4a', eye: '#fff0e0' },
+    features: ['crown', 'cape', 'wings'], scale: 1.4, lore: 'She invited the moon to dinner, and it never left.',
+  }),
+
+  // The Dreaming Garden
+  regular({
+    id: 'bloom-golem', name: 'Bloom Golem', realmId: 'dreaming-garden', archetype: 'golem',
+    palette: { primary: '#6a8a5a', secondary: '#b0d08a', dark: '#22301a', accent: '#ff9af2', eye: '#fff6c0' },
+    features: ['moss', 'thorns'], lore: 'A hill that fell asleep and dreamed it could walk.',
+  }),
+  regular({
+    id: 'spore-wisp', name: 'Spore Wisp', realmId: 'dreaming-garden', archetype: 'elemental',
+    palette: { primary: '#c8a0d8', secondary: '#f0d8ff', dark: '#4a3058', accent: '#8af6ff', eye: '#ffffff' },
+    features: ['rings'], lore: 'Breathe it in and you will sleep for a hundred years. Most do.',
+  }),
+  regular({
+    id: 'petal-mantis', name: 'Petal Mantis', realmId: 'dreaming-garden', archetype: 'beast',
+    palette: { primary: '#d870b0', secondary: '#ffb0e0', dark: '#4a1a3a', accent: '#b6ff7a', eye: '#fff6c0' },
+    features: ['wings', 'thorns'], lore: 'It looks exactly like a flower until it is far too late.',
+  }),
+  regular({
+    id: 'dream-moth', name: 'Dream Moth', realmId: 'dreaming-garden', archetype: 'wraith',
+    palette: { primary: '#8a7ab0', secondary: '#d0c0f0', dark: '#2a2240', accent: '#8af6ff', eye: '#ff9af2' },
+    features: ['wings', 'manyEyes'], lore: 'Every eye on its wings is a dream it has stolen.',
+  }),
+  regular({
+    id: 'vine-hydra', name: 'Vine Hydra', realmId: 'dreaming-garden', archetype: 'serpent',
+    palette: { primary: '#3a7a4a', secondary: '#7ac87a', dark: '#103018', accent: '#ff9af2', eye: '#fff6c0' },
+    features: ['thorns', 'moss'], lore: 'Cut one head and two flowers bloom where it was.',
+  }),
+  boss({
+    id: 'somnia', name: 'Somnia, the Dreaming Bloom', realmId: 'dreaming-garden', archetype: 'treant',
+    palette: { primary: '#5a3a6a', secondary: '#c87ad8', dark: '#1e1028', accent: '#ff9af2', eye: '#8af6ff' },
+    features: ['crown', 'thorns', 'moss'], scale: 1.4, lore: 'The garden is her dream. Wake her, and it all wilts.',
+  }),
+
+  // The Obsidian Throne
+  regular({
+    id: 'obsidian-knight', name: 'Obsidian Knight', realmId: 'obsidian-throne', archetype: 'knight',
+    palette: { primary: '#1a1622', secondary: '#4a3a60', dark: '#06040a', accent: '#b36bff', eye: '#ff6ad8' },
+    features: ['shield', 'crystals'], lore: 'Armour of black glass, and nothing at all inside it.',
+  }),
+  regular({
+    id: 'glass-wraith', name: 'Glass Wraith', realmId: 'obsidian-throne', archetype: 'wraith',
+    palette: { primary: '#2a2238', secondary: '#7a6aa0', dark: '#0a0812', accent: '#c9a0ff', eye: '#ffffff' },
+    features: ['crystals'], lore: 'Shatter it and every shard keeps screaming.',
+  }),
+  regular({
+    id: 'throne-guard', name: 'Throne Guard', realmId: 'obsidian-throne', archetype: 'golem',
+    palette: { primary: '#221a2c', secondary: '#5a4a70', dark: '#08060c', accent: '#b36bff', eye: '#ff6ad8' },
+    features: ['shield', 'horns'], lore: 'Carved from the same stone as the throne, and just as unmoving.',
+  }),
+  regular({
+    id: 'molten-hound', name: 'Molten Hound', realmId: 'obsidian-throne', archetype: 'beast',
+    palette: { primary: '#1e1418', secondary: '#5a2a3a', dark: '#080406', accent: '#ff6ad8', eye: '#ffb347' },
+    features: ['lavaCracks', 'flames'], lore: 'Glass that never cooled, given legs and a temper.',
+  }),
+  regular({
+    id: 'shadow-drake', name: 'Shadow Drake', realmId: 'obsidian-throne', archetype: 'serpent',
+    palette: { primary: '#140e1e', secondary: '#3e2a5a', dark: '#040208', accent: '#c9a0ff', eye: '#ff6ad8' },
+    features: ['wings', 'horns'], lore: 'It nests in the throne room and eats the light of torches.',
+  }),
+  boss({
+    id: 'obsidian-king', name: 'The Obsidian King', realmId: 'obsidian-throne', archetype: 'knight',
+    palette: { primary: '#120c1a', secondary: '#4a3070', dark: '#040206', accent: '#b36bff', eye: '#ffffff' },
+    features: ['crown', 'cape', 'crystals', 'staff'], scale: 1.45, lore: 'He rules a sea of night from a seat no one else could survive.',
+  }),
+
   // Rift Runs stage enemies (own HD art; not in any realm monster list).
   regular({
     id: 'rift-shade', name: 'Rift Shade', realmId: 'endless-void', archetype: 'wraith',
