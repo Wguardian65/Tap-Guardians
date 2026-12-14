@@ -12,6 +12,8 @@ export type ArtGroup =
   | 'skills/rebirth'
   | 'skills/ascension'
   | 'companions/evolved'
+  | 'daily'
+  | 'offline'
   | 'rift/boon-families'
   | 'rift/fusions'
   | 'tower'
@@ -32,6 +34,8 @@ const GROUPS: ArtGroup[] = [
   'skills/rebirth',
   'skills/ascension',
   'companions/evolved',
+  'daily',
+  'offline',
   'rift/boon-families',
   'rift/fusions',
   'tower',

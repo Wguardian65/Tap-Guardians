@@ -17,7 +17,7 @@ test('the daily reward is claimed once from the menu, and the leaderboard waits 
   await expect(page.locator('.toast--good', { hasText: 'Day 1 reward' })).toBeVisible();
   expect(Number((await snapshot(page)).gold)).toBeGreaterThan(goldBefore);
   await expect(page.getByTestId('daily-claim')).toBeHidden();
-  await expect(page.getByTestId('daily-streak')).toContainText('Next reward in');
+  await expect(page.getByTestId('daily-countdown')).toContainText('Next reward in');
   await page.getByTestId('daily-close').click();
   await expect(modal).toBeHidden();
 

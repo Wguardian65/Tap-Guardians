@@ -2,6 +2,30 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Daily Rewards and Welcome Back redesign
+
+- **Daily Rewards** is redesigned:
+  - A banner across the top, with a streak badge that glows from 3 days in a row.
+  - A card for each day with its reward picture: claimed cards carry a green stamp, today's card glows and is
+    tagged, and the rest wait.
+  - Day 7 is a full-width grand chest card.
+  - A week progress bar and a countdown to the next reward.
+  - Claiming stamps the card and bursts its rewards.
+- **Richer Day 4 and Day 7:** Day 4 now pays 3 crystals (was 1). Day 7 pays 6 crystals (was 2) and
+  10 Evolution Essence on top of the Silver key. The Essence does not count toward the daily Essence cap.
+- **Welcome Back** (offline earnings) is redesigned:
+  - A night-sky banner shows how long you were away.
+  - The faces of the companions who kept watch.
+  - A big gold tile that counts up when the screen opens.
+  - Tiles for monsters defeated and Arcade energy refilled.
+  - A bar showing how much of the offline cap the absence used, with a hint to raise the cap when it is full.
+  - "Collect" closes the screen.
+- **Grammar fix:** the welcome screen no longer says "1 monsters".
+- **Paintings:** both banners can be painted, at `public/assets/ui/daily/banner.webp` and
+  `public/assets/ui/offline/banner.webp`. Daily cards can use `daily/gold|key|crystal.webp` and otherwise fall back
+  to the painted currency icons.
+- **Developer builds** expose the UI at `window.__TG.ui`.
+
 ## Unreleased — Evolution Essence polish
 
 - **Companions screen:** an Essence counter shows how much Evolution Essence you hold and how much of today's

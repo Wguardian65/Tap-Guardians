@@ -312,7 +312,7 @@ export interface BalanceConfig {
   /** Daily login reward: one claim per UTC day; claiming on consecutive days grows a 7-day streak. */
   dailyLogin: {
     /** Days 1 to 7 of the streak (day 8 starts the week again). Gold is worth this many regular kills at the best stage. */
-    days: { goldKills: number; crystals: number; keys: number; keyMinTier: number }[];
+    days: { goldKills: number; crystals: number; keys: number; keyMinTier: number; essence?: number }[];
   };
   /** Playable Guardians (see `src/content/characters.ts`). */
   guardians: {
@@ -563,10 +563,10 @@ export const BALANCE: BalanceConfig = {
       { goldKills: 30, crystals: 0, keys: 0, keyMinTier: 0 },
       { goldKills: 0, crystals: 0, keys: 1, keyMinTier: 0 },
       { goldKills: 60, crystals: 0, keys: 0, keyMinTier: 0 },
-      { goldKills: 0, crystals: 1, keys: 0, keyMinTier: 0 },
+      { goldKills: 0, crystals: 3, keys: 0, keyMinTier: 0 },
       { goldKills: 0, crystals: 0, keys: 2, keyMinTier: 1 },
       { goldKills: 120, crystals: 0, keys: 0, keyMinTier: 0 },
-      { goldKills: 0, crystals: 2, keys: 1, keyMinTier: 2 },
+      { goldKills: 0, crystals: 6, keys: 1, keyMinTier: 2, essence: 10 },
     ],
   },
   guardians: {
