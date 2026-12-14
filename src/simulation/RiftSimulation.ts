@@ -95,6 +95,7 @@ export class RiftSimulation extends GameSimulation {
     if (!options.state.rift) throw new Error('A Rift simulation needs a Rift run');
     this.profile = options.profile;
     this.seasonalEvents = false;
+    this.bestiaryEnabled = false;
     this.rules = {
       beforeTick: (dt) => this.beforeTick(dt),
       bonuses: () => this.boonBonuses(),

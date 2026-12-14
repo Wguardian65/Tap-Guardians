@@ -1,3 +1,4 @@
+import type { BestiaryRecord } from '../content/bestiary';
 import { BALANCE } from '../config/balance';
 import { Decimal } from '../core/bignum';
 import type { Notation } from '../core/format';
@@ -550,6 +551,8 @@ export interface GameState {
   evolutions: Record<string, number>;
   /** Evolution Essence held (spent on Companion Evolutions); kept through Rebirth and Ascension. */
   evolutionEssence: number;
+  /** Monster Bestiary: kills and claimed rank per realm monster id (src/content/bestiary.ts); kept through Rebirth and Ascension. */
+  bestiary: Record<string, BestiaryRecord>;
   /** Essence from bosses, Realm Guardians and chests today: the UTC day ('2026-12-13') and the amount (daily cap). */
   essenceToday: { day: string; amount: number };
   /** Ascensions completed (the second prestige layer). */
@@ -651,6 +654,7 @@ export function createInitialState(now = Date.now()): GameState {
     raidProgress: { medals: 0, bought: [], paidTiers: {}, attempts: 0, bestPoints: 0 },
     evolutions: {},
     evolutionEssence: 0,
+    bestiary: {},
     essenceToday: { day: '', amount: 0 },
     ascensions: 0,
     pastRebirths: 0,

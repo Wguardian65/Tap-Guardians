@@ -2,7 +2,24 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## Unreleased — Release check: saves, accounts and legal pages
+## Unreleased — Monster Bestiary
+
+- **New: the Monster Bestiary** (hub menu). A page for each of the 84 realm monsters and realm bosses, grouped by realm,
+  with their painted portraits. Monsters you haven't defeated show as shadows. Realms you haven't reached stay locked,
+  with the stage that opens them.
+- **Ranks.** Every kill counts. Each page climbs five ranks: Discovered, Bronze, Silver, Gold and Mythic.
+  - Realm monsters need 1, 50, 250, 1,000 and 5,000 kills. A realm pass gives about 200 kills of each.
+  - Realm bosses appear every tenth stage, so they need 1, 3, 10, 50 and 250.
+- **Rewards.**
+  - Each rank above Discovered adds **2% damage against that realm's monsters**, for the Guardian and companions.
+    A fully Mythic realm gives +48%.
+  - Each new rank pays Realm Crystals (1, 2, 3 and 5 for Bronze to Mythic), claimed from the book or with **Claim all**.
+  - A toast announces new pages and ranks, and the hub tile shows a dot when crystals are waiting.
+- **What counts.** Only kills in the main game count. Seasonal, Tower, Guild Raid and Rift monsters don't, and neither
+  do offline kills. The book is kept through Rebirth and Ascension.
+- **Saves.** Save version 33. The migration starts every book empty.
+
+## Release check: saves, accounts and legal pages
 
 - **One copy of the game plays at a time.** Opening the game in a second tab or window (for example the home-screen
   app and a browser tab) now stops the older copy. It stops saving and shows a "Playing somewhere else" card with a

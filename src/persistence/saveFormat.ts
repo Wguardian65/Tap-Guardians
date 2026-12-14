@@ -1,3 +1,4 @@
+import { bestiaryRank, getBestiaryEntry, type BestiaryRecord } from '../content/bestiary';
 import { CONSTELLATIONS } from '../content/ascension';
 import { BALANCE } from '../config/balance';
 import { skillPointsSpent } from '../systems/progression';
@@ -46,7 +47,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 32;
+export const SAVE_VERSION = 33;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -86,6 +87,7 @@ export interface SaveDataV8 extends SaveRunFields {
   raidProgress?: RaidProgress;
   evolutions?: Record<string, number>;
   evolutionEssence?: number;
+  bestiary?: Record<string, { kills: number; claimed: number }>;
   essenceToday?: { day: string; amount: number };
   ascensions?: number;
   pastRebirths?: number;
@@ -195,6 +197,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     raidProgress: structuredClone(state.raidProgress),
     evolutions: { ...state.evolutions },
     evolutionEssence: state.evolutionEssence,
+    bestiary: structuredClone(state.bestiary),
     essenceToday: { ...state.essenceToday },
     ascensions: state.ascensions,
     pastRebirths: state.pastRebirths,
@@ -598,6 +601,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   30: (data) => ({ ...data, evolutions: {} }),
   /** v32: Evolution Essence. */
   31: (data) => ({ ...data, evolutionEssence: 0, essenceToday: { day: '', amount: 0 } }),
+  /** v33: Monster Bestiary (starts empty: earlier kills were not counted per monster). */
+  32: (data) => ({ ...data, bestiary: {} }),
 };
 
 /**
@@ -1165,6 +1170,7 @@ export function decodeSave(
     isObj(data.essenceToday) && typeof data.essenceToday.day === 'string' && typeof data.essenceToday.amount === 'number'
       ? { day: data.essenceToday.day.slice(0, 10), amount: Math.max(0, Math.floor(data.essenceToday.amount)) }
       : { day: '', amount: 0 };
+  state.bestiary = decodeBestiary(data.bestiary);
   state.evolutionEssence = typeof data.evolutionEssence === 'number' && Number.isFinite(data.evolutionEssence) ? Math.max(0, Math.min(1e9, Math.floor(data.evolutionEssence))) : 0;
   state.pastRebirths = typeof data.pastRebirths === 'number' && Number.isInteger(data.pastRebirths) ? Math.max(0, data.pastRebirths) : 0;
   state.starsEarned = typeof data.starsEarned === 'number' && Number.isFinite(data.starsEarned) ? Math.max(0, Math.floor(data.starsEarned)) : 0;
@@ -1217,3 +1223,19 @@ export function decodeSave(
   sanitizeVaultCosmetics(state);
   return state;
 }
+
+/** Keeps only known realm monsters, with whole, non-negative kills and a claimed rank no higher than reached. */
+function decodeBestiary(raw: unknown): Record<string, BestiaryRecord> {
+  const out: Record<string, BestiaryRecord> = {};
+  if (!isObj(raw)) return out;
+  for (const [id, rec] of Object.entries(raw)) {
+    const entry = getBestiaryEntry(id);
+    if (!entry || !isObj(rec)) continue;
+    const kills = typeof rec.kills === 'number' && Number.isFinite(rec.kills) ? Math.max(0, Math.min(1e12, Math.floor(rec.kills))) : 0;
+    const claimedRaw = typeof rec.claimed === 'number' && Number.isFinite(rec.claimed) ? Math.floor(rec.claimed) : 0;
+    const claimed = Math.max(0, Math.min(claimedRaw, bestiaryRank(entry, kills)));
+    if (kills > 0) out[id] = { kills, claimed };
+  }
+  return out;
+}
+

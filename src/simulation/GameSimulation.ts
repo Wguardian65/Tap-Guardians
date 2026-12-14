@@ -1,3 +1,4 @@
+import { bestiaryIdOf, bestiaryRank, bestiaryUnclaimed, getBestiaryEntry, realmBestiaryMultiplier } from '../content/bestiary';
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import { rollTapDamage, TapLimiter } from '../combat/combat';
 import { abilityEffectsAt, getAbilityDef, type AbilityEffect } from '../content/abilities';
@@ -175,6 +176,8 @@ export interface SimEvents {
   monsterSpawned: { monster: MonsterState };
   monsterDamaged: { monster: MonsterState; amount: Decimal; crit: boolean; ally: boolean };
   monsterKilled: { monster: MonsterState; gold: Decimal };
+  /** A Bestiary page reached a new rank (1 = Discovered, 5 = Mythic). */
+  bestiaryRank: { id: string; rank: number };
   /** A monster removed without a kill (boss timeout, retreat, or replaced by a boss challenge). */
   monsterDespawned: { monster: MonsterState; reason: 'bossTimeout' | 'retreat' | 'replaced' | 'fled' };
   specialFound: { kind: SpecialKind; stage: number };
@@ -326,6 +329,10 @@ export class GameSimulation {
   protected rules: SimRules = {};
   /** Seasonal event monsters, boss and currency run in the main game only (not the Rift). */
   protected seasonalEvents = true;
+  /** Kills count toward the Monster Bestiary and its damage bonus applies (main game only). */
+  protected bestiaryEnabled = true;
+  /** Damage multiplier per realm from the Bestiary, rebuilt whenever a rank changes. */
+  private bestiaryMultipliers = new Map<string, number>();
   /** Play seconds until a seasonal monster / boss may appear again (not saved: half a cooldown after each load). */
   private seasonMonsterWait = 0;
   private seasonBossWait = 0;
@@ -378,6 +385,7 @@ export class GameSimulation {
   /** Drops cached derived values. Call after changing equipment, companions, abilities or the guardian level outside the simulation. */
   invalidate(): void {
     this.derived = null;
+    this.bestiaryMultipliers.clear();
   }
 
   /** The companion the boss has banished right now, if any. */
@@ -833,6 +841,10 @@ export class GameSimulation {
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return false;
     if (this.rules.damage) amount = this.rules.damage(amount, m, ally);
+    if (this.bestiaryEnabled && !m.tower && !m.raid) {
+      const mult = this.bestiaryMultiplier(m.realmId);
+      if (mult !== 1) amount = amount.mul(mult);
+    }
     if (this.tell && this.tell.uid === m.uid && this.tell.stagger > 0) {
       amount = amount.mul(this.cfg.bossTells.staggerDamageMultiplier);
     }
@@ -1031,6 +1043,7 @@ export class GameSimulation {
     s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(reward);
     s.stats.kills++;
     this.recordQuest('kills', 1);
+    if (!m.seasonal) this.recordBestiaryKill(m.defId);
     this.events.emit('monsterKilled', { monster: m, gold: reward });
     this.rules.onKill?.(m);
 
@@ -1362,6 +1375,54 @@ export class GameSimulation {
   }
 
   /** Pays the reward for an unlocked achievement. Returns the crystals paid, or null if it cannot be claimed. */
+  // ------------------------------------------------------------------ Monster Bestiary
+
+  /** Damage multiplier against a realm's monsters from its Bestiary ranks. */
+  bestiaryMultiplier(realmId: string): number {
+    let mult = this.bestiaryMultipliers.get(realmId);
+    if (mult === undefined) {
+      mult = realmBestiaryMultiplier(this.state.bestiary, realmId, this.cfg);
+      this.bestiaryMultipliers.set(realmId, mult);
+    }
+    return mult;
+  }
+
+  private recordBestiaryKill(defId: string): void {
+    if (!this.bestiaryEnabled) return;
+    const id = bestiaryIdOf(defId);
+    const entry = getBestiaryEntry(id);
+    if (!entry) return;
+    const rec = (this.state.bestiary[id] ??= { kills: 0, claimed: 0 });
+    const before = bestiaryRank(entry, rec.kills, this.cfg);
+    rec.kills++;
+    const after = bestiaryRank(entry, rec.kills, this.cfg);
+    if (after > before) {
+      this.bestiaryMultipliers.delete(entry.realmId);
+      this.events.emit('bestiaryRank', { id, rank: after });
+    }
+  }
+
+  /** Pays the crystals for every rank a page has reached but not claimed. Returns the crystals paid. */
+  claimBestiary(id: string): number {
+    const entry = getBestiaryEntry(id);
+    const rec = this.state.bestiary[id];
+    if (!entry || !rec) return 0;
+    const crystals = bestiaryUnclaimed(entry, rec, this.cfg);
+    rec.claimed = bestiaryRank(entry, rec.kills, this.cfg);
+    if (crystals > 0) {
+      this.state.realmCrystals = this.state.realmCrystals.add(crystals);
+      this.events.emit('checkpoint', { reason: 'bestiary' });
+    }
+    return crystals;
+  }
+
+  /** Claims every page with crystals waiting. */
+  claimAllBestiary(): number {
+    let total = 0;
+    for (const id of Object.keys(this.state.bestiary)) total += this.claimBestiary(id);
+    return total;
+  }
+
   claimAchievement(id: string): number | null {
     const def = getAchievementDef(id);
     if (!def || this.state.achievementsClaimed.includes(id) || !isAchievementUnlocked(def, this.state)) return null;
