@@ -217,7 +217,7 @@ export interface SimEvents {
   itemFound: { item: Item; overflow: boolean };
   keyFound: { tier: number; total: number };
   /** `opened` is set when several tiers were opened together (Open all ready chests). */
-  chestOpened: { tier: number; items: Item[]; opened?: { tier: number; count: number }[] };
+  chestOpened: { tier: number; items: Item[]; opened?: { tier: number; count: number }[]; essence?: number };
   /** Rift: a run ended (fail, abandon or win); an open choice changed; a Rift Boss fell; a boss input landed. */
   riftEnded: { end: RiftRunEnd };
   riftChoice: Record<string, never>;
@@ -1389,9 +1389,10 @@ export class GameSimulation {
 
   /** Spends keys to open up to `count` chests of one tier. Stops early when keys or inventory room run out. */
   openChest(tier: number, count = 1): Item[] {
+    const essenceBefore = this.state.evolutionEssence;
     const items = this.rollChests(tier, count);
     if (items.length === 0) return items;
-    this.events.emit('chestOpened', { tier, items });
+    this.events.emit('chestOpened', { tier, items, essence: this.state.evolutionEssence - essenceBefore });
     this.events.emit('loadoutChanged', {});
     this.events.emit('checkpoint', { reason: 'chest' });
     return items;
@@ -1404,6 +1405,7 @@ export class GameSimulation {
   openAllChests(): Item[] {
     const items: Item[] = [];
     const opened: { tier: number; count: number }[] = [];
+    const essenceBefore = this.state.evolutionEssence;
     for (let tier = CHEST_TIERS.length - 1; tier >= 0; tier--) {
       const got = this.rollChests(tier, Number.MAX_SAFE_INTEGER);
       if (got.length) {
@@ -1412,7 +1414,7 @@ export class GameSimulation {
       }
     }
     if (items.length === 0) return items;
-    this.events.emit('chestOpened', { tier: opened[0].tier, items, opened });
+    this.events.emit('chestOpened', { tier: opened[0].tier, items, opened, essence: this.state.evolutionEssence - essenceBefore });
     this.events.emit('loadoutChanged', {});
     this.events.emit('checkpoint', { reason: 'chest' });
     return items;

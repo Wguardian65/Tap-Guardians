@@ -113,8 +113,11 @@ describe('Companion Evolutions', () => {
   it('Evolution Essence comes from the better chests', () => {
     const g = sim();
     g.state.keys[3] = 50;
+    let reported = -1;
+    g.events.on('chestOpened', ({ essence }) => (reported = essence ?? -1));
     g.openChest(3, 1);
     expect(g.state.evolutionEssence).toBe(g.cfg.essence.perChest[3]);
+    expect(reported).toBe(g.cfg.essence.perChest[3]);
   });
 
   it('caps the Essence bosses and chests give in one day', () => {

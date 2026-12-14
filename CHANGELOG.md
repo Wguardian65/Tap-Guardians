@@ -2,6 +2,16 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Evolution Essence polish
+
+- **Companions screen:** an Essence counter shows how much Evolution Essence you hold and how much of today's
+  150-a-day allowance from bosses, Guardians and chests you have used. It pulses when new Essence arrives, and
+  appears once a companion is halfway to its first evolution.
+- **Evolve button:** shows the Essence price with an icon, in red while you are short.
+- **Chest reveal:** shows "+N Evolution Essence" when chests drop some.
+- **Icon:** Essence has a drawn violet crystal-drop icon, replaced by `public/assets/ui/hud/essence.webp` once that
+  painting is listed in the folder's manifest.
+
 ## Unreleased — Christmas present art
 
 - The Christmas screen and its hub tile now show the painted present (and snowflake). The screen was built before
