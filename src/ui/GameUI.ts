@@ -1,3 +1,5 @@
+import { BESTIARY_RANKS } from '../content/bestiary';
+import { getMonsterDef } from '../content/monsters';
 import { essenceIcon } from './essenceIcon';
 import { evolutionTierDef, evolvedForm } from '../content/evolutions';
 import { BALANCE } from '../config/balance';
@@ -27,6 +29,7 @@ import { EquipmentPanel } from './panels/EquipmentPanel';
 import { GuardiansPanel, StarterPicker } from './GuardiansPanel';
 import { GiftCodePanel } from './GiftCodePanel';
 import { PathsPanel } from './panels/PathsPanel';
+import { BestiaryPanel } from './panels/BestiaryPanel';
 import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
 import { SeasonPanel } from './panels/SeasonPanel';
@@ -80,7 +83,7 @@ const TABS: TabDef[] = [
 ];
 
 interface HubDef {
-  id: 'event' | 'journal' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
+  id: 'event' | 'journal' | 'bestiary' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
   label: string;
   icon: IconName;
   /** Why the page cannot be opened yet; null when it can. */
@@ -90,6 +93,7 @@ interface HubDef {
 const HUB_ITEMS: HubDef[] = [
   { id: 'event', label: 'Christmas', icon: 'gift', locked: null },
   { id: 'journal', label: 'Journal', icon: 'journal', locked: null },
+  { id: 'bestiary', label: 'Bestiary', icon: 'bestiary', locked: null },
   { id: 'daily', label: 'Daily reward', icon: 'daily', locked: null },
   { id: 'arcade', label: 'Arcade', icon: 'arcade', locked: null },
   { id: 'shop', label: 'Shop', icon: 'shop', locked: null },
@@ -144,6 +148,8 @@ export class GameUI implements UiBridge {
   private equipmentPanel: EquipmentPanel;
   private pathsPanel: PathsPanel;
   private journalPanel: JournalPanel;
+  private bestiaryPanel: BestiaryPanel;
+  private bestiaryScreen: ScreenOverlay;
   private towerPanel: TowerPanel;
   private arcadePanel: ArcadePanel;
   private arcadeOverlay: ArcadeOverlay;
@@ -211,6 +217,8 @@ export class GameUI implements UiBridge {
     // Level-up card sits on the screen shell, not in the scrolling body, so it does not move.
     this.pathsScreen.el.append(this.pathsPanel.detail);
     this.journalPanel = new JournalPanel(controller);
+    this.bestiaryPanel = new BestiaryPanel(controller);
+    this.bestiaryScreen = new ScreenOverlay({ id: 'bestiary', title: 'Bestiary' }, this.bestiaryPanel.el, { onOpen: () => this.bestiaryPanel.update() });
     this.arcadeOverlay = new ArcadeOverlay(controller);
     this.vaultOverlay = new VaultOverlay(controller);
     this.arcadePanel = new ArcadePanel(controller, (kind) => this.arcadeOverlay.open(kind));
@@ -525,7 +533,7 @@ export class GameUI implements UiBridge {
     });
     this.offerStarter();
     this.riftUI = new RiftUI(this.controller, { toast: (m, t) => this.toast(m, t), banner: (a, b, k) => this.banner(a, b, k) });
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
     this.top.append(this.riftUI.strip);
     this.refs.hubBtn.before(this.riftUI.button);
     this.renderTab();
@@ -1455,6 +1463,10 @@ export class GameUI implements UiBridge {
       const quest = (period === 'daily' ? DAILY_QUESTS : WEEKLY_QUESTS).find((q) => q.id === id);
       this.toast(`Quest complete: ${quest?.name ?? id}. Claim it in the Journal.`, 'good');
     });
+    ev.on('bestiaryRank', ({ id, rank }) => {
+      const name = getMonsterDef(id).name;
+      this.toast(rank === 1 ? `New Bestiary page: ${name}` : `${name} reached ${BESTIARY_RANKS[rank - 1]} in the Bestiary`, 'good');
+    });
     ev.on('achievementUnlocked', ({ id }) => {
       const def = ACHIEVEMENTS.find((a) => a.id === id);
       this.toast(`Achievement unlocked: ${def?.name ?? id}. Claim it in the Journal.`, 'good');
@@ -1694,6 +1706,11 @@ export class GameUI implements UiBridge {
     }
     if (t - this.journalNavAt >= 500) {
       this.journalNavAt = t;
+      // The Bestiary has ~85 pages: twice a second is plenty while it is open.
+      if (this.bestiaryScreen.isOpen) {
+        this.bestiaryPanel.update();
+        this.bestiaryScreen.setMeta(this.bestiaryPanel.headline());
+      }
       this.refreshJournalNav();
       this.refreshNavHints(t);
     }
@@ -1706,6 +1723,7 @@ export class GameUI implements UiBridge {
       guardians: this.guardiansScreen,
       paths: this.pathsScreen,
       journal: this.journalScreen,
+      bestiary: this.bestiaryScreen,
       arcade: this.arcadeScreen,
       shop: this.shopScreen,
       event: this.seasonScreen,
@@ -1728,13 +1746,15 @@ export class GameUI implements UiBridge {
   /** A dot on the Journal button while quests or achievements wait to be claimed. */
   private refreshJournalNav(): void {
     const ready = this.journalPanel.claimableCount() > 0;
+    const bestiaryReady = this.bestiaryPanel.claimableCrystals() > 0;
     const daily = this.dailyDialog.available;
     const eventTile = this.refs.hub.querySelector<HTMLElement>('button[data-hub="event"]')!;
     const eventOn = !!activeSeasonEvent(Date.now());
     eventTile.hidden = !eventOn;
     const eventReady = eventOn && this.seasonPanel.ready;
     setClass(eventTile, 'hub-ready', eventReady);
-    setClass(this.refs.hubBtn, 'hub-ready', ready || daily || eventReady);
+    setClass(this.refs.hubBtn, 'hub-ready', ready || daily || eventReady || bestiaryReady);
+    setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="bestiary"]')!, 'hub-ready', bestiaryReady);
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="journal"]')!, 'hub-ready', ready);
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="daily"]')!, 'hub-ready', daily);
     if (!this.refs.hub.hidden) this.refreshHubSubs();
@@ -1781,6 +1801,7 @@ export class GameUI implements UiBridge {
   private refreshHubSubs(): void {
     setText(this.hubSubs.event, this.seasonPanel.headline());
     setText(this.hubSubs.journal, this.journalPanel.headline());
+    setText(this.hubSubs.bestiary, this.bestiaryPanel.headline());
     setText(this.hubSubs.arcade, this.arcadePanel.headline());
     setText(this.hubSubs.shop, this.shopPanel.headline());
     setText(this.hubSubs.daily, this.dailyDialog.headline());

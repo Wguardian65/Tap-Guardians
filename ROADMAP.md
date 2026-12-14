@@ -133,6 +133,7 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Leaderboard hardening   | Done     | `supabase/migrations/0006_hardening.sql`: the board can't be ahead of the player's cloud save, growth is limited to what play allows, Rift scores need a believable run time, rate limits. Still client-reported, so not fully cheat-proof |
 | Late-game realms | Done | Clockwork Depths, Bloodmoon Reach, Dreaming Garden, Obsidian Throne (stages 1001-1400 on the first pass), painted |
 | Companion Evolutions | Done | Awakened (level 500) and Transcendent (level 1500) forms for all 12 companions, permanent; code-drawn aura until evolved paintings land |
+| Monster Bestiary | Done | A page per realm monster and realm boss (84). Kills raise five ranks (Discovered to Mythic); each rank above Discovered adds 2% damage against that realm (up to +48%), and new ranks pay Realm Crystals. Hub menu |
 | Ascension | Done | Second prestige at 12 Rebirths: Ascension Stars, six Constellations, an Ascendant skill per path; see CHANGELOG |
 | Guilds and Guild Raids | Done | Up to 20 members, open or invite code. Guild Raids replaced the passive weekly guild boss (see CHANGELOG) |
 | Mythic Tower and weekly race | Done | Opens at Hard floor 50; race prizes paid the following week |

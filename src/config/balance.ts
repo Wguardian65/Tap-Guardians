@@ -139,6 +139,20 @@ export interface BalanceConfig {
    * Evolution Essence, the material that evolves companions (src/content/evolutions.ts). It drops from bosses past
    * `bossMinStage` (a `bossChance` roll), every Realm Guardian, chests from Silver up and Guild Raid tiers.
    */
+  /**
+   * Monster Bestiary (src/content/bestiary.ts): kills of each realm monster raise its rank. Ranks above
+   * Discovered add `damagePerRank` to damage against that realm's monsters, and each new rank pays crystals.
+   */
+  bestiary: {
+    /** Kills for each rank of a realm monster (Discovered, Bronze, Silver, Gold, Mythic). About 200 per realm pass. */
+    kills: number[];
+    /** The same for the realm boss, which appears every tenth stage (10 per realm pass). */
+    bossKills: number[];
+    /** Damage against the realm's monsters per rank above Discovered, as a fraction. */
+    damagePerRank: number;
+    /** Realm Crystals paid when each rank is first reached and claimed. */
+    crystals: number[];
+  };
   essence: {
     bossMinStage: number;
     bossChance: number;
@@ -454,6 +468,12 @@ export const BALANCE: BalanceConfig = {
     milestoneMinTier: 1,
     guardianMinTier: 2,
     crystalMimicMinTier: 1,
+  },
+  bestiary: {
+    kills: [1, 50, 250, 1000, 5000],
+    bossKills: [1, 3, 10, 50, 250],
+    damagePerRank: 0.02,
+    crystals: [0, 1, 2, 3, 5],
   },
   essence: {
     bossMinStage: 200,

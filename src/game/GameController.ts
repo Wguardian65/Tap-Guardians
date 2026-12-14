@@ -344,6 +344,19 @@ export class GameController {
     return ok;
   }
 
+  /** Claims a Bestiary page's crystals (main game). Returns the crystals paid. */
+  claimBestiary(id: string): number {
+    const crystals = this.main.claimBestiary(id);
+    this.audio.play(crystals > 0 ? 'discovery' : 'denied');
+    return crystals;
+  }
+
+  claimAllBestiary(): number {
+    const crystals = this.main.claimAllBestiary();
+    this.audio.play(crystals > 0 ? 'discovery' : 'denied');
+    return crystals;
+  }
+
   claimAchievement(id: string): boolean {
     const crystals = this.sim.claimAchievement(id);
     this.audio.play(crystals !== null ? 'discovery' : 'denied');

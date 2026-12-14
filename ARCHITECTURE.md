@@ -203,6 +203,13 @@ phones.
   is meta state (not reset by Rebirth or Ascension). `companionDps` and `companionPassive` in
   `src/systems/companions.ts` take the form, and `GameSimulation.evolveCompanion` spends gold and emits
   `companionEvolved`. `MonsterActor.setEvolution` draws the battlefield aura.
+- **Monster Bestiary.** `src/content/bestiary.ts` lists a page for every realm monster and realm boss
+  (`BESTIARY_ENTRIES`), with rank, damage and crystal helpers; tunables are `BALANCE.bestiary`. `state.bestiary`
+  (kills and claimed rank per id) is meta state, kept through Rebirth and Ascension (save v33).
+  `GameSimulation.killMonster` counts main-game kills (not seasonal, Tower, Raid or Rift, and not offline kills) and
+  emits `bestiaryRank`. `applyDamage` multiplies damage by `bestiaryMultiplier(realmId)`, cached per realm and cleared
+  by `invalidate()`. `claimBestiary` / `claimAllBestiary` pay crystals. The page is `src/ui/panels/BestiaryPanel.ts`
+  with `src/ui/bestiary.css`, opened from the hub menu. It is separate from the Rift lobby's Rift Bestiary.
 - **Ascension.** `src/content/ascension.ts` defines the Constellations. `GameSimulation.ascensionPreview`, `ascend`
   and `buyConstellation` hold the rules (tunables in `BALANCE.ascension`). Constellation levels feed
   `computeBonuses`; `starPower` and `starWealth` are doublings that `computeModifiers` applies as 2^n on top of

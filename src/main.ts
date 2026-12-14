@@ -16,6 +16,7 @@ import './ui/rift.css';
 import './ui/skills.css';
 import './ui/season.css';
 import './ui/rewards.css';
+import './ui/bestiary.css';
 
 import Phaser from 'phaser';
 import { setupCloud } from './cloud/setup';
