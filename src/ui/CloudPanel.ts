@@ -42,6 +42,9 @@ export class CloudPanel {
   private readonly statusLine: El;
   private readonly syncBtn: HTMLButtonElement;
   private readonly signOutBtn: HTMLButtonElement;
+  private readonly deleteBtn: HTMLButtonElement;
+  /** The delete button asks for a second tap within a few seconds before it acts. */
+  private deleteArmedUntil = 0;
   private readonly localCard: El;
   private readonly cloudCard: El;
   private readonly keepLocalBtn: HTMLButtonElement;
@@ -72,6 +75,13 @@ export class CloudPanel {
         'You are playing as a guest: progress is saved only in this browser. Sign in with Google to back it up and keep playing on another phone or computer.',
       ]),
       this.googleBtn,
+      h('p', { class: 'setting-hint cloud-legal' }, [
+        'By signing in you agree to the ',
+        h('a', { href: './terms.html', target: '_blank', rel: 'noopener' }, ['Terms of Service']),
+        ' and ',
+        h('a', { href: './privacy.html', target: '_blank', rel: 'noopener' }, ['Privacy Policy']),
+        '.',
+      ]),
       ...(EMAIL_SIGN_IN ? [h('div', { class: 'cloud-or' }, ['or']), this.email, this.sendBtn, this.formNote] : []),
     ]);
 
@@ -79,7 +89,14 @@ export class CloudPanel {
     this.statusLine = h('p', { class: 'setting-hint', 'aria-live': 'polite', 'data-testid': 'cloud-status' });
     this.syncBtn = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'cloud-sync' }, ['Sync now']);
     this.signOutBtn = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'cloud-sign-out' }, ['Sign out']);
-    this.signedInView = h('div', { class: 'cloud-form' }, [this.who, this.statusLine, h('div', { class: 'dialog-actions' }, [this.syncBtn, this.signOutBtn])]);
+    this.deleteBtn = h('button', { class: 'text-btn text-btn--danger cloud-delete', type: 'button', 'data-testid': 'cloud-delete-account' }, ['Delete cloud account']);
+    this.signedInView = h('div', { class: 'cloud-form' }, [
+      this.who,
+      this.statusLine,
+      h('div', { class: 'dialog-actions' }, [this.syncBtn, this.signOutBtn]),
+      h('p', { class: 'setting-hint' }, ['Deleting your cloud account erases your cloud save, leaderboard name, guild membership and scores. Progress on this device is kept.']),
+      h('div', { class: 'dialog-actions' }, [this.deleteBtn]),
+    ]);
 
     this.section = h('section', { class: 'cloud-section', 'data-testid': 'cloud-section' }, [this.signedOutView, this.signedInView]);
 
@@ -108,6 +125,7 @@ export class CloudPanel {
     this.signOutBtn.addEventListener('click', () => {
       void this.cloud.signOut().then(() => this.toast('Signed out. Your progress stays on this device.', 'info'));
     });
+    this.deleteBtn.addEventListener('click', () => void this.deleteAccount());
     this.keepLocalBtn.addEventListener('click', () => {
       this.modal.hidden = true;
       void this.cloud.keepLocal();
@@ -119,6 +137,30 @@ export class CloudPanel {
 
     cloud.onStatus((s) => this.render(s));
     this.render(cloud.status);
+  }
+
+  private async deleteAccount(): Promise<void> {
+    const now = Date.now();
+    if (now > this.deleteArmedUntil) {
+      this.deleteArmedUntil = now + 5000;
+      setText(this.deleteBtn, 'Tap again to delete for good');
+      window.setTimeout(() => {
+        if (Date.now() >= this.deleteArmedUntil) setText(this.deleteBtn, 'Delete cloud account');
+      }, 5100);
+      return;
+    }
+    this.deleteArmedUntil = 0;
+    this.deleteBtn.disabled = true;
+    setText(this.deleteBtn, 'Deleting…');
+    try {
+      await this.cloud.deleteAccount();
+      this.toast('Your cloud account was deleted. Your progress stays on this device.', 'info');
+    } catch (err) {
+      this.toast(err instanceof Error ? err.message : 'Could not delete your account.', 'warn');
+    } finally {
+      this.deleteBtn.disabled = false;
+      setText(this.deleteBtn, 'Delete cloud account');
+    }
   }
 
   private async sendLink(): Promise<void> {

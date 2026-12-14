@@ -34,7 +34,12 @@ export interface ControllerEvents {
   characterChanged: { id: string };
   /** The screen now shows the other game: the Rift or the main game. */
   modeChanged: { mode: GameMode };
+  /** This copy of the game has stopped saving and must be reloaded (see `GameController.blocked`). */
+  blocked: { reason: BlockReason };
 }
+
+/** Why this copy of the game stopped: the game was opened in another tab or window, or the save is from a newer build. */
+export type BlockReason = 'otherTab' | 'newerSave';
 
 export type GameMode = 'main' | 'rift';
 
@@ -69,6 +74,9 @@ export class GameController {
   private lifecycleInstalled = false;
   /** Set while the page reloads onto a different save, so the old game cannot write over it. */
   private frozen = false;
+  /** Set when this copy must not play on: it never saves again, and the UI asks for a reload. */
+  blocked: BlockReason | null = null;
+  private readonly tabId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   /** Cloud saves, when this build has a Supabase project and the player may sign in. */
   cloud: CloudSync | null = null;
   /** The public leaderboard, alongside cloud saves. */
@@ -91,6 +99,7 @@ export class GameController {
   boot(): LoadResult {
     const result = this.saves.load();
     this.loadResult = result;
+    if (result.source === 'newer') this.block('newerSave');
     this.sim = new GameSimulation({ state: result.state, bossTells: true });
     this.main = this.sim;
     this.wireSimulation();
@@ -101,7 +110,39 @@ export class GameController {
     this.audio.setMusicTrack(result.state.settings.musicTrack);
     this.offlineReport = result.savedAt !== null ? this.sim.applyOffline((Date.now() - result.savedAt) / 1000) : null;
     if (result.source !== 'primary' || this.offlineReport) this.saveNow();
+    this.installTabGuard();
     return result;
+  }
+
+  /**
+   * One copy of the game plays at a time. A newly opened tab or window tells the others, and they stop
+   * saving, so two copies can never take turns writing over each other's progress. The older copy already
+   * saved when it was hidden, which is what the new one loaded.
+   */
+  private installTabGuard(): void {
+    if (typeof BroadcastChannel === 'undefined') return;
+    try {
+      const channel = new BroadcastChannel('tap-guardians.tabs');
+      channel.onmessage = (e: MessageEvent<{ kind?: string; id?: string }>) => {
+        if (e.data?.kind === 'opened' && e.data.id !== this.tabId) this.block('otherTab');
+      };
+      channel.postMessage({ kind: 'opened', id: this.tabId });
+    } catch {
+      /* no cross-tab messaging here: carry on as before */
+    }
+  }
+
+  /** Stops this copy for good: no more saves, no cloud uploads, sound off. The UI shows a reload screen. */
+  private block(reason: BlockReason): void {
+    if (this.blocked) return;
+    this.blocked = reason;
+    this.frozen = true;
+    if (this.saveTimeout !== null) {
+      window.clearTimeout(this.saveTimeout);
+      this.saveTimeout = null;
+    }
+    this.audio.suspend();
+    this.events.emit('blocked', { reason });
   }
 
   private wireSimulation(): void {
@@ -832,6 +873,7 @@ export class GameController {
     if (this.lifecycleInstalled) return;
     this.lifecycleInstalled = true;
     document.addEventListener('visibilitychange', () => {
+      if (this.blocked) return;
       if (document.visibilityState === 'hidden') {
         this.saveNow();
         void this.cloud?.maybeUpload(true, true);
@@ -842,6 +884,7 @@ export class GameController {
       }
     });
     window.addEventListener('pagehide', () => {
+      if (this.blocked) return;
       this.saveNow();
       void this.cloud?.maybeUpload(true, true);
     });

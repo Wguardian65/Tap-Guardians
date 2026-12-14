@@ -313,6 +313,17 @@ export class CloudSync {
     this.host.adopt(p.row.data);
   }
 
+  /**
+   * Permanently deletes the player's cloud account and everything stored with it, then signs out.
+   * Progress on this device is kept. Throws (and stays signed in) when the server refuses.
+   */
+  async deleteAccount(): Promise<void> {
+    await this.client.ensureFresh();
+    const res = await this.client.rest('rpc/delete_my_account', { method: 'POST', body: '{}' });
+    if (!res.ok) throw new Error('Could not delete your account. Check your connection and try again.');
+    await this.signOut();
+  }
+
   async signOut(): Promise<void> {
     this.pending = null;
     this.writeLink(null);
