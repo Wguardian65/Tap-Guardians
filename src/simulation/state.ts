@@ -548,6 +548,10 @@ export interface GameState {
   raidProgress: RaidProgress;
   /** Companion Evolutions reached (2 Awakened, 3 Transcendent); permanent, kept through Rebirth and Ascension. */
   evolutions: Record<string, number>;
+  /** Evolution Essence held (spent on Companion Evolutions); kept through Rebirth and Ascension. */
+  evolutionEssence: number;
+  /** Essence from bosses, Realm Guardians and chests today: the UTC day ('2026-12-13') and the amount (daily cap). */
+  essenceToday: { day: string; amount: number };
   /** Ascensions completed (the second prestige layer). */
   ascensions: number;
   /** Rebirths spent on earlier Ascensions, so lifetime Rebirths survive an Ascension (leaderboard). */
@@ -646,6 +650,8 @@ export function createInitialState(now = Date.now()): GameState {
     seasonEvent: null,
     raidProgress: { medals: 0, bought: [], paidTiers: {}, attempts: 0, bestPoints: 0 },
     evolutions: {},
+    evolutionEssence: 0,
+    essenceToday: { day: '', amount: 0 },
     ascensions: 0,
     pastRebirths: 0,
     starsEarned: 0,

@@ -116,6 +116,7 @@ export class CompanionsPanel {
     const evoBtn = h('button', { class: 'companion-evolve', type: 'button', 'data-evolve': def.id, 'data-testid': `companion-evolve-${def.id}` }, [
       h('span', {}, ['Evolve']),
       h('span', { class: 'companion-cost' }, [evoCost]),
+      h('span', { class: 'companion-evo-crystals', 'data-testid': `companion-evolve-essence-${def.id}` }),
     ]) as HTMLButtonElement;
     const evoBox = h('div', { class: 'companion-evo', 'data-testid': `companion-evo-${def.id}`, hidden: '' }, [evoText, evoBtn]);
     const portrait = this.portrait(def);
@@ -182,10 +183,12 @@ export class CompanionsPanel {
     const reason = c.sim.evolutionLockReason(def.id);
     setText(
       refs.evoText,
-      `${next.label}: ${nextForm?.name ?? def.name}. ×${next.damage} damage and a stronger passive, kept through every Rebirth.${level < next.level ? ` Reach level ${next.level}.` : ''}`,
+      `${next.label}: ${nextForm?.name ?? def.name}. ×${next.damage} damage and a stronger passive, kept through every Rebirth.${reason && reason !== 'Not enough gold' ? ` ${reason}.` : ''}`,
     );
     refs.evoBtn.hidden = false;
     setText(refs.evoCost, formatNumber(c.sim.evolutionPrice(def.id), { notation: c.settings.notation }));
+    setText(refs.evoBtn.querySelector('.companion-evo-crystals') as El, `+ ${next.essence} Essence (you have ${c.sim.state.evolutionEssence})`);
+    refs.evoBtn.title = reason ?? '';
     refs.evoBtn.disabled = reason !== null;
     setClass(refs.evoBtn, 'companion-evolve--ready', reason === null);
   }

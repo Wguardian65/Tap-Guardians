@@ -38,9 +38,13 @@ describe('Companion Evolutions', () => {
     const [awakened, transcendent] = EVOLUTION_TIERS;
     g.state.companions[KAEL.id] = awakened.level - 1;
     g.state.gold = new Decimal('1e300');
+    g.state.evolutionEssence = 1000;
     g.invalidate();
     expect(g.evolutionLockReason(KAEL.id)).toBe(`Reach level ${awakened.level}`);
     g.state.companions[KAEL.id] = awakened.level;
+    g.state.evolutionEssence = awakened.essence - 1;
+    expect(g.evolutionLockReason(KAEL.id)).toBe(`Needs ${awakened.essence} Evolution Essence`);
+    g.state.evolutionEssence = awakened.essence;
     g.state.gold = new Decimal(0);
     expect(g.evolutionLockReason(KAEL.id)).toBe('Not enough gold');
     const price = g.evolutionPrice(KAEL.id);
@@ -50,12 +54,14 @@ describe('Companion Evolutions', () => {
     const tapBefore = g.bonuses.tapDamage;
     expect(g.evolveCompanion(KAEL.id)).toBe(true);
     expect(g.state.gold.eq(0)).toBe(true);
+    expect(g.state.evolutionEssence).toBe(0);
     expect(g.evolutionOf(KAEL.id)).toBe(2);
     expect(g.companionDps(KAEL.id).div(before).toNumber()).toBeCloseTo(awakened.damage, 5);
     expect(g.bonuses.tapDamage).toBeGreaterThan(tapBefore);
     expect(g.state.titles).toContain('awakener');
     // The second evolution needs the higher level.
     g.state.gold = new Decimal('1e300');
+    g.state.evolutionEssence = 1000;
     expect(g.evolutionLockReason(KAEL.id)).toBe(`Reach level ${transcendent.level}`);
     g.state.companions[KAEL.id] = transcendent.level;
     expect(g.evolveCompanion(KAEL.id)).toBe(true);
@@ -85,19 +91,40 @@ describe('Companion Evolutions', () => {
     delete g.state.evolutions[KAEL.id];
     g.state.evolutions[KAEL.id] = 2;
     g.state.gold = new Decimal('1e300');
+    g.state.evolutionEssence = 1000;
     expect(g.evolveCompanion(KAEL.id)).toBe(true);
     expect(g.state.titles).toContain('soulforged');
   });
 
   it('saves evolutions and migrates version 30 saves', () => {
-    expect(SAVE_VERSION).toBe(31);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(32);
     const g = sim();
     g.state.evolutions = { [KAEL.id]: 3, 'lyra-moonweaver': 2, nobody: 3, 'thorne-iron-sentinel': 7 };
     const back = decodeSave(encodeSave(g.state), g.cfg.guardian.maxLevel, g.cfg.stage.monstersPerStage);
     expect(back.evolutions).toEqual({ [KAEL.id]: 3, 'lyra-moonweaver': 2 });
+    g.state.evolutionEssence = 57;
+    expect(decodeSave(encodeSave(g.state), g.cfg.guardian.maxLevel, g.cfg.stage.monstersPerStage).evolutionEssence).toBe(57);
     const data = { ...JSON.parse(encodeSave(createInitialState())).data };
     delete data.evolutions;
     const env = { game: 'tap-guardians', version: 30, savedAt: 1, checksum: checksumOf(data), data };
     expect(decodeSave(JSON.stringify(env), g.cfg.guardian.maxLevel, g.cfg.stage.monstersPerStage).evolutions).toEqual({});
+  });
+
+  it('Evolution Essence comes from the better chests', () => {
+    const g = sim();
+    g.state.keys[3] = 50;
+    g.openChest(3, 1);
+    expect(g.state.evolutionEssence).toBe(g.cfg.essence.perChest[3]);
+  });
+
+  it('caps the Essence bosses and chests give in one day', () => {
+    const g = sim();
+    g.state.keys[4] = 10_000;
+    g.state.inventory = [];
+    for (let i = 0; i < 40; i++) {
+      g.openChest(4, 1);
+      g.state.inventory = [];
+    }
+    expect(g.state.evolutionEssence).toBe(g.cfg.essence.dailyCap);
   });
 });

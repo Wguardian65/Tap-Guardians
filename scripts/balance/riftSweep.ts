@@ -162,7 +162,7 @@ export function runRift(seed: number, skill: number) {
   return {
     seed, skill, guardian, minutes: +(t / 60).toFixed(1), stage: r.over?.stage ?? sim.state.stage, reason: r.over?.reason ?? 'timeout',
     cause: r.over?.cause, essence: r.essence, bosses: r.bossesBeaten, boons: Object.keys(r.boons).length,
-    grades: r.grades, fusions: r.fusions, deep: r.deep, firstBossMin: bossTimes[10] !== undefined ? +(bossTimes[10] / 60).toFixed(1) : null,
+    grades: r.grades, fusions: r.fusions, deep: r.deep, boonList: Object.keys(r.boons), firstBossMin: bossTimes[10] !== undefined ? +(bossTimes[10] / 60).toFixed(1) : null,
   };
 }
 

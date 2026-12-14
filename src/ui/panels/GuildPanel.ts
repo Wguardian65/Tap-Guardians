@@ -268,7 +268,7 @@ export class GuildPanel {
       h('details', { class: 'raid-how' }, [
         h('summary', {}, ['How raids work']),
         h('p', { class: 'setting-hint' }, [
-          `Each attempt is a ${cfg.attemptSeconds}-second fight. 100 Raid Points is what your own companions and steady tapping deal in that time, so every member counts whatever their stage. Abilities, crits and quick taps score more. Bring the boss down inside the time for a bonus for every second left. Each attempt also pays Raid Medals.`,
+          `Each attempt is a ${cfg.attemptSeconds}-second fight. 100 Raid Points is what your own companions and steady tapping deal in that time, so every member counts whatever their stage. Abilities, crits and quick taps score more, on a sliding scale: ten times the damage is about 100 points more. Bring the boss down inside the time for a bonus for every second left. Each attempt also pays Raid Medals.`,
         ]),
         h('ul', { class: 'raid-abilities' }, abilities),
       ]),

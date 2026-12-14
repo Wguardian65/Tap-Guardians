@@ -75,7 +75,7 @@ describe('Guild Raids', () => {
 
   it('caps points and pays medals only for real attempts', () => {
     const g = sim();
-    expect(g.raidPoints(g.raidPointUnit().mul(1e9), g.raidPointUnit(), true, 30)).toBe(g.cfg.raid.maxPoints);
+    expect(g.raidPoints(g.raidPointUnit().mul(1e30), g.raidPointUnit(), true, 30)).toBe(g.cfg.raid.maxPoints);
     g.startRaid('gorrak', 1, null);
     play(g, 2);
     g.leaveRaid();
@@ -119,7 +119,7 @@ describe('Guild Raids', () => {
     g.state.raidProgress.medals = 77;
     g.payRaidTiers('2026-W50', 1);
     const restored = decodeSave(encodeSave(g.state), 1_000_000, 10);
-    expect(SAVE_VERSION).toBe(31);
+    expect(SAVE_VERSION).toBe(32);
     expect(restored.raidProgress).toEqual(g.state.raidProgress);
     expect(restored.raid).toBeNull();
   });

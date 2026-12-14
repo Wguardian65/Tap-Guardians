@@ -136,12 +136,32 @@ export interface BalanceConfig {
     crystalMimicMinTier: number;
   };
   /**
+   * Evolution Essence, the material that evolves companions (src/content/evolutions.ts). It drops from bosses past
+   * `bossMinStage` (a `bossChance` roll), every Realm Guardian, chests from Silver up and Guild Raid tiers.
+   */
+  essence: {
+    bossMinStage: number;
+    bossChance: number;
+    /**
+     * Most Essence bosses, Realm Guardians and chests can give in one (UTC) day (raids are not capped), so very long
+     * sessions do not race through every evolution in a few days.
+     */
+    dailyCap: number;
+    realmGuardian: number;
+    /** Essence per chest opened, by chest tier (wooden, bronze, silver, golden, celestial). */
+    perChest: number[];
+    /** Essence per Guild Raid tier cleared, times the tier number. */
+    raidTier: number;
+  };
+  /**
    * Ascension (src/content/ascension.ts): after `minRebirths` Rebirths the player may reset Rebirths and the skill
    * tree for Ascension Stars: `starsBase`, plus `starsPerRebirth` for every Rebirth past the minimum, plus one per
    * `stagesPerStar` of the stage reached.
    */
   ascension: {
     minRebirths: number;
+    /** Each Ascension already completed raises the Rebirths the next one needs by this many. */
+    rebirthsPerAscension: number;
     starsBase: number;
     starsPerRebirth: number;
     stagesPerStar: number;
@@ -158,7 +178,10 @@ export interface BalanceConfig {
   raid: {
     attemptSeconds: number;
     attemptsPerDay: number;
-    /** The raid boss in an attempt has this many times 100 Raid Points of health (it can fall to a perfect attempt). */
+    /**
+     * The raid boss in an attempt has this many times a steady attempt's damage as health: only a very strong
+     * build brings it down, for a kill bonus.
+     */
     hpMultiplier: number;
     killBonusPerSecond: number;
     maxPoints: number;
@@ -432,8 +455,17 @@ export const BALANCE: BalanceConfig = {
     guardianMinTier: 2,
     crystalMimicMinTier: 1,
   },
+  essence: {
+    bossMinStage: 200,
+    bossChance: 0.1,
+    dailyCap: 150,
+    realmGuardian: 3,
+    perChest: [0, 1, 2, 4, 10],
+    raidTier: 2,
+  },
   ascension: {
     minRebirths: 12,
+    rebirthsPerAscension: 4,
     starsBase: 8,
     starsPerRebirth: 3,
     stagesPerStar: 150,
@@ -442,19 +474,19 @@ export const BALANCE: BalanceConfig = {
   raid: {
     attemptSeconds: 30,
     attemptsPerDay: 3,
-    hpMultiplier: 5,
+    hpMultiplier: 2000,
     killBonusPerSecond: 10,
     maxPoints: 1200,
-    pointsPerMedal: 15,
+    pointsPerMedal: 8,
     medalsMaxPerAttempt: 30,
     tierCrystals: 8,
     tierMedals: 25,
   },
   season: {
-    monsterCooldownSeconds: 110,
+    monsterCooldownSeconds: 240,
     monsterChance: 0.35,
     monsterReward: 1,
-    bossCooldownSeconds: 900,
+    bossCooldownSeconds: 1800,
     bossChance: 0.5,
     bossReward: 8,
     presentReward: 15,
@@ -501,8 +533,8 @@ export const BALANCE: BalanceConfig = {
     unlockStage: 10,
     floorSeconds: 34,
     bossSeconds: 52,
-    stageBase: { normal: 8, hard: 70, mythic: 260 },
-    stagePerFloor: { normal: 1.85, hard: 3.2, mythic: 6.5 },
+    stageBase: { normal: 10, hard: 450, mythic: 1250 },
+    stagePerFloor: { normal: 11, hard: 16, mythic: 32 },
     goldShare: 0.5,
     crystalsPerFloor: { normal: 0, hard: 0, mythic: 0 },
     milestoneCrystals: { normal: 1, hard: 1, mythic: 2 },

@@ -87,6 +87,8 @@ export class RiftSimulation extends GameSimulation {
   private burn: { uid: number; perSecond: Decimal; left: number; stacks: number } | null = null;
   /** Set while damage comes through a boss input (a twin, a glyph, a burst), so the guard does not apply to it. */
   private aimed = false;
+  /** True while carried overkill or burn damage lands: it was multiplied when dealt and is not multiplied again. */
+  private carrying = false;
 
   constructor(options: { state: GameState; profile: RiftProfile; now?: () => number }) {
     super({ state: options.state, cfg: riftConfig(), bossTells: true, now: options.now, rng: createRng(options.state.rift?.seed ?? 1) });
@@ -394,6 +396,7 @@ export class RiftSimulation extends GameSimulation {
   }
 
   private riftDamage(amount: Decimal, m: MonsterState, ally: boolean): Decimal {
+    if (this.carrying) return amount;
     const r = this.run;
     const now = r.seconds;
     // Practice: a fixed par build, so every fight feels the same however strong the account is.
@@ -454,6 +457,9 @@ export class RiftSimulation extends GameSimulation {
     if (this.has('mana-engine')) mult *= 1 + Math.min(2, 0.1 * Math.floor(this.counter('bank') / 10_000));
     if (this.mech && m.riftBoss && this.mech.uid === m.uid) mult *= guardOf(this.mech, ally, this.aimed, this.mechCtx(m));
     let out = amount.mul(mult);
+    // Burns grow from the hit itself, not from the health-share extras below: a share of health feeding a burn
+    // that wildfire carries on would kill any monster, however deep, in seconds.
+    const hit = out;
     // Deathmark: every 5 seconds a boss's next hit also takes 3% of its health.
     if (this.has('deathmark') && m.isBoss && this.markIn <= 0) {
       this.markIn = 5;
@@ -467,11 +473,11 @@ export class RiftSimulation extends GameSimulation {
     }
     // Burn (Kindling, Inferno): a share of hits burns over time.
     const burn = [0, 0.05, 0.1, 0.15][this.level('kindling')] ?? 0;
-    if ((burn || (shock && this.has('elemental-storm'))) && out.gt(0)) {
+    if ((burn || (shock && this.has('elemental-storm'))) && hit.gt(0)) {
       const share = burn || 0.05;
       const inferno = this.has('inferno');
       const stacks = inferno && this.burn?.uid === m.uid ? Math.min(5, this.burn.stacks + 1) : 1;
-      const perSecond = out.mul(share);
+      const perSecond = hit.mul(share);
       this.burn = { uid: m.uid, perSecond: inferno && this.burn?.uid === m.uid ? Decimal.max(this.burn.perSecond, perSecond) : perSecond, left: inferno ? 1e9 : 4, stacks };
     }
     const line = this.has('executioner') ? 0.2 : 0.1;
@@ -533,14 +539,22 @@ export class RiftSimulation extends GameSimulation {
       const carry = new Decimal(r.carry);
       if (carry.gt(0)) {
         r.carry = '0';
+        // Carried damage was already multiplied when it was dealt: it lands as it is, or it would snowball
+        // (every carry multiplied again, without end, on a long Deep Rift run).
+        this.carrying = true;
         this.applyDamage(carry, false, true);
+        this.carrying = false;
       }
       const live = this.state.monster;
       if (live === m && m.phase === 'alive') {
         if (this.mech && this.mech.uid === m.uid) tickMech(this.mech, dt, m.hp.div(m.maxHp).toNumber(), this.mechCtx(m));
         if (this.burn && this.burn.uid === m.uid && this.burn.left > 0) {
           this.burn.left -= dt;
+          // Burn damage, like carried damage, was multiplied when the burn was set: it is not multiplied again and
+          // does not feed the burn (that loop grew without end).
+          this.carrying = true;
           this.applyDamage(this.burn.perSecond.mul(this.burn.stacks * dt), false, true);
+          this.carrying = false;
         }
         if (this.cursed('blood-pact') && this.state.monster === m && m.hp.gt(0)) m.hp = Decimal.min(m.maxHp, m.hp.add(m.maxHp.mul(0.02 * dt)));
       }
@@ -722,6 +736,8 @@ export class RiftSimulation extends GameSimulation {
     // The late ramp: health climbs faster than gold from stage 30 on.
     const late = Math.max(0, m.stage - RIFT.lateFrom);
     let hpMul = late > 0 ? Decimal.pow(RIFT.lateRamp, late) : new Decimal(1);
+    const deep = Math.max(0, m.stage - RIFT_STAGES);
+    if (deep > 0) hpMul = hpMul.mul(Decimal.pow(RIFT.deepRamp, deep)).mul(Decimal.pow(RIFT.deepCurve, deep * deep));
     // Heat and the weekly mutator.
     if (this.heatLv('steep')) hpMul = hpMul.mul(Decimal.pow(1 + 0.015 * this.heatLv('steep'), m.stage));
     if (m.isBoss && this.heatLv('armour')) hpMul = hpMul.mul(1 + 0.4 * this.heatLv('armour'));
@@ -1007,7 +1023,14 @@ export class RiftSimulation extends GameSimulation {
     const penalty = this.counter('penalty') > 0 && source === 'stage' ? 1 : 0;
     if (penalty) delete this.run.counters.penalty;
     const count = Math.max(1, RIFT.choices + (this.has('fourth-option') ? 1 : 0) - penalty - this.heatLv('scarce'));
-    this.run.choice = { kind: 'boon', options: this.rollBoons(count, source), source };
+    const options = this.rollBoons(count, source);
+    // Every Boon can be maxed or banished on a long Deep Rift run: with nothing left to offer, the pick is skipped
+    // (an empty choice would leave the run waiting forever).
+    if (options.length === 0) {
+      this.openNext();
+      return;
+    }
+    this.run.choice = { kind: 'boon', options, source };
     this.events.emit('riftChoice', {});
   }
 

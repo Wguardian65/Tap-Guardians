@@ -14,6 +14,7 @@ test('a companion at level 500 evolves into its Awakened form', async ({ page })
   s.rebirths = 1;
   s.companions = { 'kael-bladeborn': 500 };
   s.gold = new Decimal('1e120');
+  s.evolutionEssence = 25;
   await page.addInitScript((raw) => {
     if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
   }, encodeSave(s));

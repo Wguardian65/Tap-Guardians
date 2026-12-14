@@ -33,6 +33,16 @@ describe('Ascension', () => {
     expect(g.ascensionPreview().stars).toBe(8 + 9 + 6);
   });
 
+  it('raises the Rebirth goal with every Ascension', () => {
+    const g = sim();
+    g.state.ascensions = 2;
+    g.state.rebirths = 19;
+    expect(g.ascensionPreview()).toMatchObject({ allowed: false, requiredRebirths: 20 });
+    g.state.rebirths = 22;
+    g.state.stage = 0;
+    expect(g.ascensionPreview()).toMatchObject({ allowed: true, stars: 8 + 2 * 3 });
+  });
+
   it('resets Rebirths, skills and the run but keeps crystals, records and Stars', () => {
     const g = sim();
     g.state.rebirths = 14;
@@ -106,7 +116,7 @@ describe('Ascension', () => {
   });
 
   it('saves Ascension progress and migrates older saves', () => {
-    expect(SAVE_VERSION).toBe(31);
+    expect(SAVE_VERSION).toBe(32);
     const g = sim();
     g.state.ascensions = 2;
     g.state.pastRebirths = 27;
