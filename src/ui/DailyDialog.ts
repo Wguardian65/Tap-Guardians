@@ -43,7 +43,7 @@ export class DailyDialog {
     this.streakBadge = h('span', { class: 'daily-streak-badge', 'data-testid': 'daily-streak-badge' });
     this.streakBar = h('span', { class: 'daily-week-fill' });
     this.streakLine = h('p', { class: 'daily-streak', 'aria-live': 'polite', 'data-testid': 'daily-streak' });
-    this.countdown = h('span', { class: 'daily-countdown', 'data-testid': 'daily-countdown' });
+    this.countdown = h('span', { class: 'daily-countdown', 'data-testid': 'daily-next' });
     this.burst = h('div', { class: 'daily-burst', 'aria-live': 'polite', 'data-testid': 'daily-burst', hidden: '' });
     this.claimBtn = h('button', { class: 'buy-btn buy-btn--ready daily-claim', type: 'button', 'data-testid': 'daily-claim' }, ['Claim']);
     this.closeBtn = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'daily-close' }, ['Close']);
