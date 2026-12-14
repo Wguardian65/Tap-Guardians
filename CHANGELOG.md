@@ -2,7 +2,40 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## Unreleased — Corruption (endgame past stage 1400)
+## Unreleased — The Arena
+
+- **New mode: the Arena** (hub menu, opens at stage 100 with 3 companions). It has its own screens: your Guardian and
+  three companions fight another team, 4 against 4.
+- **Arena-only kits.** Every companion, and every Guardian by weapon, gets an Arena role (Tank, Bruiser, Striker,
+  Assassin, Mage or Support), a passive and an ultimate made just for this mode. Some examples:
+  - Thorne taunts and shields.
+  - Lyra shields the whole team.
+  - Brannoc chains lightning and stuns.
+  - Sylvara heals and roots.
+  - Ysolde snipes the enemy's hardest hitter.
+  - Orin survives his first killing blow.
+  - Morrigan empties and silences the enemy closest to their ultimate.
+- **Tap to charge, tap to cast.** Fighters attack on their own. Every tap on the battlefield charges your team's
+  ultimates, and a glowing fighter fires theirs when tapped.
+  - Fights last up to 60 seconds.
+  - From 40 seconds, Overtime makes every hit stronger.
+- **Level-synced.** Stars come from companion levels, evolutions and Guardian level, and each adds only 4% health and
+  attack. Evolutions power up ultimates (+25% Awakened, +50% and starting energy Transcendent). Team choice and timing
+  decide most fights.
+- **Opponents.** You get three offers at a time: Easy, Fair and Hard. They are game-made bot teams, matched to your
+  rating and stars, that tap faster as you climb. Fighting real players' saved teams is planned next.
+- **Rating and leagues.** Elo rating, with Bronze, Silver, Gold, Platinum, Diamond and Mythic leagues.
+- **Fights and tokens.** You get 10 fights a day. Wins pay Arena Tokens (more for Hard opponents and win streaks).
+  Leaving a fight, or closing the game mid-fight, counts as a loss.
+- **Arena shop.** Tokens buy Essence Flasks, Crystal Purses, Silver Keys and Golden Keys, with daily limits.
+- **Balance.** Simulated over 10,000 fights:
+  - Every kit wins 40–56% of the time.
+  - Fights last about 25 seconds, and about 3% go to time.
+  - One extra star wins about 64% of the time.
+  - A player tapping 5 times a second beats one tapping 3 times a second about 70% of the time.
+- **Saves.** Save version 35.
+
+## Corruption (endgame past stage 1400)
 
 - **Corrupted realms.** After the Obsidian Throne, the realms return Corrupted. Each loop is a Corruption tier: tier I
   is stages 1401–2800, tier II is 2801–4200, and so on.

@@ -192,6 +192,8 @@ export class GameController {
 
   /** The Arena fight on screen, if any. Its result is recorded once, when it ends. */
   arena: { battle: ArenaBattle; offer: BotOpponent; recorded: boolean } | null = null;
+  /** The last recorded Arena result, for the result card. */
+  lastArenaResult: { won: boolean; ratingDelta: number; tokens: number } | null = null;
   private arenaAccumulator = 0;
 
   /** Spends a fight and sets the battle up. The Arena screen then drives it with taps and casts. */
@@ -225,7 +227,9 @@ export class GameController {
     if (events.length) this.events.emit('arenaEvents', { events });
     if (a.battle.over && !a.recorded) {
       a.recorded = true;
-      this.main.finishArenaFight(a.battle.winner === 0);
+      const won = a.battle.winner === 0;
+      const r = this.main.finishArenaFight(won);
+      this.lastArenaResult = r ? { won, ...r } : null;
       this.saveNow();
     }
   }
@@ -248,10 +252,10 @@ export class GameController {
     const a = this.arena;
     if (a && !a.recorded) {
       a.recorded = true;
-      this.main.finishArenaFight(false);
+      const r = this.main.finishArenaFight(false);
+      this.lastArenaResult = r ? { won: false, ...r } : null;
       this.saveNow();
     }
-    this.arena = null;
   }
 
   /**

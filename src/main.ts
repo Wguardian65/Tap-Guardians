@@ -18,6 +18,7 @@ import './ui/season.css';
 import './ui/rewards.css';
 import './ui/bestiary.css';
 import './ui/corruption.css';
+import './ui/arena.css';
 
 import Phaser from 'phaser';
 import { setupCloud } from './cloud/setup';

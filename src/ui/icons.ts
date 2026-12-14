@@ -14,6 +14,9 @@ export const ICONS = {
   journal: uiImg('menu-journal'),
   bestiary: uiImg('menu-bestiary'),
   corruption: uiImg('menu-corruption'),
+  arena: svg(
+    '<path fill="currentColor" d="M4.2 3.2 13 12l-1.4 1.4L2.8 4.6V3.2zM19.8 3.2h1.4v1.4L12.4 13.4 11 12z" opacity=".95"/><path fill="currentColor" d="m6.4 14.6 3 3-1.6 1.6 1.4 1.4-1.4 1.4-1.6-1.6-1.8 1.8-1.4-1.4 1.8-1.8L3.2 17.6l1.4-1.4 1.4 1.4zm11.2 0 1.6 1.6 1.4-1.4 1.4 1.4-1.6 1.6 1.8 1.8-1.4 1.4-1.8-1.8-1.6 1.6-1.4-1.4 1.4-1.4-1.6-1.6z"/>',
+  ),
   guilds: uiImg('menu-guilds'),
   tower: uiImg('tab-tower'),
   shop: uiImg('menu-shop'),

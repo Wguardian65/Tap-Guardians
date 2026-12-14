@@ -203,6 +203,22 @@ phones.
   is meta state (not reset by Rebirth or Ascension). `companionDps` and `companionPassive` in
   `src/systems/companions.ts` take the form, and `GameSimulation.evolveCompanion` spends gold and emits
   `companionEvolved`. `MonsterActor.setEvolution` draws the battlefield aura.
+- **Arena.** `src/content/arena.ts` defines the Arena kits (12 companions and 5 Guardian weapon styles), stars,
+  leagues, Elo, bots (`makeBot`, seeded) and the token shop; tunables are `BALANCE.arena`.
+  - `src/simulation/arena/ArenaBattle.ts` is the 4-versus-4 fight engine. It is deterministic per seed, stepped at
+    `BALANCE.arena.stepSeconds`, with `tap()`, `cast(index)` and `ArenaEvent`s. Bots (and `auto` for simulations)
+    charge with `BotSkill`.
+  - `GameSimulation` keeps `state.arena` (meta, save v35) and offers `arenaLockReason`, `arenaTeam`, `arenaOffers`,
+    `startArenaFight` (spends a daily fight, sets `pending`), `finishArenaFight` (rating, tokens, new offers) and
+    `buyArena`.
+  - `GameController` holds the running fight (`arena`), steps it in `update`, emits `arenaEvents` and records the
+    result once. A fight still `pending` at boot counts as a loss.
+  - The screen is `src/ui/ArenaOverlay.ts` with `src/ui/arena.css`: hall, team picker, fighter sheets, shop, fight
+    and result. It is opened from the hub menu.
+  - Balance tool: `scripts/balance/arenaSweep.ts`.
+
+  Opponents are bots for now; an online version would save `arenaTeam()` snapshots to Supabase and fight them with the
+  same engine and a server seed.
 - **Corruption.** `src/content/corruption.ts`: past the first loop through the realms (stage 1400), each loop is a
   Corruption tier (`corruptionTier`). `blightOf(realmIndex, tier)` gives each corrupted realm one of the `BLIGHTS`, in a
   fixed rotation. Tunables are `BALANCE.corruption`. In the main game only (`corruptionEnabled`, off in
