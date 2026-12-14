@@ -20,7 +20,7 @@ const FX_KEYS = new Set(Object.values(FX));
 const TRAIL_IDS = new Set(SLASH_TRAILS.map((t) => t.id));
 const COSMETIC_IDS = new Set(EXCLUSIVE_COSMETICS.map((c) => c.id));
 const BARRIER_KINDS = new Set(['crystal', 'seal', 'shadow', 'shield']);
-const HUD_IDS = new Set(['sword', 'crit', 'shield', 'skull', 'lock', 'flag', 'armor', 'aura', 'trail', 'heart']);
+const HUD_IDS = new Set(['sword', 'crit', 'shield', 'skull', 'lock', 'flag', 'armor', 'aura', 'trail', 'heart', 'essence']);
 const ARCADE_IDS = new Set([
   'orb-gem',
   'orb-gold',
