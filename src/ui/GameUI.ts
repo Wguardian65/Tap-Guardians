@@ -3,7 +3,7 @@ import { evolutionTierDef, evolvedForm } from '../content/evolutions';
 import { BALANCE } from '../config/balance';
 import { ABILITIES } from '../content/abilities';
 import { abilityStatsAt } from '../systems/abilities';
-import { COMPANIONS } from '../content/companions';
+import { COMPANIONS, companionPortraitUrl } from '../content/companions';
 import { canRecruit, companionRecruitCost } from '../systems/companions';
 import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
 import { Decimal } from '../core/bignum';
@@ -876,9 +876,16 @@ export class GameUI implements UiBridge {
   private buildWelcomeDialog(): void {
     const r = this.refs;
     r.welcomeBody = h('div', { class: 'welcome-body' });
-    r.welcomeDismiss = h('button', { class: 'buy-btn buy-btn--ready', type: 'button', 'data-testid': 'dismiss-welcome' }, ['Continue']);
-    const dialog = h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'welcome-title' }, [
-      h('div', { class: 'dialog-head' }, [h('h2', { id: 'welcome-title' }, ['Welcome back, Guardian']), h('span')]),
+    r.welcomeDismiss = h('button', { class: 'buy-btn buy-btn--ready welcome-collect', type: 'button', 'data-testid': 'dismiss-welcome' }, ['Collect']);
+    const hero = h('div', { class: 'welcome-hero' }, [
+      h('span', { class: 'welcome-hero-art', 'aria-hidden': 'true' }),
+      h('div', { class: 'welcome-hero-text' }, [h('h2', { id: 'welcome-title' }, ['Welcome back, Guardian']), h('p', { class: 'welcome-away', 'data-testid': 'welcome-away' })]),
+    ]);
+    const banner = hero.firstElementChild as HTMLElement;
+    fillArtSlot(banner, 'offline', 'banner', '');
+    onPaintedArtReady(() => fillArtSlot(banner, 'offline', 'banner', ''));
+    const dialog = h('div', { class: 'dialog dialog--welcome', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'welcome-title' }, [
+      hero,
       h('div', { class: 'dialog-body', 'data-scroll': '' }, [r.welcomeBody]),
       h('div', { class: 'dialog-actions' }, [r.welcomeDismiss]),
     ]);
@@ -886,27 +893,82 @@ export class GameUI implements UiBridge {
     r.welcomeDismiss.addEventListener('click', () => this.closeWelcome());
   }
 
+  /**
+   * The welcome-back screen: how long the player was away (and how much of it the offline cap counted), the
+   * companions who kept watch, and what they earned, counted up on open.
+   */
   private openWelcome(report: OfflineReport): void {
     const r = this.refs;
     const n = (v: Parameters<typeof formatNumber>[0]) => this.fmt(v);
-    const lines: string[] = [];
-    lines.push(`You were away for ${formatDuration(report.elapsedSeconds)}.`);
-    if (report.capped) lines.push(`Only the first ${formatDuration(report.creditedSeconds)} counts toward your offline earnings. Raise the offline cap through the skill tree.`);
+    const state = this.controller.sim.state;
+    const away = r.welcomeModal.querySelector('.welcome-away') as HTMLElement;
+    setText(away, `You were away for ${formatDuration(report.elapsedSeconds)}`);
+
+    // The cap bar: how much of the absence counted.
+    const share = report.capSeconds > 0 ? Math.min(1, report.elapsedSeconds / report.capSeconds) : 1;
+    const capRow = h('div', { class: `welcome-cap${report.capped ? ' welcome-cap--full' : ''}`, 'data-testid': 'welcome-cap' }, [
+      h('div', { class: 'welcome-cap-head' }, [
+        h('span', {}, ['Offline time counted']),
+        h('b', {}, [`${formatDuration(report.creditedSeconds)} / ${formatDuration(report.capSeconds)}`]),
+      ]),
+      h('span', { class: 'welcome-cap-track' }, [h('span', { class: 'welcome-cap-fill', style: `width:${Math.round(share * 100)}%` })]),
+      ...(report.capped ? [h('p', { class: 'welcome-cap-note' }, ['Your offline time is full. Raise the cap in the skill tree to earn for longer.'])] : []),
+    ]);
+
+    // The companions who kept watch (the first few recruited).
+    const watchers = COMPANIONS.filter((c) => (state.companions[c.id] ?? 0) > 0).slice(0, 6);
+    const watch = watchers.length
+      ? h('div', { class: 'welcome-watch' }, [
+          h('div', { class: 'welcome-watch-faces' }, watchers.map((c, i) => h('img', { class: 'welcome-face', src: companionPortraitUrl(c.id), alt: '', style: `--i:${i}` }))),
+          h('span', { class: 'welcome-watch-text' }, [watchers.length === 1 ? `${watchers[0]!.name} kept watch` : `Your ${watchers.length} companions kept watch`]),
+        ])
+      : null;
+
+    const tiles: HTMLElement[] = [];
     if (report.gold.gt(0)) {
-      lines.push(
-        report.kills > 0
-          ? `Your companions defeated ${n(report.kills)} monsters and earned ${n(report.gold)} gold.`
-          : `Your companions earned ${n(report.gold)} gold while you were away.`,
-      );
-    } else if (report.hasCompanions) {
-      lines.push('Your companions kept watch, but they were not strong enough to defeat a monster. Level them up to earn gold while you are away.');
-    } else {
-      lines.push('Nothing was earned while you were away: recruit companions to farm offline.');
+      const amount = h('b', { class: 'welcome-tile-value', 'data-testid': 'welcome-gold' }, [n(report.gold)]);
+      tiles.push(h('div', { class: 'welcome-tile welcome-tile--gold' }, [icon('gold', 'icon welcome-tile-icon'), h('span', { class: 'welcome-tile-label' }, ['Gold earned']), amount]));
+      this.countUp(amount, report.gold);
     }
-    lines.push('Bosses are never fought offline. Return to face them yourself.');
-    r.welcomeBody.replaceChildren(...lines.map((l) => h('p', {}, [l])));
+    if (report.kills > 0) {
+      tiles.push(
+        h('div', { class: 'welcome-tile' }, [icon('skull', 'icon welcome-tile-icon'), h('span', { class: 'welcome-tile-label' }, ['Monsters defeated']), h('b', { class: 'welcome-tile-value' }, [n(report.kills)])]),
+      );
+    }
+    if (report.arcadeEnergy > 0) {
+      tiles.push(
+        h('div', { class: 'welcome-tile' }, [icon('arcade', 'icon welcome-tile-icon'), h('span', { class: 'welcome-tile-label' }, ['Arcade energy']), h('b', { class: 'welcome-tile-value' }, [`+${report.arcadeEnergy}`])]),
+      );
+    }
+
+    let note: string;
+    if (report.gold.gt(0)) note = 'Bosses wait for you: they are never fought offline.';
+    else if (report.hasCompanions) note = 'Your companions kept watch but could not defeat a monster. Level them up to earn gold while you are away.';
+    else note = 'Recruit companions to earn gold while you are away.';
+
+    r.welcomeBody.replaceChildren(
+      ...(watch ? [watch] : []),
+      ...(tiles.length ? [h('div', { class: `welcome-tiles welcome-tiles--${tiles.length}` }, tiles)] : []),
+      capRow,
+      h('p', { class: 'welcome-note' }, [note]),
+    );
+    setText(r.welcomeDismiss, report.gold.gt(0) ? 'Collect' : 'Continue');
     r.welcomeModal.hidden = false;
     r.welcomeDismiss.focus();
+  }
+
+  /** Counts a gold figure up from zero over about a second (skipped with reduced effects). */
+  private countUp(el: HTMLElement, target: Decimal): void {
+    if (this.root.classList.contains('reduced-effects') || target.lt(10)) return;
+    const start = performance.now();
+    const duration = 900;
+    const step = (now: number): void => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = this.fmt(t >= 1 ? target : target.mul(eased).floor());
+      if (t < 1 && el.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   private buildChestDialog(): void {

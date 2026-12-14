@@ -1,0 +1,309 @@
+/* ==================================================================
+   Daily Rewards and the welcome-back (offline earnings) screen.
+   Both open with a hero banner (a painting from public/assets/ui/daily|offline/banner.webp when listed, else a
+   drawn night-sky gradient), then cards and a single strong action.
+   ================================================================== */
+
+.dialog--daily,
+.dialog--welcome {
+  max-width: 26em;
+  max-height: 88%;
+  padding-top: 0;
+  overflow: hidden;
+}
+.dialog--daily [hidden],
+.dialog--welcome [hidden] {
+  display: none !important;
+}
+
+/* ---------- hero banner ---------- */
+.daily-hero,
+.welcome-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.7em;
+  min-height: 7.2em;
+  margin: 0 0 0.4em;
+  padding: 1.1em 1.2em 0.85em;
+  overflow: hidden;
+  isolation: isolate;
+  border-bottom: 1px solid rgba(240, 190, 90, 0.45);
+}
+.daily-hero-art,
+.welcome-hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 90% at 85% 10%, rgba(255, 214, 120, 0.45), transparent 60%),
+    radial-gradient(70% 80% at 10% 0%, rgba(160, 110, 255, 0.45), transparent 65%),
+    linear-gradient(180deg, #2b1b4d 0%, #1a1030 100%);
+}
+.welcome-hero-art {
+  background:
+    radial-gradient(circle at 84% 32%, #fff6dc 0 1.35em, rgba(255, 232, 176, 0.4) 1.55em, rgba(255, 232, 176, 0.12) 2.6em, transparent 4em),
+    radial-gradient(80% 90% at 20% 0%, rgba(90, 120, 255, 0.35), transparent 60%),
+    linear-gradient(180deg, #121a3d 0%, #1b1233 100%);
+}
+.daily-hero-art.is-painted,
+.welcome-hero-art.is-painted { background: #160f29; }
+.daily-hero-art img,
+.welcome-hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0.9; }
+.daily-hero::after,
+.welcome-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 30%, rgba(14, 9, 26, 0.85));
+}
+.daily-hero-text,
+.welcome-hero-text { flex: 1; min-width: 0; }
+.daily-hero h2,
+.welcome-hero h2 {
+  margin: 0;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.45em;
+  color: #ffe3a0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+.daily-hero p,
+.welcome-hero p { margin: 0.2em 0 0; font-size: 0.82em; color: #e4d9f7; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
+.welcome-away { font-size: 0.95em !important; font-weight: 700; color: #fff !important; }
+
+/* the streak flame badge */
+.daily-streak-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.7em;
+  height: 2.7em;
+  border-radius: 50%;
+  font-weight: 900;
+  font-size: 1.05em;
+  color: #fff;
+  background: radial-gradient(circle at 50% 65%, #ff9d3d, #c8471b 70%);
+  box-shadow: 0 0 0 2px rgba(255, 220, 150, 0.7), 0 0 14px rgba(255, 140, 50, 0.55);
+  position: relative;
+}
+.daily-streak-badge::before {
+  content: '';
+  position: absolute;
+  inset: -0.55em 0.55em auto;
+  height: 0.9em;
+  border-radius: 50% 50% 0 0;
+  background: radial-gradient(circle at 50% 100%, #ffd36b, transparent 70%);
+  filter: blur(1px);
+}
+.daily-streak-badge.is-hot { animation: daily-flame 1.4s ease-in-out infinite alternate; }
+@keyframes daily-flame { to { box-shadow: 0 0 0 2px rgba(255, 230, 170, 0.9), 0 0 22px rgba(255, 150, 60, 0.85); } }
+
+/* ---------- the week ---------- */
+.daily-days {
+  list-style: none;
+  margin: 0.5em 0 0.7em;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5em;
+}
+.daily-day {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.25em;
+  padding: 0.55em 0.35em 0.6em;
+  border-radius: 0.8em;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(60, 42, 100, 0.85), rgba(28, 19, 50, 0.95));
+  box-shadow: inset 0 0 0 1px rgba(170, 140, 230, 0.28);
+  overflow: hidden;
+}
+.daily-label { font-size: 0.7em; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #cbb9ee; }
+.daily-art { display: grid; place-items: center; width: 3em; height: 3em; }
+.daily-art .icon,
+.daily-art .daily-art-slot,
+.daily-art-icon { width: 100%; height: 100%; }
+.daily-art-slot { display: grid; place-items: center; }
+.daily-art-slot img,
+.daily-art-slot svg,
+.daily-art .icon img,
+.daily-art .icon svg { width: 100%; height: 100%; object-fit: contain; }
+.daily-rewards { display: grid; gap: 0.1em; justify-items: center; }
+.daily-reward { display: inline-flex; align-items: center; gap: 0.25em; font-size: 0.78em; font-weight: 800; color: #fff3d6; line-height: 1.15; }
+.daily-reward .icon,
+.daily-reward .daily-art-slot,
+.daily-reward .essence-icon { width: 1.25em; height: 1.25em; }
+
+/* claimed */
+.daily-day--done { opacity: 0.62; padding-bottom: 1.7em; }
+.daily-day--done .daily-art { filter: grayscale(0.6); }
+.daily-check {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  padding: 0.2em 0;
+  font-size: 0.66em;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #0f2a12;
+  background: linear-gradient(180deg, #9ff0a4, #4fc75c);
+}
+.daily-check-icon { display: none; }
+.daily-day--stamped { opacity: 1; animation: daily-stamp 0.55s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.daily-day--stamped .daily-check { animation: daily-stamp-band 0.5s ease-out 0.15s both; }
+@keyframes daily-stamp { 0% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes daily-stamp-band { from { transform: translateY(100%); } to { transform: none; } }
+
+/* today */
+.daily-day--today {
+  background: linear-gradient(180deg, rgba(120, 78, 30, 0.95), rgba(52, 30, 12, 0.98));
+  box-shadow: inset 0 0 0 2px #f2c05a, 0 0 16px rgba(242, 192, 90, 0.55);
+  animation: daily-today 1.6s ease-in-out infinite alternate;
+}
+.daily-day--today .daily-label { color: #ffe3a0; }
+.daily-today-tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0.25em 0.6em;
+  border-radius: 0 0.8em 0 0.6em;
+  font-size: 0.55em;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2a1604;
+  background: #ffd36b;
+}
+@keyframes daily-today { to { box-shadow: inset 0 0 0 2px #ffe08a, 0 0 24px rgba(255, 205, 110, 0.85); } }
+.daily-day--later .daily-art { opacity: 0.85; }
+
+/* day 7, the grand chest: the whole last row */
+.daily-day--grand {
+  grid-column: 1 / -1;
+  grid-template-columns: 5.5em 1fr;
+  grid-template-areas: 'art label' 'art rewards';
+  justify-items: start;
+  align-items: center;
+  text-align: left;
+  padding: 0.6em 0.9em;
+  background:
+    radial-gradient(80% 120% at 15% 50%, rgba(255, 200, 90, 0.28), transparent 60%),
+    linear-gradient(180deg, rgba(74, 46, 110, 0.95), rgba(32, 20, 56, 0.98));
+  box-shadow: inset 0 0 0 1px rgba(242, 192, 90, 0.55);
+}
+.daily-day--grand .daily-label { grid-area: label; color: #ffd98a; font-size: 0.78em; }
+.daily-day--grand .daily-art { grid-area: art; width: 5em; height: 4.2em; }
+.daily-day--grand .daily-rewards { grid-area: rewards; justify-items: start; grid-auto-flow: row; }
+.daily-day--grand .daily-reward { font-size: 0.85em; }
+.daily-grand-chest { width: 100%; height: 100%; display: grid; place-items: center; }
+.daily-grand-chest img,
+.daily-grand-chest svg { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(255, 190, 80, 0.45)); }
+.daily-day--grand.daily-day--today { background: radial-gradient(80% 120% at 15% 50%, rgba(255, 210, 110, 0.45), transparent 60%), linear-gradient(180deg, rgba(120, 78, 30, 0.95), rgba(52, 30, 12, 0.98)); }
+
+/* week progress and countdown */
+.daily-week { display: flex; align-items: center; gap: 0.7em; }
+.daily-week-track { flex: 1; height: 0.5em; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.daily-week-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f0a83a, #ffe08a); transition: width 0.5s ease; }
+.daily-countdown { flex: none; font-size: 0.78em; font-weight: 700; color: #f4e2b8; }
+.daily-streak { margin: 0.5em 0 0; font-size: 0.82em; text-align: center; color: #d9cdf0; }
+
+/* the claim burst */
+.daily-burst {
+  display: grid;
+  justify-items: center;
+  gap: 0.35em;
+  margin-top: 0.6em;
+  padding: 0.6em;
+  border-radius: 0.8em;
+  background: radial-gradient(90% 120% at 50% 0%, rgba(255, 210, 110, 0.3), transparent 70%), rgba(255, 255, 255, 0.04);
+  animation: daily-burst-in 0.4s ease-out both;
+}
+.daily-burst-title { font-weight: 900; color: #ffe3a0; letter-spacing: 0.03em; }
+.daily-burst-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4em 0.9em; }
+.daily-burst-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-weight: 800;
+  color: #fff;
+  animation: daily-burst-item 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) calc(0.12s + var(--i, 0) * 0.12s) both;
+}
+.daily-burst-item .icon,
+.daily-burst-item .daily-art-slot,
+.daily-burst-item .essence-icon { width: 1.7em; height: 1.7em; }
+@keyframes daily-burst-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes daily-burst-item { from { opacity: 0; transform: translateY(10px) scale(0.6); } }
+.daily-claim { min-width: 10em; font-size: 1.05em; }
+
+/* ---------- welcome back ---------- */
+.welcome-body { display: grid; gap: 0.7em; }
+.welcome-watch { display: flex; align-items: center; gap: 0.7em; }
+.welcome-watch-faces { display: flex; padding-left: 0.4em; }
+.welcome-face {
+  width: 2.4em;
+  height: 2.4em;
+  margin-left: -0.55em;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  background: #241a3b;
+  box-shadow: 0 0 0 2px #1a1230, 0 0 0 3px rgba(242, 192, 90, 0.6);
+  animation: welcome-face 0.4s ease-out calc(var(--i, 0) * 0.08s) both;
+}
+@keyframes welcome-face { from { opacity: 0; transform: translateY(6px); } }
+.welcome-watch-text { font-size: 0.85em; color: #d9cdf0; }
+.welcome-tiles { display: grid; gap: 0.5em; grid-template-columns: repeat(2, 1fr); }
+.welcome-tiles--1 { grid-template-columns: 1fr; }
+.welcome-tile {
+  display: grid;
+  grid-template-columns: 2.2em 1fr;
+  grid-template-areas: 'icon label' 'icon value';
+  align-items: center;
+  column-gap: 0.55em;
+  padding: 0.6em 0.75em;
+  border-radius: 0.8em;
+  background: linear-gradient(180deg, rgba(60, 42, 100, 0.8), rgba(28, 19, 50, 0.9));
+  box-shadow: inset 0 0 0 1px rgba(170, 140, 230, 0.25);
+}
+.welcome-tile--gold {
+  grid-column: 1 / -1;
+  grid-template-columns: 3em 1fr;
+  background: radial-gradient(90% 140% at 0% 50%, rgba(255, 200, 90, 0.3), transparent 60%), linear-gradient(180deg, rgba(90, 60, 24, 0.9), rgba(40, 24, 10, 0.95));
+  box-shadow: inset 0 0 0 1px rgba(242, 192, 90, 0.6);
+}
+.welcome-tile-icon { grid-area: icon; width: 100%; height: auto; aspect-ratio: 1; }
+.welcome-tile-icon img,
+.welcome-tile-icon svg { width: 100%; height: 100%; object-fit: contain; }
+.welcome-tile-label { grid-area: label; font-size: 0.72em; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #cbb9ee; }
+.welcome-tile-value { grid-area: value; font-size: 1.15em; color: #fff; font-variant-numeric: tabular-nums; }
+.welcome-tile--gold .welcome-tile-value { font-size: 1.55em; color: #ffe08a; text-shadow: 0 0 10px rgba(255, 200, 90, 0.45); }
+.welcome-cap { display: grid; gap: 0.3em; }
+.welcome-cap-head { display: flex; justify-content: space-between; font-size: 0.78em; color: #d9cdf0; }
+.welcome-cap-head b { color: #fff; }
+.welcome-cap-track { height: 0.5em; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.welcome-cap-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6aa8ff, #b38cff); }
+.welcome-cap--full .welcome-cap-fill { background: linear-gradient(90deg, #f0a83a, #ff7a4a); }
+.welcome-cap-note { margin: 0; font-size: 0.76em; color: #ffcf8a; }
+.welcome-note { margin: 0; font-size: 0.78em; color: #b9add3; text-align: center; }
+.welcome-collect { min-width: 10em; font-size: 1.05em; margin: 0 auto; }
+.dialog--welcome .dialog-actions { justify-content: center; }
+.dialog--daily .dialog-actions { justify-content: center; }
+
+.reduced-effects .daily-day--today,
+.reduced-effects .daily-streak-badge.is-hot,
+.reduced-effects .daily-day--stamped,
+.reduced-effects .daily-burst,
+.reduced-effects .daily-burst-item,
+.reduced-effects .welcome-face { animation: none; }
+
+.daily-streak-badge.is-empty { display: none; }
+.welcome-tiles--2 .welcome-tile:not(.welcome-tile--gold) { grid-column: 1 / -1; }
+.daily-hero-art img { object-position: 62% 40%; }
+.welcome-hero-art img { object-position: 50% 35%; }

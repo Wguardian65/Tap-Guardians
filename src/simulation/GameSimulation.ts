@@ -87,11 +87,15 @@ import {
 export interface OfflineReport {
   elapsedSeconds: number;
   creditedSeconds: number;
+  /** The offline cap that applied (seconds). */
+  capSeconds: number;
   capped: boolean;
   /** Whether any companion was recruited, so the welcome screen can explain a quiet absence. */
   hasCompanions: boolean;
   kills: number;
   gold: Decimal;
+  /** Whole Arcade energy points refilled while away. */
+  arcadeEnergy: number;
 }
 
 export interface ArcadeReward {
@@ -128,6 +132,8 @@ export interface DailyReward {
   crystals: number;
   keys: number;
   keyMinTier: number;
+  /** Evolution Essence (not counted toward the daily Essence cap). */
+  essence: number;
 }
 
 export interface DailyStatus {
@@ -147,6 +153,7 @@ export interface DailyClaim {
   streak: number;
   gold: Decimal;
   crystals: number;
+  essence: number;
   /** Tier of each key granted. */
   keyTiers: number[];
 }
@@ -1289,6 +1296,7 @@ export class GameSimulation {
       crystals: def.crystals,
       keys: def.keys,
       keyMinTier: def.keyMinTier,
+      essence: def.essence ?? 0,
     };
   }
 
@@ -1304,6 +1312,7 @@ export class GameSimulation {
       s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(r.gold);
     }
     if (r.crystals > 0) s.realmCrystals = s.realmCrystals.add(r.crystals);
+    if (r.essence > 0) this.addEssence(r.essence);
     const keyTiers: number[] = [];
     for (let i = 0; i < r.keys; i++) {
       const before = [...s.keys];
@@ -1313,7 +1322,7 @@ export class GameSimulation {
     }
     this.events.emit('dailyClaimed', { day: status.day, streak: status.streak });
     this.events.emit('checkpoint', { reason: 'daily' });
-    return { day: status.day, streak: status.streak, gold: r.gold, crystals: r.crystals, keyTiers };
+    return { day: status.day, streak: status.streak, gold: r.gold, crystals: r.crystals, essence: r.essence, keyTiers };
   }
 
   /**
@@ -1923,7 +1932,9 @@ export class GameSimulation {
     const d = this.derive();
     const cap = offlineCapSeconds(d.bonuses.offlineHours, this.cfg);
     const credited = Math.min(elapsedSeconds, cap);
+    const energyBefore = s.arcade.energy;
     s.arcade.energy = Math.min(this.cfg.arcade.maxEnergy, s.arcade.energy + elapsedSeconds / this.cfg.arcade.energySeconds);
+    const energyGained = Math.floor(s.arcade.energy) - Math.floor(energyBefore);
     const capped = elapsedSeconds > cap;
 
     const hasCompanions = COMPANIONS.some((def) => (s.companions[def.id] ?? 0) > 0);
@@ -1946,7 +1957,7 @@ export class GameSimulation {
       this.checkAchievements();
       this.events.emit('checkpoint', { reason: 'offline' });
     }
-    return { elapsedSeconds, creditedSeconds: credited, capped, hasCompanions, kills, gold };
+    return { elapsedSeconds, creditedSeconds: credited, capSeconds: cap, capped, hasCompanions, kills, gold, arcadeEnergy: energyGained };
   }
 
   private allyDps(): Decimal {

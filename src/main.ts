@@ -15,6 +15,7 @@ import './ui/gearSystems.css';
 import './ui/rift.css';
 import './ui/skills.css';
 import './ui/season.css';
+import './ui/rewards.css';
 
 import Phaser from 'phaser';
 import { setupCloud } from './cloud/setup';
@@ -141,7 +142,7 @@ async function start(): Promise<void> {
         g.registry.set('ui', ui);
         g.registry.set('renderScale', metrics.renderScale);
         if (import.meta.env.DEV) {
-          (window as unknown as { __TG?: { controller: GameController; game: Phaser.Game } }).__TG = { controller, game: g };
+          (window as unknown as { __TG?: { controller: GameController; game: Phaser.Game; ui: GameUI } }).__TG = { controller, game: g, ui };
         }
         const start = g.loop.start.bind(g.loop);
         g.loop.start = (callback) =>

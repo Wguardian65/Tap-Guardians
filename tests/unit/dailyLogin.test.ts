@@ -98,4 +98,28 @@ describe('daily login reward', () => {
     const raw = JSON.stringify({ game: 'tap-guardians', version: SAVE_VERSION, savedAt: START, checksum: checksumOf(data), data });
     expect(decodeSave(raw, BALANCE.guardian.maxLevel, BALANCE.stage.monstersPerStage).daily).toEqual({ lastDay: -1, streak: 0 });
   });
+
+  it('day 7 pays Evolution Essence on top of the grand chest', () => {
+    const clock = { t: START };
+    const s = sim(clock);
+    expect(s.dailyReward(7).essence).toBe(BALANCE.dailyLogin.days[6]!.essence);
+    let essence = 0;
+    for (let d = 1; d <= 7; d++) {
+      const claim = s.claimDaily()!;
+      essence += claim.essence;
+      clock.t += 86_400_000;
+    }
+    expect(essence).toBeGreaterThan(0);
+    expect(s.state.evolutionEssence).toBe(essence);
+  });
+
+  it('the offline report carries the cap and the Arcade energy refilled', () => {
+    const clock = { t: START };
+    const s = sim(clock);
+    s.state.arcade.energy = 0;
+    const report = s.applyOffline(3 * 3600)!;
+    expect(report.capSeconds).toBeGreaterThan(0);
+    expect(report.arcadeEnergy).toBeGreaterThanOrEqual(0);
+    expect(report.creditedSeconds).toBeLessThanOrEqual(report.capSeconds);
+  });
 });
