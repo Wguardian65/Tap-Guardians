@@ -22,11 +22,14 @@ describe('realm backdrops', () => {
 });
 
 describe('layered realm scenes', () => {
-  it('has a scene for every realm', () => {
-    expect(sceneRealmIds().sort()).toEqual(REALMS.map((r) => r.id).sort());
+  // The layered scenes are an older, switched-off way to draw the first ten realms; later realms have only their
+  // painted backdrop.
+  it('only has scenes for real realms', () => {
+    const ids = new Set(REALMS.map((r) => r.id));
+    for (const id of sceneRealmIds()) expect(ids.has(id), id).toBe(true);
   });
 
-  for (const realm of REALMS) {
+  for (const realm of REALMS.filter((r) => getLayeredScene(r.id))) {
     describe(realm.id, () => {
       const scene = getLayeredScene(realm.id)!;
       const frames = atlasFrames(scene.atlas);

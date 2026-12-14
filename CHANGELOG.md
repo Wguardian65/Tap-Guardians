@@ -2,6 +2,24 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Four late-game realms
+
+- **Four new realms.** The realm cycle grows from 10 to 14, so on the first pass they cover stages 1001–1400. Players
+  deeper than that meet them in every later cycle. Each realm has five monsters, a Realm Guardian and its own palette,
+  ambience and music.
+  - **The Clockwork Depths:** a buried city still ticking in the dark. Gear Golem, Steam Wraith, Brass Sentinel, Cog
+    Spider, Furnace Automaton. Guardian: the Iron Overseer.
+  - **The Bloodmoon Reach:** moors under a crimson moon. Moon Ghoul, Crimson Wraith, Gargoyle Sentry, Blood Hound,
+    Crimson Knight. Guardian: the Crimson Countess.
+  - **The Dreaming Garden:** flowers the size of towers. Bloom Golem, Spore Wisp, Petal Mantis, Dream Moth, Vine Hydra.
+    Guardian: Somnia, the Dreaming Bloom.
+  - **The Obsidian Throne:** a fortress of black glass. Obsidian Knight, Glass Wraith, Throne Guard, Molten Hound,
+    Shadow Drake. Guardian: the Obsidian King.
+- **Codex and Tower:** the Codex lists the 24 new monsters, and the Tower's floor rotation now draws from all 14 realms.
+- **No balance change:** monster health and rewards depend on the stage, not the realm.
+- **Art:** the backdrops (`public/assets/backgrounds/<realm>.jpg`) and the 24 monster paintings come from Cursor.
+- **Tests:** the switched-off layered-scene test now only covers the original ten realms.
+
 ## Unreleased
 
 - Painted HUD Evolution Essence icon (`public/assets/ui/hud/essence.webp`).
