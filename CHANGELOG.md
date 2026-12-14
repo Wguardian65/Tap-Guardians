@@ -2,7 +2,23 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## Unreleased — Four late-game realms
+## Unreleased — Release check: late-game tap lag and faster first load
+
+- **Late-game tapping no longer lags.** When nearly every tap is a critical hit, the battle stays smooth.
+  - **Hit-stop cooldown.** Each crit's brief slow motion now has a cooldown. Before this, constant crits kept the whole
+    battle in slow motion, so damage numbers piled up and the monster stayed squashed.
+  - **Hit flash.** The flash is a short blink with a gap after it, and it runs on real time. It no longer leaves the
+    monster solid white. Companion hits don't flash.
+  - **Crit effects.** Crit shake, burst and sound play at most about 7 times a second.
+  - **Damage numbers.** Numbers float on real time and are capped at about 8 a second. They are scattered wider and
+    drawn at no more than 2× resolution, with no blurred shadow. Crit and normal numbers use separate pools, so a
+    number is never restyled and redrawn mid-fight.
+- **Faster first load.** The first screen needs about 7 MB of art instead of about 15 MB.
+  - Boot loads only the current realm's monsters, the companions you have recruited and your equipped gear.
+  - Everything else loads in the background a few seconds later.
+  - A companion recruited before its painting arrives is redrawn with it once the painting loads.
+
+## Four late-game realms
 
 - **Four new realms.** The realm cycle grows from 10 to 14, so on the first pass they cover stages 1001–1400. Players
   deeper than that meet them in every later cycle. Each realm has five monsters, a Realm Guardian and its own palette,

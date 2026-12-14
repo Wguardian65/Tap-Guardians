@@ -102,6 +102,11 @@ export class BattleScene extends Phaser.Scene {
   /** Seconds of hit-stop left, and how fast the figures move meanwhile. */
   private hitStop = 0;
   private hitStopScale = 1;
+  /** Real seconds before another hit-stop may start. Without it, a late-game player who crits on nearly
+   *  every tap kept the whole battle in slow motion: numbers piled up and the monster stayed flashed white. */
+  private hitStopCooldown = 0;
+  /** Last real time (ms) a crit shook the camera and burst, so constant crits don't stack effects. */
+  private lastCritFxAt = 0;
   private battlefield!: Battlefield;
   private guardian!: GuardianActor;
   private monster: MonsterActor | null = null;
@@ -1102,11 +1107,18 @@ export class BattleScene extends Phaser.Scene {
     }
     if (ally) return;
     const now = performance.now();
-    if (crit) {
+    if (crit && now - this.lastCritFxAt > 140) {
+      this.lastCritFxAt = now;
       this.controller.audio.play('crit');
       this.shake(110, 0.0045);
       this.freeze(0.055, 0.08);
       if (!this.controller.settings.reducedEffects) this.fx.critBurst(p.x, p.y);
+    } else if (crit) {
+      // Rapid crits: still sound like hits, without restarting shake, hit-stop and bursts each time.
+      if (now - this.lastHitSoundAt > 80) {
+        this.lastHitSoundAt = now;
+        this.controller.audio.play('hit');
+      }
     } else if (now - this.lastHitSoundAt > 80) {
       this.lastHitSoundAt = now;
       this.controller.audio.play('hit');
@@ -1516,6 +1528,7 @@ export class BattleScene extends Phaser.Scene {
     // The simulation and tap handling keep running at full speed.
     const slow = this.hitStop > 0 ? this.hitStopScale : 1;
     this.hitStop = Math.max(0, this.hitStop - real);
+    this.hitStopCooldown = Math.max(0, this.hitStopCooldown - real);
     const dt = real * slow;
     // Every stage runs on its own so a fault in one effect can never stop the simulation, the next
     // frame, or tap handling. An uncaught error here would end Phaser's frame loop for good.
@@ -1525,7 +1538,7 @@ export class BattleScene extends Phaser.Scene {
       this.battlefield.update(dt);
       this.battlefield.setSeasonSnow(this.controller.sim.seasonEvent?.event.weather === 'snow');
       this.guardian.update(dt);
-      this.monster?.update(dt);
+      this.monster?.update(dt, real);
       this.followPerches();
     });
     this.guarded('companions', () => {
@@ -1533,7 +1546,7 @@ export class BattleScene extends Phaser.Scene {
       for (const a of this.leaving) a.update(dt);
     });
     this.guarded('numbers', () => {
-      this.numbers.update(dt);
+      this.numbers.update(real);
       this.coins.update(dt);
       this.fx.update(dt);
     });
@@ -1553,8 +1566,11 @@ export class BattleScene extends Phaser.Scene {
   private freeze(seconds: number, scale: number): void {
     if (this.controller.settings.reducedEffects) return;
     if (this.hitStop > 0 && this.hitStopScale <= scale && this.hitStop >= seconds) return;
+    // Boss kills and other big moments (longer freezes) always land; routine crit freezes wait out the cooldown.
+    if (seconds < 0.1 && this.hitStopCooldown > 0) return;
     this.hitStop = seconds;
     this.hitStopScale = scale;
+    this.hitStopCooldown = seconds + 0.45;
   }
 
   private guarded(stage: string, fn: () => void): void {
