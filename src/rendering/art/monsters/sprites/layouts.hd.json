@@ -4301,18 +4301,18 @@
  },
  "moon-ghoul": {
   "monster": "moon-ghoul",
-  "unit": 0.5563,
-  "imgScale": 0.5563,
+  "unit": 0.4941,
+  "imgScale": 0.4941,
   "hover": 0,
-  "height": 427,
-  "width": 322,
+  "height": 379,
+  "width": 363,
   "center": {
    "x": 0,
-   "y": -213.5
+   "y": -189.5
   },
   "radius": {
-   "x": 106.3,
-   "y": 149.4
+   "x": 119.8,
+   "y": 132.7
   },
   "parts": [
    {
@@ -4420,18 +4420,18 @@
  },
  "blood-hound": {
   "monster": "blood-hound",
-  "unit": 0.6058,
-  "imgScale": 0.6058,
+  "unit": 0.5744,
+  "imgScale": 0.5744,
   "hover": 0,
-  "height": 465,
-  "width": 351,
+  "height": 370,
+  "width": 441,
   "center": {
    "x": 0,
-   "y": -232.5
+   "y": -185.0
   },
   "radius": {
-   "x": 115.8,
-   "y": 162.8
+   "x": 145.5,
+   "y": 129.5
   },
   "parts": [
    {
@@ -4572,18 +4572,18 @@
  },
  "spore-wisp": {
   "monster": "spore-wisp",
-  "unit": 0.4665,
-  "imgScale": 0.4665,
+  "unit": 0.4751,
+  "imgScale": 0.4751,
   "hover": 40,
-  "height": 358,
-  "width": 261,
+  "height": 306,
+  "width": 306,
   "center": {
    "x": 0,
-   "y": -179.0
+   "y": -153.0
   },
   "radius": {
-   "x": 86.1,
-   "y": 125.3
+   "x": 101.0,
+   "y": 107.1
   },
   "parts": [
    {
@@ -4810,18 +4810,18 @@
  },
  "glass-wraith": {
   "monster": "glass-wraith",
-  "unit": 0.5249,
-  "imgScale": 0.5249,
+  "unit": 0.5388,
+  "imgScale": 0.5388,
   "hover": 30,
-  "height": 403,
-  "width": 299,
+  "height": 414,
+  "width": 291,
   "center": {
    "x": 0,
-   "y": -201.5
+   "y": -207.0
   },
   "radius": {
-   "x": 98.7,
-   "y": 141.0
+   "x": 96.0,
+   "y": 144.9
   },
   "parts": [
    {
@@ -4894,18 +4894,18 @@
  },
  "molten-hound": {
   "monster": "molten-hound",
-  "unit": 0.5976,
-  "imgScale": 0.5976,
+  "unit": 0.5359,
+  "imgScale": 0.5359,
   "hover": 0,
-  "height": 459,
-  "width": 356,
+  "height": 397,
+  "width": 412,
   "center": {
    "x": 0,
-   "y": -229.5
+   "y": -198.5
   },
   "radius": {
-   "x": 117.5,
-   "y": 160.6
+   "x": 136.0,
+   "y": 138.9
   },
   "parts": [
    {
