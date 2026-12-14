@@ -2,6 +2,10 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased
+
+- Painted HUD Evolution Essence icon (`public/assets/ui/hud/essence.webp`).
+
 ## Unreleased — Daily Rewards and Welcome Back redesign
 
 - **Daily Rewards** is redesigned:
