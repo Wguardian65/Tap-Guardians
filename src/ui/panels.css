@@ -2800,6 +2800,31 @@
 .companion-evolve[hidden] { display: none; }
 .companion-evolve--ready { color: #1d1203; background: linear-gradient(180deg, #ffe7a0, #f0a83a); box-shadow: 0 0 10px rgba(255, 190, 80, 0.45); }
 .companion-evolve:disabled { cursor: default; }
-.companion-evo-crystals { font-size: 0.82em; font-weight: 700; opacity: 0.85; }
+
 .hub-icon.is-painted { background: none; }
 .hub-icon.is-painted img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* ------------------------------------------------------------------ Evolution Essence */
+.essence-icon { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; }
+.essence-icon svg, .essence-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.essence-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin: 0 0 0.6em;
+  padding: 0.45em 0.7em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(150, 100, 255, 0.2), rgba(150, 100, 255, 0.06));
+  box-shadow: inset 0 0 0 1px rgba(200, 170, 255, 0.3);
+  font-size: 0.85em;
+}
+.essence-chip[hidden] { display: none; }
+.essence-chip .essence-icon { width: 1.5em; height: 1.5em; }
+.essence-chip-text b { color: #e6d4ff; font-size: 1.1em; }
+.essence-today { margin-left: auto; font-size: 0.85em; opacity: 0.7; white-space: nowrap; }
+.essence-today.is-capped { color: #ffcf6e; opacity: 1; }
+.essence-chip--gain { animation: essence-gain 0.6s ease-out; }
+@keyframes essence-gain { 0% { box-shadow: inset 0 0 0 1px rgba(200, 170, 255, 0.3), 0 0 0 0 rgba(180, 130, 255, 0.7); } 100% { box-shadow: inset 0 0 0 1px rgba(200, 170, 255, 0.3), 0 0 0 10px rgba(180, 130, 255, 0); } }
+.companion-evo-essence { display: inline-flex; align-items: center; gap: 0.25em; font-size: 0.85em; font-weight: 800; justify-content: center; }
+.companion-evo-essence.is-short { color: #ff9c9c; }
+.chest-reveal-essence { display: inline-flex; align-items: center; gap: 0.3em; margin-left: 0.6em; color: #dcc6ff; font-weight: 700; }

@@ -6,6 +6,7 @@ import type { GameController } from '../../game/GameController';
 import { canRecruit, companionPassive, companionRecruitCost, MAX_SHOWN_COMPANIONS, milestonesReached, quoteCompanionPurchase, shownCompanions } from '../../systems/companions';
 import { EVOLUTION_TIERS, evolutionTierDef, evolvedForm, nextEvolution } from '../../content/evolutions';
 import { h, setClass, setText, type El } from '../dom';
+import { essenceIcon } from '../essenceIcon';
 import { onPaintedArtReady, paintedUrl } from '../paintedArt';
 
 interface CardRefs {
@@ -38,6 +39,11 @@ export class CompanionsPanel {
   private summary: El;
   private buyModes: El;
   private controller: GameController;
+
+  private readonly essenceChip: El;
+  private readonly essenceCount: El;
+  private readonly essenceToday: El;
+  private lastEssence = -1;
 
   constructor(controller: GameController) {
     this.controller = controller;
@@ -85,8 +91,16 @@ export class CompanionsPanel {
       if (recruited) this.controller.upgradeCompanion(id);
       else this.controller.recruitCompanion(id);
     });
+    this.essenceCount = h('b', { 'data-testid': 'essence-count' });
+    this.essenceToday = h('span', { class: 'essence-today', 'data-testid': 'essence-today' });
+    this.essenceChip = h(
+      'div',
+      { class: 'essence-chip', 'data-testid': 'essence-chip', hidden: '', title: 'Evolution Essence evolves companions. It drops from bosses past stage 200, Realm Guardians, Bronze chests and better, and Guild Raid tiers.' },
+      [essenceIcon(), h('span', { class: 'essence-chip-text' }, [this.essenceCount, ' Evolution Essence']), this.essenceToday],
+    );
     this.el = h('div', { class: 'companions-panel', 'data-testid': 'companions-panel' }, [
       this.summary,
+      this.essenceChip,
       h('div', { class: 'companion-toolbar' }, [
         h('span', { class: 'companion-toolbar-label' }, ['Upgrade amount']),
         this.buyModes,
@@ -116,7 +130,7 @@ export class CompanionsPanel {
     const evoBtn = h('button', { class: 'companion-evolve', type: 'button', 'data-evolve': def.id, 'data-testid': `companion-evolve-${def.id}` }, [
       h('span', {}, ['Evolve']),
       h('span', { class: 'companion-cost' }, [evoCost]),
-      h('span', { class: 'companion-evo-crystals', 'data-testid': `companion-evolve-essence-${def.id}` }),
+      h('span', { class: 'companion-evo-essence', 'data-testid': `companion-evolve-essence-${def.id}` }, [essenceIcon(), h('span', {})]),
     ]) as HTMLButtonElement;
     const evoBox = h('div', { class: 'companion-evo', 'data-testid': `companion-evo-${def.id}`, hidden: '' }, [evoText, evoBtn]);
     const portrait = this.portrait(def);
@@ -187,14 +201,36 @@ export class CompanionsPanel {
     );
     refs.evoBtn.hidden = false;
     setText(refs.evoCost, formatNumber(c.sim.evolutionPrice(def.id), { notation: c.settings.notation }));
-    setText(refs.evoBtn.querySelector('.companion-evo-crystals') as El, `+ ${next.essence} Essence (you have ${c.sim.state.evolutionEssence})`);
+    const essenceText = refs.evoBtn.querySelector('.companion-evo-essence > span:last-child') as El;
+    setText(essenceText, `${next.essence}`);
+    setClass(refs.evoBtn.querySelector('.companion-evo-essence') as El, 'is-short', c.sim.state.evolutionEssence < next.essence);
     refs.evoBtn.title = reason ?? '';
     refs.evoBtn.disabled = reason !== null;
     setClass(refs.evoBtn, 'companion-evolve--ready', reason === null);
   }
 
+  /** Essence held and today's capped drops; shown once Essence or an evolution is within reach. */
+  private updateEssence(): void {
+    const s = this.controller.sim.state;
+    const cap = this.controller.sim.cfg.essence.dailyCap;
+    const near = Object.values(s.companions).some((lv) => lv >= EVOLUTION_TIERS[0].level / 2);
+    this.essenceChip.hidden = !(s.evolutionEssence > 0 || near || Object.keys(s.evolutions).length > 0);
+    if (this.essenceChip.hidden) return;
+    setText(this.essenceCount, String(s.evolutionEssence));
+    if (this.lastEssence >= 0 && s.evolutionEssence > this.lastEssence) {
+      this.essenceChip.classList.remove('essence-chip--gain');
+      void this.essenceChip.offsetWidth;
+      this.essenceChip.classList.add('essence-chip--gain');
+    }
+    this.lastEssence = s.evolutionEssence;
+    const today = s.essenceToday.day === new Date().toISOString().slice(0, 10) ? s.essenceToday.amount : 0;
+    setText(this.essenceToday, `${today}/${cap} today`);
+    setClass(this.essenceToday, 'is-capped', today >= cap);
+  }
+
   update(): void {
     const c = this.controller;
+    this.updateEssence();
     const s = c.sim.state;
     const recruitedCount = Object.keys(s.companions).length;
     const shown = shownCompanions(s.companions, s.cosmetics.shownCompanions);

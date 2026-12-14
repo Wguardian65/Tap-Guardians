@@ -1,3 +1,4 @@
+import { essenceIcon } from './essenceIcon';
 import { evolutionTierDef, evolvedForm } from '../content/evolutions';
 import { BALANCE } from '../config/balance';
 import { ABILITIES } from '../content/abilities';
@@ -943,7 +944,7 @@ export class GameUI implements UiBridge {
     r.chestStage.addEventListener('click', () => r.chestDialog.classList.add('chest-dialog--skip'));
   }
 
-  private openChestReveal(tier: number, items: Item[], opened?: { tier: number; count: number }[]): void {
+  private openChestReveal(tier: number, items: Item[], opened?: { tier: number; count: number }[], essence = 0): void {
     const r = this.refs;
     const def = CHEST_TIERS[tier];
     if (!def) return;
@@ -965,6 +966,9 @@ export class GameUI implements UiBridge {
     r.chestBest.replaceChildren(
       ...(best
         ? [h('span', { class: 'chest-reveal-best-tag' }, [big ? `${bestRarity.label} find!` : 'Best find']), ` ${itemName(best)}`]
+        : []),
+      ...(essence > 0
+        ? [h('span', { class: 'chest-reveal-essence', 'data-testid': 'chest-essence' }, [essenceIcon(), `+${essence} Evolution Essence`])]
         : []),
     );
     r.chestDialog.className = `chest-dialog${big ? ' chest-dialog--big' : ''}`;
@@ -1302,7 +1306,7 @@ export class GameUI implements UiBridge {
     });
     ev.on('codexFound', ({ baseId, rarity }) => this.newCodex.add(`${baseId}:${rarity}`));
     ev.on('autoSalvaged', ({ count, dust }) => this.toast(`Pack full: auto-salvaged ${count} item${count === 1 ? '' : 's'} for ${dust} Gear Dust.`, 'info'));
-    ev.on('chestOpened', ({ tier, items, opened }) => this.openChestReveal(tier, items, opened));
+    ev.on('chestOpened', ({ tier, items, opened, essence }) => this.openChestReveal(tier, items, opened, essence ?? 0));
     ev.on('keyFound', ({ tier }) => {
       if (tier >= 1) this.toast(`${CHEST_TIERS[tier].keyName} found. Open chests in the Gear tab.`, 'good');
       this.maybeNudgeChests('keys');
