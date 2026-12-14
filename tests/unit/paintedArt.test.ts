@@ -55,6 +55,8 @@ const ALLOWED: Record<string, Set<string>> = {
   'journal/titles': TITLE_IDS,
   ranks: RANK_IDS,
   season: new Set(['snowflake', 'present', 'banner']),
+  daily: new Set(['banner', 'gold', 'key', 'crystal']),
+  offline: new Set(['banner']),
 };
 
 describe('painted art manifests', () => {

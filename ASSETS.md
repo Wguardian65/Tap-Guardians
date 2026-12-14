@@ -130,8 +130,8 @@ Project-owned temporary art; no third-party or Tap Titans material. Source PNGs 
 | Stat icons | `public/assets/ui/skills/stats/` | 13 |
 | Tree backgrounds | `public/assets/ui/skills/trees/` | 6 |
 | Rebirth portal | `public/assets/ui/skills/rebirth/portal.webp` | 1 |
-| Daily Rewards banner (optional; drawn gradient until painted) | `public/assets/ui/daily/banner.webp` (+ optional `gold`, `key`, `crystal`) | 0 |
-| Welcome Back banner (optional; drawn night sky until painted) | `public/assets/ui/offline/banner.webp` | 0 |
+| Daily Rewards banner | `public/assets/ui/daily/banner.webp` (+ optional `gold`, `key`, `crystal`) | 1 (`banner`; Cursor-generated Dec 2026, opaque 1024×320 treasure alcove; same licence as other generated art) |
+| Welcome Back banner | `public/assets/ui/offline/banner.webp` | 1 (`banner`; Cursor-generated Dec 2026, opaque 1024×320 night camp; same licence as other generated art) |
 | Evolved companion portraits (Awakened `-2` and Transcendent `-3` for all 12 companions) | `public/assets/ui/companions/evolved/<id>-2.webp`, `<id>-3.webp` | 24 of 24 |
 | Constellations | `public/assets/ui/skills/ascension/<id>.webp` | 6 of 6 |
 | Boon families | `public/assets/ui/rift/boon-families/` | 14 |

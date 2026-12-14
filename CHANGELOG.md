@@ -24,6 +24,7 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - **Paintings:** both banners can be painted, at `public/assets/ui/daily/banner.webp` and
   `public/assets/ui/offline/banner.webp`. Daily cards can use `daily/gold|key|crystal.webp` and otherwise fall back
   to the painted currency icons.
+- Painted Daily Rewards and Welcome Back banners (`public/assets/ui/daily/banner.webp`, `offline/banner.webp`).
 - **Developer builds** expose the UI at `window.__TG.ui`.
 
 ## Unreleased — Evolution Essence polish
