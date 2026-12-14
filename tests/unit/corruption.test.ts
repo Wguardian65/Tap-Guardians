@@ -143,7 +143,7 @@ describe('Corruption', () => {
   });
 
   it('keeps Seals through Rebirth and saves them', () => {
-    expect(SAVE_VERSION).toBe(34);
+    expect(SAVE_VERSION).toBe(35);
     const g = sim(1500);
     g.state.corruptionSeals = [sealId(1, 'hollowwood'), 'junk', sealId(1, 'hollowwood')];
     const back = decodeSave(encodeSave(g.state), g.cfg.guardian.maxLevel, g.cfg.stage.monstersPerStage);

@@ -412,6 +412,31 @@ export interface TowerResult {
   reason: 'defeated' | 'left' | 'cleared';
 }
 
+export interface ArenaState {
+  rating: number;
+  best: number;
+  tokens: number;
+  wins: number;
+  losses: number;
+  streak: number;
+  /** Companion ids picked for the Arena (the Guardian always leads). Empty: the three highest-level. */
+  team: string[];
+  /** Day key and fights started that day. */
+  day: string;
+  fights: number;
+  /** Bumped after every fight, so the three offers change. */
+  offerSeed: number;
+  /** A fight started and not finished: a reload counts it as a loss. */
+  pending: { difficulty: 'easy' | 'fair' | 'hard'; rating: number } | null;
+  /** Shop purchases on `boughtDay`, by item id. */
+  boughtDay: string;
+  bought: Record<string, number>;
+}
+
+export function createArenaState(): ArenaState {
+  return { rating: 1000, best: 1000, tokens: 0, wins: 0, losses: 0, streak: 0, team: [], day: '', fights: 0, offerSeed: 1, pending: null, boughtDay: '', bought: {} };
+}
+
 export interface Cosmetics {
   owned: string[];
   equippedTrail: string;
@@ -555,6 +580,8 @@ export interface GameState {
   bestiary: Record<string, BestiaryRecord>;
   /** Corruption Seals earned ("tier:realmId", src/content/corruption.ts); kept through Rebirth and Ascension. */
   corruptionSeals: string[];
+  /** The Arena (src/content/arena.ts): rating, tokens, team, daily fights and shop. Meta state. */
+  arena: ArenaState;
   /** Essence from bosses, Realm Guardians and chests today: the UTC day ('2026-12-13') and the amount (daily cap). */
   essenceToday: { day: string; amount: number };
   /** Ascensions completed (the second prestige layer). */
@@ -658,6 +685,7 @@ export function createInitialState(now = Date.now()): GameState {
     evolutionEssence: 0,
     bestiary: {},
     corruptionSeals: [],
+    arena: createArenaState(),
     essenceToday: { day: '', amount: 0 },
     ascensions: 0,
     pastRebirths: 0,

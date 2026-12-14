@@ -139,6 +139,29 @@ export interface BalanceConfig {
    * Evolution Essence, the material that evolves companions (src/content/evolutions.ts). It drops from bosses past
    * `bossMinStage` (a `bossChance` roll), every Realm Guardian, chests from Silver up and Guild Raid tiers.
    */
+  /** The Arena (src/content/arena.ts, src/simulation/arena/ArenaBattle.ts). */
+  arena: {
+    teamSize: number;
+    maxStars: number;
+    perStar: number;
+    energyMax: number;
+    energyPerAttack: number;
+    energyWhenHit: number;
+    energyPerTap: number;
+    maxTapsPerSecond: number;
+    fightSeconds: number;
+    /** Overtime: from this second, all damage grows until it is `overtimeMax` times at the bell. */
+    overtimeFrom: number;
+    overtimeMax: number;
+    stepSeconds: number;
+    startRating: number;
+    eloK: number;
+    fightsPerDay: number;
+    tokens: { win: number; loss: number; hardBonus: number; easyPenalty: number; streakBonus: number; streakMax: number };
+    unlock: { stage: number; companions: number };
+    evolutionUlt: readonly number[];
+    transcendentEnergy: number;
+  };
   /**
    * Corruption (src/content/corruption.ts): every loop through the realms after the first is a Corruption tier.
    * Each corrupted realm carries a Blight; its first Realm Guardian win per tier earns a Seal.
@@ -484,6 +507,32 @@ export const BALANCE: BalanceConfig = {
     milestoneMinTier: 1,
     guardianMinTier: 2,
     crystalMimicMinTier: 1,
+  },
+  arena: {
+    teamSize: 3,
+    maxStars: 8,
+    /** Stat gain per star above one. */
+    perStar: 0.04,
+    energyMax: 100,
+    energyPerAttack: 14,
+    energyWhenHit: 7,
+    /** Energy each living ally gains per counted tap. */
+    energyPerTap: 1.2,
+    /** Taps counted per second at most. */
+    maxTapsPerSecond: 8,
+    fightSeconds: 60,
+    overtimeFrom: 40,
+    overtimeMax: 3,
+    stepSeconds: 0.05,
+    startRating: 1000,
+    eloK: 32,
+    fightsPerDay: 10,
+    tokens: { win: 10, loss: 2, hardBonus: 4, easyPenalty: 3, streakBonus: 1, streakMax: 5 },
+    unlock: { stage: 100, companions: 3 },
+    /** Ultimate power by evolution tier (1 base, 2 Awakened, 3 Transcendent). */
+    evolutionUlt: [1, 1, 1.25, 1.5],
+    /** A Transcendent companion starts with this much energy. */
+    transcendentEnergy: 40,
   },
   corruption: {
     sealDamage: 1.1,
