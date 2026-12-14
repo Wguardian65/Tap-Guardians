@@ -1,0 +1,126 @@
+/* Corruption (src/ui/panels/CorruptionPanel.ts) */
+
+.corruption-panel {
+  padding: 0.5em 0.7em 0.8em;
+}
+.corruption-seals {
+  margin: 0 0 0.5em;
+  color: var(--gold-hi);
+  font-weight: 700;
+}
+.corruption-now {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  padding: 0.7em 0.8em;
+  border: 1px solid rgba(214, 120, 255, 0.55);
+  border-radius: 0.8em;
+  background: radial-gradient(120% 140% at 0% 0%, rgba(150, 40, 170, 0.45), rgba(24, 8, 32, 0.92));
+  box-shadow: 0 0 1em rgba(170, 60, 210, 0.25) inset;
+}
+.corruption-now--calm {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(30, 22, 44, 0.85);
+  box-shadow: none;
+}
+.corruption-now__name {
+  font-family: var(--font-title);
+  font-weight: 700;
+  color: #f0c9ff;
+}
+.corruption-now--calm .corruption-now__name {
+  color: var(--text);
+}
+.corruption-now__summary {
+  font-size: 0.86em;
+  color: #e6d8f4;
+}
+.corruption-lead {
+  margin: 0.7em 0 0.8em;
+}
+.corruption-tier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  margin: 0 0 0.5em;
+}
+.corruption-tier__label {
+  font-family: var(--font-title);
+  font-weight: 700;
+  color: var(--gold-hi);
+}
+.corruption-tier__step {
+  min-width: 2.4em;
+  min-height: 2.2em;
+  font-size: 1.2em;
+}
+.corruption-tier__step:disabled {
+  opacity: 0.3;
+}
+.corruption-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+}
+.corruption-row {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.7em;
+  background: rgba(21, 17, 29, 0.85);
+}
+.corruption-row--here {
+  border-color: rgba(214, 120, 255, 0.8);
+  box-shadow: 0 0 0.8em rgba(170, 60, 210, 0.35);
+}
+.corruption-row__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.45em 0.7em;
+  background-size: cover;
+  background-position: center 40%;
+}
+.corruption-row__realm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 0.88em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.corruption-row__stage {
+  font-family: var(--font-num);
+  font-size: 0.7em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.corruption-row__seal {
+  padding: 0.1em 0.5em;
+  border-radius: 1em;
+  font-size: 0.7em;
+  font-weight: 700;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+.corruption-row--sealed .corruption-row__seal {
+  color: #241500;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+}
+.corruption-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  padding: 0.4em 0.7em 0.5em;
+}
+.corruption-row__blight {
+  font-size: 0.84em;
+  color: #e9b8ff;
+}
+.corruption-row__summary {
+  font-size: 0.76em;
+  color: #d9cdee;
+}

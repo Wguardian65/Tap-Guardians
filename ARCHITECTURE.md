@@ -203,6 +203,20 @@ phones.
   is meta state (not reset by Rebirth or Ascension). `companionDps` and `companionPassive` in
   `src/systems/companions.ts` take the form, and `GameSimulation.evolveCompanion` spends gold and emits
   `companionEvolved`. `MonsterActor.setEvolution` draws the battlefield aura.
+- **Corruption.** `src/content/corruption.ts`: past the first loop through the realms (stage 1400), each loop is a
+  Corruption tier (`corruptionTier`). `blightOf(realmIndex, tier)` gives each corrupted realm one of the `BLIGHTS`, in a
+  fixed rotation. Tunables are `BALANCE.corruption`. In the main game only (`corruptionEnabled`, off in
+  `RiftSimulation`; never in the Tower or Raids):
+  - `spawnRegular` and `spawnBoss` apply Blight HP, gold, boss timers and Elites (`elite` plus `tint`);
+  - `applyDamage` applies tap, companion and crit multipliers and the Seal multiplier (`sealDamage`, cleared by
+    `invalidate()`);
+  - `tick` applies Regrowth;
+  - Bestiary kills count `bestiaryKills` each;
+  - a corrupted Realm Guardian win pays extra crystals and the first one per tier and realm adds a Seal to
+    `state.corruptionSeals` (meta, save v34), emitting `corruptionSeal`.
+
+  The UI is `src/ui/panels/CorruptionPanel.ts` and `src/ui/corruption.css` (hub menu), the HUD realm label, the realm
+  banner, and `BattleScene.corruptionVeil`.
 - **Monster Bestiary.** `src/content/bestiary.ts` lists a page for every realm monster and realm boss
   (`BESTIARY_ENTRIES`), with rank, damage and crystal helpers; tunables are `BALANCE.bestiary`. `state.bestiary`
   (kills and claimed rank per id) is meta state, kept through Rebirth and Ascension (save v33).

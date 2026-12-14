@@ -7,7 +7,8 @@ import { ABILITIES } from '../content/abilities';
 import { abilityStatsAt } from '../systems/abilities';
 import { COMPANIONS, companionPortraitUrl } from '../content/companions';
 import { canRecruit, companionRecruitCost } from '../systems/companions';
-import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
+import { corruptionTier, romanTier } from '../content/corruption';
+import { realmForStage, REALMS } from '../content/realms';
 import { Decimal } from '../core/bignum';
 import { formatDuration, formatNumber, formatPercent, type Notation } from '../core/format';
 import { BUY_MODES, isRealmGuardianStage, type BuyMode } from '../economy/formulas';
@@ -30,6 +31,7 @@ import { GuardiansPanel, StarterPicker } from './GuardiansPanel';
 import { GiftCodePanel } from './GiftCodePanel';
 import { PathsPanel } from './panels/PathsPanel';
 import { BestiaryPanel } from './panels/BestiaryPanel';
+import { CorruptionPanel } from './panels/CorruptionPanel';
 import { JournalPanel } from './panels/JournalPanel';
 import { ShopPanel } from './panels/ShopPanel';
 import { SeasonPanel } from './panels/SeasonPanel';
@@ -83,7 +85,7 @@ const TABS: TabDef[] = [
 ];
 
 interface HubDef {
-  id: 'event' | 'journal' | 'bestiary' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
+  id: 'event' | 'journal' | 'bestiary' | 'corruption' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
   label: string;
   icon: IconName;
   /** Why the page cannot be opened yet; null when it can. */
@@ -94,6 +96,7 @@ const HUB_ITEMS: HubDef[] = [
   { id: 'event', label: 'Christmas', icon: 'gift', locked: null },
   { id: 'journal', label: 'Journal', icon: 'journal', locked: null },
   { id: 'bestiary', label: 'Bestiary', icon: 'bestiary', locked: null },
+  { id: 'corruption', label: 'Corruption', icon: 'corruption', locked: null },
   { id: 'daily', label: 'Daily reward', icon: 'daily', locked: null },
   { id: 'arcade', label: 'Arcade', icon: 'arcade', locked: null },
   { id: 'shop', label: 'Shop', icon: 'shop', locked: null },
@@ -150,6 +153,8 @@ export class GameUI implements UiBridge {
   private journalPanel: JournalPanel;
   private bestiaryPanel: BestiaryPanel;
   private bestiaryScreen: ScreenOverlay;
+  private corruptionPanel: CorruptionPanel;
+  private corruptionScreen: ScreenOverlay;
   private towerPanel: TowerPanel;
   private arcadePanel: ArcadePanel;
   private arcadeOverlay: ArcadeOverlay;
@@ -219,6 +224,8 @@ export class GameUI implements UiBridge {
     this.journalPanel = new JournalPanel(controller);
     this.bestiaryPanel = new BestiaryPanel(controller);
     this.bestiaryScreen = new ScreenOverlay({ id: 'bestiary', title: 'Bestiary' }, this.bestiaryPanel.el, { onOpen: () => this.bestiaryPanel.update() });
+    this.corruptionPanel = new CorruptionPanel(controller);
+    this.corruptionScreen = new ScreenOverlay({ id: 'corruption', title: 'Corruption' }, this.corruptionPanel.el, { onOpen: () => this.corruptionPanel.onOpen() });
     this.arcadeOverlay = new ArcadeOverlay(controller);
     this.vaultOverlay = new VaultOverlay(controller);
     this.arcadePanel = new ArcadePanel(controller, (kind) => this.arcadeOverlay.open(kind));
@@ -533,7 +540,7 @@ export class GameUI implements UiBridge {
     });
     this.offerStarter();
     this.riftUI = new RiftUI(this.controller, { toast: (m, t) => this.toast(m, t), banner: (a, b, k) => this.banner(a, b, k) });
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
     this.top.append(this.riftUI.strip);
     this.refs.hubBtn.before(this.riftUI.button);
     this.renderTab();
@@ -1463,6 +1470,10 @@ export class GameUI implements UiBridge {
       const quest = (period === 'daily' ? DAILY_QUESTS : WEEKLY_QUESTS).find((q) => q.id === id);
       this.toast(`Quest complete: ${quest?.name ?? id}. Claim it in the Journal.`, 'good');
     });
+    ev.on('corruptionSeal', ({ tier, realmId, seals }) => {
+      const realm = REALMS.find((x) => x.id === realmId);
+      this.toast(`Seal earned: ${realm?.name ?? 'Realm'} · Corruption ${romanTier(tier)}. ${seals} Seal${seals === 1 ? '' : 's'}: +${Math.round((this.controller.main.sealDamage - 1) * 100)}% damage in the realms`, 'good');
+    });
     ev.on('bestiaryRank', ({ id, rank }) => {
       const name = getMonsterDef(id).name;
       this.toast(rank === 1 ? `New Bestiary page: ${name}` : `${name} reached ${BESTIARY_RANKS[rank - 1]} in the Bestiary`, 'good');
@@ -1707,6 +1718,10 @@ export class GameUI implements UiBridge {
     if (t - this.journalNavAt >= 500) {
       this.journalNavAt = t;
       // The Bestiary has ~85 pages: twice a second is plenty while it is open.
+      if (this.corruptionScreen.isOpen) {
+        this.corruptionPanel.update();
+        this.corruptionScreen.setMeta(this.corruptionPanel.headline());
+      }
       if (this.bestiaryScreen.isOpen) {
         this.bestiaryPanel.update();
         this.bestiaryScreen.setMeta(this.bestiaryPanel.headline());
@@ -1724,6 +1739,7 @@ export class GameUI implements UiBridge {
       paths: this.pathsScreen,
       journal: this.journalScreen,
       bestiary: this.bestiaryScreen,
+      corruption: this.corruptionScreen,
       arcade: this.arcadeScreen,
       shop: this.shopScreen,
       event: this.seasonScreen,
@@ -1802,6 +1818,7 @@ export class GameUI implements UiBridge {
     setText(this.hubSubs.event, this.seasonPanel.headline());
     setText(this.hubSubs.journal, this.journalPanel.headline());
     setText(this.hubSubs.bestiary, this.bestiaryPanel.headline());
+    setText(this.hubSubs.corruption, this.corruptionPanel.headline());
     setText(this.hubSubs.arcade, this.arcadePanel.headline());
     setText(this.hubSubs.shop, this.shopPanel.headline());
     setText(this.hubSubs.daily, this.dailyDialog.headline());
@@ -1867,8 +1884,8 @@ export class GameUI implements UiBridge {
     setText(r.stage, String(tower ? tower.floor : s.stage));
     setText(r.highest, tower ? `Best ${s.towers[tower.mode].best}` : rift ? `of ${RIFT_STAGES}` : `Best ${s.highestStage}`);
     const realm = tower && s.monster ? REALMS.find((x) => x.id === s.monster?.realmId) ?? realmForStage(s.stage) : realmForStage(s.stage);
-    const cycle = tower ? 1 : realmCycleForStage(s.stage);
-    setText(r.realm, rift ? `The Rift · Section ${Math.ceil(s.stage / 10)}` : cycle > 1 ? `${realm.name} · Cycle ${cycle}` : realm.name);
+    const tier = tower || s.raid ? 0 : corruptionTier(s.stage);
+    setText(r.realm, rift ? `The Rift · Section ${Math.ceil(s.stage / 10)}` : tier > 0 ? `${realm.name} · Corruption ${romanTier(tier)}` : realm.name);
     this.shell.style.setProperty('--realm-accent', realm.palette.accent);
     setText(r.gold, this.fmt(s.gold));
     const gs = this.controller.sim.guardianStats;

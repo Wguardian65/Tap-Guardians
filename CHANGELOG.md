@@ -2,7 +2,36 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## Unreleased — Monster Bestiary
+## Unreleased — Corruption (endgame past stage 1400)
+
+- **Corrupted realms.** After the Obsidian Throne, the realms return Corrupted. Each loop is a Corruption tier: tier I
+  is stages 1401–2800, tier II is 2801–4200, and so on.
+  - The HUD and the realm banner show the tier.
+  - A violet wash darkens corrupted backdrops.
+- **Blights.** Every corrupted realm carries one of eight Blights, and a realm's Blight changes every tier:
+  - **Ironhide:** taps −35%, companions +30%.
+  - **Hollow Pact:** companions −35%, taps +30%.
+  - **Regrowth:** monsters heal 2% a second.
+  - **Hastened Doom:** boss timers −35%, bosses −20% health.
+  - **Elite Horde:** one monster in four is a red-glowing Elite with three times the health and 2.5× gold.
+  - **Gilded:** +50% health, double gold.
+  - **Glass:** crits +60%, other hits −30%.
+  - **Colossi:** bosses +60% health, timers +25%.
+- **Seals.** Your first win against a corrupted realm's Realm Guardian at each tier earns that realm's Seal.
+  - Each Seal multiplies damage in the realms by ×1.1, permanently.
+  - Seals are kept through Rebirth and Ascension.
+  - There are 14 Seals per tier.
+- **Rewards.**
+  - Corrupted Realm Guardians pay 2 extra Realm Crystals per tier.
+  - Corrupted kills count double in the Bestiary.
+- **The Corruption page** (hub menu) shows:
+  - the Blight you are fighting now;
+  - your Seals and their bonus;
+  - every realm's Blight, stage range and Seal for each tier you have reached.
+- **What it doesn't touch.** The Tower, Guild Raids, Rift Runs and offline progress are unchanged.
+- **Saves.** Save version 34.
+
+## Monster Bestiary
 
 - **New: the Monster Bestiary** (hub menu). A page for each of the 84 realm monsters and realm bosses, grouped by realm,
   with their painted portraits. Monsters you haven't defeated show as shadows. Realms you haven't reached stay locked,

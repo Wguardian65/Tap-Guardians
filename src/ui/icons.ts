@@ -13,6 +13,7 @@ export const ICONS = {
   paths: uiImg('tab-skills'),
   journal: uiImg('menu-journal'),
   bestiary: uiImg('menu-bestiary'),
+  corruption: uiImg('menu-corruption'),
   guilds: uiImg('menu-guilds'),
   tower: uiImg('tab-tower'),
   shop: uiImg('menu-shop'),

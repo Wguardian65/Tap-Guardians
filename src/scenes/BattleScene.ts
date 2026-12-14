@@ -15,7 +15,8 @@ import { HERO_LOOKS, heroBlueprint } from '../rendering/art/heroArt';
 import { championArtDef, getMonsterDef, guardianArtDef } from '../content/monsters';
 import { RIFT_BOSSES, RIFT_ENEMIES } from '../content/rift';
 import { getSpecialDef, specialArtDef } from '../content/specials';
-import { realmCycleForStage, realmForStage, REALMS } from '../content/realms';
+import { blightAt, corruptionTier, romanTier } from '../content/corruption';
+import { realmForStage, REALMS } from '../content/realms';
 import type { RealmDef } from '../content/types';
 import { formatNumber } from '../core/format';
 import { isRealmGuardianStage, weaponTier } from '../economy/formulas';
@@ -138,6 +139,8 @@ export class BattleScene extends Phaser.Scene {
   private pendingImpact: { x: number; y: number } | null = null;
   private unsubscribers: (() => void)[] = [];
   private dimmer!: Phaser.GameObjects.Rectangle;
+  /** A violet wash over the backdrop in corrupted realms (stages past the first loop). */
+  private corruptionVeil!: Phaser.GameObjects.Rectangle;
   private abilityFx!: AbilityFx;
   private activeAbilityKey = '';
   private realmToken = 0;
@@ -181,6 +184,12 @@ export class BattleScene extends Phaser.Scene {
     this.abilityFx = new AbilityFx(this, DEPTH.fx + 4);
     this.abilityFx.textResolution = this.renderScale * 1.25;
     this.dimmer = this.add.rectangle(0, 0, 10, 10, 0x000000, 1).setOrigin(0).setDepth(65).setAlpha(0);
+    this.corruptionVeil = this.add
+      .rectangle(0, 0, 10, 10, 0xb48ad0, 1)
+      .setOrigin(0)
+      .setDepth(3)
+      .setBlendMode(Phaser.BlendModes.MULTIPLY)
+      .setVisible(false);
     this.time.delayedCall(2500, () => this.loadRestInBackground());
 
     this.applySettings();
@@ -763,6 +772,8 @@ export class BattleScene extends Phaser.Scene {
       if (token !== this.realmToken) return;
       this.realm = realm;
       this.battlefield.setRealm(realm);
+      const st = this.controller.sim.state;
+      this.corruptionVeil.setVisible(this.controller.mode === 'main' && !st.tower && !st.raid && corruptionTier(st.stage) > 0);
       this.battlefield.layout(this.viewW, this.viewH, this.groundY);
       this.controller.audio.setStyle(realm.music);
       this.layoutCompanions();
@@ -832,8 +843,10 @@ export class BattleScene extends Phaser.Scene {
           if (token === this.realmToken) {
             apply();
             this.controller.audio.play('realm');
-            const cycle = realmCycleForStage(this.controller.sim.state.stage);
-            this.ui.banner(realm.name, cycle > 1 ? `${realm.tagline} · Cycle ${cycle}` : realm.tagline, 'realm');
+            const st = this.controller.sim.state;
+            const tier = this.controller.mode === 'main' && !st.tower && !st.raid ? corruptionTier(st.stage) : 0;
+            const blight = tier > 0 ? blightAt(st.stage) : null;
+            this.ui.banner(realm.name, blight ? `Corruption ${romanTier(tier)} · ${blight.name}: ${blight.summary}` : realm.tagline, 'realm');
           }
           this.tweens.killTweensOf(this.dimmer);
           this.tweens.add({ targets: this.dimmer, alpha: 0, duration: 520, ease: 'Quad.easeOut' });
@@ -912,6 +925,7 @@ export class BattleScene extends Phaser.Scene {
     // that crops the outer companions, which is what hiding the menu used to do.
     this.groundY = Math.min(floor, this.maxGroundY(w, h));
     this.dimmer.setSize(w, h);
+    this.corruptionVeil.setSize(w, h);
     this.abilityFx.layout(w, h);
     this.battlefield.layout(w, h, this.groundY);
     this.guardian.setSize((this.heroHeight() * 1.08) / 240);

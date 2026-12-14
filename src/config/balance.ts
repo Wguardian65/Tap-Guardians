@@ -140,6 +140,22 @@ export interface BalanceConfig {
    * `bossMinStage` (a `bossChance` roll), every Realm Guardian, chests from Silver up and Guild Raid tiers.
    */
   /**
+   * Corruption (src/content/corruption.ts): every loop through the realms after the first is a Corruption tier.
+   * Each corrupted realm carries a Blight; its first Realm Guardian win per tier earns a Seal.
+   */
+  corruption: {
+    /** Damage in the realms per Seal, multiplicative (1.1 = ×1.1 each). */
+    sealDamage: number;
+    /** Extra Realm Crystals from a corrupted Realm Guardian, per Corruption tier. */
+    guardianCrystalsPerTier: number;
+    /** Bestiary kills credited for each corrupted kill. */
+    bestiaryKills: number;
+    /** Elite Horde: chance a regular monster is an Elite, its HP and gold multipliers. */
+    eliteChance: number;
+    eliteHp: number;
+    eliteGold: number;
+  };
+  /**
    * Monster Bestiary (src/content/bestiary.ts): kills of each realm monster raise its rank. Ranks above
    * Discovered add `damagePerRank` to damage against that realm's monsters, and each new rank pays crystals.
    */
@@ -468,6 +484,14 @@ export const BALANCE: BalanceConfig = {
     milestoneMinTier: 1,
     guardianMinTier: 2,
     crystalMimicMinTier: 1,
+  },
+  corruption: {
+    sealDamage: 1.1,
+    guardianCrystalsPerTier: 2,
+    bestiaryKills: 2,
+    eliteChance: 0.25,
+    eliteHp: 3,
+    eliteGold: 2.5,
   },
   bestiary: {
     kills: [1, 50, 250, 1000, 5000],
