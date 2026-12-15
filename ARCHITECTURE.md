@@ -215,7 +215,12 @@ phones.
     result once. A fight still `pending` at boot counts as a loss.
   - The screen is `src/ui/ArenaOverlay.ts` with `src/ui/arena.css`: hall, team picker, fighter sheets, shop, fight
     and result. It is opened from the hub menu.
-  - Balance tool: `scripts/balance/arenaSweep.ts`.
+  - Synergies: `SYNERGIES` and `teamSynergies` in `arena.ts`, applied when `ArenaBattle` is built (`battle.synergies`).
+  - Replays: `ArenaBattle.inputs` records `[step, kind, unit]`, and `ArenaReplay` feeds them back to a fresh battle with
+    the same seed and teams. `state.arena.bestWin` (save v36) is set by `GameController` through `keepArenaReplay`.
+  - Painted art group `arena` (league badges, `league-<id>`).
+  - Balance tools: `scripts/balance/arenaSweep.ts` (kits and synergies) and `scripts/balance/arenaEasy.ts`
+    (difficulty).
 
   Opponents are bots for now; an online version would save `arenaTeam()` snapshots to Supabase and fight them with the
   same engine and a server seed.

@@ -1,4 +1,4 @@
-import { ARENA, FRONT_ROLES, GUARDIAN_ATK, GUARDIAN_HP, fighterName, kitOf, seeded, starMultiplier, type ArenaFighter, type ArenaKit, type ArenaTeam, type BotSkill } from '../../content/arena';
+import { ARENA, FRONT_ROLES, GUARDIAN_ATK, GUARDIAN_HP, fighterName, kitOf, seeded, starMultiplier, teamSynergies, type ArenaFighter, type ArenaKit, type ArenaTeam, type BotSkill } from '../../content/arena';
 import { getCompanionDef } from '../../content/companions';
 import { getCharacter } from '../../content/characters';
 
@@ -93,11 +93,46 @@ export class ArenaBattle {
   private readonly bots: [BotSkill | null, BotSkill];
   private readonly tapTimes: number[] = [];
   private tapsCounted = 0;
+  /** Steps run so far. */
+  steps = 0;
+  /**
+   * The player's inputs, for replays: [step, kind, unit] triples, kind 0 a counted tap and 1 a cast. Applying the
+   * same inputs before the same steps of a battle with the same seed and teams plays the fight out again exactly.
+   */
+  readonly inputs: number[] = [];
 
   constructor(player: ArenaTeam, enemy: ArenaTeam, options: ArenaBattleOptions) {
     this.rng = seeded(options.seed);
     this.bots = [options.auto ?? null, options.bot];
     [player, enemy].forEach((team, side) => team.fighters.forEach((f, slot) => this.units.push(this.makeUnit(f, side as Side, slot))));
+    this.synergies = [teamSynergies(player).map((x) => x.id), teamSynergies(enemy).map((x) => x.id)];
+    this.units.forEach((u) => this.applySynergies(u, this.synergies[u.side]));
+  }
+
+  /** Active synergy ids for each side. */
+  readonly synergies: [string[], string[]];
+
+  private applySynergies(u: ArenaUnit, ids: string[]): void {
+    for (const id of ids) {
+      switch (id) {
+        case 'shield-wall':
+          u.takenBuffs.push({ mul: 0.88, t: Infinity });
+          break;
+        case 'arcane-circle':
+          u.ultPower *= 1.25;
+          break;
+        case 'hunters-mark':
+          u.crit += 0.1;
+          break;
+        case 'vanguard':
+          u.maxHp *= 1.1;
+          u.hp = u.maxHp;
+          break;
+        case 'balanced':
+          u.energy = Math.min(ARENA.energyMax, u.energy + 10);
+          break;
+      }
+    }
   }
 
   private makeUnit(f: ArenaFighter, side: Side, slot: number): ArenaUnit {
@@ -188,6 +223,7 @@ export class ArenaBattle {
     if (this.tapTimes.length >= ARENA.maxTapsPerSecond) return false;
     this.tapTimes.push(this.time);
     this.tapsCounted++;
+    this.inputs.push(this.steps, 0, 0);
     this.charge(0, ARENA.energyPerTap);
     return true;
   }
@@ -199,6 +235,7 @@ export class ArenaBattle {
   /** Fires a ready ultimate; returns its events (empty when it cannot fire). */
   cast(index: number): ArenaEvent[] {
     if (!this.canCast(index)) return [];
+    this.inputs.push(this.steps, 1, index);
     const out: ArenaEvent[] = [];
     this.fireUlt(this.units[index]!, out);
     this.checkEnd(out);
@@ -211,7 +248,8 @@ export class ArenaBattle {
     const out: ArenaEvent[] = [];
     if (this.over) return out;
     const dt = ARENA.stepSeconds;
-    this.time += dt;
+    this.steps++;
+    this.time = this.steps * dt;
     for (const side of [0, 1] as const) {
       const bot = this.bots[side];
       this.charge(side, (ARENA.energyPerSecond + (bot ? bot.tapsPerSecond * ARENA.energyPerTap : 0)) * dt);
@@ -576,5 +614,35 @@ export class ArenaBattle {
     let guard = 0;
     while (!this.over && guard++ < 10000) this.step();
     return this.winner ?? 1;
+  }
+}
+
+/**
+ * Plays a recorded fight back: a fresh battle with the same teams and seed, fed the recorded inputs before the
+ * steps they came before.
+ */
+export class ArenaReplay {
+  readonly battle: ArenaBattle;
+  private readonly inputs: readonly number[];
+  private next = 0;
+
+  constructor(player: ArenaTeam, enemy: ArenaTeam, seed: number, bot: BotSkill, inputs: readonly number[]) {
+    this.battle = new ArenaBattle(player, enemy, { seed, bot });
+    this.inputs = inputs;
+  }
+
+  /** One step, with any inputs that came before it. */
+  step(): ArenaEvent[] {
+    const out: ArenaEvent[] = [];
+    const b = this.battle;
+    while (this.next + 2 < this.inputs.length && this.inputs[this.next]! <= b.steps) {
+      const kind = this.inputs[this.next + 1];
+      const unit = this.inputs[this.next + 2]!;
+      if (kind === 0) b.tap();
+      else out.push(...b.cast(unit));
+      this.next += 3;
+    }
+    if (!b.over) out.push(...b.step());
+    return out;
   }
 }

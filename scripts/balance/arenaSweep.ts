@@ -47,6 +47,7 @@ for (let i = 0; i < N; i++) {
   const w = battle.runToEnd();
   if (battle.time >= ARENA.fightSeconds) timeouts++;
   lengths.push(battle.time);
+  for (const side of [0, 1] as const) for (const syn of battle.synergies[side]) add(`S:${syn}`, w === side);
   for (const [side, t] of [[0, a], [1, b]] as const) {
     for (const f of t.fighters) {
       const key = f.kind === 'guardian' ? `G:${battle.units.find((u) => u.side === side && u.slot === 0)!.kit.id}` : f.id;

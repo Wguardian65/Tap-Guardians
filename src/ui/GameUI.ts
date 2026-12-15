@@ -113,6 +113,7 @@ const BARRIER_NOUN: Record<BarrierKind, string> = { crystal: 'crystal', seal: 's
 const PORTRAIT_BORDER_CLASS: Record<string, string> = {
   'eternity-border': 'portrait-frame--eternity',
   'frostfall-border': 'portrait-frame--frostfall',
+  'gladiator-border': 'portrait-frame--gladiator',
 };
 
 const MAX_TOASTS = 2;
@@ -1781,7 +1782,6 @@ export class GameUI implements UiBridge {
     frame.querySelector('.portrait-eternity-art')?.remove();
   }
 
-  /** A dot on the Journal button while quests or achievements wait to be claimed. */
   private arenaHeadline(): string {
     const main = this.controller.main;
     if (main.arenaLockReason()) return `Opens at stage ${main.cfg.arena.unlock.stage}`;
@@ -1789,6 +1789,7 @@ export class GameUI implements UiBridge {
     return `${leagueOf(a.rating).name} · ${main.arenaFightsLeft()} fights left`;
   }
 
+  /** A dot on the Journal button while quests or achievements wait to be claimed. */
   private refreshJournalNav(): void {
     const ready = this.journalPanel.claimableCount() > 0;
     const bestiaryReady = this.bestiaryPanel.claimableCrystals() > 0;

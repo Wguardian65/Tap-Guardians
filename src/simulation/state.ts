@@ -1,3 +1,4 @@
+import type { ArenaTeam } from '../content/arena';
 import type { BestiaryRecord } from '../content/bestiary';
 import { BALANCE } from '../config/balance';
 import { Decimal } from '../core/bignum';
@@ -431,10 +432,24 @@ export interface ArenaState {
   /** Shop purchases on `boughtDay`, by item id. */
   boughtDay: string;
   bought: Record<string, number>;
+  /** The win against the highest-rated opponent, kept so it can be watched again. */
+  bestWin: ArenaReplayRecord | null;
+}
+
+/** Everything needed to play an Arena fight back (see ArenaReplay). */
+export interface ArenaReplayRecord {
+  at: number;
+  opponent: string;
+  rating: number;
+  seed: number;
+  player: ArenaTeam;
+  enemy: ArenaTeam;
+  bot: { tapsPerSecond: number; reaction: number };
+  inputs: number[];
 }
 
 export function createArenaState(): ArenaState {
-  return { rating: 1000, best: 1000, tokens: 0, wins: 0, losses: 0, streak: 0, team: [], day: '', fights: 0, offerSeed: 1, pending: null, boughtDay: '', bought: {} };
+  return { rating: 1000, best: 1000, tokens: 0, wins: 0, losses: 0, streak: 0, team: [], day: '', fights: 0, offerSeed: 1, pending: null, boughtDay: '', bought: {}, bestWin: null };
 }
 
 export interface Cosmetics {

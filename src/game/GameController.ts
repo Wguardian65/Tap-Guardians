@@ -1,4 +1,4 @@
-import type { BotOpponent, Difficulty } from '../content/arena';
+import type { ArenaTeam, BotOpponent, Difficulty } from '../content/arena';
 import { ArenaBattle, type ArenaEvent } from '../simulation/arena/ArenaBattle';
 import { AudioEngine } from '../audio/AudioEngine';
 import { BALANCE } from '../config/balance';
@@ -191,7 +191,7 @@ export class GameController {
   // ------------------------------------------------------------------ Arena
 
   /** The Arena fight on screen, if any. Its result is recorded once, when it ends. */
-  arena: { battle: ArenaBattle; offer: BotOpponent; recorded: boolean } | null = null;
+  arena: { battle: ArenaBattle; offer: BotOpponent; recorded: boolean; seed: number; player: ArenaTeam } | null = null;
   /** The last recorded Arena result, for the result card. */
   lastArenaResult: { won: boolean; ratingDelta: number; tokens: number } | null = null;
   private arenaAccumulator = 0;
@@ -201,8 +201,9 @@ export class GameController {
     const offer = this.main.startArenaFight(difficulty);
     if (!offer) return null;
     const seed = (Date.now() ^ (offer.seed * 2654435761)) >>> 0;
-    const battle = new ArenaBattle(this.main.arenaTeam(), offer.team, { seed, bot: offer.skill });
-    this.arena = { battle, offer, recorded: false };
+    const player = this.main.arenaTeam();
+    const battle = new ArenaBattle(player, offer.team, { seed, bot: offer.skill });
+    this.arena = { battle, offer, recorded: false, seed, player };
     this.arenaAccumulator = 0;
     this.saveNow();
     return battle;
@@ -228,6 +229,18 @@ export class GameController {
     if (a.battle.over && !a.recorded) {
       a.recorded = true;
       const won = a.battle.winner === 0;
+      if (won) {
+        this.main.keepArenaReplay({
+          at: Date.now(),
+          opponent: a.offer.team.name,
+          rating: a.offer.rating,
+          seed: a.seed,
+          player: a.player,
+          enemy: a.offer.team,
+          bot: a.offer.skill,
+          inputs: [...a.battle.inputs],
+        });
+      }
       const r = this.main.finishArenaFight(won);
       this.lastArenaResult = r ? { won, ...r } : null;
       this.saveNow();

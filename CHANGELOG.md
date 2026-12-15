@@ -2,7 +2,28 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## Unreleased — Playtest fixes
+## Unreleased — Arena polish
+
+- **Team synergies.** Five team bonuses for building around a theme. Your Guardian counts, and bots get theirs too.
+  - **Shield Wall** (2+ Tanks): every ally takes 12% less damage.
+  - **Arcane Circle** (2+ Mages): ultimates hit 25% harder.
+  - **Hunters' Mark** (2+ Assassins): +10% critical chance.
+  - **Vanguard** (3+ front-liners): +10% health.
+  - **Balanced Party** (front-liner, Mage or Assassin, and Support): the team starts with 10 energy.
+
+  The Arena hall lights up the ones your team has. Opponent cards and the fight screen show both teams' synergies.
+  Over 12,000 simulated fights each synergy wins 46–54%, so they reward planning without being required.
+- **Best-win replay.** Your win against the highest-rated opponent is kept and can be watched from the Arena hall.
+  The fight engine is deterministic, so the replay stores only the seed, both teams and the moment of each tap and
+  ultimate, and plays out exactly as it happened.
+- **Gladiator Border.** An exclusive bronze-and-crimson portrait border for 800 Arena Tokens, bought once. You wear it
+  from Equipment like the other exclusive borders.
+- **Painted league badges, when ready.** League badges use painted art from `public/assets/ui/arena/league-<id>.webp`
+  once listed in that folder's manifest. Until then they keep the drawn badge.
+- **Saves.** Save version 36 (the best-win replay). A malformed replay is dropped without touching the rest of the
+  save.
+
+## Playtest fixes
 
 Playtest pass: new, mid-game and late-game (Corruption) saves at 360×640 and 390×844. Every screen and menu page was
 opened, and the flows played were the Corruption Seal, welcome-back, chests and Arena forfeit and reload. No page

@@ -134,6 +134,14 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     source: 'Frostfall Christmas, 420 Snowflakes',
   },
   {
+    id: 'gladiator-border',
+    kind: 'profileBorder',
+    name: 'Gladiator Border',
+    description: 'A bronze-and-crimson arena frame of crossed blades around your hero portrait.',
+    color: 0xd9822b,
+    source: 'Arena Shop, 800 Arena Tokens',
+  },
+  {
     id: 'warlord-aura',
     kind: 'guardianAura',
     name: 'Warlord Aura',
