@@ -138,7 +138,8 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Guardians from every mode | Done | 28 more Guardians (50 in all): Arena gladiators, Tower, Rift, Corruption, Bestiary, campaign and Vault. Painted |
 | Guardian Arena kits | Done | Each of the 50 Guardians has its own role, passive and ultimate, balanced to 44–54% in mirror matches |
 | Guardian collection rewards | Done | Milestones at 10–50 Guardians owned: crystals, three titles and the Pantheon Border; Arena kits shown on every Guardian card |
-| Arena online opponents | Planned | Save teams to Supabase, fight other players' saved teams with a server seed, weekly league rewards |
+| Arena online opponents | Done (needs migration 0009) | Signed-in players post teams; offers use real players' saved teams near your rating (played by the Arena AI), bots otherwise; defence records; season board |
+| Arena seasons | Done | Monthly seasons with soft reset, rewards by best league (tokens, titles, Champion's Laurel border), weekly token rewards |
 | Corruption (endgame) | Done | Past stage 1400 each loop is a Corruption tier. Every corrupted realm has one of 8 rotating Blights (Ironhide, Hollow Pact, Regrowth, Hastened Doom, Elite Horde, Gilded, Glass, Colossi). First Realm Guardian win per tier and realm earns a Seal (×1.1 realm damage each); corrupted guardians pay extra crystals and kills count double in the Bestiary. Hub menu |
 | Monster Bestiary | Done | A page per realm monster and realm boss (84). Kills raise five ranks (Discovered to Mythic); each rank above Discovered adds 2% damage against that realm (up to +48%), and new ranks pay Realm Crystals. Hub menu |
 | Ascension | Done | Second prestige at 12 Rebirths: Ascension Stars, six Constellations, an Ascendant skill per path; see CHANGELOG |

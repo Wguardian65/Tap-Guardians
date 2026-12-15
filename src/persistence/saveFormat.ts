@@ -1,6 +1,6 @@
 import { bestiaryRank, getBestiaryEntry, type BestiaryRecord } from '../content/bestiary';
 import { isSealId } from '../content/corruption';
-import { getArenaShopItem, type ArenaFighter, type ArenaTeam } from '../content/arena';
+import { LEAGUES, getArenaShopItem, type ArenaFighter, type ArenaTeam } from '../content/arena';
 import { CONSTELLATIONS } from '../content/ascension';
 import { BALANCE } from '../config/balance';
 import { skillPointsSpent } from '../systems/progression';
@@ -53,7 +53,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 38;
+export const SAVE_VERSION = 39;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -625,6 +625,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   36: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, bestWin: null } : createArenaState() }),
   /** v38: Guardian collection milestones. */
   37: (data) => ({ ...data, guardianMilestones: [] }),
+  /** v39: Arena seasons and weeks (the season starts on the next load). */
+  38: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, season: '', week: '', seasons: [], lastPayout: null } : createArenaState() }),
 };
 
 /**
@@ -1289,6 +1291,34 @@ function decodeArena(raw: unknown): ArenaState {
   out.boughtDay = typeof raw.boughtDay === 'string' ? raw.boughtDay.slice(0, 16) : '';
   if (isObj(raw.bought)) for (const [id, n] of Object.entries(raw.bought)) if (getArenaShopItem(id)) out.bought[id] = int(n, 0, 1000, 0);
   out.bestWin = decodeReplay(raw.bestWin);
+  const id = (v: unknown, re: RegExp) => (typeof v === 'string' && re.test(v) ? v : '');
+  out.season = id(raw.season, /^\d{4}-\d{2}$/);
+  out.seasonBest = Math.max(out.rating, int(raw.seasonBest, 0, 5000, out.rating));
+  out.seasonFights = int(raw.seasonFights, 0, 1e6, 0);
+  out.week = id(raw.week, /^\d{4}-W\d{2}$/);
+  out.weekBest = Math.max(out.rating, int(raw.weekBest, 0, 5000, out.rating));
+  out.weekFights = int(raw.weekFights, 0, 1e6, 0);
+  const leagues = new Set<string>(LEAGUES.map((l) => l.id));
+  out.seasons = Array.isArray(raw.seasons)
+    ? raw.seasons
+        .filter((x): x is Record<string, unknown> => isObj(x) && typeof x.league === 'string' && leagues.has(x.league))
+        .map((x) => ({ id: id(x.id, /^\d{4}-\d{2}$/), best: int(x.best, 0, 5000, 0), league: x.league as string }))
+        .filter((x) => x.id)
+        .slice(0, 12)
+    : [];
+  const lp = raw.lastPayout;
+  out.lastPayout =
+    isObj(lp) && (lp.kind === 'season' || lp.kind === 'week') && typeof lp.league === 'string' && leagues.has(lp.league)
+      ? {
+          kind: lp.kind,
+          id: typeof lp.id === 'string' ? lp.id.slice(0, 10) : '',
+          league: lp.league,
+          tokens: int(lp.tokens, 0, 1e6, 0),
+          title: typeof lp.title === 'string' && getTitleDef(lp.title) ? lp.title : null,
+          cosmetic: typeof lp.cosmetic === 'string' && getExclusiveCosmetic(lp.cosmetic) ? lp.cosmetic : null,
+          rating: lp.rating === null ? null : int(lp.rating, 0, 5000, out.rating),
+        }
+      : null;
   return out;
 }
 

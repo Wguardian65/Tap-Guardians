@@ -434,6 +434,29 @@ export interface ArenaState {
   bought: Record<string, number>;
   /** The win against the highest-rated opponent, kept so it can be watched again. */
   bestWin: ArenaReplayRecord | null;
+  /** The current season (UTC month), its best rating and fights. */
+  season: string;
+  seasonBest: number;
+  seasonFights: number;
+  /** The current ISO week, its best rating and fights. */
+  week: string;
+  weekBest: number;
+  weekFights: number;
+  /** Finished seasons, newest first (at most 12). */
+  seasons: { id: string; best: number; league: string }[];
+  /** The last season or week payout, shown once in the hall. */
+  lastPayout: ArenaPayout | null;
+}
+
+export interface ArenaPayout {
+  kind: 'season' | 'week';
+  id: string;
+  league: string;
+  tokens: number;
+  title: string | null;
+  cosmetic: string | null;
+  /** The new season's starting rating (seasons only). */
+  rating: number | null;
 }
 
 /** Everything needed to play an Arena fight back (see ArenaReplay). */
@@ -449,7 +472,7 @@ export interface ArenaReplayRecord {
 }
 
 export function createArenaState(): ArenaState {
-  return { rating: 1000, best: 1000, tokens: 0, wins: 0, losses: 0, streak: 0, team: [], day: '', fights: 0, offerSeed: 1, pending: null, boughtDay: '', bought: {}, bestWin: null };
+  return { rating: 1000, best: 1000, tokens: 0, wins: 0, losses: 0, streak: 0, team: [], day: '', fights: 0, offerSeed: 1, pending: null, boughtDay: '', bought: {}, bestWin: null, season: '', seasonBest: 1000, seasonFights: 0, week: '', weekBest: 1000, weekFights: 0, seasons: [], lastPayout: null };
 }
 
 export interface Cosmetics {

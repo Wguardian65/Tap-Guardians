@@ -1,4 +1,6 @@
 import {
+  seasonDaysLeft,
+  seasonLabel,
   ARENA,
   ARENA_SHOP,
   COMPANION_KITS,
@@ -16,6 +18,9 @@ import {
   type Difficulty,
 } from '../content/arena';
 import { getCharacter } from '../content/characters';
+import { getExclusiveCosmetic } from '../content/cosmetics';
+import { getTitleDef } from '../content/titles';
+import type { ArenaBoard } from '../cloud/ArenaOnline';
 import { COMPANIONS, companionPortraitUrl } from '../content/companions';
 import { evolvedForm } from '../content/evolutions';
 import { REALMS } from '../content/realms';
@@ -83,6 +88,9 @@ export class ArenaOverlay {
   readonly el: El;
   private readonly controller: GameController;
   private view: View = 'hall';
+  /** The season board, once fetched (online only). */
+  private board: ArenaBoard | null = null;
+  private poolSeen = -1;
   private readonly title: El;
   private readonly tokens: El;
   private readonly backBtn: HTMLButtonElement;
@@ -150,6 +158,29 @@ export class ArenaOverlay {
     this.el.hidden = false;
     if (this.controller.arena && !this.controller.arena.recorded) this.showBattle();
     else this.showHall();
+    this.refreshOnline();
+  }
+
+  /** Fetches online opponents and the season board; redraws the hall if they changed while it is showing. */
+  private refreshOnline(): void {
+    const online = this.controller.arenaOnline;
+    if (!online || online.missing) return;
+    const redraw = () => {
+      if (this.isOpen && this.view === 'hall' && !this.replay) this.showHall();
+    };
+    void this.controller.refreshArenaOnline().then(() => {
+      if (this.poolSeen !== this.controller.arenaPoolVersion) {
+        this.poolSeen = this.controller.arenaPoolVersion;
+        redraw();
+      }
+    });
+    void online
+      .board()
+      .then((b) => {
+        this.board = b;
+        redraw();
+      })
+      .catch(() => undefined);
   }
 
   close(): void {
@@ -221,13 +252,17 @@ export class ArenaOverlay {
         ]),
         h('div', { class: 'arena-league__fights', 'data-testid': 'arena-fights' }, [h('strong', {}, [String(left)]), h('span', {}, [`of ${ARENA.fightsPerDay} fights today`])]),
       ]),
+      ...this.payoutCard(),
+      this.seasonCard(),
       h('h3', { class: 'arena-h' }, ['Your team']),
       h('p', { class: 'setting-hint' }, ['Tap a companion to swap them. Stars come from levels and evolutions; each adds a little health and attack.']),
       teamRow,
       this.synergyList(team),
       ...this.bestWinCard(),
       h('h3', { class: 'arena-h' }, ['Opponents']),
+      ...this.onlineNote(),
       left > 0 ? offers : h('p', { class: 'arena-empty' }, ['No fights left today. New fights arrive tomorrow.']),
+      ...this.boardSection(),
       h('h3', { class: 'arena-h' }, ['Arena shop']),
       this.shop(),
       h('h3', { class: 'arena-h' }, ['How it works']),
@@ -236,8 +271,76 @@ export class ArenaOverlay {
         h('li', {}, ['When a fighter glows, tap them to unleash their ultimate. Timing wins fights.']),
         h('li', {}, [`Fights last up to ${ARENA.fightSeconds} seconds. From ${ARENA.overtimeFrom} seconds, Overtime makes every hit stronger.`]),
         h('li', {}, ['Wins raise your rating and pay Arena Tokens; harder opponents and win streaks pay more.']),
+        h('li', {}, [
+          'Each week pays tokens for the best league you reached. Seasons last a calendar month: the best league you reached pays tokens, Gold and up a title, Diamond and up the Champion\'s Laurel border, and your rating moves halfway back to 1000.',
+        ]),
       ]),
     );
+  }
+
+  /** A finished week's or season's payout, shown once. */
+  private payoutCard(): El[] {
+    const main = this.controller.main;
+    const p = main.state.arena.lastPayout;
+    if (!p) return [];
+    const league = LEAGUES.find((l) => l.id === p.league)?.name ?? p.league;
+    const extras: string[] = [`${p.tokens} Arena Tokens`];
+    if (p.title) extras.push(`the title “${getTitleDef(p.title)?.name ?? p.title}”`);
+    if (p.cosmetic) extras.push(getExclusiveCosmetic(p.cosmetic)?.name ?? p.cosmetic);
+    const ok = h('button', { type: 'button', class: 'mini-btn mini-btn--primary', 'data-testid': 'arena-payout-ok' }, ['Nice']);
+    ok.addEventListener('click', () => {
+      main.dismissArenaPayout();
+      this.showHall();
+    });
+    const head = p.kind === 'season' ? `The ${seasonLabel(p.id)} season is over` : 'Weekly Arena reward';
+    const body =
+      p.kind === 'season'
+        ? `You reached ${league} League. Rewards: ${extras.join(', ')}. Your rating starts the new season at ${p.rating ?? main.state.arena.rating}.`
+        : `Your best league last week was ${league}: ${extras.join(', ')}.`;
+    return [h('div', { class: 'arena-payout', 'data-testid': 'arena-payout' }, [h('strong', {}, [head]), h('p', {}, [body]), ok])];
+  }
+
+  /** The current season and week. */
+  private seasonCard(): El {
+    const main = this.controller.main;
+    const a = main.state.arena;
+    const now = Date.now();
+    const best = leagueOf(a.seasonBest);
+    const week = leagueOf(a.weekBest);
+    const weekTokens = ARENA.season.weeklyTokens[LEAGUES.indexOf(week)] ?? 0;
+    return h('div', { class: 'arena-season', 'data-testid': 'arena-season' }, [
+      h('strong', {}, [`${seasonLabel(a.season)} season · ${seasonDaysLeft(now)} days left`]),
+      h('span', {}, [`Season best ${a.seasonBest} (${best.name})`]),
+      h('span', {}, [a.weekFights > 0 ? `This week: ${week.name} · ${weekTokens} tokens when the week ends` : 'Fight this week to earn a weekly reward.']),
+    ]);
+  }
+
+  /** Whether real players' teams are in the offers, and the player's defence record. */
+  private onlineNote(): El[] {
+    const online = this.controller.arenaOnline;
+    if (!online || online.missing) return [];
+    if (!online.signedIn) {
+      return [h('p', { class: 'setting-hint', 'data-testid': 'arena-online-note' }, ['Sign in from Settings to post your team so other players can fight it. Real players\' teams appear here as Player opponents when any are near your rating.'])];
+    }
+    const me = this.board?.me;
+    const record = me && me.defenses > 0 ? ` It has held ${me.held} of ${me.defenses} attacks this season.` : '';
+    return [h('p', { class: 'setting-hint', 'data-testid': 'arena-online-note' }, [`Your team is posted for other players to fight.${record} Player opponents are real teams, played by the Arena AI.`])];
+  }
+
+  /** This season's top ten and the player's place. */
+  private boardSection(): El[] {
+    const b = this.board;
+    if (!b || !b.top.length) return [];
+    const rows = b.top.slice(0, 10).map((r) =>
+      h('li', { class: `arena-board__row${r.you ? ' arena-board__row--you' : ''}` }, [
+        h('span', { class: 'arena-board__rank' }, [`#${r.rank}`]),
+        h('span', { class: 'arena-board__name' }, [r.name]),
+        h('span', { class: 'arena-board__guardian' }, [getCharacter(r.guardian)?.name ?? '']),
+        h('span', { class: 'arena-board__rating' }, [String(r.rating)]),
+      ]),
+    );
+    const me = b.me && !b.top.slice(0, 10).some((r) => r.you) ? [h('p', { class: 'setting-hint' }, [`You: #${b.me.rank} of ${b.players} · rating ${b.me.rating}`])] : [];
+    return [h('h3', { class: 'arena-h' }, ['Season board']), h('ol', { class: 'arena-board', 'data-testid': 'arena-board' }, rows), ...me];
   }
 
   /** The league badge: painted when its art is listed (ui/arena/league-<id>.webp), drawn in CSS until then. */
@@ -303,6 +406,7 @@ export class ArenaOverlay {
     return h('div', { class: `arena-offer arena-offer--${o.difficulty}`, 'data-testid': `arena-offer-${o.difficulty}` }, [
       h('div', { class: 'arena-offer__head' }, [
         h('span', { class: 'arena-offer__tag' }, [DIFFICULTY_LABEL[o.difficulty]]),
+        ...(o.online ? [h('span', { class: 'arena-offer__player', 'data-testid': `arena-player-${o.difficulty}` }, ['Player'])] : []),
         h('strong', { class: 'arena-offer__name' }, [o.team.name]),
         h('span', { class: 'arena-offer__rating' }, [`Rating ${o.rating} · ${leagueOf(o.rating).name}`]),
       ]),

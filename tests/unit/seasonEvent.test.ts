@@ -139,7 +139,7 @@ describe('Frostfall Christmas', () => {
     sim.openSeasonPresent();
     const restored = decodeSave(encodeSave(sim.state), 1_000_000, 10);
     expect(restored.seasonEvent).toEqual(sim.state.seasonEvent);
-    expect(SAVE_VERSION).toBe(38);
+    expect(SAVE_VERSION).toBe(39);
     const data = { ...JSON.parse(encodeSave(createInitialState())).data };
     delete data.seasonEvent;
     const env = { game: 'tap-guardians', version: 27, savedAt: 1, checksum: checksumOf(data), data };

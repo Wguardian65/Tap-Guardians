@@ -163,6 +163,15 @@ export interface BalanceConfig {
     unlock: { stage: number; companions: number };
     evolutionUlt: readonly number[];
     transcendentEnergy: number;
+    /**
+     * Seasons are UTC months. At a season's end the best league reached pays tokens (by league, Bronze first), Gold
+     * and up add that league's title, and `borderFrom` (a league index) and up add the Champion's Laurel border; the
+     * rating then moves `softReset` of the way back to the start. Each week pays tokens by the week's best league.
+     * Only seasons and weeks with at least one fight pay.
+     */
+    season: { softReset: number; weeklyTokens: readonly number[]; seasonTokens: readonly number[]; titleFrom: number; borderFrom: number };
+    /** Online opponents: the Easy offer only takes a player whose average stars are at most this much above yours. */
+    onlineEasyStarSlack: number;
   };
   /**
    * Corruption (src/content/corruption.ts): every loop through the realms after the first is a Corruption tier.
@@ -539,6 +548,14 @@ export const BALANCE: BalanceConfig = {
     evolutionUlt: [1, 1, 1.25, 1.5],
     /** A Transcendent companion starts with this much energy. */
     transcendentEnergy: 40,
+    season: {
+      softReset: 0.5,
+      weeklyTokens: [10, 20, 35, 50, 70, 90],
+      seasonTokens: [40, 80, 150, 250, 400, 600],
+      titleFrom: 2,
+      borderFrom: 4,
+    },
+    onlineEasyStarSlack: 0,
   },
   corruption: {
     sealDamage: 1.1,

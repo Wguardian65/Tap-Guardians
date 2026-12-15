@@ -6,6 +6,7 @@ import { CloudSync, type SaveSummary } from './CloudSync';
 import { Analytics } from './Analytics';
 import { Community, type RaidView } from './Community';
 import { RiftBoards } from './RiftBoards';
+import { ArenaOnline } from './ArenaOnline';
 import { GiftCodes } from './GiftCodes';
 import { Leaderboard } from './Leaderboard';
 import { wireAnalytics } from './telemetry';
@@ -73,6 +74,7 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') void rift.flush();
   });
+  controller.arenaOnline = new ArenaOnline(client);
   controller.giftCodes = new GiftCodes(client);
   if (cloud.signedIn && !controller.blocked) void cloud.sync();
 
