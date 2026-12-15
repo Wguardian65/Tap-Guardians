@@ -24,9 +24,9 @@ HEIGHT = 250  # world units, like the other companions
 
 # id: (accent colour, caster?, muzzle as fractions of width/height from the feet-centre)
 NEW = {
-    'aurelion-sunforged': ('#ffcf4a', False, (0.30, 0.55)),
-    'veyra-stormcaller': ('#7fe0ff', False, (0.28, 0.50)),
-    'malachar-bonewarden': ('#8dffb0', True, (0.32, 0.78)),
+    'aurelion-sunforged': ('#ffcf4a', False, (0.30, 0.88)),
+    'veyra-stormcaller': ('#7fe0ff', False, (0.46, 0.72)),
+    'malachar-bonewarden': ('#8dffb0', True, (-0.33, 0.86)),
 }
 
 
