@@ -1,3 +1,4 @@
+import { companionStars, getArenaShopItem, guardianStars, makeBot, ratingChange, type ArenaTeam, type BotOpponent, type Difficulty } from '../content/arena';
 import { blightAt, corruptionTier, sealId, sealMultiplier } from '../content/corruption';
 import { bestiaryIdOf, bestiaryRank, bestiaryUnclaimed, getBestiaryEntry, realmBestiaryMultiplier } from '../content/bestiary';
 import { BALANCE, type BalanceConfig } from '../config/balance';
@@ -10,7 +11,7 @@ import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../conte
 import { getSpecialDef, RANDOM_SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
 import { getItemBase, RARITY_INDEX, SETS, SLOTS, type Slot } from '../content/equipment';
-import { CHARACTERS, getCharacter, ownsGuardian, VAULT_GUARDIANS, type CharacterDef, type GuardianProgress } from '../content/characters';
+import { CHARACTERS, DEFAULT_CHARACTER, getCharacter, ownsGuardian, VAULT_GUARDIANS, type CharacterDef, type GuardianProgress } from '../content/characters';
 import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
 import { getVaultPack, rollVaultRarity, type VaultSpinCount } from '../content/vaultCatalog';
@@ -177,6 +178,8 @@ export interface SimEvents {
   monsterSpawned: { monster: MonsterState };
   monsterDamaged: { monster: MonsterState; amount: Decimal; crit: boolean; ally: boolean };
   monsterKilled: { monster: MonsterState; gold: Decimal };
+  /** An Arena fight ended and its result was recorded. */
+  arenaResult: { won: boolean; ratingDelta: number; tokens: number; rating: number };
   /** The first win against a corrupted realm's Realm Guardian at a tier earned a Seal. */
   corruptionSeal: { id: string; tier: number; realmId: string; seals: number };
   /** A Bestiary page reached a new rank (1 = Discovered, 5 = Mythic). */
@@ -1391,6 +1394,149 @@ export class GameSimulation {
   }
 
   /** Pays the reward for an unlocked achievement. Returns the crystals paid, or null if it cannot be claimed. */
+  // ------------------------------------------------------------------ Arena
+
+  /** Why the Arena is closed, or null when it is open. */
+  arenaLockReason(): string | null {
+    const s = this.state;
+    const { stage, companions } = this.cfg.arena.unlock;
+    const recruited = Object.values(s.companions).filter((l) => l > 0).length;
+    if (s.highestStage < stage) return `Reach stage ${stage} to enter the Arena.`;
+    if (recruited < companions) return `Recruit ${companions} companions to enter the Arena.`;
+    return null;
+  }
+
+  private arenaDay(): void {
+    const a = this.state.arena;
+    const day = seasonDayKey(this.clock());
+    if (a.day !== day) {
+      a.day = day;
+      a.fights = 0;
+    }
+    if (a.boughtDay !== day) {
+      a.boughtDay = day;
+      a.bought = {};
+    }
+  }
+
+  arenaFightsLeft(): number {
+    this.arenaDay();
+    return Math.max(0, this.cfg.arena.fightsPerDay - this.state.arena.fights);
+  }
+
+  /** The three companions that fight: the chosen ones still recruited, topped up with the highest-level others. */
+  arenaCompanions(): string[] {
+    const s = this.state;
+    const recruited = COMPANIONS.filter((c) => (s.companions[c.id] ?? 0) > 0).map((c) => c.id);
+    const picked = s.arena.team.filter((id) => recruited.includes(id));
+    const rest = recruited.filter((id) => !picked.includes(id)).sort((a, b) => (s.companions[b] ?? 0) - (s.companions[a] ?? 0));
+    return [...picked, ...rest].slice(0, this.cfg.arena.teamSize);
+  }
+
+  setArenaTeam(ids: string[]): boolean {
+    const s = this.state;
+    const clean = [...new Set(ids)].filter((id) => (s.companions[id] ?? 0) > 0).slice(0, this.cfg.arena.teamSize);
+    if (clean.length !== this.cfg.arena.teamSize) return false;
+    s.arena.team = clean;
+    this.events.emit('checkpoint', { reason: 'arena' });
+    return true;
+  }
+
+  /** The player's side: their Guardian and three companions, with stars from their progress. */
+  arenaTeam(name = 'You'): ArenaTeam {
+    const s = this.state;
+    const guardian = s.cosmetics.character ?? DEFAULT_CHARACTER;
+    return {
+      name,
+      fighters: [
+        { kind: 'guardian', id: guardian, stars: guardianStars(s.guardianLevel, s.ascensions), evolution: 1 },
+        ...this.arenaCompanions().map((id) => {
+          const evolution = this.evolutionOf(id);
+          return { kind: 'companion' as const, id, stars: companionStars(s.companions[id] ?? 0, evolution), evolution };
+        }),
+      ],
+    };
+  }
+
+  /** Average stars of the player's side, which bots are built around. */
+  arenaStars(): number {
+    const f = this.arenaTeam().fighters;
+    return f.reduce((a, x) => a + x.stars, 0) / f.length;
+  }
+
+  /** Today's three opponents (easy, fair, hard). They change after every fight. */
+  arenaOffers(): BotOpponent[] {
+    const a = this.state.arena;
+    const stars = this.arenaStars();
+    return (['easy', 'fair', 'hard'] as const).map((d, i) => makeBot(a.offerSeed * 7919 + i * 104729, d, a.rating, stars));
+  }
+
+  /** Spends one of today's fights against an offer; returns the opponent, or null when none are left or locked. */
+  startArenaFight(difficulty: Difficulty): BotOpponent | null {
+    if (this.arenaLockReason() || this.arenaFightsLeft() <= 0) return null;
+    const a = this.state.arena;
+    if (a.pending) this.finishArenaFight(false);
+    const offer = this.arenaOffers().find((o) => o.difficulty === difficulty);
+    if (!offer) return null;
+    a.fights++;
+    a.pending = { difficulty, rating: offer.rating };
+    this.events.emit('checkpoint', { reason: 'arena' });
+    return offer;
+  }
+
+  /** Records the pending fight's result: rating, tokens, streak and new offers. */
+  finishArenaFight(won: boolean): { ratingDelta: number; tokens: number } | null {
+    const a = this.state.arena;
+    const p = a.pending;
+    if (!p) return null;
+    const t = this.cfg.arena.tokens;
+    const ratingDelta = ratingChange(a.rating, p.rating, won ? 1 : 0);
+    a.rating = Math.max(0, a.rating + ratingDelta);
+    a.best = Math.max(a.best, a.rating);
+    let tokens: number;
+    if (won) {
+      a.wins++;
+      a.streak++;
+      tokens = t.win + (p.difficulty === 'hard' ? t.hardBonus : p.difficulty === 'easy' ? -t.easyPenalty : 0) + Math.min(t.streakMax, a.streak - 1) * t.streakBonus;
+    } else {
+      a.losses++;
+      a.streak = 0;
+      tokens = t.loss;
+    }
+    a.tokens += tokens;
+    a.pending = null;
+    a.offerSeed = (a.offerSeed % 2147483000) + 1;
+    this.events.emit('arenaResult', { won, ratingDelta, tokens, rating: a.rating });
+    this.events.emit('checkpoint', { reason: 'arena' });
+    return { ratingDelta, tokens };
+  }
+
+  arenaBought(id: string): number {
+    this.arenaDay();
+    return this.state.arena.bought[id] ?? 0;
+  }
+
+  /** Buys an Arena shop item with tokens. */
+  buyArena(id: string): boolean {
+    const item = getArenaShopItem(id);
+    const a = this.state.arena;
+    if (!item || a.tokens < item.cost || this.arenaBought(id) >= item.daily) return false;
+    a.tokens -= item.cost;
+    a.bought[id] = (a.bought[id] ?? 0) + 1;
+    const r = item.reward;
+    if (r.kind === 'essence') {
+      this.state.evolutionEssence += r.amount;
+      this.events.emit('essenceGained', { amount: r.amount, total: this.state.evolutionEssence });
+    } else if (r.kind === 'crystals') this.state.realmCrystals = this.state.realmCrystals.add(r.amount);
+    else if (r.kind === 'key') {
+      const tier = r.tier ?? 0;
+      this.state.keys[tier] = (this.state.keys[tier] ?? 0) + r.amount;
+      this.events.emit('keyFound', { tier, total: this.state.keys[tier]! });
+    }
+    this.events.emit('checkpoint', { reason: 'arena' });
+    return true;
+  }
+
   // ------------------------------------------------------------------ Corruption
 
   /** Damage multiplier in the realms from Corruption Seals. */

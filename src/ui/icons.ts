@@ -14,6 +14,7 @@ export const ICONS = {
   journal: uiImg('menu-journal'),
   bestiary: uiImg('menu-bestiary'),
   corruption: uiImg('menu-corruption'),
+  arena: uiImg('menu-arena'),
   guilds: uiImg('menu-guilds'),
   tower: uiImg('tab-tower'),
   shop: uiImg('menu-shop'),

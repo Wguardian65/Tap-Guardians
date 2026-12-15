@@ -1,3 +1,5 @@
+import type { BotOpponent, Difficulty } from '../content/arena';
+import { ArenaBattle, type ArenaEvent } from '../simulation/arena/ArenaBattle';
 import { AudioEngine } from '../audio/AudioEngine';
 import { BALANCE } from '../config/balance';
 import { Emitter } from '../core/events';
@@ -34,6 +36,8 @@ export interface ControllerEvents {
   characterChanged: { id: string };
   /** The screen now shows the other game: the Rift or the main game. */
   modeChanged: { mode: GameMode };
+  /** Arena fight events from one step, a tap-cast or the opening (empty `events`). */
+  arenaEvents: { events: ArenaEvent[] };
   /** This copy of the game has stopped saving and must be reloaded (see `GameController.blocked`). */
   blocked: { reason: BlockReason };
 }
@@ -99,6 +103,8 @@ export class GameController {
   boot(): LoadResult {
     const result = this.saves.load();
     this.loadResult = result;
+    // A fight that was running when the page closed counts as a loss, so reloading can't dodge one.
+    if (result.source !== 'newer' && this.main.state.arena.pending) this.main.finishArenaFight(false);
     if (result.source === 'newer') this.block('newerSave');
     this.sim = new GameSimulation({ state: result.state, bossTells: true });
     this.main = this.sim;
@@ -170,6 +176,7 @@ export class GameController {
       steps++;
     }
     if (steps === cfg.maxStepsPerFrame) this.accumulator = 0;
+    this.stepArena(dt);
     this.autosaveTimer += dt;
     if (this.autosaveTimer >= BALANCE.save.autosaveSeconds) {
       this.autosaveTimer = 0;
@@ -179,6 +186,76 @@ export class GameController {
 
   tap(): TapResult | null {
     return this.sim.tap();
+  }
+
+  // ------------------------------------------------------------------ Arena
+
+  /** The Arena fight on screen, if any. Its result is recorded once, when it ends. */
+  arena: { battle: ArenaBattle; offer: BotOpponent; recorded: boolean } | null = null;
+  /** The last recorded Arena result, for the result card. */
+  lastArenaResult: { won: boolean; ratingDelta: number; tokens: number } | null = null;
+  private arenaAccumulator = 0;
+
+  /** Spends a fight and sets the battle up. The Arena screen then drives it with taps and casts. */
+  startArena(difficulty: Difficulty): ArenaBattle | null {
+    const offer = this.main.startArenaFight(difficulty);
+    if (!offer) return null;
+    const seed = (Date.now() ^ (offer.seed * 2654435761)) >>> 0;
+    const battle = new ArenaBattle(this.main.arenaTeam(), offer.team, { seed, bot: offer.skill });
+    this.arena = { battle, offer, recorded: false };
+    this.arenaAccumulator = 0;
+    this.saveNow();
+    return battle;
+  }
+
+  private stepArena(dt: number): void {
+    const a = this.arena;
+    if (!a || a.recorded) return;
+    const step = BALANCE.arena.stepSeconds;
+    this.arenaAccumulator = Math.min(this.arenaAccumulator + dt, step * 10);
+    const events: ArenaEvent[] = [];
+    while (this.arenaAccumulator >= step && !a.battle.over) {
+      events.push(...a.battle.step());
+      this.arenaAccumulator -= step;
+    }
+    this.afterArena(events);
+  }
+
+  private afterArena(events: ArenaEvent[]): void {
+    const a = this.arena;
+    if (!a) return;
+    if (events.length) this.events.emit('arenaEvents', { events });
+    if (a.battle.over && !a.recorded) {
+      a.recorded = true;
+      const won = a.battle.winner === 0;
+      const r = this.main.finishArenaFight(won);
+      this.lastArenaResult = r ? { won, ...r } : null;
+      this.saveNow();
+    }
+  }
+
+  arenaTap(): void {
+    this.arena?.battle.tap();
+  }
+
+  arenaCast(index: number): boolean {
+    const a = this.arena;
+    if (!a || a.recorded) return false;
+    const events = a.battle.cast(index);
+    if (!events.length) return false;
+    this.afterArena(events);
+    return true;
+  }
+
+  /** Leaves the Arena fight; one still running is forfeited. */
+  leaveArena(): void {
+    const a = this.arena;
+    if (a && !a.recorded) {
+      a.recorded = true;
+      const r = this.main.finishArenaFight(false);
+      this.lastArenaResult = r ? { won: false, ...r } : null;
+      this.saveNow();
+    }
   }
 
   /**

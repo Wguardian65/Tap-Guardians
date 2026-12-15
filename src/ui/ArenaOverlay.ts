@@ -1,0 +1,682 @@
+import {
+  ARENA,
+  ARENA_SHOP,
+  COMPANION_KITS,
+  LEAGUES,
+  ROLE_LABEL,
+  fighterName,
+  kitOf,
+  leagueOf,
+  type ArenaFighter,
+  type ArenaKit,
+  type BotOpponent,
+  type Difficulty,
+} from '../content/arena';
+import { getCharacter } from '../content/characters';
+import { COMPANIONS, companionPortraitUrl } from '../content/companions';
+import { evolvedForm } from '../content/evolutions';
+import { REALMS } from '../content/realms';
+import type { GameController } from '../game/GameController';
+import type { ArenaEvent, ArenaUnit } from '../simulation/arena/ArenaBattle';
+import { h, icon, setClass, setText, type El } from './dom';
+import { paintGuardian } from './GuardiansPanel';
+import { realmBackdropUrl } from './monsterPortrait';
+import { paintedUrl } from './paintedArt';
+
+type View = 'hall' | 'battle' | 'result';
+
+const DIFFICULTY_LABEL: Record<Difficulty, string> = { easy: 'Easy', fair: 'Fair', hard: 'Hard' };
+
+interface CardRefs {
+  root: El;
+  hp: HTMLElement;
+  hpText: El;
+  shield: HTMLElement;
+  energy: HTMLElement;
+  status: El;
+  unit: ArenaUnit;
+  lastHp: number;
+}
+
+/** Painted art for a fighter: the companion's card (or its evolved form), or the Guardian painted to a canvas. */
+function fighterArt(f: ArenaFighter, className: string): El {
+  if (f.kind === 'guardian') {
+    const canvas = h('canvas', { class: `${className} arena-art--guardian`, width: '180', height: '220', 'aria-hidden': 'true' }) as HTMLCanvasElement;
+    const def = getCharacter(f.id);
+    if (def) {
+      let tries = 0;
+      const paint = () => {
+        if (!canvas.isConnected && tries > 0) return;
+        if (!paintGuardian(canvas, def) && tries++ < 40) window.setTimeout(paint, 250);
+      };
+      paint();
+    }
+    return canvas;
+  }
+  const evolved = f.evolution >= 2 ? paintedUrl('companions/evolved', `${f.id}-${f.evolution}`) : null;
+  const img = h('img', { class: className, src: evolved ?? companionPortraitUrl(f.id), alt: '', draggable: 'false' }) as HTMLImageElement;
+  if (evolved) img.addEventListener('error', () => (img.src = companionPortraitUrl(f.id)), { once: true });
+  return img;
+}
+
+function displayName(f: ArenaFighter): string {
+  if (f.kind === 'companion' && f.evolution >= 2) return evolvedForm(f.id, f.evolution)?.name ?? fighterName(f);
+  return fighterName(f);
+}
+
+function stars(n: number): El {
+  return h('span', { class: 'arena-stars', 'aria-label': `${n} stars` }, [h('span', { class: 'arena-stars__n' }, [String(n)]), h('span', { class: 'arena-stars__glyph', 'aria-hidden': 'true' }, ['★'])]);
+}
+
+/**
+ * The Arena, a mode of its own over the game: the hall (league, team, three opponents, shop) and the 4-versus-4
+ * fight, where taps charge the ultimates and tapping a ready portrait fires one. The fight itself runs in
+ * `GameController` (ArenaBattle on the fixed step); this screen draws it and forwards taps and casts.
+ */
+export class ArenaOverlay {
+  readonly el: El;
+  private readonly controller: GameController;
+  private view: View = 'hall';
+  private readonly title: El;
+  private readonly tokens: El;
+  private readonly backBtn: HTMLButtonElement;
+  private readonly hall: El;
+  private readonly battleEl: El;
+  private readonly resultEl: El;
+  private readonly sheet: El;
+  private cards = new Map<number, CardRefs>();
+  private raf = 0;
+  private offEvents: (() => void) | null = null;
+  private lastSound = 0;
+  private timerEl: El | null = null;
+  private overtimeEl: El | null = null;
+  private fxLayer: El | null = null;
+  private banner: El | null = null;
+
+  constructor(controller: GameController) {
+    this.controller = controller;
+    this.title = h('h2', { class: 'screen-title', id: 'arena-title' }, ['Arena']);
+    this.tokens = h('span', { class: 'arena-tokens', 'data-testid': 'arena-tokens' });
+    this.backBtn = h('button', { class: 'screen-back', type: 'button', 'data-testid': 'arena-back', 'aria-label': 'Back' }, [icon('close', 'icon icon--sm'), h('span', {}, ['Back'])]) as HTMLButtonElement;
+    this.backBtn.addEventListener('click', () => this.back());
+    this.hall = h('div', { class: 'screen-body arena-hall', 'data-testid': 'arena-hall' });
+    this.battleEl = h('div', { class: 'arena-battle', hidden: '', 'data-testid': 'arena-battle' });
+    this.resultEl = h('div', { class: 'arena-result', hidden: '', 'data-testid': 'arena-result' });
+    this.sheet = h('div', { class: 'arena-sheet', hidden: '', 'data-testid': 'arena-sheet' });
+    this.sheet.addEventListener('click', (e) => {
+      if (e.target === this.sheet) this.closeSheet();
+    });
+    this.el = h('section', { class: 'screen arena-screen', hidden: '', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'arena-title', 'data-testid': 'arena-screen' }, [
+      h('header', { class: 'screen-head' }, [this.backBtn, this.title, this.tokens]),
+      this.hall,
+      this.battleEl,
+      this.resultEl,
+      this.sheet,
+    ]);
+    this.el.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      controller.audio.unlock();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || this.el.hidden) return;
+      e.preventDefault();
+      if (!this.sheet.hidden) this.closeSheet();
+      else this.back();
+    });
+  }
+
+  get isOpen(): boolean {
+    return !this.el.hidden;
+  }
+
+  open(): void {
+    this.el.hidden = false;
+    if (this.controller.arena && !this.controller.arena.recorded) this.showBattle();
+    else this.showHall();
+  }
+
+  close(): void {
+    this.leaveBattle();
+    this.closeSheet();
+    this.el.hidden = true;
+  }
+
+  private back(): void {
+    if (this.view === 'battle' && this.controller.arena && !this.controller.arena.recorded) {
+      this.confirmForfeit();
+      return;
+    }
+    if (this.view === 'hall') this.close();
+    else this.showHall();
+  }
+
+  private updateTokens(): void {
+    const a = this.controller.main.state.arena;
+    this.tokens.replaceChildren(icon('flag', 'icon icon--sm'), h('span', {}, [`${a.tokens.toLocaleString('en-US')} tokens`]));
+  }
+
+  // ---------------------------------------------------------------- hall
+
+  showHall(): void {
+    this.leaveBattle();
+    this.view = 'hall';
+    this.hall.hidden = false;
+    this.battleEl.hidden = true;
+    this.resultEl.hidden = true;
+    setText(this.title, 'Arena');
+    this.updateTokens();
+    const main = this.controller.main;
+    const lock = main.arenaLockReason();
+    if (lock) {
+      this.hall.replaceChildren(
+        h('div', { class: 'arena-locked', 'data-testid': 'arena-locked' }, [
+          h('h3', {}, ['The Arena is closed']),
+          h('p', {}, [lock]),
+          h('p', { class: 'setting-hint' }, [
+            'In the Arena, your Guardian and three companions fight other teams 4 against 4, with abilities made only for the Arena. Taps charge your ultimates; tap a glowing fighter to unleash one.',
+          ]),
+        ]),
+      );
+      return;
+    }
+    const a = main.state.arena;
+    const league = leagueOf(a.rating);
+    const next = LEAGUES.find((l) => l.from > a.rating);
+    const left = main.arenaFightsLeft();
+    const team = main.arenaTeam();
+    const teamRow = h('div', { class: 'arena-team', 'data-testid': 'arena-team' }, team.fighters.map((f, i) => this.teamCard(f, i)));
+    const offers = h(
+      'div',
+      { class: 'arena-offers' },
+      main.arenaOffers().map((o) => this.offerCard(o, left)),
+    );
+    this.hall.replaceChildren(
+      h('div', { class: `arena-league arena-league--${league.id}`, 'data-testid': 'arena-league' }, [
+        h('div', { class: 'arena-league__badge', 'aria-hidden': 'true' }, [h('span', {}, [league.name.charAt(0)])]),
+        h('div', { class: 'arena-league__text' }, [
+          h('strong', {}, [`${league.name} League`]),
+          h('span', { 'data-testid': 'arena-rating' }, [`Rating ${a.rating}${next ? ` · ${next.from - a.rating} to ${next.name}` : ''}`]),
+          h('span', { class: 'arena-league__record' }, [`${a.wins} wins · ${a.losses} losses${a.streak > 1 ? ` · ${a.streak} win streak` : ''} · best ${a.best}`]),
+        ]),
+        h('div', { class: 'arena-league__fights', 'data-testid': 'arena-fights' }, [h('strong', {}, [String(left)]), h('span', {}, [`of ${ARENA.fightsPerDay} fights today`])]),
+      ]),
+      h('h3', { class: 'arena-h' }, ['Your team']),
+      h('p', { class: 'setting-hint' }, ['Tap a companion to swap them. Stars come from levels and evolutions; each adds a little health and attack.']),
+      teamRow,
+      h('h3', { class: 'arena-h' }, ['Opponents']),
+      left > 0 ? offers : h('p', { class: 'arena-empty' }, ['No fights left today. New fights arrive tomorrow.']),
+      h('h3', { class: 'arena-h' }, ['Arena shop']),
+      this.shop(),
+      h('h3', { class: 'arena-h' }, ['How it works']),
+      h('ul', { class: 'arena-rules' }, [
+        h('li', {}, ['Fighters attack on their own. Every tap on the battlefield charges your whole team\'s ultimates.']),
+        h('li', {}, ['When a fighter glows, tap them to unleash their ultimate. Timing wins fights.']),
+        h('li', {}, [`Fights last up to ${ARENA.fightSeconds} seconds. From ${ARENA.overtimeFrom} seconds, Overtime makes every hit stronger.`]),
+        h('li', {}, ['Wins raise your rating and pay Arena Tokens; harder opponents and win streaks pay more.']),
+      ]),
+    );
+  }
+
+  private teamCard(f: ArenaFighter, slot: number): El {
+    const kit = kitOf(f);
+    const card = h('button', { type: 'button', class: `arena-card arena-card--${kit.role}`, 'data-testid': `arena-team-${slot}` }, [
+      fighterArt(f, 'arena-card__art'),
+      h('span', { class: 'arena-card__role' }, [ROLE_LABEL[kit.role]]),
+      stars(f.stars),
+      h('span', { class: 'arena-card__name' }, [displayName(f)]),
+    ]);
+    card.addEventListener('click', () => {
+      this.controller.audio.play('ui');
+      if (f.kind === 'guardian') this.openKit(f, null);
+      else this.openPicker(slot - 1);
+    });
+    return card;
+  }
+
+  private offerCard(o: BotOpponent, left: number): El {
+    const t = ARENA.tokens;
+    const reward = t.win + (o.difficulty === 'hard' ? t.hardBonus : o.difficulty === 'easy' ? -t.easyPenalty : 0);
+    const fight = h('button', { type: 'button', class: 'buy-btn buy-btn--ready arena-offer__fight', 'data-testid': `arena-fight-${o.difficulty}` }, ['Fight']) as HTMLButtonElement;
+    fight.disabled = left <= 0;
+    fight.addEventListener('click', () => this.startFight(o.difficulty));
+    return h('div', { class: `arena-offer arena-offer--${o.difficulty}`, 'data-testid': `arena-offer-${o.difficulty}` }, [
+      h('div', { class: 'arena-offer__head' }, [
+        h('span', { class: 'arena-offer__tag' }, [DIFFICULTY_LABEL[o.difficulty]]),
+        h('strong', { class: 'arena-offer__name' }, [o.team.name]),
+        h('span', { class: 'arena-offer__rating' }, [`Rating ${o.rating} · ${leagueOf(o.rating).name}`]),
+      ]),
+      h(
+        'div',
+        { class: 'arena-offer__team' },
+        o.team.fighters.map((f) => h('span', { class: 'arena-mini' }, [fighterArt(f, 'arena-mini__art'), stars(f.stars)])),
+      ),
+      h('div', { class: 'arena-offer__foot' }, [h('span', { class: 'arena-offer__reward' }, [`Win: +${reward} tokens`]), fight]),
+    ]);
+  }
+
+  private shop(): El {
+    const main = this.controller.main;
+    return h(
+      'div',
+      { class: 'arena-shop', 'data-testid': 'arena-shop' },
+      ARENA_SHOP.map((item) => {
+        const left = item.daily - main.arenaBought(item.id);
+        const buy = h('button', { type: 'button', class: 'buy-btn buy-btn--ready arena-shop__buy', 'data-testid': `arena-buy-${item.id}` }, [`${item.cost} tokens`]) as HTMLButtonElement;
+        buy.disabled = left <= 0 || main.state.arena.tokens < item.cost;
+        buy.addEventListener('click', () => {
+          const ok = this.controller.main.buyArena(item.id);
+          this.controller.audio.play(ok ? 'upgrade' : 'denied');
+          if (ok) this.showHall();
+        });
+        return h('div', { class: 'arena-shop__item' }, [
+          h('div', { class: 'arena-shop__text' }, [h('strong', {}, [item.name]), h('span', {}, [item.text]), h('span', { class: 'arena-shop__left' }, [left > 0 ? `${left} left today` : 'Sold out today'])]),
+          buy,
+        ]);
+      }),
+    );
+  }
+
+  // ---------------------------------------------------------------- sheets
+
+  private closeSheet(): void {
+    this.sheet.hidden = true;
+    this.sheet.replaceChildren();
+  }
+
+  private kitBlock(kit: ArenaKit): El {
+    return h('div', { class: 'arena-kit' }, [
+      h('p', { class: 'arena-kit__stats' }, [`${ROLE_LABEL[kit.role]} · ${Math.round(kit.hp)} health · ${Math.round(kit.atk)} attack · attacks every ${kit.speed.toFixed(1)}s`]),
+      h('p', {}, [h('strong', {}, [`${kit.passive.name}. `]), kit.passive.text]),
+      h('p', {}, [h('strong', { class: 'arena-kit__ult' }, [`Ultimate: ${kit.ult.name}. `]), kit.ult.text]),
+    ]);
+  }
+
+  private openKit(f: ArenaFighter, action: El | null): void {
+    const kit = kitOf(f);
+    const close = h('button', { type: 'button', class: 'text-btn', 'data-testid': 'arena-sheet-close' }, ['Close']);
+    close.addEventListener('click', () => this.closeSheet());
+    this.sheet.replaceChildren(
+      h('div', { class: 'arena-sheet__card' }, [
+        h('div', { class: 'arena-sheet__head' }, [fighterArt(f, 'arena-sheet__art'), h('div', {}, [h('h3', {}, [displayName(f)]), stars(f.stars)])]),
+        this.kitBlock(kit),
+        f.kind === 'companion' ? h('p', { class: 'setting-hint' }, ['Awakened forms hit 25% harder with their ultimate; Transcendent forms 50%, and start with energy.']) : h('p', { class: 'setting-hint' }, ["Your Guardian's Arena kit follows their weapon."]),
+        h('div', { class: 'dialog-actions' }, [...(action ? [action] : []), close]),
+      ]),
+    );
+    this.sheet.hidden = false;
+  }
+
+  /** Picks the companion for one of the three slots from those recruited. */
+  private openPicker(slot: number): void {
+    const main = this.controller.main;
+    const s = main.state;
+    const current = main.arenaCompanions();
+    const list = h('div', { class: 'arena-pick-list' });
+    for (const def of COMPANIONS) {
+      const level = s.companions[def.id] ?? 0;
+      if (level <= 0) continue;
+      const evolution = main.evolutionOf(def.id);
+      const team = main.arenaTeam().fighters.find((f) => f.id === def.id);
+      const f: ArenaFighter = team ?? { kind: 'companion', id: def.id, stars: 0, evolution };
+      const kit = COMPANION_KITS[def.id]!;
+      const inTeam = current.includes(def.id);
+      const row = h('button', { type: 'button', class: `arena-pick${inTeam ? ' arena-pick--in' : ''}`, 'data-testid': `arena-pick-${def.id}` }, [
+        fighterArt(f, 'arena-pick__art'),
+        h('span', { class: 'arena-pick__text' }, [
+          h('strong', {}, [displayName(f)]),
+          h('span', {}, [`${ROLE_LABEL[kit.role]} · ${kit.ult.name}`]),
+          h('span', { class: 'arena-pick__ult' }, [kit.ult.text]),
+        ]),
+        h('span', { class: 'arena-pick__state' }, [inTeam ? (current[slot] === def.id ? 'Here' : 'In team') : 'Pick']),
+      ]);
+      row.addEventListener('click', () => {
+        const next = [...current];
+        const at = next.indexOf(def.id);
+        if (at >= 0) [next[at], next[slot]] = [next[slot]!, next[at]!];
+        else next[slot] = def.id;
+        if (main.setArenaTeam(next)) {
+          this.controller.audio.play('ui');
+          this.closeSheet();
+          this.showHall();
+        }
+      });
+      list.append(row);
+    }
+    const close = h('button', { type: 'button', class: 'text-btn' }, ['Close']);
+    close.addEventListener('click', () => this.closeSheet());
+    const slotFighter = main.arenaTeam().fighters[slot + 1];
+    const details = h('button', { type: 'button', class: 'text-btn' }, ['Details']);
+    details.addEventListener('click', () => slotFighter && this.openKit(slotFighter, null));
+    this.sheet.replaceChildren(
+      h('div', { class: 'arena-sheet__card arena-sheet__card--tall' }, [
+        h('h3', {}, [`Choose companion ${slot + 1}`]),
+        h('p', { class: 'setting-hint' }, ['Picking one already in your team swaps their places.']),
+        list,
+        h('div', { class: 'dialog-actions' }, [details, close]),
+      ]),
+    );
+    this.sheet.hidden = false;
+  }
+
+  private confirmForfeit(): void {
+    const yes = h('button', { type: 'button', class: 'buy-btn', 'data-testid': 'arena-forfeit' }, ['Forfeit']);
+    yes.addEventListener('click', () => {
+      this.closeSheet();
+      this.controller.leaveArena();
+      this.showResult();
+    });
+    const no = h('button', { type: 'button', class: 'buy-btn buy-btn--ready' }, ['Keep fighting']);
+    no.addEventListener('click', () => this.closeSheet());
+    this.sheet.replaceChildren(
+      h('div', { class: 'arena-sheet__card' }, [h('h3', {}, ['Leave the fight?']), h('p', {}, ['Leaving now counts as a loss.']), h('div', { class: 'dialog-actions' }, [yes, no])]),
+    );
+    this.sheet.hidden = false;
+  }
+
+  // ---------------------------------------------------------------- battle
+
+  private startFight(difficulty: Difficulty): void {
+    const battle = this.controller.startArena(difficulty);
+    if (!battle) {
+      this.controller.audio.play('denied');
+      this.showHall();
+      return;
+    }
+    this.controller.audio.play('bossAppear');
+    this.showBattle();
+  }
+
+  private showBattle(): void {
+    const arena = this.controller.arena;
+    if (!arena) return;
+    const battle = arena.battle;
+    this.view = 'battle';
+    this.hall.hidden = true;
+    this.resultEl.hidden = true;
+    this.battleEl.hidden = false;
+    setText(this.title, `vs ${arena.offer.team.name}`);
+    this.cards.clear();
+    const realm = REALMS[arena.offer.seed % REALMS.length]!;
+    this.battleEl.style.backgroundImage = `linear-gradient(180deg, rgba(10, 6, 18, 0.55), rgba(10, 6, 18, 0.35) 40%, rgba(10, 6, 18, 0.75)), url("${realmBackdropUrl(realm.id)}")`;
+    this.timerEl = h('span', { class: 'arena-timer', 'data-testid': 'arena-timer' });
+    this.overtimeEl = h('span', { class: 'arena-overtime', hidden: '' }, ['Overtime']);
+    this.banner = h('div', { class: 'arena-banner', 'aria-live': 'polite' });
+    this.fxLayer = h('div', { class: 'arena-fx', 'aria-hidden': 'true' });
+    const row = (side: 0 | 1) => {
+      const grid = h('div', { class: `arena-row arena-row--${side === 0 ? 'ally' : 'enemy'}` }, battle.side(side).map((u) => this.unitCard(u)));
+      const name = h('span', { class: 'arena-side__name' }, [side === 0 ? 'Your team' : arena.offer.team.name]);
+      return h('div', { class: `arena-side arena-side--${side === 0 ? 'ally' : 'enemy'}` }, side === 0 ? [grid, name] : [name, grid]);
+    };
+    const field = h('div', { class: 'arena-field', 'data-testid': 'arena-field' }, [
+      row(1),
+      h('div', { class: 'arena-mid' }, [this.timerEl, this.overtimeEl, h('span', { class: 'arena-tap-hint' }, ['Tap to charge · tap a glowing ally to cast'])]),
+      row(0),
+      this.fxLayer,
+      this.banner,
+    ]);
+    field.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('.arena-unit--ally')) return;
+      this.controller.arenaTap();
+      this.spark(e.clientX, e.clientY);
+    });
+    this.battleEl.replaceChildren(field);
+    this.offEvents?.();
+    this.offEvents = this.controller.events.on('arenaEvents', ({ events }) => this.play(events)) ?? null;
+    cancelAnimationFrame(this.raf);
+    const frame = () => {
+      this.render();
+      if (this.view === 'battle') this.raf = requestAnimationFrame(frame);
+    };
+    this.raf = requestAnimationFrame(frame);
+  }
+
+  private unitCard(u: ArenaUnit): El {
+    const ally = u.side === 0;
+    const hp = h('span', { class: 'arena-unit__hpfill' });
+    const shield = h('span', { class: 'arena-unit__shield' });
+    const hpText = h('span', { class: 'arena-unit__hptext' });
+    const energy = h('span', { class: 'arena-unit__energyfill' });
+    const status = h('span', { class: 'arena-unit__status' });
+    const root = h('div', { class: `arena-unit arena-unit--${ally ? 'ally' : 'enemy'} arena-unit--${u.kit.role}`, 'data-testid': `arena-unit-${u.index}`, ...(ally ? { role: 'button', tabindex: '0', 'aria-label': `${u.name}: ${u.kit.ult.name}` } : {}) }, [
+      h('span', { class: 'arena-unit__frame' }, [fighterArt(u.fighter, 'arena-unit__art'), status]),
+      h('span', { class: 'arena-unit__bars' }, [h('span', { class: 'arena-unit__hp' }, [hp, shield, hpText]), h('span', { class: 'arena-unit__energy' }, [energy])]),
+      h('span', { class: 'arena-unit__name' }, [displayName(u.fighter)]),
+    ]);
+    if (ally) {
+      const cast = (e: Event) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (this.controller.arenaCast(u.index)) {
+          this.controller.audio.play('ability');
+        } else {
+          // Not ready: still a tap that charges.
+          this.controller.arenaTap();
+        }
+      };
+      root.addEventListener('pointerdown', cast);
+      root.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') cast(e);
+      });
+    }
+    const refs: CardRefs = { root, hp, hpText, shield, energy, status, unit: u, lastHp: u.hp };
+    this.cards.set(u.index, refs);
+    return root;
+  }
+
+  /** Bars, timers and states, every animation frame. */
+  private render(): void {
+    const arena = this.controller.arena;
+    if (!arena) return;
+    const b = arena.battle;
+    const left = Math.max(0, ARENA.fightSeconds - b.time);
+    if (this.timerEl) setText(this.timerEl, `${Math.ceil(left)}s`);
+    if (this.overtimeEl) this.overtimeEl.hidden = b.overtime <= 1;
+    for (const c of this.cards.values()) {
+      const u = c.unit;
+      c.hp.style.width = `${(Math.max(0, u.hp) / u.maxHp) * 100}%`;
+      c.shield.style.width = `${Math.min(1, u.shield / u.maxHp) * 100}%`;
+      setText(c.hpText, u.alive ? String(Math.ceil(u.hp)) : '');
+      c.energy.style.width = `${(u.energy / ARENA.energyMax) * 100}%`;
+      setClass(c.root, 'is-ready', u.side === 0 && b.canCast(u.index));
+      setClass(c.root, 'is-enemy-ready', u.side === 1 && u.alive && u.energy >= ARENA.energyMax);
+      setClass(c.root, 'is-dead', !u.alive);
+      setClass(c.root, 'is-stunned', u.stun > 0);
+      setClass(c.root, 'is-taunting', u.taunt > 0);
+      setClass(c.root, 'is-burning', u.burns.length > 0);
+      setClass(c.root, 'is-silenced', u.silence > 0);
+    }
+    if (arena.recorded && b.over && this.view === 'battle') {
+      // Let the last blow land before the result card.
+      this.view = 'result';
+      window.setTimeout(() => this.showResult(), 900);
+    }
+  }
+
+  private center(index: number): { x: number; y: number } | null {
+    const c = this.cards.get(index);
+    const field = this.fxLayer?.parentElement;
+    if (!c || !field) return null;
+    const r = c.root.getBoundingClientRect();
+    const f = field.getBoundingClientRect();
+    return { x: r.left - f.left + r.width / 2, y: r.top - f.top + r.height * 0.42 };
+  }
+
+  private sound(name: 'hit' | 'crit' | 'death' | 'ability'): void {
+    const now = performance.now();
+    if (name === 'hit' && now - this.lastSound < 90) return;
+    this.lastSound = now;
+    this.controller.audio.play(name);
+  }
+
+  /** Animates one batch of fight events. */
+  private play(events: ArenaEvent[]): void {
+    if (this.view !== 'battle') return;
+    const reduced = this.controller.settings.reducedEffects;
+    for (const e of events) {
+      switch (e.type) {
+        case 'attack': {
+          const from = this.cards.get(e.from);
+          if (!from) break;
+          if (from.unit.attackKind === 'melee') this.lunge(from.root, e.from, e.to);
+          else if (!reduced) this.projectile(e.from, e.to, from.unit.attackKind);
+          break;
+        }
+        case 'hit':
+          if (e.amount > 0) this.float(e.to, e.amount.toLocaleString('en-US'), e.crit ? 'crit' : e.source === 'burn' ? 'burn' : 'dmg');
+          else if (e.source !== 'burn') this.float(e.to, 'Absorbed', 'shield');
+          this.flinch(e.to);
+          if (e.source !== 'burn') this.sound(e.crit ? 'crit' : 'hit');
+          break;
+        case 'heal':
+          this.float(e.to, `+${e.amount.toLocaleString('en-US')}`, 'heal');
+          break;
+        case 'shield':
+          this.float(e.to, 'Shield', 'shield');
+          break;
+        case 'stun':
+          this.float(e.to, 'Stunned', 'status');
+          break;
+        case 'taunt':
+          this.float(e.from, 'Taunt!', 'status');
+          break;
+        case 'drain':
+          this.float(e.to, `−${e.amount} energy`, 'status');
+          break;
+        case 'survive':
+          this.float(e.who, 'Unbroken!', 'heal');
+          break;
+        case 'death':
+          this.sound('death');
+          break;
+        case 'ult': {
+          const u = this.cards.get(e.from)?.unit;
+          if (!u) break;
+          this.sound('ability');
+          this.showBanner(`${u.name.split(/[ ,]/)[0]}: ${e.name}`, u.side);
+          const card = this.cards.get(e.from)!.root;
+          card.classList.remove('is-casting');
+          void card.offsetWidth;
+          card.classList.add('is-casting');
+          break;
+        }
+        case 'end':
+          this.controller.audio.play(e.winner === 0 ? 'stageClear' : 'bossFail');
+          this.showBanner(e.winner === 0 ? 'Victory!' : 'Defeat', e.winner === 0 ? 0 : 1);
+          break;
+      }
+    }
+  }
+
+  private lunge(card: El, from: number, to: number): void {
+    const a = this.center(from);
+    const b = this.center(to);
+    if (!a || !b) return;
+    const dx = (b.x - a.x) * 0.18;
+    const dy = (b.y - a.y) * 0.18;
+    card.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px, ${dy}px) scale(1.06)` }, { transform: 'translate(0,0)' }], { duration: 260, easing: 'ease-out' });
+  }
+
+  private projectile(from: number, to: number, kind: 'ranged' | 'magic' | 'melee'): void {
+    const a = this.center(from);
+    const b = this.center(to);
+    if (!a || !b || !this.fxLayer) return;
+    const dot = h('span', { class: `arena-shot arena-shot--${kind}` });
+    dot.style.left = `${a.x}px`;
+    dot.style.top = `${a.y}px`;
+    this.fxLayer.append(dot);
+    const anim = dot.animate([{ transform: 'translate(-50%, -50%)' }, { transform: `translate(calc(-50% + ${b.x - a.x}px), calc(-50% + ${b.y - a.y}px))` }], { duration: 220, easing: 'ease-in' });
+    anim.onfinish = () => dot.remove();
+  }
+
+  private flinch(index: number): void {
+    const c = this.cards.get(index);
+    if (!c) return;
+    c.root.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 180 });
+  }
+
+  private float(index: number, text: string, kind: 'dmg' | 'crit' | 'heal' | 'shield' | 'status' | 'burn'): void {
+    const p = this.center(index);
+    if (!p || !this.fxLayer) return;
+    // Keep the layer light during big ultimates.
+    if (this.fxLayer.childElementCount > 40) this.fxLayer.firstElementChild?.remove();
+    const el = h('span', { class: `arena-float arena-float--${kind}` }, [text]);
+    el.style.left = `${p.x + (Math.random() - 0.5) * 30}px`;
+    el.style.top = `${p.y - 10}px`;
+    this.fxLayer.append(el);
+    const anim = el.animate(
+      [
+        { transform: 'translate(-50%, 0) scale(0.7)', opacity: 0 },
+        { transform: 'translate(-50%, -14px) scale(1)', opacity: 1, offset: 0.2 },
+        { transform: 'translate(-50%, -46px) scale(1)', opacity: 0 },
+      ],
+      { duration: kind === 'crit' ? 900 : 750, easing: 'ease-out' },
+    );
+    anim.onfinish = () => el.remove();
+  }
+
+  private spark(x: number, y: number): void {
+    const field = this.fxLayer?.parentElement;
+    if (!field || !this.fxLayer || this.controller.settings.reducedEffects) return;
+    const f = field.getBoundingClientRect();
+    const s = h('span', { class: 'arena-spark' });
+    s.style.left = `${x - f.left}px`;
+    s.style.top = `${y - f.top}px`;
+    this.fxLayer.append(s);
+    const anim = s.animate([{ transform: 'translate(-50%, -50%) scale(0.3)', opacity: 1 }, { transform: 'translate(-50%, -50%) scale(1.6)', opacity: 0 }], { duration: 320 });
+    anim.onfinish = () => s.remove();
+  }
+
+  private showBanner(text: string, side: 0 | 1): void {
+    const b = this.banner;
+    if (!b) return;
+    b.className = `arena-banner arena-banner--${side === 0 ? 'ally' : 'enemy'}`;
+    setText(b, text);
+    b.getAnimations().forEach((a) => a.cancel());
+    b.animate(
+      [
+        { opacity: 0, transform: 'translate(-50%, -50%) scale(0.8)' },
+        { opacity: 1, transform: 'translate(-50%, -50%) scale(1.05)', offset: 0.15 },
+        { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: 0.75 },
+        { opacity: 0, transform: 'translate(-50%, -50%) scale(1)' },
+      ],
+      { duration: 1100, easing: 'ease-out' },
+    );
+  }
+
+  private leaveBattle(): void {
+    cancelAnimationFrame(this.raf);
+    this.offEvents?.();
+    this.offEvents = null;
+    const a = this.controller.arena;
+    if (a?.recorded) this.controller.arena = null;
+  }
+
+  // ---------------------------------------------------------------- result
+
+  private showResult(): void {
+    const arena = this.controller.arena;
+    this.leaveBattle();
+    this.view = 'result';
+    this.battleEl.hidden = true;
+    this.hall.hidden = true;
+    this.resultEl.hidden = false;
+    this.updateTokens();
+    const s = this.controller.main.state.arena;
+    const last = this.controller.lastArenaResult;
+    const won = last?.won ?? arena?.battle.winner === 0;
+    setText(this.title, won ? 'Victory' : 'Defeat');
+    const again = h('button', { type: 'button', class: 'buy-btn buy-btn--ready', 'data-testid': 'arena-continue' }, ['Back to the Arena']);
+    again.addEventListener('click', () => this.showHall());
+    this.resultEl.replaceChildren(
+      h('div', { class: `arena-result__card arena-result__card--${won ? 'win' : 'loss'}` }, [
+        h('h3', {}, [won ? 'Victory!' : 'Defeat']),
+        h('p', { class: 'arena-result__delta', 'data-testid': 'arena-result-rating' }, [
+          last ? `Rating ${last.ratingDelta >= 0 ? '+' : ''}${last.ratingDelta} → ${s.rating}` : `Rating ${s.rating}`,
+        ]),
+        h('p', { class: 'arena-result__tokens', 'data-testid': 'arena-result-tokens' }, [last ? `+${last.tokens} Arena Tokens` : '']),
+        h('p', { class: 'setting-hint' }, [`${leagueOf(s.rating).name} League · ${s.wins} wins, ${s.losses} losses${s.streak > 1 ? ` · ${s.streak} win streak` : ''}`]),
+        again,
+      ]),
+    );
+  }
+}

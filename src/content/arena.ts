@@ -1,0 +1,366 @@
+import { BALANCE } from '../config/balance';
+import { COMPANIONS, getCompanionDef } from './companions';
+import { CHARACTERS, DEFAULT_CHARACTER, getCharacter, type AttackStyle } from './characters';
+
+/**
+ * The Arena: a 4-versus-4 mode of its own. Each side is a Guardian and three companions with Arena-only kits
+ * (role, stats, passive, ultimate). Stats are level-synced: progress in the main game adds stars, and stars add
+ * only a little, so team building and ultimate timing decide fights. The fight engine is
+ * src/simulation/arena/ArenaBattle.ts; opponents are bots for now (`makeBotTeam`), built so saved player
+ * teams can replace them later.
+ */
+
+export type ArenaRole = 'tank' | 'bruiser' | 'striker' | 'assassin' | 'mage' | 'support';
+
+/** Who a unit's basic attacks go for. */
+export type ArenaTargeting = 'front' | 'lowest' | 'random' | 'carry';
+
+export interface ArenaKit {
+  id: string;
+  role: ArenaRole;
+  targeting: ArenaTargeting;
+  /** Base stats at one star (before the Guardian bonus). */
+  hp: number;
+  atk: number;
+  /** Share of incoming damage blocked (0–0.6). */
+  def: number;
+  /** Seconds between basic attacks. */
+  speed: number;
+  crit: number;
+  critDamage: number;
+  passive: { name: string; text: string };
+  ult: { name: string; text: string };
+}
+
+export const ROLE_LABEL: Record<ArenaRole, string> = {
+  tank: 'Tank',
+  bruiser: 'Bruiser',
+  striker: 'Striker',
+  assassin: 'Assassin',
+  mage: 'Mage',
+  support: 'Support',
+};
+
+/** Front-line roles: melee attackers must hit these first while any stand. */
+export const FRONT_ROLES: ReadonlySet<ArenaRole> = new Set(['tank', 'bruiser', 'striker']);
+
+const BASE: Record<ArenaRole, Pick<ArenaKit, 'hp' | 'atk' | 'def' | 'speed' | 'crit' | 'critDamage'>> = {
+  tank: { hp: 2100, atk: 55, def: 0.3, speed: 1.5, crit: 0.05, critDamage: 1.6 },
+  bruiser: { hp: 1875, atk: 88, def: 0.18, speed: 1.25, crit: 0.08, critDamage: 1.7 },
+  striker: { hp: 1500, atk: 100, def: 0.12, speed: 1.0, crit: 0.12, critDamage: 1.75 },
+  assassin: { hp: 1125, atk: 112, def: 0.06, speed: 1.1, crit: 0.2, critDamage: 1.8 },
+  mage: { hp: 1190, atk: 100, def: 0.06, speed: 1.45, crit: 0.08, critDamage: 1.7 },
+  support: { hp: 1375, atk: 55, def: 0.1, speed: 1.35, crit: 0.05, critDamage: 1.6 },
+};
+
+function kit(id: string, role: ArenaRole, targeting: ArenaTargeting, passive: ArenaKit['passive'], ult: ArenaKit['ult'], tweak: Partial<ArenaKit> = {}): ArenaKit {
+  return { id, role, targeting, ...BASE[role], passive, ult, ...tweak };
+}
+
+/** Companion kits, keyed by companion id. */
+export const COMPANION_KITS: Record<string, ArenaKit> = {
+  'kael-bladeborn': kit(
+    'kael-bladeborn',
+    'striker',
+    'front',
+    { name: 'First Light', text: 'His first strike of the fight deals 300% damage.' },
+    { name: 'Dawnbreaker', text: 'Cleaves his target for 360% damage and gains 30% attack for 6 seconds.' },
+  ),
+  'lyra-moonweaver': kit(
+    'lyra-moonweaver',
+    'support',
+    'random',
+    { name: 'Moonlit Aim', text: 'Allies have +12% critical chance.' },
+    { name: 'Silver Threads', text: 'Shields every ally for 30% of their health for 8 seconds.' },
+  ),
+  'thorne-iron-sentinel': kit(
+    'thorne-iron-sentinel',
+    'tank',
+    'front',
+    { name: 'Iron Hide', text: 'Takes 10% less damage.' },
+    { name: 'Last Bastion', text: 'Taunts all enemies for 5 seconds and shields himself for 28% of his health.' },
+  ),
+  'seraphina-flamecaller': kit(
+    'seraphina-flamecaller',
+    'mage',
+    'random',
+    { name: 'Undying Ember', text: 'Her attacks set the target burning for 45% of her attack over 3 seconds.' },
+    { name: 'Ashen Hymn', text: 'Scorches every enemy for 190% damage and sets them burning for 160% more over 4 seconds.' },
+  ),
+  'vex-shadow-archer': kit(
+    'vex-shadow-archer',
+    'assassin',
+    'lowest',
+    { name: 'Unseen', text: '+15% critical chance. Shoots the weakest enemy.' },
+    { name: 'Canopy Volley', text: 'Looses 5 arrows at random enemies for 90% damage each.' },
+  ),
+  'darius-soul-knight': kit(
+    'darius-soul-knight',
+    'bruiser',
+    'front',
+    { name: 'Hollow Hunger', text: 'Heals for 30% of the damage he deals.' },
+    { name: 'Unquiet Oath', text: 'Strikes for 340% damage and heals for 80% of it.' },
+    { atk: 96 },
+  ),
+  'brannoc-stormhound': kit(
+    'brannoc-stormhound',
+    'striker',
+    'front',
+    { name: 'Thunder Pace', text: 'Attacks fast. Every sixth attack stuns for 0.7 seconds.' },
+    { name: 'Thunder Pass', text: 'Lightning leaps between 3 enemies for 150% damage, stunning each for 1.2 seconds.' },
+    { speed: 0.8, atk: 76 },
+  ),
+  'sylvara-thornwarden': kit(
+    'sylvara-thornwarden',
+    'support',
+    'front',
+    { name: 'Old Grove', text: 'Every 4 seconds, heals the most wounded ally for 5% of their health.' },
+    { name: "Grove's Grasp", text: 'Heals every ally for 15% of their health and roots 2 enemies for 1.2 seconds.' },
+  ),
+  'nerith-tidecaller': kit(
+    'nerith-tidecaller',
+    'mage',
+    'random',
+    { name: 'Rising Tide', text: 'Each of her attacks gives a random ally 6 energy.' },
+    { name: 'Undertow', text: 'Hits every enemy for 125% damage, weakens their attack by 25% for 5 seconds and drains 20 energy from each.' },
+  ),
+  'ysolde-glassmaiden': kit(
+    'ysolde-glassmaiden',
+    'assassin',
+    'carry',
+    { name: 'Faceted Edge', text: '+30% critical damage. Aims for the enemy who hits hardest.' },
+    { name: 'Shatterpoint', text: 'A certain critical hit for 260% damage on the enemy who hits hardest.' },
+    { atk: 90 },
+  ),
+  'orin-the-unbroken': kit(
+    'orin-the-unbroken',
+    'tank',
+    'front',
+    { name: 'Unbroken', text: 'Once per fight, survives a killing blow with 1 health and a shield of 25% of his health.' },
+    { name: 'Oathchains', text: 'Taunts all enemies for 4 seconds, takes 30% less damage for 6 seconds and heals 10% of his health.' },
+  ),
+  'morrigan-void-regent': kit(
+    'morrigan-void-regent',
+    'mage',
+    'random',
+    { name: 'Fragment Keeper', text: 'Whenever an enemy falls, she gains 40 energy.' },
+    { name: 'Event Horizon', text: 'Blasts her target for 330% damage and empties the energy of the enemy closest to their ultimate, silencing it for 3 seconds.' },
+  ),
+};
+
+/** Guardian kits, by weapon style. */
+export const GUARDIAN_KITS: Record<AttackStyle, ArenaKit> = {
+  axe: kit(
+    'guardian-axe',
+    'bruiser',
+    'front',
+    { name: 'Warlord', text: '+15% health.' },
+    { name: 'Earthsplitter', text: 'Hits every front-line enemy for 200% damage and stuns them for 1 second.' },
+  ),
+  staff: kit(
+    'guardian-staff',
+    'mage',
+    'random',
+    { name: 'Wellspring', text: 'Starts the fight with 45 energy and has 25% more health.' },
+    { name: 'Arcane Nova', text: 'Hits every enemy for 250% damage.' },
+  ),
+  spear: kit(
+    'guardian-spear',
+    'striker',
+    'carry',
+    { name: 'Piercing Reach', text: 'Ignores 70% of the enemy\'s armour and hunts the enemy who hits hardest.' },
+    { name: 'Skewer', text: 'Runs the target through for 420% damage and a second enemy for 200%.' },
+  ),
+  daggers: kit(
+    'guardian-daggers',
+    'assassin',
+    'lowest',
+    { name: 'Killer Instinct', text: '+15% critical chance. Strikes the weakest enemy.' },
+    { name: 'Shadowstep', text: 'Strikes the weakest enemy 3 times for 110% damage each.' },
+  ),
+  bow: kit(
+    'guardian-bow',
+    'assassin',
+    'random',
+    { name: 'Quickdraw', text: 'Attacks 20% faster.' },
+    { name: 'Rain of Arrows', text: 'Looses 7 arrows at random enemies for 115% damage each.' },
+  ),
+};
+
+/** The Guardian leads: more health and attack than a companion of the same role. */
+export const GUARDIAN_HP = 1.15;
+export const GUARDIAN_ATK = 1.1;
+
+/** Arena tunables live in BALANCE.arena (src/config/balance.ts). */
+export const ARENA = BALANCE.arena;
+
+/** Companion levels (and evolutions) that add Arena stars. */
+const COMPANION_STAR_LEVELS = [10, 25, 50, 100, 250];
+const GUARDIAN_STAR_LEVELS = [50, 200, 500, 1000, 2500];
+
+export function companionStars(level: number, evolution: number): number {
+  let stars = level > 0 ? 1 : 0;
+  for (const l of COMPANION_STAR_LEVELS) if (level >= l) stars++;
+  if (evolution >= 2) stars++;
+  if (evolution >= 3) stars++;
+  return Math.min(ARENA.maxStars, stars);
+}
+
+export function guardianStars(level: number, ascensions: number): number {
+  let stars = 1;
+  for (const l of GUARDIAN_STAR_LEVELS) if (level >= l) stars++;
+  if (ascensions >= 1) stars++;
+  if (ascensions >= 3) stars++;
+  return Math.min(ARENA.maxStars, stars);
+}
+
+export function starMultiplier(stars: number): number {
+  return 1 + Math.max(0, stars - 1) * ARENA.perStar;
+}
+
+/** One fighter as it enters the Arena: which kit, how many stars, which evolution. */
+export interface ArenaFighter {
+  kind: 'guardian' | 'companion';
+  /** Character id (Guardian) or companion id. */
+  id: string;
+  stars: number;
+  /** Companion evolution tier (1 base, 2 Awakened, 3 Transcendent); 1 for Guardians. */
+  evolution: number;
+}
+
+/** A full side: the Guardian first, then three companions. */
+export interface ArenaTeam {
+  name: string;
+  fighters: ArenaFighter[];
+}
+
+export function kitOf(f: ArenaFighter): ArenaKit {
+  if (f.kind === 'guardian') return GUARDIAN_KITS[(getCharacter(f.id) ?? getCharacter(DEFAULT_CHARACTER)!).style];
+  return COMPANION_KITS[f.id]!;
+}
+
+export function fighterName(f: ArenaFighter): string {
+  if (f.kind === 'guardian') return getCharacter(f.id)?.name ?? 'Guardian';
+  return getCompanionDef(f.id)?.name ?? f.id;
+}
+
+/** Leagues by rating. */
+export const LEAGUES = [
+  { id: 'bronze', name: 'Bronze', from: 0 },
+  { id: 'silver', name: 'Silver', from: 1100 },
+  { id: 'gold', name: 'Gold', from: 1250 },
+  { id: 'platinum', name: 'Platinum', from: 1400 },
+  { id: 'diamond', name: 'Diamond', from: 1600 },
+  { id: 'mythic', name: 'Mythic', from: 1850 },
+] as const;
+
+export function leagueOf(rating: number): (typeof LEAGUES)[number] {
+  let out: (typeof LEAGUES)[number] = LEAGUES[0];
+  for (const l of LEAGUES) if (rating >= l.from) out = l;
+  return out;
+}
+
+/** Elo change for a result (1 win, 0 loss) against an opponent rating. */
+export function ratingChange(rating: number, opponent: number, score: 0 | 1): number {
+  const expected = 1 / (1 + Math.pow(10, (opponent - rating) / 400));
+  return Math.round(ARENA.eloK * (score - expected));
+}
+
+// ------------------------------------------------------------------ Bots
+
+const BOT_FIRST = ['Aldric', 'Brenna', 'Caius', 'Dara', 'Eamon', 'Fen', 'Garrick', 'Hesper', 'Isolde', 'Jorund', 'Kestrel', 'Liora', 'Maelis', 'Noll', 'Odessa', 'Perrin', 'Quill', 'Rowan', 'Saska', 'Tamsin', 'Ulric', 'Vesna', 'Wren', 'Yara'];
+const BOT_LAST = ['Ashguard', 'Brightvale', 'Coldmere', 'Duskhollow', 'Embermark', 'Frostwick', 'Greythorn', 'Hallowmere', 'Ironvale', 'Moonbrook', 'Ravencrest', 'Stormwatch', 'Thornfield', 'Whitlock'];
+
+export type Difficulty = 'easy' | 'fair' | 'hard';
+
+/** How a bot plays: taps per second it charges with, and how long it waits before firing a ready ultimate. */
+export interface BotSkill {
+  tapsPerSecond: number;
+  reaction: number;
+}
+
+export function botSkill(rating: number): BotSkill {
+  const t = Math.min(1, Math.max(0, (rating - 800) / 1200));
+  return { tapsPerSecond: 2 + t * 5, reaction: 1.2 - t * 0.9 };
+}
+
+export interface BotOpponent {
+  /** Stable per day and slot, so the same three offers stay until fought. */
+  seed: number;
+  difficulty: Difficulty;
+  rating: number;
+  team: ArenaTeam;
+  skill: BotSkill;
+}
+
+/** Deterministic little PRNG for bot building (mulberry32). */
+export function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const RATING_OFFSET: Record<Difficulty, number> = { easy: -140, fair: 0, hard: 140 };
+
+/**
+ * A bot side for a player at `rating` whose own team averages `stars`: easier bots field fewer stars,
+ * harder ones more, and higher ratings bring better tappers.
+ */
+export function makeBot(seed: number, difficulty: Difficulty, rating: number, stars: number): BotOpponent {
+  const rng = seeded(seed);
+  const botRating = Math.max(100, Math.round(rating + RATING_OFFSET[difficulty] + (rng() - 0.5) * 60));
+  const starShift = difficulty === 'easy' ? -1 : difficulty === 'hard' ? 1 : 0;
+  const star = () => Math.min(ARENA.maxStars, Math.max(1, Math.round(stars + starShift + (rng() - 0.5) * 1.4)));
+  const pool = [...COMPANIONS.map((c) => c.id)];
+  // A sensible shape: at most one support, at least one front-liner.
+  const picks: string[] = [];
+  while (picks.length < ARENA.teamSize) {
+    const id = pool.splice(Math.floor(rng() * pool.length), 1)[0]!;
+    const role = COMPANION_KITS[id]!.role;
+    if (role === 'support' && picks.some((p) => COMPANION_KITS[p]!.role === 'support')) continue;
+    picks.push(id);
+  }
+  if (!picks.some((p) => FRONT_ROLES.has(COMPANION_KITS[p]!.role))) {
+    const fronts = COMPANIONS.map((c) => c.id).filter((id) => FRONT_ROLES.has(COMPANION_KITS[id]!.role) && !picks.includes(id));
+    picks[picks.length - 1] = fronts[Math.floor(rng() * fronts.length)]!;
+  }
+  const evoRoll = (s: number) => (s >= 7 && rng() < 0.6 ? 3 : s >= 5 && rng() < 0.5 ? 2 : 1);
+  const guardian = CHARACTERS[Math.floor(rng() * CHARACTERS.length)]!;
+  const name = `${BOT_FIRST[Math.floor(rng() * BOT_FIRST.length)]} ${BOT_LAST[Math.floor(rng() * BOT_LAST.length)]}`;
+  const fighters: ArenaFighter[] = [
+    { kind: 'guardian', id: guardian.id, stars: star(), evolution: 1 },
+    ...picks.map((id) => {
+      const s = star();
+      return { kind: 'companion' as const, id, stars: s, evolution: evoRoll(s) };
+    }),
+  ];
+  return { seed, difficulty, rating: botRating, team: { name, fighters }, skill: botSkill(botRating) };
+}
+
+// ------------------------------------------------------------------ Shop
+
+export interface ArenaShopItem {
+  id: string;
+  name: string;
+  text: string;
+  cost: number;
+  /** Purchases allowed per day. */
+  daily: number;
+  reward: { kind: 'essence' | 'key' | 'crystals'; amount: number; tier?: number };
+}
+
+export const ARENA_SHOP: ArenaShopItem[] = [
+  { id: 'essence-10', name: 'Essence Flask', text: '10 Evolution Essence', cost: 60, daily: 3, reward: { kind: 'essence', amount: 10 } },
+  { id: 'crystals-5', name: 'Crystal Purse', text: '5 Realm Crystals', cost: 40, daily: 3, reward: { kind: 'crystals', amount: 5 } },
+  { id: 'silver-key', name: 'Silver Key', text: 'Opens a Silver chest', cost: 50, daily: 2, reward: { kind: 'key', amount: 1, tier: 2 } },
+  { id: 'golden-key', name: 'Golden Key', text: 'Opens a Golden chest', cost: 140, daily: 1, reward: { kind: 'key', amount: 1, tier: 3 } },
+];
+
+export function getArenaShopItem(id: string): ArenaShopItem | undefined {
+  return ARENA_SHOP.find((i) => i.id === id);
+}

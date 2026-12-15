@@ -1,3 +1,4 @@
+import { leagueOf } from '../content/arena';
 import { BESTIARY_RANKS } from '../content/bestiary';
 import { getMonsterDef } from '../content/monsters';
 import { essenceIcon } from './essenceIcon';
@@ -39,6 +40,7 @@ import { activeSeasonEvent } from '../content/seasons';
 import { getRaidBoss } from '../content/raids';
 import { ArcadePanel } from './panels/ArcadePanel';
 import { ArcadeOverlay } from './ArcadeOverlay';
+import { ArenaOverlay } from './ArenaOverlay';
 import { VaultOverlay } from './VaultOverlay';
 import { Tutorial } from './Tutorial';
 import { CloudPanel } from './CloudPanel';
@@ -85,7 +87,7 @@ const TABS: TabDef[] = [
 ];
 
 interface HubDef {
-  id: 'event' | 'journal' | 'bestiary' | 'corruption' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
+  id: 'event' | 'arena' | 'journal' | 'bestiary' | 'corruption' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
   label: string;
   icon: IconName;
   /** Why the page cannot be opened yet; null when it can. */
@@ -94,6 +96,7 @@ interface HubDef {
 
 const HUB_ITEMS: HubDef[] = [
   { id: 'event', label: 'Christmas', icon: 'gift', locked: null },
+  { id: 'arena', label: 'Arena', icon: 'arena', locked: null },
   { id: 'journal', label: 'Journal', icon: 'journal', locked: null },
   { id: 'bestiary', label: 'Bestiary', icon: 'bestiary', locked: null },
   { id: 'corruption', label: 'Corruption', icon: 'corruption', locked: null },
@@ -158,6 +161,7 @@ export class GameUI implements UiBridge {
   private towerPanel: TowerPanel;
   private arcadePanel: ArcadePanel;
   private arcadeOverlay: ArcadeOverlay;
+  private arenaOverlay: ArenaOverlay;
   private vaultOverlay: VaultOverlay;
   private equipmentScreen: ScreenOverlay;
   private readonly guardiansPanel: GuardiansPanel;
@@ -227,6 +231,7 @@ export class GameUI implements UiBridge {
     this.corruptionPanel = new CorruptionPanel(controller);
     this.corruptionScreen = new ScreenOverlay({ id: 'corruption', title: 'Corruption' }, this.corruptionPanel.el, { onOpen: () => this.corruptionPanel.onOpen() });
     this.arcadeOverlay = new ArcadeOverlay(controller);
+    this.arenaOverlay = new ArenaOverlay(controller);
     this.vaultOverlay = new VaultOverlay(controller);
     this.arcadePanel = new ArcadePanel(controller, (kind) => this.arcadeOverlay.open(kind));
     this.shopPanel = new ShopPanel(controller, () => this.openVault());
@@ -540,7 +545,7 @@ export class GameUI implements UiBridge {
     });
     this.offerStarter();
     this.riftUI = new RiftUI(this.controller, { toast: (m, t) => this.toast(m, t), banner: (a, b, k) => this.banner(a, b, k) });
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.arenaOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
     this.top.append(this.riftUI.strip);
     this.refs.hubBtn.before(this.riftUI.button);
     this.renderTab();
@@ -1244,7 +1249,8 @@ export class GameUI implements UiBridge {
       if (item.id === 'daily') {
         this.dailyShown = true;
         this.dailyDialog.open();
-      } else this.screens[item.id]?.open();
+      } else if (item.id === 'arena') this.arenaOverlay.open();
+      else this.screens[item.id]?.open();
       c.audio.play('ui');
     });
     r.closeSettings.addEventListener('click', () => this.closeSettings());
@@ -1259,7 +1265,7 @@ export class GameUI implements UiBridge {
       else if (!r.resetModal.hidden) this.closeReset();
       else if (!r.modal.hidden) this.closeSettings();
       else if (!r.rebirthModal.hidden) this.closeRebirth();
-      else if (this.arcadeOverlay.isOpen) return;
+      else if (this.arcadeOverlay.isOpen || this.arenaOverlay.isOpen) return;
       else if (!r.hub.hidden) this.setHub(false);
       else {
         const open = Object.values(this.screens).find((screen) => screen.isOpen);
@@ -1760,6 +1766,13 @@ export class GameUI implements UiBridge {
   }
 
   /** A dot on the Journal button while quests or achievements wait to be claimed. */
+  private arenaHeadline(): string {
+    const main = this.controller.main;
+    if (main.arenaLockReason()) return `Opens at stage ${main.cfg.arena.unlock.stage}`;
+    const a = main.state.arena;
+    return `${leagueOf(a.rating).name} · ${main.arenaFightsLeft()} fights left`;
+  }
+
   private refreshJournalNav(): void {
     const ready = this.journalPanel.claimableCount() > 0;
     const bestiaryReady = this.bestiaryPanel.claimableCrystals() > 0;
@@ -1819,6 +1832,7 @@ export class GameUI implements UiBridge {
     setText(this.hubSubs.journal, this.journalPanel.headline());
     setText(this.hubSubs.bestiary, this.bestiaryPanel.headline());
     setText(this.hubSubs.corruption, this.corruptionPanel.headline());
+    setText(this.hubSubs.arena, this.arenaHeadline());
     setText(this.hubSubs.arcade, this.arcadePanel.headline());
     setText(this.hubSubs.shop, this.shopPanel.headline());
     setText(this.hubSubs.daily, this.dailyDialog.headline());

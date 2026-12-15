@@ -1,5 +1,6 @@
 import { bestiaryRank, getBestiaryEntry, type BestiaryRecord } from '../content/bestiary';
 import { isSealId } from '../content/corruption';
+import { getArenaShopItem } from '../content/arena';
 import { CONSTELLATIONS } from '../content/ascension';
 import { BALANCE } from '../config/balance';
 import { skillPointsSpent } from '../systems/progression';
@@ -13,7 +14,7 @@ import { DEFAULT_SLASH_TRAIL, getExclusiveCosmetic, getSlashTrail, type Exclusiv
 import { TOWER_ENDLESS_TOP, TOWER_MODES, type TowerMode } from '../content/tower';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { getTitleDef } from '../content/titles';
-import { COMPANIONS } from '../content/companions';
+import { COMPANIONS, getCompanionDef } from '../content/companions';
 import { MAX_SHOWN_COMPANIONS } from '../systems/companions';
 import { getItemBase, RARITIES, SLOTS, type Slot } from '../content/equipment';
 import { STAT_KEYS, type StatKey } from '../content/stats';
@@ -22,11 +23,13 @@ import { hashString } from '../core/rng';
 import { isMusicStyleId, isMusicTrackId } from '../audio/musicStyles';
 import { isTapSound } from '../audio/tapSounds';
 import {
+  createArenaState,
   createInitialState,
   defaultSettings,
   emptyDailyLogin,
   emptyStats,
   type AbilityRuntime,
+  type ArenaState,
   type AutoSalvage,
   type GearLoadout,
   type RiftProfile,
@@ -48,7 +51,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 34;
+export const SAVE_VERSION = 35;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -90,6 +93,7 @@ export interface SaveDataV8 extends SaveRunFields {
   evolutionEssence?: number;
   bestiary?: Record<string, { kills: number; claimed: number }>;
   corruptionSeals?: string[];
+  arena?: ArenaState;
   essenceToday?: { day: string; amount: number };
   ascensions?: number;
   pastRebirths?: number;
@@ -201,6 +205,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     evolutionEssence: state.evolutionEssence,
     bestiary: structuredClone(state.bestiary),
     corruptionSeals: [...state.corruptionSeals],
+    arena: structuredClone(state.arena),
     essenceToday: { ...state.essenceToday },
     ascensions: state.ascensions,
     pastRebirths: state.pastRebirths,
@@ -608,6 +613,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   32: (data) => ({ ...data, bestiary: {} }),
   /** v34: Corruption Seals. */
   33: (data) => ({ ...data, corruptionSeals: [] }),
+  /** v35: the Arena. */
+  34: (data) => ({ ...data, arena: createArenaState() }),
 };
 
 /**
@@ -1176,6 +1183,7 @@ export function decodeSave(
       ? { day: data.essenceToday.day.slice(0, 10), amount: Math.max(0, Math.floor(data.essenceToday.amount)) }
       : { day: '', amount: 0 };
   state.bestiary = decodeBestiary(data.bestiary);
+  state.arena = decodeArena(data.arena);
   state.corruptionSeals = Array.isArray(data.corruptionSeals)
     ? [...new Set(data.corruptionSeals.filter((id): id is string => typeof id === 'string' && isSealId(id)))]
     : [];
@@ -1244,6 +1252,29 @@ function decodeBestiary(raw: unknown): Record<string, BestiaryRecord> {
     const claimed = Math.max(0, Math.min(claimedRaw, bestiaryRank(entry, kills)));
     if (kills > 0) out[id] = { kills, claimed };
   }
+  return out;
+}
+
+/** Whole, bounded numbers; only known companions in the team; only known shop items. */
+function decodeArena(raw: unknown): ArenaState {
+  const out = createArenaState();
+  if (!isObj(raw)) return out;
+  const int = (v: unknown, min: number, max: number, dflt: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, Math.round(v))) : dflt);
+  out.rating = int(raw.rating, 0, 5000, out.rating);
+  out.best = Math.max(out.rating, int(raw.best, 0, 5000, out.rating));
+  out.tokens = int(raw.tokens, 0, 1e9, 0);
+  out.wins = int(raw.wins, 0, 1e9, 0);
+  out.losses = int(raw.losses, 0, 1e9, 0);
+  out.streak = int(raw.streak, 0, 1e6, 0);
+  out.team = Array.isArray(raw.team) ? [...new Set(raw.team.filter((id): id is string => typeof id === 'string' && !!getCompanionDef(id)))].slice(0, 3) : [];
+  out.day = typeof raw.day === 'string' ? raw.day.slice(0, 16) : '';
+  out.fights = int(raw.fights, 0, 1000, 0);
+  out.offerSeed = int(raw.offerSeed, 1, 2 ** 31 - 1, 1);
+  const p = raw.pending;
+  out.pending =
+    isObj(p) && (p.difficulty === 'easy' || p.difficulty === 'fair' || p.difficulty === 'hard') ? { difficulty: p.difficulty, rating: int(p.rating, 0, 5000, out.rating) } : null;
+  out.boughtDay = typeof raw.boughtDay === 'string' ? raw.boughtDay.slice(0, 16) : '';
+  if (isObj(raw.bought)) for (const [id, n] of Object.entries(raw.bought)) if (getArenaShopItem(id)) out.bought[id] = int(n, 0, 1000, 0);
   return out;
 }
 
