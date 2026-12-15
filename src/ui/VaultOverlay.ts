@@ -1,6 +1,7 @@
 import { getCharacter, VAULT_GUARDIANS, type CharacterDef } from '../content/characters';
 import { RARITIES, RARITY_INDEX } from '../content/equipment';
 import { VAULT_PACKS, type VaultSpinCount } from '../content/vaultCatalog';
+import { formatOdds, vaultOdds, VAULT_DUPLICATE_SIGILS } from '../content/vaultOdds';
 import { formatNumber } from '../core/format';
 import type { GameController } from '../game/GameController';
 import type { VaultDrop } from '../simulation/GameSimulation';
@@ -144,6 +145,7 @@ export class VaultOverlay {
             ]),
             this.status,
             this.packs,
+            oddsPanel(),
           ]),
           this.reveal,
           h('section', { class: 'vault-collection' }, [
@@ -367,4 +369,29 @@ function sigilText(n: number): string {
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+/** The published odds, shown under the packs before any spin: per rarity at a glance, every Guardian when opened. */
+function oddsPanel(): El {
+  const rows = vaultOdds();
+  const summary = rows.map((r) => `${RARITIES[RARITY_INDEX.get(r.rarity) ?? 0]!.label} ${formatOdds(r.chance)}`).join(' · ');
+  return h('details', { class: 'vault-odds', 'data-testid': 'vault-odds' }, [
+    h('summary', { class: 'vault-odds__summary' }, [h('strong', {}, ['Odds per spin']), h('span', { 'data-testid': 'vault-odds-summary' }, [summary])]),
+    h('div', { class: 'vault-odds__body' }, [
+      h('p', {}, [
+        `Each spin first rolls a rarity with the odds below, then one Guardian of that rarity, each equally likely. A Guardian you already own pays back ${VAULT_DUPLICATE_SIGILS} Vault Sigils instead. The odds are the same for every pack and every spin, and nothing changes them.`,
+      ]),
+      ...rows.map((r) => {
+        const rarity = RARITIES[RARITY_INDEX.get(r.rarity) ?? 0]!;
+        return h('div', { class: 'vault-odds__group', style: `--rarity: ${rarity.color}` }, [
+          h('div', { class: 'vault-odds__head' }, [h('span', {}, [rarity.label]), h('strong', {}, [formatOdds(r.chance)])]),
+          h(
+            'ul',
+            { class: 'vault-odds__list' },
+            r.guardians.map((g) => h('li', {}, [h('span', {}, [g.name]), h('span', {}, [formatOdds(g.chance)])])),
+          ),
+        ]);
+      }),
+    ]),
+  ]);
 }
