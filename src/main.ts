@@ -152,6 +152,7 @@ async function start(): Promise<void> {
         g.registry.set('controller', controller);
         g.registry.set('ui', ui);
         g.registry.set('renderScale', metrics.renderScale);
+        g.registry.set('liteRender', false);
         if (import.meta.env.DEV) {
           (window as unknown as { __TG?: { controller: GameController; game: Phaser.Game; ui: GameUI } }).__TG = { controller, game: g, ui };
         }
@@ -196,13 +197,32 @@ async function start(): Promise<void> {
   document.addEventListener('focusout', () => window.setTimeout(resize, 350));
   new ResizeObserver(resize).observe(parent);
 
-  // Slow frames make taps feel late, so trade a little sharpness for responsiveness. Density recovers once frames are steady.
+  // Slow frames make taps feel late. First drop the drifting fog and ambient particles (barely visible, costly to
+  // draw), then trade a little sharpness for responsiveness. Both recover once frames are steady.
   let slowChecks = 0;
   let goodChecks = 0;
+  let liteGood = 0;
   const nativeCap = dprCap;
   window.setInterval(() => {
     if (document.hidden) return;
     const fps = game.loop.actualFps;
+    const lite = Boolean(game.registry.get('liteRender'));
+    if (!lite && fps < 50) {
+      slowChecks += 1;
+      if (slowChecks >= 2) {
+        slowChecks = 0;
+        game.registry.set('liteRender', true);
+      }
+      return;
+    }
+    if (lite && dprCap >= nativeCap) {
+      // Back to full effects after a long steady stretch at full sharpness.
+      liteGood = fps >= 58 ? liteGood + 1 : 0;
+      if (liteGood >= 20) {
+        liteGood = 0;
+        game.registry.set('liteRender', false);
+      }
+    }
     if (fps >= 55 && dprCap < nativeCap) {
       slowChecks = 0;
       goodChecks += 1;
