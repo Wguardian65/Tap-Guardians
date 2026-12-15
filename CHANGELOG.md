@@ -2,7 +2,22 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## Unreleased — Arena polish
+## Unreleased — Performance pass
+
+Measured in a 3-minute late-game session with constant tapping and abilities. Memory, page elements and game objects
+stay flat, so there are no leaks. JavaScript is under 1% of frame time; nearly all the cost is drawing pixels.
+
+- **Corruption tint is free now.** The violet wash over corrupted realms was a full-screen blended layer. It is now a
+  tint on the backdrop image: the same look with no extra drawing.
+- **Slow-device mode.** The frame-rate watch now first hides the drifting fog layers, pauses the realm's ambient
+  particles and thins the Christmas snow, and only then lowers the resolution. In tests the fog layers were the most
+  expensive optional effect, and the look barely changes without them. Full effects return after a long steady stretch
+  at full sharpness. Fast phones never see a difference.
+- **Companion paintings load when recruited.** The game no longer loads all 12 painted companion rigs in the
+  background. Each is a large texture: a new player held about 317 MB of art, now about 216 MB. A recruited companion's
+  painting downloads on the spot, and they are drawn as a stand-in until it arrives.
+
+## Arena polish
 
 - **Team synergies.** Five team bonuses for building around a theme. Your Guardian counts, and bots get theirs too.
   - **Shield Wall** (2+ Tanks): every ally takes 12% less damage.

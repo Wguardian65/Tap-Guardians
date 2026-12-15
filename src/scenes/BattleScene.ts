@@ -139,8 +139,7 @@ export class BattleScene extends Phaser.Scene {
   private pendingImpact: { x: number; y: number } | null = null;
   private unsubscribers: (() => void)[] = [];
   private dimmer!: Phaser.GameObjects.Rectangle;
-  /** A violet wash over the backdrop in corrupted realms (stages past the first loop). */
-  private corruptionVeil!: Phaser.GameObjects.Rectangle;
+
   private abilityFx!: AbilityFx;
   private activeAbilityKey = '';
   private realmToken = 0;
@@ -184,12 +183,10 @@ export class BattleScene extends Phaser.Scene {
     this.abilityFx = new AbilityFx(this, DEPTH.fx + 4);
     this.abilityFx.textResolution = this.renderScale * 1.25;
     this.dimmer = this.add.rectangle(0, 0, 10, 10, 0x000000, 1).setOrigin(0).setDepth(65).setAlpha(0);
-    this.corruptionVeil = this.add
-      .rectangle(0, 0, 10, 10, 0xb48ad0, 1)
-      .setOrigin(0)
-      .setDepth(3)
-      .setBlendMode(Phaser.BlendModes.MULTIPLY)
-      .setVisible(false);
+    // Slow-device mode, switched by the frame-rate watch in main.ts before it lowers the resolution.
+    const lite = () => this.battlefield.setLite(Boolean(this.registry.get('liteRender')));
+    this.registry.events.on('changedata-liteRender', lite);
+    this.events.once('shutdown', () => this.registry.events.off('changedata-liteRender', lite));
     this.time.delayedCall(2500, () => this.loadRestInBackground());
 
     this.applySettings();
@@ -251,7 +248,11 @@ export class BattleScene extends Phaser.Scene {
       ev.on('bossBarrierBroken', ({ monster, kind }) => this.onBarrierBroken(monster, kind)),
       ev.on('bossRebirth', ({ monster }) => this.onBossRebirth(monster)),
       ev.on('companionStrike', ({ companionId }) => this.onCompanionStrike(companionId)),
-      ev.on('companionChanged', () => this.syncCompanions()),
+      ev.on('companionChanged', ({ companionId, recruited }) => {
+        // A newly recruited companion's painting downloads now; it is drawn as a stand-in until it arrives.
+        if (recruited && !companionArtLoaded(companionId)) this.loadCompanionArt([companionId]);
+        this.syncCompanions();
+      }),
       ev.on('companionEvolved', ({ companionId, tier }) => this.companionActors.get(companionId)?.setEvolution(tier)),
       ev.on('loadoutChanged', () => {
         this.buildHero();
@@ -329,11 +330,35 @@ export class BattleScene extends Phaser.Scene {
    * After the first screen is up: fetches the companions not yet recruited and the special and seasonal monsters
    * (the boot skipped them to start faster). A companion recruited before its painting arrived is redrawn with it.
    */
+  /**
+   * Companion paintings stay out of memory until the companion is recruited: each is a large texture, and loading
+   * all of them up front cost a new player tens of megabytes of graphics memory for companions they did not have.
+   */
   private loadRestInBackground(): void {
-    const queuedCompanions = SPRITE_COMPANION_IDS.some((id) => !companionArtLoaded(id));
-    if (queuedCompanions) preloadCompanionSprites(this);
+    const owned = Object.entries(this.controller.main.state.companions)
+      .filter(([, level]) => level > 0)
+      .map(([id]) => id);
+    const queuedCompanions = this.queueCompanionArt(owned);
     const queuedMonsters = queueExtraMonsterSprites(this);
     if (!queuedCompanions && !queuedMonsters) return;
+    this.whenLoaded();
+    if (!this.load.isLoading()) this.load.start();
+  }
+
+  private queueCompanionArt(ids: string[]): boolean {
+    const want = ids.filter((id) => SPRITE_COMPANION_IDS.includes(id) && !companionArtLoaded(id));
+    if (want.length) preloadCompanionSprites(this, want);
+    return want.length > 0;
+  }
+
+  private loadCompanionArt(ids: string[]): void {
+    if (!this.queueCompanionArt(ids)) return;
+    this.whenLoaded();
+    if (!this.load.isLoading()) this.load.start();
+  }
+
+  /** Registers loaded companion art and redraws any stand-ins with their paintings. */
+  private whenLoaded(): void {
     this.load.once('complete', () => {
       registerLoadedCompanionSprites(this);
       let redraw = false;
@@ -347,7 +372,6 @@ export class BattleScene extends Phaser.Scene {
       this.companionsDrawnWithoutArt.clear();
       if (redraw) this.syncCompanions();
     });
-    if (!this.load.isLoading()) this.load.start();
   }
 
   private syncCompanions(): void {
@@ -773,7 +797,8 @@ export class BattleScene extends Phaser.Scene {
       this.realm = realm;
       this.battlefield.setRealm(realm);
       const st = this.controller.sim.state;
-      this.corruptionVeil.setVisible(this.controller.mode === 'main' && !st.tower && !st.raid && corruptionTier(st.stage) > 0);
+      this.battlefield.setCorrupted(this.controller.mode === 'main' && !st.tower && !st.raid && corruptionTier(st.stage) > 0);
+      this.battlefield.setLite(Boolean(this.registry.get('liteRender')));
       this.battlefield.layout(this.viewW, this.viewH, this.groundY);
       this.controller.audio.setStyle(realm.music);
       this.layoutCompanions();
@@ -925,7 +950,6 @@ export class BattleScene extends Phaser.Scene {
     // that crops the outer companions, which is what hiding the menu used to do.
     this.groundY = Math.min(floor, this.maxGroundY(w, h));
     this.dimmer.setSize(w, h);
-    this.corruptionVeil.setSize(w, h);
     this.abilityFx.layout(w, h);
     this.battlefield.layout(w, h, this.groundY);
     this.guardian.setSize((this.heroHeight() * 1.08) / 240);

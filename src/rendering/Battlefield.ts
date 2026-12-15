@@ -62,6 +62,9 @@ function hexAlpha(hex: string, alpha: number): string {
  * Layered realm environment: painted backdrop, drifting fog, ambient particles and a ground glow.
  * All layers are rebuilt on realm change.
  */
+/** Violet multiply for corrupted realms (the same colour the old full-screen veil used). */
+const CORRUPTION_TINT = 0xb48ad0;
+
 export class Battlefield {
   private readonly scene: Phaser.Scene;
   private bg: Phaser.GameObjects.Image | null = null;
@@ -78,6 +81,10 @@ export class Battlefield {
   private groundY = 900;
   private time = 0;
   reducedEffects = false;
+  /** Slow-device mode: drift fog and ambient particles are skipped (set from the frame-rate watch in main.ts). */
+  private lite = false;
+  /** Corrupted realms (past the first loop) tint the backdrop violet; a tint costs nothing extra to draw. */
+  private corrupted = false;
   animatedBackgrounds = true;
 
   constructor(scene: Phaser.Scene) {
@@ -101,7 +108,36 @@ export class Battlefield {
     this.groundGlow = s.add.image(0, 0, FX.soft).setTint(hexToInt(realm.palette.accent)).setAlpha(0.22).setBlendMode(Phaser.BlendModes.ADD).setDepth(2);
     this.fogFront = s.add.tileSprite(0, 0, 1024, 256, FX.fog).setOrigin(0.5).setTint(fog).setAlpha(0.35).setDepth(60).setBlendMode(Phaser.BlendModes.SCREEN);
     this.buildAmbient(realm);
+    this.applyLook();
     this.layout(this.width, this.height, this.groundY);
+  }
+
+  /** Lite mode and the Corruption tint, re-applied whenever the layers are rebuilt. */
+  private applyLook(): void {
+    this.fogBack?.setVisible(!this.lite);
+    this.fogFront?.setVisible(!this.lite);
+    this.ambient?.setVisible(!this.lite);
+    if (this.lite) this.ambient?.pause();
+    else this.ambient?.resume();
+    if (this.corrupted) this.bg?.setTint(CORRUPTION_TINT);
+    else this.bg?.clearTint();
+  }
+
+  setLite(on: boolean): void {
+    if (this.lite === on) return;
+    this.lite = on;
+    this.applyLook();
+    // Thinner snow on slow devices (rebuilt at the new count).
+    if (this.seasonSnow) {
+      this.setSeasonSnow(false);
+      this.setSeasonSnow(true);
+    }
+  }
+
+  setCorrupted(on: boolean): void {
+    if (this.corrupted === on) return;
+    this.corrupted = on;
+    this.applyLook();
   }
 
   private buildAmbient(realm: RealmDef): void {
@@ -150,7 +186,7 @@ export class Battlefield {
       this.seasonSnow = null;
       return;
     }
-    const count = this.reducedEffects ? 25 : 70;
+    const count = this.reducedEffects || this.lite ? 25 : 70;
     const life = 11000;
     this.seasonSnow = this.scene.add.particles(0, 0, FX.snow, {
       lifespan: life,
@@ -207,8 +243,8 @@ export class Battlefield {
   update(dt: number): void {
     this.time += dt;
     this.backdrop?.update(dt);
-    if (this.fogBack) this.fogBack.tilePositionX += dt * 12;
-    if (this.fogFront) this.fogFront.tilePositionX -= dt * 20;
+    if (this.fogBack && !this.lite) this.fogBack.tilePositionX += dt * 12;
+    if (this.fogFront && !this.lite) this.fogFront.tilePositionX -= dt * 20;
     if (this.bg && !this.reducedEffects) {
       // Slow breathing zoom gives the painted backdrop some depth.
       const k = 1.03 + Math.sin(this.time * 0.25) * 0.008;
