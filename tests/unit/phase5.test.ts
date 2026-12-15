@@ -133,9 +133,9 @@ describe('achievements', () => {
 });
 
 describe('content sets', () => {
-  it('has twelve companions with unique ids', () => {
-    expect(COMPANIONS).toHaveLength(12);
-    expect(new Set(COMPANIONS.map((c) => c.id)).size).toBe(12);
+  it('has fifteen companions with unique ids', () => {
+    expect(COMPANIONS).toHaveLength(15);
+    expect(new Set(COMPANIONS.map((c) => c.id)).size).toBe(15);
   });
 
   it('gives every set items in each of its slots', () => {

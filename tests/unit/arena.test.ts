@@ -139,6 +139,29 @@ describe('Arena battle', () => {
     expect(ev.some((e) => e.type === 'stun')).toBe(true);
   });
 
+  it('applies the late companions: Malachar raises the fallen, Aurelion rallies, Bone Ward protects', () => {
+    const mine = team(g(), c('malachar-bonewarden'), c('aurelion-sunforged'), c('kael-bladeborn'));
+    const b = new ArenaBattle(mine, B, { seed: 6, bot: { tapsPerSecond: 0, reaction: 99 } });
+    const kael = b.units[3]!;
+    // Kael has fallen.
+    kael.hp = 0;
+    kael.alive = false;
+    kael.diedAt = 1;
+    const malachar = b.units[1]!;
+    malachar.energy = ARENA.energyMax;
+    const raised = b.cast(1);
+    expect(raised.some((e) => e.type === 'revive' && e.who === 3)).toBe(true);
+    expect(kael.alive).toBe(true);
+    expect(kael.hp).toBeCloseTo(kael.maxHp * 0.4, 3);
+    // With nobody down, the rite shields instead.
+    malachar.energy = ARENA.energyMax;
+    expect(b.cast(1).some((e) => e.type === 'shield')).toBe(true);
+    // Aurelion's rally lifts every ally's attack.
+    b.units[2]!.energy = ARENA.energyMax;
+    b.cast(2);
+    expect(b.side(0).filter((u) => u.alive).every((u) => u.atkBuffs.some((x) => x.mul === 1.25))).toBe(true);
+  });
+
   it('grows damage in Overtime and decides a timeout by health left', () => {
     const b = new ArenaBattle(A, B, { seed: 8, bot: skill });
     expect(b.overtime).toBe(1);

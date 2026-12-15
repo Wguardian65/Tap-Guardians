@@ -78,7 +78,7 @@ export const COMPANION_KITS: Record<string, ArenaKit> = {
     'tank',
     'front',
     { name: 'Iron Hide', text: 'Takes 10% less damage.' },
-    { name: 'Last Bastion', text: 'Taunts all enemies for 5 seconds and shields himself for 28% of his health.' },
+    { name: 'Last Bastion', text: 'Taunts all enemies for 5 seconds and shields himself for 24% of his health.' },
   ),
   'seraphina-flamecaller': kit(
     'seraphina-flamecaller',
@@ -100,7 +100,7 @@ export const COMPANION_KITS: Record<string, ArenaKit> = {
     'front',
     { name: 'Hollow Hunger', text: 'Heals for 30% of the damage he deals.' },
     { name: 'Unquiet Oath', text: 'Strikes for 340% damage and heals for 80% of it.' },
-    { atk: 96 },
+    { atk: 104 },
   ),
   'brannoc-stormhound': kit(
     'brannoc-stormhound',
@@ -137,7 +137,7 @@ export const COMPANION_KITS: Record<string, ArenaKit> = {
     'tank',
     'front',
     { name: 'Unbroken', text: 'Once per fight, survives a killing blow with 1 health and a shield of 25% of his health.' },
-    { name: 'Oathchains', text: 'Taunts all enemies for 4 seconds, takes 30% less damage for 6 seconds and heals 10% of his health.' },
+    { name: 'Oathchains', text: 'Taunts all enemies for 3 seconds, takes 30% less damage for 6 seconds and heals 10% of his health.' },
   ),
   'morrigan-void-regent': kit(
     'morrigan-void-regent',
@@ -145,6 +145,27 @@ export const COMPANION_KITS: Record<string, ArenaKit> = {
     'random',
     { name: 'Fragment Keeper', text: 'Whenever an enemy falls, she gains 40 energy.' },
     { name: 'Event Horizon', text: 'Blasts her target for 330% damage and empties the energy of the enemy closest to their ultimate, silencing it for 3 seconds.' },
+  ),
+  'aurelion-sunforged': kit(
+    'aurelion-sunforged',
+    'bruiser',
+    'front',
+    { name: 'Forge Heart', text: 'Below half health, he heals 3% of his health every second.' },
+    { name: 'Sunforged Rally', text: 'Strikes for 240% damage and gives every ally 25% more attack for 5 seconds.' },
+  ),
+  'veyra-stormcaller': kit(
+    'veyra-stormcaller',
+    'assassin',
+    'random',
+    { name: 'Charged Air', text: 'Every second attack arcs to another enemy for 70% damage.' },
+    { name: 'Tempest', text: 'Calls 6 bolts on random enemies for 110% damage each; each bolt may stun for 0.6 seconds.' },
+  ),
+  'malachar-bonewarden': kit(
+    'malachar-bonewarden',
+    'support',
+    'random',
+    { name: 'Bone Ward', text: 'Allies below 30% health take 20% less damage.' },
+    { name: 'Ossuary Rite', text: 'Raises the first fallen ally with 40% health. If none has fallen, shields every ally for 20% of their health.' },
   ),
 };
 

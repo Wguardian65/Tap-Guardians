@@ -58,7 +58,10 @@ function fighterArt(f: ArenaFighter, className: string): El {
   }
   const evolved = f.evolution >= 2 ? paintedUrl('companions/evolved', `${f.id}-${f.evolution}`) : null;
   const img = h('img', { class: className, src: evolved ?? companionPortraitUrl(f.id), alt: '', draggable: 'false' }) as HTMLImageElement;
-  if (evolved) img.addEventListener('error', () => (img.src = companionPortraitUrl(f.id)), { once: true });
+  img.addEventListener('error', () => {
+    if (evolved && !img.src.endsWith('-card.jpg')) img.src = companionPortraitUrl(f.id);
+    else img.style.visibility = 'hidden';
+  });
   return img;
 }
 
@@ -669,6 +672,9 @@ export class ArenaOverlay {
           break;
         case 'survive':
           this.float(e.who, 'Unbroken!', 'heal');
+          break;
+        case 'revive':
+          this.float(e.who, 'Raised!', 'heal');
           break;
         case 'death':
           this.sound('death');

@@ -2,7 +2,27 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## Unreleased — Performance pass
+## Unreleased — Three new companions
+
+- **Aurelion the Sunforged** (tier 12, melee). Main-game passive: +3% ability duration per milestone. Arena: a
+  Bruiser whose Sunforged Rally strikes for 240% and gives the whole team +25% attack for 5 seconds. His Forge Heart
+  heals him while he's below half health.
+- **Veyra the Stormcaller** (tier 13, ranged). Main-game passive: +4% maximum mana per milestone. Arena: an Assassin
+  whose attacks arc to a second enemy and whose Tempest calls 6 lightning bolts that can stun.
+- **Malachar the Bonewarden** (tier 14, magic). Main-game passive: +0.5 hours offline cap per milestone. Arena: a
+  Support whose Ossuary Rite raises the first fallen ally at 40% health (or shields everyone if nobody has fallen).
+  His Bone Ward protects allies near death.
+- **Each comes with:**
+  - two evolved forms (Awakened and Transcendent) with painted art;
+  - a card portrait and a painted battle figure;
+  - a Journal collection entry.
+  They follow the usual tier scaling: each new tier recruits for more gold and hits about 2.4× harder at the same
+  level.
+- **Arena balance.** Re-checked over 15,000 simulated fights: every kit and synergy wins 43–57%. Small tweaks: Veyra's
+  arcs and bolts, Orin's taunt (4 s → 3 s), Thorne's shield (28% → 24%), Darius's attack.
+- **Art.** Cursor painted the battle figures, cards and evolved forms. `art-src/new_companions/build.py` turns a
+  painting into its atlas and layout.
+## Performance pass
 
 Measured in a 3-minute late-game session with constant tapping and abilities. Memory, page elements and game objects
 stay flat, so there are no leaks. JavaScript is under 1% of frame time; nearly all the cost is drawing pixels.

@@ -1,5 +1,7 @@
 {
   "painted": [
+    "aurelion-sunforged-2",
+    "aurelion-sunforged-3",
     "brannoc-stormhound-2",
     "brannoc-stormhound-3",
     "darius-soul-knight-2",
@@ -8,6 +10,8 @@
     "kael-bladeborn-3",
     "lyra-moonweaver-2",
     "lyra-moonweaver-3",
+    "malachar-bonewarden-2",
+    "malachar-bonewarden-3",
     "morrigan-void-regent-2",
     "morrigan-void-regent-3",
     "nerith-tidecaller-2",
@@ -22,6 +26,8 @@
     "thorne-iron-sentinel-3",
     "vex-shadow-archer-2",
     "vex-shadow-archer-3",
+    "veyra-stormcaller-2",
+    "veyra-stormcaller-3",
     "ysolde-glassmaiden-2",
     "ysolde-glassmaiden-3"
   ]

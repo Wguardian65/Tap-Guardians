@@ -1218,4 +1218,19 @@ export const HERO_LOOKS: Record<string, HeroLook> = {
     skin: '#d8c8f0', hair: '#14081f', eye: '#ff7bff', armor: '#2a1a45', cloth: '#32195a', trim: '#b86bff', leather: '#1a1028', glow: '#ff7bff',
     extras: [{ kind: 'rift', color: '#c24bff' }, { kind: 'orbiters', style: 'shard', color: '#ff7bff' }, { kind: 'aura', color: '#9a3bff' }],
   },
+  'aurelion-sunforged': {
+    id: 'aurelion', outfit: 'plate', head: 'greatHelm', weapon: 'hammer', cape: true,
+    skin: '#e8b888', hair: '#d8a040', eye: '#fff0a0', armor: '#d8a83c', cloth: '#8a3a12', trim: '#fff0b0', leather: '#5a3a1a', glow: '#ffcf4a',
+    extras: [{ kind: 'sunburst', color: '#ffd56a' }, { kind: 'orbiters', style: 'ember', color: '#ffcf4a' }, { kind: 'aura', color: '#ffb02a' }],
+  },
+  'veyra-stormcaller': {
+    id: 'veyra', outfit: 'leather', head: 'hood', weapon: 'bow', cape: true,
+    skin: '#e8c8a8', hair: '#d8ecff', eye: '#7fe0ff', armor: '#3a5a8a', cloth: '#24406e', trim: '#9fd0ff', leather: '#3a2a20', glow: '#7fe0ff',
+    extras: [{ kind: 'storm', color: '#7fe0ff' }, { kind: 'orbiters', style: 'spark', color: '#bff8ff' }, { kind: 'aura', color: '#4aa8ff' }],
+  },
+  'malachar-bonewarden': {
+    id: 'malachar', outfit: 'robe', head: 'horned', weapon: 'voidStaff', cape: true,
+    skin: '#c8d0b8', hair: '#1a1f14', eye: '#8dffb0', armor: '#3a4a36', cloth: '#1f2a1c', trim: '#d8e8c0', leather: '#2a2018', glow: '#8dffb0',
+    extras: [{ kind: 'wings', style: 'ghost', color: '#6ad88a' }, { kind: 'orbiters', style: 'soul', color: '#bfffd0' }, { kind: 'aura', color: '#3dd68c' }],
+  },
 };

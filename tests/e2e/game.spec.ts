@@ -721,7 +721,7 @@ test.describe('interface', () => {
     await expect(page.getByTestId('daily-quests').locator('.task-card')).toHaveCount(3);
     await expect(page.getByTestId('weekly-quests').locator('.task-card')).toHaveCount(3);
     await expect(page.getByTestId('achievement-list').locator('.task-card')).toHaveCount(ACHIEVEMENTS.length);
-    await expect(page.getByTestId('collection-companions')).toContainText('/ 12');
+    await expect(page.getByTestId('collection-companions')).toContainText('/ 15');
     await expect(page.getByTestId('collection-specials')).toContainText('0 / 7');
     await expect(page.getByTestId('special-list').locator('.special-row').first()).toContainText('Unknown special');
     const firstQuestAction = page.getByTestId('daily-quests').locator('button').first();
