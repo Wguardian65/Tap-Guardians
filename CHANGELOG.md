@@ -2,7 +2,20 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## Unreleased — Arena: easier start
+## Unreleased — Playtest fixes
+
+Playtest pass: new, mid-game and late-game (Corruption) saves at 360×640 and 390×844. Every screen and menu page was
+opened, and the flows played were the Corruption Seal, welcome-back, chests and Arena forfeit and reload. No page
+errors, and no layout overflow at either size.
+
+- **Fixed: reloading mid-Arena-fight dodged the loss.** The check for an unfinished fight ran before the save was
+  loaded, so it never fired. A fight interrupted by closing or reloading the game now counts as a loss, as intended.
+- **Fixed: Bestiary toast spam.** Entering a new realm, or playing with the empty book every existing player starts
+  with, showed one "New Bestiary page" toast per monster. New pages are now gathered into one toast every few seconds
+  ("3 new Bestiary pages: …"). Rank-ups still get their own toast.
+- The Arena's ultimate banner no longer covers the fight timer.
+
+## Arena: easier start
 
 - **Easy is easy now.** Playtesting showed a strong team losing an Easy fight. Ultimates came almost only from taps,
   so a player who hadn't learned to tap was crushed even by Easy bots. The changes:

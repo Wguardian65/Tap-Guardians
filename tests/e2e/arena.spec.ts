@@ -48,3 +48,24 @@ test('the Arena opens after stage 100, swaps a companion, and plays a fight to i
   await expectTappable(page);
   expect(errors).toEqual([]);
 });
+
+test('reloading in the middle of an Arena fight counts it as a loss', async ({ page }) => {
+  const s = createInitialState(Date.now());
+  s.stage = 150;
+  s.highestStage = 150;
+  s.companions = { 'kael-bladeborn': 60, 'lyra-moonweaver': 30, 'thorne-iron-sentinel': 40 };
+  await page.addInitScript((raw) => {
+    if (!localStorage.getItem('tap-guardians.save')) localStorage.setItem('tap-guardians.save', raw);
+  }, encodeSave(s));
+  await openGame(page);
+  await page.getByTestId('open-hub').click();
+  await page.getByTestId('hub-arena').click();
+  await page.getByTestId('arena-fight-fair').click();
+  await expect(page.getByTestId('arena-battle')).toBeVisible();
+  await page.reload();
+  await openGame(page);
+  await page.getByTestId('open-hub').click();
+  await page.getByTestId('hub-arena').click();
+  await expect(page.getByTestId('arena-league')).toContainText('0 wins · 1 losses');
+  await expect(page.getByTestId('arena-fights')).toContainText('9');
+});

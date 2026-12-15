@@ -8,7 +8,7 @@ test('defeating a monster opens its Bestiary page, and the book shows ranks and 
   await page.keyboard.press('Escape');
 
   await tapUntil(page, (s) => s.kills >= 1);
-  await expect(page.locator('.toast--good', { hasText: 'New Bestiary page' }).first()).toBeVisible();
+  await expect(page.locator('.toast--good', { hasText: 'New Bestiary page' }).first()).toBeVisible({ timeout: 10_000 });
 
   await page.getByTestId('open-hub').click();
   await expect(page.getByTestId('hub-sub-bestiary')).toHaveText(/^[1-9]\d*\/\d+ discovered$/);
