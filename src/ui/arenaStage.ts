@@ -81,10 +81,10 @@ interface Fig {
  * its own row, so nobody stands on anyone; front-liners take the forward rows, zigzagging with the back line.
  */
 const SLOTS: [number, number][] = [
-  [0.31, 0.47],
-  [0.32, 0.83],
-  [0.15, 0.3],
-  [0.16, 0.65],
+  [0.31, 0.56],
+  [0.32, 0.88],
+  [0.15, 0.41],
+  [0.16, 0.72],
 ];
 
 export class ArenaStage {
@@ -146,7 +146,7 @@ export class ArenaStage {
 
   /** A fighter's standing height on screen (px). */
   private figHeight(): number {
-    return Math.min(this.h * 0.18, this.w * 0.36);
+    return Math.min(this.h * 0.17, this.w * 0.35);
   }
 
   /** The screen box a fighter stands in (CSS px): bars and the tap target sit over it. */

@@ -10,7 +10,7 @@ All notable changes to Tap Guardians. Dates are in UTC.
   into their shots, hits flash and knock back, the fallen keel over, a ready ultimate glows at the fighter's feet
   with a "Tap!" badge, and casting lights the fighter up. Health and energy bars float over each fighter's head;
   tapping a glowing ally still casts, and tapping anywhere still charges. Replays use the same battlefield.
-- The fight uses a painted arena floor once it is added (`ui/arena/arena-floor.webp`), a realm's backdrop until then.
+- Fights take place in a painted colosseum (`ui/arena/arena-floor.webp`): the crowd and royal box above, the fighters standing on the sand.
 
 ## Unreleased — Playtest fixes (portraits)
 
