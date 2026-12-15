@@ -10,6 +10,7 @@ import type { CloudSync } from '../cloud/CloudSync';
 import type { Analytics } from '../cloud/Analytics';
 import type { Community } from '../cloud/Community';
 import type { RiftBoards } from '../cloud/RiftBoards';
+import type { ArenaOnline } from '../cloud/ArenaOnline';
 import type { GiftCodes, GiftReward } from '../cloud/GiftCodes';
 import type { Leaderboard } from '../cloud/Leaderboard';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
@@ -91,6 +92,9 @@ export class GameController {
   community: Community | null = null;
   /** Rift boards and the guild Rift race, alongside cloud saves. */
   riftBoards: RiftBoards | null = null;
+  arenaOnline: ArenaOnline | null = null;
+  /** Bumped when online opponents arrive, so the Arena hall can redraw its offers. */
+  arenaPoolVersion = 0;
   giftCodes: GiftCodes | null = null;
 
   constructor(storage: StorageAdapter) {
@@ -197,6 +201,23 @@ export class GameController {
   private arenaAccumulator = 0;
 
   /** Spends a fight and sets the battle up. The Arena screen then drives it with taps and casts. */
+  /**
+   * When the online Arena is available: posts the player's team and rating, then fetches other players' teams
+   * near their rating for the offers. Quietly does nothing offline or before the server is set up.
+   */
+  async refreshArenaOnline(): Promise<void> {
+    const online = this.arenaOnline;
+    if (!online || online.missing || this.blocked) return;
+    const a = this.main.state.arena;
+    try {
+      if (online.signedIn && !this.main.arenaLockReason()) await online.publish(a.rating, a.best, this.main.arenaTeam().fighters);
+      this.main.setArenaPool(await online.opponents(a.rating));
+      this.arenaPoolVersion++;
+    } catch {
+      /* offline or not set up: bots fill every offer */
+    }
+  }
+
   startArena(difficulty: Difficulty): ArenaBattle | null {
     const offer = this.main.startArenaFight(difficulty);
     if (!offer) return null;
@@ -244,7 +265,16 @@ export class GameController {
       const r = this.main.finishArenaFight(won);
       this.lastArenaResult = r ? { won, ...r } : null;
       this.saveNow();
+      this.afterOnlineFight(a.offer.online?.id, won);
     }
+  }
+
+  /** Tells the server how an attack on another player's team went, then posts the new rating and refreshes. */
+  private afterOnlineFight(defender: string | undefined, attackerWon: boolean): void {
+    const online = this.arenaOnline;
+    if (!online) return;
+    const report = defender ? online.report(defender, attackerWon).catch(() => undefined) : Promise.resolve();
+    void report.then(() => this.refreshArenaOnline());
   }
 
   arenaTap(): void {
@@ -268,6 +298,7 @@ export class GameController {
       const r = this.main.finishArenaFight(false);
       this.lastArenaResult = r ? { won: false, ...r } : null;
       this.saveNow();
+      this.afterOnlineFight(a.offer.online?.id, false);
     }
   }
 

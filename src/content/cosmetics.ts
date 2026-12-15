@@ -134,6 +134,14 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     source: 'Frostfall Christmas, 420 Snowflakes',
   },
   {
+    id: 'laurel-border',
+    kind: 'profileBorder',
+    name: "Champion's Laurel",
+    description: 'A golden laurel wreath with a crimson ribbon around your hero portrait, for Arena champions.',
+    color: 0xf2c14e,
+    source: 'Reach Diamond League in an Arena season',
+  },
+  {
     id: 'pantheon-border',
     kind: 'profileBorder',
     name: 'Pantheon Border',

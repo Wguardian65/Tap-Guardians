@@ -1,5 +1,6 @@
 import { guardianMilestones, type GuardianMilestone } from '../content/guardianCollection';
-import { companionStars, getArenaShopItem, guardianStars, makeBot, ratingChange, type ArenaTeam, type BotOpponent, type Difficulty } from '../content/arena';
+import { LEAGUES, arenaSeason, companionStars, getArenaShopItem, guardianStars, leagueIndex, makeBot, onlineOpponent, ratingChange, seasonResetRating, seasonReward, type ArenaTeam, type BotOpponent, type Difficulty, type OnlineArenaPlayer } from '../content/arena';
+import { isoWeek } from '../content/rift';
 import { blightAt, corruptionTier, sealId, sealMultiplier } from '../content/corruption';
 import { BESTIARY_ENTRIES, bestiaryIdOf, bestiaryRank, bestiaryUnclaimed, getBestiaryEntry, realmBestiaryMultiplier } from '../content/bestiary';
 import { BALANCE, type BalanceConfig } from '../config/balance';
@@ -182,6 +183,7 @@ export interface SimEvents {
   monsterKilled: { monster: MonsterState; gold: Decimal };
   /** An Arena fight ended and its result was recorded. */
   arenaResult: { won: boolean; ratingDelta: number; tokens: number; rating: number };
+  arenaPayout: { kind: 'season' | 'week'; tokens: number };
   /** The first win against a corrupted realm's Realm Guardian at a tier earned a Seal. */
   corruptionSeal: { id: string; tier: number; realmId: string; seals: number };
   /** A Bestiary page reached a new rank (1 = Discovered, 5 = Mythic). */
@@ -1408,7 +1410,77 @@ export class GameSimulation {
     return null;
   }
 
+  /** Other players' saved teams near the player's rating (from the server; not saved). */
+  private arenaPool: OnlineArenaPlayer[] = [];
+
+  setArenaPool(players: OnlineArenaPlayer[]): void {
+    this.arenaPool = players.slice(0, 24);
+  }
+
+  /** Pays a finished week or season and starts the new one. Seasons are UTC months; weeks are ISO weeks. */
+  private arenaSeasonTick(): void {
+    const a = this.state.arena;
+    const now = this.clock();
+    const season = arenaSeason(now);
+    const week = isoWeek(now);
+    const cfg = this.cfg.arena.season;
+    if (!a.season) {
+      a.season = season;
+      a.seasonBest = a.rating;
+    }
+    if (!a.week) {
+      a.week = week;
+      a.weekBest = a.rating;
+    }
+    if (a.week !== week) {
+      if (a.weekFights > 0) {
+        const i = leagueIndex(a.weekBest);
+        const tokens = cfg.weeklyTokens[i] ?? 0;
+        a.tokens += tokens;
+        a.lastPayout = { kind: 'week', id: a.week, league: LEAGUES[i]!.id, tokens, title: null, cosmetic: null, rating: null };
+        this.events.emit('arenaPayout', { kind: 'week', tokens });
+      }
+      a.week = week;
+      a.weekBest = a.rating;
+      a.weekFights = 0;
+    }
+    if (a.season !== season) {
+      if (a.seasonFights > 0) {
+        const r = seasonReward(a.seasonBest, this.cfg);
+        const s = this.state;
+        a.tokens += r.tokens;
+        if (r.title && !s.titles.includes(r.title)) {
+          s.titles.push(r.title);
+          this.events.emit('titleEarned', { id: r.title });
+        }
+        const def = r.cosmetic ? getExclusiveCosmetic(r.cosmetic) : undefined;
+        if (def && !(s.cosmetics.exclusive ?? []).includes(def.id)) {
+          s.cosmetics.exclusive ??= [];
+          s.cosmetics.exclusive.push(def.id);
+          if (!s.cosmetics[def.kind]) s.cosmetics[def.kind] = def.id;
+          this.events.emit('cosmeticEarned', { id: def.id });
+        }
+        a.seasons = [{ id: a.season, best: a.seasonBest, league: r.league }, ...a.seasons].slice(0, 12);
+        a.rating = seasonResetRating(a.rating, this.cfg);
+        a.lastPayout = { kind: 'season', id: a.season, league: r.league, tokens: r.tokens, title: r.title, cosmetic: r.cosmetic, rating: a.rating };
+        this.events.emit('arenaPayout', { kind: 'season', tokens: r.tokens });
+      }
+      a.season = season;
+      a.seasonBest = a.rating;
+      a.seasonFights = 0;
+      a.weekBest = a.rating;
+    }
+  }
+
+  /** Clears the payout note once the hall has shown it. */
+  dismissArenaPayout(): void {
+    if (!this.state.arena.lastPayout) return;
+    this.state.arena.lastPayout = null;
+    this.events.emit('checkpoint', { reason: 'arena' });
+  }
+
   private arenaDay(): void {
+    this.arenaSeasonTick();
     const a = this.state.arena;
     const day = seasonDayKey(this.clock());
     if (a.day !== day) {
@@ -1468,9 +1540,36 @@ export class GameSimulation {
 
   /** Today's three opponents (easy, fair, hard). They change after every fight. */
   arenaOffers(): BotOpponent[] {
+    this.arenaSeasonTick();
     const a = this.state.arena;
     const stars = this.arenaStars();
-    return (['easy', 'fair', 'hard'] as const).map((d, i) => makeBot(a.offerSeed * 7919 + i * 104729, d, a.rating, stars));
+    const used = new Set<string>();
+    return (['easy', 'fair', 'hard'] as const).map((d, i) => {
+      const seed = a.offerSeed * 7919 + i * 104729;
+      const player = this.onlineOffer(d, stars, seed, used);
+      return player ?? makeBot(seed, d, a.rating, stars);
+    });
+  }
+
+  /**
+   * A real player for a slot when one is in its band: Easy below your rating (and no stronger in stars than
+   * `onlineEasyStarSlack` above yours), Fair close to it, Hard above it. Picked by the offer seed, so offers stay put
+   * until a fight.
+   */
+  private onlineOffer(d: Difficulty, stars: number, seed: number, used: Set<string>): BotOpponent | null {
+    const r = this.state.arena.rating;
+    const fits = (p: OnlineArenaPlayer) => {
+      const diff = p.rating - r;
+      const avg = p.team.reduce((x, f) => x + f.stars, 0) / p.team.length;
+      if (d === 'easy') return diff <= -40 && diff >= -400 && avg <= stars + this.cfg.arena.onlineEasyStarSlack;
+      if (d === 'fair') return Math.abs(diff) < 80;
+      return diff >= 40 && diff <= 400;
+    };
+    const pool = this.arenaPool.filter((p) => !used.has(p.id) && fits(p));
+    if (!pool.length) return null;
+    const pick = pool[(seed >>> 0) % pool.length]!;
+    used.add(pick.id);
+    return onlineOpponent(pick, d, seed);
   }
 
   /** Spends one of today's fights against an offer; returns the opponent, or null when none are left or locked. */
@@ -1481,6 +1580,8 @@ export class GameSimulation {
     const offer = this.arenaOffers().find((o) => o.difficulty === difficulty);
     if (!offer) return null;
     a.fights++;
+    a.seasonFights++;
+    a.weekFights++;
     a.pending = { difficulty, rating: offer.rating };
     this.events.emit('checkpoint', { reason: 'arena' });
     return offer;
@@ -1495,6 +1596,8 @@ export class GameSimulation {
     const ratingDelta = ratingChange(a.rating, p.rating, won ? 1 : 0);
     a.rating = Math.max(0, a.rating + ratingDelta);
     a.best = Math.max(a.best, a.rating);
+    a.seasonBest = Math.max(a.seasonBest, a.rating);
+    a.weekBest = Math.max(a.weekBest, a.rating);
     let tokens: number;
     if (won) {
       a.wins++;

@@ -1,5 +1,5 @@
 import { GUARDIAN_KIT_DEFS, describeGuardianPassive, describeGuardianUlt } from './guardianKits';
-import { BALANCE } from '../config/balance';
+import { BALANCE, type BalanceConfig } from '../config/balance';
 import { COMPANIONS, getCompanionDef } from './companions';
 import { CHARACTERS, DEFAULT_CHARACTER, getCharacter } from './characters';
 
@@ -288,6 +288,65 @@ export const LEAGUES = [
   { id: 'mythic', name: 'Mythic', from: 1850 },
 ] as const;
 
+/** League index (0 Bronze … 5 Mythic). */
+export function leagueIndex(rating: number): number {
+  let out = 0;
+  LEAGUES.forEach((l, i) => {
+    if (rating >= l.from) out = i;
+  });
+  return out;
+}
+
+// ------------------------------------------------------------------ Seasons
+
+/** The season id: the UTC month, e.g. 2026-12. */
+export function arenaSeason(now: number): string {
+  const d = new Date(now);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+/** A season id as words, e.g. "December 2026". */
+export function seasonLabel(id: string): string {
+  const [y, m] = id.split('-').map(Number);
+  if (!y || !m) return id;
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** Whole days until the season ends (the next UTC month starts). */
+export function seasonDaysLeft(now: number): number {
+  const d = new Date(now);
+  const next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+  return Math.max(0, Math.ceil((next - now) / 86_400_000));
+}
+
+/** End-of-season title for each league from Gold up. */
+export const SEASON_TITLES: Record<string, string> = {
+  gold: 'gold-gladiator',
+  platinum: 'platinum-gladiator',
+  diamond: 'diamond-gladiator',
+  mythic: 'mythic-gladiator',
+};
+export const SEASON_BORDER = 'laurel-border';
+
+/** What a finished season pays for the best league reached in it. */
+export function seasonReward(best: number, cfg: BalanceConfig = BALANCE): { league: string; tokens: number; title: string | null; cosmetic: string | null } {
+  const i = leagueIndex(best);
+  const s = cfg.arena.season;
+  const league = LEAGUES[i]!.id;
+  return {
+    league,
+    tokens: s.seasonTokens[i] ?? 0,
+    title: i >= s.titleFrom ? (SEASON_TITLES[league] ?? null) : null,
+    cosmetic: i >= s.borderFrom ? SEASON_BORDER : null,
+  };
+}
+
+/** The rating a new season starts from. */
+export function seasonResetRating(rating: number, cfg: BalanceConfig = BALANCE): number {
+  const start = cfg.arena.startRating;
+  return Math.round(start + (rating - start) * (1 - cfg.arena.season.softReset));
+}
+
 export function leagueOf(rating: number): (typeof LEAGUES)[number] {
   let out: (typeof LEAGUES)[number] = LEAGUES[0];
   for (const l of LEAGUES) if (rating >= l.from) out = l;
@@ -329,6 +388,8 @@ export interface BotOpponent {
   rating: number;
   team: ArenaTeam;
   skill: BotSkill;
+  /** Set when this is a real player's saved team rather than a bot. */
+  online?: { id: string; name: string };
 }
 
 /** Deterministic little PRNG for bot building (mulberry32). */
@@ -378,6 +439,39 @@ export function makeBot(seed: number, difficulty: Difficulty, rating: number, st
     }),
   ];
   return { seed, difficulty, rating: botRating, team: { name, fighters }, skill: botSkill(botRating, difficulty) };
+}
+
+/** Another player's saved team, as the server returns it. */
+export interface OnlineArenaPlayer {
+  id: string;
+  name: string;
+  rating: number;
+  team: ArenaFighter[];
+}
+
+/** A real player's saved team as an offer, played by the opponent AI at the slot's difficulty. */
+export function onlineOpponent(p: OnlineArenaPlayer, difficulty: Difficulty, seed: number): BotOpponent {
+  return { seed, difficulty, rating: p.rating, team: { name: p.name, fighters: p.team }, skill: botSkill(p.rating, difficulty), online: { id: p.id, name: p.name } };
+}
+
+/** Checks a team from the server: a known Guardian, three distinct known companions, sane stars and evolutions. */
+export function cleanOnlineTeam(raw: unknown): ArenaFighter[] | null {
+  if (!Array.isArray(raw) || raw.length !== ARENA.teamSize + 1) return null;
+  const out: ArenaFighter[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < raw.length; i++) {
+    const f = raw[i] as Record<string, unknown> | null;
+    if (!f || typeof f !== 'object' || typeof f.id !== 'string' || seen.has(f.id)) return null;
+    const kind = i === 0 ? 'guardian' : 'companion';
+    if (f.kind !== kind) return null;
+    if (kind === 'guardian' ? !getCharacter(f.id) : !COMPANION_KITS[f.id]) return null;
+    const stars = Math.round(Number(f.stars));
+    const evolution = Math.round(Number(f.evolution));
+    if (!(stars >= 1 && stars <= ARENA.maxStars) || !(evolution >= 1 && evolution <= 3)) return null;
+    seen.add(f.id);
+    out.push({ kind, id: f.id, stars, evolution } as ArenaFighter);
+  }
+  return out;
 }
 
 // ------------------------------------------------------------------ Shop

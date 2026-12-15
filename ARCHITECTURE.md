@@ -207,7 +207,7 @@ phones.
   `src/systems/companions.ts` take the form, and `GameSimulation.evolveCompanion` spends gold and emits
   `companionEvolved`. `MonsterActor.setEvolution` draws the battlefield aura.
 - **Arena.** `src/content/arena.ts` defines the companion Arena kits (15 companions) and turns `src/content/guardianKits.ts` into a kit for each of the 50 Guardians (`guardianKit`). Guardian kits are data: a role, stat changes, one passive effect and a list of ultimate steps, which `ArenaBattle.guardianUlt` runs and `describeGuardianPassive` / `describeGuardianUlt` put into words; `scripts/balance/guardianKits.ts` tunes each kit's `power` with mirror matches. The same file also has the stars,
-  leagues, Elo, bots (`makeBot`, seeded) and the token shop; tunables are `BALANCE.arena`.
+  leagues, Elo, bots (`makeBot`, seeded), online opponents (`onlineOpponent`, `cleanOnlineTeam`), seasons (`arenaSeason`, `seasonReward`, `seasonResetRating`) and the token shop; tunables are `BALANCE.arena`. `GameSimulation.arenaSeasonTick` pays finished weeks and seasons; `setArenaPool` holds other players' teams (not saved) for `arenaOffers`. `src/cloud/ArenaOnline.ts` talks to `supabase/migrations/0009_arena.sql` (publish, opponents, report, board); `GameController.refreshArenaOnline` ties them together and the Arena simply uses bots when it is unavailable.
   - `src/simulation/arena/ArenaBattle.ts` is the 4-versus-4 fight engine. It is deterministic per seed, stepped at
     `BALANCE.arena.stepSeconds`, with `tap()`, `cast(index)` and `ArenaEvent`s. Bots (and `auto` for simulations)
     charge with `BotSkill`.

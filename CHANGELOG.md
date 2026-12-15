@@ -2,6 +2,23 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Arena online opponents and seasons
+
+- **Real players' teams in the Arena.** Signed-in players post their Arena team and rating; the Easy, Fair and
+  Hard offers use other players' saved teams when any are in that slot's rating band (tagged "Player"), and bots
+  otherwise. The saved team is played by the Arena AI at the slot's difficulty, so fights stay instant and work at
+  any time. Easy never offers a team with more stars than yours. Each attack counts on the defender's season record
+  ("your team has held 3 of 5 attacks"). Offline, signed out, or before the server is set up, the Arena works
+  exactly as before with bots. Needs `supabase/migrations/0009_arena.sql` run once in the Supabase SQL Editor.
+  Client-reported like the other boards, so not cheat-proof; the server checks shapes and rate-limits writes.
+- **Season board** in the Arena hall (online): this season's top ten by rating and your place.
+- **Arena seasons** (calendar months, UTC; works offline): at the end of a season with at least one fight, the
+  best league reached pays 40/80/150/250/400/600 tokens (Bronze to Mythic), Gold and up add a title (Gold,
+  Platinum, Diamond or Mythic Gladiator), Diamond and up add the new **Champion's Laurel** border, and the rating
+  moves halfway back to 1000. Each week with a fight pays 10–90 tokens by the week's best league. A note in the
+  hall shows each payout once.
+- Save version 39 (season, week and past seasons).
+
 ## Unreleased — Guardian collection rewards and Arena kits on the Guardians page
 
 - **Collection milestones** at the top of the Guardians page: owning 10, 20, 30, 40 and 50 Guardians pays 5, 10,
