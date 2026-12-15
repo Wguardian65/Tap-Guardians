@@ -735,3 +735,61 @@ canvas.arena-unit__art {
   color: var(--gold-hi);
   font-weight: 700;
 }
+
+/* Opening prompt and the Auto-cast toggle */
+.arena-prompt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2em;
+  padding: 0.6em 1em;
+  border: 1px solid #c58bff;
+  border-radius: 0.8em;
+  background: rgba(24, 12, 40, 0.88);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: arena-prompt 0.9s ease-in-out infinite alternate;
+}
+.arena-prompt[hidden] {
+  display: none;
+}
+.arena-prompt strong {
+  font-family: var(--font-title);
+  font-size: 1.15em;
+  color: #f0c9ff;
+}
+.arena-prompt span {
+  font-size: 0.78em;
+  color: #e6d8f4;
+}
+@keyframes arena-prompt {
+  to {
+    transform: translate(-50%, -50%) scale(1.05);
+    box-shadow: 0 0 1.2em rgba(197, 139, 255, 0.6);
+  }
+}
+.arena-auto {
+  position: absolute;
+  right: 0.6em;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.35em 0.7em;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 1em;
+  background: rgba(14, 9, 22, 0.8);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75em;
+  font-weight: 700;
+  cursor: pointer;
+}
+.arena-auto[aria-pressed='true'] {
+  border-color: #ffe39a;
+  color: #ffe39a;
+  box-shadow: 0 0 0.6em rgba(255, 210, 90, 0.5);
+}

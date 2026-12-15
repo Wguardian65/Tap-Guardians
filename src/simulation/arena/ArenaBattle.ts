@@ -214,7 +214,7 @@ export class ArenaBattle {
     this.time += dt;
     for (const side of [0, 1] as const) {
       const bot = this.bots[side];
-      if (bot) this.charge(side, bot.tapsPerSecond * ARENA.energyPerTap * dt);
+      this.charge(side, (ARENA.energyPerSecond + (bot ? bot.tapsPerSecond * ARENA.energyPerTap : 0)) * dt);
     }
     for (const u of this.units) {
       if (!u.alive) continue;

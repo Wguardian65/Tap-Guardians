@@ -2,7 +2,29 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## Unreleased — The Arena
+## Unreleased — Arena: easier start
+
+- **Easy is easy now.** Playtesting showed a strong team losing an Easy fight. Ultimates came almost only from taps,
+  so a player who hadn't learned to tap was crushed even by Easy bots. The changes:
+  - Every fighter now charges 4 energy a second on its own.
+  - Taps give 0.8 energy each, down from 1.2.
+  - Easy bots tap and react much slower and bring 1.5 fewer stars.
+  - Bots at low ratings are gentler overall. Hard bots are sharper than their rating.
+- **Auto-cast.** A new button in the fight fires ready ultimates for you after a short beat. It is remembered on this
+  device.
+- **Tap prompt.** "Tap anywhere to charge!" shows at the start of each fight until you tap a few times.
+- **Result** (simulated, veteran team):
+
+  | How you play | Easy | Fair | Hard |
+  |---|---|---|---|
+  | Never tapping | about 70% | | |
+  | 2 taps a second | about 98% | 60–70% | |
+  | 5 taps a second | | | over 90% at the start rating |
+
+  Kit balance still holds at 42–56% each.
+- Balance tool: `scripts/balance/arenaEasy.ts`.
+
+## The Arena
 
 - **New mode: the Arena** (hub menu, opens at stage 100 with 3 companions). It has its own screens: your Guardian and
   three companions fight another team, 4 against 4.
