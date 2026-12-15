@@ -14,6 +14,7 @@ import { DEFAULT_SLASH_TRAIL, getExclusiveCosmetic, getSlashTrail, type Exclusiv
 import { TOWER_ENDLESS_TOP, TOWER_MODES, type TowerMode } from '../content/tower';
 import { ACHIEVEMENTS } from '../content/achievements';
 import { getTitleDef } from '../content/titles';
+import { isGuardianMilestone } from '../content/guardianCollection';
 import { COMPANIONS, getCompanionDef } from '../content/companions';
 import { MAX_SHOWN_COMPANIONS } from '../systems/companions';
 import { getItemBase, RARITIES, SLOTS, type Slot } from '../content/equipment';
@@ -52,7 +53,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 37;
+export const SAVE_VERSION = 38;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -94,6 +95,7 @@ export interface SaveDataV8 extends SaveRunFields {
   evolutionEssence?: number;
   bestiary?: Record<string, { kills: number; claimed: number }>;
   corruptionSeals?: string[];
+  guardianMilestones?: number[];
   arena?: ArenaState;
   essenceToday?: { day: string; amount: number };
   ascensions?: number;
@@ -206,6 +208,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     evolutionEssence: state.evolutionEssence,
     bestiary: structuredClone(state.bestiary),
     corruptionSeals: [...state.corruptionSeals],
+    guardianMilestones: [...state.guardianMilestones],
     arena: structuredClone(state.arena),
     essenceToday: { ...state.essenceToday },
     ascensions: state.ascensions,
@@ -620,6 +623,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   35: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, bestWin: null } : createArenaState() }),
   /** v37: every Guardian has its own Arena kit, so a best-win replay recorded with the old kits would play out differently. */
   36: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, bestWin: null } : createArenaState() }),
+  /** v38: Guardian collection milestones. */
+  37: (data) => ({ ...data, guardianMilestones: [] }),
 };
 
 /**
@@ -1189,6 +1194,9 @@ export function decodeSave(
       : { day: '', amount: 0 };
   state.bestiary = decodeBestiary(data.bestiary);
   state.arena = decodeArena(data.arena);
+  state.guardianMilestones = Array.isArray(data.guardianMilestones)
+    ? [...new Set(data.guardianMilestones.filter((n): n is number => typeof n === 'number' && isGuardianMilestone(n)))]
+    : [];
   state.corruptionSeals = Array.isArray(data.corruptionSeals)
     ? [...new Set(data.corruptionSeals.filter((id): id is string => typeof id === 'string' && isSealId(id)))]
     : [];

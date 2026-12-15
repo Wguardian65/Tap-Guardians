@@ -1,5 +1,8 @@
 import { CHARACTERS, STARTERS, unlockLabel, type CharacterDef } from '../content/characters';
 import { RARITIES, RARITY_INDEX } from '../content/equipment';
+import { ROLE_LABEL, guardianKit } from '../content/arena';
+import { getExclusiveCosmetic } from '../content/cosmetics';
+import { getTitleDef } from '../content/titles';
 import type { GameController } from '../game/GameController';
 import { drawGuardianDoll, loadoutForGuardian } from '../rendering/art/guardianArt';
 import { h, setText, type El } from './dom';
@@ -89,11 +92,21 @@ export class GuardiansPanel {
   private readonly painter = new PaintQueue();
   private readonly cards = new Map<string, { card: El; status: El; action: HTMLButtonElement; canvas: HTMLCanvasElement }>();
   private key = '';
+  private readonly milestones: El;
+  private milestoneKey = '';
 
   constructor(controller: GameController) {
     this.controller = controller;
+    this.milestones = h('div', { class: 'guardian-milestones', 'data-testid': 'guardian-milestones' });
     this.el = h('div', { class: 'guardians-page', 'data-testid': 'guardians-panel' }, [
-      h('p', { class: 'panel-intro' }, ['Pick who fights for you. Every Guardian is a look only: your gear, levels and companions decide your power.']),
+      h('p', { class: 'panel-intro' }, [
+        'Pick who fights for you. In the main game every Guardian is a look only: your gear, levels and companions decide your power. In the Arena each one fights with a kit of its own.',
+      ]),
+      h('section', { class: 'guardians-group' }, [
+        h('h3', { class: 'sub-head' }, ['Collection']),
+        h('p', { class: 'guardians-group-blurb' }, ['Rewards for every ten Guardians you own.']),
+        this.milestones,
+      ]),
       ...GROUPS.filter((group) => CHARACTERS.some(group.test)).map((group) =>
         h('section', { class: 'guardians-group', 'data-group': group.id }, [
           h('h3', { class: 'sub-head' }, [group.title]),
@@ -103,6 +116,16 @@ export class GuardiansPanel {
       ),
     ]);
     this.el.addEventListener('click', (e) => {
+      const claim = (e.target as El).closest<HTMLButtonElement>('button[data-milestone]');
+      if (claim && !claim.disabled) {
+        const got = this.controller.sim.claimGuardianMilestone(Number(claim.dataset.milestone));
+        if (got !== null) {
+          this.controller.audio.play('ui');
+          this.milestoneKey = '';
+          this.update();
+        }
+        return;
+      }
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-play]');
       if (!btn || btn.disabled) return;
       if (this.controller.chooseCharacter(btn.dataset.play ?? '')) this.update();
@@ -114,6 +137,12 @@ export class GuardiansPanel {
     const status = h('span', { class: 'guardian-card-status' });
     const action = h('button', { type: 'button', class: 'mini-btn mini-btn--primary', 'data-play': def.id, 'data-testid': `guardian-play-${def.id}` }, ['Play']) as HTMLButtonElement;
     const rarity = def.unlock.kind === 'vault' ? RARITIES[RARITY_INDEX.get(def.unlock.rarity) ?? 0] : null;
+    const kit = guardianKit(def.id);
+    const kitInfo = h('details', { class: 'guardian-card-kit', 'data-testid': `guardian-kit-${def.id}` }, [
+      h('summary', {}, [`Arena: ${ROLE_LABEL[kit.role]} · ${kit.ult.name}`]),
+      h('p', {}, [h('strong', {}, [`${kit.passive.name}. `]), kit.passive.text]),
+      h('p', {}, [h('strong', {}, [`Ultimate: ${kit.ult.name}. `]), kit.ult.text]),
+    ]);
     const card = h(
       'article',
       { class: 'guardian-card', style: `--accent: ${hex(def.accent)}`, 'data-guardian': def.id, 'data-testid': `guardian-card-${def.id}` },
@@ -125,6 +154,7 @@ export class GuardiansPanel {
           rarity ? h('span', { class: 'guardian-card-rarity', style: `color:${rarity.color};border-color:${rarity.color}` }, [rarity.label]) : '',
           status,
           action,
+          kitInfo,
         ]),
       ],
     );
@@ -150,8 +180,38 @@ export class GuardiansPanel {
     return `${this.controller.sim.ownedGuardians().length} of ${CHARACTERS.length} Guardians`;
   }
 
+  private renderMilestones(owned: number): void {
+    const list = this.controller.sim.guardianMilestoneStatus();
+    const key = `${owned}|${list.map((m) => `${m.claimed ? 1 : 0}${m.ready ? 1 : 0}`).join('')}`;
+    if (key === this.milestoneKey) return;
+    this.milestoneKey = key;
+    this.milestones.replaceChildren(
+      ...list.map((m) => {
+        const extras = [`${m.crystals} Realm Crystals`];
+        if (m.title) extras.push(`title “${getTitleDef(m.title)?.name ?? m.title}”`);
+        if (m.cosmetic) extras.push(getExclusiveCosmetic(m.cosmetic)?.name ?? m.cosmetic);
+        const btn = h(
+          'button',
+          {
+            type: 'button',
+            class: `mini-btn${m.ready ? ' mini-btn--primary' : ''}`,
+            'data-milestone': String(m.count),
+            'data-testid': `guardian-milestone-${m.count}`,
+          },
+          [m.claimed ? 'Claimed' : m.ready ? 'Claim' : `${Math.min(owned, m.count)} / ${m.count}`],
+        ) as HTMLButtonElement;
+        btn.disabled = !m.ready;
+        return h('div', { class: `guardian-milestone${m.claimed ? ' guardian-milestone--done' : ''}${m.ready ? ' guardian-milestone--ready' : ''}` }, [
+          h('div', { class: 'guardian-milestone-text' }, [h('strong', {}, [`${m.count} Guardians`]), h('span', {}, [extras.join(' · ')])]),
+          btn,
+        ]);
+      }),
+    );
+  }
+
   update(): void {
     const owned = new Set(this.controller.sim.ownedGuardians().map((c) => c.id));
+    this.renderMilestones(owned.size);
     const current = this.controller.character;
     const key = `${[...owned].join(',')}|${current}`;
     if (key === this.key) return;

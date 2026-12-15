@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Guardian collection rewards and Arena kits on the Guardians page
+
+- **Collection milestones** at the top of the Guardians page: owning 10, 20, 30, 40 and 50 Guardians pays 5, 10,
+  15, 20 and 40 Realm Crystals once each (claimed by tapping). 20 adds the title Guardian Collector, 40 Keeper of
+  Legends, and 50 Master of Guardians plus the new **Pantheon Border** (an animated rainbow-gold portrait frame).
+- Every Guardian card shows its Arena role and ultimate; tapping it opens the full passive and ultimate, so
+  players can pick a Guardian for the Arena before switching.
+- Save version 38 (claimed milestones).
+
 ## Unreleased — A kit for every Guardian
 
 - **All 50 Guardians have their own Arena kit**: a role, a named passive and a named ultimate, in place of one kit

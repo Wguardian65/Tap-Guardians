@@ -262,3 +262,70 @@ input:not([type]),
 textarea {
   font-size: max(16px, 1em);
 }
+
+/* Collection milestones */
+.guardian-milestones {
+  display: grid;
+  gap: 0.35em;
+}
+.guardian-milestone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding: 0.45em 0.65em;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.guardian-milestone-text {
+  display: grid;
+  gap: 0.1em;
+  font-size: 0.8em;
+}
+.guardian-milestone-text span {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.guardian-milestone--ready {
+  border-color: #e8c25a;
+  box-shadow: 0 0 10px rgba(232, 194, 90, 0.25);
+}
+.guardian-milestone--done {
+  opacity: 0.6;
+}
+
+/* Arena kit on each card */
+.guardian-card-kit {
+  margin-top: 0.25em;
+  font-size: 0.7em;
+  text-align: left;
+}
+.guardian-card-kit summary {
+  cursor: pointer;
+  color: color-mix(in srgb, var(--accent) 60%, white);
+  font-weight: 700;
+  text-align: center;
+  list-style-position: inside;
+}
+.guardian-card-kit p {
+  margin: 0.35em 0 0;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+/* Pantheon Border: owning all 50 Guardians */
+.portrait-frame.portrait-frame--pantheon {
+  position: relative;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#1c1630, #1c1630) padding-box,
+    conic-gradient(from var(--eternity-angle), #fff4c2, #ffcf5a, #b48cff, #7fe0ff, #ff9ad5, #fff4c2) border-box;
+  box-shadow: 0 0 16px rgba(255, 224, 138, 0.6);
+  animation: eternity-border-spin 9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-frame--pantheon {
+    animation: none;
+  }
+}

@@ -134,6 +134,14 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     source: 'Frostfall Christmas, 420 Snowflakes',
   },
   {
+    id: 'pantheon-border',
+    kind: 'profileBorder',
+    name: 'Pantheon Border',
+    description: 'A radiant frame of fifty tiny crests, one for every Guardian, circling your hero portrait.',
+    color: 0xffe08a,
+    source: 'Own all 50 Guardians',
+  },
+  {
     id: 'gladiator-border',
     kind: 'profileBorder',
     name: 'Gladiator Border',

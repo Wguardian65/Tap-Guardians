@@ -33,6 +33,9 @@ export const TITLES: TitleDef[] = [
   { id: 'raidbreaker', name: 'Raidbreaker', description: 'Bought with Raid Medals from the Raid Shop.' },
   { id: 'awakener', name: 'The Awakener', description: 'Evolved a companion for the first time.' },
   { id: 'soulforged', name: 'Soulforged', description: 'Evolved all twelve companions to their Transcendent form.' },
+  { id: 'guardian-collector', name: 'Guardian Collector', description: 'Owned 20 Guardians.' },
+  { id: 'keeper-of-legends', name: 'Keeper of Legends', description: 'Owned 40 Guardians.' },
+  { id: 'master-of-guardians', name: 'Master of Guardians', description: 'Owned all 50 Guardians.' },
   { id: 'frostfall-hero', name: 'Frostfall Hero', description: 'Finished the Frostfall Christmas reward track (2026).' },
 ];
 
