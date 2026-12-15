@@ -2,6 +2,22 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Guardians from every mode
+
+- **15 new Guardians**, spread across the whole game so every mode has its own: still 3 starters to pick from,
+  then Guardians from the campaign (Skyreach Huntress at stage 500, Dragonspine Lancer at 6 Rebirths), the
+  Arena (gladiator-styled Crimson Gladiator at Silver, Sandstorm Sharpshooter at Gold, Colossus Battlemage at
+  Diamond), the Towers (Spirewatch Archer at Normal floor 50, Stormspire Archon for clearing the Mythic Tower),
+  Rift Runs (Riftwalker Seer at stage 50, Shardlance Reaver for a won run, Voidstep Stalker for a win at Heat 5),
+  Corruption (Starweaver Sage, 5 Seals), the Bestiary (Emberwing Archer, 25 pages at Bronze) and the Relic Vault
+  (Astral Empress, Phoenix Sovereign, Celestial Valkyrie: the best-looking ones). Mostly bows, staves and spears,
+  which were rare.
+- Every new Guardian has two Rift perks. Arena kits follow its weapon.
+- The Guardians page is grouped by where each one comes from: Campaign, Arena, Towers, Rift Runs, Corruption &
+  Bestiary, Relic Vault.
+- Each Guardian appears in the game once its painting arrives; until then it stays out of the Guardians page,
+  the Vault and the Daily Rift.
+
 ## Unreleased — Three new companions
 
 - **Aurelion the Sunforged** (tier 12, melee). Main-game passive: +3% ability duration per milestone. Arena: a

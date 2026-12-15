@@ -1,6 +1,6 @@
 import { companionStars, getArenaShopItem, guardianStars, makeBot, ratingChange, type ArenaTeam, type BotOpponent, type Difficulty } from '../content/arena';
 import { blightAt, corruptionTier, sealId, sealMultiplier } from '../content/corruption';
-import { bestiaryIdOf, bestiaryRank, bestiaryUnclaimed, getBestiaryEntry, realmBestiaryMultiplier } from '../content/bestiary';
+import { BESTIARY_ENTRIES, bestiaryIdOf, bestiaryRank, bestiaryUnclaimed, getBestiaryEntry, realmBestiaryMultiplier } from '../content/bestiary';
 import { BALANCE, type BalanceConfig } from '../config/balance';
 import { rollTapDamage, TapLimiter } from '../combat/combat';
 import { abilityEffectsAt, getAbilityDef, type AbilityEffect } from '../content/abilities';
@@ -3010,6 +3010,13 @@ export class GameSimulation {
       bossesDefeated: s.stats.bossesDefeated,
       towerClears: Object.fromEntries(TOWER_MODES.map((m) => [m, s.towers[m].clears])),
       vault: s.cosmetics.guardians ?? [],
+      towerBest: Object.fromEntries(TOWER_MODES.map((m) => [m, s.towers[m].best])),
+      arenaBest: s.arena.best,
+      riftBest: s.riftProfile.bestStage,
+      riftWins: s.riftProfile.wins,
+      riftHeat: s.riftProfile.heatBest,
+      seals: s.corruptionSeals.length,
+      bestiaryBronze: BESTIARY_ENTRIES.filter((e) => bestiaryRank(e, s.bestiary[e.id]?.kills ?? 0, this.cfg) >= 2).length,
     };
   }
 
