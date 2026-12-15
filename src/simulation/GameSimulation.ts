@@ -1,3 +1,4 @@
+import type { ArenaHistoryEntry } from "./state";
 import { guardianMilestones, type GuardianMilestone } from '../content/guardianCollection';
 import { LEAGUES, arenaSeason, companionStars, getArenaShopItem, guardianStars, leagueIndex, makeBot, onlineOpponent, ratingChange, seasonResetRating, seasonReward, type ArenaTeam, type BotOpponent, type Difficulty, type OnlineArenaPlayer } from '../content/arena';
 import { isoWeek } from '../content/rift';
@@ -330,6 +331,13 @@ export interface SimRules {
  * Deterministic, render-free game simulation. All progression rules live here and are driven
  * by `tick(dt)` and player commands. Rendering and UI subscribe to `events`.
  */
+/** Who a fight was against, for the match history. */
+export interface ArenaFoe {
+  name: string;
+  guardian: string;
+  player: boolean;
+}
+
 export class GameSimulation {
   readonly events = new Emitter<SimEvents>();
   readonly cfg: BalanceConfig;
@@ -1588,10 +1596,11 @@ export class GameSimulation {
   }
 
   /** Records the pending fight's result: rating, tokens, streak and new offers. */
-  finishArenaFight(won: boolean): { ratingDelta: number; tokens: number } | null {
+  finishArenaFight(won: boolean, foe?: ArenaFoe): { ratingDelta: number; tokens: number } | null {
     const a = this.state.arena;
     const p = a.pending;
     if (!p) return null;
+    const ratingBefore = a.rating;
     const t = this.cfg.arena.tokens;
     const ratingDelta = ratingChange(a.rating, p.rating, won ? 1 : 0);
     a.rating = Math.max(0, a.rating + ratingDelta);
@@ -1611,9 +1620,31 @@ export class GameSimulation {
     a.tokens += tokens;
     a.pending = null;
     a.offerSeed = (a.offerSeed % 2147483000) + 1;
+    this.pushArenaHistory({
+      at: this.clock(),
+      kind: 'ranked',
+      opponent: foe?.name ?? 'Opponent',
+      guardian: foe?.guardian ?? '',
+      rating: p.rating,
+      won,
+      delta: a.rating - ratingBefore,
+      difficulty: p.difficulty,
+      player: !!foe?.player,
+    });
     this.events.emit('arenaResult', { won, ratingDelta, tokens, rating: a.rating });
     this.events.emit('checkpoint', { reason: 'arena' });
     return { ratingDelta, tokens };
+  }
+
+  private pushArenaHistory(e: ArenaHistoryEntry): void {
+    const a = this.state.arena;
+    a.history = [e, ...a.history].slice(0, 20);
+  }
+
+  /** Records a practice challenge against a chosen player's team: history only, no rating, tokens or fight used. */
+  recordArenaChallenge(won: boolean, foe: ArenaFoe & { rating: number }): void {
+    this.pushArenaHistory({ at: this.clock(), kind: 'challenge', opponent: foe.name, guardian: foe.guardian, rating: foe.rating, won, delta: 0, difficulty: null, player: true });
+    this.events.emit('checkpoint', { reason: 'arena' });
   }
 
   /** Keeps a won fight as the best win when it beat a higher-rated opponent than the one kept. */
@@ -1635,7 +1666,7 @@ export class GameSimulation {
     const item = getArenaShopItem(id);
     const a = this.state.arena;
     if (!item || a.tokens < item.cost || this.arenaBought(id) >= item.daily) return false;
-    if (item.once && item.reward.id && this.state.cosmetics.exclusive?.includes(item.reward.id)) return false;
+    if (item.once && item.reward.id && (this.state.cosmetics.exclusive?.includes(item.reward.id) || this.state.titles.includes(item.reward.id))) return false;
     a.tokens -= item.cost;
     a.bought[id] = (a.bought[id] ?? 0) + 1;
     const r = item.reward;
@@ -1652,6 +1683,12 @@ export class GameSimulation {
         if (!c[def.kind]) c[def.kind] = r.id;
         this.events.emit('cosmeticEarned', { id: r.id });
         this.events.emit('loadoutChanged', {});
+      }
+    }
+    else if (r.kind === 'title' && r.id) {
+      if (!this.state.titles.includes(r.id)) {
+        this.state.titles.push(r.id);
+        this.events.emit('titleEarned', { id: r.id });
       }
     }
     else if (r.kind === 'key') {

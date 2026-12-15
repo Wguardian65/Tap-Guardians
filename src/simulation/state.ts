@@ -446,6 +446,25 @@ export interface ArenaState {
   seasons: { id: string; best: number; league: string }[];
   /** The last season or week payout, shown once in the hall. */
   lastPayout: ArenaPayout | null;
+  /** The latest fights, newest first (at most 20). */
+  history: ArenaHistoryEntry[];
+}
+
+export interface ArenaHistoryEntry {
+  /** Epoch ms. */
+  at: number;
+  /** Ranked (from the offers) or a practice challenge. */
+  kind: 'ranked' | 'challenge';
+  opponent: string;
+  /** The opponent's Guardian. */
+  guardian: string;
+  rating: number;
+  won: boolean;
+  /** Rating change (0 for challenges). */
+  delta: number;
+  difficulty: 'easy' | 'fair' | 'hard' | null;
+  /** A real player's team rather than a bot. */
+  player: boolean;
 }
 
 export interface ArenaPayout {
@@ -472,7 +491,7 @@ export interface ArenaReplayRecord {
 }
 
 export function createArenaState(): ArenaState {
-  return { rating: 1000, best: 1000, tokens: 0, wins: 0, losses: 0, streak: 0, team: [], day: '', fights: 0, offerSeed: 1, pending: null, boughtDay: '', bought: {}, bestWin: null, season: '', seasonBest: 1000, seasonFights: 0, week: '', weekBest: 1000, weekFights: 0, seasons: [], lastPayout: null };
+  return { rating: 1000, best: 1000, tokens: 0, wins: 0, losses: 0, streak: 0, team: [], day: '', fights: 0, offerSeed: 1, pending: null, boughtDay: '', bought: {}, bestWin: null, season: '', seasonBest: 1000, seasonFights: 0, week: '', weekBest: 1000, weekFights: 0, seasons: [], lastPayout: null, history: [] };
 }
 
 export interface Cosmetics {

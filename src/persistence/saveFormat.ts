@@ -53,7 +53,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 39;
+export const SAVE_VERSION = 40;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -627,6 +627,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   37: (data) => ({ ...data, guardianMilestones: [] }),
   /** v39: Arena seasons and weeks (the season starts on the next load). */
   38: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, season: '', week: '', seasons: [], lastPayout: null } : createArenaState() }),
+  /** v40: Arena match history. */
+  39: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, history: [] } : createArenaState() }),
 };
 
 /**
@@ -1319,6 +1321,22 @@ function decodeArena(raw: unknown): ArenaState {
           rating: lp.rating === null ? null : int(lp.rating, 0, 5000, out.rating),
         }
       : null;
+  out.history = Array.isArray(raw.history)
+    ? raw.history
+        .filter((x): x is Record<string, unknown> => isObj(x) && typeof x.opponent === 'string')
+        .slice(0, 20)
+        .map((x) => ({
+          at: int(x.at, 0, 1e14, 0),
+          kind: x.kind === 'challenge' ? ('challenge' as const) : ('ranked' as const),
+          opponent: (x.opponent as string).slice(0, 24),
+          guardian: typeof x.guardian === 'string' ? x.guardian.slice(0, 40) : '',
+          rating: int(x.rating, 0, 5000, 0),
+          won: x.won === true,
+          delta: int(x.delta, -500, 500, 0),
+          difficulty: x.difficulty === 'easy' || x.difficulty === 'fair' || x.difficulty === 'hard' ? x.difficulty : null,
+          player: x.player === true,
+        }))
+    : [];
   return out;
 }
 

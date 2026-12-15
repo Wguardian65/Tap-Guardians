@@ -272,6 +272,8 @@ export class ArenaOverlay {
       ...this.onlineNote(),
       left > 0 ? offers : h('p', { class: 'arena-empty' }, ['No fights left today. New fights arrive tomorrow.']),
       ...this.boardSection(),
+      ...this.challengeSection(),
+      ...this.historySection(),
       h('h3', { class: 'arena-h' }, ['Arena shop']),
       this.shop(),
       h('h3', { class: 'arena-h' }, ['How it works']),
@@ -346,10 +348,136 @@ export class ArenaOverlay {
         h('span', { class: 'arena-board__name' }, [r.name]),
         h('span', { class: 'arena-board__guardian' }, [getCharacter(r.guardian)?.name ?? '']),
         h('span', { class: 'arena-board__rating' }, [String(r.rating)]),
+        ...(r.id && !r.you ? [this.challengeBtn(r.id, r.name, `arena-challenge-${r.rank}`)] : []),
       ]),
     );
     const me = b.me && !b.top.slice(0, 10).some((r) => r.you) ? [h('p', { class: 'setting-hint' }, [`You: #${b.me.rank} of ${b.players} · rating ${b.me.rating}`])] : [];
     return [h('h3', { class: 'arena-h' }, ['Season board']), h('ol', { class: 'arena-board', 'data-testid': 'arena-board' }, rows), ...me];
+  }
+
+  /** A small Challenge button that fetches one player's team and starts a practice fight against it. */
+  private challengeBtn(code: string, name: string, testid: string): El {
+    const b = h('button', { type: 'button', class: 'mini-btn arena-board__challenge', 'data-testid': testid, 'aria-label': `Challenge ${name}` }, ['Challenge']) as HTMLButtonElement;
+    b.addEventListener('click', () => void this.challenge(code, b));
+    return b;
+  }
+
+  private async challenge(code: string, btn?: HTMLButtonElement): Promise<void> {
+    const online = this.controller.arenaOnline;
+    if (!online || online.missing) return;
+    if (btn) btn.disabled = true;
+    let p = null;
+    try {
+      p = await online.team(code);
+    } catch {
+      /* falls through to the message below */
+    }
+    if (btn) btn.disabled = false;
+    if (!this.isOpen || this.view !== 'hall') return;
+    if (!p) {
+      this.controller.audio.play('denied');
+      this.challengeMsg('No posted team has that code. Check it with your friend; their team appears once they have fought in the Arena while signed in.');
+      return;
+    }
+    if (!this.controller.startArenaChallenge(p)) return;
+    this.controller.audio.play('bossAppear');
+    this.showBattle();
+  }
+
+  private challengeMsg(text: string): void {
+    const el = this.hall.querySelector('[data-testid="arena-challenge-msg"]');
+    if (el) el.textContent = text;
+  }
+
+  /** Practice fights against a chosen player: your code to share, and a box for a friend's code. */
+  private challengeSection(): El[] {
+    const online = this.controller.arenaOnline;
+    if (!online || online.missing) return [];
+    const input = h('input', {
+      type: 'text',
+      class: 'arena-code__input',
+      'data-testid': 'arena-code-input',
+      maxlength: '8',
+      placeholder: 'Friend\'s code',
+      autocomplete: 'off',
+      spellcheck: 'false',
+      'aria-label': 'Friend\'s challenge code',
+    }) as HTMLInputElement;
+    const go = h('button', { type: 'button', class: 'mini-btn mini-btn--primary', 'data-testid': 'arena-code-go' }, ['Challenge']) as HTMLButtonElement;
+    const submit = () => {
+      const code = input.value.trim().toLowerCase();
+      if (!/^[0-9a-f]{8}$/.test(code)) {
+        this.challengeMsg('A challenge code is 8 letters and numbers, like 3fa94c1e.');
+        return;
+      }
+      if (code === online.myCode) {
+        this.challengeMsg('That is your own code. Share it so friends can challenge you.');
+        return;
+      }
+      void this.challenge(code, go);
+    };
+    go.addEventListener('click', submit);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submit();
+    });
+    const mine = online.myCode;
+    const myRow: El[] = [];
+    if (mine) {
+      const copy = h('button', { type: 'button', class: 'mini-btn', 'data-testid': 'arena-code-copy' }, ['Copy']) as HTMLButtonElement;
+      copy.addEventListener('click', () => {
+        void navigator.clipboard?.writeText(mine).then(
+          () => this.challengeMsg('Code copied. Send it to a friend.'),
+          () => this.challengeMsg(`Your code is ${mine}.`),
+        );
+      });
+      myRow.push(h('div', { class: 'arena-code__mine' }, [h('span', {}, ['Your code']), h('strong', { 'data-testid': 'arena-my-code' }, [mine]), copy]));
+    }
+    return [
+      h('h3', { class: 'arena-h' }, ['Challenges']),
+      h('div', { class: 'arena-code', 'data-testid': 'arena-challenges' }, [
+        h('p', { class: 'setting-hint' }, [
+          mine
+            ? 'Fight a friend\'s posted team, or tap Challenge on anyone in the season board. Challenges are practice: no rating, no tokens, and they don\'t use a daily fight.'
+            : 'Fight a friend\'s posted team by their code, or tap Challenge on anyone in the season board. Challenges are practice: no rating, no tokens, and they don\'t use a daily fight. Sign in to get your own code.',
+        ]),
+        ...myRow,
+        h('div', { class: 'arena-code__row' }, [input, go]),
+        h('p', { class: 'arena-code__msg', 'data-testid': 'arena-challenge-msg', role: 'status' }, ['']),
+      ]),
+    ];
+  }
+
+  /** The last fights, newest first. */
+  private historySection(): El[] {
+    const list = this.controller.main.state.arena.history;
+    if (!list.length) return [];
+    const now = Date.now();
+    const rows = list.slice(0, 10).map((e, i) =>
+      h('li', { class: `arena-history__row arena-history__row--${e.won ? 'win' : 'loss'}`, 'data-testid': `arena-history-${i}` }, [
+        h('span', { class: 'arena-history__result' }, [e.won ? 'Win' : 'Loss']),
+        h('span', { class: 'arena-history__foe' }, [
+          h('strong', {}, [e.opponent]),
+          h('span', {}, [
+            [
+              e.kind === 'challenge' ? 'Challenge' : e.difficulty ? DIFFICULTY_LABEL[e.difficulty] : 'Ranked',
+              e.player ? 'Player' : '',
+              getCharacter(e.guardian)?.name ?? '',
+              `rating ${e.rating}`,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          ]),
+        ]),
+        h('span', { class: 'arena-history__delta' }, [e.kind === 'challenge' ? 'practice' : `${e.delta >= 0 ? '+' : ''}${e.delta}`]),
+        h('span', { class: 'arena-history__when' }, [ago(now - e.at)]),
+      ]),
+    );
+    const wins = list.filter((e) => e.won).length;
+    return [
+      h('h3', { class: 'arena-h' }, ['Match history']),
+      h('p', { class: 'setting-hint' }, [`Last ${list.length} fights: ${wins} won, ${list.length - wins} lost.`]),
+      h('ol', { class: 'arena-history', 'data-testid': 'arena-history' }, rows),
+    ];
   }
 
   /** The league badge: painted when its art is listed (ui/arena/league-<id>.webp), drawn in CSS until then. */
@@ -436,7 +564,7 @@ export class ArenaOverlay {
       { class: 'arena-shop', 'data-testid': 'arena-shop' },
       ARENA_SHOP.map((item) => {
         const left = item.daily - main.arenaBought(item.id);
-        const owned = !!item.once && !!item.reward.id && !!main.state.cosmetics.exclusive?.includes(item.reward.id);
+        const owned = !!item.once && !!item.reward.id && (!!main.state.cosmetics.exclusive?.includes(item.reward.id) || main.state.titles.includes(item.reward.id));
         const buy = h('button', { type: 'button', class: 'buy-btn buy-btn--ready arena-shop__buy', 'data-testid': `arena-buy-${item.id}` }, [owned ? 'Owned' : `${item.cost} tokens`]) as HTMLButtonElement;
         buy.disabled = owned || left <= 0 || main.state.arena.tokens < item.cost;
         buy.addEventListener('click', () => {
@@ -445,7 +573,7 @@ export class ArenaOverlay {
           if (ok) this.showHall();
         });
         return h('div', { class: 'arena-shop__item' }, [
-          h('div', { class: 'arena-shop__text' }, [h('strong', {}, [item.name]), h('span', {}, [item.text]), h('span', { class: 'arena-shop__left' }, [owned ? 'Yours: wear it from Equipment' : item.once ? 'One of a kind' : left > 0 ? `${left} left today` : 'Sold out today'])]),
+          h('div', { class: 'arena-shop__text' }, [h('strong', {}, [item.name]), h('span', {}, [item.text]), h('span', { class: 'arena-shop__left' }, [owned ? (item.reward.kind === 'title' ? 'Yours: pick it from your profile' : 'Yours: wear it from Equipment') : item.once ? 'One of a kind' : left > 0 ? `${left} left today` : 'Sold out today'])]),
           buy,
         ]);
       }),
@@ -544,7 +672,7 @@ export class ArenaOverlay {
     const no = h('button', { type: 'button', class: 'buy-btn buy-btn--ready' }, ['Keep fighting']);
     no.addEventListener('click', () => this.closeSheet());
     this.sheet.replaceChildren(
-      h('div', { class: 'arena-sheet__card' }, [h('h3', {}, ['Leave the fight?']), h('p', {}, ['Leaving now counts as a loss.']), h('div', { class: 'dialog-actions' }, [yes, no])]),
+      h('div', { class: 'arena-sheet__card' }, [h('h3', {}, ['Leave the fight?']), h('p', {}, [this.controller.arena?.challenge ? 'Leaving ends the challenge as a loss. It is practice, so your rating does not change.' : 'Leaving now counts as a loss.']), h('div', { class: 'dialog-actions' }, [yes, no])]),
     );
     this.sheet.hidden = false;
   }
@@ -949,12 +1077,22 @@ export class ArenaOverlay {
       h('div', { class: `arena-result__card arena-result__card--${won ? 'win' : 'loss'}` }, [
         h('h3', {}, [won ? 'Victory!' : 'Defeat']),
         h('p', { class: 'arena-result__delta', 'data-testid': 'arena-result-rating' }, [
-          last ? `Rating ${last.ratingDelta >= 0 ? '+' : ''}${last.ratingDelta} → ${s.rating}` : `Rating ${s.rating}`,
+          last?.challenge ? `Challenge against ${arena?.offer.team.name ?? 'a player'}: practice, rating stays ${s.rating}` : last ? `Rating ${last.ratingDelta >= 0 ? '+' : ''}${last.ratingDelta} → ${s.rating}` : `Rating ${s.rating}`,
         ]),
-        h('p', { class: 'arena-result__tokens', 'data-testid': 'arena-result-tokens' }, [last ? `+${last.tokens} Arena Tokens` : '']),
+        h('p', { class: 'arena-result__tokens', 'data-testid': 'arena-result-tokens' }, [last && !last.challenge ? `+${last.tokens} Arena Tokens` : '']),
         h('p', { class: 'setting-hint' }, [`${leagueOf(s.rating).name} League · ${s.wins} wins, ${s.losses} losses${s.streak > 1 ? ` · ${s.streak} win streak` : ''}`]),
         again,
       ]),
     );
   }
+}
+
+/** "5m ago", "3h ago", "2d ago". */
+function ago(ms: number): string {
+  const m = Math.max(0, Math.floor(ms / 60000));
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m}m ago`;
+  const hrs = Math.floor(m / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
 }

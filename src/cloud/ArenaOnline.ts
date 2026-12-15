@@ -10,6 +10,8 @@ import { CloudError, type SupabaseClient } from './supabase';
 
 export interface ArenaBoardRow {
   rank: number;
+  /** Account id (from migration 0010 on), used to challenge this player. */
+  id?: string;
   name: string;
   rating: number;
   guardian: string;
@@ -98,6 +100,22 @@ export class ArenaOnline {
   async report(defender: string, attackerWon: boolean): Promise<void> {
     if (!this.signedIn || this.missing) return;
     await this.rpc('arena_report', { p_defender: defender, p_attacker_won: attackerWon }, true);
+  }
+
+  /** One player's posted team by challenge code (the first 8 characters of their account id) or full id; null when none. */
+  async team(code: string): Promise<OnlineArenaPlayer | null> {
+    const c = code.trim().toLowerCase();
+    if (!/^[0-9a-f]{8}$/.test(c) && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(c)) return null;
+    const r = await this.rpc<{ id: string; name: string; rating: number; team: unknown } | null>('arena_team', { p_code: c }, false);
+    const team = r ? cleanOnlineTeam(r.team) : null;
+    if (!r || !team || typeof r.id !== 'string' || typeof r.rating !== 'number') return null;
+    return { id: r.id, name: typeof r.name === 'string' && r.name ? r.name.slice(0, 16) : 'Guardian', rating: Math.round(r.rating), team };
+  }
+
+  /** The signed-in player's own challenge code. */
+  get myCode(): string | null {
+    const id = this.client.session?.userId;
+    return id ? id.slice(0, 8).toLowerCase() : null;
   }
 
   board(): Promise<ArenaBoard> {

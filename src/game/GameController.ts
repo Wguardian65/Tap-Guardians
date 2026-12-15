@@ -1,4 +1,4 @@
-import type { ArenaTeam, BotOpponent, Difficulty } from '../content/arena';
+import { onlineOpponent, type ArenaTeam, type BotOpponent, type Difficulty, type OnlineArenaPlayer } from '../content/arena';
 import { ArenaBattle, type ArenaEvent } from '../simulation/arena/ArenaBattle';
 import { AudioEngine } from '../audio/AudioEngine';
 import { BALANCE } from '../config/balance';
@@ -20,7 +20,7 @@ import type { ArcadeKind } from '../content/arcade';
 import type { TowerMode } from '../content/tower';
 import type { VaultSpinCount } from '../content/vaultCatalog';
 import type { StorageAdapter } from '../persistence/storage';
-import { GameSimulation, type ArcadeReward, type DailyClaim, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
+import { GameSimulation, type ArcadeReward, type ArenaFoe, type DailyClaim, type OfflineReport, type RebirthPreview, type TapResult } from '../simulation/GameSimulation';
 import { createInitialState, type AutoSalvage, type GameState, type Item, type RiftRunEnd, type RiftRunState, type Settings } from '../simulation/state';
 import { RiftSimulation } from '../simulation/RiftSimulation';
 import { FUSIONS, HEAT_MODS, RIFT, RIFT_STAGES, codexSets, dailyRift, essenceUpgradeCost, getBoon, getChallenge, masteryLevel, riftConfig, weeklyMutator } from '../content/rift';
@@ -195,9 +195,9 @@ export class GameController {
   // ------------------------------------------------------------------ Arena
 
   /** The Arena fight on screen, if any. Its result is recorded once, when it ends. */
-  arena: { battle: ArenaBattle; offer: BotOpponent; recorded: boolean; seed: number; player: ArenaTeam } | null = null;
+  arena: { battle: ArenaBattle; offer: BotOpponent; recorded: boolean; seed: number; player: ArenaTeam; challenge?: boolean } | null = null;
   /** The last recorded Arena result, for the result card. */
-  lastArenaResult: { won: boolean; ratingDelta: number; tokens: number } | null = null;
+  lastArenaResult: { won: boolean; ratingDelta: number; tokens: number; challenge?: boolean } | null = null;
   private arenaAccumulator = 0;
 
   /** Spends a fight and sets the battle up. The Arena screen then drives it with taps and casts. */
@@ -230,6 +230,38 @@ export class GameController {
     return battle;
   }
 
+  /** Starts a practice challenge against one player's posted team: no rating, tokens or daily fight. */
+  startArenaChallenge(p: OnlineArenaPlayer): ArenaBattle | null {
+    if (this.arena && !this.arena.recorded) return null;
+    const offer = onlineOpponent(p, 'fair', (Date.now() & 0x7fffffff) >>> 0);
+    const seed = (Date.now() ^ (offer.seed * 2654435761)) >>> 0;
+    const player = this.main.arenaTeam();
+    const battle = new ArenaBattle(player, offer.team, { seed, bot: offer.skill });
+    this.arena = { battle, offer, recorded: false, seed, player, challenge: true };
+    this.arenaAccumulator = 0;
+    return battle;
+  }
+
+  private foeOf(offer: BotOpponent): ArenaFoe {
+    return { name: offer.team.name, guardian: offer.team.fighters[0]?.id ?? '', player: !!offer.online };
+  }
+
+  /** Records how a fight ended: a challenge only goes in the history; a ranked fight changes rating and tokens. */
+  private recordArena(won: boolean): void {
+    const a = this.arena;
+    if (!a) return;
+    if (a.challenge) {
+      this.main.recordArenaChallenge(won, { ...this.foeOf(a.offer), rating: a.offer.rating });
+      this.lastArenaResult = { won, ratingDelta: 0, tokens: 0, challenge: true };
+      this.saveNow();
+      return;
+    }
+    const r = this.main.finishArenaFight(won, this.foeOf(a.offer));
+    this.lastArenaResult = r ? { won, ...r } : null;
+    this.saveNow();
+    this.afterOnlineFight(a.offer.online?.id, won);
+  }
+
   private stepArena(dt: number): void {
     const a = this.arena;
     if (!a || a.recorded) return;
@@ -250,7 +282,7 @@ export class GameController {
     if (a.battle.over && !a.recorded) {
       a.recorded = true;
       const won = a.battle.winner === 0;
-      if (won) {
+      if (won && !a.challenge) {
         this.main.keepArenaReplay({
           at: Date.now(),
           opponent: a.offer.team.name,
@@ -262,10 +294,7 @@ export class GameController {
           inputs: [...a.battle.inputs],
         });
       }
-      const r = this.main.finishArenaFight(won);
-      this.lastArenaResult = r ? { won, ...r } : null;
-      this.saveNow();
-      this.afterOnlineFight(a.offer.online?.id, won);
+      this.recordArena(won);
     }
   }
 
@@ -295,10 +324,7 @@ export class GameController {
     const a = this.arena;
     if (a && !a.recorded) {
       a.recorded = true;
-      const r = this.main.finishArenaFight(false);
-      this.lastArenaResult = r ? { won: false, ...r } : null;
-      this.saveNow();
-      this.afterOnlineFight(a.offer.online?.id, false);
+      this.recordArena(false);
     }
   }
 

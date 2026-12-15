@@ -138,6 +138,7 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Guardians from every mode | Done | 28 more Guardians (50 in all): Arena gladiators, Tower, Rift, Corruption, Bestiary, campaign and Vault. Painted |
 | Guardian Arena kits | Done | Each of the 50 Guardians has its own role, passive and ultimate, balanced to 44–54% in mirror matches |
 | Guardian collection rewards | Done | Milestones at 10–50 Guardians owned: crystals, three titles and the Pantheon Border; Arena kits shown on every Guardian card |
+| Arena challenges, match history, Arena-only cosmetics | Done (challenges need migration 0010) | Practice fights against a chosen player by board or code; last 20 fights listed; title, weapon trail and aura in the token shop |
 | Arena online opponents | Done (needs migration 0009) | Signed-in players post teams; offers use real players' saved teams near your rating (played by the Arena AI), bots otherwise; defence records; season board |
 | Arena seasons | Done | Monthly seasons with soft reset, rewards by best league (tokens, titles, Champion's Laurel border), weekly token rewards |
 | Corruption (endgame) | Done | Past stage 1400 each loop is a Corruption tier. Every corrupted realm has one of 8 rotating Blights (Ironhide, Hollow Pact, Regrowth, Hastened Doom, Elite Horde, Gilded, Glass, Colossi). First Realm Guardian win per tier and realm earns a Seal (×1.1 realm damage each); corrupted guardians pay extra crystals and kills count double in the Bestiary. Hub menu |

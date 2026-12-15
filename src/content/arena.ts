@@ -485,7 +485,7 @@ export interface ArenaShopItem {
   daily: number;
   /** Bought once ever (cosmetics). */
   once?: boolean;
-  reward: { kind: 'essence' | 'key' | 'crystals' | 'cosmetic'; amount: number; tier?: number; id?: string };
+  reward: { kind: 'essence' | 'key' | 'crystals' | 'cosmetic' | 'title'; amount: number; tier?: number; id?: string };
 }
 
 export const ARENA_SHOP: ArenaShopItem[] = [
@@ -501,6 +501,33 @@ export const ARENA_SHOP: ArenaShopItem[] = [
     daily: 1,
     once: true,
     reward: { kind: 'cosmetic', amount: 1, id: 'gladiator-border' },
+  },
+  {
+    id: 'gladiator-title',
+    name: 'Title: The Gladiator',
+    text: 'A title for your profile, only from the Arena',
+    cost: 300,
+    daily: 1,
+    once: true,
+    reward: { kind: 'title', amount: 1, id: 'the-gladiator' },
+  },
+  {
+    id: 'champions-edge',
+    name: "Champion's Edge",
+    text: 'Exclusive weapon trail: a crimson-gold arc, only from the Arena',
+    cost: 1000,
+    daily: 1,
+    once: true,
+    reward: { kind: 'cosmetic', amount: 1, id: 'champions-edge' },
+  },
+  {
+    id: 'colosseum-aura',
+    name: 'Colosseum Aura',
+    text: 'Exclusive Guardian aura: a ring of embers and laurel light, only from the Arena',
+    cost: 1200,
+    daily: 1,
+    once: true,
+    reward: { kind: 'cosmetic', amount: 1, id: 'colosseum-aura' },
   },
 ];
 
