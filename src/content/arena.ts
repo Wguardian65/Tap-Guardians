@@ -279,9 +279,13 @@ export interface BotSkill {
   reaction: number;
 }
 
-export function botSkill(rating: number): BotSkill {
+export function botSkill(rating: number, difficulty: Difficulty = 'fair'): BotSkill {
   const t = Math.min(1, Math.max(0, (rating - 800) / 1200));
-  return { tapsPerSecond: 2 + t * 5, reaction: 1.2 - t * 0.9 };
+  const base = { tapsPerSecond: 1 + t * 5, reaction: 1.6 - t * 1.2 };
+  // Easy bots dawdle; Hard ones are sharper than their rating.
+  if (difficulty === 'easy') return { tapsPerSecond: base.tapsPerSecond * 0.4, reaction: base.reaction * 1.8 };
+  if (difficulty === 'hard') return { tapsPerSecond: base.tapsPerSecond * 1.2, reaction: base.reaction * 0.8 };
+  return base;
 }
 
 export interface BotOpponent {
@@ -314,7 +318,7 @@ const RATING_OFFSET: Record<Difficulty, number> = { easy: -140, fair: 0, hard: 1
 export function makeBot(seed: number, difficulty: Difficulty, rating: number, stars: number): BotOpponent {
   const rng = seeded(seed);
   const botRating = Math.max(100, Math.round(rating + RATING_OFFSET[difficulty] + (rng() - 0.5) * 60));
-  const starShift = difficulty === 'easy' ? -1 : difficulty === 'hard' ? 1 : 0;
+  const starShift = difficulty === 'easy' ? -1.5 : difficulty === 'hard' ? 1 : 0;
   const star = () => Math.min(ARENA.maxStars, Math.max(1, Math.round(stars + starShift + (rng() - 0.5) * 1.4)));
   const pool = [...COMPANIONS.map((c) => c.id)];
   // A sensible shape: at most one support, at least one front-liner.
@@ -339,7 +343,7 @@ export function makeBot(seed: number, difficulty: Difficulty, rating: number, st
       return { kind: 'companion' as const, id, stars: s, evolution: evoRoll(s) };
     }),
   ];
-  return { seed, difficulty, rating: botRating, team: { name, fighters }, skill: botSkill(botRating) };
+  return { seed, difficulty, rating: botRating, team: { name, fighters }, skill: botSkill(botRating, difficulty) };
 }
 
 // ------------------------------------------------------------------ Shop

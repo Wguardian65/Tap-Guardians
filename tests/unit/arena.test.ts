@@ -78,6 +78,22 @@ describe('Arena battle', () => {
     expect(b.tap()).toBe(true);
   });
 
+  it('charges ultimates slowly on its own, so a player who never taps still casts', () => {
+    const b = new ArenaBattle(A, B, { seed: 2, bot: { tapsPerSecond: 0, reaction: 99 } });
+    for (const u of b.units) u.attackTimer = 99;
+    for (let i = 0; i < 20; i++) b.step(); // one second
+    expect(b.units[1]!.energy).toBeCloseTo(ARENA.energyPerSecond, 3);
+  });
+
+  it('makes Easy bots slower and weaker than Hard ones', () => {
+    const easy = makeBot(11, 'easy', 1000, 5);
+    const hard = makeBot(11, 'hard', 1000, 5);
+    expect(easy.skill.tapsPerSecond).toBeLessThan(hard.skill.tapsPerSecond);
+    expect(easy.skill.reaction).toBeGreaterThan(hard.skill.reaction);
+    const avg = (t: typeof easy) => t.team.fighters.reduce((a, f) => a + f.stars, 0) / 4;
+    expect(avg(easy)).toBeLessThan(avg(hard));
+  });
+
   it('casts only a full ultimate, then empties the bar', () => {
     const b = new ArenaBattle(A, B, { seed: 3, bot: { tapsPerSecond: 0, reaction: 99 } });
     expect(b.cast(1)).toEqual([]);

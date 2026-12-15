@@ -92,9 +92,18 @@ export class ArenaOverlay {
   private overtimeEl: El | null = null;
   private fxLayer: El | null = null;
   private banner: El | null = null;
+  private prompt: El | null = null;
+  /** Auto-cast: ready ultimates fire on their own after a short beat. Remembered on this device. */
+  private autoCast = false;
+  private readySince = new Map<number, number>();
 
   constructor(controller: GameController) {
     this.controller = controller;
+    try {
+      this.autoCast = localStorage.getItem('tap-guardians.arena-auto') === '1';
+    } catch {
+      /* private mode: off */
+    }
     this.title = h('h2', { class: 'screen-title', id: 'arena-title' }, ['Arena']);
     this.tokens = h('span', { class: 'arena-tokens', 'data-testid': 'arena-tokens' });
     this.backBtn = h('button', { class: 'screen-back', type: 'button', 'data-testid': 'arena-back', 'aria-label': 'Back' }, [icon('close', 'icon icon--sm'), h('span', {}, ['Back'])]) as HTMLButtonElement;
@@ -401,6 +410,20 @@ export class ArenaOverlay {
     this.timerEl = h('span', { class: 'arena-timer', 'data-testid': 'arena-timer' });
     this.overtimeEl = h('span', { class: 'arena-overtime', hidden: '' }, ['Overtime']);
     this.banner = h('div', { class: 'arena-banner', 'aria-live': 'polite' });
+    this.prompt = h('div', { class: 'arena-prompt', 'data-testid': 'arena-prompt' }, [h('strong', {}, ['Tap anywhere to charge!']), h('span', {}, ['Tap a glowing ally to unleash their ultimate'])]);
+    const auto = h('button', { type: 'button', class: 'arena-auto', 'data-testid': 'arena-auto', 'aria-pressed': String(this.autoCast) }, ['Auto-cast']);
+    auto.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      this.autoCast = !this.autoCast;
+      auto.setAttribute('aria-pressed', String(this.autoCast));
+      try {
+        localStorage.setItem('tap-guardians.arena-auto', this.autoCast ? '1' : '0');
+      } catch {
+        /* not remembered */
+      }
+      this.controller.audio.play('ui');
+    });
+    this.readySince.clear();
     this.fxLayer = h('div', { class: 'arena-fx', 'aria-hidden': 'true' });
     const row = (side: 0 | 1) => {
       const grid = h('div', { class: `arena-row arena-row--${side === 0 ? 'ally' : 'enemy'}` }, battle.side(side).map((u) => this.unitCard(u)));
@@ -410,6 +433,8 @@ export class ArenaOverlay {
     const field = h('div', { class: 'arena-field', 'data-testid': 'arena-field' }, [
       row(1),
       h('div', { class: 'arena-mid' }, [this.timerEl, this.overtimeEl, h('span', { class: 'arena-tap-hint' }, ['Tap to charge · tap a glowing ally to cast'])]),
+      auto,
+      this.prompt,
       row(0),
       this.fxLayer,
       this.banner,
@@ -470,6 +495,19 @@ export class ArenaOverlay {
     const b = arena.battle;
     const left = Math.max(0, ARENA.fightSeconds - b.time);
     if (this.timerEl) setText(this.timerEl, `${Math.ceil(left)}s`);
+    // The opening prompt fades once the player has tapped a few times (or after a few seconds).
+    if (this.prompt) this.prompt.hidden = b.taps >= 6 || b.time > 6 || b.over;
+    if (this.autoCast && !b.over) {
+      for (const u of b.side(0)) {
+        if (!b.canCast(u.index)) {
+          this.readySince.delete(u.index);
+          continue;
+        }
+        const since = this.readySince.get(u.index) ?? b.time;
+        this.readySince.set(u.index, since);
+        if (b.time - since >= 0.6 && this.controller.arenaCast(u.index)) this.readySince.delete(u.index);
+      }
+    }
     if (this.overtimeEl) this.overtimeEl.hidden = b.overtime <= 1;
     for (const c of this.cards.values()) {
       const u = c.unit;

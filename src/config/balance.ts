@@ -148,6 +148,8 @@ export interface BalanceConfig {
     energyPerAttack: number;
     energyWhenHit: number;
     energyPerTap: number;
+    /** Energy every living fighter gains each second on its own. */
+    energyPerSecond: number;
     maxTapsPerSecond: number;
     fightSeconds: number;
     /** Overtime: from this second, all damage grows until it is `overtimeMax` times at the bell. */
@@ -517,7 +519,8 @@ export const BALANCE: BalanceConfig = {
     energyPerAttack: 14,
     energyWhenHit: 7,
     /** Energy each living ally gains per counted tap. */
-    energyPerTap: 1.2,
+    energyPerTap: 0.8,
+    energyPerSecond: 4,
     /** Taps counted per second at most. */
     maxTapsPerSecond: 8,
     fightSeconds: 60,
