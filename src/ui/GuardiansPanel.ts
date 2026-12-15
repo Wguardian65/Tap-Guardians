@@ -8,9 +8,18 @@ const GROUPS: { id: string; title: string; blurb: string; test: (c: CharacterDef
   { id: 'starter', title: 'Starters', blurb: 'The three who answer the first call.', test: (c) => c.unlock.kind === 'starter' },
   {
     id: 'earned',
-    title: 'Earned in battle',
-    blurb: 'Join you as you push deeper, Rebirth, conquer the Tower and fell bosses.',
-    test: (c) => c.unlock.kind !== 'starter' && c.unlock.kind !== 'vault',
+    title: 'Campaign',
+    blurb: 'Join you as you push deeper, Rebirth and fell bosses.',
+    test: (c) => ['stage', 'rebirth', 'bosses'].includes(c.unlock.kind),
+  },
+  { id: 'arena', title: 'Arena', blurb: 'Gladiators who only follow a champion. Climb the leagues.', test: (c) => c.unlock.kind === 'arena' },
+  { id: 'tower', title: 'Towers', blurb: 'Waiting on the high floors.', test: (c) => c.unlock.kind === 'tower' || c.unlock.kind === 'towerFloor' },
+  { id: 'rift', title: 'Rift Runs', blurb: 'Found deep in the Rift, by those who make it back.', test: (c) => c.unlock.kind === 'rift' },
+  {
+    id: 'hunts',
+    title: 'Corruption & Bestiary',
+    blurb: 'For those who hunt the corrupted realms and fill the Bestiary.',
+    test: (c) => c.unlock.kind === 'seals' || c.unlock.kind === 'bestiary',
   },
   { id: 'vault', title: 'Relic Vault', blurb: 'Only the Vault holds these. Looks only: no extra power.', test: (c) => c.unlock.kind === 'vault' },
 ];
@@ -85,7 +94,7 @@ export class GuardiansPanel {
     this.controller = controller;
     this.el = h('div', { class: 'guardians-page', 'data-testid': 'guardians-panel' }, [
       h('p', { class: 'panel-intro' }, ['Pick who fights for you. Every Guardian is a look only: your gear, levels and companions decide your power.']),
-      ...GROUPS.map((group) =>
+      ...GROUPS.filter((group) => CHARACTERS.some(group.test)).map((group) =>
         h('section', { class: 'guardians-group', 'data-group': group.id }, [
           h('h3', { class: 'sub-head' }, [group.title]),
           h('p', { class: 'guardians-group-blurb' }, [group.blurb]),

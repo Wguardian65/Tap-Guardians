@@ -19,6 +19,16 @@ export type GuardianUnlock =
   /** Clear the hundredth floor of this Tower once. */
   | { kind: 'tower'; mode: TowerMode }
   | { kind: 'bosses'; count: number }
+  /** Reach this floor of a Tower (best ever). */
+  | { kind: 'towerFloor'; mode: TowerMode; floor: number }
+  /** Reach this Arena rating (best ever). */
+  | { kind: 'arena'; rating: number; league: string }
+  /** Rift Runs: reach a stage, win runs (clear stage 100), or win at this Heat. */
+  | { kind: 'rift'; stage?: number; wins?: number; heat?: number }
+  /** Earn this many Corruption Seals. */
+  | { kind: 'seals'; count: number }
+  /** Raise this many Monster Bestiary pages to at least Bronze. */
+  | { kind: 'bestiary'; pages: number }
   /** Only from the Relic Vault. */
   | { kind: 'vault'; rarity: VaultRarityId };
 
@@ -43,11 +53,14 @@ export interface CharacterDef {
    */
   portrait: { x: number; y: number; size: number };
   unlock: GuardianUnlock;
+  /** Its painting has not arrived yet: kept out of CHARACTERS (and the game) until it does. */
+  pendingArt?: true;
 }
 
 const G = BALANCE.guardians;
 
-export const CHARACTERS: CharacterDef[] = [
+/** Every Guardian, including those whose painting is still on its way. */
+export const ALL_GUARDIANS: CharacterDef[] = [
   // Starters.
   {
     id: 'ironheart-vanguard',
@@ -219,6 +232,260 @@ export const CHARACTERS: CharacterDef[] = [
     unlock: { kind: 'bosses', count: G.bossesForCantor },
   },
   // Relic Vault.
+  // Earned all over the game: the campaign, the Arena, the Towers, Rift Runs, Corruption and the Bestiary.
+  {
+    id: 'skyreach-huntress',
+    name: 'Skyreach Huntress',
+    title: 'Arrow of the high winds',
+    description: 'A falconer-archer in sky-blue leathers whose arrows ride the gale.',
+    body: 'skyreach-huntress',
+    style: 'bow',
+    accent: 0x8fe8ff,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'stage', stage: G.stageUnlocks['skyreach-huntress'] },
+  },
+  {
+    id: 'dragonspine-lancer',
+    name: 'Dragonspine Lancer',
+    title: 'Rider of the ember drake',
+    description: 'A dragon knight in obsidian scale whose spear breathes fire.',
+    body: 'dragonspine-lancer',
+    style: 'spear',
+    accent: 0xff5a3c,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'rebirth', count: G.rebirthUnlocks['dragonspine-lancer'] },
+  },
+  {
+    id: 'crimson-gladiator',
+    name: 'Crimson Gladiator',
+    title: 'Pride of the sand pits',
+    description: 'A plumed arena fighter with a round shield and a blood-red spear.',
+    body: 'crimson-gladiator',
+    style: 'spear',
+    accent: 0xe0453a,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'arena', rating: 1100, league: 'Silver' },
+  },
+  {
+    id: 'sandstorm-sharpshooter',
+    name: 'Sandstorm Sharpshooter',
+    title: 'Never misses twice',
+    description: 'A masked arena archer in bronze and sand-coloured wraps.',
+    body: 'sandstorm-sharpshooter',
+    style: 'bow',
+    accent: 0xe8b860,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'arena', rating: 1250, league: 'Gold' },
+  },
+  {
+    id: 'colossus-battlemage',
+    name: 'Colossus Battlemage',
+    title: 'Champion of the grand arena',
+    description: 'A gladiator-mage in gilded plate whose staff calls lightning on the crowd’s roar.',
+    body: 'colossus-battlemage',
+    style: 'staff',
+    accent: 0x7fb4ff,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'arena', rating: 1600, league: 'Diamond' },
+  },
+  {
+    id: 'spirewatch-archer',
+    name: 'Spirewatch Archer',
+    title: 'Sentry of the hundred floors',
+    description: 'A tower guard in slate and brass who shoots from the battlements.',
+    body: 'spirewatch-archer',
+    style: 'bow',
+    accent: 0xa8c0d8,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'towerFloor', mode: 'normal', floor: 50 },
+  },
+  {
+    id: 'stormspire-archon',
+    name: 'Stormspire Archon',
+    title: 'Master of the Mythic Tower',
+    description: 'A storm-robed archon crowned with floating rune stones.',
+    body: 'stormspire-archon',
+    style: 'staff',
+    accent: 0x9a7dff,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'tower', mode: 'mythic' },
+  },
+  {
+    id: 'riftwalker-seer',
+    name: 'Riftwalker Seer',
+    title: 'Sees every door',
+    description: 'A hooded seer whose staff holds a shard of the Rift.',
+    body: 'riftwalker-seer',
+    style: 'staff',
+    accent: 0x5ff0d0,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'rift', stage: 50 },
+  },
+  {
+    id: 'shardlance-reaver',
+    name: 'Shardlance Reaver',
+    title: 'Came back from the hundredth stage',
+    description: 'A reaver in cracked crystal armour with a lance of Rift glass.',
+    body: 'shardlance-reaver',
+    style: 'spear',
+    accent: 0x46d6ff,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'rift', wins: 1 },
+  },
+  {
+    id: 'voidstep-stalker',
+    name: 'Voidstep Stalker',
+    title: 'Hunts between the stages',
+    description: 'A shadow archer whose arrows open little tears in the air.',
+    body: 'voidstep-stalker',
+    style: 'bow',
+    accent: 0xc070ff,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'rift', heat: 5 },
+  },
+  {
+    id: 'starweaver-sage',
+    name: 'Starweaver Sage',
+    title: 'Keeper of the night map',
+    description: 'An astromancer in midnight robes who pulls falling stars down on his foes.',
+    body: 'starweaver-sage',
+    style: 'staff',
+    accent: 0xb89cff,
+    portrait: { x: 0.45, y: 0.2, size: 0.3 },
+    unlock: { kind: 'seals', count: 5 },
+  },
+  {
+    id: 'emberwing-archer',
+    name: 'Emberwing Archer',
+    title: 'Phoenix-feathered marksman',
+    description: 'A crimson-cloaked archer whose flaming arrows trail phoenix feathers.',
+    body: 'emberwing-archer',
+    style: 'bow',
+    accent: 0xff8a3c,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'bestiary', pages: 25 },
+  },
+  {
+    id: 'obsidian-oracle',
+    name: 'Obsidian Oracle',
+    title: 'Voice of the black throne',
+    description: 'A veiled oracle in obsidian and gold whose staff sees a thousand stages ahead.',
+    body: 'obsidian-oracle',
+    style: 'staff',
+    accent: 0xffd27a,
+    portrait: { x: 0.45, y: 0.2, size: 0.3 },
+    unlock: { kind: 'stage', stage: G.stageUnlocks['obsidian-oracle'] },
+  },
+  {
+    id: 'eclipse-paladin',
+    name: 'Eclipse Paladin',
+    title: 'Sworn at the dark sun',
+    description: 'A paladin in black-and-gold plate with an eclipse halo and a sun-spear.',
+    body: 'eclipse-paladin',
+    style: 'spear',
+    accent: 0xffb347,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'rebirth', count: G.rebirthUnlocks['eclipse-paladin'] },
+  },
+  {
+    id: 'kingslayer-huntress',
+    name: 'Kingslayer Huntress',
+    title: 'A thousand crowns taken',
+    description: 'A grim huntress in boss-trophy furs with a black longbow.',
+    body: 'kingslayer-huntress',
+    style: 'bow',
+    accent: 0xd8d0b8,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'bosses', count: G.bossUnlocks['kingslayer-huntress'] },
+  },
+  {
+    id: 'bladedancer-gladiatrix',
+    name: 'Bladedancer Gladiatrix',
+    title: 'Darling of the arena crowds',
+    description: 'A gladiatrix in silk and bronze who spins through fights with twin curved blades.',
+    body: 'bladedancer-gladiatrix',
+    style: 'daggers',
+    accent: 0xff6fa8,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'arena', rating: 1400, league: 'Platinum' },
+  },
+  {
+    id: 'undying-champion',
+    name: 'Undying Champion',
+    title: 'Never once yielded',
+    description: 'A legendary gladiator in a golden war mask and battered champion plate with a great axe.',
+    body: 'undying-champion',
+    style: 'axe',
+    accent: 0xffcc33,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'arena', rating: 1850, league: 'Mythic' },
+  },
+  {
+    id: 'ironspire-halberdier',
+    name: 'Ironspire Halberdier',
+    title: 'Holds the stair alone',
+    description: 'A heavy tower guard in iron plate with a towering halberd.',
+    body: 'ironspire-halberdier',
+    style: 'spear',
+    accent: 0x9fb0c0,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'towerFloor', mode: 'hard', floor: 75 },
+  },
+  {
+    id: 'clockwork-arbalist',
+    name: 'Clockwork Arbalist',
+    title: 'Wound tight, never misses',
+    description: 'A brass-geared marksman with a clockwork bow and a monocle scope.',
+    body: 'clockwork-arbalist',
+    style: 'bow',
+    accent: 0xd9a54a,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'towerFloor', mode: 'mythic', floor: 50 },
+  },
+  {
+    id: 'paradox-duelist',
+    name: 'Paradox Duelist',
+    title: 'Fights a step ahead of time',
+    description: 'A duelist who flickers between moments, twin daggers trailing afterimages.',
+    body: 'paradox-duelist',
+    style: 'daggers',
+    accent: 0x6ff0ff,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'rift', wins: 10 },
+  },
+  {
+    id: 'fracture-witch',
+    name: 'Fracture Witch',
+    title: 'Breaker of the Rift',
+    description: 'A witch in shattered-glass robes whose staff splits the air into cracks.',
+    body: 'fracture-witch',
+    style: 'staff',
+    accent: 0xff5ad8,
+    portrait: { x: 0.45, y: 0.2, size: 0.3 },
+    unlock: { kind: 'rift', heat: 10 },
+  },
+  {
+    id: 'blightbane-templar',
+    name: 'Blightbane Templar',
+    title: 'Burns the corruption out',
+    description: 'A templar in white-and-silver plate with a holy spear that purges blight.',
+    body: 'blightbane-templar',
+    style: 'spear',
+    accent: 0xe8f4ff,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'seals', count: 20 },
+  },
+  {
+    id: 'fangwild-tracker',
+    name: 'Fangwild Tracker',
+    title: 'Knows every beast by name',
+    description: 'A wild tracker in pelts and bone charms with twin fang knives.',
+    body: 'fangwild-tracker',
+    style: 'daggers',
+    accent: 0x9ad66a,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'bestiary', pages: 60 },
+  },
   {
     id: 'nightbloom-duelist',
     name: 'Nightbloom Duelist',
@@ -299,7 +566,65 @@ export const CHARACTERS: CharacterDef[] = [
     portrait: { x: 0.5, y: 0.27, size: 0.28 },
     unlock: { kind: 'vault', rarity: 'absolute' },
   },
+  {
+    id: 'astral-empress',
+    name: 'Astral Empress',
+    title: 'Throne of the constellations',
+    description: 'A crowned sorceress in starlit gowns whose staff holds a captive sun.',
+    body: 'astral-empress',
+    style: 'staff',
+    accent: 0xd8b8ff,
+    portrait: { x: 0.45, y: 0.2, size: 0.3 },
+    unlock: { kind: 'vault', rarity: 'primordial' },
+  },
+  {
+    id: 'phoenix-sovereign',
+    name: 'Phoenix Sovereign',
+    title: 'Reborn in every flame',
+    description: 'A winged king in molten gold whose spear burns like a living phoenix.',
+    body: 'phoenix-sovereign',
+    style: 'spear',
+    accent: 0xffb040,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'vault', rarity: 'eternal' },
+  },
+  {
+    id: 'celestial-valkyrie',
+    name: 'Celestial Valkyrie',
+    title: 'Chooser of the worthy',
+    description: 'A radiant valkyrie with feathered wings and a spear of white light.',
+    body: 'celestial-valkyrie',
+    style: 'spear',
+    accent: 0xf4f0ff,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'vault', rarity: 'absolute' },
+  },
+  {
+    id: 'sakura-blademistress',
+    name: 'Sakura Blademistress',
+    title: 'Petals before the storm',
+    description: 'A swordswoman in flowing pink-and-white battle silks with twin blossom blades.',
+    body: 'sakura-blademistress',
+    style: 'daggers',
+    accent: 0xffb8d8,
+    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    unlock: { kind: 'vault', rarity: 'primordial' },
+  },
+  {
+    id: 'dawnfire-archangel',
+    name: 'Dawnfire Archangel',
+    title: 'First light of the world',
+    description: 'A winged archangel in sun-gold armour whose lance blazes with the first light of dawn.',
+    body: 'dawnfire-archangel',
+    style: 'spear',
+    accent: 0xfff0a0,
+    portrait: { x: 0.45, y: 0.2, size: 0.3 },
+    unlock: { kind: 'vault', rarity: 'absolute' },
+  },
 ];
+
+/** The Guardians in the game: every one whose painting has arrived. */
+export const CHARACTERS: CharacterDef[] = ALL_GUARDIANS.filter((c) => !c.pendingArt);
 
 export const STARTERS: CharacterDef[] = CHARACTERS.filter((c) => c.unlock.kind === 'starter');
 export const VAULT_GUARDIANS: CharacterDef[] = CHARACTERS.filter((c) => c.unlock.kind === 'vault');
@@ -326,6 +651,18 @@ export interface GuardianProgress {
   towerClears: Partial<Record<TowerMode, number>>;
   /** Guardians won from the Relic Vault. */
   vault: readonly string[];
+  /** Best floor reached per Tower. */
+  towerBest?: Partial<Record<TowerMode, number>>;
+  /** Best Arena rating. */
+  arenaBest?: number;
+  /** Rift Runs: best stage, runs won, highest Heat won at. */
+  riftBest?: number;
+  riftWins?: number;
+  riftHeat?: number;
+  /** Corruption Seals earned. */
+  seals?: number;
+  /** Bestiary pages at Bronze or better. */
+  bestiaryBronze?: number;
 }
 
 export function ownsGuardian(def: CharacterDef, p: GuardianProgress): boolean {
@@ -341,6 +678,16 @@ export function ownsGuardian(def: CharacterDef, p: GuardianProgress): boolean {
       return (p.towerClears[u.mode] ?? 0) > 0;
     case 'bosses':
       return p.bossesDefeated >= u.count;
+    case 'towerFloor':
+      return (p.towerBest?.[u.mode] ?? 0) >= u.floor;
+    case 'arena':
+      return (p.arenaBest ?? 0) >= u.rating;
+    case 'rift':
+      return (p.riftBest ?? 0) >= (u.stage ?? 0) && (p.riftWins ?? 0) >= (u.wins ?? 0) && (p.riftHeat ?? 0) >= (u.heat ?? 0);
+    case 'seals':
+      return (p.seals ?? 0) >= u.count;
+    case 'bestiary':
+      return (p.bestiaryBronze ?? 0) >= u.pages;
     case 'vault':
       return p.vault.includes(def.id);
   }
@@ -360,6 +707,18 @@ export function unlockLabel(def: CharacterDef): string {
       return `Clear the ${u.mode[0].toUpperCase()}${u.mode.slice(1)} Tower`;
     case 'bosses':
       return `Defeat ${u.count} bosses`;
+    case 'towerFloor':
+      return `Reach floor ${u.floor} of the ${u.mode[0].toUpperCase()}${u.mode.slice(1)} Tower`;
+    case 'arena':
+      return `Reach ${u.league} League in the Arena`;
+    case 'rift':
+      if (u.heat) return `Win a Rift Run at Heat ${u.heat}`;
+      if (u.wins) return u.wins === 1 ? 'Win a Rift Run' : `Win ${u.wins} Rift Runs`;
+      return `Reach stage ${u.stage ?? 1} in a Rift Run`;
+    case 'seals':
+      return `Earn ${u.count} Corruption Seals`;
+    case 'bestiary':
+      return `Raise ${u.pages} Bestiary pages to Bronze`;
     case 'vault':
       return 'Relic Vault only';
   }

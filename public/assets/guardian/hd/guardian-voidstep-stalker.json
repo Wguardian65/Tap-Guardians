@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 24,
+    "y": 97,
+    "w": 463,
+    "h": 409
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 463,
+    "h": 409
+   },
+   "sourceSize": {
+    "w": 463,
+    "h": 409
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 521,
+    "y": 13,
+    "w": 493,
+    "h": 493
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 493,
+    "h": 493
+   },
+   "sourceSize": {
+    "w": 493,
+    "h": 493
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1033,
+    "y": 6,
+    "w": 494,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 494,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 494,
+    "h": 500
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 7,
+    "y": 525,
+    "w": 497,
+    "h": 493
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 497,
+    "h": 493
+   },
+   "sourceSize": {
+    "w": 497,
+    "h": 493
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 616,
+    "y": 617,
+    "w": 304,
+    "h": 401
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 304,
+    "h": 401
+   },
+   "sourceSize": {
+    "w": 304,
+    "h": 401
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-voidstep-stalker.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

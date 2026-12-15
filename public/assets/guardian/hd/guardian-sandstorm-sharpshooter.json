@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 141,
+    "y": 70,
+    "w": 229,
+    "h": 436
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 229,
+    "h": 436
+   },
+   "sourceSize": {
+    "w": 229,
+    "h": 436
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 627,
+    "y": 13,
+    "w": 282,
+    "h": 493
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 282,
+    "h": 493
+   },
+   "sourceSize": {
+    "w": 282,
+    "h": 493
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1136,
+    "y": 6,
+    "w": 288,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 288,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 288,
+    "h": 500
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 87,
+    "y": 593,
+    "w": 338,
+    "h": 425
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 338,
+    "h": 425
+   },
+   "sourceSize": {
+    "w": 338,
+    "h": 425
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 655,
+    "y": 591,
+    "w": 225,
+    "h": 427
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 225,
+    "h": 427
+   },
+   "sourceSize": {
+    "w": 225,
+    "h": 427
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-sandstorm-sharpshooter.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

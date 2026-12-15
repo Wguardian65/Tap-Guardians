@@ -377,6 +377,7 @@ export interface BalanceConfig {
     stageUnlocks: Record<string, number>;
     /** Rebirths that unlock each Rebirth-earned Guardian, by Guardian id. */
     rebirthUnlocks: Record<string, number>;
+    bossUnlocks: Record<string, number>;
     bossesForCantor: number;
     /** Vault Sigils back for a Vault Guardian already owned. */
     vaultDuplicateSigils: number;
@@ -675,8 +676,11 @@ export const BALANCE: BalanceConfig = {
       'emberlord': 150,
       'ashfang-rogue': 200,
       'watch-captain': 300,
+      'skyreach-huntress': 500,
+      'obsidian-oracle': 1000,
     },
-    rebirthUnlocks: { 'ancient-champion': 1, 'tidecaller-lancer': 3 },
+    rebirthUnlocks: { 'ancient-champion': 1, 'tidecaller-lancer': 3, 'dragonspine-lancer': 6, 'eclipse-paladin': 10 },
+    bossUnlocks: { 'kingslayer-huntress': 1000 },
     bossesForCantor: 250,
     vaultDuplicateSigils: 15,
     retiredLookCrystals: 36,

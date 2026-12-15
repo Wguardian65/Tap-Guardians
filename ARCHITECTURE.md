@@ -128,8 +128,11 @@ competition, not prizes.
 - **Playable Guardians.** `src/content/characters.ts` lists every Guardian: its painted body atlas
   (`public/assets/guardian/hd/guardian-<body>.webp`, five poses), an optional signature weapon held
   through `GUARDIAN_GRIPS` for bodies painted empty-handed, attack style, accent colour and unlock rule.
-  `ownsGuardian` works out ownership from progress (stage, Rebirths, Tower clears, bosses) plus the
-  starter and the Vault Guardians stored in `cosmetics`. `loadoutForGuardian` turns a Guardian into
+  `ownsGuardian` works out ownership from progress (stage, Rebirths, Tower clears and floors, bosses,
+  best Arena rating, Rift best stage / wins / Heat, Corruption Seals, Bestiary pages at Bronze) plus the
+  starter and the Vault Guardians stored in `cosmetics`. `ALL_GUARDIANS` holds every Guardian; those marked
+  `pendingArt` (painting not delivered yet) are filtered out of `CHARACTERS`, so nothing in the game sees
+  them until the flag is dropped. `loadoutForGuardian` turns a Guardian into
   what the renderers draw; equipped gear never changes the picture. The same loadout drives the
   battlefield actor (`GuardianActor`: breathing, squash and stretch, afterimages, dust, flinch and
   victory pose on top of the painted frames), the Equipment figure, the HUD portrait and the cards on

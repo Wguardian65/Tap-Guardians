@@ -2,6 +2,29 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Guardians from every mode
+
+- **28 new Guardians, 50 in all**, spread across the whole game so every mode has its own. Still 3 starters to
+  pick from, then:
+  - Campaign: Skyreach Huntress (stage 500), Obsidian Oracle (stage 1000), Dragonspine Lancer (6 Rebirths),
+    Eclipse Paladin (10 Rebirths), Kingslayer Huntress (1000 bosses).
+  - Arena, all gladiator-styled: Crimson Gladiator (Silver), Sandstorm Sharpshooter (Gold), Bladedancer
+    Gladiatrix (Platinum), Colossus Battlemage (Diamond), Undying Champion (Mythic).
+  - Towers: Spirewatch Archer (Normal floor 50), Ironspire Halberdier (Hard floor 75), Clockwork Arbalist
+    (Mythic floor 50), Stormspire Archon (clear the Mythic Tower).
+  - Rift Runs: Riftwalker Seer (stage 50), Shardlance Reaver (win a run), Paradox Duelist (win 10 runs), Voidstep
+    Stalker (win at Heat 5), Fracture Witch (win at Heat 10).
+  - Corruption: Starweaver Sage (5 Seals), Blightbane Templar (20 Seals).
+  - Bestiary: Emberwing Archer (25 pages at Bronze), Fangwild Tracker (60 pages).
+  - Relic Vault, the best-looking: Astral Empress, Sakura Blademistress, Phoenix Sovereign, Celestial Valkyrie,
+    Dawnfire Archangel.
+  Mostly bows, staves, spears and daggers, which were rare.
+- Every new Guardian has two Rift perks. Arena kits follow its weapon.
+- The Guardians page is grouped by where each one comes from: Campaign, Arena, Towers, Rift Runs, Corruption &
+  Bestiary, Relic Vault.
+- All 28 are painted (five poses each). A Guardian marked `pendingArt` stays out of the Guardians page, the
+  Vault and the Daily Rift, for future additions.
+
 ## Unreleased — Three new companions
 
 - **Aurelion the Sunforged** (tier 12, melee). Main-game passive: +3% ability duration per milestone. Arena: a

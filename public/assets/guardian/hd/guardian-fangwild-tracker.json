@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 44,
+    "y": 6,
+    "w": 424,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 424,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 424,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 614,
+    "y": 53,
+    "w": 307,
+    "h": 453
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 307,
+    "h": 453
+   },
+   "sourceSize": {
+    "w": 307,
+    "h": 453
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1046,
+    "y": 45,
+    "w": 467,
+    "h": 461
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 467,
+    "h": 461
+   },
+   "sourceSize": {
+    "w": 467,
+    "h": 461
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 75,
+    "y": 550,
+    "w": 362,
+    "h": 468
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 362,
+    "h": 468
+   },
+   "sourceSize": {
+    "w": 362,
+    "h": 468
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 635,
+    "y": 519,
+    "w": 266,
+    "h": 499
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 266,
+    "h": 499
+   },
+   "sourceSize": {
+    "w": 266,
+    "h": 499
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-fangwild-tracker.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

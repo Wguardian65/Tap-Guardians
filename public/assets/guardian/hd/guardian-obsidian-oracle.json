@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 142,
+    "y": 21,
+    "w": 228,
+    "h": 485
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 228,
+    "h": 485
+   },
+   "sourceSize": {
+    "w": 228,
+    "h": 485
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 640,
+    "y": 6,
+    "w": 255,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 255,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 255,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1076,
+    "y": 18,
+    "w": 408,
+    "h": 488
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 408,
+    "h": 488
+   },
+   "sourceSize": {
+    "w": 408,
+    "h": 488
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 116,
+    "y": 591,
+    "w": 279,
+    "h": 427
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 279,
+    "h": 427
+   },
+   "sourceSize": {
+    "w": 279,
+    "h": 427
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 655,
+    "y": 543,
+    "w": 225,
+    "h": 475
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 225,
+    "h": 475
+   },
+   "sourceSize": {
+    "w": 225,
+    "h": 475
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-obsidian-oracle.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

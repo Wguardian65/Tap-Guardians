@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 107,
+    "y": 54,
+    "w": 297,
+    "h": 452
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 297,
+    "h": 452
+   },
+   "sourceSize": {
+    "w": 297,
+    "h": 452
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 576,
+    "y": 6,
+    "w": 384,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 384,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 384,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1057,
+    "y": 125,
+    "w": 446,
+    "h": 381
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 446,
+    "h": 381
+   },
+   "sourceSize": {
+    "w": 446,
+    "h": 381
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 15,
+    "y": 600,
+    "w": 481,
+    "h": 418
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 481,
+    "h": 418
+   },
+   "sourceSize": {
+    "w": 481,
+    "h": 418
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 642,
+    "y": 582,
+    "w": 252,
+    "h": 436
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 252,
+    "h": 436
+   },
+   "sourceSize": {
+    "w": 252,
+    "h": 436
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-astral-empress.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 128,
+    "y": 86,
+    "w": 255,
+    "h": 420
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 255,
+    "h": 420
+   },
+   "sourceSize": {
+    "w": 255,
+    "h": 420
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 611,
+    "y": 6,
+    "w": 314,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 314,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 314,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1112,
+    "y": 7,
+    "w": 335,
+    "h": 499
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 335,
+    "h": 499
+   },
+   "sourceSize": {
+    "w": 335,
+    "h": 499
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 28,
+    "y": 552,
+    "w": 455,
+    "h": 466
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 455,
+    "h": 466
+   },
+   "sourceSize": {
+    "w": 455,
+    "h": 466
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 621,
+    "y": 618,
+    "w": 294,
+    "h": 400
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 294,
+    "h": 400
+   },
+   "sourceSize": {
+    "w": 294,
+    "h": 400
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-spirewatch-archer.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

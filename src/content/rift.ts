@@ -5,6 +5,7 @@
  * Rift enemies and bosses use their own HD art ids (`art`) with no tint (`0xffffff`).
  */
 import { BALANCE, type BalanceConfig } from '../config/balance';
+import { CHARACTERS } from './characters';
 import type { StatKey } from './stats';
 
 /** Stages in a full run; a Rift Boss closes every tenth. */
@@ -398,6 +399,34 @@ export const GUARDIAN_PERKS: Record<string, { name: string; boon: string }> = {
   'bloodmoon-berserker': { name: 'Bloodrush', boon: 'combo' },
   voidbound: { name: 'Hoarder', boon: 'collector' },
   'solar-seraph': { name: 'Radiance', boon: 'interest' },
+  'skyreach-huntress': { name: 'Gale Shot', boon: 'chain-tap' },
+  'dragonspine-lancer': { name: 'Drake Lance', boon: 'cleave' },
+  'crimson-gladiator': { name: 'Crowd Favourite', boon: 'rampage' },
+  'sandstorm-sharpshooter': { name: 'Dead Eye', boon: 'crit-surge' },
+  'colossus-battlemage': { name: 'Thunder Roar', boon: 'storm-lord' },
+  'spirewatch-archer': { name: 'Battlements', boon: 'steady-guard' },
+  'stormspire-archon': { name: 'Rune Crown', boon: 'overload' },
+  'riftwalker-seer': { name: 'Every Door', boon: 'second-look' },
+  'shardlance-reaver': { name: 'Rift Glass', boon: 'shatter' },
+  'voidstep-stalker': { name: 'Tear Shot', boon: 'deathmark' },
+  'starweaver-sage': { name: 'Star Map', boon: 'archmage' },
+  'emberwing-archer': { name: 'Phoenix Fire', boon: 'wildfire' },
+  'astral-empress': { name: 'Captive Sun', boon: 'elemental-mastery' },
+  'phoenix-sovereign': { name: 'Rebirth Flame', boon: 'second-wind' },
+  'celestial-valkyrie': { name: 'Worthy', boon: 'perfect-form' },
+  'obsidian-oracle': { name: 'Foreseen', boon: 'fourth-option' },
+  'eclipse-paladin': { name: 'Dark Sun', boon: 'heavy-hand' },
+  'kingslayer-huntress': { name: 'Kingslayer', boon: 'bounty-hunter' },
+  'bladedancer-gladiatrix': { name: 'Blade Dance', boon: 'double-tap' },
+  'undying-champion': { name: 'Undying', boon: 'extra-breath' },
+  'ironspire-halberdier': { name: 'Hold the Stair', boon: 'stunning-parry' },
+  'clockwork-arbalist': { name: 'Wound Tight', boon: 'steady-hand' },
+  'paradox-duelist': { name: 'Paradox', boon: 'rewind' },
+  'fracture-witch': { name: 'Fracture', boon: 'meltdown' },
+  'blightbane-templar': { name: 'Purge', boon: 'glyph-breaker' },
+  'fangwild-tracker': { name: 'Pack Leader', boon: 'pack-hunt' },
+  'sakura-blademistress': { name: 'Petal Storm', boon: 'echo-strike' },
+  'dawnfire-archangel': { name: 'First Light', boon: 'mana-spark' },
 };
 
 export type RiftDoorKind = 'treasure' | 'elite' | 'shrine' | 'mystery' | 'shop';
@@ -480,6 +509,34 @@ export const GUARDIAN_SECOND_PERKS: Record<string, { name: string; boon: string 
   'bloodmoon-berserker': { name: 'No Mercy', boon: 'no-mercy' },
   voidbound: { name: 'Void Grace', boon: 'grace' },
   'solar-seraph': { name: 'Sun Tithe', boon: 'tithe' },
+  'skyreach-huntress': { name: 'Tailwind', boon: 'haste' },
+  'dragonspine-lancer': { name: 'Dragonfire', boon: 'hot-streak' },
+  'crimson-gladiator': { name: 'Shield Bash', boon: 'riposte' },
+  'sandstorm-sharpshooter': { name: 'Sand Veil', boon: 'thousand-cuts' },
+  'colossus-battlemage': { name: 'Grand Finale', boon: 'cascade' },
+  'spirewatch-archer': { name: 'Hundred Floors', boon: 'iron-will' },
+  'stormspire-archon': { name: 'Spire Storm', boon: 'static' },
+  'riftwalker-seer': { name: 'Foresight', boon: 'true-sight' },
+  'shardlance-reaver': { name: 'Glass Edge', boon: 'overkill' },
+  'voidstep-stalker': { name: 'No Escape', boon: 'no-mercy' },
+  'starweaver-sage': { name: 'Falling Star', boon: 'echoing-strikes' },
+  'emberwing-archer': { name: 'Ash Trail', boon: 'kindling' },
+  'astral-empress': { name: 'Night Court', boon: 'memory-palace' },
+  'phoenix-sovereign': { name: 'Golden Wings', boon: 'midas' },
+  'celestial-valkyrie': { name: 'Valhalla', boon: 'flawless' },
+  'obsidian-oracle': { name: 'Black Throne', boon: 'quick-study' },
+  'eclipse-paladin': { name: 'Eclipse Halo', boon: 'brutal' },
+  'kingslayer-huntress': { name: 'Trophy Furs', boon: 'finisher' },
+  'bladedancer-gladiatrix': { name: 'Crowd Roar', boon: 'combo' },
+  'undying-champion': { name: 'Champion', boon: 'veteran' },
+  'ironspire-halberdier': { name: 'Iron Plate', boon: 'grace' },
+  'clockwork-arbalist': { name: 'Clockwork', boon: 'overtime' },
+  'paradox-duelist': { name: 'Afterimage', boon: 'quick-hands' },
+  'fracture-witch': { name: 'Glass Robes', boon: 'spellblade' },
+  'blightbane-templar': { name: 'Holy Spear', boon: 'exposed' },
+  'fangwild-tracker': { name: 'Fang Knives', boon: 'keen-edge' },
+  'sakura-blademistress': { name: 'Blossom Blades', boon: 'lucky-seven' },
+  'dawnfire-archangel': { name: 'Six Wings', boon: 'lingering' },
 };
 
 /**
@@ -595,7 +652,7 @@ export function weeklyMutator(now: number): MutatorDef {
 export function dailyRift(now: number): { day: string; seed: number; guardian: string } {
   const day = utcDay(now);
   const seed = hashText(`daily-${day}`);
-  const guardians = Object.keys(GUARDIAN_PERKS);
+  const guardians = CHARACTERS.map((c) => c.id).filter((id) => id in GUARDIAN_PERKS);
   return { day, seed, guardian: guardians[seed % guardians.length] };
 }
 

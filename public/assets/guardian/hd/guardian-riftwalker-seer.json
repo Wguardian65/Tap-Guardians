@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 76,
+    "y": 22,
+    "w": 360,
+    "h": 484
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 360,
+    "h": 484
+   },
+   "sourceSize": {
+    "w": 360,
+    "h": 484
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 617,
+    "y": 6,
+    "w": 301,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 301,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 301,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1102,
+    "y": 11,
+    "w": 356,
+    "h": 495
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 356,
+    "h": 495
+   },
+   "sourceSize": {
+    "w": 356,
+    "h": 495
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 61,
+    "y": 617,
+    "w": 389,
+    "h": 401
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 389,
+    "h": 401
+   },
+   "sourceSize": {
+    "w": 389,
+    "h": 401
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 639,
+    "y": 540,
+    "w": 258,
+    "h": 478
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 258,
+    "h": 478
+   },
+   "sourceSize": {
+    "w": 258,
+    "h": 478
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-riftwalker-seer.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 110,
+    "y": 37,
+    "w": 292,
+    "h": 469
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 292,
+    "h": 469
+   },
+   "sourceSize": {
+    "w": 292,
+    "h": 469
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 566,
+    "y": 18,
+    "w": 404,
+    "h": 488
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 404,
+    "h": 488
+   },
+   "sourceSize": {
+    "w": 404,
+    "h": 488
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1071,
+    "y": 6,
+    "w": 417,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 417,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 417,
+    "h": 500
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 59,
+    "y": 531,
+    "w": 394,
+    "h": 487
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 394,
+    "h": 487
+   },
+   "sourceSize": {
+    "w": 394,
+    "h": 487
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 625,
+    "y": 580,
+    "w": 285,
+    "h": 438
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 285,
+    "h": 438
+   },
+   "sourceSize": {
+    "w": 285,
+    "h": 438
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-clockwork-arbalist.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

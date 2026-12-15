@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 26,
+    "y": 6,
+    "w": 459,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 459,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 459,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 553,
+    "y": 15,
+    "w": 430,
+    "h": 491
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 430,
+    "h": 491
+   },
+   "sourceSize": {
+    "w": 430,
+    "h": 491
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1044,
+    "y": 87,
+    "w": 471,
+    "h": 419
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 471,
+    "h": 419
+   },
+   "sourceSize": {
+    "w": 471,
+    "h": 419
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 19,
+    "y": 605,
+    "w": 474,
+    "h": 413
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 474,
+    "h": 413
+   },
+   "sourceSize": {
+    "w": 474,
+    "h": 413
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 620,
+    "y": 602,
+    "w": 296,
+    "h": 416
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 296,
+    "h": 416
+   },
+   "sourceSize": {
+    "w": 296,
+    "h": 416
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-dawnfire-archangel.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

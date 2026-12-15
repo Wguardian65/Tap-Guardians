@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 116,
+    "y": 54,
+    "w": 279,
+    "h": 452
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 279,
+    "h": 452
+   },
+   "sourceSize": {
+    "w": 279,
+    "h": 452
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 557,
+    "y": 6,
+    "w": 421,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 421,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 421,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1075,
+    "y": 113,
+    "w": 409,
+    "h": 393
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 409,
+    "h": 393
+   },
+   "sourceSize": {
+    "w": 409,
+    "h": 393
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 20,
+    "y": 635,
+    "w": 472,
+    "h": 383
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 472,
+    "h": 383
+   },
+   "sourceSize": {
+    "w": 472,
+    "h": 383
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 621,
+    "y": 648,
+    "w": 294,
+    "h": 370
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 294,
+    "h": 370
+   },
+   "sourceSize": {
+    "w": 294,
+    "h": 370
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-undying-champion.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

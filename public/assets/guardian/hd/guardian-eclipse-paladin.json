@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 92,
+    "y": 46,
+    "w": 327,
+    "h": 460
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 327,
+    "h": 460
+   },
+   "sourceSize": {
+    "w": 327,
+    "h": 460
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 609,
+    "y": 69,
+    "w": 317,
+    "h": 437
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 317,
+    "h": 437
+   },
+   "sourceSize": {
+    "w": 317,
+    "h": 437
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1030,
+    "y": 86,
+    "w": 500,
+    "h": 420
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 500,
+    "h": 420
+   },
+   "sourceSize": {
+    "w": 500,
+    "h": 420
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 72,
+    "y": 584,
+    "w": 367,
+    "h": 434
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 367,
+    "h": 434
+   },
+   "sourceSize": {
+    "w": 367,
+    "h": 434
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 625,
+    "y": 572,
+    "w": 285,
+    "h": 446
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 285,
+    "h": 446
+   },
+   "sourceSize": {
+    "w": 285,
+    "h": 446
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-eclipse-paladin.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

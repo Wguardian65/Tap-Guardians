@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 116,
+    "y": 40,
+    "w": 279,
+    "h": 466
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 279,
+    "h": 466
+   },
+   "sourceSize": {
+    "w": 279,
+    "h": 466
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 641,
+    "y": 6,
+    "w": 253,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 253,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 253,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1076,
+    "y": 116,
+    "w": 408,
+    "h": 390
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 408,
+    "h": 390
+   },
+   "sourceSize": {
+    "w": 408,
+    "h": 390
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 53,
+    "y": 661,
+    "w": 406,
+    "h": 357
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 406,
+    "h": 357
+   },
+   "sourceSize": {
+    "w": 406,
+    "h": 357
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 623,
+    "y": 562,
+    "w": 289,
+    "h": 456
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 289,
+    "h": 456
+   },
+   "sourceSize": {
+    "w": 289,
+    "h": 456
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-colossus-battlemage.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

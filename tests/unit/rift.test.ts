@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Decimal } from '../../src/core/bignum';
 import { BOONS, GUARDIAN_PERKS, RIFT, RIFT_BOSSES, riftBossForStage } from '../../src/content/rift';
+import { ALL_GUARDIANS } from '../../src/content/characters';
 import { RiftSimulation } from '../../src/simulation/RiftSimulation';
 import { decodeRiftRun, decodeSave, encodeSave } from '../../src/persistence/saveFormat';
 import { createInitialState, type GameState, type RiftChoice } from '../../src/simulation/state';
@@ -45,7 +46,7 @@ describe('Rift run basics', () => {
 
   it('every Guardian has a perk, and every perk is a real Boon', () => {
     for (const perk of Object.values(GUARDIAN_PERKS)) expect(BOONS.some((b) => b.id === perk.boon)).toBe(true);
-    expect(Object.keys(GUARDIAN_PERKS)).toHaveLength(22);
+    expect(Object.keys(GUARDIAN_PERKS).sort()).toEqual(ALL_GUARDIANS.map((c) => c.id).sort());
   });
 
   it('the run ends when the collapse timer runs out, and pays Essence for stages cleared', () => {

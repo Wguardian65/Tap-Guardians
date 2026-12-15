@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 88,
+    "y": 6,
+    "w": 336,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 336,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 336,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 579,
+    "y": 29,
+    "w": 378,
+    "h": 477
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 378,
+    "h": 477
+   },
+   "sourceSize": {
+    "w": 378,
+    "h": 477
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1107,
+    "y": 37,
+    "w": 346,
+    "h": 469
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 346,
+    "h": 469
+   },
+   "sourceSize": {
+    "w": 346,
+    "h": 469
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 47,
+    "y": 550,
+    "w": 418,
+    "h": 468
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 418,
+    "h": 468
+   },
+   "sourceSize": {
+    "w": 418,
+    "h": 468
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 628,
+    "y": 545,
+    "w": 280,
+    "h": 473
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 473
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 473
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-shardlance-reaver.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

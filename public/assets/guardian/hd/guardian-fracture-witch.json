@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 104,
+    "y": 62,
+    "w": 303,
+    "h": 444
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 303,
+    "h": 444
+   },
+   "sourceSize": {
+    "w": 303,
+    "h": 444
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 595,
+    "y": 6,
+    "w": 345,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 345,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 345,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1112,
+    "y": 38,
+    "w": 335,
+    "h": 468
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 335,
+    "h": 468
+   },
+   "sourceSize": {
+    "w": 335,
+    "h": 468
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 64,
+    "y": 580,
+    "w": 384,
+    "h": 438
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 384,
+    "h": 438
+   },
+   "sourceSize": {
+    "w": 384,
+    "h": 438
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 634,
+    "y": 636,
+    "w": 267,
+    "h": 382
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 267,
+    "h": 382
+   },
+   "sourceSize": {
+    "w": 267,
+    "h": 382
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-fracture-witch.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}
