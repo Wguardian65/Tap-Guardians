@@ -12,7 +12,7 @@ All notable changes to Tap Guardians. Dates are in UTC.
   into their shots, hits flash and knock back, the fallen keel over, a ready ultimate glows at the fighter's feet
   with a "Tap!" badge, and casting lights the fighter up. Health and energy bars float over each fighter's head;
   tapping a glowing ally still casts, and tapping anywhere still charges. Replays use the same battlefield.
-- Fights take place in a painted colosseum (`ui/arena/arena-floor.webp`): the crowd and royal box above, the fighters standing on the sand.
+- Fights rotate between three painted battlefields: Sky Citadel, Ember Pit and Moonlit Grove Ring (`ui/arena/arena-floor-*.webp`). A replay shows the same battlefield as the fight.
 
 ## Unreleased — Playtest fixes (portraits)
 

@@ -28,6 +28,9 @@ import type { GameController } from '../game/GameController';
 import { ArenaReplay, type ArenaBattle, type ArenaEvent, type ArenaUnit } from '../simulation/arena/ArenaBattle';
 import { h, icon, setClass, setText, type El } from './dom';
 import { ArenaStage } from './arenaStage';
+
+/** The painted battlefields fights rotate between (ui/arena/<id>.webp). */
+const ARENA_FLOORS = ['arena-floor-sky', 'arena-floor-ember', 'arena-floor-grove'];
 import { paintGuardian } from './GuardiansPanel';
 import { realmBackdropUrl } from './monsterPortrait';
 import { fillArtSlot, paintedUrl } from './paintedArt';
@@ -577,8 +580,10 @@ export class ArenaOverlay {
     setText(this.title, replay ? `Replay · vs ${enemyName}` : `vs ${enemyName}`);
     this.cards.clear();
     const realm = REALMS[realmSeed % REALMS.length]!;
-    // The painted arena floor once it is in (ui/arena/arena-floor.webp); a realm's backdrop until then.
-    const floor = paintedUrl('arena', 'arena-floor');
+    // One of the painted battlefields (Sky Citadel, Ember Pit, Moonlit Grove Ring), picked by the fight's seed so a
+    // replay shows the same one; a realm's backdrop if none is listed.
+    const floors = ARENA_FLOORS.map((id) => paintedUrl('arena', id)).filter((u): u is string => !!u);
+    const floor = floors.length ? floors[realmSeed % floors.length]! : null;
     this.battleEl.style.backgroundImage = floor
       ? `linear-gradient(180deg, rgba(10, 6, 18, 0.35), rgba(10, 6, 18, 0) 30%, rgba(10, 6, 18, 0.25)), url("${floor}")`
       : `linear-gradient(180deg, rgba(10, 6, 18, 0.55), rgba(10, 6, 18, 0.35) 40%, rgba(10, 6, 18, 0.75)), url("${realmBackdropUrl(realm.id)}")`;
