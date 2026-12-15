@@ -253,8 +253,14 @@ REGISTRY = ROOT / 'src' / 'rendering' / 'art' / 'guardianSkinBodies.ts'
 
 
 def write_registry() -> None:
-    """Lists every Guardian built here with its standing frame, for the canvas doll and portraits."""
-    names = sorted({p.stem for p in INCOMING.glob('*.png')} | {p.name for p in INCOMING.iterdir() if p.is_dir()})
+    """Lists every Guardian built here with its standing frame, for the canvas doll and portraits.
+
+    Keeps the Guardians already listed: their source sheets may no longer be in incoming/ (they are not kept in the
+    repository), and dropping them sends their portraits and dolls to the wrong frame.
+    """
+    import re
+    kept = set(re.findall(r"^  '([a-z-]+)':", REGISTRY.read_text(), re.M)) if REGISTRY.exists() else set()
+    names = sorted(kept | {p.stem for p in INCOMING.glob('*.png')} | {p.name for p in INCOMING.iterdir() if p.is_dir()})
     lines = [
         '// Written by art-src/guardians/build_guardian.py. Do not edit by hand.',
         '// Guardian bodies built from art-src/guardians/incoming: public/assets/guardian/hd/guardian-<id>.webp + .json.',

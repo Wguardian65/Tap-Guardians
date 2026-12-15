@@ -69,3 +69,16 @@ describe('painted armor bodies', () => {
     }
   });
 });
+
+describe('every Guardian has its standing frame', () => {
+  it('bodyFrame matches the atlas for every Guardian body (portraits and dolls crop from it)', async () => {
+    const { ALL_GUARDIANS } = await import('../../src/content/characters');
+    const { bodyFrame } = await import('../../src/rendering/art/guardianHd');
+    for (const c of ALL_GUARDIANS) {
+      const path = `${root}/guardian-${c.body}.json`;
+      expect(existsSync(path), c.id).toBe(true);
+      const atlas = JSON.parse(readFileSync(path, 'utf8')) as { frames: { body: { frame: { x: number; y: number; w: number; h: number } } } };
+      expect(bodyFrame(c.body), c.id).toEqual(atlas.frames.body.frame);
+    }
+  });
+});
