@@ -192,7 +192,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'tidecaller-lancer',
     style: 'spear',
     accent: 0x5fd8ff,
-    portrait: { x: 0.38, y: 0.24, size: 0.3 },
+    portrait: { x: 0.43, y: 0.36, size: 0.32 },
     unlock: { kind: 'rebirth', count: G.rebirthUnlocks['tidecaller-lancer'] },
   },
   {
@@ -241,7 +241,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'skyreach-huntress',
     style: 'bow',
     accent: 0x8fe8ff,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.51, y: 0.21, size: 0.32 },
     unlock: { kind: 'stage', stage: G.stageUnlocks['skyreach-huntress'] },
   },
   {
@@ -252,7 +252,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'dragonspine-lancer',
     style: 'spear',
     accent: 0xff5a3c,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.35, y: 0.22, size: 0.32 },
     unlock: { kind: 'rebirth', count: G.rebirthUnlocks['dragonspine-lancer'] },
   },
   {
@@ -263,7 +263,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'crimson-gladiator',
     style: 'spear',
     accent: 0xe0453a,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.52, y: 0.25, size: 0.32 },
     unlock: { kind: 'arena', rating: 1100, league: 'Silver' },
   },
   {
@@ -274,7 +274,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'sandstorm-sharpshooter',
     style: 'bow',
     accent: 0xe8b860,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.41, y: 0.13, size: 0.32 },
     unlock: { kind: 'arena', rating: 1250, league: 'Gold' },
   },
   {
@@ -285,7 +285,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'colossus-battlemage',
     style: 'staff',
     accent: 0x7fb4ff,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.53, y: 0.33, size: 0.32 },
     unlock: { kind: 'arena', rating: 1600, league: 'Diamond' },
   },
   {
@@ -296,7 +296,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'spirewatch-archer',
     style: 'bow',
     accent: 0xa8c0d8,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.47, y: 0.13, size: 0.32 },
     unlock: { kind: 'towerFloor', mode: 'normal', floor: 50 },
   },
   {
@@ -307,7 +307,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'stormspire-archon',
     style: 'staff',
     accent: 0x9a7dff,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.31, y: 0.3, size: 0.32 },
     unlock: { kind: 'tower', mode: 'mythic' },
   },
   {
@@ -318,7 +318,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'riftwalker-seer',
     style: 'staff',
     accent: 0x5ff0d0,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.38, y: 0.24, size: 0.32 },
     unlock: { kind: 'rift', stage: 50 },
   },
   {
@@ -329,7 +329,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'shardlance-reaver',
     style: 'spear',
     accent: 0x46d6ff,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.43, y: 0.34, size: 0.32 },
     unlock: { kind: 'rift', wins: 1 },
   },
   {
@@ -340,7 +340,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'voidstep-stalker',
     style: 'bow',
     accent: 0xc070ff,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.32, y: 0.13, size: 0.32 },
     unlock: { kind: 'rift', heat: 5 },
   },
   {
@@ -351,7 +351,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'starweaver-sage',
     style: 'staff',
     accent: 0xb89cff,
-    portrait: { x: 0.45, y: 0.2, size: 0.3 },
+    portrait: { x: 0.36, y: 0.19, size: 0.32 },
     unlock: { kind: 'seals', count: 5 },
   },
   {
@@ -362,7 +362,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'emberwing-archer',
     style: 'bow',
     accent: 0xff8a3c,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.51, y: 0.34, size: 0.32 },
     unlock: { kind: 'bestiary', pages: 25 },
   },
   {
@@ -373,7 +373,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'obsidian-oracle',
     style: 'staff',
     accent: 0xffd27a,
-    portrait: { x: 0.45, y: 0.2, size: 0.3 },
+    portrait: { x: 0.48, y: 0.24, size: 0.32 },
     unlock: { kind: 'stage', stage: G.stageUnlocks['obsidian-oracle'] },
   },
   {
@@ -384,7 +384,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'eclipse-paladin',
     style: 'spear',
     accent: 0xffb347,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.38, y: 0.32, size: 0.32 },
     unlock: { kind: 'rebirth', count: G.rebirthUnlocks['eclipse-paladin'] },
   },
   {
@@ -395,7 +395,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'kingslayer-huntress',
     style: 'bow',
     accent: 0xd8d0b8,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.34, y: 0.24, size: 0.32 },
     unlock: { kind: 'bosses', count: G.bossUnlocks['kingslayer-huntress'] },
   },
   {
@@ -406,7 +406,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'bladedancer-gladiatrix',
     style: 'daggers',
     accent: 0xff6fa8,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.57, y: 0.13, size: 0.32 },
     unlock: { kind: 'arena', rating: 1400, league: 'Platinum' },
   },
   {
@@ -417,7 +417,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'undying-champion',
     style: 'axe',
     accent: 0xffcc33,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.52, y: 0.23, size: 0.32 },
     unlock: { kind: 'arena', rating: 1850, league: 'Mythic' },
   },
   {
@@ -428,7 +428,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'ironspire-halberdier',
     style: 'spear',
     accent: 0x9fb0c0,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.55, y: 0.42, size: 0.32 },
     unlock: { kind: 'towerFloor', mode: 'hard', floor: 75 },
   },
   {
@@ -439,7 +439,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'clockwork-arbalist',
     style: 'bow',
     accent: 0xd9a54a,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.45, y: 0.18, size: 0.32 },
     unlock: { kind: 'towerFloor', mode: 'mythic', floor: 50 },
   },
   {
@@ -450,7 +450,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'paradox-duelist',
     style: 'daggers',
     accent: 0x6ff0ff,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.34, y: 0.19, size: 0.32 },
     unlock: { kind: 'rift', wins: 10 },
   },
   {
@@ -461,7 +461,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'fracture-witch',
     style: 'staff',
     accent: 0xff5ad8,
-    portrait: { x: 0.45, y: 0.2, size: 0.3 },
+    portrait: { x: 0.44, y: 0.22, size: 0.32 },
     unlock: { kind: 'rift', heat: 10 },
   },
   {
@@ -472,7 +472,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'blightbane-templar',
     style: 'spear',
     accent: 0xe8f4ff,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.46, y: 0.33, size: 0.32 },
     unlock: { kind: 'seals', count: 20 },
   },
   {
@@ -483,7 +483,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'fangwild-tracker',
     style: 'daggers',
     accent: 0x9ad66a,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.34, y: 0.15, size: 0.32 },
     unlock: { kind: 'bestiary', pages: 60 },
   },
   {
@@ -563,7 +563,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'solar-seraph',
     style: 'spear',
     accent: 0xffe066,
-    portrait: { x: 0.5, y: 0.27, size: 0.28 },
+    portrait: { x: 0.55, y: 0.27, size: 0.28 },
     unlock: { kind: 'vault', rarity: 'absolute' },
   },
   {
@@ -574,7 +574,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'astral-empress',
     style: 'staff',
     accent: 0xd8b8ff,
-    portrait: { x: 0.45, y: 0.2, size: 0.3 },
+    portrait: { x: 0.48, y: 0.24, size: 0.32 },
     unlock: { kind: 'vault', rarity: 'primordial' },
   },
   {
@@ -585,7 +585,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'phoenix-sovereign',
     style: 'spear',
     accent: 0xffb040,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.5, y: 0.34, size: 0.3 },
     unlock: { kind: 'vault', rarity: 'eternal' },
   },
   {
@@ -596,7 +596,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'celestial-valkyrie',
     style: 'spear',
     accent: 0xf4f0ff,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.53, y: 0.37, size: 0.32 },
     unlock: { kind: 'vault', rarity: 'absolute' },
   },
   {
@@ -607,7 +607,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'sakura-blademistress',
     style: 'daggers',
     accent: 0xffb8d8,
-    portrait: { x: 0.42, y: 0.22, size: 0.3 },
+    portrait: { x: 0.41, y: 0.14, size: 0.32 },
     unlock: { kind: 'vault', rarity: 'primordial' },
   },
   {
@@ -618,7 +618,7 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     body: 'dawnfire-archangel',
     style: 'spear',
     accent: 0xfff0a0,
-    portrait: { x: 0.45, y: 0.2, size: 0.3 },
+    portrait: { x: 0.34, y: 0.41, size: 0.32 },
     unlock: { kind: 'vault', rarity: 'absolute' },
   },
 ];

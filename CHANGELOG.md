@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Playtest fixes (portraits)
+
+- Fixed: the hero portrait of 11 Guardians (the three starters, Grave Reaper, Duskwind Ranger, Ironfist Monk, Ashfang
+  Rogue, Tidecaller Lancer, Aurora Priestess, Bloodmoon Berserker, Solar Seraph and Voidbound) showed only a corner of
+  the face. Building the 28 new Guardians had rewritten the list of painted-body frames from the art folder alone, and
+  those older sheets are no longer kept there. The list is restored, the build script now keeps existing entries,
+  and a test checks every Guardian's frame against its atlas.
+- The portrait crops of the 28 new Guardians (and Tidecaller Lancer, Solar Seraph and Phoenix Sovereign) are now
+  centred on their faces, placed from each painting's outline rather than guessed.
+- Playtest pass from a new save through the Arena, Tower, Relic Vault, Corruption and every menu: no script errors;
+  the other screens worked as expected.
+
 ## Unreleased — Arena online opponents and seasons
 
 - **Real players' teams in the Arena.** Signed-in players post their Arena team and rating; the Easy, Fair and
