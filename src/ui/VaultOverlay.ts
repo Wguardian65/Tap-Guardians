@@ -12,6 +12,19 @@ type Phase = 'idle' | 'spinning' | 'open' | 'reveal';
 const DOOR_SRC = `${import.meta.env.BASE_URL}assets/ui/relic-vault-door-cut.webp`;
 const CHAMBER_SRC = `${import.meta.env.BASE_URL}assets/ui/relic-vault-chamber.webp`;
 
+/**
+ * Paintings wait for the Vault's first opening: drawing a card downloads its Guardian's whole atlas (2-3 MB for the
+ * Vault's dozen), which a new player's first load should not pay for.
+ */
+let vaultArtStarted = false;
+const vaultArtWaiting: (() => void)[] = [];
+
+function startVaultArt(): void {
+  if (vaultArtStarted) return;
+  vaultArtStarted = true;
+  for (const paint of vaultArtWaiting.splice(0)) paint();
+}
+
 /** A Vault Guardian's painting in a small canvas, repainted until its art has downloaded. */
 function guardianArt(def: CharacterDef, className: string, w: number, hgt: number): HTMLCanvasElement {
   const canvas = h('canvas', { class: className, width: String(w), height: String(hgt), 'aria-hidden': 'true' }) as HTMLCanvasElement;
@@ -20,7 +33,8 @@ function guardianArt(def: CharacterDef, className: string, w: number, hgt: numbe
     if (paintGuardian(canvas, def) || ++tries > 40) return;
     window.setTimeout(paint, 300);
   };
-  paint();
+  if (vaultArtStarted) paint();
+  else vaultArtWaiting.push(paint);
   return canvas;
 }
 
@@ -157,6 +171,7 @@ export class VaultOverlay {
   }
 
   open(): void {
+    startVaultArt();
     this.resetDoor();
     this.reveal.hidden = true;
     this.reveal.replaceChildren();
