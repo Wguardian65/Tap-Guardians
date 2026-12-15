@@ -103,19 +103,19 @@ export class GameController {
   boot(): LoadResult {
     const result = this.saves.load();
     this.loadResult = result;
-    // A fight that was running when the page closed counts as a loss, so reloading can't dodge one.
-    if (result.source !== 'newer' && this.main.state.arena.pending) this.main.finishArenaFight(false);
     if (result.source === 'newer') this.block('newerSave');
     this.sim = new GameSimulation({ state: result.state, bossTells: true });
     this.main = this.sim;
     this.wireSimulation();
     this.sim.start();
+    // A fight that was running when the page closed counts as a loss, so reloading can't dodge one.
+    const abandoned = result.source !== 'newer' && !!this.main.state.arena.pending && !!this.main.finishArenaFight(false);
     this.audio.setVolumes(result.state.settings.sfxVolume, result.state.settings.musicVolume);
     this.audio.setTapSound(result.state.settings.tapSound);
     this.audio.setMusicStyle(result.state.settings.musicStyle);
     this.audio.setMusicTrack(result.state.settings.musicTrack);
     this.offlineReport = result.savedAt !== null ? this.sim.applyOffline((Date.now() - result.savedAt) / 1000) : null;
-    if (result.source !== 'primary' || this.offlineReport) this.saveNow();
+    if (result.source !== 'primary' || this.offlineReport || abandoned) this.saveNow();
     this.installTabGuard();
     return result;
   }

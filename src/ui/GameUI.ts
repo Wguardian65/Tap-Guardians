@@ -157,6 +157,9 @@ export class GameUI implements UiBridge {
   private bestiaryPanel: BestiaryPanel;
   private bestiaryScreen: ScreenOverlay;
   private corruptionPanel: CorruptionPanel;
+  /** New Bestiary pages waiting to be announced together. */
+  private newPages: string[] = [];
+  private newPagesTimer = 0;
   private corruptionScreen: ScreenOverlay;
   private towerPanel: TowerPanel;
   private arcadePanel: ArcadePanel;
@@ -1482,7 +1485,20 @@ export class GameUI implements UiBridge {
     });
     ev.on('bestiaryRank', ({ id, rank }) => {
       const name = getMonsterDef(id).name;
-      this.toast(rank === 1 ? `New Bestiary page: ${name}` : `${name} reached ${BESTIARY_RANKS[rank - 1]} in the Bestiary`, 'good');
+      if (rank > 1) {
+        this.toast(`${name} reached ${BESTIARY_RANKS[rank - 1]} in the Bestiary`, 'good');
+        return;
+      }
+      // New pages arrive in bursts (a new realm, or a veteran's empty book): gather them into one toast.
+      this.newPages.push(name);
+      if (this.newPagesTimer === 0) {
+        this.newPagesTimer = window.setTimeout(() => {
+          const names = this.newPages.splice(0);
+          this.newPagesTimer = 0;
+          if (names.length === 1) this.toast(`New Bestiary page: ${names[0]}`, 'good');
+          else if (names.length > 1) this.toast(`${names.length} new Bestiary pages: ${names.slice(0, 3).join(', ')}${names.length > 3 ? '…' : ''}`, 'good');
+        }, 4000);
+      }
     });
     ev.on('achievementUnlocked', ({ id }) => {
       const def = ACHIEVEMENTS.find((a) => a.id === id);
