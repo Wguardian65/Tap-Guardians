@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — First ten minutes
+
+- The tutorial card sits a little lower, so a new player can see the monster's health bar and the count to the first
+  boss while it is open (taps still pass through it to the monster).
+- Faster first load: the Relic Vault no longer downloads its twelve Guardians' paintings (about 2.3 MB) when the game
+  starts; they load the first time the Vault opens. A new player's first load now fetches only the three starters.
+- Checked the first 15 minutes with a simulated new player: first boss at 40-60 seconds, first companion in under
+  two minutes, stage 21-36 by ten minutes depending on tap speed. No balance changes needed.
+
 ## Unreleased — Playtest fixes (portraits)
 
 - Fixed: the hero portrait of 11 Guardians (the three starters, Grave Reaper, Duskwind Ranger, Ironfist Monk, Ashfang
