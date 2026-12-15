@@ -857,7 +857,7 @@
 .tutorial {
   position: absolute;
   left: 50%;
-  top: calc(var(--safe-top) + 10.8em);
+  top: calc(var(--safe-top) + 12.8em);
   z-index: 3;
   width: min(92%, 24em);
   transform: translateX(-50%);
