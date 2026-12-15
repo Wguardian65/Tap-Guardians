@@ -53,6 +53,8 @@ export interface ArenaUnit {
   healTimer: number;
   /** Bot: when a full bar may be spent. */
   readyAt: number;
+  /** Battle time it fell (Infinity while standing), so a revive can pick the first to fall. */
+  diedAt: number;
 }
 
 export type ArenaEvent =
@@ -65,6 +67,7 @@ export type ArenaEvent =
   | { type: 'taunt'; from: number; seconds: number }
   | { type: 'drain'; to: number; amount: number }
   | { type: 'survive'; who: number }
+  | { type: 'revive'; who: number; by: number }
   | { type: 'death'; who: number }
   | { type: 'end'; winner: Side };
 
@@ -188,8 +191,9 @@ export class ArenaBattle {
       ultPower,
       firstStrike: id === 'kael-bladeborn',
       undying: id === 'orin-the-unbroken',
-      healTimer: 4,
+      healTimer: id === 'aurelion-sunforged' ? 1 : 4,
       readyAt: Infinity,
+      diedAt: Infinity,
     };
   }
 
@@ -300,6 +304,13 @@ export class ArenaBattle {
         u.burnShown = 0;
       }
     }
+    if (u.kit.id === 'aurelion-sunforged' && u.alive && u.hp < u.maxHp / 2) {
+      u.healTimer -= dt;
+      if (u.healTimer <= 0) {
+        u.healTimer += 1;
+        this.heal(u, u.maxHp * 0.03, out);
+      }
+    }
     if (u.kit.id === 'sylvara-thornwarden' && u.alive) {
       u.healTimer -= dt;
       if (u.healTimer <= 0) {
@@ -372,7 +383,10 @@ export class ArenaBattle {
   }
 
   private takenOf(u: ArenaUnit): number {
-    return u.takenBuffs.reduce((a, b) => a * b.mul, 1);
+    let mul = u.takenBuffs.reduce((a, b) => a * b.mul, 1);
+    // Malachar's Bone Ward: allies near death take less.
+    if (u.hp < u.maxHp * 0.3 && this.units.some((a) => a.side === u.side && a.alive && a.kit.id === 'malachar-bonewarden')) mul *= 0.8;
+    return mul;
   }
 
   private critChance(u: ArenaUnit): number {
@@ -413,6 +427,7 @@ export class ArenaBattle {
       } else {
         tgt.hp = 0;
         tgt.alive = false;
+        tgt.diedAt = this.time;
         tgt.energy = 0;
         tgt.burns = [];
         out.push({ type: 'death', who: tgt.index });
@@ -464,6 +479,12 @@ export class ArenaBattle {
       case 'brannoc-stormhound':
         if (u.attacks % 6 === 0) this.stunUnit(tgt, 0.7, out);
         break;
+      case 'veyra-stormcaller':
+        if (u.attacks % 2 === 0) {
+          const others = this.enemiesOf(u).filter((e) => e !== tgt);
+          if (others.length) this.strike(u, others[Math.floor(this.rng() * others.length) % others.length]!, 0.7, 'attack', out);
+        }
+        break;
       case 'nerith-tidecaller': {
         const allies = this.alive(u.side).filter((a) => a !== u);
         if (allies.length) this.gain(allies[Math.floor(this.rng() * allies.length) % allies.length]!, 6);
@@ -504,7 +525,7 @@ export class ArenaBattle {
       case 'thorne-iron-sentinel':
         u.taunt = 5;
         out.push({ type: 'taunt', from: u.index, seconds: 5 });
-        this.addShield(u, u.maxHp * 0.28 * k, 6, out);
+        this.addShield(u, u.maxHp * 0.24 * k, 6, out);
         break;
       case 'seraphina-flamecaller':
         for (const e of enemies()) {
@@ -546,8 +567,8 @@ export class ArenaBattle {
         break;
       }
       case 'orin-the-unbroken':
-        u.taunt = 4;
-        out.push({ type: 'taunt', from: u.index, seconds: 4 });
+        u.taunt = 3;
+        out.push({ type: 'taunt', from: u.index, seconds: 3 });
         u.takenBuffs.push({ mul: 0.7, t: 6 });
         this.heal(u, u.maxHp * 0.1 * k, out);
         break;
@@ -561,6 +582,32 @@ export class ArenaBattle {
           loud.energy = 0;
           loud.silence = 3;
         }
+        break;
+      }
+      case 'aurelion-sunforged': {
+        const t = target();
+        if (t) this.strike(u, t, 2.4 * k, 'ult', out);
+        for (const a of allies()) a.atkBuffs.push({ mul: 1.25, t: 5 });
+        break;
+      }
+      case 'veyra-stormcaller':
+        for (const e of this.randomEnemies(u, 6, false)) {
+          if (!e.alive) continue;
+          this.strike(u, e, 1.1 * k, 'ult', out);
+          if (this.rng() < 0.3) this.stunUnit(e, 0.6, out);
+        }
+        break;
+      case 'malachar-bonewarden': {
+        const fallen = this.units.filter((a) => a.side === u.side && !a.alive).sort((a, b) => a.diedAt - b.diedAt)[0];
+        if (fallen) {
+          fallen.alive = true;
+          fallen.hp = fallen.maxHp * 0.4 * Math.min(1.5, k);
+          fallen.diedAt = Infinity;
+          fallen.energy = 0;
+          fallen.stun = 0;
+          fallen.attackTimer = fallen.speed;
+          out.push({ type: 'revive', who: fallen.index, by: u.index });
+        } else for (const a of allies()) this.addShield(a, a.maxHp * 0.2 * k, 8, out);
         break;
       }
       case 'guardian-axe': {

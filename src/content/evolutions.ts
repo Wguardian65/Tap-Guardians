@@ -89,6 +89,18 @@ export const EVOLVED_FORMS: Record<string, [EvolvedForm, EvolvedForm]> = {
     { name: 'Morrigan, Voidcrowned', title: 'Queen Beyond the Rift' },
     { name: 'Morrigan, Empress of Nothing', title: 'The Silence After All Things' },
   ],
+  'aurelion-sunforged': [
+    { name: 'Aurelion, Starhammer', title: 'The Anvil Remembers' },
+    { name: 'Aurelion, the Second Sun', title: 'Light that Will Not Set' },
+  ],
+  'veyra-stormcaller': [
+    { name: 'Veyra, Thunderwing', title: 'The Storm Takes Her Side' },
+    { name: 'Veyra, Queen of Tempests', title: 'Every Sky Is Hers' },
+  ],
+  'malachar-bonewarden': [
+    { name: 'Malachar, Ossuary Lord', title: 'Warden of Ten Thousand Names' },
+    { name: 'Malachar, the Last Gate', title: 'Where Every Road Ends' },
+  ],
 };
 
 export function evolutionTierDef(tier: number): EvolutionTierDef | undefined {

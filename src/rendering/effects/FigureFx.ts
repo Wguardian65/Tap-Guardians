@@ -33,6 +33,9 @@ export const AURAS: Record<string, AuraSpec> = {
   'ysolde-glassmaiden': { kind: 'snow', color: 0xe8f6ff, rate: 5 },
   'orin-the-unbroken': { kind: 'ember', color: 0xff7a5a, rate: 3 },
   'morrigan-void-regent': { kind: 'wisp', color: 0xff7bff, rate: 5 },
+  'aurelion-sunforged': { kind: 'ember', color: 0xffcf4a, rate: 4.5 },
+  'veyra-stormcaller': { kind: 'spark', color: 0x7fe0ff, rate: 5 },
+  'malachar-bonewarden': { kind: 'wisp', color: 0x8dffb0, rate: 4 },
 };
 
 const MAX_MOTES = 9;

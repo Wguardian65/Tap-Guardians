@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import layouts from '../../src/rendering/art/companions/layouts.json';
+import hdLayouts from '../../src/rendering/art/companions/layouts.hd.json';
 import { COMPANIONS } from '../../src/content/companions';
 
 interface Part {
@@ -25,7 +26,9 @@ describe('painted companion layouts', () => {
 
   it('covers every companion and keeps the modular Guardian sheet', () => {
     const ids = entries.map(([id]) => id);
-    for (const c of COMPANIONS) expect(ids).toContain(c.id);
+    // Companions added after the first twelve have only the high-resolution painting.
+    const painted = new Set([...ids, ...Object.keys(hdLayouts)]);
+    for (const c of COMPANIONS) expect(painted.has(c.id), c.id).toBe(true);
     expect(ids).toContain('guardian');
   });
 
