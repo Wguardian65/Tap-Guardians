@@ -5,9 +5,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
 ## Unreleased — More Arena content
 
 - Arena shop: three Arena-only rewards, each bought once. The title "The Gladiator" (300 tokens), Champion's Edge, a
-  crimson-gold weapon trail (1000), and Colosseum Aura, an amber ring of embers round your Guardian (1200). For now
-  the trail and aura use the game's drawn effect in their colour; painted art can replace it later with no code
-  change (`assets/fx/cosmetics`).
+  crimson-gold weapon trail (1000), and Colosseum Aura, an amber ring of embers and laurel leaves round your Guardian
+  (1200). Both are painted (`assets/fx/cosmetics/champions-edge.webp`, `colosseum-aura.webp`), with the drawn ring
+  and tinted slash kept as fallbacks.
 - Challenges: fight one chosen player's posted team as practice, with no rating change, no tokens and no daily fight
   used. Tap Challenge next to anyone on the season board, or type a friend's 8-character code. Signed-in players see
   their own code in the hall, with a Copy button. Needs `supabase/migrations/0010_arena_challenges.sql`, which adds
