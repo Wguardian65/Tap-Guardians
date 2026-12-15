@@ -804,19 +804,19 @@ export class ArenaOverlay {
   /** Animates one batch of fight events. */
   private play(events: ArenaEvent[]): void {
     if (this.view !== 'battle') return;
-    const reduced = this.controller.settings.reducedEffects;
     for (const e of events) {
       switch (e.type) {
         case 'attack': {
           const from = this.cards.get(e.from);
           if (!from) break;
           this.stage?.attack(e.from, e.to, from.unit.attackKind === 'melee');
-          if (from.unit.attackKind !== 'melee' && !reduced) this.projectile(e.from, e.to, from.unit.attackKind);
+          if (from.unit.attackKind !== 'melee') this.stage?.shot(e.from, e.to, from.unit.attackKind === 'magic');
           break;
         }
         case 'hit':
           if (e.amount > 0) this.float(e.to, e.amount.toLocaleString('en-US'), e.crit ? 'crit' : e.source === 'burn' ? 'burn' : 'dmg');
           else if (e.source !== 'burn') this.float(e.to, 'Absorbed', 'shield');
+          this.stage?.impact(e.from, e.to, e.crit, e.source);
           if (e.source !== 'burn') {
             this.stage?.hit(e.to, e.crit);
             this.sound(e.crit ? 'crit' : 'hit');
@@ -824,27 +824,34 @@ export class ArenaOverlay {
           break;
         case 'heal':
           this.float(e.to, `+${e.amount.toLocaleString('en-US')}`, 'heal');
+          this.stage?.heal(e.to);
           break;
         case 'shield':
           this.float(e.to, 'Shield', 'shield');
+          this.stage?.shield(e.to);
           break;
         case 'stun':
           this.float(e.to, 'Stunned', 'status');
+          this.stage?.stun(e.to, e.seconds);
           break;
         case 'taunt':
           this.float(e.from, 'Taunt!', 'status');
+          this.stage?.taunt(e.from);
           break;
         case 'drain':
           this.float(e.to, `−${e.amount} energy`, 'status');
+          this.stage?.drain(e.to);
           break;
         case 'survive':
           this.float(e.who, 'Unbroken!', 'heal');
           break;
         case 'revive':
           this.float(e.who, 'Raised!', 'heal');
+          this.stage?.revive(e.who);
           break;
         case 'death':
           this.sound('death');
+          this.stage?.death(e.who);
           break;
         case 'ult': {
           const u = this.cards.get(e.from)?.unit;
@@ -852,6 +859,7 @@ export class ArenaOverlay {
           this.sound('ability');
           this.showBanner(`${u.name.split(/[ ,]/)[0]}: ${e.name}`, u.side);
           this.stage?.cast(e.from);
+          this.stage?.ultimate(e.from);
           break;
         }
         case 'end':
@@ -860,18 +868,6 @@ export class ArenaOverlay {
           break;
       }
     }
-  }
-
-  private projectile(from: number, to: number, kind: 'ranged' | 'magic' | 'melee'): void {
-    const a = this.center(from);
-    const b = this.center(to);
-    if (!a || !b || !this.fxLayer) return;
-    const dot = h('span', { class: `arena-shot arena-shot--${kind}` });
-    dot.style.left = `${a.x}px`;
-    dot.style.top = `${a.y}px`;
-    this.fxLayer.append(dot);
-    const anim = dot.animate([{ transform: 'translate(-50%, -50%)' }, { transform: `translate(calc(-50% + ${b.x - a.x}px), calc(-50% + ${b.y - a.y}px))` }], { duration: 220, easing: 'ease-in' });
-    anim.onfinish = () => dot.remove();
   }
 
   private float(index: number, text: string, kind: 'dmg' | 'crit' | 'heal' | 'shield' | 'status' | 'burn'): void {
