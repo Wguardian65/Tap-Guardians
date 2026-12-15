@@ -2,6 +2,16 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — The Arena as a real battlefield
+
+- Arena fights now play out on the arena floor instead of as cards: every fighter's own painting stands on the field,
+  your team on the left facing right and the opponents on the right, front-liners forward. Melee fighters run in
+  and strike with their painted attack poses (wind-up, strike, impact, recover), ranged and magic fighters lean
+  into their shots, hits flash and knock back, the fallen keel over, a ready ultimate glows at the fighter's feet
+  with a "Tap!" badge, and casting lights the fighter up. Health and energy bars float over each fighter's head;
+  tapping a glowing ally still casts, and tapping anywhere still charges. Replays use the same battlefield.
+- The fight uses a painted arena floor once it is added (`ui/arena/arena-floor.webp`), a realm's backdrop until then.
+
 ## Unreleased — Playtest fixes (portraits)
 
 - Fixed: the hero portrait of 11 Guardians (the three starters, Grave Reaper, Duskwind Ranger, Ironfist Monk, Ashfang

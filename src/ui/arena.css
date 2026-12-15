@@ -977,3 +977,117 @@ canvas.arena-unit__art {
     animation: none;
   }
 }
+
+/* The painted battlefield (src/ui/arenaStage.ts): fighters stand on the arena floor, bars float over them. */
+.arena-field--stage {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+.arena-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.arena-figs {
+  position: absolute;
+  inset: 0;
+}
+.arena-field--stage .arena-unit {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.arena-field--stage .arena-unit__bars {
+  width: 78%;
+  max-width: 6em;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+.arena-field--stage .arena-unit__frame {
+  position: static;
+  overflow: visible;
+  background: none;
+  border-radius: 0;
+}
+.arena-field--stage .arena-unit__status {
+  position: static;
+  margin-top: 0.15em;
+}
+.arena-field--stage .arena-unit__name {
+  display: none;
+}
+.arena-field--stage .arena-unit.is-dead .arena-unit__bars {
+  opacity: 0;
+}
+.arena-field--stage .arena-unit.is-dead {
+  filter: none;
+  opacity: 1;
+}
+.arena-field--stage .arena-unit.is-ready::after {
+  content: 'Tap!';
+  position: absolute;
+  bottom: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.12em 0.55em;
+  border-radius: 1em;
+  background: linear-gradient(180deg, #ffe39a, #f2b632);
+  color: #2a1606;
+  font-family: var(--font-num);
+  font-size: 0.72em;
+  font-weight: 700;
+  box-shadow: 0 0 0.8em rgba(255, 210, 90, 0.9);
+  animation: arena-tap 0.6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.arena-field--stage .arena-unit.is-stunned .arena-unit__frame::after,
+.arena-field--stage .arena-unit.is-silenced .arena-unit__frame::after {
+  content: none;
+}
+@keyframes arena-tap {
+  to {
+    transform: translateX(-50%) scale(1.12);
+  }
+}
+.arena-field--stage .arena-side__name {
+  position: absolute;
+  max-width: 48%;
+  font-size: 0.8em;
+  pointer-events: none;
+}
+.arena-side__name--enemy {
+  top: 0.6em;
+  right: 0.7em;
+  text-align: right;
+}
+.arena-side__name--ally {
+  left: 0.7em;
+  bottom: calc(var(--safe-bottom) + 0.5em);
+}
+.arena-side__syn {
+  display: block;
+  font-family: var(--font-body, inherit);
+  font-size: 0.85em;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.arena-field--stage .arena-mid {
+  position: absolute;
+  top: 0.4em;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.arena-field--stage .arena-auto {
+  top: auto;
+  bottom: calc(var(--safe-bottom) + 0.5em);
+  transform: none;
+}
