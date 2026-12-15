@@ -2,6 +2,21 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — A kit for every Guardian
+
+- **All 50 Guardians have their own Arena kit**: a role, a named passive and a named ultimate, in place of one kit
+  per weapon. Gladiators taunt and send back damage, the Rift Guardians drain and silence, the Vault's Celestial
+  Valkyrie brings fallen allies back, Bonechoir Cantor and Aurora Priestess heal, and so on.
+- Kits are data (`src/content/guardianKits.ts`) built from shared effects (hits with burns, stuns, weakening, lifesteal
+  and execute; shields, heals, buffs, taunts, energy drain and silence, team energy, revive; passives such as
+  every-Nth-attack effects, regeneration, auras, thorns, rage and surviving a killing blow). The kit sheet's text is
+  written from the same data, so it always matches the numbers.
+- Balanced by a new mirror-match sweep (`scripts/balance/guardianKits.ts`): with the same companions on both sides,
+  every Guardian wins 44–54% of 60,000 fights. Companion and synergy win rates stay as close as before, and a
+  player who never taps still wins 69–85% of Easy fights.
+- Save version 37: a saved best-win replay is cleared, because it was recorded with the old kits and would play
+  out differently.
+
 ## Unreleased — Guardians from every mode
 
 - **28 new Guardians, 50 in all**, spread across the whole game so every mode has its own. Still 3 starters to
