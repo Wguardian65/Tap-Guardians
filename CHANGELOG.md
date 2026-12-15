@@ -2,6 +2,17 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Arena effects
+
+- The Arena battlefield has painted effects in each fighter's own colour: arrows streak and magic bolts fly as
+  glowing orbs, melee hits land a painted slash, shots burst into sparks, critical hits and ultimates add a ring and
+  shards, burns give off embers, ultimates raise a pillar of light with a ring at the caster's feet, heals rise as
+  green sparkles, shields show a bubble, stuns circle stars round the head, drains pull purple motes, a revive drops
+  a golden pillar, taunts pulse red and the fallen leave a puff of dust. "Reduce effects" keeps the essentials and
+  drops the particles. The plain CSS shot dots are gone.
+- Aurelion, Veyra and Malachar have attack poses (wind-up, strike, impact, recover) like the other companions, in
+  the Arena and on the main battlefield.
+
 ## Unreleased — Full test pass
 
 - Arena auto-cast is now on by default (the button still switches it off, and the choice is remembered). A test pass

@@ -2,8 +2,8 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 0,
-    "y": 0,
+    "x": 6,
+    "y": 6,
     "w": 368,
     "h": 512
    },
@@ -19,14 +19,94 @@
     "w": 368,
     "h": 512
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 380,
+    "y": 6,
+    "w": 410,
+    "h": 512
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 410,
+    "h": 512
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 512
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 796,
+    "y": 6,
+    "w": 361,
+    "h": 512
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 361,
+    "h": 512
+   },
+   "sourceSize": {
+    "w": 361,
+    "h": 512
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 530,
+    "w": 425,
+    "h": 512
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 425,
+    "h": 512
+   },
+   "sourceSize": {
+    "w": 425,
+    "h": 512
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 437,
+    "y": 530,
+    "w": 370,
+    "h": 512
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 370,
+    "h": 512
+   },
+   "sourceSize": {
+    "w": 370,
+    "h": 512
+   }
   }
  },
  "meta": {
   "image": "veyra-stormcaller.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1163,
+   "h": 1048
   },
   "scale": "1"
  }

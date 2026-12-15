@@ -1,5 +1,6 @@
 import { ARENA, FRONT_ROLES, type ArenaFighter } from '../content/arena';
 import { getCharacter } from '../content/characters';
+import { getCompanionDef } from '../content/companions';
 import type { ArenaBattle, ArenaUnit } from '../simulation/arena/ArenaBattle';
 
 /**
@@ -47,6 +48,81 @@ function loadSheet(base: string): Promise<Sheet | null> {
   return p;
 }
 
+// ------------------------------------------------------------------ Effects
+
+/** The painted effect sprites shared with the main battlefield (public/assets/fx). */
+type FxSprite = 'fx-slash' | 'fx-spark' | 'fx-ring' | 'fx-ember' | 'fx-shard' | 'fx-star' | 'fx-bubble' | 'fx-crack';
+const FX_SPRITES: FxSprite[] = ['fx-slash', 'fx-spark', 'fx-ring', 'fx-ember', 'fx-shard', 'fx-star', 'fx-bubble', 'fx-crack'];
+const fxImages = new Map<FxSprite, HTMLImageElement>();
+/** Sprites tinted to a colour, drawn once and reused. */
+const tinted = new Map<string, HTMLCanvasElement>();
+
+function loadFx(): void {
+  if (fxImages.size) return;
+  for (const id of FX_SPRITES) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = `${import.meta.env.BASE_URL}assets/fx/${id}.webp`;
+    fxImages.set(id, img);
+  }
+}
+
+function tint(id: FxSprite, color: string): HTMLCanvasElement | HTMLImageElement | null {
+  const img = fxImages.get(id);
+  if (!img || !img.complete || !img.naturalWidth) return null;
+  const key = `${id}|${color}`;
+  let c = tinted.get(key);
+  if (!c) {
+    c = document.createElement('canvas');
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const x = c.getContext('2d');
+    if (!x) return img;
+    x.drawImage(img, 0, 0);
+    // Keep the sprite's light and shape, take the fighter's colour.
+    x.globalCompositeOperation = 'source-atop';
+    x.globalAlpha = 0.65;
+    x.fillStyle = color;
+    x.fillRect(0, 0, c.width, c.height);
+    tinted.set(key, c);
+  }
+  return c;
+}
+
+/** One effect on the field. Positions are CSS pixels; `life` counts down from `max`. */
+interface Fx {
+  kind: 'sprite' | 'orb' | 'streak' | 'glow' | 'pillar' | 'stars';
+  sprite?: FxSprite;
+  color: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  /** Projectiles fly from (x, y) to (tx, ty). */
+  tx?: number;
+  ty?: number;
+  size: number;
+  grow: number;
+  rot: number;
+  spin: number;
+  life: number;
+  max: number;
+  /** Follows a fighter (stun stars, shield bubbles). */
+  follow?: number;
+}
+
+const FX_CAP = 260;
+
+function hex(n: number): string {
+  return `#${n.toString(16).padStart(6, '0')}`;
+}
+
+/** A fighter's effect colour: a Guardian's accent, a companion's palette accent. */
+function fighterColor(f: ArenaFighter): string {
+  if (f.kind === 'guardian') return hex(getCharacter(f.id)?.accent ?? 0xffd27a);
+  return getCompanionDef(f.id)?.art.palette.accent ?? '#ffd27a';
+}
+
 /** The attack poses in order, with how long each shows (seconds). */
 const ATTACK: [string, number][] = [
   ['atk_windup', 0.1],
@@ -78,6 +154,7 @@ interface Fig {
   castT: number;
   deadT: number;
   phase: number;
+  color: string;
 }
 
 /**
@@ -109,6 +186,7 @@ export class ArenaStage {
   private dpr = 1;
   private last = 0;
   private readonly reduced: boolean;
+  private fx: Fx[] = [];
 
   constructor(battle: ArenaBattle, reduced: boolean) {
     this.reduced = reduced;
@@ -116,6 +194,7 @@ export class ArenaStage {
     this.canvas.className = 'arena-stage';
     this.canvas.setAttribute('aria-hidden', 'true');
     this.ctx = this.canvas.getContext('2d');
+    loadFx();
     for (const side of [0, 1] as const) {
       const units = battle.side(side);
       // Front-line roles take the front slots; the rest stand behind.
@@ -141,6 +220,7 @@ export class ArenaStage {
           castT: -1,
           deadT: u.alive ? -1 : 1,
           phase: (u.index * 1.7) % (Math.PI * 2),
+          color: fighterColor(u.fighter),
         };
         this.figs.set(u.index, fig);
         void loadSheet(sheetBase(u.fighter)).then((s) => {
@@ -210,6 +290,234 @@ export class ArenaStage {
     }
   }
 
+  // ---------------------------------------------------------------- effects API
+
+  /** Where a fighter is now (feet), with its row's height. */
+  private spot(index: number): { x: number; y: number; hf: number; fig: Fig } | null {
+    const f = this.figs.get(index);
+    if (!f) return null;
+    const off = this.lunge(f);
+    return { x: f.fx * this.w + off.x, y: f.fy * this.h + off.y, hf: this.figHeight() * f.fs, fig: f };
+  }
+
+  private add(fx: Fx): void {
+    if (this.fx.length >= FX_CAP) this.fx.shift();
+    this.fx.push(fx);
+  }
+
+  private burst(x: number, y: number, color: string, n: number, speed: number, sprite: FxSprite, size: number, life = 0.45): void {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.6;
+      const v = speed * (0.6 + Math.random() * 0.6);
+      this.add({ kind: 'sprite', sprite, color, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - speed * 0.2, size: size * (0.7 + Math.random() * 0.6), grow: -0.6, rot: a, spin: (Math.random() - 0.5) * 8, life, max: life });
+    }
+  }
+
+  /** A shot in flight: arrows streak, magic flies as a glowing orb. */
+  shot(from: number, to: number, magic: boolean): void {
+    const a = this.spot(from);
+    const b = this.spot(to);
+    if (!a || !b) return;
+    const ay = a.y - a.hf * 0.55;
+    const by = b.y - b.hf * 0.55;
+    const life = magic ? 0.28 : 0.2;
+    this.add({ kind: magic ? 'orb' : 'streak', color: a.fig.color, x: a.x + a.fig.dir * a.hf * 0.2, y: ay, tx: b.x, ty: by, vx: 0, vy: 0, size: a.hf * (magic ? 0.12 : 0.05), grow: 0, rot: 0, spin: 0, life, max: life });
+  }
+
+  /** The impact on `to` from `from`: a painted slash for melee, a spark burst for shots, more for crits and ultimates. */
+  impact(from: number, to: number, crit: boolean, source: 'attack' | 'ult' | 'burn'): void {
+    const b = this.spot(to);
+    const a = this.spot(from);
+    if (!b) return;
+    const color = a?.fig.color ?? '#ffffff';
+    const x = b.x;
+    const y = b.y - b.hf * 0.55;
+    const hf = b.hf;
+    if (source === 'burn') {
+      if (!this.reduced) for (let i = 0; i < 3; i++) this.add({ kind: 'sprite', sprite: 'fx-ember', color: '#ff8a3c', x: x + (Math.random() - 0.5) * hf * 0.3, y: y + hf * 0.2, vx: (Math.random() - 0.5) * 20, vy: -60 - Math.random() * 40, size: hf * 0.07, grow: -0.5, rot: 0, spin: 0, life: 0.7, max: 0.7 });
+      return;
+    }
+    const melee = a ? a.fig.unit.attackKind === 'melee' : true;
+    const big = crit || source === 'ult';
+    if (melee || source === 'ult') {
+      const dir = a ? Math.sign(b.x - a.x) || 1 : 1;
+      this.add({ kind: 'sprite', sprite: 'fx-slash', color, x, y, vx: 0, vy: 0, size: hf * (big ? 0.95 : 0.7), grow: 0.4, rot: dir > 0 ? -0.5 : Math.PI + 0.5, spin: dir * 1.5, life: 0.26, max: 0.26 });
+    }
+    if (!this.reduced) this.burst(x, y, color, big ? 10 : 6, hf * (big ? 3.2 : 2.2), 'fx-spark', hf * 0.18, 0.35);
+    if (big) {
+      this.add({ kind: 'sprite', sprite: 'fx-ring', color, x, y, vx: 0, vy: 0, size: hf * 0.4, grow: 3.2, rot: 0, spin: 0, life: 0.4, max: 0.4 });
+      if (!this.reduced) this.burst(x, y, color, 5, hf * 2.6, 'fx-shard', hf * 0.12, 0.5);
+    }
+  }
+
+  /** An ultimate: a pillar of light on the caster and a ring at its feet. */
+  ultimate(index: number): void {
+    const a = this.spot(index);
+    if (!a) return;
+    this.add({ kind: 'pillar', color: a.fig.color, x: a.x, y: a.y, vx: 0, vy: 0, size: a.hf, grow: 0, rot: 0, spin: 0, life: 0.8, max: 0.8 });
+    this.add({ kind: 'sprite', sprite: 'fx-ring', color: a.fig.color, x: a.x, y: a.y, vx: 0, vy: 0, size: a.hf * 0.5, grow: 2.6, rot: 0, spin: 0, life: 0.6, max: 0.6 });
+    if (!this.reduced) for (let i = 0; i < 10; i++) this.add({ kind: 'sprite', sprite: 'fx-spark', color: a.fig.color, x: a.x + (Math.random() - 0.5) * a.hf * 0.5, y: a.y - Math.random() * a.hf * 0.3, vx: (Math.random() - 0.5) * 30, vy: -a.hf * (1.2 + Math.random()), size: a.hf * 0.12, grow: -0.4, rot: -Math.PI / 2, spin: 0, life: 0.7, max: 0.7 });
+  }
+
+  heal(index: number): void {
+    const a = this.spot(index);
+    if (!a) return;
+    this.add({ kind: 'glow', color: '#7dffa0', x: a.x, y: a.y - a.hf * 0.5, vx: 0, vy: 0, size: a.hf * 0.5, grow: 0.3, rot: 0, spin: 0, life: 0.5, max: 0.5 });
+    if (!this.reduced) for (let i = 0; i < 6; i++) this.add({ kind: 'sprite', sprite: 'fx-star', color: '#8dffb0', x: a.x + (Math.random() - 0.5) * a.hf * 0.4, y: a.y - Math.random() * a.hf * 0.6, vx: 0, vy: -a.hf * 0.7, size: a.hf * 0.08, grow: -0.3, rot: 0, spin: 2, life: 0.7, max: 0.7 });
+  }
+
+  shield(index: number): void {
+    const a = this.spot(index);
+    if (!a) return;
+    this.add({ kind: 'sprite', sprite: 'fx-bubble', color: '#bfe6ff', x: a.x, y: a.y - a.hf * 0.5, vx: 0, vy: 0, size: a.hf * 0.95, grow: 0.05, rot: 0, spin: 0, life: 0.9, max: 0.9, follow: index });
+  }
+
+  stun(index: number, seconds: number): void {
+    const a = this.spot(index);
+    if (!a) return;
+    const life = Math.min(2.5, Math.max(0.6, seconds));
+    this.add({ kind: 'stars', color: '#ffe680', x: a.x, y: a.y - a.hf * 1.02, vx: 0, vy: 0, size: a.hf * 0.16, grow: 0, rot: 0, spin: 5, life, max: life, follow: index });
+  }
+
+  drain(index: number): void {
+    const a = this.spot(index);
+    if (!a || this.reduced) return;
+    for (let i = 0; i < 6; i++) this.add({ kind: 'sprite', sprite: 'fx-spark', color: '#c07bff', x: a.x + (Math.random() - 0.5) * a.hf * 0.4, y: a.y - a.hf * (0.3 + Math.random() * 0.5), vx: (Math.random() - 0.5) * 40, vy: -a.hf * 0.9, size: a.hf * 0.1, grow: -0.5, rot: -Math.PI / 2, spin: 0, life: 0.55, max: 0.55 });
+  }
+
+  revive(index: number): void {
+    const a = this.spot(index);
+    if (!a) return;
+    this.add({ kind: 'pillar', color: '#fff2b0', x: a.x, y: a.y, vx: 0, vy: 0, size: a.hf * 1.2, grow: 0, rot: 0, spin: 0, life: 1, max: 1 });
+  }
+
+  taunt(index: number): void {
+    const a = this.spot(index);
+    if (!a) return;
+    this.add({ kind: 'sprite', sprite: 'fx-ring', color: '#ff5a4a', x: a.x, y: a.y - a.hf * 0.1, vx: 0, vy: 0, size: a.hf * 0.4, grow: 3, rot: 0, spin: 0, life: 0.6, max: 0.6 });
+  }
+
+  death(index: number): void {
+    const a = this.spot(index);
+    if (!a || this.reduced) return;
+    for (let i = 0; i < 7; i++) this.add({ kind: 'glow', color: '#b9aa9a', x: a.x + (Math.random() - 0.5) * a.hf * 0.5, y: a.y - Math.random() * a.hf * 0.15, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 20, size: a.hf * 0.14, grow: 1.2, rot: 0, spin: 0, life: 0.8, max: 0.8 });
+  }
+
+  /** Moves and draws every effect. */
+  private drawFx(ctx: CanvasRenderingContext2D, dt: number, now: number): void {
+    const keep: Fx[] = [];
+    for (const e of this.fx) {
+      e.life -= dt;
+      if (e.life <= 0) continue;
+      keep.push(e);
+      const k = 1 - e.life / e.max;
+      if (e.follow !== undefined) {
+        const s = this.spot(e.follow);
+        if (s) {
+          e.x = s.x;
+          e.y = e.kind === 'stars' ? s.y - s.hf * 1.02 : s.y - s.hf * 0.5;
+        }
+      }
+      e.x += e.vx * dt;
+      e.y += e.vy * dt;
+      e.rot += e.spin * dt;
+      e.size *= 1 + e.grow * dt;
+      const fade = Math.min(1, e.life / Math.max(0.12, e.max * 0.4));
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      switch (e.kind) {
+        case 'sprite': {
+          const img = e.sprite ? tint(e.sprite, e.color) : null;
+          if (!img) break;
+          const w = e.size;
+          const hgt = w * ((img.height || 1) / (img.width || 1));
+          ctx.globalAlpha = fade;
+          ctx.translate(e.x, e.y);
+          ctx.rotate(e.rot);
+          ctx.drawImage(img, -w / 2, -hgt / 2, w, hgt);
+          break;
+        }
+        case 'orb':
+        case 'streak': {
+          const tx = e.tx ?? e.x;
+          const ty = e.ty ?? e.y;
+          const p = Math.min(1, k);
+          const x = e.x + (tx - e.x) * p;
+          const y = e.y + (ty - e.y) * p;
+          if (e.kind === 'streak') {
+            const tail = 0.35;
+            const px = e.x + (tx - e.x) * Math.max(0, p - tail);
+            const py = e.y + (ty - e.y) * Math.max(0, p - tail);
+            const g = ctx.createLinearGradient(px, py, x, y);
+            g.addColorStop(0, 'rgba(255,255,255,0)');
+            g.addColorStop(1, e.color);
+            ctx.strokeStyle = g;
+            ctx.lineWidth = e.size;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x, y, e.size * 0.6, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const r = e.size * (1 + 0.15 * Math.sin(now / 40));
+            const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.2);
+            g.addColorStop(0, '#ffffff');
+            g.addColorStop(0.35, e.color);
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x, y, r * 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            if (!this.reduced && Math.random() < 0.6) this.add({ kind: 'sprite', sprite: 'fx-spark', color: e.color, x, y, vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30, size: e.size * 0.9, grow: -1, rot: Math.random() * 6, spin: 0, life: 0.2, max: 0.2 });
+          }
+          break;
+        }
+        case 'glow': {
+          const g = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.size);
+          g.addColorStop(0, e.color);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = fade * 0.7;
+          ctx.globalCompositeOperation = e.color === '#b9aa9a' ? 'source-over' : 'lighter';
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+          ctx.fill();
+          break;
+        }
+        case 'pillar': {
+          const w = e.size * 0.5 * (1 - k * 0.4);
+          const top = e.y - e.size * 2.2;
+          const g = ctx.createLinearGradient(e.x - w, 0, e.x + w, 0);
+          g.addColorStop(0, 'rgba(0,0,0,0)');
+          g.addColorStop(0.5, e.color);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = Math.sin(Math.min(1, k * 1.4) * Math.PI) * 0.75;
+          ctx.fillStyle = g;
+          ctx.fillRect(e.x - w, top, w * 2, e.y - top);
+          break;
+        }
+        case 'stars': {
+          const img = tint('fx-star', e.color);
+          if (!img) break;
+          ctx.globalAlpha = fade;
+          for (let i = 0; i < 3; i++) {
+            const a = e.rot + (i * Math.PI * 2) / 3;
+            const sx = e.x + Math.cos(a) * e.size * 1.6;
+            const sy = e.y + Math.sin(a) * e.size * 0.45;
+            ctx.drawImage(img, sx - e.size / 2, sy - e.size / 2, e.size, e.size);
+          }
+          break;
+        }
+      }
+      ctx.restore();
+    }
+    this.fx = keep;
+  }
+
   /** Advances the animations and draws a frame. */
   draw(battle: ArenaBattle): void {
     const ctx = this.ctx;
@@ -249,6 +557,7 @@ export class ArenaStage {
       ctx.restore();
     }
     for (const f of list) this.drawFig(ctx, f, hgt * f.fs, now);
+    this.drawFx(ctx, dt, now);
     void battle;
   }
 

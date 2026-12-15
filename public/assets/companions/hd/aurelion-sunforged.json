@@ -2,8 +2,8 @@
  "frames": {
   "body": {
    "frame": {
-    "x": 0,
-    "y": 0,
+    "x": 6,
+    "y": 6,
     "w": 368,
     "h": 512
    },
@@ -19,14 +19,94 @@
     "w": 368,
     "h": 512
    }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 380,
+    "y": 6,
+    "w": 417,
+    "h": 512
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 417,
+    "h": 512
+   },
+   "sourceSize": {
+    "w": 417,
+    "h": 512
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 803,
+    "y": 6,
+    "w": 358,
+    "h": 512
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 358,
+    "h": 512
+   },
+   "sourceSize": {
+    "w": 358,
+    "h": 512
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 6,
+    "y": 530,
+    "w": 422,
+    "h": 512
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 422,
+    "h": 512
+   },
+   "sourceSize": {
+    "w": 422,
+    "h": 512
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 434,
+    "y": 530,
+    "w": 370,
+    "h": 512
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 370,
+    "h": 512
+   },
+   "sourceSize": {
+    "w": 370,
+    "h": 512
+   }
   }
  },
  "meta": {
   "image": "aurelion-sunforged.webp",
   "format": "RGBA8888",
   "size": {
-   "w": 512,
-   "h": 512
+   "w": 1167,
+   "h": 1048
   },
   "scale": "1"
  }
