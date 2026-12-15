@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Full test pass
+
+- Arena auto-cast is now on by default (the button still switches it off, and the choice is remembered). A test pass
+  found that a player who taps but never taps a glowing ally loses almost every Easy fight; with auto-cast on, the
+  same team wins nearly all of them. The opening prompt says auto-cast is on and how to time ultimates yourself.
+- Full test pass on main: typecheck and all 66 unit test files clean; browser checks of the new-player flow, every
+  menu and tab, the Guardians page and collection claim, Relic Vault, a full Arena fight to its result, a Tower climb
+  (floors 1 to 29), a Rift Run, daily reward, Arcade and three hours of offline earnings, with no script errors.
+
 ## Unreleased — The Arena as a real battlefield
 
 - Arena fights now play out on the arena floor instead of as cards: every fighter's own painting stands on the field,
