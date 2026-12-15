@@ -21,6 +21,7 @@ test('the Arena opens after stage 100, swaps a companion, and plays a fight to i
   await expect(page.getByTestId('arena-hall')).toBeVisible();
   await expect(page.getByTestId('arena-rating')).toContainText('Rating 1000');
   await expect(page.getByTestId('arena-team').locator('.arena-card')).toHaveCount(4);
+  await expect(page.getByTestId('arena-synergies').locator('.arena-syn')).toHaveCount(5);
 
   // Swap the third companion for Seraphina.
   await page.getByTestId('arena-team-3').click();

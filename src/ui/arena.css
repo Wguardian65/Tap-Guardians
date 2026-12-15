@@ -66,6 +66,17 @@
   font-size: 1.2em;
   color: #1a1024;
 }
+.arena-league__badge.is-painted {
+  clip-path: none;
+  background: none;
+  width: 3.6em;
+  height: 3.6em;
+}
+.arena-league__badge.is-painted img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 .arena-league__text {
   display: flex;
   flex: 1;
@@ -792,4 +803,94 @@ canvas.arena-unit__art {
   border-color: #ffe39a;
   color: #ffe39a;
   box-shadow: 0 0 0.6em rgba(255, 210, 90, 0.5);
+}
+
+/* Gladiator Border (Arena Shop): drawn in CSS around the hero portrait. */
+.portrait-frame.portrait-frame--gladiator {
+  position: relative;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#22140f, #22140f) padding-box,
+    conic-gradient(from var(--eternity-angle), #e8a75a, #8a2a1c, #f6d39a, #b8461f, #e8a75a) border-box;
+  box-shadow: 0 0 14px rgba(217, 130, 43, 0.55);
+  animation: eternity-border-spin 7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait-frame--gladiator {
+    animation: none;
+  }
+}
+
+/* Synergies */
+.arena-synergies {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35em;
+  margin-top: 0.5em;
+}
+.arena-syn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  padding: 0.4em 0.55em;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.6em;
+  background: rgba(21, 17, 29, 0.7);
+  opacity: 0.55;
+}
+.arena-syn strong {
+  font-size: 0.78em;
+}
+.arena-syn span {
+  font-size: 0.68em;
+  color: var(--muted);
+}
+.arena-syn.is-on {
+  border-color: rgba(127, 240, 154, 0.6);
+  background: rgba(30, 60, 40, 0.55);
+  opacity: 1;
+}
+.arena-syn.is-on strong {
+  color: #8dffb0;
+}
+.arena-offer__syn {
+  margin: 0 0 0.4em;
+  font-size: 0.72em;
+  color: #ffd27a;
+}
+.arena-side__syn {
+  margin-left: 0.5em;
+  font-family: var(--font-ui);
+  font-size: 0.8em;
+  font-weight: 600;
+  color: #ffe39a;
+}
+
+/* Best win (replay) */
+.arena-best {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 0.6em;
+  padding: 0.55em 0.75em;
+  border: 1px solid rgba(255, 227, 154, 0.45);
+  border-radius: 0.8em;
+  background: linear-gradient(90deg, rgba(122, 74, 8, 0.35), rgba(21, 17, 29, 0.9));
+}
+.arena-best__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.arena-best__text strong {
+  font-family: var(--font-title);
+  color: var(--gold-hi);
+}
+.arena-best__text span {
+  font-size: 0.8em;
+  color: var(--muted);
+}
+.arena-field.is-replay .arena-tap-hint::after {
+  content: ' (replay)';
 }

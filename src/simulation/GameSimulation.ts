@@ -76,6 +76,7 @@ import {
   emptyQuestPeriod,
   type AbilityRuntime,
   type AutoSalvage,
+  type ArenaReplayRecord,
   type GameState,
   type BarrierKind,
   type BossFightState,
@@ -1511,6 +1512,15 @@ export class GameSimulation {
     return { ratingDelta, tokens };
   }
 
+  /** Keeps a won fight as the best win when it beat a higher-rated opponent than the one kept. */
+  keepArenaReplay(record: ArenaReplayRecord): boolean {
+    const a = this.state.arena;
+    if (a.bestWin && a.bestWin.rating >= record.rating) return false;
+    a.bestWin = record;
+    this.events.emit('checkpoint', { reason: 'arena' });
+    return true;
+  }
+
   arenaBought(id: string): number {
     this.arenaDay();
     return this.state.arena.bought[id] ?? 0;
@@ -1521,6 +1531,7 @@ export class GameSimulation {
     const item = getArenaShopItem(id);
     const a = this.state.arena;
     if (!item || a.tokens < item.cost || this.arenaBought(id) >= item.daily) return false;
+    if (item.once && item.reward.id && this.state.cosmetics.exclusive?.includes(item.reward.id)) return false;
     a.tokens -= item.cost;
     a.bought[id] = (a.bought[id] ?? 0) + 1;
     const r = item.reward;
@@ -1528,6 +1539,17 @@ export class GameSimulation {
       this.state.evolutionEssence += r.amount;
       this.events.emit('essenceGained', { amount: r.amount, total: this.state.evolutionEssence });
     } else if (r.kind === 'crystals') this.state.realmCrystals = this.state.realmCrystals.add(r.amount);
+    else if (r.kind === 'cosmetic' && r.id) {
+      const def = getExclusiveCosmetic(r.id);
+      const c = this.state.cosmetics;
+      c.exclusive ??= [];
+      if (def && !c.exclusive.includes(r.id)) {
+        c.exclusive.push(r.id);
+        if (!c[def.kind]) c[def.kind] = r.id;
+        this.events.emit('cosmeticEarned', { id: r.id });
+        this.events.emit('loadoutChanged', {});
+      }
+    }
     else if (r.kind === 'key') {
       const tier = r.tier ?? 0;
       this.state.keys[tier] = (this.state.keys[tier] ?? 0) + r.amount;

@@ -4,11 +4,14 @@ import {
   COMPANION_KITS,
   LEAGUES,
   ROLE_LABEL,
+  SYNERGIES,
+  teamSynergies,
   fighterName,
   kitOf,
   leagueOf,
   type ArenaFighter,
   type ArenaKit,
+  type ArenaTeam,
   type BotOpponent,
   type Difficulty,
 } from '../content/arena';
@@ -17,11 +20,11 @@ import { COMPANIONS, companionPortraitUrl } from '../content/companions';
 import { evolvedForm } from '../content/evolutions';
 import { REALMS } from '../content/realms';
 import type { GameController } from '../game/GameController';
-import type { ArenaEvent, ArenaUnit } from '../simulation/arena/ArenaBattle';
+import { ArenaReplay, type ArenaBattle, type ArenaEvent, type ArenaUnit } from '../simulation/arena/ArenaBattle';
 import { h, icon, setClass, setText, type El } from './dom';
 import { paintGuardian } from './GuardiansPanel';
 import { realmBackdropUrl } from './monsterPortrait';
-import { paintedUrl } from './paintedArt';
+import { fillArtSlot, paintedUrl } from './paintedArt';
 
 type View = 'hall' | 'battle' | 'result';
 
@@ -96,6 +99,8 @@ export class ArenaOverlay {
   /** Auto-cast: ready ultimates fire on their own after a short beat. Remembered on this device. */
   private autoCast = false;
   private readySince = new Map<number, number>();
+  /** A best-win replay being watched (no taps, no result). */
+  private replay: { r: ArenaReplay; acc: number; last: number; done: boolean } | null = null;
 
   constructor(controller: GameController) {
     this.controller = controller;
@@ -151,6 +156,10 @@ export class ArenaOverlay {
   }
 
   private back(): void {
+    if (this.replay) {
+      this.showHall();
+      return;
+    }
     if (this.view === 'battle' && this.controller.arena && !this.controller.arena.recorded) {
       this.confirmForfeit();
       return;
@@ -201,7 +210,7 @@ export class ArenaOverlay {
     );
     this.hall.replaceChildren(
       h('div', { class: `arena-league arena-league--${league.id}`, 'data-testid': 'arena-league' }, [
-        h('div', { class: 'arena-league__badge', 'aria-hidden': 'true' }, [h('span', {}, [league.name.charAt(0)])]),
+        this.leagueBadge(league.id, league.name),
         h('div', { class: 'arena-league__text' }, [
           h('strong', {}, [`${league.name} League`]),
           h('span', { 'data-testid': 'arena-rating' }, [`Rating ${a.rating}${next ? ` · ${next.from - a.rating} to ${next.name}` : ''}`]),
@@ -212,6 +221,8 @@ export class ArenaOverlay {
       h('h3', { class: 'arena-h' }, ['Your team']),
       h('p', { class: 'setting-hint' }, ['Tap a companion to swap them. Stars come from levels and evolutions; each adds a little health and attack.']),
       teamRow,
+      this.synergyList(team),
+      ...this.bestWinCard(),
       h('h3', { class: 'arena-h' }, ['Opponents']),
       left > 0 ? offers : h('p', { class: 'arena-empty' }, ['No fights left today. New fights arrive tomorrow.']),
       h('h3', { class: 'arena-h' }, ['Arena shop']),
@@ -224,6 +235,13 @@ export class ArenaOverlay {
         h('li', {}, ['Wins raise your rating and pay Arena Tokens; harder opponents and win streaks pay more.']),
       ]),
     );
+  }
+
+  /** The league badge: painted when its art is listed (ui/arena/league-<id>.webp), drawn in CSS until then. */
+  private leagueBadge(id: string, name: string): El {
+    const el = h('div', { class: 'arena-league__badge', 'aria-hidden': 'true', 'data-testid': 'arena-league-badge' });
+    fillArtSlot(el, 'arena', `league-${id}`, `<span>${name.charAt(0)}</span>`);
+    return el;
   }
 
   private teamCard(f: ArenaFighter, slot: number): El {
@@ -240,6 +258,37 @@ export class ArenaOverlay {
       else this.openPicker(slot - 1);
     });
     return card;
+  }
+
+  private bestWinCard(): El[] {
+    const best = this.controller.main.state.arena.bestWin;
+    if (!best) return [];
+    const watch = h('button', { type: 'button', class: 'buy-btn buy-btn--ready', 'data-testid': 'arena-watch-best' }, ['Watch']);
+    watch.addEventListener('click', () => this.watchBest());
+    return [
+      h('div', { class: 'arena-best', 'data-testid': 'arena-best' }, [
+        h('div', { class: 'arena-best__text' }, [h('strong', {}, ['Best win']), h('span', {}, [`vs ${best.opponent} · rating ${best.rating}`])]),
+        watch,
+      ]),
+    ];
+  }
+
+  private watchBest(): void {
+    const best = this.controller.main.state.arena.bestWin;
+    if (!best) return;
+    this.replay = { r: new ArenaReplay(best.player, best.enemy, best.seed, best.bot, best.inputs), acc: 0, last: performance.now(), done: false };
+    this.controller.audio.play('ui');
+    this.buildBattle(this.replay.r.battle, best.enemy.name, best.seed, true);
+  }
+
+  /** Every synergy, lit when the team has it, so players can see what to build toward. */
+  private synergyList(team: ArenaTeam): El {
+    const on = new Set(teamSynergies(team).map((x) => x.id));
+    return h(
+      'div',
+      { class: 'arena-synergies', 'data-testid': 'arena-synergies' },
+      SYNERGIES.map((x) => h('div', { class: `arena-syn${on.has(x.id) ? ' is-on' : ''}`, 'data-testid': `arena-syn-${x.id}` }, [h('strong', {}, [x.name]), h('span', {}, [x.text])])),
+    );
   }
 
   private offerCard(o: BotOpponent, left: number): El {
@@ -259,6 +308,7 @@ export class ArenaOverlay {
         { class: 'arena-offer__team' },
         o.team.fighters.map((f) => h('span', { class: 'arena-mini' }, [fighterArt(f, 'arena-mini__art'), stars(f.stars)])),
       ),
+      ...(teamSynergies(o.team).length ? [h('p', { class: 'arena-offer__syn' }, [teamSynergies(o.team).map((x) => x.name).join(' · ')])] : []),
       h('div', { class: 'arena-offer__foot' }, [h('span', { class: 'arena-offer__reward' }, [`Win: +${reward} tokens`]), fight]),
     ]);
   }
@@ -270,15 +320,16 @@ export class ArenaOverlay {
       { class: 'arena-shop', 'data-testid': 'arena-shop' },
       ARENA_SHOP.map((item) => {
         const left = item.daily - main.arenaBought(item.id);
-        const buy = h('button', { type: 'button', class: 'buy-btn buy-btn--ready arena-shop__buy', 'data-testid': `arena-buy-${item.id}` }, [`${item.cost} tokens`]) as HTMLButtonElement;
-        buy.disabled = left <= 0 || main.state.arena.tokens < item.cost;
+        const owned = !!item.once && !!item.reward.id && !!main.state.cosmetics.exclusive?.includes(item.reward.id);
+        const buy = h('button', { type: 'button', class: 'buy-btn buy-btn--ready arena-shop__buy', 'data-testid': `arena-buy-${item.id}` }, [owned ? 'Owned' : `${item.cost} tokens`]) as HTMLButtonElement;
+        buy.disabled = owned || left <= 0 || main.state.arena.tokens < item.cost;
         buy.addEventListener('click', () => {
           const ok = this.controller.main.buyArena(item.id);
           this.controller.audio.play(ok ? 'upgrade' : 'denied');
           if (ok) this.showHall();
         });
         return h('div', { class: 'arena-shop__item' }, [
-          h('div', { class: 'arena-shop__text' }, [h('strong', {}, [item.name]), h('span', {}, [item.text]), h('span', { class: 'arena-shop__left' }, [left > 0 ? `${left} left today` : 'Sold out today'])]),
+          h('div', { class: 'arena-shop__text' }, [h('strong', {}, [item.name]), h('span', {}, [item.text]), h('span', { class: 'arena-shop__left' }, [owned ? 'Yours: wear it from Equipment' : item.once ? 'One of a kind' : left > 0 ? `${left} left today` : 'Sold out today'])]),
           buy,
         ]);
       }),
@@ -398,14 +449,22 @@ export class ArenaOverlay {
   private showBattle(): void {
     const arena = this.controller.arena;
     if (!arena) return;
-    const battle = arena.battle;
+    this.buildBattle(arena.battle, arena.offer.team.name, arena.offer.seed, false);
+  }
+
+  /** The current battle on screen: a replay being watched, or the live fight. */
+  private get battle(): ArenaBattle | null {
+    return this.replay?.r.battle ?? this.controller.arena?.battle ?? null;
+  }
+
+  private buildBattle(battle: ArenaBattle, enemyName: string, realmSeed: number, replay: boolean): void {
     this.view = 'battle';
     this.hall.hidden = true;
     this.resultEl.hidden = true;
     this.battleEl.hidden = false;
-    setText(this.title, `vs ${arena.offer.team.name}`);
+    setText(this.title, replay ? `Replay · vs ${enemyName}` : `vs ${enemyName}`);
     this.cards.clear();
-    const realm = REALMS[arena.offer.seed % REALMS.length]!;
+    const realm = REALMS[realmSeed % REALMS.length]!;
     this.battleEl.style.backgroundImage = `linear-gradient(180deg, rgba(10, 6, 18, 0.55), rgba(10, 6, 18, 0.35) 40%, rgba(10, 6, 18, 0.75)), url("${realmBackdropUrl(realm.id)}")`;
     this.timerEl = h('span', { class: 'arena-timer', 'data-testid': 'arena-timer' });
     this.overtimeEl = h('span', { class: 'arena-overtime', hidden: '' }, ['Overtime']);
@@ -427,7 +486,11 @@ export class ArenaOverlay {
     this.fxLayer = h('div', { class: 'arena-fx', 'aria-hidden': 'true' });
     const row = (side: 0 | 1) => {
       const grid = h('div', { class: `arena-row arena-row--${side === 0 ? 'ally' : 'enemy'}` }, battle.side(side).map((u) => this.unitCard(u)));
-      const name = h('span', { class: 'arena-side__name' }, [side === 0 ? 'Your team' : arena.offer.team.name]);
+      const syn = battle.synergies[side];
+      const name = h('span', { class: 'arena-side__name' }, [
+        side === 0 ? 'Your team' : enemyName,
+        ...(syn.length ? [h('span', { class: 'arena-side__syn' }, [SYNERGIES.filter((x) => syn.includes(x.id)).map((x) => x.name).join(' · ')])] : []),
+      ]);
       return h('div', { class: `arena-side arena-side--${side === 0 ? 'ally' : 'enemy'}` }, side === 0 ? [grid, name] : [name, grid]);
     };
     const field = h('div', { class: 'arena-field', 'data-testid': 'arena-field' }, [
@@ -439,14 +502,19 @@ export class ArenaOverlay {
       this.fxLayer,
       this.banner,
     ]);
+    if (replay) {
+      this.prompt.hidden = true;
+      auto.hidden = true;
+      field.classList.add('is-replay');
+    }
     field.addEventListener('pointerdown', (e) => {
-      if ((e.target as HTMLElement).closest('.arena-unit--ally')) return;
+      if (this.replay || (e.target as HTMLElement).closest('.arena-unit--ally')) return;
       this.controller.arenaTap();
       this.spark(e.clientX, e.clientY);
     });
     this.battleEl.replaceChildren(field);
     this.offEvents?.();
-    this.offEvents = this.controller.events.on('arenaEvents', ({ events }) => this.play(events)) ?? null;
+    this.offEvents = replay ? null : this.controller.events.on('arenaEvents', ({ events }) => this.play(events)) ?? null;
     cancelAnimationFrame(this.raf);
     const frame = () => {
       this.render();
@@ -471,6 +539,7 @@ export class ArenaOverlay {
       const cast = (e: Event) => {
         e.preventDefault();
         e.stopPropagation();
+        if (this.replay) return;
         if (this.controller.arenaCast(u.index)) {
           this.controller.audio.play('ability');
         } else {
@@ -490,14 +559,32 @@ export class ArenaOverlay {
 
   /** Bars, timers and states, every animation frame. */
   private render(): void {
+    const rp = this.replay;
+    if (rp) {
+      const now = performance.now();
+      rp.acc = Math.min(rp.acc + (now - rp.last) / 1000, 0.5);
+      rp.last = now;
+      const events: ArenaEvent[] = [];
+      while (rp.acc >= ARENA.stepSeconds && !rp.r.battle.over) {
+        events.push(...rp.r.step());
+        rp.acc -= ARENA.stepSeconds;
+      }
+      if (events.length) this.play(events);
+      if (rp.r.battle.over && !rp.done) {
+        rp.done = true;
+        window.setTimeout(() => {
+          if (this.replay === rp) this.showHall();
+        }, 2600);
+      }
+    }
+    const b = this.battle;
+    if (!b) return;
     const arena = this.controller.arena;
-    if (!arena) return;
-    const b = arena.battle;
     const left = Math.max(0, ARENA.fightSeconds - b.time);
     if (this.timerEl) setText(this.timerEl, `${Math.ceil(left)}s`);
     // The opening prompt fades once the player has tapped a few times (or after a few seconds).
     if (this.prompt) this.prompt.hidden = b.taps >= 6 || b.time > 6 || b.over;
-    if (this.autoCast && !b.over) {
+    if (this.autoCast && !b.over && !rp) {
       for (const u of b.side(0)) {
         if (!b.canCast(u.index)) {
           this.readySince.delete(u.index);
@@ -523,7 +610,7 @@ export class ArenaOverlay {
       setClass(c.root, 'is-burning', u.burns.length > 0);
       setClass(c.root, 'is-silenced', u.silence > 0);
     }
-    if (arena.recorded && b.over && this.view === 'battle') {
+    if (!rp && arena?.recorded && b.over && this.view === 'battle') {
       // Let the last blow land before the result card.
       this.view = 'result';
       window.setTimeout(() => this.showResult(), 900);
@@ -682,6 +769,7 @@ export class ArenaOverlay {
   }
 
   private leaveBattle(): void {
+    this.replay = null;
     cancelAnimationFrame(this.raf);
     this.offEvents?.();
     this.offEvents = null;

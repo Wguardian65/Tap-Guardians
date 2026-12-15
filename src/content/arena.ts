@@ -244,6 +244,37 @@ export function fighterName(f: ArenaFighter): string {
   return getCompanionDef(f.id)?.name ?? f.id;
 }
 
+// ------------------------------------------------------------------ Synergies
+
+export interface ArenaSynergy {
+  id: string;
+  name: string;
+  text: string;
+  /** True when a side's roles (Guardian included) switch it on. */
+  active: (roles: ArenaRole[]) => boolean;
+}
+
+const count = (roles: ArenaRole[], ...want: ArenaRole[]) => roles.filter((r) => want.includes(r)).length;
+
+/** Team bonuses for building around a theme. Both sides get theirs, bots included. */
+export const SYNERGIES: ArenaSynergy[] = [
+  { id: 'shield-wall', name: 'Shield Wall', text: '2+ Tanks: every ally takes 12% less damage.', active: (r) => count(r, 'tank') >= 2 },
+  { id: 'arcane-circle', name: 'Arcane Circle', text: '2+ Mages: ultimates deal 25% more damage.', active: (r) => count(r, 'mage') >= 2 },
+  { id: 'hunters-mark', name: "Hunters' Mark", text: '2+ Assassins: the team gains 10% critical chance.', active: (r) => count(r, 'assassin') >= 2 },
+  { id: 'vanguard', name: 'Vanguard', text: '3+ front-liners (Tank, Bruiser, Striker): the team gains 10% health.', active: (r) => count(r, 'tank', 'bruiser', 'striker') >= 3 },
+  {
+    id: 'balanced',
+    name: 'Balanced Party',
+    text: 'A front-liner, a Mage or Assassin, and a Support: the team starts with 10 energy.',
+    active: (r) => count(r, 'tank', 'bruiser', 'striker') >= 1 && count(r, 'mage', 'assassin') >= 1 && count(r, 'support') >= 1,
+  },
+];
+
+export function teamSynergies(team: ArenaTeam): ArenaSynergy[] {
+  const roles = team.fighters.map((f) => kitOf(f).role);
+  return SYNERGIES.filter((s) => s.active(roles));
+}
+
 /** Leagues by rating. */
 export const LEAGUES = [
   { id: 'bronze', name: 'Bronze', from: 0 },
@@ -355,7 +386,9 @@ export interface ArenaShopItem {
   cost: number;
   /** Purchases allowed per day. */
   daily: number;
-  reward: { kind: 'essence' | 'key' | 'crystals'; amount: number; tier?: number };
+  /** Bought once ever (cosmetics). */
+  once?: boolean;
+  reward: { kind: 'essence' | 'key' | 'crystals' | 'cosmetic'; amount: number; tier?: number; id?: string };
 }
 
 export const ARENA_SHOP: ArenaShopItem[] = [
@@ -363,6 +396,15 @@ export const ARENA_SHOP: ArenaShopItem[] = [
   { id: 'crystals-5', name: 'Crystal Purse', text: '5 Realm Crystals', cost: 40, daily: 3, reward: { kind: 'crystals', amount: 5 } },
   { id: 'silver-key', name: 'Silver Key', text: 'Opens a Silver chest', cost: 50, daily: 2, reward: { kind: 'key', amount: 1, tier: 2 } },
   { id: 'golden-key', name: 'Golden Key', text: 'Opens a Golden chest', cost: 140, daily: 1, reward: { kind: 'key', amount: 1, tier: 3 } },
+  {
+    id: 'gladiator-border',
+    name: 'Gladiator Border',
+    text: 'Exclusive portrait border, only from the Arena',
+    cost: 800,
+    daily: 1,
+    once: true,
+    reward: { kind: 'cosmetic', amount: 1, id: 'gladiator-border' },
+  },
 ];
 
 export function getArenaShopItem(id: string): ArenaShopItem | undefined {

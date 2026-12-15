@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ARENA, ARENA_SHOP, COMPANION_KITS, GUARDIAN_KITS, companionStars, guardianStars, leagueOf, makeBot, ratingChange, type ArenaFighter, type ArenaTeam } from '../../src/content/arena';
+import { ARENA, ARENA_SHOP, COMPANION_KITS, teamSynergies, GUARDIAN_KITS, companionStars, guardianStars, leagueOf, makeBot, ratingChange, type ArenaFighter, type ArenaTeam } from '../../src/content/arena';
 import { COMPANIONS } from '../../src/content/companions';
 import { createRng } from '../../src/core/rng';
 import { checksumOf, decodeSave, encodeSave, SAVE_VERSION } from '../../src/persistence/saveFormat';
-import { ArenaBattle } from '../../src/simulation/arena/ArenaBattle';
+import { ArenaBattle, ArenaReplay } from '../../src/simulation/arena/ArenaBattle';
 import { GameSimulation } from '../../src/simulation/GameSimulation';
 import { createInitialState } from '../../src/simulation/state';
 import { cloneConfig } from './helpers';
@@ -70,10 +70,11 @@ describe('Arena battle', () => {
 
   it('counts at most the tap cap each second, and taps fill the ultimates', () => {
     const b = new ArenaBattle(A, B, { seed: 1, bot: skill });
+    const start = b.units[1]!.energy;
     let counted = 0;
     for (let i = 0; i < 30; i++) if (b.tap()) counted++;
     expect(counted).toBe(ARENA.maxTapsPerSecond);
-    expect(b.units[1]!.energy).toBeCloseTo(ARENA.maxTapsPerSecond * ARENA.energyPerTap, 6);
+    expect(b.units[1]!.energy - start).toBeCloseTo(ARENA.maxTapsPerSecond * ARENA.energyPerTap, 6);
     for (let i = 0; i < 25; i++) b.step(); // a little over a second
     expect(b.tap()).toBe(true);
   });
@@ -81,8 +82,9 @@ describe('Arena battle', () => {
   it('charges ultimates slowly on its own, so a player who never taps still casts', () => {
     const b = new ArenaBattle(A, B, { seed: 2, bot: { tapsPerSecond: 0, reaction: 99 } });
     for (const u of b.units) u.attackTimer = 99;
+    const start = b.units[1]!.energy;
     for (let i = 0; i < 20; i++) b.step(); // one second
-    expect(b.units[1]!.energy).toBeCloseTo(ARENA.energyPerSecond, 3);
+    expect(b.units[1]!.energy - start).toBeCloseTo(ARENA.energyPerSecond, 3);
   });
 
   it('makes Easy bots slower and weaker than Hard ones', () => {
@@ -144,7 +146,7 @@ describe('Arena battle', () => {
     expect(b.overtime).toBeCloseTo(ARENA.overtimeMax, 6);
     const t = new ArenaBattle(A, B, { seed: 8, bot: { tapsPerSecond: 0, reaction: 99 } });
     for (const u of t.side(1)) u.hp = u.maxHp * 0.1;
-    t.time = ARENA.fightSeconds - ARENA.stepSeconds / 2;
+    t.steps = Math.round(ARENA.fightSeconds / ARENA.stepSeconds) - 1;
     for (const u of t.units) u.attackTimer = 99;
     t.step();
     expect(t.over).toBe(true);
@@ -164,6 +166,36 @@ function sim(): GameSimulation {
   (s as unknown as { setNow: (t: number) => void }).setNow = (t) => (now = t);
   return s;
 }
+
+describe('Arena replays and synergies', () => {
+  it('plays a recorded fight back to the same result', () => {
+    const bot = { tapsPerSecond: 3, reaction: 0.7 };
+    const live = new ArenaBattle(A, B, { seed: 77, bot });
+    // A scripted player: taps in bursts and casts whatever is ready.
+    while (!live.over) {
+      if (live.steps % 3 === 0) live.tap();
+      for (const u of live.side(0)) if (live.canCast(u.index)) live.cast(u.index);
+      live.step();
+    }
+    expect(live.inputs.length).toBeGreaterThan(30);
+    const replay = new ArenaReplay(A, B, 77, bot, live.inputs);
+    while (!replay.battle.over) replay.step();
+    expect(replay.battle.winner).toBe(live.winner);
+    expect(replay.battle.steps).toBe(live.steps);
+    expect(replay.battle.units.map((u) => Math.round(u.hp))).toEqual(live.units.map((u) => Math.round(u.hp)));
+  });
+
+  it('switches synergies on from roles and applies them', () => {
+    const tanks = team(g(), c('thorne-iron-sentinel'), c('orin-the-unbroken'), c('vex-shadow-archer'));
+    expect(teamSynergies(tanks).map((x) => x.id)).toContain('shield-wall');
+    const balanced = team(g(), c('kael-bladeborn'), c('lyra-moonweaver'), c('seraphina-flamecaller'));
+    expect(teamSynergies(balanced).map((x) => x.id)).toContain('balanced');
+    const b = new ArenaBattle(balanced, tanks, { seed: 1, bot: skill });
+    expect(b.synergies[0]).toContain('balanced');
+    expect(b.units[1]!.energy).toBe(10);
+    expect(b.units[5]!.takenBuffs.some((x) => x.mul === 0.88)).toBe(true);
+  });
+});
 
 describe('Arena progression', () => {
   it('opens at stage 100 with three companions', () => {
@@ -226,7 +258,7 @@ describe('Arena progression', () => {
   });
 
   it('saves the Arena, cleans bad data and migrates version 34 saves', () => {
-    expect(SAVE_VERSION).toBe(35);
+    expect(SAVE_VERSION).toBe(36);
     const s = sim();
     s.state.arena.rating = 1234;
     s.state.arena.tokens = 77;

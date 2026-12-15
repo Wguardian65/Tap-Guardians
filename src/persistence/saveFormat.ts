@@ -1,6 +1,6 @@
 import { bestiaryRank, getBestiaryEntry, type BestiaryRecord } from '../content/bestiary';
 import { isSealId } from '../content/corruption';
-import { getArenaShopItem } from '../content/arena';
+import { getArenaShopItem, type ArenaFighter, type ArenaTeam } from '../content/arena';
 import { CONSTELLATIONS } from '../content/ascension';
 import { BALANCE } from '../config/balance';
 import { skillPointsSpent } from '../systems/progression';
@@ -29,6 +29,7 @@ import {
   emptyDailyLogin,
   emptyStats,
   type AbilityRuntime,
+  type ArenaReplayRecord,
   type ArenaState,
   type AutoSalvage,
   type GearLoadout,
@@ -51,7 +52,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 35;
+export const SAVE_VERSION = 36;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -615,6 +616,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   33: (data) => ({ ...data, corruptionSeals: [] }),
   /** v35: the Arena. */
   34: (data) => ({ ...data, arena: createArenaState() }),
+  /** v36: the Arena's best-win replay. */
+  35: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, bestWin: null } : createArenaState() }),
 };
 
 /**
@@ -1275,6 +1278,44 @@ function decodeArena(raw: unknown): ArenaState {
     isObj(p) && (p.difficulty === 'easy' || p.difficulty === 'fair' || p.difficulty === 'hard') ? { difficulty: p.difficulty, rating: int(p.rating, 0, 5000, out.rating) } : null;
   out.boughtDay = typeof raw.boughtDay === 'string' ? raw.boughtDay.slice(0, 16) : '';
   if (isObj(raw.bought)) for (const [id, n] of Object.entries(raw.bought)) if (getArenaShopItem(id)) out.bought[id] = int(n, 0, 1000, 0);
+  out.bestWin = decodeReplay(raw.bestWin);
   return out;
+}
+
+function decodeArenaTeam(raw: unknown): ArenaTeam | null {
+  if (!isObj(raw) || !Array.isArray(raw.fighters) || raw.fighters.length !== 4) return null;
+  const fighters: ArenaFighter[] = [];
+  for (const [i, f] of raw.fighters.entries()) {
+    if (!isObj(f)) return null;
+    const kind = i === 0 ? 'guardian' : 'companion';
+    if (f.kind !== kind || typeof f.id !== 'string') return null;
+    if (kind === 'guardian' ? !getCharacter(f.id) : !getCompanionDef(f.id)) return null;
+    const stars = typeof f.stars === 'number' ? Math.max(0, Math.min(8, Math.round(f.stars))) : 1;
+    const evolution = typeof f.evolution === 'number' ? Math.max(1, Math.min(3, Math.round(f.evolution))) : 1;
+    fighters.push({ kind, id: f.id, stars, evolution });
+  }
+  return { name: typeof raw.name === 'string' ? raw.name.slice(0, 40) : '', fighters };
+}
+
+/** A replay is kept only whole: two valid teams, a seed, a bot and well-formed inputs. */
+function decodeReplay(raw: unknown): ArenaReplayRecord | null {
+  if (!isObj(raw)) return null;
+  const player = decodeArenaTeam(raw.player);
+  const enemy = decodeArenaTeam(raw.enemy);
+  const bot = raw.bot;
+  const inputs = raw.inputs;
+  if (!player || !enemy || !isObj(bot) || !Array.isArray(inputs) || inputs.length % 3 !== 0 || inputs.length > 6000) return null;
+  if (!inputs.every((n) => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < 100000)) return null;
+  const num = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+  return {
+    at: num(raw.at, 0),
+    opponent: typeof raw.opponent === 'string' ? raw.opponent.slice(0, 40) : '',
+    rating: Math.round(num(raw.rating, 0)),
+    seed: Math.floor(num(raw.seed, 1)) >>> 0,
+    player,
+    enemy,
+    bot: { tapsPerSecond: Math.max(0, Math.min(20, num(bot.tapsPerSecond, 2))), reaction: Math.max(0.05, Math.min(10, num(bot.reaction, 1))) },
+    inputs: inputs as number[],
+  };
 }
 
