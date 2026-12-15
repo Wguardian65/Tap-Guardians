@@ -84,7 +84,7 @@ describe('daily login reward', () => {
   });
 
   it('older saves start with no claims', () => {
-    expect(SAVE_VERSION).toBe(39);
+    expect(SAVE_VERSION).toBe(40);
     const data = toSaveData(createInitialState(START)) as unknown as Record<string, unknown>;
     delete data.daily;
     const raw = JSON.stringify({ game: 'tap-guardians', version: 18, savedAt: START, checksum: checksumOf(data), data });

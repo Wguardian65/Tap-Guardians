@@ -33,6 +33,7 @@ export const TITLES: TitleDef[] = [
   { id: 'raidbreaker', name: 'Raidbreaker', description: 'Bought with Raid Medals from the Raid Shop.' },
   { id: 'awakener', name: 'The Awakener', description: 'Evolved a companion for the first time.' },
   { id: 'soulforged', name: 'Soulforged', description: 'Evolved all twelve companions to their Transcendent form.' },
+  { id: 'the-gladiator', name: 'The Gladiator', description: 'Bought with Arena Tokens.' },
   { id: 'gold-gladiator', name: 'Gold Gladiator', description: 'Ended an Arena season in Gold League.' },
   { id: 'platinum-gladiator', name: 'Platinum Gladiator', description: 'Ended an Arena season in Platinum League.' },
   { id: 'diamond-gladiator', name: 'Diamond Gladiator', description: 'Ended an Arena season in Diamond League.' },

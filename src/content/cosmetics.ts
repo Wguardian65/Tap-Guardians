@@ -134,6 +134,22 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     source: 'Frostfall Christmas, 420 Snowflakes',
   },
   {
+    id: 'champions-edge',
+    kind: 'weaponSkin',
+    name: "Champion's Edge",
+    description: 'Your blade leaves a crimson-gold arc, like a champion saluting the crowd.',
+    color: 0xff5a3c,
+    source: 'Arena shop, 1000 Arena Tokens',
+  },
+  {
+    id: 'colosseum-aura',
+    kind: 'guardianAura',
+    name: 'Colosseum Aura',
+    description: 'A ring of drifting embers and laurel light circles your Guardian in every fight.',
+    color: 0xffb347,
+    source: 'Arena shop, 1200 Arena Tokens',
+  },
+  {
     id: 'laurel-border',
     kind: 'profileBorder',
     name: "Champion's Laurel",
