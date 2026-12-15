@@ -5,7 +5,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
 ## Unreleased — The Arena as a real battlefield
 
 - Arena fights now play out on the arena floor instead of as cards: every fighter's own painting stands on the field,
-  your team on the left facing right and the opponents on the right, front-liners forward. Melee fighters run in
+  the other team at the top and yours at the bottom (nearer, a little larger), each in two ranks of two with the
+  front ranks facing each other across the sand; everyone faces inward and turns toward whoever they attack. A top
+  bar shows each team's health with the clock between them. Melee fighters run in
   and strike with their painted attack poses (wind-up, strike, impact, recover), ranged and magic fighters lean
   into their shots, hits flash and knock back, the fallen keel over, a ready ultimate glows at the fighter's feet
   with a "Tap!" badge, and casting lights the fighter up. Health and energy bars float over each fighter's head;

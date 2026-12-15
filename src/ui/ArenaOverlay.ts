@@ -109,6 +109,7 @@ export class ArenaOverlay {
   /** The painted battlefield under the bars and numbers. */
   private stage: ArenaStage | null = null;
   private stageSize = '';
+  private teamBars: [HTMLElement, HTMLElement] | null = null;
   private banner: El | null = null;
   private prompt: El | null = null;
   /** Auto-cast: ready ultimates fire on their own after a short beat. Remembered on this device. */
@@ -607,14 +608,26 @@ export class ArenaOverlay {
       ]);
     };
     this.stage = new ArenaStage(battle, this.controller.settings.reducedEffects);
+    const teamBar = (side: 0 | 1): [El, HTMLElement] => {
+      const fill = h('span', { class: 'arena-hud__fill' });
+      return [
+        h('div', { class: `arena-hud__team arena-hud__team--${side === 0 ? 'ally' : 'enemy'}` }, [
+          sideName(side),
+          h('span', { class: 'arena-hud__bar' }, [fill]),
+        ]),
+        fill,
+      ];
+    };
+    const [allyHud, allyFill] = teamBar(0);
+    const [enemyHud, enemyFill] = teamBar(1);
+    this.teamBars = [allyFill, enemyFill];
+    const hud = h('div', { class: 'arena-hud' }, [allyHud, h('div', { class: 'arena-hud__clock' }, [this.timerEl, this.overtimeEl]), enemyHud]);
     this.stageSize = '';
     const figs = h('div', { class: 'arena-figs' }, battle.units.map((u) => this.unitCard(u)));
     const field = h('div', { class: 'arena-field arena-field--stage', 'data-testid': 'arena-field' }, [
       this.stage.canvas,
       figs,
-      sideName(1),
-      sideName(0),
-      h('div', { class: 'arena-mid' }, [this.timerEl, this.overtimeEl, h('span', { class: 'arena-tap-hint' }, ['Tap to charge · tap a glowing ally to cast'])]),
+      hud,
       auto,
       this.prompt,
       this.fxLayer,
@@ -715,6 +728,10 @@ export class ArenaOverlay {
     }
     if (this.overtimeEl) this.overtimeEl.hidden = b.overtime <= 1;
     this.layoutStage(b);
+    if (this.teamBars) {
+      this.teamBars[0].style.width = `${b.health(0) * 100}%`;
+      this.teamBars[1].style.width = `${b.health(1) * 100}%`;
+    }
     for (const c of this.cards.values()) {
       const u = c.unit;
       c.hp.style.width = `${(Math.max(0, u.hp) / u.maxHp) * 100}%`;

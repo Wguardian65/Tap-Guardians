@@ -1058,33 +1058,86 @@ canvas.arena-unit__art {
     transform: translateX(-50%) scale(1.12);
   }
 }
-.arena-field--stage .arena-side__name {
+/* Top bar: each team's health, with the clock between them. */
+.arena-hud {
   position: absolute;
-  max-width: 48%;
-  font-size: 0.8em;
+  top: 0.5em;
+  left: 0.5em;
+  right: 0.5em;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5em;
   pointer-events: none;
 }
-.arena-side__name--enemy {
-  top: 0.6em;
-  right: 0.7em;
+.arena-hud__team {
+  display: grid;
+  gap: 0.25em;
+  min-width: 0;
+}
+.arena-hud__team--enemy {
   text-align: right;
 }
-.arena-side__name--ally {
-  left: 0.7em;
-  bottom: calc(var(--safe-bottom) + 0.5em);
+.arena-hud__team .arena-side__name {
+  overflow: hidden;
+  font-size: 0.78em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.arena-side__syn {
+.arena-hud__team .arena-side__syn {
+  font-size: 0.82em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arena-hud__bar {
+  position: relative;
   display: block;
-  font-family: var(--font-body, inherit);
-  font-size: 0.85em;
-  font-weight: 600;
-  opacity: 0.85;
+  height: 0.7em;
+  overflow: hidden;
+  border: 1px solid rgba(255, 220, 150, 0.55);
+  border-radius: 1em;
+  background: rgba(0, 0, 0, 0.6);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }
-.arena-field--stage .arena-mid {
+.arena-hud__fill {
   position: absolute;
-  top: 0.4em;
-  left: 50%;
-  transform: translateX(-50%);
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(180deg, #8ef5a6, #2fa860);
+  transition: width 0.2s linear;
+}
+.arena-hud__team--enemy .arena-hud__fill {
+  inset: 0 0 0 auto;
+  background: linear-gradient(180deg, #ff9b8a, #c8323a);
+}
+.arena-hud__clock {
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+}
+.arena-field--stage .arena-timer {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  border: 2px solid #f2c14e;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #3a2414, #140a06);
+  box-shadow: 0 0 0.8em rgba(242, 193, 78, 0.45), 0 2px 6px rgba(0, 0, 0, 0.7);
+  font-size: 1.15em;
+  color: #ffe9b0;
+}
+.arena-field--stage .arena-overtime {
+  font-size: 0.65em;
+}
+/* Shade the crowd behind the top bar and the sand under the bottom controls. */
+.arena-field--stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 4, 14, 0.7), rgba(8, 4, 14, 0) 16%, rgba(8, 4, 14, 0) 88%, rgba(8, 4, 14, 0.45));
+  pointer-events: none;
 }
 .arena-field--stage .arena-auto {
   top: auto;

@@ -58,11 +58,15 @@ const ATTACK_TIME = ATTACK.reduce((a, [, t]) => a + t, 0);
 
 interface Fig {
   unit: ArenaUnit;
-  /** 1 faces right (your team), -1 faces left. */
+  /** 1 faces right, -1 left; `home` is the resting facing (inward), `dir` turns toward a target. */
   dir: 1 | -1;
+  home: 1 | -1;
+  side: 0 | 1;
   /** Feet position as a share of the field. */
   fx: number;
   fy: number;
+  /** Perspective scale of its row. */
+  fs: number;
   sheet: Sheet | null;
   /** Running attack: time into it and the lunge toward the target (px at full stretch). */
   attackT: number;
@@ -77,15 +81,24 @@ interface Fig {
 }
 
 /**
- * Where the four fighters of a side stand (your side; the other side mirrors x), as shares of the field. Each stands on
- * its own row, so nobody stands on anyone; front-liners take the forward rows, zigzagging with the back line.
+ * The formation, as on most portrait battlers: the other team at the top (further away, a little smaller), yours at
+ * the bottom (nearer, larger), each in two ranks of two. The front ranks face each other across the middle of the
+ * sand; front-line roles take them. [x, feet y, scale] as shares of the field; everyone faces inward.
  */
-const SLOTS: [number, number][] = [
-  [0.31, 0.56],
-  [0.32, 0.88],
-  [0.15, 0.41],
-  [0.16, 0.72],
-];
+const SLOTS: Record<0 | 1, [number, number, number][]> = {
+  0: [
+    [0.27, 0.7, 0.98],
+    [0.73, 0.7, 0.98],
+    [0.38, 0.9, 1.06],
+    [0.62, 0.9, 1.06],
+  ],
+  1: [
+    [0.27, 0.51, 0.86],
+    [0.73, 0.51, 0.86],
+    [0.38, 0.33, 0.78],
+    [0.62, 0.33, 0.78],
+  ],
+};
 
 export class ArenaStage {
   readonly canvas: HTMLCanvasElement;
@@ -108,12 +121,16 @@ export class ArenaStage {
       // Front-line roles take the front slots; the rest stand behind.
       const order = [...units].sort((a, b) => Number(FRONT_ROLES.has(b.kit.role)) - Number(FRONT_ROLES.has(a.kit.role)) || a.slot - b.slot);
       order.forEach((u, i) => {
-        const [x, y] = SLOTS[i] ?? SLOTS[SLOTS.length - 1]!;
+        const slots = SLOTS[side];
+        const [x, y, sc] = slots[i] ?? slots[slots.length - 1]!;
         const fig: Fig = {
           unit: u,
-          dir: side === 0 ? 1 : -1,
-          fx: side === 0 ? x : 1 - x,
+          side,
+          dir: x < 0.5 ? 1 : -1,
+          home: x < 0.5 ? 1 : -1,
+          fx: x,
           fy: y,
+          fs: sc,
           sheet: null,
           attackT: -1,
           lungeX: 0,
@@ -146,15 +163,15 @@ export class ArenaStage {
 
   /** A fighter's standing height on screen (px). */
   private figHeight(): number {
-    return Math.min(this.h * 0.17, this.w * 0.35);
+    return Math.min(this.h * 0.17, this.w * 0.36);
   }
 
   /** The screen box a fighter stands in (CSS px): bars and the tap target sit over it. */
   box(index: number): { x: number; y: number; w: number; h: number } | null {
     const f = this.figs.get(index);
     if (!f) return null;
-    const hgt = this.figHeight();
-    const wd = Math.max(64, hgt * 0.56);
+    const hgt = this.figHeight() * f.fs;
+    const wd = Math.max(60, hgt * 0.62);
     const fx = f.fx * this.w;
     const fy = f.fy * this.h;
     return { x: fx - wd / 2, y: fy - hgt, w: wd, h: hgt };
@@ -166,6 +183,7 @@ export class ArenaStage {
     if (!a || !b) return;
     a.attackT = 0;
     a.melee = melee;
+    if (Math.abs(b.fx - a.fx) > 0.02) a.dir = b.fx > a.fx ? 1 : -1;
     const dx = (b.fx - a.fx) * this.w;
     const dy = (b.fy - a.fy) * this.h;
     // Melee runs most of the way in; ranged and magic only lean into the shot.
@@ -209,34 +227,38 @@ export class ArenaStage {
       const x = f.fx * this.w + this.lunge(f).x;
       const y = f.fy * this.h + this.lunge(f).y;
       const ready = f.unit.alive && f.unit.energy >= ARENA.energyMax && f.unit.stun <= 0;
+      const hf = hgt * f.fs;
       ctx.save();
       ctx.globalAlpha = f.deadT >= 0 ? 0.25 : 0.45;
       ctx.fillStyle = '#000';
       ctx.beginPath();
-      ctx.ellipse(x, y, hgt * 0.22, hgt * 0.06, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, y, hf * 0.24, hf * 0.065, 0, 0, Math.PI * 2);
       ctx.fill();
       if (ready && f.deadT < 0) {
         const pulse = 0.55 + 0.45 * Math.sin(now / 180 + f.phase);
         ctx.globalAlpha = 0.5 + pulse * 0.4;
-        const g = ctx.createRadialGradient(x, y, 0, x, y, hgt * 0.32);
-        const c = f.dir === 1 ? '255, 214, 90' : '255, 90, 90';
+        const g = ctx.createRadialGradient(x, y, 0, x, y, hf * 0.32);
+        const c = f.side === 0 ? '255, 214, 90' : '255, 90, 90';
         g.addColorStop(0, `rgba(${c}, 0.95)`);
         g.addColorStop(1, `rgba(${c}, 0)`);
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.ellipse(x, y, hgt * 0.34, hgt * 0.1, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y, hf * 0.34, hf * 0.1, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
     }
-    for (const f of list) this.drawFig(ctx, f, hgt, now);
+    for (const f of list) this.drawFig(ctx, f, hgt * f.fs, now);
     void battle;
   }
 
   private step(f: Fig, dt: number): void {
     if (f.attackT >= 0) {
       f.attackT += dt;
-      if (f.attackT >= ATTACK_TIME) f.attackT = -1;
+      if (f.attackT >= ATTACK_TIME) {
+        f.attackT = -1;
+        f.dir = f.home;
+      }
     }
     if (f.castT >= 0) {
       f.castT += dt;
@@ -285,7 +307,8 @@ export class ArenaStage {
       return;
     }
     const body = sheet.frames.body!;
-    const scale = hgt / body.h;
+    // Fitted to the same box for everyone: tall paintings by height, wide ones (wings, shields) by width.
+    const scale = Math.min(hgt / body.h, (hgt * 0.72) / body.w);
     const fr = sheet.frames[this.pose(f)] ?? body;
     const dw = fr.w * scale;
     const dh = fr.h * scale;
@@ -315,7 +338,7 @@ export class ArenaStage {
       ctx.globalAlpha = castGlow * 0.8;
       const r = hgt * (0.3 + (f.castT / 0.7) * 0.5);
       const g = ctx.createRadialGradient(x, y - hgt * 0.5, 0, x, y - hgt * 0.5, r);
-      g.addColorStop(0, f.dir === 1 ? 'rgba(255, 230, 140, 0.9)' : 'rgba(255, 120, 120, 0.9)');
+      g.addColorStop(0, f.side === 0 ? 'rgba(255, 230, 140, 0.9)' : 'rgba(255, 120, 120, 0.9)');
       g.addColorStop(1, 'rgba(255, 200, 120, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
