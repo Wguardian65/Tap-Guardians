@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 154,
+    "y": 6,
+    "w": 203,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 203,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 203,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 607,
+    "y": 101,
+    "w": 322,
+    "h": 405
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 322,
+    "h": 405
+   },
+   "sourceSize": {
+    "w": 322,
+    "h": 405
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1112,
+    "y": 143,
+    "w": 335,
+    "h": 363
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 335,
+    "h": 363
+   },
+   "sourceSize": {
+    "w": 335,
+    "h": 363
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 86,
+    "y": 650,
+    "w": 339,
+    "h": 368
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 339,
+    "h": 368
+   },
+   "sourceSize": {
+    "w": 339,
+    "h": 368
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 659,
+    "y": 642,
+    "w": 217,
+    "h": 376
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 217,
+    "h": 376
+   },
+   "sourceSize": {
+    "w": 217,
+    "h": 376
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-ironspire-halberdier.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

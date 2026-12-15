@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 59,
+    "y": 50,
+    "w": 393,
+    "h": 456
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 393,
+    "h": 456
+   },
+   "sourceSize": {
+    "w": 393,
+    "h": 456
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 557,
+    "y": 6,
+    "w": 421,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 421,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 421,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1072,
+    "y": 98,
+    "w": 415,
+    "h": 408
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 415,
+    "h": 408
+   },
+   "sourceSize": {
+    "w": 415,
+    "h": 408
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 61,
+    "y": 618,
+    "w": 389,
+    "h": 400
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 389,
+    "h": 400
+   },
+   "sourceSize": {
+    "w": 389,
+    "h": 400
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 647,
+    "y": 572,
+    "w": 241,
+    "h": 446
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 241,
+    "h": 446
+   },
+   "sourceSize": {
+    "w": 241,
+    "h": 446
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-stormspire-archon.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 143,
+    "y": 35,
+    "w": 225,
+    "h": 471
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 225,
+    "h": 471
+   },
+   "sourceSize": {
+    "w": 225,
+    "h": 471
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 637,
+    "y": 6,
+    "w": 262,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 262,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 262,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1067,
+    "y": 104,
+    "w": 426,
+    "h": 402
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 426,
+    "h": 402
+   },
+   "sourceSize": {
+    "w": 426,
+    "h": 402
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 90,
+    "y": 618,
+    "w": 332,
+    "h": 400
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 332,
+    "h": 400
+   },
+   "sourceSize": {
+    "w": 332,
+    "h": 400
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 644,
+    "y": 618,
+    "w": 248,
+    "h": 400
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 248,
+    "h": 400
+   },
+   "sourceSize": {
+    "w": 248,
+    "h": 400
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-crimson-gladiator.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

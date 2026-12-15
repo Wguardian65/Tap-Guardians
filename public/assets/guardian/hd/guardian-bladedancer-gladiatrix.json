@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 91,
+    "y": 83,
+    "w": 330,
+    "h": 423
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 330,
+    "h": 423
+   },
+   "sourceSize": {
+    "w": 330,
+    "h": 423
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 616,
+    "y": 94,
+    "w": 303,
+    "h": 412
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 303,
+    "h": 412
+   },
+   "sourceSize": {
+    "w": 303,
+    "h": 412
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1030,
+    "y": 55,
+    "w": 500,
+    "h": 451
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 500,
+    "h": 451
+   },
+   "sourceSize": {
+    "w": 500,
+    "h": 451
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 25,
+    "y": 572,
+    "w": 462,
+    "h": 446
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 462,
+    "h": 446
+   },
+   "sourceSize": {
+    "w": 462,
+    "h": 446
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 600,
+    "y": 652,
+    "w": 335,
+    "h": 366
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 335,
+    "h": 366
+   },
+   "sourceSize": {
+    "w": 335,
+    "h": 366
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-bladedancer-gladiatrix.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 78,
+    "y": 35,
+    "w": 356,
+    "h": 471
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 356,
+    "h": 471
+   },
+   "sourceSize": {
+    "w": 356,
+    "h": 471
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 591,
+    "y": 7,
+    "w": 354,
+    "h": 499
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 354,
+    "h": 499
+   },
+   "sourceSize": {
+    "w": 354,
+    "h": 499
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1110,
+    "y": 7,
+    "w": 340,
+    "h": 499
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 340,
+    "h": 499
+   },
+   "sourceSize": {
+    "w": 340,
+    "h": 499
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 66,
+    "y": 518,
+    "w": 380,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 380,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 380,
+    "h": 500
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 642,
+    "y": 584,
+    "w": 252,
+    "h": 434
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 252,
+    "h": 434
+   },
+   "sourceSize": {
+    "w": 252,
+    "h": 434
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-kingslayer-huntress.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 126,
+    "y": 41,
+    "w": 260,
+    "h": 465
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 260,
+    "h": 465
+   },
+   "sourceSize": {
+    "w": 260,
+    "h": 465
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 611,
+    "y": 7,
+    "w": 313,
+    "h": 499
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 313,
+    "h": 499
+   },
+   "sourceSize": {
+    "w": 313,
+    "h": 499
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1108,
+    "y": 6,
+    "w": 344,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 344,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 344,
+    "h": 500
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 60,
+    "y": 575,
+    "w": 391,
+    "h": 443
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 391,
+    "h": 443
+   },
+   "sourceSize": {
+    "w": 391,
+    "h": 443
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 638,
+    "y": 564,
+    "w": 259,
+    "h": 454
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 259,
+    "h": 454
+   },
+   "sourceSize": {
+    "w": 259,
+    "h": 454
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-skyreach-huntress.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

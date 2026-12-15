@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 89,
+    "y": 14,
+    "w": 334,
+    "h": 492
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 334,
+    "h": 492
+   },
+   "sourceSize": {
+    "w": 334,
+    "h": 492
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 567,
+    "y": 6,
+    "w": 402,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 402,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1031,
+    "y": 34,
+    "w": 497,
+    "h": 472
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 497,
+    "h": 472
+   },
+   "sourceSize": {
+    "w": 497,
+    "h": 472
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 69,
+    "y": 526,
+    "w": 374,
+    "h": 492
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 374,
+    "h": 492
+   },
+   "sourceSize": {
+    "w": 374,
+    "h": 492
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 613,
+    "y": 546,
+    "w": 310,
+    "h": 472
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 310,
+    "h": 472
+   },
+   "sourceSize": {
+    "w": 310,
+    "h": 472
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-phoenix-sovereign.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

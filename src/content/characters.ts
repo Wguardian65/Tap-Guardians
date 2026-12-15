@@ -243,7 +243,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0x8fe8ff,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'stage', stage: G.stageUnlocks['skyreach-huntress'] },
-    pendingArt: true,
   },
   {
     id: 'dragonspine-lancer',
@@ -255,7 +254,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xff5a3c,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'rebirth', count: G.rebirthUnlocks['dragonspine-lancer'] },
-    pendingArt: true,
   },
   {
     id: 'crimson-gladiator',
@@ -267,7 +265,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xe0453a,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'arena', rating: 1100, league: 'Silver' },
-    pendingArt: true,
   },
   {
     id: 'sandstorm-sharpshooter',
@@ -279,7 +276,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xe8b860,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'arena', rating: 1250, league: 'Gold' },
-    pendingArt: true,
   },
   {
     id: 'colossus-battlemage',
@@ -291,7 +287,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0x7fb4ff,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'arena', rating: 1600, league: 'Diamond' },
-    pendingArt: true,
   },
   {
     id: 'spirewatch-archer',
@@ -303,7 +298,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xa8c0d8,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'towerFloor', mode: 'normal', floor: 50 },
-    pendingArt: true,
   },
   {
     id: 'stormspire-archon',
@@ -315,7 +309,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0x9a7dff,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'tower', mode: 'mythic' },
-    pendingArt: true,
   },
   {
     id: 'riftwalker-seer',
@@ -327,7 +320,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0x5ff0d0,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'rift', stage: 50 },
-    pendingArt: true,
   },
   {
     id: 'shardlance-reaver',
@@ -339,7 +331,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0x46d6ff,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'rift', wins: 1 },
-    pendingArt: true,
   },
   {
     id: 'voidstep-stalker',
@@ -351,7 +342,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xc070ff,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'rift', heat: 5 },
-    pendingArt: true,
   },
   {
     id: 'starweaver-sage',
@@ -363,7 +353,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xb89cff,
     portrait: { x: 0.45, y: 0.2, size: 0.3 },
     unlock: { kind: 'seals', count: 5 },
-    pendingArt: true,
   },
   {
     id: 'emberwing-archer',
@@ -375,7 +364,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xff8a3c,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'bestiary', pages: 25 },
-    pendingArt: true,
   },
   {
     id: 'obsidian-oracle',
@@ -387,7 +375,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xffd27a,
     portrait: { x: 0.45, y: 0.2, size: 0.3 },
     unlock: { kind: 'stage', stage: G.stageUnlocks['obsidian-oracle'] },
-    pendingArt: true,
   },
   {
     id: 'eclipse-paladin',
@@ -399,7 +386,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xffb347,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'rebirth', count: G.rebirthUnlocks['eclipse-paladin'] },
-    pendingArt: true,
   },
   {
     id: 'kingslayer-huntress',
@@ -411,7 +397,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xd8d0b8,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'bosses', count: G.bossUnlocks['kingslayer-huntress'] },
-    pendingArt: true,
   },
   {
     id: 'bladedancer-gladiatrix',
@@ -423,7 +408,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xff6fa8,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'arena', rating: 1400, league: 'Platinum' },
-    pendingArt: true,
   },
   {
     id: 'undying-champion',
@@ -435,7 +419,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xffcc33,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'arena', rating: 1850, league: 'Mythic' },
-    pendingArt: true,
   },
   {
     id: 'ironspire-halberdier',
@@ -447,7 +430,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0x9fb0c0,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'towerFloor', mode: 'hard', floor: 75 },
-    pendingArt: true,
   },
   {
     id: 'clockwork-arbalist',
@@ -459,7 +441,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xd9a54a,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'towerFloor', mode: 'mythic', floor: 50 },
-    pendingArt: true,
   },
   {
     id: 'paradox-duelist',
@@ -471,7 +452,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0x6ff0ff,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'rift', wins: 10 },
-    pendingArt: true,
   },
   {
     id: 'fracture-witch',
@@ -483,7 +463,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xff5ad8,
     portrait: { x: 0.45, y: 0.2, size: 0.3 },
     unlock: { kind: 'rift', heat: 10 },
-    pendingArt: true,
   },
   {
     id: 'blightbane-templar',
@@ -495,7 +474,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xe8f4ff,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'seals', count: 20 },
-    pendingArt: true,
   },
   {
     id: 'fangwild-tracker',
@@ -507,7 +485,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0x9ad66a,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'bestiary', pages: 60 },
-    pendingArt: true,
   },
   {
     id: 'nightbloom-duelist',
@@ -599,19 +576,17 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xd8b8ff,
     portrait: { x: 0.45, y: 0.2, size: 0.3 },
     unlock: { kind: 'vault', rarity: 'primordial' },
-    pendingArt: true,
   },
   {
     id: 'phoenix-sovereign',
     name: 'Phoenix Sovereign',
     title: 'Reborn in every flame',
-    description: 'A winged king in molten gold whose bow is a living phoenix.',
+    description: 'A winged king in molten gold whose spear burns like a living phoenix.',
     body: 'phoenix-sovereign',
-    style: 'bow',
+    style: 'spear',
     accent: 0xffb040,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'vault', rarity: 'eternal' },
-    pendingArt: true,
   },
   {
     id: 'celestial-valkyrie',
@@ -623,7 +598,6 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xf4f0ff,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'vault', rarity: 'absolute' },
-    pendingArt: true,
   },
   {
     id: 'sakura-blademistress',
@@ -635,19 +609,17 @@ export const ALL_GUARDIANS: CharacterDef[] = [
     accent: 0xffb8d8,
     portrait: { x: 0.42, y: 0.22, size: 0.3 },
     unlock: { kind: 'vault', rarity: 'primordial' },
-    pendingArt: true,
   },
   {
     id: 'dawnfire-archangel',
     name: 'Dawnfire Archangel',
     title: 'First light of the world',
-    description: 'A six-winged archangel in sun-gold armour with a staff of living dawn.',
+    description: 'A winged archangel in sun-gold armour whose lance blazes with the first light of dawn.',
     body: 'dawnfire-archangel',
-    style: 'staff',
+    style: 'spear',
     accent: 0xfff0a0,
     portrait: { x: 0.45, y: 0.2, size: 0.3 },
     unlock: { kind: 'vault', rarity: 'absolute' },
-    pendingArt: true,
   },
 ];
 

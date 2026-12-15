@@ -81,8 +81,17 @@ describe('owning Guardians', () => {
   });
 
   it('earns free Guardians by stage, Rebirth, Tower clears and bosses', () => {
-    const progress = { ...base, starter: STARTERS[0].id, highestStage: 10_000, rebirths: 5, bossesDefeated: 10_000, towerClears: { normal: 1, hard: 1, mythic: 1 } };
-    for (const def of CHARACTERS) expect(ownsGuardian(def, progress), def.id).toBe(def.unlock.kind !== 'vault');
+    const progress = {
+      ...base,
+      starter: STARTERS[0].id,
+      highestStage: 10_000,
+      rebirths: 10,
+      bossesDefeated: 10_000,
+      towerClears: { normal: 1, hard: 1, mythic: 1 },
+      towerBest: { normal: 100, hard: 100, mythic: 100 },
+    };
+    const campaign = ['starter', 'stage', 'rebirth', 'bosses', 'tower', 'towerFloor'];
+    for (const def of CHARACTERS) expect(ownsGuardian(def, progress), def.id).toBe(campaign.includes(def.unlock.kind));
     const tower = CHARACTERS.find((c) => c.unlock.kind === 'tower' && c.unlock.mode === 'hard')!;
     expect(ownsGuardian(tower, { ...progress, towerClears: { normal: 1 } })).toBe(false);
   });

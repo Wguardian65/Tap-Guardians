@@ -22,8 +22,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - Every new Guardian has two Rift perks. Arena kits follow its weapon.
 - The Guardians page is grouped by where each one comes from: Campaign, Arena, Towers, Rift Runs, Corruption &
   Bestiary, Relic Vault.
-- Each Guardian appears in the game once its painting arrives; until then it stays out of the Guardians page,
-  the Vault and the Daily Rift.
+- All 28 are painted (five poses each). A Guardian marked `pendingArt` stays out of the Guardians page, the
+  Vault and the Daily Rift, for future additions.
 
 ## Unreleased — Three new companions
 
