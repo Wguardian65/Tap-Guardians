@@ -1,3 +1,10 @@
 {
-  "painted": []
+  "painted": [
+    "league-bronze",
+    "league-silver",
+    "league-gold",
+    "league-platinum",
+    "league-diamond",
+    "league-mythic"
+  ]
 }
