@@ -414,6 +414,19 @@ export const GUARDIAN_PERKS: Record<string, { name: string; boon: string }> = {
   'astral-empress': { name: 'Captive Sun', boon: 'elemental-mastery' },
   'phoenix-sovereign': { name: 'Rebirth Flame', boon: 'second-wind' },
   'celestial-valkyrie': { name: 'Worthy', boon: 'perfect-form' },
+  'obsidian-oracle': { name: 'Foreseen', boon: 'fourth-option' },
+  'eclipse-paladin': { name: 'Dark Sun', boon: 'heavy-hand' },
+  'kingslayer-huntress': { name: 'Kingslayer', boon: 'bounty-hunter' },
+  'bladedancer-gladiatrix': { name: 'Blade Dance', boon: 'double-tap' },
+  'undying-champion': { name: 'Undying', boon: 'extra-breath' },
+  'ironspire-halberdier': { name: 'Hold the Stair', boon: 'stunning-parry' },
+  'clockwork-arbalist': { name: 'Wound Tight', boon: 'steady-hand' },
+  'paradox-duelist': { name: 'Paradox', boon: 'rewind' },
+  'fracture-witch': { name: 'Fracture', boon: 'meltdown' },
+  'blightbane-templar': { name: 'Purge', boon: 'glyph-breaker' },
+  'fangwild-tracker': { name: 'Pack Leader', boon: 'pack-hunt' },
+  'sakura-blademistress': { name: 'Petal Storm', boon: 'echo-strike' },
+  'dawnfire-archangel': { name: 'First Light', boon: 'mana-spark' },
 };
 
 export type RiftDoorKind = 'treasure' | 'elite' | 'shrine' | 'mystery' | 'shop';
@@ -511,6 +524,19 @@ export const GUARDIAN_SECOND_PERKS: Record<string, { name: string; boon: string 
   'astral-empress': { name: 'Night Court', boon: 'memory-palace' },
   'phoenix-sovereign': { name: 'Golden Wings', boon: 'midas' },
   'celestial-valkyrie': { name: 'Valhalla', boon: 'flawless' },
+  'obsidian-oracle': { name: 'Black Throne', boon: 'quick-study' },
+  'eclipse-paladin': { name: 'Eclipse Halo', boon: 'brutal' },
+  'kingslayer-huntress': { name: 'Trophy Furs', boon: 'finisher' },
+  'bladedancer-gladiatrix': { name: 'Crowd Roar', boon: 'combo' },
+  'undying-champion': { name: 'Champion', boon: 'veteran' },
+  'ironspire-halberdier': { name: 'Iron Plate', boon: 'grace' },
+  'clockwork-arbalist': { name: 'Clockwork', boon: 'overtime' },
+  'paradox-duelist': { name: 'Afterimage', boon: 'quick-hands' },
+  'fracture-witch': { name: 'Glass Robes', boon: 'spellblade' },
+  'blightbane-templar': { name: 'Holy Spear', boon: 'exposed' },
+  'fangwild-tracker': { name: 'Fang Knives', boon: 'keen-edge' },
+  'sakura-blademistress': { name: 'Blossom Blades', boon: 'lucky-seven' },
+  'dawnfire-archangel': { name: 'Six Wings', boon: 'lingering' },
 };
 
 /**

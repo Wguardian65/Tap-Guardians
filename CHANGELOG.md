@@ -4,14 +4,21 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 ## Unreleased — Guardians from every mode
 
-- **15 new Guardians**, spread across the whole game so every mode has its own: still 3 starters to pick from,
-  then Guardians from the campaign (Skyreach Huntress at stage 500, Dragonspine Lancer at 6 Rebirths), the
-  Arena (gladiator-styled Crimson Gladiator at Silver, Sandstorm Sharpshooter at Gold, Colossus Battlemage at
-  Diamond), the Towers (Spirewatch Archer at Normal floor 50, Stormspire Archon for clearing the Mythic Tower),
-  Rift Runs (Riftwalker Seer at stage 50, Shardlance Reaver for a won run, Voidstep Stalker for a win at Heat 5),
-  Corruption (Starweaver Sage, 5 Seals), the Bestiary (Emberwing Archer, 25 pages at Bronze) and the Relic Vault
-  (Astral Empress, Phoenix Sovereign, Celestial Valkyrie: the best-looking ones). Mostly bows, staves and spears,
-  which were rare.
+- **28 new Guardians, 50 in all**, spread across the whole game so every mode has its own. Still 3 starters to
+  pick from, then:
+  - Campaign: Skyreach Huntress (stage 500), Obsidian Oracle (stage 1000), Dragonspine Lancer (6 Rebirths),
+    Eclipse Paladin (10 Rebirths), Kingslayer Huntress (1000 bosses).
+  - Arena, all gladiator-styled: Crimson Gladiator (Silver), Sandstorm Sharpshooter (Gold), Bladedancer
+    Gladiatrix (Platinum), Colossus Battlemage (Diamond), Undying Champion (Mythic).
+  - Towers: Spirewatch Archer (Normal floor 50), Ironspire Halberdier (Hard floor 75), Clockwork Arbalist
+    (Mythic floor 50), Stormspire Archon (clear the Mythic Tower).
+  - Rift Runs: Riftwalker Seer (stage 50), Shardlance Reaver (win a run), Paradox Duelist (win 10 runs), Voidstep
+    Stalker (win at Heat 5), Fracture Witch (win at Heat 10).
+  - Corruption: Starweaver Sage (5 Seals), Blightbane Templar (20 Seals).
+  - Bestiary: Emberwing Archer (25 pages at Bronze), Fangwild Tracker (60 pages).
+  - Relic Vault, the best-looking: Astral Empress, Sakura Blademistress, Phoenix Sovereign, Celestial Valkyrie,
+    Dawnfire Archangel.
+  Mostly bows, staves, spears and daggers, which were rare.
 - Every new Guardian has two Rift perks. Arena kits follow its weapon.
 - The Guardians page is grouped by where each one comes from: Campaign, Arena, Towers, Rift Runs, Corruption &
   Bestiary, Relic Vault.
