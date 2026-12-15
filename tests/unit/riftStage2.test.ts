@@ -327,7 +327,7 @@ describe('Guardians, Practice and the record', () => {
     expect(back.riftProfile.mastery.emberlord).toBe(55);
     expect(back.riftProfile.history[0].stage).toBe(42);
     expect(back.riftProfile.bestSplits).toEqual([0, 30, 61]);
-    expect(SAVE_VERSION).toBe(37);
+    expect(SAVE_VERSION).toBe(38);
     // A record saved before stage 2 lacks the new fields; loading fills them in.
     (main as unknown as { riftProfile: unknown }).riftProfile = { essence: 7, essenceEarned: 7, runs: 1, wins: 0, bestStage: 12, upgrades: {}, bosses: {}, boonsSeen: [] };
     const migrated = decodeSave(encodeSave(main), 1_000_000, 10);

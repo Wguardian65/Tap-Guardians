@@ -1,3 +1,4 @@
+import { guardianMilestones, type GuardianMilestone } from '../content/guardianCollection';
 import { companionStars, getArenaShopItem, guardianStars, makeBot, ratingChange, type ArenaTeam, type BotOpponent, type Difficulty } from '../content/arena';
 import { blightAt, corruptionTier, sealId, sealMultiplier } from '../content/corruption';
 import { BESTIARY_ENTRIES, bestiaryIdOf, bestiaryRank, bestiaryUnclaimed, getBestiaryEntry, realmBestiaryMultiplier } from '../content/bestiary';
@@ -3028,6 +3029,37 @@ export class GameSimulation {
   ownedGuardians(): CharacterDef[] {
     const p = this.guardianProgress();
     return CHARACTERS.filter((c) => ownsGuardian(c, p));
+  }
+
+  /** Guardian collection milestones with whether each can be claimed now. */
+  guardianMilestoneStatus(): (GuardianMilestone & { claimed: boolean; ready: boolean })[] {
+    const owned = this.ownedGuardians().length;
+    return guardianMilestones(this.cfg).map((m) => {
+      const claimed = this.state.guardianMilestones.includes(m.count);
+      return { ...m, claimed, ready: !claimed && owned >= m.count };
+    });
+  }
+
+  /** Claims a reached collection milestone: crystals, and any title or border. Returns the crystals, or null. */
+  claimGuardianMilestone(count: number): number | null {
+    const s = this.state;
+    const m = guardianMilestones(this.cfg).find((x) => x.count === count);
+    if (!m || s.guardianMilestones.includes(count) || this.ownedGuardians().length < count) return null;
+    s.guardianMilestones.push(count);
+    s.realmCrystals = s.realmCrystals.add(m.crystals);
+    if (m.title && !s.titles.includes(m.title)) {
+      s.titles.push(m.title);
+      this.events.emit('titleEarned', { id: m.title });
+    }
+    const def = m.cosmetic ? getExclusiveCosmetic(m.cosmetic) : undefined;
+    if (def && !(s.cosmetics.exclusive ?? []).includes(def.id)) {
+      s.cosmetics.exclusive ??= [];
+      s.cosmetics.exclusive.push(def.id);
+      if (!s.cosmetics[def.kind]) s.cosmetics[def.kind] = def.id;
+      this.events.emit('cosmeticEarned', { id: def.id });
+    }
+    this.events.emit('checkpoint', { reason: 'cosmetic' });
+    return m.crystals;
   }
 
   /** Day one: pick one of the three starters. Only once. */

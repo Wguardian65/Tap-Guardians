@@ -108,7 +108,7 @@ describe('slash trail shop', () => {
 
 describe('save format v5', () => {
   it('bumps the save version', () => {
-    expect(SAVE_VERSION).toBe(37);
+    expect(SAVE_VERSION).toBe(38);
   });
 
   it('round-trips Tower records, the last climb and cosmetics', () => {

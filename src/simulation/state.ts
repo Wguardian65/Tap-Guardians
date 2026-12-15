@@ -635,6 +635,8 @@ export interface GameState {
   specialsSeen: SpecialKind[];
   /** Achievement ids whose reward has been claimed. Unlocking is derived from progress. */
   achievementsClaimed: string[];
+  /** Guardian collection milestones already claimed (by Guardian count). */
+  guardianMilestones: number[];
   quests: Record<QuestPeriodId, QuestPeriod>;
   daily: DailyLogin;
   /** Set while a Tower climb is running. */
@@ -724,6 +726,7 @@ export function createInitialState(now = Date.now()): GameState {
     arcade: emptyArcade(BALANCE.arcade.maxEnergy),
     specialsSeen: [],
     achievementsClaimed: [],
+    guardianMilestones: [],
     quests: { daily: emptyQuestPeriod(), weekly: emptyQuestPeriod() },
     daily: emptyDailyLogin(),
     tower: null,
