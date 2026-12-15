@@ -977,3 +977,170 @@ canvas.arena-unit__art {
     animation: none;
   }
 }
+
+/* The painted battlefield (src/ui/arenaStage.ts): fighters stand on the arena floor, bars float over them. */
+.arena-field--stage {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+.arena-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.arena-figs {
+  position: absolute;
+  inset: 0;
+}
+.arena-field--stage .arena-unit {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.arena-field--stage .arena-unit__bars {
+  width: 78%;
+  max-width: 6em;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+.arena-field--stage .arena-unit__frame {
+  position: static;
+  overflow: visible;
+  background: none;
+  border-radius: 0;
+}
+.arena-field--stage .arena-unit__status {
+  position: static;
+  margin-top: 0.15em;
+}
+.arena-field--stage .arena-unit__name {
+  display: none;
+}
+.arena-field--stage .arena-unit.is-dead .arena-unit__bars {
+  opacity: 0;
+}
+.arena-field--stage .arena-unit.is-dead {
+  filter: none;
+  opacity: 1;
+}
+.arena-field--stage .arena-unit.is-ready::after {
+  content: 'Tap!';
+  position: absolute;
+  bottom: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.12em 0.55em;
+  border-radius: 1em;
+  background: linear-gradient(180deg, #ffe39a, #f2b632);
+  color: #2a1606;
+  font-family: var(--font-num);
+  font-size: 0.72em;
+  font-weight: 700;
+  box-shadow: 0 0 0.8em rgba(255, 210, 90, 0.9);
+  animation: arena-tap 0.6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.arena-field--stage .arena-unit.is-stunned .arena-unit__frame::after,
+.arena-field--stage .arena-unit.is-silenced .arena-unit__frame::after {
+  content: none;
+}
+@keyframes arena-tap {
+  to {
+    transform: translateX(-50%) scale(1.12);
+  }
+}
+/* Top bar: each team's health, with the clock between them. */
+.arena-hud {
+  position: absolute;
+  top: 0.5em;
+  left: 0.5em;
+  right: 0.5em;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5em;
+  pointer-events: none;
+}
+.arena-hud__team {
+  display: grid;
+  gap: 0.25em;
+  min-width: 0;
+}
+.arena-hud__team--enemy {
+  text-align: right;
+}
+.arena-hud__team .arena-side__name {
+  overflow: hidden;
+  font-size: 0.78em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.arena-hud__team .arena-side__syn {
+  font-size: 0.82em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arena-hud__bar {
+  position: relative;
+  display: block;
+  height: 0.7em;
+  overflow: hidden;
+  border: 1px solid rgba(255, 220, 150, 0.55);
+  border-radius: 1em;
+  background: rgba(0, 0, 0, 0.6);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+.arena-hud__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(180deg, #8ef5a6, #2fa860);
+  transition: width 0.2s linear;
+}
+.arena-hud__team--enemy .arena-hud__fill {
+  inset: 0 0 0 auto;
+  background: linear-gradient(180deg, #ff9b8a, #c8323a);
+}
+.arena-hud__clock {
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+}
+.arena-field--stage .arena-timer {
+  display: grid;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  border: 2px solid #f2c14e;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #3a2414, #140a06);
+  box-shadow: 0 0 0.8em rgba(242, 193, 78, 0.45), 0 2px 6px rgba(0, 0, 0, 0.7);
+  font-size: 1.15em;
+  color: #ffe9b0;
+}
+.arena-field--stage .arena-overtime {
+  font-size: 0.65em;
+}
+/* Shade the crowd behind the top bar and the sand under the bottom controls. */
+.arena-field--stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 4, 14, 0.7), rgba(8, 4, 14, 0) 16%, rgba(8, 4, 14, 0) 88%, rgba(8, 4, 14, 0.45));
+  pointer-events: none;
+}
+.arena-field--stage .arena-auto {
+  top: auto;
+  bottom: calc(var(--safe-bottom) + 0.5em);
+  transform: none;
+}

@@ -2,6 +2,17 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — The Arena as a real battlefield
+
+- Arena fights now play out on the arena floor instead of as cards: every fighter's own painting stands on the field,
+  the other team at the top and yours at the bottom (nearer, a little larger), each in two ranks of two with the
+  front ranks facing each other across the sand; everyone faces inward and turns toward whoever they attack. A top
+  bar shows each team's health with the clock between them. Melee fighters run in
+  and strike with their painted attack poses (wind-up, strike, impact, recover), ranged and magic fighters lean
+  into their shots, hits flash and knock back, the fallen keel over, a ready ultimate glows at the fighter's feet
+  with a "Tap!" badge, and casting lights the fighter up. Health and energy bars float over each fighter's head;
+  tapping a glowing ally still casts, and tapping anywhere still charges. Replays use the same battlefield.
+- Fights rotate between three painted battlefields: Sky Citadel, Ember Pit and Moonlit Grove Ring (`ui/arena/arena-floor-*.webp`). A replay shows the same battlefield as the fight.
 ## Unreleased — First ten minutes
 
 - The tutorial card sits a little lower, so a new player can see the monster's health bar and the count to the first

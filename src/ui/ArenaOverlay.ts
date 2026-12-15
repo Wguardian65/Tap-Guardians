@@ -27,6 +27,10 @@ import { REALMS } from '../content/realms';
 import type { GameController } from '../game/GameController';
 import { ArenaReplay, type ArenaBattle, type ArenaEvent, type ArenaUnit } from '../simulation/arena/ArenaBattle';
 import { h, icon, setClass, setText, type El } from './dom';
+import { ArenaStage } from './arenaStage';
+
+/** The painted battlefields fights rotate between (ui/arena/<id>.webp). */
+const ARENA_FLOORS = ['arena-floor-sky', 'arena-floor-ember', 'arena-floor-grove'];
 import { paintGuardian } from './GuardiansPanel';
 import { realmBackdropUrl } from './monsterPortrait';
 import { fillArtSlot, paintedUrl } from './paintedArt';
@@ -105,6 +109,10 @@ export class ArenaOverlay {
   private timerEl: El | null = null;
   private overtimeEl: El | null = null;
   private fxLayer: El | null = null;
+  /** The painted battlefield under the bars and numbers. */
+  private stage: ArenaStage | null = null;
+  private stageSize = '';
+  private teamBars: [HTMLElement, HTMLElement] | null = null;
   private banner: El | null = null;
   private prompt: El | null = null;
   /** Auto-cast: ready ultimates fire on their own after a short beat. Remembered on this device. */
@@ -572,7 +580,13 @@ export class ArenaOverlay {
     setText(this.title, replay ? `Replay · vs ${enemyName}` : `vs ${enemyName}`);
     this.cards.clear();
     const realm = REALMS[realmSeed % REALMS.length]!;
-    this.battleEl.style.backgroundImage = `linear-gradient(180deg, rgba(10, 6, 18, 0.55), rgba(10, 6, 18, 0.35) 40%, rgba(10, 6, 18, 0.75)), url("${realmBackdropUrl(realm.id)}")`;
+    // One of the painted battlefields (Sky Citadel, Ember Pit, Moonlit Grove Ring), picked by the fight's seed so a
+    // replay shows the same one; a realm's backdrop if none is listed.
+    const floors = ARENA_FLOORS.map((id) => paintedUrl('arena', id)).filter((u): u is string => !!u);
+    const floor = floors.length ? floors[realmSeed % floors.length]! : null;
+    this.battleEl.style.backgroundImage = floor
+      ? `linear-gradient(180deg, rgba(10, 6, 18, 0.35), rgba(10, 6, 18, 0) 30%, rgba(10, 6, 18, 0.25)), url("${floor}")`
+      : `linear-gradient(180deg, rgba(10, 6, 18, 0.55), rgba(10, 6, 18, 0.35) 40%, rgba(10, 6, 18, 0.75)), url("${realmBackdropUrl(realm.id)}")`;
     this.timerEl = h('span', { class: 'arena-timer', 'data-testid': 'arena-timer' });
     this.overtimeEl = h('span', { class: 'arena-overtime', hidden: '' }, ['Overtime']);
     this.banner = h('div', { class: 'arena-banner', 'aria-live': 'polite' });
@@ -591,21 +605,36 @@ export class ArenaOverlay {
     });
     this.readySince.clear();
     this.fxLayer = h('div', { class: 'arena-fx', 'aria-hidden': 'true' });
-    const row = (side: 0 | 1) => {
-      const grid = h('div', { class: `arena-row arena-row--${side === 0 ? 'ally' : 'enemy'}` }, battle.side(side).map((u) => this.unitCard(u)));
+    const sideName = (side: 0 | 1) => {
       const syn = battle.synergies[side];
-      const name = h('span', { class: 'arena-side__name' }, [
+      return h('span', { class: `arena-side__name arena-side__name--${side === 0 ? 'ally' : 'enemy'}` }, [
         side === 0 ? 'Your team' : enemyName,
         ...(syn.length ? [h('span', { class: 'arena-side__syn' }, [SYNERGIES.filter((x) => syn.includes(x.id)).map((x) => x.name).join(' · ')])] : []),
       ]);
-      return h('div', { class: `arena-side arena-side--${side === 0 ? 'ally' : 'enemy'}` }, side === 0 ? [grid, name] : [name, grid]);
     };
-    const field = h('div', { class: 'arena-field', 'data-testid': 'arena-field' }, [
-      row(1),
-      h('div', { class: 'arena-mid' }, [this.timerEl, this.overtimeEl, h('span', { class: 'arena-tap-hint' }, ['Tap to charge · tap a glowing ally to cast'])]),
+    this.stage = new ArenaStage(battle, this.controller.settings.reducedEffects);
+    const teamBar = (side: 0 | 1): [El, HTMLElement] => {
+      const fill = h('span', { class: 'arena-hud__fill' });
+      return [
+        h('div', { class: `arena-hud__team arena-hud__team--${side === 0 ? 'ally' : 'enemy'}` }, [
+          sideName(side),
+          h('span', { class: 'arena-hud__bar' }, [fill]),
+        ]),
+        fill,
+      ];
+    };
+    const [allyHud, allyFill] = teamBar(0);
+    const [enemyHud, enemyFill] = teamBar(1);
+    this.teamBars = [allyFill, enemyFill];
+    const hud = h('div', { class: 'arena-hud' }, [allyHud, h('div', { class: 'arena-hud__clock' }, [this.timerEl, this.overtimeEl]), enemyHud]);
+    this.stageSize = '';
+    const figs = h('div', { class: 'arena-figs' }, battle.units.map((u) => this.unitCard(u)));
+    const field = h('div', { class: 'arena-field arena-field--stage', 'data-testid': 'arena-field' }, [
+      this.stage.canvas,
+      figs,
+      hud,
       auto,
       this.prompt,
-      row(0),
       this.fxLayer,
       this.banner,
     ]);
@@ -638,8 +667,8 @@ export class ArenaOverlay {
     const energy = h('span', { class: 'arena-unit__energyfill' });
     const status = h('span', { class: 'arena-unit__status' });
     const root = h('div', { class: `arena-unit arena-unit--${ally ? 'ally' : 'enemy'} arena-unit--${u.kit.role}`, 'data-testid': `arena-unit-${u.index}`, ...(ally ? { role: 'button', tabindex: '0', 'aria-label': `${u.name}: ${u.kit.ult.name}` } : {}) }, [
-      h('span', { class: 'arena-unit__frame' }, [fighterArt(u.fighter, 'arena-unit__art'), status]),
       h('span', { class: 'arena-unit__bars' }, [h('span', { class: 'arena-unit__hp' }, [hp, shield, hpText]), h('span', { class: 'arena-unit__energy' }, [energy])]),
+      h('span', { class: 'arena-unit__frame' }, [status]),
       h('span', { class: 'arena-unit__name' }, [displayName(u.fighter)]),
     ]);
     if (ally) {
@@ -703,6 +732,11 @@ export class ArenaOverlay {
       }
     }
     if (this.overtimeEl) this.overtimeEl.hidden = b.overtime <= 1;
+    this.layoutStage(b);
+    if (this.teamBars) {
+      this.teamBars[0].style.width = `${b.health(0) * 100}%`;
+      this.teamBars[1].style.width = `${b.health(1) * 100}%`;
+    }
     for (const c of this.cards.values()) {
       const u = c.unit;
       c.hp.style.width = `${(Math.max(0, u.hp) / u.maxHp) * 100}%`;
@@ -722,6 +756,29 @@ export class ArenaOverlay {
       this.view = 'result';
       window.setTimeout(() => this.showResult(), 900);
     }
+  }
+
+  /** Sizes the painted battlefield to the field, places each fighter's bars over it, and draws a frame. */
+  private layoutStage(b: ArenaBattle): void {
+    const stage = this.stage;
+    const field = this.fxLayer?.parentElement;
+    if (!stage || !field) return;
+    const w = field.clientWidth;
+    const hgt = field.clientHeight;
+    const size = `${w}x${hgt}`;
+    if (size !== this.stageSize && w > 0 && hgt > 0) {
+      this.stageSize = size;
+      stage.resize(w, hgt);
+      for (const [i, c] of this.cards) {
+        const box = stage.box(i);
+        if (!box) continue;
+        c.root.style.left = `${box.x}px`;
+        c.root.style.top = `${box.y - 18}px`;
+        c.root.style.width = `${box.w}px`;
+        c.root.style.height = `${box.h + 18}px`;
+      }
+    }
+    stage.draw(b);
   }
 
   private center(index: number): { x: number; y: number } | null {
@@ -749,15 +806,17 @@ export class ArenaOverlay {
         case 'attack': {
           const from = this.cards.get(e.from);
           if (!from) break;
-          if (from.unit.attackKind === 'melee') this.lunge(from.root, e.from, e.to);
-          else if (!reduced) this.projectile(e.from, e.to, from.unit.attackKind);
+          this.stage?.attack(e.from, e.to, from.unit.attackKind === 'melee');
+          if (from.unit.attackKind !== 'melee' && !reduced) this.projectile(e.from, e.to, from.unit.attackKind);
           break;
         }
         case 'hit':
           if (e.amount > 0) this.float(e.to, e.amount.toLocaleString('en-US'), e.crit ? 'crit' : e.source === 'burn' ? 'burn' : 'dmg');
           else if (e.source !== 'burn') this.float(e.to, 'Absorbed', 'shield');
-          this.flinch(e.to);
-          if (e.source !== 'burn') this.sound(e.crit ? 'crit' : 'hit');
+          if (e.source !== 'burn') {
+            this.stage?.hit(e.to, e.crit);
+            this.sound(e.crit ? 'crit' : 'hit');
+          }
           break;
         case 'heal':
           this.float(e.to, `+${e.amount.toLocaleString('en-US')}`, 'heal');
@@ -788,10 +847,7 @@ export class ArenaOverlay {
           if (!u) break;
           this.sound('ability');
           this.showBanner(`${u.name.split(/[ ,]/)[0]}: ${e.name}`, u.side);
-          const card = this.cards.get(e.from)!.root;
-          card.classList.remove('is-casting');
-          void card.offsetWidth;
-          card.classList.add('is-casting');
+          this.stage?.cast(e.from);
           break;
         }
         case 'end':
@@ -800,15 +856,6 @@ export class ArenaOverlay {
           break;
       }
     }
-  }
-
-  private lunge(card: El, from: number, to: number): void {
-    const a = this.center(from);
-    const b = this.center(to);
-    if (!a || !b) return;
-    const dx = (b.x - a.x) * 0.18;
-    const dy = (b.y - a.y) * 0.18;
-    card.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px, ${dy}px) scale(1.06)` }, { transform: 'translate(0,0)' }], { duration: 260, easing: 'ease-out' });
   }
 
   private projectile(from: number, to: number, kind: 'ranged' | 'magic' | 'melee'): void {
@@ -821,12 +868,6 @@ export class ArenaOverlay {
     this.fxLayer.append(dot);
     const anim = dot.animate([{ transform: 'translate(-50%, -50%)' }, { transform: `translate(calc(-50% + ${b.x - a.x}px), calc(-50% + ${b.y - a.y}px))` }], { duration: 220, easing: 'ease-in' });
     anim.onfinish = () => dot.remove();
-  }
-
-  private flinch(index: number): void {
-    const c = this.cards.get(index);
-    if (!c) return;
-    c.root.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 180 });
   }
 
   private float(index: number, text: string, kind: 'dmg' | 'crit' | 'heal' | 'shield' | 'status' | 'burn'): void {
@@ -880,6 +921,7 @@ export class ArenaOverlay {
 
   private leaveBattle(): void {
     this.replay = null;
+    this.stage = null;
     cancelAnimationFrame(this.raf);
     this.offEvents?.();
     this.offEvents = null;
