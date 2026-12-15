@@ -206,7 +206,7 @@ phones.
   is meta state (not reset by Rebirth or Ascension). `companionDps` and `companionPassive` in
   `src/systems/companions.ts` take the form, and `GameSimulation.evolveCompanion` spends gold and emits
   `companionEvolved`. `MonsterActor.setEvolution` draws the battlefield aura.
-- **Arena.** `src/content/arena.ts` defines the Arena kits (12 companions and 5 Guardian weapon styles), stars,
+- **Arena.** `src/content/arena.ts` defines the companion Arena kits (15 companions) and turns `src/content/guardianKits.ts` into a kit for each of the 50 Guardians (`guardianKit`). Guardian kits are data: a role, stat changes, one passive effect and a list of ultimate steps, which `ArenaBattle.guardianUlt` runs and `describeGuardianPassive` / `describeGuardianUlt` put into words; `scripts/balance/guardianKits.ts` tunes each kit's `power` with mirror matches. The same file also has the stars,
   leagues, Elo, bots (`makeBot`, seeded) and the token shop; tunables are `BALANCE.arena`.
   - `src/simulation/arena/ArenaBattle.ts` is the 4-versus-4 fight engine. It is deterministic per seed, stepped at
     `BALANCE.arena.stepSeconds`, with `tap()`, `cast(index)` and `ArenaEvent`s. Bots (and `auto` for simulations)

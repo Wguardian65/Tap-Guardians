@@ -52,7 +52,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 36;
+export const SAVE_VERSION = 37;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -618,6 +618,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   34: (data) => ({ ...data, arena: createArenaState() }),
   /** v36: the Arena's best-win replay. */
   35: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, bestWin: null } : createArenaState() }),
+  /** v37: every Guardian has its own Arena kit, so a best-win replay recorded with the old kits would play out differently. */
+  36: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, bestWin: null } : createArenaState() }),
 };
 
 /**

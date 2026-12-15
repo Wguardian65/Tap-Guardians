@@ -1,6 +1,7 @@
+import { GUARDIAN_KIT_DEFS, describeGuardianPassive, describeGuardianUlt } from './guardianKits';
 import { BALANCE } from '../config/balance';
 import { COMPANIONS, getCompanionDef } from './companions';
-import { CHARACTERS, DEFAULT_CHARACTER, getCharacter, type AttackStyle } from './characters';
+import { CHARACTERS, DEFAULT_CHARACTER, getCharacter } from './characters';
 
 /**
  * The Arena: a 4-versus-4 mode of its own. Each side is a Guardian and three companions with Arena-only kits
@@ -169,44 +170,25 @@ export const COMPANION_KITS: Record<string, ArenaKit> = {
   ),
 };
 
-/** Guardian kits, by weapon style. */
-export const GUARDIAN_KITS: Record<AttackStyle, ArenaKit> = {
-  axe: kit(
-    'guardian-axe',
-    'bruiser',
-    'front',
-    { name: 'Warlord', text: '+15% health.' },
-    { name: 'Earthsplitter', text: 'Hits every front-line enemy for 200% damage and stuns them for 1 second.' },
-  ),
-  staff: kit(
-    'guardian-staff',
-    'mage',
-    'random',
-    { name: 'Wellspring', text: 'Starts the fight with 45 energy and has 25% more health.' },
-    { name: 'Arcane Nova', text: 'Hits every enemy for 250% damage.' },
-  ),
-  spear: kit(
-    'guardian-spear',
-    'striker',
-    'carry',
-    { name: 'Piercing Reach', text: 'Ignores 70% of the enemy\'s armour and hunts the enemy who hits hardest.' },
-    { name: 'Skewer', text: 'Runs the target through for 420% damage and a second enemy for 200%.' },
-  ),
-  daggers: kit(
-    'guardian-daggers',
-    'assassin',
-    'lowest',
-    { name: 'Killer Instinct', text: '+15% critical chance. Strikes the weakest enemy.' },
-    { name: 'Shadowstep', text: 'Strikes the weakest enemy 3 times for 110% damage each.' },
-  ),
-  bow: kit(
-    'guardian-bow',
-    'assassin',
-    'random',
-    { name: 'Quickdraw', text: 'Attacks 20% faster.' },
-    { name: 'Rain of Arrows', text: 'Looses 7 arrows at random enemies for 115% damage each.' },
-  ),
-};
+/** Each Guardian's own kit, built from `GUARDIAN_KIT_DEFS` (src/content/guardianKits.ts). */
+const guardianKitCache = new Map<string, ArenaKit>();
+
+export function guardianKit(id: string): ArenaKit {
+  const known = GUARDIAN_KIT_DEFS[id] ? id : DEFAULT_CHARACTER;
+  let out = guardianKitCache.get(known);
+  if (!out) {
+    const def = GUARDIAN_KIT_DEFS[known]!;
+    out = kit(
+      `g:${known}`,
+      def.role,
+      def.targeting,
+      { name: def.passive.name, text: describeGuardianPassive(def) },
+      { name: def.ult.name, text: describeGuardianUlt(def) },
+    );
+    guardianKitCache.set(known, out);
+  }
+  return out;
+}
 
 /** The Guardian leads: more health and attack than a companion of the same role. */
 export const GUARDIAN_HP = 1.15;
@@ -256,7 +238,7 @@ export interface ArenaTeam {
 }
 
 export function kitOf(f: ArenaFighter): ArenaKit {
-  if (f.kind === 'guardian') return GUARDIAN_KITS[(getCharacter(f.id) ?? getCharacter(DEFAULT_CHARACTER)!).style];
+  if (f.kind === 'guardian') return guardianKit(f.id);
   return COMPANION_KITS[f.id]!;
 }
 

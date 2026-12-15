@@ -1,5 +1,7 @@
+import { ALL_GUARDIANS } from '../../src/content/characters';
+import { GUARDIAN_KIT_DEFS } from '../../src/content/guardianKits';
 import { describe, expect, it } from 'vitest';
-import { ARENA, ARENA_SHOP, COMPANION_KITS, teamSynergies, GUARDIAN_KITS, companionStars, guardianStars, leagueOf, makeBot, ratingChange, type ArenaFighter, type ArenaTeam } from '../../src/content/arena';
+import { ARENA, ARENA_SHOP, COMPANION_KITS, teamSynergies, guardianKit, companionStars, guardianStars, leagueOf, makeBot, ratingChange, type ArenaFighter, type ArenaTeam } from '../../src/content/arena';
 import { COMPANIONS } from '../../src/content/companions';
 import { createRng } from '../../src/core/rng';
 import { checksumOf, decodeSave, encodeSave, SAVE_VERSION } from '../../src/persistence/saveFormat';
@@ -16,9 +18,18 @@ const A = team(g(), c('kael-bladeborn'), c('lyra-moonweaver'), c('vex-shadow-arc
 const B = team(g(), c('thorne-iron-sentinel'), c('seraphina-flamecaller'), c('sylvara-thornwarden'));
 
 describe('Arena content', () => {
-  it('gives every companion and Guardian style a kit', () => {
+  it('gives every companion and every Guardian its own kit', () => {
     for (const comp of COMPANIONS) expect(COMPANION_KITS[comp.id], comp.id).toBeDefined();
-    expect(Object.keys(GUARDIAN_KITS).sort()).toEqual(['axe', 'bow', 'daggers', 'spear', 'staff']);
+    for (const ch of ALL_GUARDIANS) {
+      expect(GUARDIAN_KIT_DEFS[ch.id], ch.id).toBeDefined();
+      const kit = guardianKit(ch.id);
+      expect(kit.id).toBe(`g:${ch.id}`);
+      expect(kit.passive.text.length, ch.id).toBeGreaterThan(10);
+      expect(kit.ult.text.length, ch.id).toBeGreaterThan(10);
+      expect(kit.ult.text, ch.id).not.toMatch(/undefined|NaN/);
+      expect(kit.passive.text, ch.id).not.toMatch(/undefined|NaN/);
+    }
+    expect(new Set(ALL_GUARDIANS.map((c) => guardianKit(c.id).ult.name)).size).toBe(ALL_GUARDIANS.length);
   });
 
   it('turns progress into a few stars and ratings into leagues', () => {
@@ -281,7 +292,7 @@ describe('Arena progression', () => {
   });
 
   it('saves the Arena, cleans bad data and migrates version 34 saves', () => {
-    expect(SAVE_VERSION).toBe(36);
+    expect(SAVE_VERSION).toBe(37);
     const s = sim();
     s.state.arena.rating = 1234;
     s.state.arena.tokens = 77;
@@ -298,5 +309,16 @@ describe('Arena progression', () => {
     delete data.arena;
     const env = { game: 'tap-guardians', version: 34, savedAt: 1, checksum: checksumOf(data), data };
     expect(decodeSave(JSON.stringify(env), s.cfg.guardian.maxLevel, s.cfg.stage.monstersPerStage).arena.rating).toBe(ARENA.startRating);
+  });
+
+  it('drops a best-win replay recorded with the old Guardian kits (v36 to v37), keeping the rest', () => {
+    const s = sim();
+    s.state.arena.rating = 1333;
+    const data = { ...JSON.parse(encodeSave(s.state)).data };
+    data.arena = { ...data.arena, bestWin: { seed: 5, inputs: [1, 0, 0], player: [], enemy: [], difficulty: 'fair', rating: 1300 } };
+    const env = { game: 'tap-guardians', version: 36, savedAt: 1, checksum: checksumOf(data), data };
+    const back = decodeSave(JSON.stringify(env), s.cfg.guardian.maxLevel, s.cfg.stage.monstersPerStage).arena;
+    expect(back.bestWin).toBeNull();
+    expect(back.rating).toBe(1333);
   });
 });

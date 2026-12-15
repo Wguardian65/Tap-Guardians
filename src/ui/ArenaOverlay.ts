@@ -362,7 +362,7 @@ export class ArenaOverlay {
       h('div', { class: 'arena-sheet__card' }, [
         h('div', { class: 'arena-sheet__head' }, [fighterArt(f, 'arena-sheet__art'), h('div', {}, [h('h3', {}, [displayName(f)]), stars(f.stars)])]),
         this.kitBlock(kit),
-        f.kind === 'companion' ? h('p', { class: 'setting-hint' }, ['Awakened forms hit 25% harder with their ultimate; Transcendent forms 50%, and start with energy.']) : h('p', { class: 'setting-hint' }, ["Your Guardian's Arena kit follows their weapon."]),
+        f.kind === 'companion' ? h('p', { class: 'setting-hint' }, ['Awakened forms hit 25% harder with their ultimate; Transcendent forms 50%, and start with energy.']) : h('p', { class: 'setting-hint' }, ["Every Guardian has an Arena kit of its own. Switch Guardians on the Guardians page to try another."]),
         h('div', { class: 'dialog-actions' }, [...(action ? [action] : []), close]),
       ]),
     );
