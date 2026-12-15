@@ -116,7 +116,7 @@ export class ArenaOverlay {
   private banner: El | null = null;
   private prompt: El | null = null;
   /** Auto-cast: ready ultimates fire on their own after a short beat. Remembered on this device. */
-  private autoCast = false;
+  private autoCast = true;
   private readySince = new Map<number, number>();
   /** A best-win replay being watched (no taps, no result). */
   private replay: { r: ArenaReplay; acc: number; last: number; done: boolean } | null = null;
@@ -124,7 +124,8 @@ export class ArenaOverlay {
   constructor(controller: GameController) {
     this.controller = controller;
     try {
-      this.autoCast = localStorage.getItem('tap-guardians.arena-auto') === '1';
+      // On unless switched off: a new player who never taps a glowing ally loses almost every fight.
+      this.autoCast = localStorage.getItem('tap-guardians.arena-auto') !== '0';
     } catch {
       /* private mode: off */
     }
@@ -590,7 +591,10 @@ export class ArenaOverlay {
     this.timerEl = h('span', { class: 'arena-timer', 'data-testid': 'arena-timer' });
     this.overtimeEl = h('span', { class: 'arena-overtime', hidden: '' }, ['Overtime']);
     this.banner = h('div', { class: 'arena-banner', 'aria-live': 'polite' });
-    this.prompt = h('div', { class: 'arena-prompt', 'data-testid': 'arena-prompt' }, [h('strong', {}, ['Tap anywhere to charge!']), h('span', {}, ['Tap a glowing ally to unleash their ultimate'])]);
+    this.prompt = h('div', { class: 'arena-prompt', 'data-testid': 'arena-prompt' }, [
+      h('strong', {}, ['Tap anywhere to charge!']),
+      h('span', {}, [this.autoCast ? 'Auto-cast fires ultimates for you; switch it off to time them yourself' : 'Tap a glowing ally to unleash their ultimate']),
+    ]);
     const auto = h('button', { type: 'button', class: 'arena-auto', 'data-testid': 'arena-auto', 'aria-pressed': String(this.autoCast) }, ['Auto-cast']);
     auto.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
