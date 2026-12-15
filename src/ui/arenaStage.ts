@@ -76,12 +76,15 @@ interface Fig {
   phase: number;
 }
 
-/** Where the four fighters of a side stand (your side; the other side mirrors x): front pair, then back pair. */
+/**
+ * Where the four fighters of a side stand (your side; the other side mirrors x), as shares of the field. Each stands on
+ * its own row, so nobody stands on anyone; front-liners take the forward rows, zigzagging with the back line.
+ */
 const SLOTS: [number, number][] = [
-  [0.33, 0.5],
-  [0.36, 0.86],
-  [0.13, 0.4],
-  [0.15, 0.75],
+  [0.31, 0.47],
+  [0.32, 0.83],
+  [0.15, 0.3],
+  [0.16, 0.65],
 ];
 
 export class ArenaStage {
@@ -143,7 +146,7 @@ export class ArenaStage {
 
   /** A fighter's standing height on screen (px). */
   private figHeight(): number {
-    return Math.min(this.h * 0.22, this.w * 0.42);
+    return Math.min(this.h * 0.18, this.w * 0.36);
   }
 
   /** The screen box a fighter stands in (CSS px): bars and the tap target sit over it. */
