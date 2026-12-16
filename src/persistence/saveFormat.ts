@@ -53,7 +53,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 40;
+export const SAVE_VERSION = 41;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -629,6 +629,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   38: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, season: '', week: '', seasons: [], lastPayout: null } : createArenaState() }),
   /** v40: Arena match history. */
   39: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, history: [] } : createArenaState() }),
+  /** v41: Arena friends. */
+  40: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, friends: [] } : createArenaState() }),
 };
 
 /**
@@ -1335,10 +1337,26 @@ function decodeArena(raw: unknown): ArenaState {
           delta: int(x.delta, -500, 500, 0),
           difficulty: x.difficulty === 'easy' || x.difficulty === 'fair' || x.difficulty === 'hard' ? x.difficulty : null,
           player: x.player === true,
+          ...(typeof x.foeId === 'string' && UUID_RE.test(x.foeId) ? { foeId: x.foeId } : {}),
+        }))
+    : [];
+  const seenFriends = new Set<string>();
+  out.friends = Array.isArray(raw.friends)
+    ? raw.friends
+        .filter((x): x is Record<string, unknown> => isObj(x) && typeof x.id === 'string' && UUID_RE.test(x.id) && !seenFriends.has(x.id) && !!seenFriends.add(x.id))
+        .slice(0, 30)
+        .map((x) => ({
+          id: x.id as string,
+          name: typeof x.name === 'string' && x.name ? x.name.slice(0, 16) : 'Guardian',
+          rating: int(x.rating, 0, 5000, 1000),
+          guardian: typeof x.guardian === 'string' ? x.guardian.slice(0, 40) : '',
+          added: int(x.added, 0, 1e14, 0),
         }))
     : [];
   return out;
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 function decodeArenaTeam(raw: unknown): ArenaTeam | null {
   if (!isObj(raw) || !Array.isArray(raw.fighters) || raw.fighters.length !== 4) return null;

@@ -243,7 +243,7 @@ export class GameController {
   }
 
   private foeOf(offer: BotOpponent): ArenaFoe {
-    return { name: offer.team.name, guardian: offer.team.fighters[0]?.id ?? '', player: !!offer.online };
+    return { name: offer.team.name, guardian: offer.team.fighters[0]?.id ?? '', player: !!offer.online, ...(offer.online ? { id: offer.online.id } : {}) };
   }
 
   /** Records how a fight ended: a challenge only goes in the history; a ranked fight changes rating and tokens. */

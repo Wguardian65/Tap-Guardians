@@ -15,6 +15,14 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - Balance script fix: bots decided to Rebirth by time since their best-ever stage improved, so right after a Rebirth
   they Rebirthed again before the new run climbed back. That produced weeks-long "walls" in long simulations that real
   players would not hit. They now Rebirth when the current run stops climbing.
+## Unreleased — Arena friends
+
+- Save players as Arena friends (up to 30): type a friend's code and tap **Add friend**, or tap **Add friend** on a
+  fight against a real player in your match history. The list shows each friend's Guardian, rating and league
+  (refreshed whenever the Arena opens online), with **Challenge** and **Remove** (tap twice to confirm).
+- Match history fights against real players have **Rematch**, a practice challenge against the same team.
+- Friends are part of the save, so they follow a signed-in player to other devices. Save version 41; older saves
+  start with no friends. A challenge against a friend refreshes their rating in the list.
 
 ## Unreleased — Phone touch sweep and new-player polish
 

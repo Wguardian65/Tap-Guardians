@@ -448,6 +448,19 @@ export interface ArenaState {
   lastPayout: ArenaPayout | null;
   /** The latest fights, newest first (at most 20). */
   history: ArenaHistoryEntry[];
+  /** Players saved as Arena friends, to challenge again (at most 30). */
+  friends: ArenaFriend[];
+}
+
+export interface ArenaFriend {
+  /** The friend's account id (their challenge code is its first 8 characters). */
+  id: string;
+  name: string;
+  /** Last known rating and Guardian, refreshed when the Arena opens online. */
+  rating: number;
+  guardian: string;
+  /** Epoch ms when added. */
+  added: number;
 }
 
 export interface ArenaHistoryEntry {
@@ -465,6 +478,8 @@ export interface ArenaHistoryEntry {
   difficulty: 'easy' | 'fair' | 'hard' | null;
   /** A real player's team rather than a bot. */
   player: boolean;
+  /** The player's account id, for a rematch or to add them as a friend. */
+  foeId?: string;
 }
 
 export interface ArenaPayout {
@@ -491,7 +506,7 @@ export interface ArenaReplayRecord {
 }
 
 export function createArenaState(): ArenaState {
-  return { rating: 1000, best: 1000, tokens: 0, wins: 0, losses: 0, streak: 0, team: [], day: '', fights: 0, offerSeed: 1, pending: null, boughtDay: '', bought: {}, bestWin: null, season: '', seasonBest: 1000, seasonFights: 0, week: '', weekBest: 1000, weekFights: 0, seasons: [], lastPayout: null, history: [] };
+  return { rating: 1000, best: 1000, tokens: 0, wins: 0, losses: 0, streak: 0, team: [], day: '', fights: 0, offerSeed: 1, pending: null, boughtDay: '', bought: {}, bestWin: null, season: '', seasonBest: 1000, seasonFights: 0, week: '', weekBest: 1000, weekFights: 0, seasons: [], lastPayout: null, history: [], friends: [] };
 }
 
 export interface Cosmetics {
