@@ -99,6 +99,25 @@ Event monsters and cosmetics for the Frostfall Christmas season (13 Dec 2026 to 
 Layouts for the five monsters live in `src/rendering/art/monsters/sprites/layouts.hd.json`. While the season
 runs, `preloadMonsterSprites` queues them next to the shared special encounters.
 
+## Moonrise Festival (painted)
+
+Event monsters and cosmetics for the Moonrise Festival (8 Jan 2027 to 21 Feb 2027 UTC).
+
+| File | Location | Source | Licence |
+| ---- | -------- | ------ | ------- |
+| `lantern-wisp.webp` + `.json` | `public/assets/monsters/hd/` | Cursor image generation, Dec 2026, on flat green, keyed by `art-src/hd_monsters/build.py` / `chroma_key.py`; sources in `art-src/hd_monsters/season-src/` (gitignored) | Generated for this project; no third-party or Tap Titans material |
+| `firecracker-imp.webp` + `.json` | same | same | same |
+| `paper-dragon.webp` + `.json` | same | same | same |
+| `jade-lion.webp` + `.json` | same | same | same |
+| `moon-dragon.webp` + `.json` | same (boss-tier) | same; original design, not any film or brand likeness | same |
+| `firework-arc.webp` | `public/assets/fx/trails/` | Cursor image generation, Dec 2026, on black, luminance-to-alpha via `scripts/paint_fx_to_webp.py` (`--keep-color`); red-to-gold firework arc, drawn untinted | same |
+| `moonrise-aura.webp` | `public/assets/fx/cosmetics/` | Cursor image generation, Dec 2026, keyed with keep-colour and a clear centre hole; loaded as `fx-cos-moonrise-aura` | same |
+| `moonrise-border.webp` | `public/assets/ui/cosmetics/` | Cursor image generation, Dec 2026, dark-key to transparent WebP for `GameUI.applyPortraitBorder` | same |
+| `moonrise-lantern.webp`, `moonrise-envelope.webp` | `public/assets/ui/season/` | Cursor image generation, Dec 2026, keyed to 256×256 WebP (paper lantern currency, red envelope with a blank gold seal) | same |
+| `moonrise-banner.webp` | `public/assets/ui/season/` | Cursor image generation, Dec 2026, opaque 1024×400 lantern-festival header with darkened edges for title readability | same |
+
+Layouts for the five monsters live in `src/rendering/art/monsters/sprites/layouts.hd.json`.
+
 ## Rift enemies (painted)
 
 Rift stage enemies use their own HD paintings in `public/assets/monsters/hd/` (`rift-shade`, `void-hound`,
