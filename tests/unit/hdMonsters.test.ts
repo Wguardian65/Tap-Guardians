@@ -11,8 +11,8 @@ describe('high-resolution monsters', () => {
     const ids = Object.keys(layouts);
     expect(ids.length).toBeGreaterThanOrEqual(68);
     for (const def of Object.values(MONSTERS)) {
-      // Raid bosses fall back to the drawn archetype art until their paintings land.
-      if (def.realmId.startsWith('raid:') && !ids.includes(def.id)) continue;
+      // Raid bosses and new event monsters fall back to the drawn archetype art until their paintings land.
+      if ((def.realmId.startsWith('raid:') || def.realmId.startsWith('season:')) && !ids.includes(def.id)) continue;
       expect(ids, def.id).toContain(def.id);
     }
   });

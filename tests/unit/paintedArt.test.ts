@@ -1,3 +1,4 @@
+import { SEASONS } from '../../src/content/seasons';
 import { COMPANIONS } from '../../src/content/companions';
 import { CONSTELLATIONS } from '../../src/content/ascension';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -54,7 +55,8 @@ const ALLOWED: Record<string, Set<string>> = {
   'journal/achievements': ACH_FAMILIES,
   'journal/titles': TITLE_IDS,
   ranks: RANK_IDS,
-  season: new Set(['snowflake', 'present', 'banner']),
+  // Every event names its own painted art (banner, currency, gift) in src/content/seasons.ts.
+  season: new Set(SEASONS.flatMap((x) => (x.event ? [x.event.art.banner, x.event.art.currency, x.event.art.gift] : []))),
   daily: new Set(['banner', 'gold', 'key', 'crystal']),
   offline: new Set(['banner']),
 };

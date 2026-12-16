@@ -59,6 +59,11 @@ export class SeasonPanel {
   private readonly stats: El;
   private milestones: MilestoneRefs[] = [];
   private builtFor = '';
+  private flake!: El;
+  private gift!: El;
+  private readonly weather = h('div', { class: 'ev-snow', 'aria-hidden': 'true' });
+  private readonly giftTitle = h('h4', {}, ['Daily present']);
+  private readonly how = h('ul', { class: 'ev-how' });
 
   constructor(controller: GameController) {
     this.controller = controller;
@@ -69,15 +74,15 @@ export class SeasonPanel {
     this.nextText = h('span', { class: 'ev-next' });
     this.nextBar = h('span', { class: 'ev-bar' }, [h('span')]);
     const flake = h('span', { class: 'ev-flake' });
-    fillArtSlot(flake, 'season', 'snowflake', iconHtml('snowflake'));
+    this.flake = flake;
 
     this.presentText = h('p', { class: 'ev-present-text', 'data-testid': 'season-present-text' });
-    this.presentBtn = h('button', { class: 'buy-btn ev-present-btn', type: 'button', 'data-testid': 'season-present' }, ['Open present']) as HTMLButtonElement;
+    this.presentBtn = h('button', { class: 'buy-btn ev-present-btn', type: 'button', 'data-testid': 'season-present' }, ['Open']) as HTMLButtonElement;
     this.presentBtn.addEventListener('click', () => {
       if (this.controller.openSeasonPresent()) this.update();
     });
     const gift = h('span', { class: 'ev-gift' });
-    fillArtSlot(gift, 'season', 'present', iconHtml('gift'));
+    this.gift = gift;
 
     this.track = h('div', { class: 'ev-track', 'data-testid': 'season-track' });
     this.bonusText = h('span', {});
@@ -90,18 +95,14 @@ export class SeasonPanel {
     this.stats = h('p', { class: 'ev-stats' });
 
     this.hero = h('section', { class: 'ev-hero' }, [
-      h('div', { class: 'ev-snow', 'aria-hidden': 'true' }),
+      this.weather,
       h('div', { class: 'ev-head' }, [this.title, this.when]),
       this.lore,
       h('div', { class: 'ev-currency' }, [flake, h('div', {}, [this.total, this.nextText]), this.nextBar]),
     ]);
-    this.syncBanner();
+    this.syncArt();
     // The painted art manifests load after the panel is built, so the icons are filled again once they arrive.
-    onPaintedArtReady(() => {
-      this.syncBanner();
-      fillArtSlot(flake, 'season', 'snowflake', iconHtml('snowflake'));
-      fillArtSlot(gift, 'season', 'present', iconHtml('gift'));
-    });
+    onPaintedArtReady(() => this.syncArt());
     void loadPaintedFxDom().then(() => {
       // Rebuild track once FX manifests land so trail/aura previews appear.
       this.builtFor = '';
@@ -110,16 +111,12 @@ export class SeasonPanel {
 
     this.el = h('div', { class: 'ev-panel', 'data-testid': 'season-panel' }, [
       this.hero,
-      h('section', { class: 'ev-present' }, [gift, h('div', { class: 'ev-present-body' }, [h('h4', {}, ['Daily present']), this.presentText]), this.presentBtn]),
+      h('section', { class: 'ev-present' }, [gift, h('div', { class: 'ev-present-body' }, [this.giftTitle, this.presentText]), this.presentBtn]),
       h('h4', { class: 'ev-section' }, ['Reward track']),
       this.track,
       this.bonus,
       h('h4', { class: 'ev-section' }, ['How to earn']),
-      h('ul', { class: 'ev-how' }, [
-        h('li', {}, ['Christmas monsters now and then take the place of ordinary ones in every realm.']),
-        h('li', {}, ['Krampus sometimes takes the place of a boss (never a Realm Guardian) and pays much more.']),
-        h('li', {}, ['Open the present once a day.']),
-      ]),
+      this.how,
       this.monsters,
       this.stats,
     ]);
@@ -130,7 +127,7 @@ export class SeasonPanel {
     const sim = this.controller.sim;
     const season = activeSeasonEvent(Date.now());
     if (!season) return '';
-    if (sim.seasonPresentReady) return 'Present ready';
+    if (sim.seasonPresentReady) return `${season.event.gift.one.charAt(0).toUpperCase()}${season.event.gift.one.slice(1)} ready`;
     const claimable = season.event.milestones.some((_, i) => sim.seasonMilestoneReady(i)) || sim.seasonBonusReady > 0;
     if (claimable) return 'Reward ready';
     return `${formatNumber(sim.state.seasonEvent?.earned ?? 0)} ${season.event.currency.many}`;
@@ -144,8 +141,13 @@ export class SeasonPanel {
     return sim.seasonPresentReady || sim.seasonBonusReady > 0 || season.event.milestones.some((_, i) => sim.seasonMilestoneReady(i));
   }
 
-  private syncBanner(): void {
-    const url = paintedUrl('season', 'banner');
+  /** Banner, currency and gift art for the running event: painted when listed, drawn icons until then. */
+  private syncArt(): void {
+    const season = activeSeasonEvent(Date.now());
+    const art = season?.event.art ?? { banner: 'banner', currency: 'snowflake', gift: 'present' };
+    fillArtSlot(this.flake, 'season', art.currency, iconHtml(season?.event.currencyIcon ?? 'snowflake'));
+    fillArtSlot(this.gift, 'season', art.gift, iconHtml(season?.event.currencyIcon === 'lantern' ? 'envelope' : 'gift'));
+    const url = paintedUrl('season', art.banner);
     if (url) {
       this.hero.style.setProperty('--ev-banner', `url("${url}")`);
       this.hero.classList.add('ev-hero--painted');
@@ -192,8 +194,20 @@ export class SeasonPanel {
     const season = activeSeasonEvent(Date.now());
     if (!season || this.builtFor === season.id) return;
     this.builtFor = season.id;
+    const ev = season.event;
     setText(this.title, season.name);
-    setText(this.lore, season.event.lore);
+    setText(this.lore, ev.lore);
+    this.el.dataset.event = season.id;
+    this.weather.className = ev.weather === 'lanterns' ? 'ev-lanterns' : 'ev-snow';
+    setText(this.giftTitle, `Daily ${ev.gift.one}`);
+    const boss = getMonsterDef(ev.boss).name;
+    const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+    this.how.replaceChildren(
+      h('li', {}, [`${cap(ev.monstersName)} now and then take the place of ordinary ones in every realm.`]),
+      h('li', {}, [`The ${boss} sometimes takes the place of a boss (never a Realm Guardian) and pays much more.`]),
+      h('li', {}, [`Open the ${ev.gift.one} once a day.`]),
+    );
+    this.syncArt();
     this.milestones = season.event.milestones.map((m, i) => {
       const status = h('span', { class: 'ev-ms-status' });
       const claim = h('button', { class: 'buy-btn ev-ms-claim', type: 'button', 'data-testid': `season-claim-${i}` }, ['Claim']) as HTMLButtonElement;
@@ -249,7 +263,7 @@ export class SeasonPanel {
     if (sim.seasonPresentReady) {
       setText(this.presentText, `${sim.cfg.season.presentReward} ${many} and ${sim.cfg.season.presentCrystals} Realm Crystals, once a day.`);
       this.presentBtn.disabled = false;
-      setText(this.presentBtn, 'Open present');
+      setText(this.presentBtn, 'Open');
       setClass(this.presentBtn, 'buy-btn--ready', true);
     } else {
       const midnight = Math.ceil(Date.now() / DAY_MS) * DAY_MS;
@@ -275,10 +289,11 @@ export class SeasonPanel {
     this.bonus.hidden = !complete;
     setText(this.bonusText, boxes > 0 ? `${boxes} gift box${boxes === 1 ? '' : 'es'} ready: ${sim.cfg.season.bonusCrystals} Realm Crystals and a key each.` : `Every ${season.event.bonusEvery} more ${many} adds a gift box.`);
     this.bonusBtn.hidden = boxes <= 0;
-    setText(this.stats, `${progress?.monstersDefeated ?? 0} Christmas monsters and ${progress?.bossesDefeated ?? 0} Krampus defeated · ${progress?.presentsOpened ?? 0} presents opened`);
+    const ev = season.event;
+    setText(this.stats, `${progress?.monstersDefeated ?? 0} ${ev.monstersName} and ${progress?.bossesDefeated ?? 0} ${getMonsterDef(ev.boss).name} defeated · ${progress?.presentsOpened ?? 0} ${ev.gift.many} opened`);
   }
 }
 
-function iconHtml(name: 'snowflake' | 'gift'): string {
+function iconHtml(name: 'snowflake' | 'gift' | 'lantern' | 'envelope'): string {
   return icon(name, 'icon').innerHTML;
 }

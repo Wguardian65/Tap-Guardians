@@ -64,6 +64,11 @@ FALLBACK_REF = {
     'coal-imp': (260, 360, 10),
     'snowman-golem': (300, 460, 0),
     'krampus': (340, 480, 0),
+    'lantern-wisp': (280, 320, 40),
+    'firecracker-imp': (260, 360, 10),
+    'paper-dragon': (500, 360, 0),
+    'jade-lion': (320, 440, 0),
+    'moon-dragon': (520, 400, 0),
     'gear-golem': (340, 460, 0),
     'steam-wraith': (280, 420, 30),
     'brass-sentinel': (320, 450, 0),
@@ -93,6 +98,7 @@ GLOW = {'elemental', 'wraith'} | {
     'crystal-golem', 'lava-golem', 'crystal-mimic', 'gilded-golem', 'shard-colossus', 'spire-golem', 'sandstone-sentinel',
     'rift-glyph-warden', 'rift-clockwork-titan', 'rift-frost-colossus', 'rift-bone-choir', 'rift-sovereign',
     'gingerbread-brute', 'snowman-golem', 'krampus',
+    'moon-dragon', 'jade-lion',
 }
 
 IDLE = {

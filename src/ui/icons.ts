@@ -32,6 +32,14 @@ export const ICONS = {
   gift: svg(
     '<path fill="currentColor" d="M3.5 9.5h17v3h-17zM5 12.5h14V21H5z" opacity=".95"/><path fill="#0d0912" opacity=".35" d="M10.8 9.5h2.4V21h-2.4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 9.5C10.5 6 7 5.2 7 7.3c0 1.6 2.6 2.2 5 2.2 2.4 0 5-.6 5-2.2C17 5.2 13.5 6 12 9.5z"/>',
   ),
+  // A paper lantern: cap, ribbed body and tassel (Moonrise Festival currency until its painting lands).
+  lantern: svg(
+    '<path fill="currentColor" d="M9 3.5h6v1.6H9zM8.6 18.9h6.8v1.6H8.6z"/><path fill="currentColor" d="M12 5.1c-4 0-6.2 3-6.2 6.9s2.2 6.9 6.2 6.9 6.2-3 6.2-6.9-2.2-6.9-6.2-6.9z"/><path fill="none" stroke="#0d0912" stroke-opacity=".35" stroke-width="1.1" d="M12 5.4v13.2M9 6.2c-1.4 1.6-1.9 3.6-1.9 5.8s.5 4.2 1.9 5.8M15 6.2c1.4 1.6 1.9 3.6 1.9 5.8s-.5 4.2-1.9 5.8"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M12 20.5v2"/>',
+  ),
+  // A sealed envelope with a round seal (the Moonrise Festival's daily Lucky Envelope).
+  envelope: svg(
+    '<path fill="currentColor" d="M5 3.5h14c.6 0 1 .4 1 1v15c0 .6-.4 1-1 1H5c-.6 0-1-.4-1-1v-15c0-.6.4-1 1-1z"/><path fill="none" stroke="#0d0912" stroke-opacity=".35" stroke-width="1.2" d="M4.3 4.5 12 11l7.7-6.5"/><circle cx="12" cy="11.2" r="2.4" fill="#0d0912" fill-opacity=".35"/>',
+  ),
   lock: svg(
     '<path fill="currentColor" d="M7.5 10V7.6a4.5 4.5 0 0 1 9 0V10h1.2c.7 0 1.3.6 1.3 1.3v8.4c0 .7-.6 1.3-1.3 1.3H6.3c-.7 0-1.3-.6-1.3-1.3v-8.4c0-.7.6-1.3 1.3-1.3Zm2 0h5V7.6a2.5 2.5 0 0 0-5 0Z"/>',
   ),

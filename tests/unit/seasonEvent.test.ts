@@ -8,7 +8,8 @@ import { cloneConfig, killCurrent } from './helpers';
 
 const DAY = 86_400_000;
 const IN_SEASON = Date.parse('2026-12-20T12:00:00Z');
-const AFTER = Date.parse('2027-01-08T12:00:00Z');
+// After both Frostfall Christmas and the Moonrise Festival (no event runs).
+const AFTER = Date.parse('2027-03-01T12:00:00Z');
 const SEASON = getSeason('frostfall-christmas')!;
 
 function seasonSim(now: { t: number }, tune: (cfg: ReturnType<typeof cloneConfig>) => void = () => {}): GameSimulation {
@@ -27,6 +28,7 @@ describe('Frostfall Christmas', () => {
     expect(activeSeasonEvent(Date.parse('2026-12-12T23:00:00Z'))).toBeNull();
     expect(activeSeasonEvent(Date.parse('2026-12-13T00:00:00Z'))?.id).toBe('frostfall-christmas');
     expect(activeSeasonEvent(Date.parse('2027-01-07T23:59:00Z'))?.id).toBe('frostfall-christmas');
+    expect(activeSeasonEvent(Date.parse('2027-01-08T00:00:00Z'))?.id).toBe('moonrise-festival');
     expect(activeSeasonEvent(AFTER)).toBeNull();
   });
 
@@ -147,3 +149,52 @@ describe('Frostfall Christmas', () => {
     expect(migrated.seasonEvent).toBeNull();
   });
 });
+
+describe('Moonrise Festival', () => {
+  const MOON = getSeason('moonrise-festival')!;
+  const IN_MOON = Date.parse('2027-01-20T12:00:00Z');
+
+  it('runs from 8 January to 21 February 2027, right after Frostfall', () => {
+    expect(activeSeasonEvent(Date.parse('2027-02-21T23:59:00Z'))?.id).toBe('moonrise-festival');
+    expect(activeSeasonEvent(Date.parse('2027-02-22T00:00:00Z'))).toBeNull();
+    expect(MOON.event!.weather).toBe('lanterns');
+    expect(MOON.event!.currency.many).toBe('Lanterns');
+  });
+
+  it('has every monster, reward and cosmetic it names', async () => {
+    const { getMonsterDef } = await import('../../src/content/monsters');
+    const { getExclusiveCosmetic, getSlashTrail } = await import('../../src/content/cosmetics');
+    const { getTitleDef } = await import('../../src/content/titles');
+    for (const id of [...MOON.event!.monsters, MOON.event!.boss]) expect(getMonsterDef(id).realmId).toBe('season:moonrise-festival');
+    expect(getMonsterDef(MOON.event!.boss).isBoss).toBe(true);
+    expect(getSlashTrail(MOON.trailId)).toBeDefined();
+    for (const m of MOON.event!.milestones)
+      for (const r of m.rewards) {
+        if (r.kind === 'cosmetic') expect(getExclusiveCosmetic(r.id)).toBeDefined();
+        if (r.kind === 'trail') expect(getSlashTrail(r.id)).toBeDefined();
+        if (r.kind === 'title') expect(getTitleDef(r.id)).toBeDefined();
+      }
+    // The track only rises.
+    const ats = MOON.event!.milestones.map((m) => m.at);
+    expect([...ats].sort((a, b) => a - b)).toEqual(ats);
+  });
+
+  it('spawns festival monsters that pay Lanterns, and starts fresh after Frostfall', () => {
+    const now = { t: IN_SEASON };
+    const sim = seasonSim(now, (c) => {
+      c.season.monsterChance = 1;
+      c.season.monsterCooldownSeconds = 0;
+    });
+    killCurrent(sim);
+    expect(sim.state.seasonEvent?.id).toBe('frostfall-christmas');
+    now.t = IN_MOON;
+    killCurrent(sim);
+    killCurrent(sim);
+    expect(sim.state.seasonEvent?.id).toBe('moonrise-festival');
+    expect(sim.state.monster?.seasonal).toBe('monster');
+    expect(MOON.event!.monsters).toContain(sim.state.monster!.defId);
+    expect(sim.openSeasonPresent()).toBe(true);
+    expect(sim.state.seasonEvent!.earned).toBeGreaterThanOrEqual(sim.cfg.season.presentReward);
+  });
+});
+

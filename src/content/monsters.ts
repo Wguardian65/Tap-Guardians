@@ -53,6 +53,32 @@ export const MONSTERS: MonsterDef[] = [
     palette: { primary: '#3a2a26', secondary: '#c9302c', dark: '#140c0a', accent: '#f2c14e', eye: '#ff3b2f' },
     features: ['horns', 'fur', 'mane'], scale: 1.3, lore: 'The winter warden drags a sack of Snowflakes from realm to realm. Beat him and it spills.',
   }),
+  // Moonrise Festival (seasonal, Jan 8 to Feb 21 2027)
+  regular({
+    id: 'lantern-wisp', name: 'Lantern Wisp', realmId: 'season:moonrise-festival', archetype: 'elemental',
+    palette: { primary: '#ff5a3c', secondary: '#ffd27a', dark: '#7a1c12', accent: '#ffe9a8', eye: '#fff4c2' },
+    features: ['flames', 'wings'], scale: 0.9, lore: 'A paper lantern that drifted too close to the moon and came back alive and giggling.',
+  }),
+  regular({
+    id: 'firecracker-imp', name: 'Firecracker Imp', realmId: 'season:moonrise-festival', archetype: 'wraith',
+    palette: { primary: '#c8102e', secondary: '#f2c14e', dark: '#3a0a10', accent: '#ffdd55', eye: '#fff1a8' },
+    features: ['horns', 'flames'], scale: 0.9, lore: 'It lights its own tail for luck and bangs off down the road before anyone can stop it.',
+  }),
+  regular({
+    id: 'paper-dragon', name: 'Paper Dragon', realmId: 'season:moonrise-festival', archetype: 'beast',
+    palette: { primary: '#e8303a', secondary: '#f6e6c8', dark: '#5a0f14', accent: '#f2c14e', eye: '#2e7d4f' },
+    features: ['horns', 'mane'], scale: 1.05, lore: 'A parade dragon whose dancers wandered off. It kept dancing anyway.',
+  }),
+  regular({
+    id: 'jade-lion', name: 'Jade Lion', realmId: 'season:moonrise-festival', archetype: 'golem',
+    palette: { primary: '#3fae7a', secondary: '#c9f2dc', dark: '#123d2a', accent: '#f2c14e', eye: '#ffdd55' },
+    features: ['mane', 'crystals'], scale: 1.1, lore: 'A temple guardian of carved jade that wakes once a year to chase off bad luck, and anything else nearby.',
+  }),
+  boss({
+    id: 'moon-dragon', name: 'Moon Dragon', realmId: 'season:moonrise-festival', archetype: 'beast',
+    palette: { primary: '#f4efe2', secondary: '#c8102e', dark: '#4a3a6a', accent: '#f2c14e', eye: '#7cf2ff' },
+    features: ['horns', 'mane', 'wings'], scale: 1.35, lore: 'It rises with the new year\'s first moon, coils hung with Lanterns. Beat it and they scatter like falling stars.',
+  }),
   // The Hollowwood
   regular({
     id: 'corrupted-treant', name: 'Corrupted Treant', realmId: 'hollowwood', archetype: 'treant',
