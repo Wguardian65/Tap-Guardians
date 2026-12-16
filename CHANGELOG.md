@@ -2,6 +2,19 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Rebirths multiply
+
+- Rebirth damage now **multiplies** everything instead of adding to other damage bonuses. It is the larger of two
+  curves: the old +55% a Rebirth (x1.55, x2.1, x2.65 ... for the first Rebirths) and x1.2 compounding, which takes
+  over at about 11 Rebirths (x38 at 20, about x240 at 30). Early Rebirths are never weaker than before; later ones
+  keep mattering where monster health grows 14% a stage. Ascension still resets the count with the Rebirths. The
+  Rebirth dialog shows the multiplier now and after the Rebirth.
+- Balance check (30 simulated days, 4 player types, `scripts/balance/sim100.ts`): never slower on day 1, and by day
+  29 the minimal player is 10% deeper, the no-gear player 35%, the companions player 3%, the casual player about the
+  same.
+- Balance script fix: bots decided to Rebirth by time since their best-ever stage improved, so right after a Rebirth
+  they Rebirthed again before the new run climbed back. That produced weeks-long "walls" in long simulations that real
+  players would not hit. They now Rebirth when the current run stops climbing.
 ## Unreleased — Arena friends
 
 - Save players as Arena friends (up to 30): type a friend's code and tap **Add friend**, or tap **Add friend** on a

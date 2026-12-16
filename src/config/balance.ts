@@ -297,7 +297,14 @@ export interface BalanceConfig {
   rebirth: {
     /** Stage whose Realm Guardian must be defeated before Rebirth is offered. Must be a Realm Guardian stage. */
     stage: number;
-    allDamagePerRebirth: number;
+    /**
+     * Rebirth damage is the larger of two curves: `1 + earlyDamagePerRebirth x Rebirths` (the first Rebirths, about
+     * x1.55, x2.1, x2.65...) and `damageMultiplierPerRebirth ^ Rebirths` (compounding: it overtakes at about 11 Rebirths
+     * and keeps every later Rebirth worth doing, where monster health grows 14% a stage). It multiplies all damage on
+     * its own rather than adding to other bonuses. Ascension resets the count with the Rebirths.
+     */
+    earlyDamagePerRebirth: number;
+    damageMultiplierPerRebirth: number;
     goldPerRebirth: number;
     /** Stages every completed Rebirth adds to the stage a new run starts on, before skill tree bonuses. */
     startStagePerRebirth: number;
@@ -628,7 +635,8 @@ export const BALANCE: BalanceConfig = {
   rebirth: {
     stage: 100,
     /** Gear wipe is harsh; these must make R1 clearly faster than R0 without Tower damage. */
-    allDamagePerRebirth: 0.55,
+    earlyDamagePerRebirth: 0.55,
+    damageMultiplierPerRebirth: 1.2,
     goldPerRebirth: 0.45,
     startStagePerRebirth: 10,
     startStageMaxShare: 0.58,

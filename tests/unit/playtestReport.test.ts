@@ -221,7 +221,7 @@ describe('full-game playtest report', () => {
         hpGrowth: BALANCE.monster.hpGrowthPerStage,
         bossHp: BALANCE.monster.bossHpMultiplier,
         goldPerHp: BALANCE.gold.goldPerHp,
-        rebirthDamage: BALANCE.rebirth.allDamagePerRebirth,
+        rebirthDamage: BALANCE.rebirth.damageMultiplierPerRebirth,
         rebirthGold: BALANCE.rebirth.goldPerRebirth,
         skillBase: BALANCE.skillPoints.rebirthBase,
         towerFloorSec: BALANCE.tower.floorSeconds,

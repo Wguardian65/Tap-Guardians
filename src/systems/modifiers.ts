@@ -27,6 +27,27 @@ export interface BonusSources {
   constellations?: Record<string, number>;
 }
 
+/** The all-damage multiplier from `rebirths` Rebirths: the larger of the early straight line and the compounding curve. */
+export function rebirthDamageFactor(rebirths: number, cfg: BalanceConfig = BALANCE): number {
+  const n = Math.max(0, rebirths);
+  return Math.max(1 + cfg.rebirth.earlyDamagePerRebirth * n, Math.pow(cfg.rebirth.damageMultiplierPerRebirth, n));
+}
+
+/** The same, rounded for display (1.55, 2.1, ..., 38, 1.1K...). */
+export function rebirthDamageMultiplier(rebirths: number, cfg: BalanceConfig = BALANCE): string {
+  const v = rebirthDamageFactor(rebirths, cfg);
+  if (v < 10) return String(Math.round(v * 100) / 100);
+  if (v < 1000) return String(Math.round(v));
+  const units = ['K', 'M', 'B', 'T'];
+  let x = v;
+  let i = -1;
+  while (x >= 1000 && i < units.length - 1) {
+    x /= 1000;
+    i++;
+  }
+  return x >= 1000 ? v.toExponential(1).replace('+', '') : `${Math.round(x * 10) / 10}${units[i]}`;
+}
+
 export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE): Bonuses {
   const out = emptyBonuses();
   const add = (stat: keyof Bonuses, value: number) => {
@@ -61,7 +82,8 @@ export function computeBonuses(src: BonusSources, cfg: BalanceConfig = BALANCE):
     if (level > 0) add(node.stat, node.perLevel * level);
   }
 
-  add('allDamage', cfg.rebirth.allDamagePerRebirth * src.rebirths);
+  // Rebirths multiply damage like Star Power does (counted in doublings), so each one keeps mattering late on.
+  if (src.rebirths > 0) add('starPower', Math.log2(rebirthDamageFactor(src.rebirths, cfg)));
   if (src.towerFloors) {
     add('allDamage', src.towerFloors.normal * cfg.tower.damagePerFloor.normal);
     add('allDamage', src.towerFloors.hard * cfg.tower.damagePerFloor.hard);
