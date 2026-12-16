@@ -336,6 +336,8 @@ export interface ArenaFoe {
   name: string;
   guardian: string;
   player: boolean;
+  /** A real player's account id. */
+  id?: string;
 }
 
 export class GameSimulation {
@@ -1630,6 +1632,7 @@ export class GameSimulation {
       delta: a.rating - ratingBefore,
       difficulty: p.difficulty,
       player: !!foe?.player,
+      ...(foe?.id ? { foeId: foe.id } : {}),
     });
     this.events.emit('arenaResult', { won, ratingDelta, tokens, rating: a.rating });
     this.events.emit('checkpoint', { reason: 'arena' });
@@ -1643,8 +1646,40 @@ export class GameSimulation {
 
   /** Records a practice challenge against a chosen player's team: history only, no rating, tokens or fight used. */
   recordArenaChallenge(won: boolean, foe: ArenaFoe & { rating: number }): void {
-    this.pushArenaHistory({ at: this.clock(), kind: 'challenge', opponent: foe.name, guardian: foe.guardian, rating: foe.rating, won, delta: 0, difficulty: null, player: true });
+    this.pushArenaHistory({ at: this.clock(), kind: 'challenge', opponent: foe.name, guardian: foe.guardian, rating: foe.rating, won, delta: 0, difficulty: null, player: true, ...(foe.id ? { foeId: foe.id } : {}) });
+    this.updateArenaFriend(foe.id, { name: foe.name, rating: foe.rating, guardian: foe.guardian });
     this.events.emit('checkpoint', { reason: 'arena' });
+  }
+
+  isArenaFriend(id: string | undefined): boolean {
+    return !!id && this.state.arena.friends.some((f) => f.id === id);
+  }
+
+  /** Saves a player as an Arena friend (newest first, at most 30). False if already a friend or the list is full. */
+  addArenaFriend(f: { id: string; name: string; rating: number; guardian: string }): boolean {
+    const a = this.state.arena;
+    if (!/^[0-9a-f-]{36}$/.test(f.id) || this.isArenaFriend(f.id) || a.friends.length >= this.cfg.arena.maxFriends) return false;
+    a.friends.unshift({ id: f.id, name: f.name.slice(0, 16) || 'Guardian', rating: Math.round(f.rating), guardian: f.guardian, added: this.clock() });
+    this.events.emit('checkpoint', { reason: 'arena' });
+    return true;
+  }
+
+  removeArenaFriend(id: string): boolean {
+    const a = this.state.arena;
+    const before = a.friends.length;
+    a.friends = a.friends.filter((f) => f.id !== id);
+    if (a.friends.length === before) return false;
+    this.events.emit('checkpoint', { reason: 'arena' });
+    return true;
+  }
+
+  /** Refreshes a friend's name, rating and Guardian from the server (no save of its own). */
+  updateArenaFriend(id: string | undefined, info: { name: string; rating: number; guardian: string }): void {
+    const f = id ? this.state.arena.friends.find((x) => x.id === id) : undefined;
+    if (!f) return;
+    f.name = info.name.slice(0, 16) || f.name;
+    f.rating = Math.round(info.rating);
+    f.guardian = info.guardian || f.guardian;
   }
 
   /** Keeps a won fight as the best win when it beat a higher-rated opponent than the one kept. */

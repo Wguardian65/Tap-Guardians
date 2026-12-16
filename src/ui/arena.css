@@ -1263,3 +1263,58 @@ canvas.arena-unit__art {
   color: var(--muted);
   font-size: 0.9em;
 }
+
+/* ---- Arena friends ---- */
+.arena-code__row .mini-btn {
+  flex: none;
+}
+.arena-friends__title {
+  margin: 0.5em 0 0;
+  font-size: 0.85em;
+  color: #f2c14e;
+  letter-spacing: 0.04em;
+}
+.arena-friends__empty {
+  margin: 0;
+}
+.arena-friends {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.3em;
+  font-size: 0.85em;
+}
+.arena-friends__row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.4em 0.55em;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.arena-friends__who {
+  display: grid;
+  min-width: 0;
+}
+.arena-friends__who strong,
+.arena-friends__who span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.arena-friends__who span {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.arena-friends__remove[data-confirm='1'] {
+  border-color: #e0645a;
+  color: #f08a80;
+}
+.arena-history__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4em;
+}

@@ -172,6 +172,8 @@ export interface BalanceConfig {
     season: { softReset: number; weeklyTokens: readonly number[]; seasonTokens: readonly number[]; titleFrom: number; borderFrom: number };
     /** Online opponents: the Easy offer only takes a player whose average stars are at most this much above yours. */
     onlineEasyStarSlack: number;
+    /** Most Arena friends a player can save. */
+    maxFriends: number;
   };
   /**
    * Corruption (src/content/corruption.ts): every loop through the realms after the first is a Corruption tier.
@@ -556,6 +558,7 @@ export const BALANCE: BalanceConfig = {
       borderFrom: 4,
     },
     onlineEasyStarSlack: 0,
+    maxFriends: 30,
   },
   corruption: {
     sealDamage: 1.1,
