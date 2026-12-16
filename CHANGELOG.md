@@ -13,8 +13,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - Events are now described entirely by their entry in `src/content/seasons.ts`: what the monsters and the daily gift
   are called, the boss toast, the painted art ids, the currency icon and the weather (snow or lanterns). The event
   screen, hub tile, toasts and battlefield no longer assume Christmas.
-- Until Cursor's paintings land, the festival monsters use the game's drawn stand-ins and the cosmetics, Lantern and
-  envelope use drawn icons and CSS (placeholders).
+- All of it is painted (Cursor, Dec 2026; see ASSETS.md "Moonrise Festival"): the five monsters, the banner,
+  Lantern and Lucky Envelope icons, the Firework Arc trail, the Moonrise Aura and the Moonrise Border. The drawn
+  icons, CSS border and stand-in monsters stay as fallbacks.
 
 ## Unreleased — Rebirths multiply
 
