@@ -1576,7 +1576,7 @@ export class BattleScene extends Phaser.Scene {
     this.guarded('monster', () => this.ensureMonsterActor());
     this.guarded('actors', () => {
       this.battlefield.update(dt);
-      this.battlefield.setSeasonSnow(this.controller.sim.seasonEvent?.event.weather === 'snow');
+      this.battlefield.setSeasonWeather(this.controller.sim.seasonEvent?.event.weather ?? null);
       this.guardian.update(dt);
       this.monster?.update(dt, real);
       this.followPerches();

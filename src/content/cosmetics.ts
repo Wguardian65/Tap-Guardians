@@ -72,6 +72,15 @@ export const SLASH_TRAILS: SlashTrailDef[] = [
     season: 'frostfall-christmas',
     reward: true,
   },
+  {
+    id: 'firework-arc',
+    name: 'Firework Arc',
+    description: 'A red-gold arc that bursts into a spray of sparks. Moonrise Festival reward.',
+    color: 0xffb02e,
+    cost: 0,
+    season: 'moonrise-festival',
+    reward: true,
+  },
 ];
 
 export function getSlashTrail(id: string): SlashTrailDef | undefined {
@@ -132,6 +141,22 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     description: 'A frosted frame of holly and ice around your hero portrait.',
     color: 0x9fe9ff,
     source: 'Frostfall Christmas, 420 Snowflakes',
+  },
+  {
+    id: 'moonrise-aura',
+    kind: 'guardianAura',
+    name: 'Moonrise Aura',
+    description: 'Paper lanterns and a silver moon halo circle your Guardian in every fight.',
+    color: 0xffc04d,
+    source: 'Moonrise Festival, 1250 Lanterns',
+  },
+  {
+    id: 'moonrise-border',
+    kind: 'profileBorder',
+    name: 'Moonrise Border',
+    description: 'A red lacquer frame with gold clouds and a crescent moon around your hero portrait.',
+    color: 0xe8303a,
+    source: 'Moonrise Festival, 490 Lanterns',
   },
   {
     id: 'champions-edge',

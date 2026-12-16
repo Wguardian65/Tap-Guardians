@@ -115,6 +115,7 @@ const BARRIER_NOUN: Record<BarrierKind, string> = { crystal: 'crystal', seal: 's
 const PORTRAIT_BORDER_CLASS: Record<string, string> = {
   'eternity-border': 'portrait-frame--eternity',
   'frostfall-border': 'portrait-frame--frostfall',
+  'moonrise-border': 'portrait-frame--moonrise',
   'gladiator-border': 'portrait-frame--gladiator',
   'pantheon-border': 'portrait-frame--pantheon',
   'laurel-border': 'portrait-frame--laurel',
@@ -1559,7 +1560,8 @@ export class GameUI implements UiBridge {
       if (def) this.toast(`${def.name} defeated: ${def.reward}`, 'good');
     });
     ev.on('monsterSpawned', ({ monster }) => {
-      if (monster.seasonal === 'boss') this.toast(`${monster.name} has come for the boss stage. Beat him for a sack of Snowflakes.`, 'good');
+      const ev = this.controller.sim.seasonEvent?.event;
+      if (monster.seasonal === 'boss' && ev) this.toast(ev.bossToast.replace('{boss}', monster.name).replace('{currency}', ev.currency.many), 'good');
     });
     ev.on('seasonClaimed', () => this.toast('Christmas reward claimed.', 'good'));
     ev.on('specialFled', ({ kind }) => {

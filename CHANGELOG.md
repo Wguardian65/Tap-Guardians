@@ -2,6 +2,20 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Moonrise Festival
+
+- New event, **Moonrise Festival**, 8 January to 21 February 2027 (UTC), straight after Frostfall Christmas: a
+  new-year festival of paper lanterns and fireworks. Its currency is **Lanterns**. Festival monsters (Lantern Wisp,
+  Firecracker Imp, Paper Dragon, Jade Lion) replace some ordinary monsters, and the **Moon Dragon** sometimes takes a
+  boss stage. A daily **Lucky Envelope** replaces the present. The 12-step track (to 1,250 Lanterns) pays crystals,
+  keys, the **Firework Arc** slash trail, the **Moonrise Border**, the **Moonrise Aura** and the title Moonrise Hero.
+  Paper lanterns drift up the battlefield while it runs, and the event screen turns red and gold.
+- Events are now described entirely by their entry in `src/content/seasons.ts`: what the monsters and the daily gift
+  are called, the boss toast, the painted art ids, the currency icon and the weather (snow or lanterns). The event
+  screen, hub tile, toasts and battlefield no longer assume Christmas.
+- Until Cursor's paintings land, the festival monsters use the game's drawn stand-ins and the cosmetics, Lantern and
+  envelope use drawn icons and CSS (placeholders).
+
 ## Unreleased — Rebirths multiply
 
 - Rebirth damage now **multiplies** everything instead of adding to other damage bonuses. It is the larger of two

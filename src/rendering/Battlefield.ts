@@ -72,8 +72,9 @@ export class Battlefield {
   private fogBack: Phaser.GameObjects.TileSprite | null = null;
   private fogFront: Phaser.GameObjects.TileSprite | null = null;
   private ambient: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
-  /** Seasonal snowfall on top of the realm's own ambience (Frostfall Christmas). Survives realm changes. */
-  private seasonSnow: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
+  /** Seasonal weather on top of the realm's own ambience (snow, rising lanterns). Survives realm changes. */
+  private seasonFx: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
+  private seasonKind: 'snow' | 'lanterns' | null = null;
   private groundGlow: Phaser.GameObjects.Image | null = null;
   private realm: RealmDef | null = null;
   private width = 720;
@@ -128,9 +129,10 @@ export class Battlefield {
     this.lite = on;
     this.applyLook();
     // Thinner snow on slow devices (rebuilt at the new count).
-    if (this.seasonSnow) {
-      this.setSeasonSnow(false);
-      this.setSeasonSnow(true);
+    if (this.seasonFx) {
+      const kind = this.seasonKind;
+      this.setSeasonWeather(null);
+      this.setSeasonWeather(kind);
     }
   }
 
@@ -178,46 +180,72 @@ export class Battlefield {
   }
 
   /** Positions every layer for the current view size and ground line. */
-  /** Turns the seasonal snowfall on or off. Cheap to call every frame. */
-  setSeasonSnow(on: boolean): void {
-    if (on === !!this.seasonSnow) return;
-    if (!on) {
-      this.seasonSnow?.destroy();
-      this.seasonSnow = null;
-      return;
+  /** Sets the seasonal weather (snow falling, lanterns rising) or turns it off. Cheap to call every frame. */
+  setSeasonWeather(kind: 'snow' | 'lanterns' | null): void {
+    if (kind === this.seasonKind && !!kind === !!this.seasonFx) return;
+    this.seasonFx?.destroy();
+    this.seasonFx = null;
+    this.seasonKind = kind;
+    if (!kind) return;
+    const lite = this.reducedEffects || this.lite;
+    if (kind === 'snow') {
+      const count = lite ? 25 : 70;
+      const life = 11000;
+      this.seasonFx = this.scene.add.particles(0, 0, FX.snow, {
+        lifespan: life,
+        speedX: { min: -35, max: 35 },
+        speedY: { min: 90, max: 150 },
+        scale: { min: 0.9, max: 1.9 },
+        alpha: {
+          onEmit: () => 0,
+          onUpdate: (_p: Phaser.GameObjects.Particles.Particle, _k: string, t: number) => Math.min(1, Math.sin(t * Math.PI) * 1.4) * 0.85,
+        },
+        tint: [0xffffff, 0xdff4ff],
+        frequency: life / count,
+        maxParticles: count + 4,
+      });
+    } else {
+      // Paper lanterns: warm glows drifting slowly up with a little sway, fading in and out.
+      const count = lite ? 8 : 18;
+      const life = 11000;
+      this.seasonFx = this.scene.add.particles(0, 0, FX.soft, {
+        lifespan: life,
+        speedX: { min: -12, max: 12 },
+        speedY: { min: -55, max: -30 },
+        scale: { min: 0.35, max: 0.8 },
+        alpha: {
+          onEmit: () => 0,
+          onUpdate: (_p: Phaser.GameObjects.Particles.Particle, _k: string, t: number) => Math.min(1, Math.sin(t * Math.PI) * 1.6) * 0.75,
+        },
+        tint: [0xff5a3c, 0xffb347, 0xffd27a, 0xe8303a],
+        blendMode: Phaser.BlendModes.ADD,
+        frequency: life / count,
+        maxParticles: count + 4,
+      });
     }
-    const count = this.reducedEffects || this.lite ? 25 : 70;
-    const life = 11000;
-    this.seasonSnow = this.scene.add.particles(0, 0, FX.snow, {
-      lifespan: life,
-      speedX: { min: -35, max: 35 },
-      speedY: { min: 90, max: 150 },
-      scale: { min: 0.9, max: 1.9 },
-      alpha: {
-        onEmit: () => 0,
-        onUpdate: (_p: Phaser.GameObjects.Particles.Particle, _k: string, t: number) => Math.min(1, Math.sin(t * Math.PI) * 1.4) * 0.85,
-      },
-      tint: [0xffffff, 0xdff4ff],
-      frequency: life / count,
-      maxParticles: count + 4,
-    });
-    this.seasonSnow.setDepth(57);
-    this.updateSeasonSnowZone();
-    this.seasonSnow.fastForward(life * 0.6);
+    this.seasonFx.setDepth(57);
+    // Place the emitter before filling the sky, so the first particles start where later ones will.
+    this.updateSeasonFxZone();
+    this.seasonFx.fastForward(kind === 'snow' ? 11000 * 0.6 : 11000 * 0.7);
   }
 
-  private updateSeasonSnowZone(): void {
-    if (!this.seasonSnow) return;
-    const rect = new Phaser.Geom.Rectangle(-20, -40, this.width + 40, 40);
-    this.seasonSnow.clearEmitZones();
-    this.seasonSnow.addEmitZone({ type: 'random', source: rect as unknown as Phaser.Types.GameObjects.Particles.RandomZoneSource, quantity: 1 });
+  private updateSeasonFxZone(): void {
+    if (!this.seasonFx) return;
+    // Snow starts above the top edge. Lanterns appear anywhere over the battlefield (below the ground line is hidden
+    // behind the menu) and drift up, fading in and out.
+    const rect =
+      this.seasonKind === 'lanterns'
+        ? new Phaser.Geom.Rectangle(0, this.height * 0.2, this.width, Math.max(60, this.groundY - this.height * 0.2))
+        : new Phaser.Geom.Rectangle(-20, -40, this.width + 40, 40);
+    this.seasonFx.clearEmitZones();
+    this.seasonFx.addEmitZone({ type: 'random', source: rect as unknown as Phaser.Types.GameObjects.Particles.RandomZoneSource, quantity: 1 });
   }
 
   layout(width: number, height: number, groundY: number): void {
     this.width = width;
     this.height = height;
     this.groundY = groundY;
-    this.updateSeasonSnowZone();
+    this.updateSeasonFxZone();
     if (this.realm && this.backdrop) {
       this.backdrop.layout(width, height, groundY, this.realm.background.groundAt);
       this.updateAmbientZone();
