@@ -1689,3 +1689,42 @@ input:focus-visible {
   font-size: 0.72em;
   color: var(--gold-hi);
 }
+
+/* ---------------------------------------------------------------- Finger-sized tap targets */
+/* On touch screens, small buttons get an invisible hit area that reaches about 40px tall, so a fingertip lands on
+   them; the buttons look exactly the same. (A phone sweep found buttons 14 to 25px tall.) */
+@media (pointer: coarse) {
+  .mini-btn,
+  .equip-change-guardian,
+  .equip-filter,
+  .loadout-btn,
+  .tower-chip-btn,
+  .rift-tab {
+    position: relative;
+  }
+  .mini-btn::after,
+  .equip-change-guardian::after,
+  .equip-filter::after,
+  .loadout-btn::after,
+  .tower-chip-btn::after,
+  .rift-tab::after,
+  .arena-auto::after {
+    content: '';
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    top: -10px;
+    bottom: -10px;
+  }
+  .setting--slider input[type='range'] {
+    padding: 0.7em 0;
+  }
+  /* Sideways-scrolling rows clip what sticks out of them: room inside for the hit areas, taken back outside. */
+  div.equip-filters,
+  div.rift-tabs {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    margin-top: -8px;
+    margin-bottom: -8px;
+  }
+}

@@ -82,9 +82,12 @@ export class Tutorial {
   private taps = 0;
   private highlighted: El | null = null;
   private readonly targets: TutorialTargets;
+  private readonly onEvent: (name: string, props: Record<string, number | boolean>) => void;
+  private startedAt = 0;
 
-  constructor(targets: TutorialTargets) {
+  constructor(targets: TutorialTargets, onEvent: (name: string, props: Record<string, number | boolean>) => void = () => undefined) {
     this.targets = targets;
+    this.onEvent = onEvent;
     this.count = h('span', { class: 'tut-count' });
     this.title = h('h3', { class: 'tut-title', id: 'tut-title' });
     this.body = h('p', { class: 'tut-body' });
@@ -98,7 +101,7 @@ export class Tutorial {
     ]);
     this.el.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.next.addEventListener('click', () => this.show(this.step + 1));
-    skip.addEventListener('click', () => this.finish());
+    skip.addEventListener('click', () => this.finish(true));
   }
 
   get active(): boolean {
@@ -113,6 +116,7 @@ export class Tutorial {
   start(force = false): void {
     if (!force && readDone()) return;
     if (force) writeDone(false);
+    this.startedAt = Date.now();
     this.show(0);
   }
 
@@ -139,6 +143,7 @@ export class Tutorial {
     setText(this.next, index === STEPS.length - 1 ? 'Start fighting' : 'Next');
     this.el.hidden = false;
     if (step.target) this.highlight(this.targets[step.target]());
+    this.onEvent('tutorial_step', { step: index + 1, of: STEPS.length });
   }
 
   private highlight(el: El | null): void {
@@ -147,7 +152,10 @@ export class Tutorial {
     el?.classList.add('tut-target');
   }
 
-  private finish(): void {
+  private finish(skipped = false): void {
+    if (this.step >= 0) {
+      this.onEvent('tutorial_done', { skipped, step: this.step + 1, of: STEPS.length, seconds: Math.round((Date.now() - this.startedAt) / 1000) });
+    }
     this.highlight(null);
     this.step = -1;
     this.el.hidden = true;
