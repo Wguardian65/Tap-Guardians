@@ -2,6 +2,12 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — iPhone app sign-in fix
+
+- TestFlight build 10 had no sign-in ("Progress is saved locally"): the iPhone build received empty Supabase values,
+  so cloud features were off. The workflow now also reads them from repository secrets, and a TestFlight upload stops
+  with a clear error if either is still empty, instead of shipping an app without sign-in.
+
 ## Unreleased — Moonrise Festival
 
 - New event, **Moonrise Festival**, 8 January to 21 February 2027 (UTC), straight after Frostfall Christmas: a
