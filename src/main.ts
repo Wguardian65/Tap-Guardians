@@ -243,6 +243,14 @@ async function start(): Promise<void> {
     }
   }, 1000);
 
+  // Published builds install the service worker: offline launch screen, faster repeat loads, and what Android needs to
+  // package the game for Google Play. Never in development or the browser tests, so stale caches can't hide changes.
+  if (!import.meta.env.DEV && import.meta.env.MODE !== 'e2e' && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined);
+    });
+  }
+
   // Read-only hooks for the dev server and the browser tests' `e2e` build; published builds leave them out.
   if (!import.meta.env.DEV && import.meta.env.MODE !== 'e2e') return;
   const battle = () => game.scene.getScene('battle') as BattleScene | null;

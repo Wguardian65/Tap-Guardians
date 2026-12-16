@@ -327,3 +327,7 @@ Rebirths, tap share of damage, gear, Codex, crystals, Tower). Bundle it with esb
   mastery, Essence upgrades, Bestiary and Practice, best runs), run strip, choice dialogs (Boons, shop, doors,
   events, Deep Rift), boss overlays, stamps and summary. `.mode-rift` on the shell hides main-game features during
   a run.
+
+## Installable app and Google Play
+
+`public/manifest.webmanifest` and `public/sw.js` make the game an installable web app; `src/main.ts` registers the service worker only in published builds (never in development or the `e2e` browser-test build). Google Play ships it as a Trusted Web Activity that opens the live site, verified by `public/.well-known/assetlinks.json`; see `docs/GOOGLE_PLAY.md`.
