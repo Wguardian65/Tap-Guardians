@@ -187,6 +187,28 @@ export class SupabaseClient {
     return `${this.env.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
   }
 
+  /**
+   * Signs in with an identity token from a native sign-in sheet (Sign in with Apple in the iPhone app). `nonce` is the
+   * raw nonce whose SHA-256 was given to Apple; Supabase checks the token against it.
+   */
+  async signInWithIdToken(provider: 'apple', idToken: string, nonce: string): Promise<Session> {
+    const res = await this.call('/auth/v1/token?grant_type=id_token', {
+      method: 'POST',
+      body: JSON.stringify({ provider, id_token: idToken, nonce }),
+    });
+    if (!res.ok) await this.fail(res, 'Sign in with Apple did not work. Try again.');
+    const body = (await res.json()) as Record<string, unknown>;
+    const session = sessionFromTokens(
+      String(body.access_token ?? ''),
+      String(body.refresh_token ?? ''),
+      typeof body.expires_in === 'number' ? body.expires_in : null,
+      this.now(),
+    );
+    if (!session) throw new CloudError('Sign in with Apple did not work. Try again.');
+    this.setSession(session);
+    return session;
+  }
+
   /** Makes sure the access token is valid for at least a minute. Signs out when the session was revoked. */
   async ensureFresh(): Promise<Session | null> {
     const s = this.session;

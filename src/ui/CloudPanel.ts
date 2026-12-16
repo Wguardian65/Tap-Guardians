@@ -1,6 +1,8 @@
 import type { CloudStatus, CloudSync, SaveSummary } from '../cloud/CloudSync';
 import { returnAddress } from '../cloud/setup';
 import { CloudError } from '../cloud/supabase';
+import { appleSignIn, openGoogleSignIn } from '../cloud/nativeAuth';
+import { nativeApp } from '../platform/native';
 import { h, setText, type El } from './dom';
 
 type Toast = (message: string, tone?: 'info' | 'warn' | 'good') => void;
@@ -51,9 +53,10 @@ export class CloudPanel {
   private readonly useCloudBtn: HTMLButtonElement;
   private conflictShownFor: CloudStatus | null = null;
 
-  constructor(cloud: CloudSync, toast: Toast) {
+  constructor(cloud: CloudSync, toast: Toast, beforeReload: () => void = () => undefined) {
     this.cloud = cloud;
     this.toast = toast;
+    const native = nativeApp();
 
     this.email = h('input', {
       type: 'email',
@@ -69,11 +72,30 @@ export class CloudPanel {
       h('span', { class: 'cloud-g', 'aria-hidden': 'true' }, ['G']),
       'Continue with Google',
     ]);
-    this.formNote = h('p', { class: 'setting-hint cloud-note', 'aria-live': 'polite' });
+    // Sign in with Apple: in the iPhone app only (App Store guideline 4.8), with Apple's own sheet.
+    const appleBtn =
+      native?.platform === 'ios' && native.appleSignIn
+        ? (h('button', { class: 'text-btn cloud-btn cloud-apple', type: 'button', 'data-testid': 'cloud-apple' }, [
+            h('span', { class: 'cloud-apple-logo', 'aria-hidden': 'true' }, ['\uF8FF']),
+            'Continue with Apple',
+          ]) as HTMLButtonElement)
+        : null;
+    appleBtn?.addEventListener('click', () => {
+      if (!native) return;
+      appleBtn.disabled = true;
+      setText(this.formNote, '');
+      appleSignIn(this.cloud.client, native, beforeReload)
+        .catch((err: unknown) => setText(this.formNote, err instanceof CloudError ? err.message : 'Sign in with Apple did not work. Try again.'))
+        .finally(() => (appleBtn.disabled = false));
+    });
+    this.formNote = h('p', { class: 'setting-hint cloud-note', 'aria-live': 'polite', 'data-testid': 'cloud-note' });
     this.signedOutView = h('div', { class: 'cloud-form' }, [
       h('p', { class: 'setting-hint' }, [
-        'You are playing as a guest: progress is saved only in this browser. Sign in with Google to back it up and keep playing on another phone or computer.',
+        native
+          ? `You are playing as a guest: progress is saved only on this ${native.platform === 'ios' ? 'iPhone' : 'phone'}. Sign in to back it up and keep playing on another phone or computer, or on the web.`
+          : 'You are playing as a guest: progress is saved only in this browser. Sign in with Google to back it up and keep playing on another phone or computer.',
       ]),
+      ...(appleBtn ? [appleBtn] : []),
       this.googleBtn,
       h('p', { class: 'setting-hint cloud-legal' }, [
         'By signing in you agree to the ',
@@ -82,7 +104,8 @@ export class CloudPanel {
         h('a', { href: './privacy.html', target: '_blank', rel: 'noopener' }, ['Privacy Policy']),
         '.',
       ]),
-      ...(EMAIL_SIGN_IN ? [h('div', { class: 'cloud-or' }, ['or']), this.email, this.sendBtn, this.formNote] : []),
+      ...(EMAIL_SIGN_IN ? [h('div', { class: 'cloud-or' }, ['or']), this.email, this.sendBtn] : []),
+      this.formNote,
     ]);
 
     this.who = h('p', { class: 'cloud-who', 'data-testid': 'cloud-who' });
@@ -119,6 +142,11 @@ export class CloudPanel {
       if (e.key === 'Enter') void this.sendLink();
     });
     this.googleBtn.addEventListener('click', () => {
+      if (native) {
+        // Google refuses sign-in inside an app's web view: the system browser sheet opens, then comes back to the app.
+        openGoogleSignIn(this.cloud.client, native).catch(() => setText(this.formNote, 'Could not open Google sign-in. Try again.'));
+        return;
+      }
       location.assign(this.cloud.client.googleSignInUrl(returnAddress()));
     });
     this.syncBtn.addEventListener('click', () => void this.cloud.sync());

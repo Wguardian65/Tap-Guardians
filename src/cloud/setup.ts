@@ -1,4 +1,5 @@
 import { BALANCE } from '../config/balance';
+import { listenForNativeSignIn, takeNativeSignIn } from './nativeAuth';
 import type { GameController } from '../game/GameController';
 import { decodeSave, savedAtOf } from '../persistence/saveFormat';
 import type { StorageAdapter } from '../persistence/storage';
@@ -35,11 +36,15 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
   const env = cloudEnv();
   if (!env) return { kind: 'none' };
   const client = new SupabaseClient(env, storage);
-  const redirect = client.consumeRedirect(location.hash);
+  let redirect = client.consumeRedirect(location.hash);
   if (redirect.kind !== 'none') {
     // Keep the tokens out of the address bar, history and any shared link.
     history.replaceState(null, '', returnAddress());
+  } else {
+    // In the iPhone app a sign-in finishes, saves and reloads; report it now.
+    redirect = takeNativeSignIn(client.session);
   }
+  listenForNativeSignIn(client, () => controller.saveNow());
   const cloud = new CloudSync(client, {
     readLocal: () => controller.saves.readRaw(),
     summarize: summarizeSave,

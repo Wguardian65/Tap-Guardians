@@ -58,7 +58,7 @@ export class GiftCodePanel {
   update(): void {
     const signedIn = this.controller.giftCodes?.signedIn ?? false;
     if (!this.busy && !this.status.textContent) {
-      setText(this.status, signedIn ? '' : 'Sign in with Google above to redeem codes.');
+      setText(this.status, signedIn ? '' : 'Sign in above to redeem codes.');
     }
   }
 

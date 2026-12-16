@@ -22,6 +22,7 @@ import './ui/arena.css';
 
 import Phaser from 'phaser';
 import { setupCloud } from './cloud/setup';
+import { haptic, nativeApp } from './platform/native';
 import { guardFrame } from './core/loopGuard';
 import { GameController } from './game/GameController';
 import { installInputGuard } from './input/InputGuard';
@@ -110,6 +111,7 @@ async function start(): Promise<void> {
     controller.main.state.settings.reducedEffects = true;
   }
   controller.installLifecycle();
+  wireHaptics(controller);
   const signIn = setupCloud(controller, storage);
   const ui = new GameUI(shell, controller);
   if (signIn.kind === 'signedIn') ui.toast(`Signed in${signIn.session.email ? ` as ${signIn.session.email}` : ''}. Your progress now saves to the cloud.`, 'good');
@@ -245,7 +247,7 @@ async function start(): Promise<void> {
 
   // Published builds install the service worker: offline launch screen, faster repeat loads, and what Android needs to
   // package the game for Google Play. Never in development or the browser tests, so stale caches can't hide changes.
-  if (!import.meta.env.DEV && import.meta.env.MODE !== 'e2e' && 'serviceWorker' in navigator) {
+  if (!import.meta.env.DEV && import.meta.env.MODE !== 'e2e' && !nativeApp() && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined);
     });
@@ -325,3 +327,20 @@ async function start(): Promise<void> {
 }
 
 void start();
+
+/** Vibration in the iPhone app for the big moments (taps are handled by the battle scene). Nothing on the web. */
+function wireHaptics(controller: GameController): void {
+  if (!nativeApp()) return;
+  const bind = () => {
+    const ev = controller.main.events;
+    ev.on('monsterKilled', ({ monster }) => {
+      if (monster.isBoss) haptic('success');
+    });
+    ev.on('bossFailed', () => haptic('warning'));
+    ev.on('rebirthed', () => haptic('heavy'));
+    ev.on('vaultOpened', () => haptic('heavy'));
+    ev.on('arenaResult', ({ won }) => haptic(won ? 'success' : 'warning'));
+  };
+  bind();
+  controller.events.on('reset', bind);
+}

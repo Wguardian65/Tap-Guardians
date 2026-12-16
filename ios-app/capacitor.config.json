@@ -1,0 +1,12 @@
+{
+  "appId": "com.evravynstudios.tapguardians",
+  "appName": "Tap Guardians",
+  "webDir": "www",
+  "backgroundColor": "#0b0812",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b0812",
+    "preferredContentMode": "mobile",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

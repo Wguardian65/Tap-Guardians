@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { haptic } from '../platform/native';
 import { BALANCE } from '../config/balance';
 import { PointerWatchdog } from '../input/PointerWatchdog';
 import { getExclusiveCosmetic, getSlashTrail } from '../content/cosmetics';
@@ -1117,6 +1118,7 @@ export class BattleScene extends Phaser.Scene {
     if (!result) return true;
     this.guardian.attack(result.crit, impact);
     this.controller.audio.play('swing');
+    haptic(result.crit ? 'medium' : 'light');
     return true;
   }
 

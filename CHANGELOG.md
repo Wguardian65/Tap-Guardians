@@ -2,6 +2,20 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — iPhone app
+
+- `ios-app/`: the iPhone app, the web game built into a Capacitor 8.5 shell (works offline, no address bar). Built and
+  uploaded to TestFlight on GitHub's Macs by `.github/workflows/ios.yml`; pull requests that touch the app get a
+  Simulator build to prove it compiles. Steps for the Apple account, API key, secrets, Supabase and review are in
+  `docs/APP_STORE.md`.
+- In the app only: **Continue with Apple** (Apple's own sign-in sheet, traded with Supabase), Google sign-in in the
+  system browser sheet returning to the app (Google refuses sign-in inside an app's web view), vibration on taps,
+  crits, bosses, Rebirths, Vault spins and Arena results, with a **Vibration** switch in Settings. A finished
+  sign-in saves and reloads once so everything starts signed in. The web game is unchanged; it reaches the phone
+  through `window.__tgNative` (`src/platform/native.ts`), set by the app's own script.
+- Sign-in problems now always show under the buttons (the note was only shown with email sign-in).
+- The app icon is a 1024 px repaint of the Tap Guardians badge (`ios-app/assets/icon-only.png`); Xcode's sizes are
+  made from it at build time.
 ## Unreleased — Fixes: Arena scrolling, parry button
 
 - The Arena hall and its team picker scroll by touch again on phones. The game blocks touch dragging outside areas
