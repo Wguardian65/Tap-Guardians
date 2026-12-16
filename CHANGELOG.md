@@ -2,6 +2,14 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Fixes: Arena scrolling, parry button
+
+- The Arena hall and its team picker scroll by touch again on phones. The game blocks touch dragging outside areas
+  marked scrollable (so fast tapping never moves the page), and neither was marked; a mouse wheel still worked,
+  which hid it in desktop tests.
+- The boss's Parry button (and the Stagger tag) no longer draw over open screens such as the Tower, Guardians or
+  Shop; they stay above the battlefield only.
+
 ## Unreleased — Google Play ready
 
 - The game can be packaged for Google Play as a Trusted Web Activity (the live site in a full-screen Android app).

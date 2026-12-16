@@ -133,10 +133,11 @@ export class ArenaOverlay {
     this.tokens = h('span', { class: 'arena-tokens', 'data-testid': 'arena-tokens' });
     this.backBtn = h('button', { class: 'screen-back', type: 'button', 'data-testid': 'arena-back', 'aria-label': 'Back' }, [icon('close', 'icon icon--sm'), h('span', {}, ['Back'])]) as HTMLButtonElement;
     this.backBtn.addEventListener('click', () => this.back());
-    this.hall = h('div', { class: 'screen-body arena-hall', 'data-testid': 'arena-hall' });
+    // data-scroll: the input guard blocks touch dragging everywhere else, so without it the hall can't scroll on phones.
+    this.hall = h('div', { class: 'screen-body arena-hall', 'data-scroll': '', 'data-testid': 'arena-hall' });
     this.battleEl = h('div', { class: 'arena-battle', hidden: '', 'data-testid': 'arena-battle' });
     this.resultEl = h('div', { class: 'arena-result', hidden: '', 'data-testid': 'arena-result' });
-    this.sheet = h('div', { class: 'arena-sheet', hidden: '', 'data-testid': 'arena-sheet' });
+    this.sheet = h('div', { class: 'arena-sheet', hidden: '', 'data-scroll': '', 'data-testid': 'arena-sheet' });
     this.sheet.addEventListener('click', (e) => {
       if (e.target === this.sheet) this.closeSheet();
     });
