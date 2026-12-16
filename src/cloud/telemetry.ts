@@ -66,6 +66,42 @@ export function wireAnalytics(controller: GameController, analytics: Analytics):
     ev.on('ascended', ({ ascensions, stars }) => analytics.track('ascend', { ascensions, stars }));
     ev.on('towerEnded', (r) => analytics.track('tower_end', { mode: r.mode, floor: r.floor, reason: r.reason, new_floors: r.newFloors }));
     ev.on('dailyClaimed', ({ day, streak }) => analytics.track('daily_claim', { day, streak }));
+    // A new player's first time doing each core thing, with minutes since this device first played: where the first
+    // half hour goes, and where players stop.
+    ev.on('companionChanged', ({ recruited }) => {
+      if (recruited) first('first_companion');
+    });
+    ev.on('abilityLevelled', () => first('first_ability'));
+    ev.on('chestOpened', () => first('first_chest'));
+    ev.on('monsterKilled', ({ monster }) => {
+      if (monster.isBoss && !monster.tower) first('first_boss');
+    });
+    ev.on('bossFailed', () => first('first_boss_failed'));
+    ev.on('rebirthed', () => first('first_rebirth'));
+  };
+  const FIRSTS_KEY = 'tap-guardians.firsts';
+  const FIRST_SEEN_KEY = 'tap-guardians.first-seen';
+  let firsts: string[] = [];
+  let firstSeen = Date.now();
+  try {
+    firsts = JSON.parse(localStorage.getItem(FIRSTS_KEY) ?? '[]') as string[];
+    const seen = Number(localStorage.getItem(FIRST_SEEN_KEY));
+    if (seen > 0) firstSeen = seen;
+    else localStorage.setItem(FIRST_SEEN_KEY, String(firstSeen));
+  } catch {
+    /* storage blocked: firsts may repeat */
+  }
+  const first = (name: string) => {
+    if (!Array.isArray(firsts) || firsts.includes(name)) return;
+    // Players who were already playing before these events existed are not new players: skip their "firsts".
+    if (controller.main.state.highestStage > 25 && name !== 'first_rebirth') return;
+    firsts.push(name);
+    try {
+      localStorage.setItem(FIRSTS_KEY, JSON.stringify(firsts));
+    } catch {
+      /* kept for this visit */
+    }
+    analytics.track(name, { ...snapshot(), minutes: Math.round((Date.now() - firstSeen) / 60000) });
   };
   bind();
   controller.events.on('reset', () => {

@@ -161,9 +161,12 @@ export class GameUI implements UiBridge {
   private bestiaryPanel: BestiaryPanel;
   private bestiaryScreen: ScreenOverlay;
   private corruptionPanel: CorruptionPanel;
-  /** New Bestiary pages waiting to be announced together. */
-  private newPages: string[] = [];
-  private newPagesTimer = 0;
+  /**
+   * Small news gathered for a few seconds and announced together, so a new player isn't buried in toasts (a phone
+   * playtest saw 26 in five minutes): Bestiary pages and ranks in one toast, achievements and quests in another.
+   */
+  private news = { pages: [] as string[], ranks: [] as string[], achievements: [] as string[], quests: [] as string[] };
+  private newsTimer = 0;
   private corruptionScreen: ScreenOverlay;
   private towerPanel: TowerPanel;
   private arcadePanel: ArcadePanel;
@@ -413,6 +416,69 @@ export class GameUI implements UiBridge {
     ];
   }
 
+  /**
+   * Routine news is announced the first few times (that is how a player learns the feature) and then left to the menu
+   * dots and badges: new Bestiary pages for the first three, Bestiary ranks and Journal claims once each, then
+   * Journal claims gathered into one toast every 45 seconds at most.
+   */
+  private addNews(kind: 'pages' | 'ranks' | 'achievements' | 'quests', name: string): void {
+    if (kind === 'pages' && this.taught('page', 3)) return;
+    if (kind === 'ranks' && this.taught('rank')) return;
+    this.news[kind].push(name);
+    const journal = kind === 'achievements' || kind === 'quests';
+    const wait = journal && this.taught('journal') ? 45_000 : 5000;
+    if (this.newsTimer === 0) this.newsTimer = window.setTimeout(() => this.flushNews(), wait);
+  }
+
+  /** True once this kind of news has been shown `times` times on this device; counts this showing. */
+  private taught(kind: string, times = 1): boolean {
+    const KEY = 'tap-guardians.toasts-taught';
+    let seen: Record<string, number> = {};
+    try {
+      seen = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, number>;
+    } catch {
+      /* treat as new */
+    }
+    const n = seen[kind] ?? 0;
+    if (n >= times) return true;
+    seen[kind] = n + 1;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(seen));
+    } catch {
+      /* shown again next visit */
+    }
+    return false;
+  }
+
+  private flushNews(): void {
+    this.newsTimer = 0;
+    const { pages, ranks, achievements, quests } = this.news;
+    const list = (names: string[]) => names.slice(0, 3).join(', ') + (names.length > 3 ? '…' : '');
+    const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+    // The Bestiary: one page, one rank, or a summary of both.
+    if (pages.length + ranks.length === 1) {
+      this.toast(pages.length ? `New Bestiary page: ${pages[0]}` : `${ranks[0]} in the Bestiary`, 'good');
+    } else if (pages.length + ranks.length > 1) {
+      const parts: string[] = [];
+      if (pages.length) parts.push(`${plural(pages.length, 'new Bestiary page')}: ${list(pages)}`);
+      if (ranks.length) parts.push(pages.length ? plural(ranks.length, 'new rank') : `${plural(ranks.length, 'new Bestiary rank')}: ${list(ranks)}`);
+      this.toast(parts.join(' · '), 'good');
+    }
+    // The Journal: what is waiting to be claimed.
+    if (achievements.length + quests.length === 1) {
+      this.toast(
+        achievements.length ? `Achievement unlocked: ${achievements[0]}. Claim it in the Journal.` : `Quest complete: ${quests[0]}. Claim it in the Journal.`,
+        'good',
+      );
+    } else if (achievements.length + quests.length > 1) {
+      const parts: string[] = [];
+      if (achievements.length) parts.push(plural(achievements.length, 'achievement'));
+      if (quests.length) parts.push(plural(quests.length, 'quest'));
+      this.toast(`${parts.join(' and ')} to claim in the Journal: ${list([...achievements, ...quests])}`, 'good');
+    }
+    for (const k of Object.keys(this.news) as (keyof typeof this.news)[]) this.news[k] = [];
+  }
+
   toast(message: string, tone: 'info' | 'warn' | 'good' = 'info', ms = TOAST_VISIBLE_MS, action?: { label: string; testid?: string; run: () => void }): void {
     const list = this.refs.toasts;
     for (const old of Array.from(list.children)) {
@@ -567,7 +633,7 @@ export class GameUI implements UiBridge {
       menu: () => r.hubBtn,
       companionsTab: () => r.nav.querySelector<HTMLElement>('button[data-tab="companions"]'),
       fold: () => r.hudFold,
-    });
+    }, (name, props) => this.controller.analytics?.track(name, props));
     this.offerStarter();
     this.riftUI = new RiftUI(this.controller, { toast: (m, t) => this.toast(m, t), banner: (a, b, k) => this.banner(a, b, k) });
     this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.arenaOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
@@ -1425,7 +1491,8 @@ export class GameUI implements UiBridge {
     ev.on('autoSalvaged', ({ count, dust }) => this.toast(`Pack full: auto-salvaged ${count} item${count === 1 ? '' : 's'} for ${dust} Gear Dust.`, 'info'));
     ev.on('chestOpened', ({ tier, items, opened, essence }) => this.openChestReveal(tier, items, opened, essence ?? 0));
     ev.on('keyFound', ({ tier }) => {
-      if (tier >= 1) this.toast(`${CHEST_TIERS[tier].keyName} found. Open chests in the Gear tab.`, 'good');
+      // Wooden to Silver keys are common: the key count on the Equipment tab and the chest nudge cover them.
+      if (tier >= 3 || !this.taught('key')) this.toast(`${CHEST_TIERS[tier].keyName} found. Open chests in the Gear tab.`, 'good');
       this.maybeNudgeChests('keys');
     });
     ev.on('bossFailed', () => {
@@ -1500,7 +1567,7 @@ export class GameUI implements UiBridge {
     });
     ev.on('questCompleted', ({ id, period }) => {
       const quest = (period === 'daily' ? DAILY_QUESTS : WEEKLY_QUESTS).find((q) => q.id === id);
-      this.toast(`Quest complete: ${quest?.name ?? id}. Claim it in the Journal.`, 'good');
+      this.addNews('quests', quest?.name ?? id);
     });
     ev.on('corruptionSeal', ({ tier, realmId, seals }) => {
       const realm = REALMS.find((x) => x.id === realmId);
@@ -1508,24 +1575,12 @@ export class GameUI implements UiBridge {
     });
     ev.on('bestiaryRank', ({ id, rank }) => {
       const name = getMonsterDef(id).name;
-      if (rank > 1) {
-        this.toast(`${name} reached ${BESTIARY_RANKS[rank - 1]} in the Bestiary`, 'good');
-        return;
-      }
-      // New pages arrive in bursts (a new realm, or a veteran's empty book): gather them into one toast.
-      this.newPages.push(name);
-      if (this.newPagesTimer === 0) {
-        this.newPagesTimer = window.setTimeout(() => {
-          const names = this.newPages.splice(0);
-          this.newPagesTimer = 0;
-          if (names.length === 1) this.toast(`New Bestiary page: ${names[0]}`, 'good');
-          else if (names.length > 1) this.toast(`${names.length} new Bestiary pages: ${names.slice(0, 3).join(', ')}${names.length > 3 ? '…' : ''}`, 'good');
-        }, 4000);
-      }
+      if (rank > 1) this.addNews('ranks', `${name} reached ${BESTIARY_RANKS[rank - 1]}`);
+      else this.addNews('pages', name);
     });
     ev.on('achievementUnlocked', ({ id }) => {
       const def = ACHIEVEMENTS.find((a) => a.id === id);
-      this.toast(`Achievement unlocked: ${def?.name ?? id}. Claim it in the Journal.`, 'good');
+      this.addNews('achievements', def?.name ?? id);
     });
     ev.on('guardianUpgraded', () => {
       this.refs.gLevel.classList.remove('pop');

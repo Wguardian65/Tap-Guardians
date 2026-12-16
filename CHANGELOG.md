@@ -2,6 +2,22 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Phone touch sweep and new-player polish
+
+- A sweep of every screen, tab, dialog, the hub menu, the Rift and the Arena with a simulated phone touchscreen found
+  no more blocked scrolling and nothing drawn over open screens. It did find buttons only 14 to 25px tall ("Play"
+  and milestone claims on Guardians, Equipment filters and loadout saves, Change Guardian, Floor 1 in the Tower,
+  the Rift tabs, Arena Auto-cast). On touch screens they now have an invisible hit area about 40px tall; they look
+  the same. The volume sliders are easier to grab too.
+- Fewer toasts for new players (a five-minute phone playtest went from 26 to 14). Routine news is announced the
+  first time or few, which teaches it, and then left to the menu dots and badges: new Bestiary pages after the
+  first three, Bestiary ranks after the first, Wooden to Silver keys after the first (Golden and up still
+  announce). Achievements and quests ready to claim are gathered into one toast, at most every 45 seconds after the
+  first.
+- Launch analytics: `starter_picked`, `tutorial_step` and `tutorial_done` (finished or skipped, at which step, how
+  long), and a new player's first companion, ability, chest, boss win, boss loss and Rebirth (`first_*`, with
+  minutes since the device first played). Players already past stage 25 send no `first_*` events.
+
 ## Unreleased — iPhone app
 
 - `ios-app/`: the iPhone app, the web game built into a Capacitor 8.5 shell (works offline, no address bar). Built and

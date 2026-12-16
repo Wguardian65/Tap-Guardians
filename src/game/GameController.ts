@@ -367,6 +367,7 @@ export class GameController {
     const ok = this.sim.chooseStarter(id);
     if (ok) {
       this.audio.play('discovery');
+      this.analytics?.track('starter_picked', { guardian: id });
       this.events.emit('characterChanged', { id });
       this.saveNow();
     }
