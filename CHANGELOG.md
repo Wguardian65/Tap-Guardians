@@ -7,6 +7,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - TestFlight build 10 had no sign-in ("Progress is saved locally"): the iPhone build received empty Supabase values,
   so cloud features were off. The workflow now also reads them from repository secrets, and a TestFlight upload stops
   with a clear error if either is still empty, instead of shipping an app without sign-in.
+- `scripts/check-cloud-env.mjs` checks the values with the same rule as the game (a bare `https://<project>.supabase.co`
+  address and a publishable key) and says what is wrong without printing them; the iPhone build runs it first.
 
 ## Unreleased — Moonrise Festival
 
