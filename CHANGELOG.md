@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Launch checklist fixes
+
+- The Relic Vault shows its odds under the packs, before any spin: each rarity's chance per spin (Absolute 7%,
+  Eternal 17%, Primordial 28%, Ascendant 48%), and when opened, every Guardian's own chance, the duplicate payback
+  and a note that the odds never change. They are worked out from the same weights the spins use
+  (`src/content/vaultOdds.ts`), and a test checks them against 40,000 simulated spins.
+- Privacy policy: covers the online Arena (your posted team, rating and season, who can see them, and what the
+  challenge code is), lists Arena teams among what deleting your cloud account erases, and gives a contact email,
+  evravynstudios@gmail.com.
+- Terms: a section on the Arena (posted teams, monthly seasons, in-game rewards only, ratings may be adjusted or
+  reset), Arena ratings in the fair-play rules, and the same contact email.
+
 ## Unreleased — More Arena content
 
 - Arena shop: three Arena-only rewards, each bought once. The title "The Gladiator" (300 tokens), Champion's Edge, a

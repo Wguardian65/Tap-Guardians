@@ -876,3 +876,73 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- Published odds ---- */
+.vault-odds {
+  margin: 0.7em auto 0;
+  max-width: 34em;
+  border-radius: 12px;
+  background: rgba(8, 6, 20, 0.62);
+  border: 1px solid rgba(255, 214, 140, 0.22);
+  font-size: 0.82em;
+  text-align: left;
+}
+.vault-odds__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.6em;
+  align-items: baseline;
+  padding: 0.55em 0.8em;
+  cursor: pointer;
+  list-style: none;
+}
+.vault-odds__summary::-webkit-details-marker {
+  display: none;
+}
+.vault-odds__summary::after {
+  content: 'See every Guardian';
+  margin-left: auto;
+  color: #ffd58a;
+  text-decoration: underline;
+}
+.vault-odds[open] .vault-odds__summary::after {
+  content: 'Hide';
+}
+.vault-odds__summary span {
+  color: rgba(255, 255, 255, 0.78);
+}
+.vault-odds__body {
+  padding: 0 0.8em 0.7em;
+  display: grid;
+  gap: 0.55em;
+}
+.vault-odds__body p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+}
+.vault-odds__head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--rarity);
+  font-weight: 700;
+  border-bottom: 1px solid color-mix(in srgb, var(--rarity) 40%, transparent);
+  padding-bottom: 0.15em;
+}
+.vault-odds__list {
+  margin: 0.25em 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12em, 1fr));
+  gap: 0.1em 1.2em;
+}
+.vault-odds__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5em;
+  color: rgba(255, 255, 255, 0.85);
+}
+.vault-odds__list li span:last-child {
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.6);
+}
