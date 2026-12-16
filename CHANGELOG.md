@@ -16,6 +16,13 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - Sign-in problems now always show under the buttons (the note was only shown with email sign-in).
 - The app icon is a 1024 px repaint of the Tap Guardians badge (`ios-app/assets/icon-only.png`); Xcode's sizes are
   made from it at build time.
+## Unreleased — Fixes: Arena scrolling, parry button
+
+- The Arena hall and its team picker scroll by touch again on phones. The game blocks touch dragging outside areas
+  marked scrollable (so fast tapping never moves the page), and neither was marked; a mouse wheel still worked,
+  which hid it in desktop tests.
+- The boss's Parry button (and the Stagger tag) no longer draw over open screens such as the Tower, Guardians or
+  Shop; they stay above the battlefield only.
 
 ## Unreleased — Google Play ready
 

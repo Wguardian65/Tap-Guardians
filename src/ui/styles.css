@@ -1496,7 +1496,8 @@ input:focus-visible {
   position: absolute;
   right: 6%;
   top: 46%;
-  z-index: 30;
+  /* Below the menu (20), screens (25) and dialogs (30): a boss's parry prompt must not draw over an open screen. */
+  z-index: 19;
   width: 5.6em;
   height: 5.6em;
   border-radius: 50%;
@@ -1555,7 +1556,7 @@ input:focus-visible {
   left: 50%;
   top: 40%;
   transform: translateX(-50%);
-  z-index: 30;
+  z-index: 19;
   padding: 0.35em 0.9em;
   border-radius: 999px;
   background: rgba(20, 40, 70, 0.82);
