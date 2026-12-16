@@ -4,7 +4,7 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 ## Unreleased — iPhone app
 
-- `ios-app/`: the iPhone app, the web game built into a Capacitor 9 shell (works offline, no address bar). Built and
+- `ios-app/`: the iPhone app, the web game built into a Capacitor 8.5 shell (works offline, no address bar). Built and
   uploaded to TestFlight on GitHub's Macs by `.github/workflows/ios.yml`; pull requests that touch the app get a
   Simulator build to prove it compiles. Steps for the Apple account, API key, secrets, Supabase and review are in
   `docs/APP_STORE.md`.

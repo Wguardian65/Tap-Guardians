@@ -9,16 +9,16 @@
     "add-ios": "cap add ios && cap sync ios && capacitor-assets generate --ios --iconBackgroundColor '#0b0812' --splashBackgroundColor '#0b0812' --splashBackgroundColorDark '#0b0812' && sh scripts/configure-ios.sh"
   },
   "dependencies": {
-    "@capacitor/app": "^9.0.0",
-    "@capacitor/browser": "^9.0.0",
-    "@capacitor/core": "^9.2.0",
-    "@capacitor/haptics": "^9.0.0",
-    "@capacitor/ios": "^9.2.0",
-    "@capawesome/capacitor-apple-sign-in": "^9.0.0"
+    "@capacitor-community/apple-sign-in": "^7.1.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/browser": "^8.0.0",
+    "@capacitor/core": "~8.5.0",
+    "@capacitor/haptics": "^8.0.0",
+    "@capacitor/ios": "~8.5.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^9.2.0",
+    "@capacitor/cli": "~8.5.0",
     "esbuild": "^0.27.0"
   }
 }

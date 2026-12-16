@@ -6,7 +6,7 @@ import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
-import { AppleSignIn, SignInScope } from '@capawesome/capacitor-apple-sign-in';
+import { SignInWithApple } from '@capacitor-community/apple-sign-in';
 
 type HapticKind = 'light' | 'medium' | 'heavy' | 'success' | 'warning';
 
@@ -38,7 +38,8 @@ void App.getLaunchUrl()
     else void Haptics.impact({ style: kind === 'heavy' ? ImpactStyle.Heavy : kind === 'medium' ? ImpactStyle.Medium : ImpactStyle.Light });
   },
   async appleSignIn(nonce: string) {
-    const r = await AppleSignIn.signIn({ nonce, scopes: [SignInScope.Email] });
-    return { idToken: r.idToken };
+    // clientId and redirectURI are only used on the web; on iPhone Apple's own sheet is shown.
+    const r = await SignInWithApple.authorize({ clientId: 'com.evravynstudios.tapguardians', redirectURI: '', scopes: 'email', nonce });
+    return { idToken: r.response.identityToken };
   },
 };
