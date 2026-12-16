@@ -191,6 +191,98 @@ export class ArenaOverlay {
         redraw();
       })
       .catch(() => undefined);
+    void this.refreshFriends().then((changed) => {
+      if (changed) redraw();
+    });
+  }
+
+  /** Fetches each friend's current name, rating and Guardian, one at a time. True when anything changed. */
+  private async refreshFriends(): Promise<boolean> {
+    const online = this.controller.arenaOnline;
+    const main = this.controller.main;
+    if (!online || online.missing) return false;
+    let changed = false;
+    for (const f of [...main.state.arena.friends]) {
+      try {
+        const p = await online.team(f.id);
+        if (!p) continue;
+        const guardian = p.team[0]?.id ?? f.guardian;
+        if (p.name !== f.name || p.rating !== f.rating || guardian !== f.guardian) {
+          main.updateArenaFriend(f.id, { name: p.name, rating: p.rating, guardian });
+          changed = true;
+        }
+      } catch {
+        return changed;
+      }
+    }
+    return changed;
+  }
+
+  /** Looks a player up by code or id and saves them as a friend. */
+  private async addFriend(code: string, btn?: HTMLButtonElement): Promise<void> {
+    const online = this.controller.arenaOnline;
+    if (!online || online.missing) return;
+    if (btn) btn.disabled = true;
+    let p = null;
+    try {
+      p = await online.team(code);
+    } catch {
+      /* message below */
+    }
+    if (btn) btn.disabled = false;
+    if (!this.isOpen || this.view !== 'hall') return;
+    if (!p) {
+      this.controller.audio.play('denied');
+      this.challengeMsg('No posted team has that code. Check it with your friend; their team appears once they have fought in the Arena while signed in.');
+      return;
+    }
+    const main = this.controller.main;
+    if (main.isArenaFriend(p.id)) {
+      this.challengeMsg(`${p.name} is already one of your friends.`);
+      return;
+    }
+    if (!main.addArenaFriend({ id: p.id, name: p.name, rating: p.rating, guardian: p.team[0]?.id ?? '' })) {
+      this.challengeMsg(`Your friends list is full (${ARENA.maxFriends}). Remove someone first.`);
+      return;
+    }
+    this.controller.audio.play('upgrade');
+    this.showHall();
+    this.challengeMsg(`${p.name} added to your friends.`);
+  }
+
+  /** Saved friends: Guardian, rating, and buttons to challenge or remove them. */
+  private friendsList(): El[] {
+    const main = this.controller.main;
+    const friends = main.state.arena.friends;
+    if (!friends.length) {
+      return [h('p', { class: 'setting-hint arena-friends__empty', 'data-testid': 'arena-friends-empty' }, ['No friends saved yet. Enter a friend\'s code and tap Add friend, or add a player from your match history.'])];
+    }
+    return [
+      h(
+        'ul',
+        { class: 'arena-friends', 'data-testid': 'arena-friends' },
+        friends.map((f, i) => {
+          const remove = h('button', { type: 'button', class: 'mini-btn arena-friends__remove', 'data-testid': `arena-friend-remove-${i}`, 'aria-label': `Remove ${f.name}` }, ['Remove']) as HTMLButtonElement;
+          remove.addEventListener('click', () => {
+            if (remove.dataset.confirm !== '1') {
+              remove.dataset.confirm = '1';
+              setText(remove, 'Sure?');
+              return;
+            }
+            main.removeArenaFriend(f.id);
+            this.showHall();
+          });
+          return h('li', { class: 'arena-friends__row', 'data-testid': `arena-friend-${i}` }, [
+            h('span', { class: 'arena-friends__who' }, [
+              h('strong', {}, [f.name]),
+              h('span', {}, [[getCharacter(f.guardian)?.name ?? '', `rating ${f.rating}`, leagueOf(f.rating).name].filter(Boolean).join(' · ')]),
+            ]),
+            this.challengeBtn(f.id, f.name, `arena-friend-challenge-${i}`),
+            remove,
+          ]);
+        }),
+      ),
+    ];
   }
 
   close(): void {
@@ -418,6 +510,19 @@ export class ArenaOverlay {
       void this.challenge(code, go);
     };
     go.addEventListener('click', submit);
+    const add = h('button', { type: 'button', class: 'mini-btn', 'data-testid': 'arena-code-add' }, ['Add friend']) as HTMLButtonElement;
+    add.addEventListener('click', () => {
+      const code = input.value.trim().toLowerCase();
+      if (!/^[0-9a-f]{8}$/.test(code)) {
+        this.challengeMsg('A challenge code is 8 letters and numbers, like 3fa94c1e.');
+        return;
+      }
+      if (code === online.myCode) {
+        this.challengeMsg('That is your own code. Share it so friends can add you.');
+        return;
+      }
+      void this.addFriend(code, add);
+    });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') submit();
     });
@@ -442,8 +547,10 @@ export class ArenaOverlay {
             : 'Fight a friend\'s posted team by their code, or tap Challenge on anyone in the season board. Challenges are practice: no rating, no tokens, and they don\'t use a daily fight. Sign in to get your own code.',
         ]),
         ...myRow,
-        h('div', { class: 'arena-code__row' }, [input, go]),
+        h('div', { class: 'arena-code__row' }, [input, go, add]),
         h('p', { class: 'arena-code__msg', 'data-testid': 'arena-challenge-msg', role: 'status' }, ['']),
+        h('h4', { class: 'arena-friends__title' }, [`Friends${this.controller.main.state.arena.friends.length ? ` (${this.controller.main.state.arena.friends.length})` : ''}`]),
+        ...this.friendsList(),
       ]),
     ];
   }
@@ -471,6 +578,7 @@ export class ArenaOverlay {
         ]),
         h('span', { class: 'arena-history__delta' }, [e.kind === 'challenge' ? 'practice' : `${e.delta >= 0 ? '+' : ''}${e.delta}`]),
         h('span', { class: 'arena-history__when' }, [ago(now - e.at)]),
+        ...this.historyActions(e.foeId, e.opponent, i),
       ]),
     );
     const wins = list.filter((e) => e.won).length;
@@ -479,6 +587,20 @@ export class ArenaOverlay {
       h('p', { class: 'setting-hint' }, [`Last ${list.length} fights: ${wins} won, ${list.length - wins} lost.`]),
       h('ol', { class: 'arena-history', 'data-testid': 'arena-history' }, rows),
     ];
+  }
+
+  /** Rematch (a practice challenge) and Add friend, for fights against a real player's team. */
+  private historyActions(foeId: string | undefined, name: string, i: number): El[] {
+    const online = this.controller.arenaOnline;
+    if (!foeId || !online || online.missing) return [];
+    const buttons: El[] = [this.challengeBtn(foeId, name, `arena-rematch-${i}`)];
+    setText(buttons[0]!, 'Rematch');
+    if (!this.controller.main.isArenaFriend(foeId)) {
+      const add = h('button', { type: 'button', class: 'mini-btn', 'data-testid': `arena-history-add-${i}` }, ['Add friend']) as HTMLButtonElement;
+      add.addEventListener('click', () => void this.addFriend(foeId, add));
+      buttons.push(add);
+    }
+    return [h('span', { class: 'arena-history__actions' }, buttons)];
   }
 
   /** The league badge: painted when its art is listed (ui/arena/league-<id>.webp), drawn in CSS until then. */
