@@ -14,8 +14,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
   sign-in saves and reloads once so everything starts signed in. The web game is unchanged; it reaches the phone
   through `window.__tgNative` (`src/platform/native.ts`), set by the app's own script.
 - Sign-in problems now always show under the buttons (the note was only shown with email sign-in).
-- The app icon (1024 px) is the 512 px logo enlarged; a sharper 1024 px painting can replace
-  `ios-app/assets/icon-only.png` with no code change.
+- The app icon is a 1024 px repaint of the Tap Guardians badge (`ios-app/assets/icon-only.png`); Xcode's sizes are
+  made from it at build time.
 
 ## Unreleased — Google Play ready
 
