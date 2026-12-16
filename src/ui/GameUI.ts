@@ -1,3 +1,4 @@
+import { rebirthDamageMultiplier } from '../systems/modifiers';
 import { haptic, hapticsEnabled, nativeApp, setHapticsEnabled } from '../platform/native';
 import { leagueOf } from '../content/arena';
 import { BESTIARY_RANKS } from '../content/bestiary';
@@ -954,7 +955,7 @@ export class GameUI implements UiBridge {
     ];
     const gains = [
       `+${preview.skillPoints} skill points for the Rebirth skill tree (more the higher your stage)`,
-      `+${Math.round(BALANCE.rebirth.allDamagePerRebirth * 100)}% all damage (permanent)`,
+      `All damage x${rebirthDamageMultiplier(this.controller.main.state.rebirths + 1)} from Rebirths in all (now x${rebirthDamageMultiplier(this.controller.main.state.rebirths)}), multiplying every other bonus; from about 11 Rebirths it grows x${BALANCE.rebirth.damageMultiplierPerRebirth} with each one`,
       `+${Math.round(BALANCE.rebirth.goldPerRebirth * 100)}% gold gain (permanent)`,
       `A head start: your next run begins on stage ${preview.startStage}${preview.startGold.gt(0) ? ` with ${this.fmt(preview.startGold)} gold` : ''}`,
     ];

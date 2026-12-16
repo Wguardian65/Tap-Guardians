@@ -394,6 +394,8 @@ export function runInstance(index: number): Metrics {
 
   let bestStage = 1;
   let bestAt = 0;
+  let runPeak = 1;
+  let runPeakAt = 0;
   let realmFightStart: number | null = null;
   let tapDebt = 0;
   let manageClock = 0;
@@ -466,11 +468,21 @@ export function runInstance(index: number): Metrics {
         bestAt = minutes;
       }
 
-      // Rebirth decision.
+      // The current run's progress: a run that is still climbing is not stuck, even below the best stage ever.
+      if (sim.state.stage > runPeak) {
+        runPeak = sim.state.stage;
+        runPeakAt = minutes;
+      }
+
+      // Rebirth decision: once allowed, when this run has stopped climbing (patience minutes without a new stage; at
+      // least 2, so even "rebirth as soon as allowed" players finish the push they are on). Measuring from the best
+      // stage ever instead (as this script once did) made bots Rebirth again minutes after each Rebirth, before the
+      // new run could climb back, and showed weeks-long walls that real players would not hit.
       const preview = sim.rebirthPreview();
       if (preview.allowed) {
-        const stuck = minutes - bestAt;
-        if (p.rebirthPatience === 0 || stuck >= p.rebirthPatience) {
+        const stuck = minutes - runPeakAt;
+        const patience = Math.max(2, p.rebirthPatience);
+        if (stuck >= patience) {
           const stuckStage = bestStage;
           if (stuck >= 5) m.walls.push({ stage: stuckStage, min: +stuck.toFixed(1) });
           if (stuck > m.longestWallMin) {
@@ -497,6 +509,8 @@ export function runInstance(index: number): Metrics {
             if (p.skillTree) m.skillNodes += spendSkillPoints(sim);
             bestStage = sim.state.highestStage;
             bestAt = minutes;
+            runPeak = sim.state.stage;
+            runPeakAt = minutes;
             realmFightStart = null;
           }
         }

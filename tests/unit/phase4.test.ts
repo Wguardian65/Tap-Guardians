@@ -1,3 +1,4 @@
+import { rebirthDamageFactor } from '../../src/systems/modifiers';
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/config/balance';
 import { PATH_NODES, getPathNode, pathNodeCost, pathNodeSpent } from '../../src/content/paths';
@@ -101,10 +102,16 @@ describe('rebirth', () => {
     expect(preview.startStage).toBeLessThanOrEqual(sim.state.highestStage);
   });
 
-  it('adds permanent all-damage and gold bonuses per rebirth', () => {
+  it('multiplies all damage and adds gold per rebirth', () => {
     const sim = atRebirthStage();
+    const before = sim.modifiers.allDamageMultiplier.toNumber();
     sim.rebirth();
-    expect(sim.bonuses.allDamage).toBeCloseTo(BALANCE.rebirth.allDamagePerRebirth);
+    expect(sim.modifiers.allDamageMultiplier.toNumber() / before).toBeCloseTo(1 + BALANCE.rebirth.earlyDamagePerRebirth);
+    expect(sim.bonuses.starPower).toBeCloseTo(Math.log2(1 + BALANCE.rebirth.earlyDamagePerRebirth));
+    // Early Rebirths follow the straight line; from about 11 the compounding curve takes over.
+    expect(rebirthDamageFactor(3)).toBeCloseTo(1 + 3 * BALANCE.rebirth.earlyDamagePerRebirth);
+    expect(rebirthDamageFactor(30)).toBeCloseTo(Math.pow(BALANCE.rebirth.damageMultiplierPerRebirth, 30));
+    expect(rebirthDamageFactor(30)).toBeGreaterThan(200);
     expect(sim.bonuses.goldGain).toBeCloseTo(BALANCE.rebirth.goldPerRebirth);
   });
 
