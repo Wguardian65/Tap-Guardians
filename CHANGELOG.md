@@ -2,6 +2,18 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Google Play ready
+
+- The game can be packaged for Google Play as a Trusted Web Activity (the live site in a full-screen Android app).
+  Steps for the Play Console, PWABuilder, the store listing and the Data safety form are in `docs/GOOGLE_PLAY.md`.
+- The web app manifest has an id, a longer description, categories, a maskable icon (`icon-maskable-512.png`, fits
+  Android's round and squircle crops) and three phone screenshots, which also show in the browser's install prompt.
+- A service worker (`public/sw.js`), on the live site and previews only: pages always come from the network so
+  releases show up on the next launch; files under `/assets/` are served from the cache and refreshed in the
+  background, so repeat launches are faster and a game that has loaded once can start offline. Other pages show a
+  new offline screen (`offline.html`). Supabase, Google sign-in and analytics are never cached.
+- `vercel.json` serves `sw.js` uncached and `/.well-known/assetlinks.json` (added once Play Console gives the
+  signing fingerprints) as JSON.
 ## Unreleased — Launch checklist fixes
 
 - The Relic Vault shows its odds under the packs, before any spin: each rarity's chance per spin (Absolute 7%,
