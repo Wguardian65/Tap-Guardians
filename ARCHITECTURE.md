@@ -331,3 +331,13 @@ Rebirths, tap share of damage, gear, Codex, crystals, Tower). Bundle it with esb
 ## Installable app and Google Play
 
 `public/manifest.webmanifest` and `public/sw.js` make the game an installable web app; `src/main.ts` registers the service worker only in published builds (never in development or the `e2e` browser-test build). Google Play ships it as a Trusted Web Activity that opens the live site, verified by `public/.well-known/assetlinks.json`; see `docs/GOOGLE_PLAY.md`.
+
+## iPhone app
+
+`ios-app/` holds the Capacitor shell: `capacitor.config.json`, `src/native.ts` (the only code that imports Capacitor
+plugins; bundled to `www/native.js` and loaded before the game), `scripts/prepare.mjs` (copies the root `dist/` into
+`www/`) and `scripts/configure-ios.sh` (URL scheme, portrait, entitlements). The Xcode project is generated on each
+build and not committed. The game talks to the phone only through `src/platform/native.ts` (`nativeApp()`,
+`haptic()`), and native sign-in lives in `src/cloud/nativeAuth.ts`. Build and upload: `.github/workflows/ios.yml`,
+`docs/APP_STORE.md`.
+

@@ -1,0 +1,4 @@
+node_modules/
+www/
+# The Xcode project is generated fresh on each build (npm run add-ios) and configured by scripts/configure-ios.sh.
+ios/

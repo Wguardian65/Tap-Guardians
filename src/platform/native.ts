@@ -1,0 +1,64 @@
+/**
+ * The bridge to the phone when the game runs inside the iPhone app (ios-app/). The app's own script
+ * (ios-app/src/native.ts, built with the Capacitor plugins) sets `window.__tgNative` before the game starts; on the web
+ * it is absent and everything here does nothing. The game never imports Capacitor itself, so the web build is unchanged.
+ */
+
+export type HapticKind = 'light' | 'medium' | 'heavy' | 'success' | 'warning';
+
+export interface NativeBridge {
+  platform: 'ios' | 'android';
+  /** Opens a sign-in page in the system browser sheet (Google refuses sign-in inside an app's web view). */
+  openAuth(url: string): Promise<void>;
+  closeAuth(): Promise<void>;
+  /** Calls back with each tapguardians link the app was opened with (sign-in returning), including at launch. */
+  onUrl(cb: (url: string) => void): void;
+  haptic(kind: HapticKind): void;
+  /** Native Sign in with Apple; `nonce` is the SHA-256 (hex) of the raw nonce later sent to Supabase. */
+  appleSignIn?(nonce: string): Promise<{ idToken: string }>;
+}
+
+/** Where sign-in pages send the player back to inside the app. Must be listed in Supabase's redirect URLs. */
+export const NATIVE_AUTH_REDIRECT = 'com.evravynstudios.tapguardians://auth-callback';
+
+export function nativeApp(): NativeBridge | null {
+  const n = (globalThis as { __tgNative?: NativeBridge }).__tgNative;
+  return n && typeof n.haptic === 'function' ? n : null;
+}
+
+const HAPTICS_KEY = 'tap-guardians.haptics';
+
+/** Vibration on taps and big moments, on unless the player turned it off (kept outside the save, per device). */
+export function hapticsEnabled(): boolean {
+  try {
+    return localStorage.getItem(HAPTICS_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
+export function setHapticsEnabled(on: boolean): void {
+  try {
+    localStorage.setItem(HAPTICS_KEY, on ? '1' : '0');
+  } catch {
+    /* storage blocked: lasts this session */
+  }
+}
+
+let lastLight = 0;
+
+/** A short vibration in the app; taps are spaced out so fast tapping doesn't turn into a buzz. */
+export function haptic(kind: HapticKind): void {
+  const n = nativeApp();
+  if (!n || !hapticsEnabled()) return;
+  if (kind === 'light') {
+    const now = performance.now();
+    if (now - lastLight < 70) return;
+    lastLight = now;
+  }
+  try {
+    n.haptic(kind);
+  } catch {
+    /* no haptics on this device */
+  }
+}

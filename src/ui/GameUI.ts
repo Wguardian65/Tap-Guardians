@@ -1,3 +1,4 @@
+import { haptic, hapticsEnabled, nativeApp, setHapticsEnabled } from '../platform/native';
 import { leagueOf } from '../content/arena';
 import { BESTIARY_RANKS } from '../content/bestiary';
 import { getMonsterDef } from '../content/monsters';
@@ -210,7 +211,7 @@ export class GameUI implements UiBridge {
       const s = this.controller.sim.state;
       if (this.refs.changeHero) this.applyPortraitBorder(this.refs.changeHero, s.cosmetics.profileBorder);
     });
-    this.cloudPanel = controller.cloud ? new CloudPanel(controller.cloud, (message, tone) => this.toast(message, tone)) : null;
+    this.cloudPanel = controller.cloud ? new CloudPanel(controller.cloud, (message, tone) => this.toast(message, tone), () => controller.saveNow()) : null;
     this.giftCodePanel = controller.giftCodes ? new GiftCodePanel(controller, (message, tone) => this.toast(message, tone)) : null;
     this.companionsPanel = new CompanionsPanel(controller);
     this.abilitiesPanel = new AbilitiesPanel(controller);
@@ -394,6 +395,24 @@ export class GameUI implements UiBridge {
   }
 
   /** A short message over the battlefield. `ms` keeps it up longer, for news the player must not miss. */
+  /** The phone's vibration on taps and big moments: only in the iPhone app, kept per device outside the save. */
+  private vibrationSetting(): El[] {
+    if (!nativeApp()) return [];
+    const input = h('input', { type: 'checkbox', 'data-testid': 'setting-haptics' }) as HTMLInputElement;
+    input.checked = hapticsEnabled();
+    input.addEventListener('change', () => {
+      setHapticsEnabled(input.checked);
+      if (input.checked) haptic('medium');
+    });
+    return [
+      h('label', { class: 'setting setting--toggle' }, [
+        h('span', { class: 'setting-text' }, [h('span', { class: 'setting-label' }, ['Vibration']), h('span', { class: 'setting-hint' }, ['A light buzz on taps, bosses and rewards'])]),
+        input,
+        h('span', { class: 'switch', 'aria-hidden': 'true' }),
+      ]),
+    ];
+  }
+
   toast(message: string, tone: 'info' | 'warn' | 'good' = 'info', ms = TOAST_VISIBLE_MS, action?: { label: string; testid?: string; run: () => void }): void {
     const list = this.refs.toasts;
     for (const old of Array.from(list.children)) {
@@ -749,6 +768,7 @@ export class GameUI implements UiBridge {
         toggle('reducedEffects', 'Reduce effects', 'Fewer particles and calmer motion'),
         toggle('animatedBackgrounds', 'Animated backgrounds', 'Moving scenery. Turn off if the game runs slowly'),
         toggle('damageNumbers', 'Damage numbers', 'Show floating damage values'),
+        ...this.vibrationSetting(),
         h('div', { class: 'setting' }, [h('span', { class: 'setting-label' }, ['Number format']), r.notation]),
         ...(this.cloudPanel ? [h('h3', {}, ['Account & cloud save']), this.cloudPanel.section] : []),
         ...(this.giftCodePanel ? [h('h3', {}, ['Gift codes']), this.giftCodePanel.section] : []),
