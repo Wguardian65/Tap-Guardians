@@ -54,13 +54,18 @@ jobs:
 
       - name: Build the web game
         run: |
+          if [ "$UPLOAD" = "true" ] && { [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ]; }; then
+            echo "::error::NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is empty. Add both under Settings > Secrets and variables > Actions > Variables (see docs/APP_STORE.md step 4). Without them the app has no sign-in."
+            exit 1
+          fi
+          echo "Supabase URL set: $([ -n "$NEXT_PUBLIC_SUPABASE_URL" ] && echo yes || echo no), key set: $([ -n "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ] && echo yes || echo no)"
           npm ci
           npm run build
         env:
-          # Public project values (Settings > Secrets and variables > Actions > Variables); without them the app
-          # simply has no cloud saves.
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          # Public project values (Settings > Secrets and variables > Actions > Variables; the Secrets tab works too).
+          # Without them the app has no sign-in or cloud saves, so a TestFlight upload stops instead.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
           VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
 
       - name: Make the Xcode project
