@@ -54,11 +54,13 @@ jobs:
 
       - name: Build the web game
         run: |
-          if [ "$UPLOAD" = "true" ] && { [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ]; }; then
-            echo "::error::NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is empty. Add both under Settings > Secrets and variables > Actions > Variables (see docs/APP_STORE.md step 4). Without them the app has no sign-in."
-            exit 1
+          # Same rule as src/cloud/supabase.ts; says what is wrong without printing the values.
+          if ! node scripts/check-cloud-env.mjs; then
+            if [ "$UPLOAD" = "true" ]; then
+              echo "::error::Fix the values under Settings > Secrets and variables > Actions (docs/APP_STORE.md step 4). Without them the app has no sign-in."
+              exit 1
+            fi
           fi
-          echo "Supabase URL set: $([ -n "$NEXT_PUBLIC_SUPABASE_URL" ] && echo yes || echo no), key set: $([ -n "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ] && echo yes || echo no)"
           npm ci
           npm run build
         env:
