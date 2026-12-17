@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 56,
+    "y": 46,
+    "w": 399,
+    "h": 460
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 399,
+    "h": 460
+   },
+   "sourceSize": {
+    "w": 399,
+    "h": 460
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 594,
+    "y": 6,
+    "w": 348,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 348,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 348,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1068,
+    "y": 104,
+    "w": 424,
+    "h": 402
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 424,
+    "h": 402
+   },
+   "sourceSize": {
+    "w": 424,
+    "h": 402
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 39,
+    "y": 621,
+    "w": 434,
+    "h": 397
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 434,
+    "h": 397
+   },
+   "sourceSize": {
+    "w": 434,
+    "h": 397
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 629,
+    "y": 568,
+    "w": 278,
+    "h": 450
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 278,
+    "h": 450
+   },
+   "sourceSize": {
+    "w": 278,
+    "h": 450
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-kitsune-sage.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

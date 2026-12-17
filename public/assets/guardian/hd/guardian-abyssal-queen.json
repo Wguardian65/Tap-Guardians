@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 60,
+    "y": 42,
+    "w": 391,
+    "h": 464
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 391,
+    "h": 464
+   },
+   "sourceSize": {
+    "w": 391,
+    "h": 464
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 542,
+    "y": 6,
+    "w": 452,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 452,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 452,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1035,
+    "y": 110,
+    "w": 489,
+    "h": 396
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 489,
+    "h": 396
+   },
+   "sourceSize": {
+    "w": 489,
+    "h": 396
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 58,
+    "y": 611,
+    "w": 396,
+    "h": 407
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 396,
+    "h": 407
+   },
+   "sourceSize": {
+    "w": 396,
+    "h": 407
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 642,
+    "y": 573,
+    "w": 251,
+    "h": 445
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 251,
+    "h": 445
+   },
+   "sourceSize": {
+    "w": 251,
+    "h": 445
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-abyssal-queen.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

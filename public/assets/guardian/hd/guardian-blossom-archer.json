@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 65,
+    "y": 76,
+    "w": 381,
+    "h": 430
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 381,
+    "h": 430
+   },
+   "sourceSize": {
+    "w": 381,
+    "h": 430
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 598,
+    "y": 6,
+    "w": 339,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 339,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 339,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1082,
+    "y": 33,
+    "w": 395,
+    "h": 473
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 395,
+    "h": 473
+   },
+   "sourceSize": {
+    "w": 395,
+    "h": 473
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 60,
+    "y": 526,
+    "w": 392,
+    "h": 492
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 392,
+    "h": 492
+   },
+   "sourceSize": {
+    "w": 392,
+    "h": 492
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 619,
+    "y": 543,
+    "w": 297,
+    "h": 475
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 297,
+    "h": 475
+   },
+   "sourceSize": {
+    "w": 297,
+    "h": 475
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-blossom-archer.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

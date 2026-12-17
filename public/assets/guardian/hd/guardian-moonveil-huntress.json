@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 89,
+    "y": 79,
+    "w": 334,
+    "h": 427
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 334,
+    "h": 427
+   },
+   "sourceSize": {
+    "w": 334,
+    "h": 427
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 559,
+    "y": 6,
+    "w": 418,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 418,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 418,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1094,
+    "y": 31,
+    "w": 372,
+    "h": 475
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 372,
+    "h": 475
+   },
+   "sourceSize": {
+    "w": 372,
+    "h": 475
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 70,
+    "y": 603,
+    "w": 372,
+    "h": 415
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 372,
+    "h": 415
+   },
+   "sourceSize": {
+    "w": 372,
+    "h": 415
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 645,
+    "y": 600,
+    "w": 246,
+    "h": 418
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 246,
+    "h": 418
+   },
+   "sourceSize": {
+    "w": 246,
+    "h": 418
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-moonveil-huntress.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

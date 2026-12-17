@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 29,
+    "y": 39,
+    "w": 453,
+    "h": 467
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 453,
+    "h": 467
+   },
+   "sourceSize": {
+    "w": 453,
+    "h": 467
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 547,
+    "y": 6,
+    "w": 442,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 442,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 442,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1069,
+    "y": 89,
+    "w": 422,
+    "h": 417
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 422,
+    "h": 417
+   },
+   "sourceSize": {
+    "w": 422,
+    "h": 417
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 41,
+    "y": 589,
+    "w": 430,
+    "h": 429
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 430,
+    "h": 429
+   },
+   "sourceSize": {
+    "w": 430,
+    "h": 429
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 618,
+    "y": 580,
+    "w": 300,
+    "h": 438
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 300,
+    "h": 438
+   },
+   "sourceSize": {
+    "w": 300,
+    "h": 438
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-solar-lion-paladin.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

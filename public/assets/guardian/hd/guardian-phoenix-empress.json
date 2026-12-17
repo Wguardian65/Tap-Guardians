@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 35,
+    "y": 6,
+    "w": 441,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 441,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 441,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 544,
+    "y": 52,
+    "w": 447,
+    "h": 454
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 447,
+    "h": 454
+   },
+   "sourceSize": {
+    "w": 447,
+    "h": 454
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1032,
+    "y": 75,
+    "w": 496,
+    "h": 431
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 496,
+    "h": 431
+   },
+   "sourceSize": {
+    "w": 496,
+    "h": 431
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 48,
+    "y": 553,
+    "w": 416,
+    "h": 465
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 416,
+    "h": 465
+   },
+   "sourceSize": {
+    "w": 416,
+    "h": 465
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 636,
+    "y": 560,
+    "w": 263,
+    "h": 458
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 263,
+    "h": 458
+   },
+   "sourceSize": {
+    "w": 263,
+    "h": 458
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-phoenix-empress.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

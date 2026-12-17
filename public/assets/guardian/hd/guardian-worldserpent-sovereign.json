@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 51,
+    "y": 54,
+    "w": 409,
+    "h": 452
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 409,
+    "h": 452
+   },
+   "sourceSize": {
+    "w": 409,
+    "h": 452
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 544,
+    "y": 6,
+    "w": 448,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 448,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 448,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1046,
+    "y": 90,
+    "w": 467,
+    "h": 416
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 467,
+    "h": 416
+   },
+   "sourceSize": {
+    "w": 467,
+    "h": 416
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 31,
+    "y": 624,
+    "w": 450,
+    "h": 394
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 450,
+    "h": 394
+   },
+   "sourceSize": {
+    "w": 450,
+    "h": 394
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 626,
+    "y": 570,
+    "w": 283,
+    "h": 448
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 283,
+    "h": 448
+   },
+   "sourceSize": {
+    "w": 283,
+    "h": 448
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-worldserpent-sovereign.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

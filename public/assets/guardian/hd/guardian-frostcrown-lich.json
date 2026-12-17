@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 71,
+    "y": 94,
+    "w": 369,
+    "h": 412
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 369,
+    "h": 412
+   },
+   "sourceSize": {
+    "w": 369,
+    "h": 412
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 553,
+    "y": 6,
+    "w": 430,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 430,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 430,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1062,
+    "y": 116,
+    "w": 435,
+    "h": 390
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 435,
+    "h": 390
+   },
+   "sourceSize": {
+    "w": 435,
+    "h": 390
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 38,
+    "y": 578,
+    "w": 435,
+    "h": 440
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 435,
+    "h": 440
+   },
+   "sourceSize": {
+    "w": 435,
+    "h": 440
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 631,
+    "y": 587,
+    "w": 273,
+    "h": 431
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 273,
+    "h": 431
+   },
+   "sourceSize": {
+    "w": 273,
+    "h": 431
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-frostcrown-lich.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

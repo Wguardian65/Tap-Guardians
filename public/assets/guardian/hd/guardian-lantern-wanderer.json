@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 41,
+    "y": 36,
+    "w": 430,
+    "h": 470
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 430,
+    "h": 470
+   },
+   "sourceSize": {
+    "w": 430,
+    "h": 470
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 546,
+    "y": 6,
+    "w": 444,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 444,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 444,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1058,
+    "y": 105,
+    "w": 444,
+    "h": 401
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 444,
+    "h": 401
+   },
+   "sourceSize": {
+    "w": 444,
+    "h": 401
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 35,
+    "y": 592,
+    "w": 441,
+    "h": 426
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 441,
+    "h": 426
+   },
+   "sourceSize": {
+    "w": 441,
+    "h": 426
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 642,
+    "y": 572,
+    "w": 252,
+    "h": 446
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 252,
+    "h": 446
+   },
+   "sourceSize": {
+    "w": 252,
+    "h": 446
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-lantern-wanderer.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}
