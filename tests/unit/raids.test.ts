@@ -119,7 +119,7 @@ describe('Guild Raids', () => {
     g.state.raidProgress.medals = 77;
     g.payRaidTiers('2026-W50', 1);
     const restored = decodeSave(encodeSave(g.state), 1_000_000, 10);
-    expect(SAVE_VERSION).toBe(41);
+    expect(SAVE_VERSION).toBe(42);
     expect(restored.raidProgress).toEqual(g.state.raidProgress);
     expect(restored.raid).toBeNull();
   });
