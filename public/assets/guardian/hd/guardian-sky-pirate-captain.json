@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 45,
+    "y": 79,
+    "w": 421,
+    "h": 427
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 421,
+    "h": 427
+   },
+   "sourceSize": {
+    "w": 421,
+    "h": 427
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 552,
+    "y": 6,
+    "w": 432,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 432,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 432,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1066,
+    "y": 125,
+    "w": 427,
+    "h": 381
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 427,
+    "h": 381
+   },
+   "sourceSize": {
+    "w": 427,
+    "h": 381
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 24,
+    "y": 602,
+    "w": 463,
+    "h": 416
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 463,
+    "h": 416
+   },
+   "sourceSize": {
+    "w": 463,
+    "h": 416
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 629,
+    "y": 566,
+    "w": 278,
+    "h": 452
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 278,
+    "h": 452
+   },
+   "sourceSize": {
+    "w": 278,
+    "h": 452
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-sky-pirate-captain.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

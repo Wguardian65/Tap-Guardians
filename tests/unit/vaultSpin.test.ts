@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../../src/config/balance';
-import { getCharacter, VAULT_GUARDIANS } from '../../src/content/characters';
+import { VAULT_GUARDIANS } from '../../src/content/characters';
 import { RARITY_INDEX, VAULT_RARITY_IDS } from '../../src/content/equipment';
 import { VAULT_PACKS, getVaultPack } from '../../src/content/vaultCatalog';
+import { VAULT_SETS, getVaultPrize, ownedVaultPrizes } from '../../src/content/vaultPrizes';
 import { Decimal } from '../../src/core/bignum';
 import { checksumOf, decodeSave, encodeSave, toSaveData } from '../../src/persistence/saveFormat';
 import { createInitialState } from '../../src/simulation/state';
@@ -32,25 +33,65 @@ describe('Relic Vault spins', () => {
     expect(game.state.vaultSigils).toBe(200 - 120 + refunds);
     expect(game.state.realmCrystals.eq(crystals)).toBe(true);
     const divine = RARITY_INDEX.get('divine')!;
+    const owned = ownedVaultPrizes(game.state.cosmetics);
     for (const drop of drops) {
-      const def = getCharacter(drop.guardianId)!;
-      expect(def.unlock.kind).toBe('vault');
+      const prize = getVaultPrize(drop.id)!;
+      expect(prize.kind).toBe(drop.kind);
       expect(drop.rarity).toBeGreaterThan(divine);
       expect(VAULT_RARITY_IDS.some((id) => RARITY_INDEX.get(id) === drop.rarity)).toBe(true);
-      expect(game.ownsGuardian(drop.guardianId)).toBe(true);
+      expect(owned.has(drop.id)).toBe(true);
+      if (drop.kind === 'guardian') expect(game.ownsGuardian(drop.id)).toBe(true);
     }
     expect(game.bonuses.allDamage).toBe(0);
   });
 
-  it('pays sigils back for a Guardian already owned', () => {
+  it('pays sigils back for a prize already owned', () => {
     const game = richSim(100_000, 3);
     const drops = game.buyVaultSpins(5)!;
-    for (let i = 0; i < 30; i++) drops.push(...game.buyVaultSpins(5)!);
+    for (let i = 0; i < 60; i++) drops.push(...game.buyVaultSpins(5)!);
     const dupes = drops.filter((d) => d.duplicate);
     expect(dupes.length).toBeGreaterThan(0);
     for (const d of dupes) expect(d.refund).toBe(BALANCE.guardians.vaultDuplicateSigils);
-    expect(new Set(game.state.cosmetics.guardians).size).toBe(game.state.cosmetics.guardians!.length);
-    expect(game.state.cosmetics.guardians!.length).toBeLessThanOrEqual(VAULT_GUARDIANS.length);
+    const c = game.state.cosmetics;
+    expect(new Set(c.guardians).size).toBe(c.guardians!.length);
+    expect(new Set(c.exclusive).size).toBe(c.exclusive!.length);
+    expect(new Set(c.owned).size).toBe(c.owned.length);
+    expect(c.guardians!.length).toBeLessThanOrEqual(VAULT_GUARDIANS.length);
+  });
+
+  it('gives +2.5% all damage for each completed Vault set, capped at +50%', () => {
+    const game = richSim(0);
+    expect(game.vaultSetBonus()).toEqual({ sets: 0, bonus: 0 });
+    const c = game.state.cosmetics;
+    const [first, ...rest] = VAULT_SETS;
+    c.exclusive = [first!.aura, first!.weapon];
+    c.owned.push(first!.trail);
+    game.invalidate();
+    expect(game.vaultSetBonus().sets).toBe(1);
+    expect(game.bonuses.allDamage).toBeCloseTo(0.025, 9);
+    for (const set of rest) {
+      c.exclusive.push(set.aura, set.weapon);
+      c.owned.push(set.trail);
+    }
+    game.invalidate();
+    expect(game.vaultSetBonus()).toEqual({ sets: 20, bonus: 0.5 });
+    // A set piece is worn like any cosmetic, and survives a save.
+    expect(game.equipExclusiveCosmetic(first!.weapon)).toBe(true);
+    expect(game.equipExclusiveCosmetic(first!.aura)).toBe(true);
+    const back = decodeSave(encodeSave(game.state), 100, 10);
+    expect(back.cosmetics.heldWeapon).toBe(first!.weapon);
+    expect(back.cosmetics.guardianAura).toBe(first!.aura);
+    expect(back.cosmetics.owned).toContain(first!.trail);
+  });
+
+  it('keeps the guarantee counter through a save and starts old saves at zero', () => {
+    const state = createInitialState(1);
+    state.vaultPity = 13;
+    expect(decodeSave(encodeSave(state), 100, 10).vaultPity).toBe(13);
+    const data = toSaveData(createInitialState(1)) as unknown as Record<string, unknown>;
+    delete data.vaultPity;
+    const v41 = JSON.stringify({ game: 'tap-guardians', version: 41, savedAt: 1, checksum: checksumOf(data), data });
+    expect(decodeSave(v41, 100, 10).vaultPity).toBe(0);
   });
 
   it('refuses spins without sigils, however many crystals the player has', () => {

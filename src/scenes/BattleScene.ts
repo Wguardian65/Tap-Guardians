@@ -1,3 +1,4 @@
+import { requestPaintedFx } from '../rendering/art/paintedFx';
 import Phaser from 'phaser';
 import { haptic } from '../platform/native';
 import { BALANCE } from '../config/balance';
@@ -445,6 +446,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.textures.exists(key)) return key;
     }
     if (cosmetics.equippedTrail) {
+      requestPaintedFx(this, 'trails', cosmetics.equippedTrail);
       const key = `fx-trail-${cosmetics.equippedTrail}`;
       if (this.textures.exists(key)) return key;
     }
@@ -569,11 +571,12 @@ export class BattleScene extends Phaser.Scene {
   /** Creates the Guardian paper doll for the current loadout. */
   private buildHero(force = false): void {
     const character = getCharacter(this.controller.character) ?? getCharacter(DEFAULT_CHARACTER)!;
-    const loadout = loadoutForGuardian(character);
+    const held = this.controller.sim.state.cosmetics.heldWeapon;
+    const loadout = loadoutForGuardian(character, held);
     // Guardian bodies download on demand; show the fallback body until this one arrives.
     const body = guardianBodyForLoadout(loadout);
     if (!loadGuardianBody(this, body, () => this.scene.isActive() && this.buildHero(true))) loadout.paintedBodyPending = true;
-    const key = character.id + (loadout.paintedBodyPending ? '|pending' : '');
+    const key = `${character.id}|${loadout.weapon?.baseId ?? ''}${loadout.paintedBodyPending ? '|pending' : ''}`;
     if (!force && this.guardian && this.guardian.character.id === character.id && this.heroLoadoutKey === key) return;
     this.heroLoadoutKey = key;
     const x = this.guardian?.x ?? 150;
@@ -1485,6 +1488,7 @@ export class BattleScene extends Phaser.Scene {
     const cy = this.guardian.y - this.heroHeight() * 0.5;
     const r = this.heroHeight() * 0.42;
     const tex = `fx-cos-${def.id}`;
+    requestPaintedFx(this, 'cosmetics', def.id);
     if (this.textures.exists(tex)) {
       this.auraGfx?.clear();
       const sprite = (this.auraSprite ??= this.add

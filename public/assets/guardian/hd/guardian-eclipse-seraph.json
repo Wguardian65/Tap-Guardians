@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 89,
+    "y": 6,
+    "w": 334,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 334,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 334,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 560,
+    "y": 6,
+    "w": 416,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 416,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 416,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1091,
+    "y": 24,
+    "w": 378,
+    "h": 482
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 378,
+    "h": 482
+   },
+   "sourceSize": {
+    "w": 378,
+    "h": 482
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 80,
+    "y": 530,
+    "w": 351,
+    "h": 488
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 351,
+    "h": 488
+   },
+   "sourceSize": {
+    "w": 351,
+    "h": 488
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 628,
+    "y": 533,
+    "w": 280,
+    "h": 485
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 280,
+    "h": 485
+   },
+   "sourceSize": {
+    "w": 280,
+    "h": 485
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-eclipse-seraph.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

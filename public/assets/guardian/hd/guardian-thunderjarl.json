@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 53,
+    "y": 6,
+    "w": 406,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 406,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 406,
+    "h": 500
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 592,
+    "y": 14,
+    "w": 351,
+    "h": 492
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 351,
+    "h": 492
+   },
+   "sourceSize": {
+    "w": 351,
+    "h": 492
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1078,
+    "y": 97,
+    "w": 404,
+    "h": 409
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 404,
+    "h": 409
+   },
+   "sourceSize": {
+    "w": 404,
+    "h": 409
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 35,
+    "y": 608,
+    "w": 441,
+    "h": 410
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 441,
+    "h": 410
+   },
+   "sourceSize": {
+    "w": 441,
+    "h": 410
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 635,
+    "y": 635,
+    "w": 266,
+    "h": 383
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 266,
+    "h": 383
+   },
+   "sourceSize": {
+    "w": 266,
+    "h": 383
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-thunderjarl.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

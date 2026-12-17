@@ -180,6 +180,13 @@ export class GuardiansPanel {
     return `${this.controller.sim.ownedGuardians().length} of ${CHARACTERS.length} Guardians`;
   }
 
+  /** "12 / 38": owned of every free (or every Vault) Guardian. */
+  private groupProgress(need: 'free' | 'vault'): string {
+    const group = CHARACTERS.filter((c) => (need === 'vault') === (c.unlock.kind === 'vault'));
+    const owned = new Set(this.controller.sim.ownedGuardians().map((c) => c.id));
+    return `${group.filter((c) => owned.has(c.id)).length} / ${group.length}`;
+  }
+
   private renderMilestones(owned: number): void {
     const list = this.controller.sim.guardianMilestoneStatus();
     const key = `${owned}|${list.map((m) => `${m.claimed ? 1 : 0}${m.ready ? 1 : 0}`).join('')}`;
@@ -198,11 +205,11 @@ export class GuardiansPanel {
             'data-milestone': String(m.count),
             'data-testid': `guardian-milestone-${m.count}`,
           },
-          [m.claimed ? 'Claimed' : m.ready ? 'Claim' : `${Math.min(owned, m.count)} / ${m.count}`],
+          [m.claimed ? 'Claimed' : m.ready ? 'Claim' : m.need ? this.groupProgress(m.need) : `${Math.min(owned, m.count)} / ${m.count}`],
         ) as HTMLButtonElement;
         btn.disabled = !m.ready;
         return h('div', { class: `guardian-milestone${m.claimed ? ' guardian-milestone--done' : ''}${m.ready ? ' guardian-milestone--ready' : ''}` }, [
-          h('div', { class: 'guardian-milestone-text' }, [h('strong', {}, [`${m.count} Guardians`]), h('span', {}, [extras.join(' · ')])]),
+          h('div', { class: 'guardian-milestone-text' }, [h('strong', {}, [m.label]), h('span', {}, [extras.join(' · ')])]),
           btn,
         ]);
       }),

@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 69,
+    "y": 54,
+    "w": 374,
+    "h": 452
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 374,
+    "h": 452
+   },
+   "sourceSize": {
+    "w": 374,
+    "h": 452
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 555,
+    "y": 16,
+    "w": 425,
+    "h": 490
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 425,
+    "h": 490
+   },
+   "sourceSize": {
+    "w": 425,
+    "h": 490
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1054,
+    "y": 94,
+    "w": 452,
+    "h": 412
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 452,
+    "h": 412
+   },
+   "sourceSize": {
+    "w": 452,
+    "h": 412
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 38,
+    "y": 518,
+    "w": 436,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 436,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 436,
+    "h": 500
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 641,
+    "y": 580,
+    "w": 254,
+    "h": 438
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 254,
+    "h": 438
+   },
+   "sourceSize": {
+    "w": 254,
+    "h": 438
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-coral-duelist.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

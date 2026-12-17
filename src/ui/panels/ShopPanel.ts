@@ -1,3 +1,4 @@
+import { VAULT_SETS } from '../../content/vaultPrizes';
 import { EXCLUSIVE_COSMETICS, SLASH_TRAILS, type ExclusiveCosmeticDef, type SlashTrailDef } from '../../content/cosmetics';
 import { CRYSTAL_OFFERS, type CrystalOfferDef } from '../../content/crystalShop';
 import { CHEST_TIERS } from '../../content/chests';
@@ -95,7 +96,7 @@ export class ShopPanel {
       h('div', { class: 'companion-body' }, [
         h('div', { class: 'companion-head' }, [h('h3', {}, ['Relic Vault']), h('span', { class: 'set-badge' }, ['Above Divine'])]),
         h('p', { class: 'companion-lore' }, [
-          'A sealed chamber of Guardians found nowhere else, Ascendant through Absolute. Spin the lock for 1, 3 or 5 pulls with Vault Sigils, the Vault\'s own currency. Sigils cannot be earned yet.',
+          'A sealed chamber of Guardians found nowhere else, and the auras, slash trails and weapons of 20 Vault sets (complete a set for +2.5% damage). Spin the lock for 1, 3 or 5 pulls with Vault Sigils, the Vault\'s own currency. Sigils cannot be earned yet.',
         ]),
         h('div', { class: 'task-meta' }, [this.vaultCount]),
       ]),
@@ -211,6 +212,19 @@ export class ShopPanel {
 
   private fillExclusiveSwatch(swatch: El, def: ExclusiveCosmeticDef): void {
     swatch.style.setProperty('--trail-color', hex(def.color));
+    if (def.kind === 'heldWeapon') {
+      const url = `${import.meta.env.BASE_URL}assets/guardian/hd/gear/${def.id}.png`;
+      swatch.classList.add('is-painted');
+      const existing = swatch.firstElementChild;
+      if (existing instanceof HTMLImageElement && existing.getAttribute('src') === url) return;
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = '';
+      img.draggable = false;
+      img.decoding = 'async';
+      swatch.replaceChildren(img);
+      return;
+    }
     if (def.kind === 'profileBorder' && paintedUrl('cosmetics', def.id)) {
       fillArtSlot(swatch, 'cosmetics', def.id, '');
       return;
@@ -252,7 +266,7 @@ export class ShopPanel {
     const live = activeSeason(now);
 
     setText(this.crystals, `Realm Crystals: ${formatNumber(state.realmCrystals)}`);
-    setText(this.vaultCount, `${VAULT_GUARDIANS.length} Vault Guardians · ${this.controller.sim.state.cosmetics.guardians?.length ?? 0} owned`);
+    setText(this.vaultCount, `${VAULT_GUARDIANS.length} Vault Guardians · ${this.controller.sim.state.cosmetics.guardians?.length ?? 0} owned · ${this.controller.sim.vaultSetBonus().sets} of ${VAULT_SETS.length} sets complete`);
     this.updateSeason(now, live);
 
     for (const def of CRYSTAL_OFFERS) {
@@ -292,6 +306,9 @@ export class ShopPanel {
       else if (seasonClosed) setText(refs.price, `${def.cost} crystals · sold only during ${season!.name}`);
       else setText(refs.price, `${def.cost} crystals`);
 
+      if (def.vault) setText(refs.price, isEquipped ? 'Equipped · Relic Vault' : 'Relic Vault');
+      // Vault trails are listed once won; until then the Vault shows them.
+      refs.root.style.display = def.vault && !isOwned ? 'none' : '';
       setText(refs.buy, isOwned ? 'Owned' : def.reward ? 'Reward' : `Buy · ${def.cost}`);
       refs.buy.disabled = isOwned || !!def.reward || seasonClosed || !canAfford;
       setText(refs.equip, isEquipped ? 'Equipped' : 'Equip');
@@ -306,6 +323,7 @@ export class ShopPanel {
       const earned = state.cosmetics.exclusive?.includes(def.id) ?? false;
       const worn = state.cosmetics[def.kind] === def.id;
       setText(refs.status, !earned ? `Locked · ${def.source}` : worn ? 'Worn' : 'Earned');
+      refs.root.style.display = def.vault && !earned ? 'none' : '';
       setText(refs.action, worn ? 'Take off' : 'Wear');
       refs.action.disabled = !earned;
       setClass(refs.root, 'trail-card--equipped', worn);

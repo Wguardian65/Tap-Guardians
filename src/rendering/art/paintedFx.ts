@@ -23,6 +23,27 @@ const GROUP_PATH: Record<PaintedFxGroup, string> = {
 
 const painted = new Map<PaintedFxGroup, Set<string>>();
 
+/**
+ * Painted ids that are not loaded at boot (Relic Vault set pieces: most players own none, and together they are
+ * a few MB). `requestPaintedFx` loads one when it is first worn.
+ */
+const lazyIds = new Set<string>();
+const requested = new Set<string>();
+
+export function setLazyPaintedFx(ids: Iterable<string>): void {
+  for (const id of ids) lazyIds.add(id);
+}
+
+/** Starts loading a lazily painted texture if it is listed and not loaded yet. The caller keeps its fallback meanwhile. */
+export function requestPaintedFx(scene: Phaser.Scene, group: PaintedFxGroup, id: string): void {
+  const texKey = textureKeyFor(group, id);
+  if (scene.textures.exists(texKey) || requested.has(texKey) || !paintedFxHas(group, id)) return;
+  requested.add(texKey);
+  scene.load.image(texKey, paintedFxFileUrl(group, id));
+  scene.load.once(`filecomplete-image-${texKey}`, () => requested.delete(texKey));
+  if (!scene.load.isLoading()) scene.load.start();
+}
+
 function base(): string {
   return import.meta.env.BASE_URL;
 }
@@ -103,7 +124,7 @@ export function queuePaintedFx(scene: Phaser.Scene): void {
       painted.set(group, new Set(ids));
       for (const id of ids) {
         const texKey = textureKeyFor(group, id);
-        if (scene.textures.exists(texKey)) continue;
+        if (scene.textures.exists(texKey) || lazyIds.has(id)) continue;
         scene.load.image(texKey, paintedFxFileUrl(group, id));
       }
     });

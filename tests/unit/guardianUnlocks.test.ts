@@ -9,7 +9,7 @@ describe('Guardians earned in every mode', () => {
   it('spreads the roster over the campaign, Arena, Towers, Rift, Corruption, Bestiary and Vault', () => {
     const kinds = new Set(ALL_GUARDIANS.map((c) => c.unlock.kind));
     for (const k of ['starter', 'stage', 'rebirth', 'tower', 'towerFloor', 'arena', 'rift', 'seals', 'bestiary', 'vault']) expect(kinds.has(k as never), k).toBe(true);
-    expect(ALL_GUARDIANS).toHaveLength(50);
+    expect(ALL_GUARDIANS).toHaveLength(75);
     expect(ALL_GUARDIANS.filter((c) => c.unlock.kind === 'starter')).toHaveLength(3);
     expect(new Set(ALL_GUARDIANS.map((c) => c.id)).size).toBe(ALL_GUARDIANS.length);
     for (const c of ALL_GUARDIANS) {

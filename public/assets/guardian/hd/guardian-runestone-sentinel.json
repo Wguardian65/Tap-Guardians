@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 134,
+    "y": 94,
+    "w": 243,
+    "h": 412
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 243,
+    "h": 412
+   },
+   "sourceSize": {
+    "w": 243,
+    "h": 412
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 653,
+    "y": 6,
+    "w": 229,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 229,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 229,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1057,
+    "y": 95,
+    "w": 446,
+    "h": 411
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 446,
+    "h": 411
+   },
+   "sourceSize": {
+    "w": 446,
+    "h": 411
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 26,
+    "y": 624,
+    "w": 460,
+    "h": 394
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 460,
+    "h": 394
+   },
+   "sourceSize": {
+    "w": 460,
+    "h": 394
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 635,
+    "y": 636,
+    "w": 265,
+    "h": 382
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 265,
+    "h": 382
+   },
+   "sourceSize": {
+    "w": 265,
+    "h": 382
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-runestone-sentinel.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

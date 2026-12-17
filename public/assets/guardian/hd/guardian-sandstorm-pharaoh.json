@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 33,
+    "y": 10,
+    "w": 446,
+    "h": 496
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 446,
+    "h": 496
+   },
+   "sourceSize": {
+    "w": 446,
+    "h": 496
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 521,
+    "y": 30,
+    "w": 494,
+    "h": 476
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 494,
+    "h": 476
+   },
+   "sourceSize": {
+    "w": 494,
+    "h": 476
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1032,
+    "y": 63,
+    "w": 495,
+    "h": 443
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 495,
+    "h": 443
+   },
+   "sourceSize": {
+    "w": 495,
+    "h": 443
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 19,
+    "y": 518,
+    "w": 474,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 474,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 474,
+    "h": 500
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 607,
+    "y": 536,
+    "w": 321,
+    "h": 482
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 321,
+    "h": 482
+   },
+   "sourceSize": {
+    "w": 321,
+    "h": 482
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-sandstorm-pharaoh.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

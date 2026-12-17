@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 66,
+    "y": 20,
+    "w": 379,
+    "h": 486
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 379,
+    "h": 486
+   },
+   "sourceSize": {
+    "w": 379,
+    "h": 486
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 570,
+    "y": 42,
+    "w": 396,
+    "h": 464
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 396,
+    "h": 464
+   },
+   "sourceSize": {
+    "w": 396,
+    "h": 464
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1041,
+    "y": 72,
+    "w": 478,
+    "h": 434
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 478,
+    "h": 434
+   },
+   "sourceSize": {
+    "w": 478,
+    "h": 434
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 44,
+    "y": 518,
+    "w": 424,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 424,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 424,
+    "h": 500
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 627,
+    "y": 544,
+    "w": 282,
+    "h": 474
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 282,
+    "h": 474
+   },
+   "sourceSize": {
+    "w": 282,
+    "h": 474
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-thornqueen.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

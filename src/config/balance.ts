@@ -397,10 +397,19 @@ export interface BalanceConfig {
     rebirthUnlocks: Record<string, number>;
     /** Guardian collection milestones: Guardians owned and the Realm Crystals each pays (src/content/guardianCollection.ts). */
     collection: { count: number; crystals: number }[];
+    /** Realm Crystals for owning every Guardian outside the Vault (with the Pantheon Border). */
+    collectionAllFree: number;
+    /** Realm Crystals for owning every Vault Guardian (with the Keeper of the Vault title). */
+    collectionAllVault: number;
     bossUnlocks: Record<string, number>;
     bossesForCantor: number;
-    /** Vault Sigils back for a Vault Guardian already owned. */
+    /** Vault Sigils back for a Vault prize (Guardian or set piece) already owned. */
     vaultDuplicateSigils: number;
+    /** Every this many Relic Vault spins, one is at least Eternal (the counter resets on any Eternal or Absolute). */
+    vaultPityEvery: number;
+    /** All-damage bonus for each completed Vault set (aura, trail and weapon owned), and the cap for all sets together. */
+    vaultSetBonus: number;
+    vaultSetBonusCap: number;
     /** Realm Crystals back for each Vault gear look owned before Vault drops became Guardians. */
     retiredLookCrystals: number;
   };
@@ -717,9 +726,16 @@ export const BALANCE: BalanceConfig = {
       { count: 30, crystals: 15 },
       { count: 40, crystals: 20 },
       { count: 50, crystals: 40 },
+      { count: 60, crystals: 50 },
+      { count: 75, crystals: 80 },
     ],
+    collectionAllFree: 40,
+    collectionAllVault: 100,
     bossesForCantor: 250,
     vaultDuplicateSigils: 15,
+    vaultPityEvery: 20,
+    vaultSetBonus: 0.025,
+    vaultSetBonusCap: 0.5,
     retiredLookCrystals: 36,
   },
   bossTells: {

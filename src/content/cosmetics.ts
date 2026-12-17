@@ -1,3 +1,5 @@
+import { VAULT_SET_SPECS } from './vaultCatalog';
+
 export interface SlashTrailDef {
   id: string;
   name: string;
@@ -10,6 +12,8 @@ export interface SlashTrailDef {
   season: string | null;
   /** Earned from a season's reward track instead of sold. */
   reward?: boolean;
+  /** Only from the Relic Vault (one of a Vault set's three pieces). */
+  vault?: true;
 }
 
 export const DEFAULT_SLASH_TRAIL = 'steel-arc';
@@ -81,13 +85,28 @@ export const SLASH_TRAILS: SlashTrailDef[] = [
     season: 'moonrise-festival',
     reward: true,
   },
+  // Relic Vault: each Vault set's attack effect, painted as a full trail (Cursor, Dec 2026).
+  ...VAULT_SET_SPECS.map((set) => ({
+    id: set.pieces.attackEffect.id,
+    name: set.pieces.attackEffect.name,
+    description: `${set.pieces.attackEffect.lore} Part of the ${set.name} set.`,
+    color: set.accent,
+    cost: 0,
+    season: null,
+    reward: true,
+    vault: true as const,
+  })),
 ];
 
 export function getSlashTrail(id: string): SlashTrailDef | undefined {
   return SLASH_TRAILS.find((t) => t.id === id);
 }
 
-export type ExclusiveCosmeticKind = 'guardianAura' | 'profileBorder' | 'weaponSkin';
+/**
+ * `weaponSkin` repaints the slash; `heldWeapon` is a weapon drawn in the hand of Guardians painted empty-handed (the
+ * Relic Vault's set weapons).
+ */
+export type ExclusiveCosmeticKind = 'guardianAura' | 'profileBorder' | 'weaponSkin' | 'heldWeapon';
 
 /** Cosmetics that are never sold. The Hard Tower's first clear is the only way to earn them. */
 export interface ExclusiveCosmeticDef {
@@ -99,6 +118,8 @@ export interface ExclusiveCosmeticDef {
   color: number;
   /** Where it is earned, shown while it is locked. */
   source: string;
+  /** Only from the Relic Vault (one of a Vault set's three pieces). */
+  vault?: true;
 }
 
 export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
@@ -186,9 +207,9 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     id: 'pantheon-border',
     kind: 'profileBorder',
     name: 'Pantheon Border',
-    description: 'A radiant frame of fifty tiny crests, one for every Guardian, circling your hero portrait.',
+    description: 'A radiant frame of tiny crests, one for every Guardian, circling your hero portrait.',
     color: 0xffe08a,
-    source: 'Own all 50 Guardians',
+    source: 'Own every Guardian outside the Vault',
   },
   {
     id: 'gladiator-border',
@@ -206,6 +227,27 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     color: 0xff9a3d,
     source: 'Raid Shop, 1500 Raid Medals',
   },
+  // Relic Vault: each Vault set's aura and weapon.
+  ...VAULT_SET_SPECS.flatMap((set): ExclusiveCosmeticDef[] => [
+    {
+      id: set.pieces.aura.id,
+      kind: 'guardianAura',
+      name: set.pieces.aura.name,
+      description: `${set.pieces.aura.lore} Part of the ${set.name} set.`,
+      color: set.accent,
+      source: 'Relic Vault',
+      vault: true,
+    },
+    {
+      id: set.pieces.weapon.id,
+      kind: 'heldWeapon',
+      name: set.pieces.weapon.name,
+      description: `${set.pieces.weapon.lore} Held by Guardians painted empty-handed. Part of the ${set.name} set.`,
+      color: set.accent,
+      source: 'Relic Vault',
+      vault: true,
+    },
+  ]),
 ];
 
 export function getExclusiveCosmetic(id: string): ExclusiveCosmeticDef | undefined {

@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { checksumOf, decodeSave, encodeSave } from '../../src/persistence/saveFormat';
 import { createInitialState } from '../../src/simulation/state';
-import { guardianMilestones } from '../../src/content/guardianCollection';
+import { CHARACTERS, VAULT_GUARDIANS } from '../../src/content/characters';
+import { ALL_FREE_GUARDIANS, ALL_VAULT_GUARDIANS, guardianMilestones } from '../../src/content/guardianCollection';
 import { makeSim } from './helpers';
 
 describe('Guardian collection milestones', () => {
-  it('pays each milestone once, with titles at 20 and 40 and the Pantheon Border at 50', () => {
+  it('pays each milestone once, with titles at 20, 40 and 50, and the all-free / all-Vault rewards', () => {
     const list = guardianMilestones();
-    expect(list.map((m) => m.count)).toEqual([10, 20, 30, 40, 50]);
-    expect(list.find((m) => m.count === 50)).toMatchObject({ title: 'master-of-guardians', cosmetic: 'pantheon-border' });
+    expect(list.map((m) => m.count)).toEqual([10, 20, 30, 40, 50, 60, 75, ALL_FREE_GUARDIANS, ALL_VAULT_GUARDIANS]);
+    expect(list.find((m) => m.count === 50)).toMatchObject({ title: 'master-of-guardians' });
+    expect(list.find((m) => m.count === ALL_FREE_GUARDIANS)).toMatchObject({ cosmetic: 'pantheon-border', need: 'free' });
+    expect(list.find((m) => m.count === ALL_VAULT_GUARDIANS)).toMatchObject({ title: 'keeper-of-the-vault', need: 'vault' });
 
     const s = makeSim();
     s.chooseStarter('stormcaller');
@@ -39,18 +42,28 @@ describe('Guardian collection milestones', () => {
     expect(s.claimGuardianMilestone(7)).toBeNull();
   });
 
-  it('gives the Pantheon Border for owning all 50 and keeps claims through a save', () => {
+  it('gives the Pantheon Border for every free Guardian, without any Vault Guardian, and keeps claims through a save', () => {
     const s = makeSim();
     s.chooseStarter('stormcaller');
-    const owned = s.ownedGuardians.bind(s);
-    // Pretend the player owns every Guardian.
-    (s as unknown as { ownedGuardians: () => unknown[] }).ownedGuardians = () => Array.from({ length: 50 }, () => owned()[0]);
-    expect(s.claimGuardianMilestone(50)).toBe(40);
-    expect(s.state.titles).toContain('master-of-guardians');
+    const free = CHARACTERS.filter((c) => c.unlock.kind !== 'vault');
+    (s as unknown as { ownedGuardians: () => unknown[] }).ownedGuardians = () => free;
+    expect(s.claimGuardianMilestone(ALL_VAULT_GUARDIANS)).toBeNull();
+    expect(s.claimGuardianMilestone(ALL_FREE_GUARDIANS)).toBe(s.cfg.guardians.collectionAllFree);
     expect(s.state.cosmetics.exclusive).toContain('pantheon-border');
     expect(s.state.cosmetics.profileBorder).toBe('pantheon-border');
     const back = decodeSave(encodeSave(s.state), s.cfg.guardian.maxLevel, s.cfg.stage.monstersPerStage);
-    expect(back.guardianMilestones).toEqual([50]);
+    expect(back.guardianMilestones).toEqual([ALL_FREE_GUARDIANS]);
+  });
+
+  it('gives Keeper of the Vault for every Vault Guardian and Master of Guardians at 50', () => {
+    const s = makeSim();
+    s.chooseStarter('stormcaller');
+    (s as unknown as { ownedGuardians: () => unknown[] }).ownedGuardians = () => [...VAULT_GUARDIANS, ...CHARACTERS.slice(0, 20)];
+    expect(s.claimGuardianMilestone(ALL_VAULT_GUARDIANS)).toBe(s.cfg.guardians.collectionAllVault);
+    expect(s.state.titles).toContain('keeper-of-the-vault');
+    expect(s.claimGuardianMilestone(50)).toBe(40);
+    expect(s.state.titles).toContain('master-of-guardians');
+    expect(s.claimGuardianMilestone(ALL_FREE_GUARDIANS)).toBeNull();
   });
 
   it('migrates v37 saves and drops unknown milestone counts', () => {
