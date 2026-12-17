@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 93,
+    "y": 35,
+    "w": 326,
+    "h": 471
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 326,
+    "h": 471
+   },
+   "sourceSize": {
+    "w": 326,
+    "h": 471
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 574,
+    "y": 6,
+    "w": 388,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 388,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 388,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1086,
+    "y": 11,
+    "w": 387,
+    "h": 495
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 387,
+    "h": 495
+   },
+   "sourceSize": {
+    "w": 387,
+    "h": 495
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 51,
+    "y": 562,
+    "w": 410,
+    "h": 456
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 410,
+    "h": 456
+   },
+   "sourceSize": {
+    "w": 410,
+    "h": 456
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 622,
+    "y": 562,
+    "w": 291,
+    "h": 456
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 291,
+    "h": 456
+   },
+   "sourceSize": {
+    "w": 291,
+    "h": 456
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-prismatic-archon.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}

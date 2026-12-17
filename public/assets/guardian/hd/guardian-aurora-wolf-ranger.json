@@ -1,0 +1,113 @@
+{
+ "frames": {
+  "body": {
+   "frame": {
+    "x": 82,
+    "y": 67,
+    "w": 348,
+    "h": 439
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 348,
+    "h": 439
+   },
+   "sourceSize": {
+    "w": 348,
+    "h": 439
+   }
+  },
+  "atk_windup": {
+   "frame": {
+    "x": 593,
+    "y": 6,
+    "w": 350,
+    "h": 500
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 350,
+    "h": 500
+   },
+   "sourceSize": {
+    "w": 350,
+    "h": 500
+   }
+  },
+  "atk_strike": {
+   "frame": {
+    "x": 1096,
+    "y": 22,
+    "w": 368,
+    "h": 484
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 368,
+    "h": 484
+   },
+   "sourceSize": {
+    "w": 368,
+    "h": 484
+   }
+  },
+  "atk_impact": {
+   "frame": {
+    "x": 61,
+    "y": 544,
+    "w": 389,
+    "h": 474
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 389,
+    "h": 474
+   },
+   "sourceSize": {
+    "w": 389,
+    "h": 474
+   }
+  },
+  "atk_recover": {
+   "frame": {
+    "x": 630,
+    "y": 592,
+    "w": 276,
+    "h": 426
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 276,
+    "h": 426
+   },
+   "sourceSize": {
+    "w": 276,
+    "h": 426
+   }
+  }
+ },
+ "meta": {
+  "image": "guardian-aurora-wolf-ranger.webp",
+  "format": "RGBA8888",
+  "size": {
+   "w": 1536,
+   "h": 1024
+  },
+  "scale": "1"
+ }
+}
