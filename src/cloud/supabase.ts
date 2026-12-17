@@ -182,9 +182,10 @@ export class SupabaseClient {
     if (!res.ok) await this.fail(res, 'Could not send the sign-in email.');
   }
 
-  /** Where to send the player to sign in with Google. */
+  /** Where to send the player to sign in with Google. Google always shows its account picker, so a player with
+   * several Google accounts (or who just signed out) can choose which one. */
   googleSignInUrl(redirectTo: string): string {
-    return `${this.env.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
+    return `${this.env.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}&prompt=select_account`;
   }
 
   /**

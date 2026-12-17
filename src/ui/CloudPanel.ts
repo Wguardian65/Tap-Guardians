@@ -97,6 +97,11 @@ export class CloudPanel {
       ]),
       ...(appleBtn ? [appleBtn] : []),
       this.googleBtn,
+      ...(appleBtn
+        ? [h('p', { class: 'setting-hint', 'data-testid': 'cloud-accounts-hint' }, [
+            'Apple and Google are separate accounts with separate cloud saves. Use the same one each time.',
+          ])]
+        : []),
       h('p', { class: 'setting-hint cloud-legal' }, [
         'By signing in you agree to the ',
         h('a', { href: './terms.html', target: '_blank', rel: 'noopener' }, ['Terms of Service']),
