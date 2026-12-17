@@ -946,3 +946,77 @@
   font-variant-numeric: tabular-nums;
   color: rgba(255, 255, 255, 0.6);
 }
+
+/* ------------------------------------------------------------ Vault sets (aura, slash trail, weapon) */
+
+.vault-sets {
+  display: grid;
+  gap: 0.55em;
+}
+
+.vault-set-card--pieces .vault-set-pieces {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.vault-set-card--pieces .vault-set-piece {
+  margin: 0;
+  padding: 0.35em 0.25em;
+  border: 1px solid rgba(201, 168, 108, 0.18);
+  border-radius: 0.3em;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+
+.vault-set-card--pieces .vault-set-piece--owned {
+  opacity: 1;
+  filter: none;
+  border-color: color-mix(in srgb, var(--rarity, #fff) 55%, transparent);
+}
+
+.vault-set-piece figcaption {
+  font-size: 0.62em;
+  color: rgba(243, 230, 200, 0.7);
+}
+
+.vault-set-piece-art {
+  width: 100%;
+  height: 3.6em;
+  object-fit: contain;
+}
+
+.vault-piece-art--weapon {
+  transform: rotate(35deg);
+}
+
+.vault-set-done {
+  display: none;
+  color: var(--good);
+  font-weight: 700;
+}
+
+.vault-set-card--complete .vault-set-done {
+  display: block;
+}
+
+.vault-pity {
+  margin: 0.4em 0 0;
+  text-align: center;
+  font-size: 0.82em;
+  color: #ffd98a;
+}
+
+.vault-loot-art.vault-piece-art,
+.vault-interior-art.vault-piece-art {
+  object-fit: contain;
+}
+
+.vault-loot-art.vault-piece-art {
+  width: 3.6em;
+  height: 4.8em;
+}
+
+.vault-interior-art.vault-piece-art {
+  width: 5em;
+  height: 6.6em;
+}

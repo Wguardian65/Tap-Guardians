@@ -14,10 +14,11 @@ import { ACHIEVEMENTS, getAchievementDef, isAchievementUnlocked } from '../conte
 import { getSpecialDef, RANDOM_SPECIAL_KINDS, type SpecialKind } from '../content/specials';
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
 import { getItemBase, RARITY_INDEX, SETS, SLOTS, type Slot } from '../content/equipment';
-import { CHARACTERS, DEFAULT_CHARACTER, getCharacter, ownsGuardian, VAULT_GUARDIANS, type CharacterDef, type GuardianProgress } from '../content/characters';
+import { CHARACTERS, DEFAULT_CHARACTER, getCharacter, ownsGuardian, type CharacterDef, type GuardianProgress } from '../content/characters';
 import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
-import { getVaultPack, rollVaultRarity, type VaultSpinCount } from '../content/vaultCatalog';
+import { getVaultPack, rollVaultRarity, VAULT_RARITY_PULL_WEIGHTS, type VaultSpinCount } from '../content/vaultCatalog';
+import { completedVaultSets, isTopVaultRarity, ownedVaultPrizes, vaultPrizePool, type VaultPrizeKind } from '../content/vaultPrizes';
 import { sanitizeVaultCosmetics } from '../persistence/saveFormat';
 import { getRaidBoss, RAID_SHOP, raidTierKeyTier } from '../content/raids';
 import { nextEvolution } from '../content/evolutions';
@@ -113,15 +114,18 @@ export interface ArcadeReward {
   newBest: boolean;
 }
 
-/** One Relic Vault pull: a Vault Guardian (a look only, never combat power). */
+/** One Relic Vault pull: a Vault Guardian, or a piece of a Vault set (aura, slash trail or held weapon). */
 export interface VaultDrop {
-  /** The Vault Guardian won. */
-  guardianId: string;
+  kind: VaultPrizeKind;
+  /** The prize won: a Guardian, exclusive cosmetic or slash trail id. */
+  id: string;
   rarity: number;
-  /** Already owned: paid back as `refund` Realm Crystals instead. */
+  /** Already owned: paid back as `refund` Vault Sigils instead. */
   duplicate: boolean;
   refund: number;
   name: string;
+  /** This spin was the guaranteed Eternal-or-better one. */
+  guaranteed: boolean;
 }
 
 export interface RebirthPreview {
@@ -433,6 +437,7 @@ export class GameSimulation {
     }, this.cfg);
     const extra = this.rules.bonuses?.();
     if (extra) for (const [key, value] of Object.entries(extra)) bonuses[key as StatKey] += value ?? 0;
+    bonuses.allDamage += this.vaultSetBonus().bonus;
     const effects = activeEffects(s.abilities);
     const mods = computeModifiers(bonuses, effects);
     const guardian = computeGuardianStats(s.guardianLevel, mods, this.cfg);
@@ -3149,31 +3154,46 @@ export class GameSimulation {
     const s = this.state;
     s.vaultSigils -= pack.cost;
     const drops: VaultDrop[] = [];
-    for (let i = 0; i < pack.spins; i++) {
-      const def = this.rollVaultGuardian();
-      const vaultRarity = def.unlock.kind === 'vault' ? def.unlock.rarity : 'ascendant';
-      const rarity = RARITY_INDEX.get(vaultRarity) ?? 0;
-      s.cosmetics.guardians ??= [];
-      const duplicate = s.cosmetics.guardians.includes(def.id);
-      const refund = duplicate ? this.cfg.guardians.vaultDuplicateSigils : 0;
-      if (duplicate) s.vaultSigils += refund;
-      else s.cosmetics.guardians.push(def.id);
-      drops.push({ guardianId: def.id, rarity, duplicate, refund, name: def.name });
-    }
+    for (let i = 0; i < pack.spins; i++) drops.push(this.vaultSpin());
+    this.invalidate();
     this.events.emit('vaultOpened', { spins: pack.spins, cost: pack.cost, drops });
+    this.events.emit('loadoutChanged', {});
     this.events.emit('checkpoint', { reason: 'vault' });
     return drops;
   }
 
-  /** A Vault Guardian: the rarity is rolled with the Vault odds, then a Guardian of that rarity (or the nearest below). */
-  private rollVaultGuardian(): CharacterDef {
-    const rarity = rollVaultRarity(this.rng);
-    const order = ['absolute', 'eternal', 'primordial', 'ascendant'];
-    for (let i = order.indexOf(rarity); i < order.length; i++) {
-      const pool = VAULT_GUARDIANS.filter((c) => c.unlock.kind === 'vault' && c.unlock.rarity === order[i]);
-      if (pool.length) return pool[Math.floor(this.rng() * pool.length) % pool.length];
+  /** Spins until the guaranteed Eternal-or-better prize (1 means the next spin is guaranteed). */
+  vaultSpinsToGuarantee(): number {
+    return Math.max(1, this.cfg.guardians.vaultPityEvery - this.state.vaultPity);
+  }
+
+  /** One spin: roll a rarity (forced to Eternal or better on the guaranteed spin), then one prize of it, equally likely. */
+  private vaultSpin(): VaultDrop {
+    const s = this.state;
+    const guaranteed = s.vaultPity >= this.cfg.guardians.vaultPityEvery - 1;
+    let rolled = rollVaultRarity(this.rng);
+    if (guaranteed && !isTopVaultRarity(rolled)) {
+      const e = VAULT_RARITY_PULL_WEIGHTS.eternal;
+      const a = VAULT_RARITY_PULL_WEIGHTS.absolute;
+      rolled = this.rng() * (e + a) < a ? 'absolute' : 'eternal';
     }
-    return VAULT_GUARDIANS[Math.floor(this.rng() * VAULT_GUARDIANS.length) % VAULT_GUARDIANS.length];
+    const pool = vaultPrizePool(rolled);
+    const prize = pool.prizes[Math.floor(this.rng() * pool.prizes.length) % pool.prizes.length]!;
+    s.vaultPity = isTopVaultRarity(pool.rarity) ? 0 : s.vaultPity + 1;
+    const owned = ownedVaultPrizes(s.cosmetics).has(prize.id);
+    const refund = owned ? this.cfg.guardians.vaultDuplicateSigils : 0;
+    if (owned) s.vaultSigils += refund;
+    else if (prize.kind === 'guardian') (s.cosmetics.guardians ??= []).push(prize.id);
+    else if (prize.kind === 'trail') s.cosmetics.owned.push(prize.id);
+    else (s.cosmetics.exclusive ??= []).push(prize.id);
+    return { kind: prize.kind, id: prize.id, rarity: RARITY_INDEX.get(pool.rarity) ?? 0, duplicate: owned, refund, name: prize.name, guaranteed };
+  }
+
+  /** Completed Vault sets and the all-damage bonus they give (capped). */
+  vaultSetBonus(): { sets: number; bonus: number } {
+    const sets = completedVaultSets(ownedVaultPrizes(this.state.cosmetics)).length;
+    const g = this.cfg.guardians;
+    return { sets, bonus: Math.min(g.vaultSetBonusCap, sets * g.vaultSetBonus) };
   }
 
   /** What the Guardian unlocks are measured against. */

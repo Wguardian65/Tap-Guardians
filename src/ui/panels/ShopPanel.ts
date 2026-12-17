@@ -211,6 +211,19 @@ export class ShopPanel {
 
   private fillExclusiveSwatch(swatch: El, def: ExclusiveCosmeticDef): void {
     swatch.style.setProperty('--trail-color', hex(def.color));
+    if (def.kind === 'heldWeapon') {
+      const url = `${import.meta.env.BASE_URL}assets/guardian/hd/gear/${def.id}.png`;
+      swatch.classList.add('is-painted');
+      const existing = swatch.firstElementChild;
+      if (existing instanceof HTMLImageElement && existing.getAttribute('src') === url) return;
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = '';
+      img.draggable = false;
+      img.decoding = 'async';
+      swatch.replaceChildren(img);
+      return;
+    }
     if (def.kind === 'profileBorder' && paintedUrl('cosmetics', def.id)) {
       fillArtSlot(swatch, 'cosmetics', def.id, '');
       return;
@@ -292,6 +305,9 @@ export class ShopPanel {
       else if (seasonClosed) setText(refs.price, `${def.cost} crystals · sold only during ${season!.name}`);
       else setText(refs.price, `${def.cost} crystals`);
 
+      if (def.vault) setText(refs.price, isEquipped ? 'Equipped · Relic Vault' : 'Relic Vault');
+      // Vault trails are listed once won; until then the Vault shows them.
+      refs.root.hidden = !!def.vault && !isOwned;
       setText(refs.buy, isOwned ? 'Owned' : def.reward ? 'Reward' : `Buy · ${def.cost}`);
       refs.buy.disabled = isOwned || !!def.reward || seasonClosed || !canAfford;
       setText(refs.equip, isEquipped ? 'Equipped' : 'Equip');
@@ -306,6 +322,7 @@ export class ShopPanel {
       const earned = state.cosmetics.exclusive?.includes(def.id) ?? false;
       const worn = state.cosmetics[def.kind] === def.id;
       setText(refs.status, !earned ? `Locked · ${def.source}` : worn ? 'Worn' : 'Earned');
+      refs.root.hidden = !!def.vault && !earned;
       setText(refs.action, worn ? 'Take off' : 'Wear');
       refs.action.disabled = !earned;
       setClass(refs.root, 'trail-card--equipped', worn);

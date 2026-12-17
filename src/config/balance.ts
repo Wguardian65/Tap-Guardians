@@ -403,8 +403,13 @@ export interface BalanceConfig {
     collectionAllVault: number;
     bossUnlocks: Record<string, number>;
     bossesForCantor: number;
-    /** Vault Sigils back for a Vault Guardian already owned. */
+    /** Vault Sigils back for a Vault prize (Guardian or set piece) already owned. */
     vaultDuplicateSigils: number;
+    /** Every this many Relic Vault spins, one is at least Eternal (the counter resets on any Eternal or Absolute). */
+    vaultPityEvery: number;
+    /** All-damage bonus for each completed Vault set (aura, trail and weapon owned), and the cap for all sets together. */
+    vaultSetBonus: number;
+    vaultSetBonusCap: number;
     /** Realm Crystals back for each Vault gear look owned before Vault drops became Guardians. */
     retiredLookCrystals: number;
   };
@@ -728,6 +733,9 @@ export const BALANCE: BalanceConfig = {
     collectionAllVault: 100,
     bossesForCantor: 250,
     vaultDuplicateSigils: 15,
+    vaultPityEvery: 20,
+    vaultSetBonus: 0.025,
+    vaultSetBonusCap: 0.5,
     retiredLookCrystals: 36,
   },
   bossTells: {

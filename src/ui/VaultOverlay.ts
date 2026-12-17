@@ -1,7 +1,9 @@
 import { getCharacter, VAULT_GUARDIANS, type CharacterDef } from '../content/characters';
 import { RARITIES, RARITY_INDEX } from '../content/equipment';
 import { VAULT_PACKS, type VaultSpinCount } from '../content/vaultCatalog';
-import { formatOdds, vaultOdds, VAULT_DUPLICATE_SIGILS } from '../content/vaultOdds';
+import { formatOdds, vaultOdds, VAULT_DUPLICATE_SIGILS, VAULT_PITY_EVERY } from '../content/vaultOdds';
+import { VAULT_PIECE_LABEL, VAULT_SETS, ownedVaultPrizes, type VaultPrizeKind } from '../content/vaultPrizes';
+import { BALANCE } from '../config/balance';
 import { formatNumber } from '../core/format';
 import type { GameController } from '../game/GameController';
 import type { VaultDrop } from '../simulation/GameSimulation';
@@ -43,6 +45,23 @@ function vaultRarityOf(def: CharacterDef): number {
   return def.unlock.kind === 'vault' ? (RARITY_INDEX.get(def.unlock.rarity) ?? 0) : 0;
 }
 
+/** A set piece's painting: the aura or weapon art, or the slash trail. */
+function pieceArt(kind: Exclude<VaultPrizeKind, 'guardian'>, id: string, className: string): El {
+  const src =
+    kind === 'trail' ? `${import.meta.env.BASE_URL}assets/fx/trails/${id}.webp` : `${import.meta.env.BASE_URL}assets/guardian/hd/gear/${id}.png`;
+  return h('img', { class: `${className} vault-piece-art vault-piece-art--${kind}`, src, alt: '', draggable: 'false', loading: 'lazy', decoding: 'async' });
+}
+
+/** A prize's art: a Guardian painting or a set piece. */
+function prizeArt(kind: VaultPrizeKind, id: string, className: string, w: number, hgt: number): El | '' {
+  if (kind !== 'guardian') return pieceArt(kind, id, className);
+  const def = getCharacter(id);
+  return def ? guardianArt(def, className, w, hgt) : '';
+}
+
+const SET_BONUS_PCT = Math.round(BALANCE.guardians.vaultSetBonus * 1000) / 10;
+const SET_CAP_PCT = Math.round(BALANCE.guardians.vaultSetBonusCap * 100);
+
 /**
  * Full-screen Relic Vault: painted vault door, spin the seal, win Vault Guardians.
  * Crystal costs stand in until real-money Relic Chests are enabled. Looks only — no combat power.
@@ -57,6 +76,9 @@ export class VaultOverlay {
   private packs: El;
   private reveal: El;
   private catalog: El;
+  private sets: El;
+  private setSummary: El;
+  private pity: El;
   private flash: El;
   private phase: Phase = 'idle';
   private busy = false;
@@ -107,7 +129,11 @@ export class VaultOverlay {
     }
     this.reveal = h('div', { class: 'vault-reveal', hidden: '', 'data-testid': 'vault-reveal' });
     this.catalog = h('div', { class: 'vault-catalog', 'data-testid': 'vault-catalog' });
+    this.sets = h('div', { class: 'vault-sets', 'data-testid': 'vault-sets' });
+    this.setSummary = h('p', { class: 'vault-section-copy', 'data-testid': 'vault-set-summary' });
+    this.pity = h('p', { class: 'vault-pity', 'data-testid': 'vault-pity' });
     this.buildCatalog();
+    this.buildSets();
 
     const back = h('button', { class: 'screen-back vault-back', type: 'button', 'aria-label': 'Leave the Vault', 'data-testid': 'vault-back' }, [
       icon('close', 'icon icon--sm'),
@@ -137,7 +163,7 @@ export class VaultOverlay {
           h('div', { class: 'vault-hero' }, [
             h('p', { class: 'vault-brand' }, ['Relic Vault']),
             h('p', { class: 'vault-tagline' }, [
-              'Guardians found nowhere else: Ascendant, Primordial, Eternal, Absolute. Looks only, no combat power.',
+              `Guardians found nowhere else, and the auras, slash trails and weapons of ${VAULT_SETS.length} Vault sets. Complete a set for +${SET_BONUS_PCT}% damage.`,
             ]),
             h('div', { class: 'vault-stage' }, [
               h('img', { class: 'vault-stage-chamber', src: CHAMBER_SRC, alt: '', draggable: 'false', 'aria-hidden': 'true' }),
@@ -145,6 +171,7 @@ export class VaultOverlay {
             ]),
             this.status,
             this.packs,
+            this.pity,
             oddsPanel(),
           ]),
           this.reveal,
@@ -154,6 +181,11 @@ export class VaultOverlay {
               `${VAULT_GUARDIANS.length} Guardians live in the Vault. Play as any you own from Equipment.`,
             ]),
             this.catalog,
+          ]),
+          h('section', { class: 'vault-collection' }, [
+            h('h3', { class: 'vault-section-title' }, ['Vault sets']),
+            this.setSummary,
+            this.sets,
           ]),
         ]),
       ],
@@ -214,7 +246,36 @@ export class VaultOverlay {
             : 'Choose a pack. Spin the seal.',
       );
     }
+    const left = this.controller.sim.vaultSpinsToGuarantee();
+    setText(this.pity, left <= 1 ? 'Your next spin is guaranteed Eternal or better.' : `Eternal or better guaranteed within ${left} spins.`);
+    const { sets, bonus } = this.controller.sim.vaultSetBonus();
+    setText(
+      this.setSummary,
+      `Own a set's aura, slash trail and weapon to complete it: +${SET_BONUS_PCT}% damage each, up to +${SET_CAP_PCT}%. ${sets} of ${VAULT_SETS.length} complete · +${Math.round(bonus * 1000) / 10}% damage.`,
+    );
     this.refreshOwnedMarks();
+  }
+
+  private buildSets(): void {
+    const order = ['absolute', 'eternal', 'primordial', 'ascendant'];
+    for (const set of [...VAULT_SETS].sort((a, b) => order.indexOf(a.rarity) - order.indexOf(b.rarity) || a.name.localeCompare(b.name))) {
+      const rarity = RARITIES[RARITY_INDEX.get(set.rarity) ?? 0]!;
+      const piece = (kind: Exclude<VaultPrizeKind, 'guardian'>, id: string): El =>
+        h('figure', { class: 'vault-set-piece', 'data-vault-piece': id }, [pieceArt(kind, id, 'vault-set-piece-art'), h('figcaption', {}, [VAULT_PIECE_LABEL[kind]])]);
+      this.sets.append(
+        h('article', { class: 'vault-set-card vault-set-card--pieces', 'data-vault-set': set.id, 'data-rarity': set.rarity, style: `--rarity: ${rarity.color}` }, [
+          h('div', { class: 'vault-set-body' }, [
+            h('div', { class: 'vault-set-head' }, [
+              h('h4', {}, [set.name]),
+              h('span', { class: 'vault-set-rarity', style: `color:${rarity.color};border-color:${rarity.color}` }, [rarity.label]),
+            ]),
+            h('p', { class: 'vault-set-look' }, [set.look]),
+            h('div', { class: 'vault-set-pieces' }, [piece('aura', set.aura), piece('trail', set.trail), piece('weapon', set.weapon)]),
+            h('p', { class: 'vault-set-meta vault-set-done' }, [`Complete · +${SET_BONUS_PCT}% damage`]),
+          ]),
+        ]),
+      );
+    }
   }
 
   private buildCatalog(): void {
@@ -241,6 +302,14 @@ export class VaultOverlay {
     const owned = new Set(this.controller.sim.state.cosmetics.guardians ?? []);
     for (const el of this.catalog.querySelectorAll<HTMLElement>('[data-vault-guardian]')) {
       el.classList.toggle('vault-guardian-card--owned', owned.has(el.dataset.vaultGuardian ?? ''));
+    }
+    const prizes = ownedVaultPrizes(this.controller.sim.state.cosmetics);
+    for (const el of this.sets.querySelectorAll<HTMLElement>('[data-vault-piece]')) {
+      el.classList.toggle('vault-set-piece--owned', prizes.has(el.dataset.vaultPiece ?? ''));
+    }
+    for (const set of VAULT_SETS) {
+      const card = this.sets.querySelector<HTMLElement>(`[data-vault-set="${set.id}"]`);
+      card?.classList.toggle('vault-set-card--complete', prizes.has(set.aura) && prizes.has(set.trail) && prizes.has(set.weapon));
     }
   }
 
@@ -294,7 +363,7 @@ export class VaultOverlay {
     this.flash.classList.add('vault-flash--burst');
     this.showInteriorRelic(drops[0]!);
     const interior = this.door.querySelector('.vault-interior-copy');
-    if (interior) setText(interior as El, drops.length === 1 ? 'A Guardian answers' : `${drops.length} Guardians answer`);
+    if (interior) setText(interior as El, drops.length === 1 ? 'A relic answers' : `${drops.length} relics answer`);
     setText(this.status, 'The Vault opens…');
     this.controller.audio.play('discovery');
     await wait(820);
@@ -307,13 +376,12 @@ export class VaultOverlay {
 
   private showInteriorRelic(drop: VaultDrop): void {
     const host = this.door.querySelector('.vault-interior-relic');
-    const def = getCharacter(drop.guardianId);
-    if (!host || !def) return;
+    if (!host) return;
     const rarity = RARITIES[drop.rarity];
     host.replaceChildren(
       h('div', { class: 'vault-interior-medal', style: `--rarity: ${rarity.color}` }, [
-        guardianArt(def, 'vault-interior-art', 120, 160),
-        h('span', { class: 'vault-interior-name' }, [def.name]),
+        prizeArt(drop.kind, drop.id, 'vault-interior-art', 120, 160),
+        h('span', { class: 'vault-interior-name' }, [drop.name]),
         h('span', { class: 'vault-interior-rarity' }, [rarity.label]),
       ]),
     );
@@ -325,31 +393,42 @@ export class VaultOverlay {
     const topLabel = RARITIES[topRarity]?.label ?? 'Vault';
     this.reveal.replaceChildren(
       h('div', { class: 'vault-reveal-banner' }, [
-        h('p', { class: 'vault-reveal-kicker' }, ['Guardian found']),
-        h('h3', { class: 'vault-reveal-title' }, [drops.length === 1 ? `${topLabel} Guardian` : `${drops.length} Guardians · ${topLabel}`]),
+        h('p', { class: 'vault-reveal-kicker' }, ['From the Vault']),
+        h('h3', { class: 'vault-reveal-title' }, [drops.length === 1 ? `${topLabel} ${drops[0]!.kind === 'guardian' ? 'Guardian' : VAULT_PIECE_LABEL[drops[0]!.kind as Exclude<VaultPrizeKind, 'guardian'>]}` : `${drops.length} relics · best ${topLabel}`]),
       ]),
       h(
         'div',
         { class: 'vault-reveal-grid' },
         drops.map((drop, i) => {
           const rarity = RARITIES[drop.rarity];
-          const def = getCharacter(drop.guardianId);
+          const def = drop.kind === 'guardian' ? getCharacter(drop.id) : undefined;
+          const set = drop.kind === 'guardian' ? undefined : VAULT_SETS.find((x) => x.aura === drop.id || x.trail === drop.id || x.weapon === drop.id);
+          const kindLabel = drop.kind === 'guardian' ? 'Guardian' : VAULT_PIECE_LABEL[drop.kind];
           const card = h(
             'article',
             {
               class: `vault-loot-card vault-loot-card--${rarity.id}`,
               style: `--rarity: ${rarity.color}`,
               'data-testid': `vault-loot-${i}`,
+              'data-kind': drop.kind,
             },
             [
               h('span', { class: 'vault-loot-flare', 'aria-hidden': 'true' }),
-              def ? guardianArt(def, 'vault-loot-art', 96, 128) : '',
+              prizeArt(drop.kind, drop.id, 'vault-loot-art', 96, 128),
               h('div', { class: 'vault-loot-body' }, [
-                h('span', { class: 'vault-loot-rarity' }, [drop.duplicate ? `${rarity.label} · Duplicate` : rarity.label]),
+                h('span', { class: 'vault-loot-rarity' }, [
+                  `${rarity.label} ${kindLabel}${drop.duplicate ? ' · Duplicate' : ''}${drop.guaranteed ? ' · Guaranteed' : ''}`,
+                ]),
                 h('h4', {}, [drop.name]),
-                h('p', { class: 'vault-loot-set' }, [def?.title ?? 'Vault Guardian']),
+                h('p', { class: 'vault-loot-set' }, [def?.title ?? (set ? `${set.name} set` : 'Vault relic')]),
                 h('p', { class: 'vault-loot-motif' }, [
-                  drop.duplicate ? `Already yours: +${sigilText(drop.refund)} back.` : 'Play as them from Equipment.',
+                  drop.duplicate
+                    ? `Already yours: +${sigilText(drop.refund)} back.`
+                    : drop.kind === 'guardian'
+                      ? 'Play as them from Equipment.'
+                      : drop.kind === 'trail'
+                        ? 'Equip it in the Shop under Looks.'
+                        : 'Wear it in the Shop under Exclusive.',
                 ]),
               ]),
             ],
@@ -371,7 +450,7 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
-/** The published odds, shown under the packs before any spin: per rarity at a glance, every Guardian when opened. */
+/** The published odds, shown under the packs before any spin: per rarity at a glance, every prize when opened. */
 function oddsPanel(): El {
   const rows = vaultOdds();
   const summary = rows.map((r) => `${RARITIES[RARITY_INDEX.get(r.rarity) ?? 0]!.label} ${formatOdds(r.chance)}`).join(' · ');
@@ -379,7 +458,7 @@ function oddsPanel(): El {
     h('summary', { class: 'vault-odds__summary' }, [h('strong', {}, ['Odds per spin']), h('span', { 'data-testid': 'vault-odds-summary' }, [summary])]),
     h('div', { class: 'vault-odds__body' }, [
       h('p', {}, [
-        `Each spin first rolls a rarity with the odds below, then one Guardian of that rarity, each equally likely. A Guardian you already own pays back ${VAULT_DUPLICATE_SIGILS} Vault Sigils instead. The odds are the same for every pack and every spin, and nothing changes them.`,
+        `Each spin first rolls a rarity with the odds below, then one prize of that rarity (a Guardian or a set's aura, slash trail or weapon), each equally likely. A prize you already own pays back ${VAULT_DUPLICATE_SIGILS} Vault Sigils instead. The odds are the same for every pack and every spin, with one guarantee: if ${VAULT_PITY_EVERY - 1} spins in a row give nothing Eternal or better, the next spin is Eternal or Absolute (in the same proportion as their odds below).`,
       ]),
       ...rows.map((r) => {
         const rarity = RARITIES[RARITY_INDEX.get(r.rarity) ?? 0]!;
@@ -388,7 +467,7 @@ function oddsPanel(): El {
           h(
             'ul',
             { class: 'vault-odds__list' },
-            r.guardians.map((g) => h('li', {}, [h('span', {}, [g.name]), h('span', {}, [formatOdds(g.chance)])])),
+            r.prizes.map((g) => h('li', {}, [h('span', {}, [`${g.name} (${g.label})`]), h('span', {}, [formatOdds(g.chance)])])),
           ),
         ]);
       }),

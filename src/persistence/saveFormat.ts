@@ -53,7 +53,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 41;
+export const SAVE_VERSION = 42;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -82,6 +82,7 @@ export interface SaveDataV8 extends SaveRunFields {
   nextItemUid: number;
   realmCrystals: string;
   vaultSigils: number;
+  vaultPity?: number;
   gearDust: number;
   chestPity: number[];
   codex: Record<string, number>;
@@ -195,6 +196,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     nextItemUid: state.nextItemUid,
     realmCrystals: serializeDecimal(state.realmCrystals),
     vaultSigils: state.vaultSigils,
+    vaultPity: state.vaultPity,
     gearDust: state.gearDust,
     chestPity: [...state.chestPity],
     codex: { ...state.codex },
@@ -234,6 +236,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
       ...(state.cosmetics.guardianAura ? { guardianAura: state.cosmetics.guardianAura } : {}),
       ...(state.cosmetics.profileBorder ? { profileBorder: state.cosmetics.profileBorder } : {}),
       ...(state.cosmetics.weaponSkin ? { weaponSkin: state.cosmetics.weaponSkin } : {}),
+      ...(state.cosmetics.heldWeapon ? { heldWeapon: state.cosmetics.heldWeapon } : {}),
       ...(state.cosmetics.starter ? { starter: state.cosmetics.starter } : {}),
       ...(state.cosmetics.guardians?.length ? { guardians: [...state.cosmetics.guardians] } : {}),
     },
@@ -631,6 +634,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   39: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, history: [] } : createArenaState() }),
   /** v41: Arena friends. */
   40: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, friends: [] } : createArenaState() }),
+  // v42: the Relic Vault's guarantee counter (Eternal or better every 20 spins) and Vault set weapons.
+  41: (data) => ({ ...data, vaultPity: 0 }),
 };
 
 /**
@@ -1138,6 +1143,7 @@ function decodeCosmetics(raw: unknown): Cosmetics {
   const guardianAura = wear('guardianAura');
   const profileBorder = wear('profileBorder');
   const weaponSkin = wear('weaponSkin');
+  const heldWeapon = wear('heldWeapon');
   const starterDef = typeof raw.starter === 'string' ? getCharacter(raw.starter) : undefined;
   const starter = starterDef?.unlock.kind === 'starter' ? starterDef.id : undefined;
   const guardians = Array.isArray(raw.guardians)
@@ -1152,6 +1158,7 @@ function decodeCosmetics(raw: unknown): Cosmetics {
     ...(guardianAura ? { guardianAura } : {}),
     ...(profileBorder ? { profileBorder } : {}),
     ...(weaponSkin ? { weaponSkin } : {}),
+    ...(heldWeapon ? { heldWeapon } : {}),
     ...(starter ? { starter } : {}),
     ...(guardians.length ? { guardians } : {}),
   };
@@ -1188,6 +1195,7 @@ export function decodeSave(
   Object.assign(state, decodeRunFields(data, limits));
   state.realmCrystals = dec(data.realmCrystals, 'realmCrystals');
   state.vaultSigils = int(data.vaultSigils, 'vaultSigils', 0, 1_000_000_000);
+  state.vaultPity = typeof data.vaultPity === 'number' && Number.isFinite(data.vaultPity) ? Math.max(0, Math.min(1000, Math.floor(data.vaultPity))) : 0;
   decodeGear(data, state);
   state.riftProfile = decodeRiftProfile(data.riftProfile);
   state.seasonEvent = decodeSeasonEvent(data.seasonEvent);

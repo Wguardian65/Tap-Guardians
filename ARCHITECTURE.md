@@ -268,13 +268,18 @@ phones.
   simulation, and the Guardian's slash colour is read from `cosmetics.equippedTrail` on each hit.
   `src/content/crystalShop.ts` defines Realm Exchange offers. `buyCrystalOffer` spends crystals on
   keys, arcade energy, mana, loot and stage skips; crystals persist across rebirth.
-  `buyVaultSpins` spends Vault Sigils (`state.vaultSigils`, the Vault's own currency, which nothing awards yet),
-  rolls a Vault rarity (`rollVaultRarity`) and wins a Vault Guardian of that rarity for each spin of a pack
-  (1/3/5); duplicates pay sigils back. Gift codes (`src/cloud/GiftCodes.ts`, Settings) are the only way
-  to get sigils for now: `redeem_gift_code` in `supabase/migrations/0004_gift_codes.sql` pays each account
-  once and `GameSimulation.grantGift` adds the reward. `VaultOverlay` runs the door-spin
-  reveal UI. The old Vault gear sets in `src/content/vaultCatalog.ts` remain only so old saves can be
-  paid back and so their art can serve as Guardian weapons.
+  `buyVaultSpins` spends Vault Sigils (`state.vaultSigils`, the Vault's own currency, which nothing awards yet) for a
+  pack of 1/3/5 spins. `src/content/vaultPrizes.ts` lists every prize (`VAULT_PRIZES`): the Vault Guardians and the
+  aura, slash trail and held weapon of each of the 20 `VAULT_SETS` (built from `VAULT_SET_SPECS` in
+  `src/content/vaultCatalog.ts`; auras and weapons are `EXCLUSIVE_COSMETICS` with `vault: true`, trails are
+  `SLASH_TRAILS` with `vault: true`). `GameSimulation.vaultSpin` rolls a rarity (`rollVaultRarity`), forced to Eternal
+  or Absolute when `state.vaultPity` reaches `BALANCE.guardians.vaultPityEvery - 1`, then one prize of it; duplicates
+  pay sigils back. Completed sets add `vaultSetBonus` all damage each (capped) in `derive`. `vaultOdds.ts` publishes
+  the same odds. A worn weapon (`cosmetics.heldWeapon`) replaces the signature weapon in `loadoutForGuardian` for
+  bodies with `GUARDIAN_GRIPS`. Vault aura and trail textures are lazy (`setLazyPaintedFx` / `requestPaintedFx`).
+  Gift codes (`src/cloud/GiftCodes.ts`, Settings) are the only way to get sigils for now: `redeem_gift_code` in
+  `supabase/migrations/0004_gift_codes.sql` pays each account once and `GameSimulation.grantGift` adds the reward.
+  `VaultOverlay` runs the door-spin reveal UI, the Guardian and set collections and the odds.
 - **Equipment, relics, paths and rebirth** contribute to `BonusSources`, which
   `computeBonuses` and `computeModifiers` turn into `StatModifiers`.
 

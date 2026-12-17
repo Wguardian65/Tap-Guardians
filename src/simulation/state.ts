@@ -526,6 +526,8 @@ export interface Cosmetics {
   guardianAura?: string;
   profileBorder?: string;
   weaponSkin?: string;
+  /** A Relic Vault set weapon held by Guardians painted empty-handed. */
+  heldWeapon?: string;
 }
 
 export interface Stats {
@@ -629,6 +631,8 @@ export interface GameState {
    * real-money purchases later, which are not built. Kept through Rebirth and the Tower.
    */
   vaultSigils: number;
+  /** Relic Vault spins since the last Eternal-or-better prize (the guarantee counter). */
+  vaultPity: number;
   /** Gear Dust from salvaged gear; spent on item upgrades. Part of the run, so it resets with a Rebirth. */
   gearDust: number;
   /** Per chest tier: chests opened in a row without reaching that tier's guaranteed rarity. Kept through Rebirth. */
@@ -746,6 +750,7 @@ export function createInitialState(now = Date.now()): GameState {
     gold: new Decimal(0),
     realmCrystals: new Decimal(0),
     vaultSigils: 0,
+    vaultPity: 0,
     gearDust: 0,
     chestPity: CHEST_TIERS.map(() => 0),
     codex: {},

@@ -5,7 +5,8 @@ import { fxTextures } from '../rendering/art/fxTextures';
 import { guardianBlueprint } from '../rendering/art/guardianArt';
 import { ensureGearHdImages, equippedGearIds, preloadGearHd } from '../rendering/art/gearHd';
 import { ensureGuardianHdImage, preloadGuardianHd } from '../rendering/art/guardianHd';
-import { queuePaintedFx } from '../rendering/art/paintedFx';
+import { queuePaintedFx, setLazyPaintedFx } from '../rendering/art/paintedFx';
+import { VAULT_SETS } from '../content/vaultPrizes';
 import { queueRealmBackdrop } from '../rendering/art/backgrounds';
 import { preloadCompanionSprites, registerLoadedCompanionSprites } from '../rendering/art/companions/sprites';
 import { preloadMonsterSprites, registerLoadedMonsterSprites } from '../rendering/art/monsters/sprites';
@@ -30,6 +31,7 @@ export class BootScene extends Phaser.Scene {
     preloadGuardianHd(this);
     preloadGearHd(this);
     // Optional painted FX / trails / cosmetics / barriers. Listed keys win over procedural bake.
+    setLazyPaintedFx(VAULT_SETS.flatMap((set) => [set.aura, set.trail]));
     queuePaintedFx(this);
     void ensureGuardianHdImage();
     void ensureGearHdImages(equippedGearIds(controller.main.state));

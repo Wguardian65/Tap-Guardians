@@ -1,4 +1,5 @@
 import { getGearLook } from '../../content/gearLooks';
+import { GUARDIAN_GRIPS } from './guardianGrips';
 import type { Item } from '../../simulation/state';
 import { RARITY_INDEX, SLOTS, type Slot } from '../../content/equipment';
 import type { AttackStyle, CharacterDef } from '../../content/characters';
@@ -705,10 +706,15 @@ function guardianFxRarity(def: CharacterDef): number {
 }
 
 /** Everything the renderers need to draw this Guardian. Equipped gear plays no part: it is numbers only. */
-export function loadoutForGuardian(def: CharacterDef): GuardianLoadout {
+/**
+ * What a Guardian is drawn with. `heldWeapon` (a Relic Vault set weapon) replaces the signature weapon of Guardians
+ * painted empty-handed, the only ones with a grip to hold it; Guardians who paint their own weapon keep it.
+ */
+export function loadoutForGuardian(def: CharacterDef, heldWeapon?: string): GuardianLoadout {
+  const held = heldWeapon && GUARDIAN_GRIPS[def.body] ? heldWeapon : def.signatureWeapon;
   return {
     skin: def.body,
-    weapon: def.signatureWeapon ? signatureItem(def.signatureWeapon) : null,
+    weapon: held ? signatureItem(held) : null,
     fxRarity: guardianFxRarity(def),
     style: def.style,
     accent: def.accent,
