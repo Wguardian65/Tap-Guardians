@@ -186,9 +186,9 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     id: 'pantheon-border',
     kind: 'profileBorder',
     name: 'Pantheon Border',
-    description: 'A radiant frame of fifty tiny crests, one for every Guardian, circling your hero portrait.',
+    description: 'A radiant frame of tiny crests, one for every Guardian, circling your hero portrait.',
     color: 0xffe08a,
-    source: 'Own all 50 Guardians',
+    source: 'Own every Guardian outside the Vault',
   },
   {
     id: 'gladiator-border',

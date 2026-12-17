@@ -3208,18 +3208,26 @@ export class GameSimulation {
 
   /** Guardian collection milestones with whether each can be claimed now. */
   guardianMilestoneStatus(): (GuardianMilestone & { claimed: boolean; ready: boolean })[] {
-    const owned = this.ownedGuardians().length;
     return guardianMilestones(this.cfg).map((m) => {
       const claimed = this.state.guardianMilestones.includes(m.count);
-      return { ...m, claimed, ready: !claimed && owned >= m.count };
+      return { ...m, claimed, ready: !claimed && this.guardianMilestoneReached(m) };
     });
+  }
+
+  /** Whether the collection asked for by a milestone is owned: a count, or every free / every Vault Guardian. */
+  private guardianMilestoneReached(m: GuardianMilestone): boolean {
+    const owned = this.ownedGuardians();
+    if (!m.need) return owned.length >= m.count;
+    const ids = new Set(owned.map((c) => c.id));
+    const group = CHARACTERS.filter((c) => (m.need === 'vault') === (c.unlock.kind === 'vault'));
+    return group.length > 0 && group.every((c) => ids.has(c.id));
   }
 
   /** Claims a reached collection milestone: crystals, and any title or border. Returns the crystals, or null. */
   claimGuardianMilestone(count: number): number | null {
     const s = this.state;
     const m = guardianMilestones(this.cfg).find((x) => x.count === count);
-    if (!m || s.guardianMilestones.includes(count) || this.ownedGuardians().length < count) return null;
+    if (!m || s.guardianMilestones.includes(count) || !this.guardianMilestoneReached(m)) return null;
     s.guardianMilestones.push(count);
     s.realmCrystals = s.realmCrystals.add(m.crystals);
     if (m.title && !s.titles.includes(m.title)) {

@@ -397,6 +397,10 @@ export interface BalanceConfig {
     rebirthUnlocks: Record<string, number>;
     /** Guardian collection milestones: Guardians owned and the Realm Crystals each pays (src/content/guardianCollection.ts). */
     collection: { count: number; crystals: number }[];
+    /** Realm Crystals for owning every Guardian outside the Vault (with the Pantheon Border). */
+    collectionAllFree: number;
+    /** Realm Crystals for owning every Vault Guardian (with the Keeper of the Vault title). */
+    collectionAllVault: number;
     bossUnlocks: Record<string, number>;
     bossesForCantor: number;
     /** Vault Sigils back for a Vault Guardian already owned. */
@@ -717,7 +721,11 @@ export const BALANCE: BalanceConfig = {
       { count: 30, crystals: 15 },
       { count: 40, crystals: 20 },
       { count: 50, crystals: 40 },
+      { count: 60, crystals: 50 },
+      { count: 75, crystals: 80 },
     ],
+    collectionAllFree: 40,
+    collectionAllVault: 100,
     bossesForCantor: 250,
     vaultDuplicateSigils: 15,
     retiredLookCrystals: 36,

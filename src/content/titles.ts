@@ -40,7 +40,8 @@ export const TITLES: TitleDef[] = [
   { id: 'mythic-gladiator', name: 'Mythic Gladiator', description: 'Ended an Arena season in Mythic League.' },
   { id: 'guardian-collector', name: 'Guardian Collector', description: 'Owned 20 Guardians.' },
   { id: 'keeper-of-legends', name: 'Keeper of Legends', description: 'Owned 40 Guardians.' },
-  { id: 'master-of-guardians', name: 'Master of Guardians', description: 'Owned all 50 Guardians.' },
+  { id: 'master-of-guardians', name: 'Master of Guardians', description: 'Owned 50 Guardians.' },
+  { id: 'keeper-of-the-vault', name: 'Keeper of the Vault', description: 'Owned every Vault Guardian.' },
   { id: 'frostfall-hero', name: 'Frostfall Hero', description: 'Finished the Frostfall Christmas reward track (2026).' },
   { id: 'moonrise-hero', name: 'Moonrise Hero', description: 'Finished the Moonrise Festival reward track (2027).' },
 ];
