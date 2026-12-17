@@ -732,7 +732,7 @@ export const BALANCE: BalanceConfig = {
     collectionAllFree: 40,
     collectionAllVault: 100,
     bossesForCantor: 250,
-    vaultDuplicateSigils: 15,
+    vaultDuplicateSigils: 5,
     vaultPityEvery: 20,
     vaultSetBonus: 0.025,
     vaultSetBonusCap: 0.5,
