@@ -14,6 +14,8 @@ export interface SlashTrailDef {
   reward?: boolean;
   /** Only from the Relic Vault (one of a Vault set's three pieces). */
   vault?: true;
+  /** Only from a real-money pack (iPhone app); listed once owned. */
+  packOnly?: true;
 }
 
 export const DEFAULT_SLASH_TRAIL = 'steel-arc';
