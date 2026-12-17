@@ -86,14 +86,18 @@ App Store Connect, the app, the **1.0** version page:
 - **Promotional text, description, keywords, support URL:** from the *Tap Guardians store listing kit* doc.
   Support URL: https://tapguardians.vercel.app/privacy.html (it has the contact email).
 - **Privacy policy URL:** https://tapguardians.vercel.app/privacy.html
-- **App Privacy** (data types): Contact info, *Email address* (app functionality, linked to the user, only if they
-  sign in); Identifiers, *User ID* (app functionality); Usage data, *Product interaction* (analytics, not linked);
-  Diagnostics, *Crash data* and *Other diagnostic data* (not linked). No tracking.
-- **Age rating:** answer *Infrequent/Mild Cartoon or Fantasy Violence*; no gambling with real money (the Vault uses
-  in-game sigils only, with published odds); no unrestricted web access; no user-generated content beyond player
-  names.
-- **Sign-in for the reviewer:** not required (sign-in is optional); say so in App Review Information notes:
-  "Sign-in is optional; the whole game can be played as a guest. Sign in with Apple and Google back up progress."
+- **App Privacy** (data types, as submitted for 1.0): Contact Info *Email Address*, User Content *Gameplay Content*
+  and Identifiers *User ID* (App Functionality, linked to the user); Identifiers *Device ID* and Usage Data *Product
+  Interaction* (Analytics, not linked); Diagnostics *Crash Data* and *Other Diagnostic Data* (App Functionality, not
+  linked). No tracking.
+- **Age rating** (2025 questionnaire, gives **13+**): every in-app control and capability No; mature, medical and
+  sexual themes None; *Cartoon or Fantasy Violence* Frequent; *Guns or Other Weapons* Frequent (fantasy swords);
+  *Contests* Frequent; *Loot Boxes* Yes (Vault and chests, odds shown); simulated and real gambling None/No.
+- **Availability:** every country except the 27 EU countries and China mainland (China needs a game licence and
+  security filings). Trader status: not a trader.
+- **Sign-in for the reviewer:** not required. Notes say sign-in is optional, and give gift code `APPREVIEW2026`
+  (100 Vault Sigils, 10 uses, 60 days; created in the Supabase SQL Editor) so the reviewer can try the Vault, which
+  otherwise says Sigils cannot be earned yet.
 - Choose the build from TestFlight, then **Add for Review**, **Submit**.
 
 ## Before Vault Sigils are sold

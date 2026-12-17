@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Privacy policy: Apple sign-in
+
+- The privacy policy now covers the iPhone app and Sign in with Apple (account id, email or Hide My Email relay
+  address) and says Apple and Google sign-ins are separate accounts.
+- `docs/APP_STORE.md` records the App Privacy, age rating (13+), availability and reviewer gift code actually
+  submitted for 1.0.
+
 ## Unreleased — Sign-in buttons and Google account choice
 
 - The **Continue with Apple** and **Continue with Google** buttons were painted the game's dark button colour (the
