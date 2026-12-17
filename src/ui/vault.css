@@ -900,7 +900,7 @@
   display: none;
 }
 .vault-odds__summary::after {
-  content: 'See every Guardian';
+  content: 'See every prize';
   margin-left: auto;
   color: #ffd58a;
   text-decoration: underline;

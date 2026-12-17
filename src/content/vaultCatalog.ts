@@ -496,9 +496,9 @@ export function vaultLootPool(): ItemBase[] {
   return buildVaultItemBases();
 }
 
-/** Vault Sigil cost of a Relic Vault pack. Each spin wins a Vault Guardian. Sigils cannot be earned yet. */
+/** Vault Sigil cost of a Relic Vault pack. Each spin wins a Vault prize (a Guardian or a set piece). Sigils cannot be earned yet. */
 export const VAULT_PACKS = [
-  { spins: 1 as const, cost: 45, label: '1 Spin', blurb: 'One Vault Guardian.' },
+  { spins: 1 as const, cost: 45, label: '1 Spin', blurb: 'One Vault prize.' },
   { spins: 3 as const, cost: 120, label: '3 Spins', blurb: 'Three pulls. Small bulk discount.' },
   { spins: 5 as const, cost: 180, label: '5 Spins', blurb: 'Five pulls. Best rate.' },
 ] as const;
