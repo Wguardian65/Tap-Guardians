@@ -9,6 +9,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
   off Apple's style. They are black (Apple) and white (Google) again.
 - Google sign-in always shows Google's account picker (`prompt=select_account`), so a player with several Google
   accounts, or who just signed out, can choose which one instead of being signed straight back into the last one.
+- iPhone app: Google sign-in no longer reloads the game over and over. iOS hands the app its last opening link again
+  after every reload, so the game signed in from the same link each time; a returning link is now used once (only
+  a fingerprint is kept, never the tokens). This also stops a later sign-out being undone by that old link.
 - In the iPhone app, a line under the buttons says Apple and Google are separate accounts with separate cloud saves
   (TestFlight showed that signing in with Apple, especially with Hide My Email, makes a new account).
 
