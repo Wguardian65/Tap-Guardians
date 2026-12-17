@@ -35,11 +35,58 @@ function finish(result: RedirectResult, beforeReload: () => void): void {
   location.reload();
 }
 
-/** Listens for the app being opened by a returning sign-in page. */
-export function listenForNativeSignIn(client: SupabaseClient, beforeReload: () => void, n: NativeBridge | null = nativeApp()): void {
+const USED_KEY = 'tap-guardians.native-signin-used';
+
+/** A short fingerprint of a returning sign-in link, so the link itself (it holds tokens) is never stored. */
+export function linkFingerprint(url: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < url.length; i++) {
+    h ^= url.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return `${url.length}:${h.toString(16)}`;
+}
+
+/** Remembers which returning sign-in link was already used. */
+export interface UsedLinkStore {
+  get(): string | null;
+  set(value: string): void;
+}
+
+const localUsedLinks: UsedLinkStore = {
+  get: () => {
+    try {
+      return localStorage.getItem(USED_KEY);
+    } catch {
+      return null;
+    }
+  },
+  set: (value) => {
+    try {
+      localStorage.setItem(USED_KEY, value);
+    } catch {
+      /* without storage a reload may repeat the sign-in once more; nothing else breaks */
+    }
+  },
+};
+
+/**
+ * Listens for the app being opened by a returning sign-in page. iOS hands the app the last link it was opened with
+ * again after every reload (Capacitor's launch URL), so a link is used once only: otherwise the game signs in,
+ * reloads, sees the same link, signs in again and reloads forever, and a later sign-out would be undone.
+ */
+export function listenForNativeSignIn(
+  client: SupabaseClient,
+  beforeReload: () => void,
+  n: NativeBridge | null = nativeApp(),
+  used: UsedLinkStore = localUsedLinks,
+): void {
   if (!n) return;
   n.onUrl((url) => {
     if (!url.startsWith(NATIVE_AUTH_REDIRECT)) return;
+    const print = linkFingerprint(url);
+    if (used.get() === print) return;
+    used.set(print);
     void n.closeAuth();
     const hashAt = url.indexOf('#');
     const queryAt = url.indexOf('?');
