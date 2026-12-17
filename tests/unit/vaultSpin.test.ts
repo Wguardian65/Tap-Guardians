@@ -19,9 +19,10 @@ function richSim(sigils = 500, seed = 9) {
 }
 
 describe('Relic Vault spins', () => {
-  it('offers 1, 3 and 5 spin packs with crystal costs', () => {
+  it('offers 1, 3 and 5 spin packs costing 50, 140 and 220 sigils', () => {
     expect(VAULT_PACKS.map((p) => p.spins)).toEqual([1, 3, 5]);
-    expect(getVaultPack(3)?.cost).toBe(120);
+    expect(VAULT_PACKS.map((p) => p.cost)).toEqual([50, 140, 220]);
+    expect(getVaultPack(3)?.cost).toBe(140);
   });
 
   it('wins Vault Guardians above Divine and spends Vault Sigils, never crystals', () => {
@@ -30,7 +31,7 @@ describe('Relic Vault spins', () => {
     const drops = game.buyVaultSpins(3)!;
     expect(drops).toHaveLength(3);
     const refunds = drops.reduce((sum, d) => sum + d.refund, 0);
-    expect(game.state.vaultSigils).toBe(200 - 120 + refunds);
+    expect(game.state.vaultSigils).toBe(200 - 140 + refunds);
     expect(game.state.realmCrystals.eq(crystals)).toBe(true);
     const divine = RARITY_INDEX.get('divine')!;
     const owned = ownedVaultPrizes(game.state.cosmetics);

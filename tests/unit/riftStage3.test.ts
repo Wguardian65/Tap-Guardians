@@ -150,7 +150,7 @@ describe('codex and saves', () => {
     main.riftProfile.codexClaimed = ['fusions'];
     main.riftProfile.heatBest = 4;
     const back = decodeSave(encodeSave(main), 1_000_000, 10);
-    expect(SAVE_VERSION).toBe(42);
+    expect(SAVE_VERSION).toBe(43);
     expect(back.riftProfile.heatPreset).toEqual({ short: 1 });
     expect(back.riftProfile.mutatorOn).toBe(true);
     expect(back.riftProfile.daily.stage).toBe(33);

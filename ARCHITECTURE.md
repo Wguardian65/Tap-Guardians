@@ -268,7 +268,7 @@ phones.
   simulation, and the Guardian's slash colour is read from `cosmetics.equippedTrail` on each hit.
   `src/content/crystalShop.ts` defines Realm Exchange offers. `buyCrystalOffer` spends crystals on
   keys, arcade energy, mana, loot and stage skips; crystals persist across rebirth.
-  `buyVaultSpins` spends Vault Sigils (`state.vaultSigils`, the Vault's own currency, which nothing awards yet) for a
+  `buyVaultSpins` spends Vault Sigils (`state.vaultSigils`, the Vault's own currency, from gift codes and purchases) for a
   pack of 1/3/5 spins. `src/content/vaultPrizes.ts` lists every prize (`VAULT_PRIZES`): the Vault Guardians and the
   aura, slash trail and held weapon of each of the 20 `VAULT_SETS` (built from `VAULT_SET_SPECS` in
   `src/content/vaultCatalog.ts`; auras and weapons are `EXCLUSIVE_COSMETICS` with `vault: true`, trails are
@@ -346,3 +346,13 @@ build and not committed. The game talks to the phone only through `src/platform/
 `haptic()`), and native sign-in lives in `src/cloud/nativeAuth.ts`. Build and upload: `.github/workflows/ios.yml`,
 `docs/APP_STORE.md`.
 
+
+## In-App Purchases (iPhone app)
+
+`src/content/storeProducts.ts` lists the products. `ios-app/src/native.ts` exposes StoreKit 2 (`@capgo/native-purchases`,
+transactions left unfinished) as `NativeBridge.store`. `src/cloud/StoreService.ts` runs buy → `Purchases.verify`
+(Edge Function `supabase/functions/apple-purchase`, which checks Apple's JWS and records the purchase) → finish with
+Apple → `collect` (`pending_purchases()` → `GameSimulation.applyPurchase` / `revokePurchase` → save →
+`ack_purchases()`). `state.purchases` remembers paid and refunded transaction ids so nothing is paid twice, and the
+Supporter / Starter flags (`syncEntitlements` for Restore purchases). Refunds: `supabase/functions/apple-notifications`.
+The service exists only when the app has the store bridge, so the web build has no purchase code path.

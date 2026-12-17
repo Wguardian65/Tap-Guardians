@@ -329,3 +329,20 @@ textarea {
     animation: none;
   }
 }
+
+/* Founder Border (Supporter Pack): gold with royal purple. */
+.portrait-frame.portrait-frame--founder {
+  position: relative;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#1c1630, #1c1630) padding-box,
+    conic-gradient(from var(--eternity-angle), #ffd76a, #8a4dff, #ffe9a8, #5b2bb8, #ffd76a) border-box;
+  box-shadow: 0 0 14px rgba(200, 155, 255, 0.55);
+  animation: eternity-border-spin 7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-frame--founder {
+    animation: none;
+  }
+}

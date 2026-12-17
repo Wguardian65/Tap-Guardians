@@ -9,6 +9,9 @@ import { Community, type RaidView } from './Community';
 import { RiftBoards } from './RiftBoards';
 import { ArenaOnline } from './ArenaOnline';
 import { GiftCodes } from './GiftCodes';
+import { Purchases } from './Purchases';
+import { StoreService } from './StoreService';
+import { nativeApp } from '../platform/native';
 import { Leaderboard } from './Leaderboard';
 import { wireAnalytics } from './telemetry';
 import { cloudEnv, SupabaseClient, type RedirectResult } from './supabase';
@@ -81,6 +84,33 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
   });
   controller.arenaOnline = new ArenaOnline(client);
   controller.giftCodes = new GiftCodes(client);
+  const nativeStore = nativeApp()?.store;
+  if (nativeStore) {
+    // In-App Purchases (iPhone app): paid into the main save only after the cloud copy has been reconciled.
+    let cloudReady = false;
+    const store = new StoreService(
+      {
+        applyPurchase: (t, p) => controller.main.applyPurchase(t, p),
+        revokePurchase: (t, p) => controller.main.revokePurchase(t, p),
+        syncEntitlements: (owned) => controller.main.syncEntitlements(owned),
+        saveNow: () => controller.saveNow(),
+        cloudReady: () => cloudReady && !controller.blocked,
+        notify: (message, tone) => controller.events.emit('toast', { message, tone }),
+      },
+      new Purchases(client),
+      nativeStore,
+    );
+    controller.store = store;
+    void store.loadPrices();
+    cloud.onStatus((status) => {
+      if (status.kind === 'synced') {
+        cloudReady = true;
+        void store.collect().catch(() => undefined);
+      } else if (status.kind === 'signedOut' || status.kind === 'conflict') {
+        cloudReady = false;
+      }
+    });
+  }
   if (cloud.signedIn && !controller.blocked) void cloud.sync();
 
   // Play analytics, only in builds testers play (not local development or the browser tests).

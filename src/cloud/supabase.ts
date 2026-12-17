@@ -272,6 +272,12 @@ export class SupabaseClient {
     return res;
   }
 
+  /** A call to one of the project's Edge Functions as the signed-in player. */
+  async edgeFunction(name: string, init: RequestInit = {}): Promise<Response> {
+    if (!(await this.ensureFresh())) throw new CloudError('Sign in first.', 401);
+    return this.call(`/functions/v1/${name}`, { ...init, auth: true });
+  }
+
   async restJson<T>(path: string, init: RequestInit = {}, fallback = 'The cloud save request failed.'): Promise<T> {
     const res = await this.rest(path, init);
     if (!res.ok) await this.fail(res, fallback);

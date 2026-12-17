@@ -15,9 +15,10 @@ import { getSpecialDef, RANDOM_SPECIAL_KINDS, type SpecialKind } from '../conten
 import { periodKeysAt, questsForPeriod, type QuestDef, type QuestKind, type QuestPeriodId } from '../content/quests';
 import { getItemBase, RARITY_INDEX, SETS, SLOTS, type Slot } from '../content/equipment';
 import { CHARACTERS, DEFAULT_CHARACTER, getCharacter, ownsGuardian, type CharacterDef, type GuardianProgress } from '../content/characters';
-import { getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
+import { DEFAULT_SLASH_TRAIL, getExclusiveCosmetic, getSlashTrail, type ExclusiveCosmeticKind } from '../content/cosmetics';
 import { getCrystalOffer, type CrystalOfferDef } from '../content/crystalShop';
 import { getVaultPack, rollVaultRarity, VAULT_RARITY_PULL_WEIGHTS, type VaultSpinCount } from '../content/vaultCatalog';
+import { getStoreProduct, STARTER_PACK_STAGE } from '../content/storeProducts';
 import { completedVaultSets, isTopVaultRarity, ownedVaultPrizes, vaultPrizePool, type VaultPrizeKind } from '../content/vaultPrizes';
 import { sanitizeVaultCosmetics } from '../persistence/saveFormat';
 import { getRaidBoss, RAID_SHOP, raidTierKeyTier } from '../content/raids';
@@ -91,6 +92,12 @@ import {
   type RiftRunEnd,
   type TowerResult,
 } from './state';
+
+
+/** Supporter Pack: gold bonus, and the Founder title and border it adds. */
+const SUPPORTER_GOLD = 0.25;
+export const FOUNDER_TITLE = 'founder';
+export const FOUNDER_BORDER = 'founder-border';
 
 export interface OfflineReport {
   elapsedSeconds: number;
@@ -438,6 +445,10 @@ export class GameSimulation {
     const extra = this.rules.bonuses?.();
     if (extra) for (const [key, value] of Object.entries(extra)) bonuses[key as StatKey] += value ?? 0;
     bonuses.allDamage += this.vaultSetBonus().bonus;
+    if (s.purchases.supporter) {
+      bonuses.goldGain += SUPPORTER_GOLD;
+      bonuses.offlineHours += this.cfg.offline.capHours;
+    }
     const effects = activeEffects(s.abilities);
     const mods = computeModifiers(bonuses, effects);
     const guardian = computeGuardianStats(s.guardianLevel, mods, this.cfg);
@@ -1398,6 +1409,109 @@ export class GameSimulation {
   grantGift(gift: { sigils: number; crystals: number; keys: number }): number[] {
     if (gift.sigils > 0) this.state.vaultSigils += Math.floor(gift.sigils);
     return this.grantReward({ crystals: gift.crystals, keys: gift.keys, keyMinTier: 0 });
+  }
+
+  /**
+   * Pays an In-App Purchase the server has verified with Apple. Each Apple transaction is paid once per save (its id
+   * is remembered), so a repeated delivery changes nothing. Returns false when it was already paid or is unknown.
+   */
+  applyPurchase(transactionId: string, productId: string): boolean {
+    const s = this.state;
+    const def = getStoreProduct(productId);
+    const p = s.purchases;
+    if (!def || !transactionId || p.applied.includes(transactionId) || p.revoked.includes(transactionId)) return false;
+    p.applied.push(transactionId);
+    if (p.applied.length > 1000) p.applied.splice(0, p.applied.length - 1000);
+    if (def.sigils > 0) s.vaultSigils += def.sigils;
+    if (def.crystals > 0) s.realmCrystals = s.realmCrystals.add(def.crystals);
+    for (const k of def.keys) if (k.tier >= 0 && k.tier < s.keys.length) s.keys[k.tier] = (s.keys[k.tier] ?? 0) + k.count;
+    if (def.trail && !s.cosmetics.owned.includes(def.trail)) s.cosmetics.owned.push(def.trail);
+    if (def.kind === 'starter') p.starter = true;
+    if (def.kind === 'supporter') this.grantSupporter();
+    this.invalidate();
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'purchase' });
+    return true;
+  }
+
+  /**
+   * Takes back a refunded purchase: its sigils, crystals and keys (never below zero), the Starter trail or the
+   * Supporter perks, title and border. Returns false when it was already taken back.
+   */
+  revokePurchase(transactionId: string, productId: string): boolean {
+    const s = this.state;
+    const def = getStoreProduct(productId);
+    const p = s.purchases;
+    if (!def || !transactionId || p.revoked.includes(transactionId)) return false;
+    p.revoked.push(transactionId);
+    if (p.revoked.length > 1000) p.revoked.splice(0, p.revoked.length - 1000);
+    const wasPaid = p.applied.includes(transactionId);
+    if (wasPaid) {
+      s.vaultSigils = Math.max(0, s.vaultSigils - def.sigils);
+      if (def.crystals > 0) s.realmCrystals = Decimal.max(0, s.realmCrystals.sub(def.crystals));
+      for (const k of def.keys) if (k.tier >= 0 && k.tier < s.keys.length) s.keys[k.tier] = Math.max(0, (s.keys[k.tier] ?? 0) - k.count);
+    }
+    if (def.trail) {
+      s.cosmetics.owned = s.cosmetics.owned.filter((id) => id !== def.trail);
+      if (s.cosmetics.equippedTrail === def.trail) s.cosmetics.equippedTrail = DEFAULT_SLASH_TRAIL;
+    }
+    if (def.kind === 'starter') p.starter = false;
+    if (def.kind === 'supporter') {
+      p.supporter = false;
+      s.titles = s.titles.filter((t) => t !== FOUNDER_TITLE);
+      if (s.cosmetics.exclusive) s.cosmetics.exclusive = s.cosmetics.exclusive.filter((id) => id !== FOUNDER_BORDER);
+      if (s.cosmetics.profileBorder === FOUNDER_BORDER) delete s.cosmetics.profileBorder;
+    }
+    this.invalidate();
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'purchase' });
+    return true;
+  }
+
+  private grantSupporter(): void {
+    const s = this.state;
+    s.purchases.supporter = true;
+    if (!s.titles.includes(FOUNDER_TITLE)) {
+      s.titles.push(FOUNDER_TITLE);
+      this.events.emit('titleEarned', { id: FOUNDER_TITLE });
+    }
+    s.cosmetics.exclusive ??= [];
+    if (!s.cosmetics.exclusive.includes(FOUNDER_BORDER)) {
+      s.cosmetics.exclusive.push(FOUNDER_BORDER);
+      if (!s.cosmetics.profileBorder) s.cosmetics.profileBorder = FOUNDER_BORDER;
+      this.events.emit('cosmeticEarned', { id: FOUNDER_BORDER });
+    }
+  }
+
+  /**
+   * Restore purchases: makes the save match the one-time packs the server says this account owns. A pack owned but
+   * missing here (another device's save, a reset) gets its lasting parts back: the Supporter perks, title and border,
+   * or the Starter trail. Its Sigils, crystals and keys were paid once already and are not paid again.
+   */
+  syncEntitlements(owned: { supporter: boolean; starter: boolean }): boolean {
+    const s = this.state;
+    let changed = false;
+    if (owned.supporter && !s.purchases.supporter) {
+      this.grantSupporter();
+      changed = true;
+    }
+    if (owned.starter && !s.purchases.starter) {
+      s.purchases.starter = true;
+      const trail = getStoreProduct('starter_pack')?.trail;
+      if (trail && !s.cosmetics.owned.includes(trail)) s.cosmetics.owned.push(trail);
+      changed = true;
+    }
+    if (changed) {
+      this.invalidate();
+      this.events.emit('loadoutChanged', {});
+      this.events.emit('checkpoint', { reason: 'purchase' });
+    }
+    return changed;
+  }
+
+  /** Whether the Starter Pack should be offered: not owned, and the player has reached its stage. */
+  starterPackOffered(): boolean {
+    return !this.state.purchases.starter && this.state.highestStage >= STARTER_PACK_STAGE;
   }
 
   /** Pays the reward for a completed quest. Returns the crystals paid, or null if it cannot be claimed. */

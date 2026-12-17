@@ -7,6 +7,7 @@ import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { SignInWithApple } from '@capacitor-community/apple-sign-in';
+import { NativePurchases, PURCHASE_TYPE, type Transaction } from '@capgo/native-purchases';
 
 type HapticKind = 'light' | 'medium' | 'heavy' | 'success' | 'warning';
 
@@ -24,6 +25,24 @@ void App.getLaunchUrl()
   })
   .catch(() => undefined);
 
+// In-App Purchase: transactions stay unfinished until the game has had the server record them, so a crash or a
+// lost connection never loses a purchase (StoreKit delivers it again at the next launch).
+type StoreTx = { transactionId: string; productId: string; jws: string };
+function toNative(t: Transaction): StoreTx | null {
+  return t.jwsRepresentation && !t.revocationDate ? { transactionId: t.transactionId, productId: t.productIdentifier, jws: t.jwsRepresentation } : null;
+}
+const storeQueue: StoreTx[] = [];
+let storeHandler: ((t: StoreTx) => void) | null = null;
+if (Capacitor.getPlatform() === 'ios') {
+  void NativePurchases.configure({ autoFinishTransactions: false }).catch(() => undefined);
+  void NativePurchases.addListener('transactionUpdated', (t) => {
+    const n = toNative(t);
+    if (!n) return;
+    if (storeHandler) storeHandler(n);
+    else storeQueue.push(n);
+  }).catch(() => undefined);
+}
+
 (window as unknown as { __tgNative: unknown }).__tgNative = {
   platform: Capacitor.getPlatform() === 'android' ? 'android' : 'ios',
   openAuth: (url: string) => Browser.open({ url, presentationStyle: 'fullscreen' }),
@@ -36,6 +55,38 @@ void App.getLaunchUrl()
     if (kind === 'success') void Haptics.notification({ type: NotificationType.Success });
     else if (kind === 'warning') void Haptics.notification({ type: NotificationType.Warning });
     else void Haptics.impact({ style: kind === 'heavy' ? ImpactStyle.Heavy : kind === 'medium' ? ImpactStyle.Medium : ImpactStyle.Light });
+  },
+  store: {
+    async products(ids: string[]) {
+      const { products } = await NativePurchases.getProducts({ productIdentifiers: ids, productType: PURCHASE_TYPE.INAPP });
+      return products.map((p) => ({ id: p.identifier, price: p.priceString }));
+    },
+    async buy(productId: string, account: string, consumable: boolean) {
+      try {
+        const t = await NativePurchases.purchaseProduct({
+          productIdentifier: productId,
+          productType: PURCHASE_TYPE.INAPP,
+          quantity: 1,
+          appAccountToken: account,
+          isConsumable: consumable,
+        });
+        return toNative(t);
+      } catch (e) {
+        if (/cancel|pending|deferred/i.test(String((e as { message?: string })?.message ?? e))) return null;
+        throw e;
+      }
+    },
+    async finish(transactionId: string) {
+      await NativePurchases.finishTransaction({ transactionId });
+    },
+    async owned() {
+      const { purchases } = await NativePurchases.getPurchases({ productType: PURCHASE_TYPE.INAPP });
+      return purchases.map(toNative).filter((t): t is NonNullable<typeof t> => t !== null);
+    },
+    onTransaction(cb: (t: { transactionId: string; productId: string; jws: string }) => void) {
+      storeHandler = cb;
+      for (const t of storeQueue.splice(0)) cb(t);
+    },
   },
   async appleSignIn(nonce: string) {
     // clientId and redirectURI are only used on the web; on iPhone Apple's own sheet is shown.

@@ -1,4 +1,5 @@
 import { VAULT_SETS } from '../../content/vaultPrizes';
+import { restoreButton, storeCard, type StoreCard } from '../storeUi';
 import { EXCLUSIVE_COSMETICS, SLASH_TRAILS, type ExclusiveCosmeticDef, type SlashTrailDef } from '../../content/cosmetics';
 import { CRYSTAL_OFFERS, type CrystalOfferDef } from '../../content/crystalShop';
 import { CHEST_TIERS } from '../../content/chests';
@@ -57,6 +58,7 @@ export class ShopPanel {
   private offerRows = new Map<string, OfferRefs>();
   private rows = new Map<string, TrailRefs>();
   private exclusiveRows = new Map<string, ExclusiveRefs>();
+  private offerCards: { card: StoreCard; product: string }[] = [];
   private onEnterVault: () => void;
 
   constructor(controller: GameController, onEnterVault: () => void = () => {}) {
@@ -96,19 +98,39 @@ export class ShopPanel {
       h('div', { class: 'companion-body' }, [
         h('div', { class: 'companion-head' }, [h('h3', {}, ['Relic Vault']), h('span', { class: 'set-badge' }, ['Above Divine'])]),
         h('p', { class: 'companion-lore' }, [
-          'A sealed chamber of Guardians found nowhere else, and the auras, slash trails and weapons of 20 Vault sets (complete a set for +2.5% damage). Spin the lock for 1, 3 or 5 pulls with Vault Sigils, the Vault\'s own currency. Sigils cannot be earned yet.',
+          'A sealed chamber of Guardians found nowhere else, and the auras, slash trails and weapons of 20 Vault sets (complete a set for +2.5% damage). Spin the lock for 1, 3 or 5 pulls with Vault Sigils, the Vault\'s own currency, sold in the iPhone app.',
         ]),
         h('div', { class: 'task-meta' }, [this.vaultCount]),
       ]),
       h('div', { class: 'trail-actions' }, [enterVault]),
     ]);
 
+    // Real-money offers: in the iPhone app only (controller.store), never on the web.
+    const offers: El[] = [];
+    if (controller.store) {
+      const toast = (message: string, tone: 'good' | 'warn'): void => controller.events.emit('toast', { message, tone });
+      const sim = (): GameController['main'] => controller.main;
+      this.offerCards = [
+        { product: 'starter_pack', card: storeCard(controller, 'starter_pack', toast, () => sim().state.purchases.starter) },
+        { product: 'supporter_pack', card: storeCard(controller, 'supporter_pack', toast, () => sim().state.purchases.supporter) },
+      ];
+      controller.store.onChange(() => this.update());
+      offers.push(
+        h('h3', { class: 'shop-heading' }, ['Offers']),
+        h('div', { class: 'trail-list', 'data-testid': 'store-offers' }, this.offerCards.map((o) => o.card.el)),
+        restoreButton(controller, toast),
+      );
+    }
+
     this.el = h('div', { class: 'shop-panel', 'data-testid': 'shop-panel' }, [
       h('p', { class: 'panel-intro' }, [
-        'Spend Realm Crystals in the Exchange for keys, arcade energy, mana, loot and stage skips. Looks are cosmetics only — no combat numbers. No real money is taken.',
+        controller.store
+          ? 'Spend Realm Crystals in the Exchange for keys, arcade energy, mana, loot and stage skips. Offers and Vault Sigils are paid with your Apple Account.'
+          : 'Spend Realm Crystals in the Exchange for keys, arcade energy, mana, loot and stage skips. Looks are cosmetics only — no combat numbers. No real money is taken.',
       ]),
       this.crystals,
       this.season,
+      ...offers,
       h('h3', { class: 'shop-heading' }, ['Realm Exchange']),
       h('p', { class: 'panel-intro' }, ['Crystals persist through Rebirth. These are the spends that keep them useful every run.']),
       exchange,
@@ -258,6 +280,11 @@ export class ShopPanel {
   }
 
   update(): void {
+    for (const o of this.offerCards) {
+      // The Starter Pack appears from its stage on and stays listed once bought.
+      o.card.el.style.display = o.product === 'starter_pack' && !this.controller.main.starterPackOffered() && !this.controller.main.state.purchases.starter ? 'none' : '';
+      o.card.update();
+    }
     const c = this.controller;
     const state = c.sim.state;
     const now = Date.now();
@@ -307,8 +334,9 @@ export class ShopPanel {
       else setText(refs.price, `${def.cost} crystals`);
 
       if (def.vault) setText(refs.price, isEquipped ? 'Equipped · Relic Vault' : 'Relic Vault');
+      else if (def.packOnly) setText(refs.price, isEquipped ? 'Equipped · Starter Pack' : 'Starter Pack');
       // Vault trails are listed once won; until then the Vault shows them.
-      refs.root.style.display = def.vault && !isOwned ? 'none' : '';
+      refs.root.style.display = (def.vault || def.packOnly) && !isOwned ? 'none' : '';
       setText(refs.buy, isOwned ? 'Owned' : def.reward ? 'Reward' : `Buy · ${def.cost}`);
       refs.buy.disabled = isOwned || !!def.reward || seasonClosed || !canAfford;
       setText(refs.equip, isEquipped ? 'Equipped' : 'Equip');
@@ -323,7 +351,7 @@ export class ShopPanel {
       const earned = state.cosmetics.exclusive?.includes(def.id) ?? false;
       const worn = state.cosmetics[def.kind] === def.id;
       setText(refs.status, !earned ? `Locked · ${def.source}` : worn ? 'Worn' : 'Earned');
-      refs.root.style.display = def.vault && !earned ? 'none' : '';
+      refs.root.style.display = (def.vault || def.packOnly) && !earned ? 'none' : '';
       setText(refs.action, worn ? 'Take off' : 'Wear');
       refs.action.disabled = !earned;
       setClass(refs.root, 'trail-card--equipped', worn);

@@ -16,6 +16,31 @@ export interface NativeBridge {
   haptic(kind: HapticKind): void;
   /** Native Sign in with Apple; `nonce` is the SHA-256 (hex) of the raw nonce later sent to Supabase. */
   appleSignIn?(nonce: string): Promise<{ idToken: string }>;
+  /** In-App Purchase (StoreKit 2), in the iPhone app only. Absent on builds made before purchases. */
+  store?: NativeStore;
+}
+
+/** A purchase Apple completed: its signed record (JWS) for the server to check, and ids. */
+export interface NativeTransaction {
+  transactionId: string;
+  productId: string;
+  jws: string;
+}
+
+export interface NativeStore {
+  /** Apple's localized prices for these product ids (missing ids are not on sale). */
+  products(ids: string[]): Promise<{ id: string; price: string }[]>;
+  /**
+   * Shows Apple's purchase sheet. `account` is the player's account id (StoreKit's appAccountToken). Resolves null when
+   * the player cancelled or the purchase is waiting for approval (Ask to Buy); it then arrives through onTransaction.
+   */
+  buy(productId: string, account: string, consumable: boolean): Promise<NativeTransaction | null>;
+  /** Tells Apple the purchase was delivered; call only after the server recorded it. */
+  finish(transactionId: string): Promise<void>;
+  /** Purchases Apple still owes this device: unfinished ones and one-time packs (Restore purchases). */
+  owned(): Promise<NativeTransaction[]>;
+  /** Purchases that complete later (approved Ask to Buy, interrupted purchases, delivered at launch). */
+  onTransaction(cb: (t: NativeTransaction) => void): void;
 }
 
 /** Where sign-in pages send the player back to inside the app. Must be listed in Supabase's redirect URLs. */
