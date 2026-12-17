@@ -4,6 +4,8 @@ import { VAULT_PACKS, type VaultSpinCount } from '../content/vaultCatalog';
 import { formatOdds, vaultOdds, VAULT_DUPLICATE_SIGILS, VAULT_PITY_EVERY } from '../content/vaultOdds';
 import { VAULT_PIECE_LABEL, VAULT_SETS, ownedVaultPrizes, type VaultPrizeKind } from '../content/vaultPrizes';
 import { BALANCE } from '../config/balance';
+import { STORE_PRODUCTS } from '../content/storeProducts';
+import { restoreButton, storeCard, type StoreCard } from './storeUi';
 import { formatNumber } from '../core/format';
 import type { GameController } from '../game/GameController';
 import type { VaultDrop } from '../simulation/GameSimulation';
@@ -79,6 +81,7 @@ export class VaultOverlay {
   private sets: El;
   private setSummary: El;
   private pity: El;
+  private storeCards: StoreCard[] = [];
   private flash: El;
   private phase: Phase = 'idle';
   private busy = false;
@@ -172,6 +175,7 @@ export class VaultOverlay {
             this.status,
             this.packs,
             this.pity,
+            this.buildStore(),
             oddsPanel(),
           ]),
           this.reveal,
@@ -242,7 +246,9 @@ export class VaultOverlay {
         this.phase === 'reveal'
           ? 'Claimed. Spin again when you are ready.'
           : sigils < cheapest
-            ? 'The Vault opens with Vault Sigils. They cannot be earned yet: they are coming in a later update.'
+            ? this.controller.store
+              ? 'The Vault opens with Vault Sigils. Get some below, then choose a pack.'
+              : 'The Vault opens with Vault Sigils, sold in the Tap Guardians iPhone app.'
             : 'Choose a pack. Spin the seal.',
       );
     }
@@ -253,7 +259,31 @@ export class VaultOverlay {
       this.setSummary,
       `Own a set's aura, slash trail and weapon to complete it: +${SET_BONUS_PCT}% damage each, up to +${SET_CAP_PCT}%. ${sets} of ${VAULT_SETS.length} complete · +${Math.round(bonus * 1000) / 10}% damage.`,
     );
+    for (const c of this.storeCards) c.update();
     this.refreshOwnedMarks();
+  }
+
+  /** Sigil packs for real money: in the iPhone app only; the web says where to buy them. */
+  private buildStore(): El {
+    const toast = (message: string, tone: 'good' | 'warn'): void => this.controller.events.emit('toast', { message, tone });
+    if (!this.controller.store) {
+      return h('p', { class: 'vault-section-copy vault-store-note', 'data-testid': 'vault-store-note' }, [
+        'Vault Sigils are sold in the Tap Guardians iPhone app, and some come from gift codes (Settings).',
+      ]);
+    }
+    this.storeCards = STORE_PRODUCTS.filter((p) => p.kind === 'sigils').map((p) => storeCard(this.controller, p.id, toast));
+    this.controller.store.onChange(() => {
+      for (const c of this.storeCards) c.update();
+      this.update();
+    });
+    return h('section', { class: 'vault-store', 'data-testid': 'vault-store' }, [
+      h('h3', { class: 'vault-section-title' }, ['Get Vault Sigils']),
+      h('div', { class: 'trail-list' }, this.storeCards.map((c) => c.el)),
+      h('p', { class: 'vault-section-copy' }, [
+        'Paid with your Apple Account. Sigils go to your signed-in Tap Guardians account and are kept in your cloud save.',
+      ]),
+      restoreButton(this.controller, toast),
+    ]);
   }
 
   private buildSets(): void {

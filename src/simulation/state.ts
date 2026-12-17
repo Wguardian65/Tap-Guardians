@@ -530,6 +530,16 @@ export interface Cosmetics {
   heldWeapon?: string;
 }
 
+export interface PurchaseState {
+  /** Apple transaction ids already paid into this save (newest last, capped), so a delivery is never paid twice. */
+  applied: string[];
+  /** Transaction ids refunded and taken back. */
+  revoked: string[];
+  /** The Supporter Pack is owned: +25% gold, double offline time, Founder title and border. */
+  supporter: boolean;
+  starter: boolean;
+}
+
 export interface Stats {
   taps: number;
   kills: number;
@@ -627,12 +637,14 @@ export interface GameState {
   gold: Decimal;
   realmCrystals: Decimal;
   /**
-   * Vault Sigils: the Relic Vault's own currency. Nothing in the game awards them yet; they are meant to come from
-   * real-money purchases later, which are not built. Kept through Rebirth and the Tower.
+   * Vault Sigils: the Relic Vault's own currency, from gift codes and real-money purchases in the iPhone app
+   * (`purchases`); nothing in play awards them. Kept through Rebirth and the Tower.
    */
   vaultSigils: number;
   /** Relic Vault spins since the last Eternal-or-better prize (the guarantee counter). */
   vaultPity: number;
+  /** Real-money purchases this save has been paid for (iPhone app), by Apple transaction id. */
+  purchases: PurchaseState;
   /** Gear Dust from salvaged gear; spent on item upgrades. Part of the run, so it resets with a Rebirth. */
   gearDust: number;
   /** Per chest tier: chests opened in a row without reaching that tier's guaranteed rarity. Kept through Rebirth. */
@@ -751,6 +763,7 @@ export function createInitialState(now = Date.now()): GameState {
     realmCrystals: new Decimal(0),
     vaultSigils: 0,
     vaultPity: 0,
+    purchases: { applied: [], revoked: [], supporter: false, starter: false },
     gearDust: 0,
     chestPity: CHEST_TIERS.map(() => 0),
     codex: {},

@@ -85,6 +85,16 @@ export const SLASH_TRAILS: SlashTrailDef[] = [
     season: 'moonrise-festival',
     reward: true,
   },
+  {
+    id: 'trailblazer',
+    name: 'Trailblazer',
+    description: 'A blazing white-gold arc that burns out into orange flame. Starter Pack exclusive.',
+    color: 0xffb040,
+    cost: 0,
+    season: null,
+    reward: true,
+    packOnly: true,
+  },
   // Relic Vault: each Vault set's attack effect, painted as a full trail (Cursor, Dec 2026).
   ...VAULT_SET_SPECS.map((set) => ({
     id: set.pieces.attackEffect.id,
@@ -120,6 +130,8 @@ export interface ExclusiveCosmeticDef {
   source: string;
   /** Only from the Relic Vault (one of a Vault set's three pieces). */
   vault?: true;
+  /** Only from a real-money pack (iPhone app); listed once owned. */
+  packOnly?: true;
 }
 
 export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
@@ -226,6 +238,15 @@ export const EXCLUSIVE_COSMETICS: ExclusiveCosmeticDef[] = [
     description: 'A ring of battle standards and drifting embers circles your Guardian.',
     color: 0xff9a3d,
     source: 'Raid Shop, 1500 Raid Medals',
+  },
+  {
+    id: 'founder-border',
+    kind: 'profileBorder',
+    name: 'Founder Border',
+    description: 'A gold and royal-purple frame with a little crown, for those who supported Tap Guardians.',
+    color: 0xc89bff,
+    source: 'Supporter Pack',
+    packOnly: true,
   },
   // Relic Vault: each Vault set's aura and weapon.
   ...VAULT_SET_SPECS.flatMap((set): ExclusiveCosmeticDef[] => [

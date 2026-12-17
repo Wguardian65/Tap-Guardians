@@ -119,6 +119,7 @@ const PORTRAIT_BORDER_CLASS: Record<string, string> = {
   'gladiator-border': 'portrait-frame--gladiator',
   'pantheon-border': 'portrait-frame--pantheon',
   'laurel-border': 'portrait-frame--laurel',
+  'founder-border': 'portrait-frame--founder',
 };
 
 const MAX_TOASTS = 2;

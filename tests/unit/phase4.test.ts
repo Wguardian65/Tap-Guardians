@@ -350,7 +350,7 @@ describe('save format v3', () => {
     expect(restored.rebirths).toBe(0);
     expect(restored.paths).toEqual({});
     expect(restored.stats.offlineKills).toBe(0);
-    expect(SAVE_VERSION).toBe(42);
+    expect(SAVE_VERSION).toBe(43);
   });
 
   it('migrates a v6 save: relics and shards become skill points and retired gear stats are kept on live stats', () => {

@@ -41,6 +41,7 @@ export const TITLES: TitleDef[] = [
   { id: 'guardian-collector', name: 'Guardian Collector', description: 'Owned 20 Guardians.' },
   { id: 'keeper-of-legends', name: 'Keeper of Legends', description: 'Owned 40 Guardians.' },
   { id: 'master-of-guardians', name: 'Master of Guardians', description: 'Owned 50 Guardians.' },
+  { id: 'founder', name: 'Founder', description: 'Supported Tap Guardians with the Supporter Pack.' },
   { id: 'keeper-of-the-vault', name: 'Keeper of the Vault', description: 'Owned every Vault Guardian.' },
   { id: 'frostfall-hero', name: 'Frostfall Hero', description: 'Finished the Frostfall Christmas reward track (2026).' },
   { id: 'moonrise-hero', name: 'Moonrise Hero', description: 'Finished the Moonrise Festival reward track (2027).' },

@@ -100,8 +100,57 @@ App Store Connect, the app, the **1.0** version page:
   otherwise says Sigils cannot be earned yet.
 - Choose the build from TestFlight, then **Add for Review**, **Submit**.
 
-## Before Vault Sigils are sold
+## In-app purchases (version 1.1)
 
-Digital items sold in an iPhone app must use Apple's In-App Purchase. That is separate work, done before Vault
-Sigils go on sale. Apple may also ask that deleting an account revokes the Sign in with Apple token; if a review
-asks for it, that is a small server addition.
+Sold only in the iPhone app (the website sells nothing), and only to signed-in players so purchases follow the
+account. The game, server and app code are in the repository; these are your steps, once.
+
+| Product ID | Type | Reference name | US price | Gives |
+| --- | --- | --- | --- | --- |
+| `sigils_50` | Consumable | Handful of Sigils | $1.99 | 50 Vault Sigils |
+| `sigils_140` | Consumable | Pouch of Sigils | $4.99 | 140 Vault Sigils |
+| `sigils_220` | Consumable | Chest of Sigils | $7.99 | 220 Vault Sigils |
+| `sigils_450` | Consumable | Hoard of Sigils | $14.99 | 450 Vault Sigils |
+| `sigils_950` | Consumable | Treasury of Sigils | $29.99 | 950 Vault Sigils |
+| `starter_pack` | Non-Consumable | Starter Pack | $4.99 | 220 Sigils, 300 crystals, 1 Golden + 3 Silver Keys, Trailblazer trail |
+| `supporter_pack` | Non-Consumable | Supporter Pack | $9.99 | +25% gold, double offline time, Founder title and border, forever |
+
+The Product IDs must be typed exactly as above (they are in `src/content/storeProducts.ts` and the server).
+
+### 1. Agreements, tax, bank (App Store Connect, Business)
+Accept the **Paid Apps** agreement and fill in tax and bank information. Purchases cannot be tested or sold until it
+says **Active**. Also apply for the **App Store Small Business Program** (15% commission).
+
+### 2. Create the seven products (App Store Connect, the app, Monetization, In-App Purchases)
+For each row: **+**, the type, Reference Name and Product ID from the table, **Create**. Then on its page: **Price
+Schedule** (the US price; Apple fills in the rest), **Availability** (all countries the app is in), **App Store
+Localization** English (U.S.) with the display name and a one-line description, a **Review screenshot** (any
+screenshot of the Vault or Shop from the iPhone app is fine) and **Review notes**: "Sigils are spent in the Relic
+Vault; odds are shown in the Vault." Save. Each must reach **Ready to Submit**.
+
+### 3. The database (Supabase SQL Editor)
+Run `supabase/migrations/0011_purchases.sql` once.
+
+### 4. The two server functions (Supabase, Edge Functions)
+**Deploy a new function**, **Via Editor**, name `apple-purchase`, replace the code with the whole of
+`supabase/functions/apple-purchase/index.ts`, **Deploy**. Repeat with the name `apple-notifications` and
+`supabase/functions/apple-notifications/index.ts`; then on that function's **Details** page switch **Enforce JWT
+verification** (Verify JWT) **off** and save, because Apple calls it directly (every message is checked as signed by
+Apple instead). No secrets are needed.
+
+### 5. Refund notices (App Store Connect, the app, App Information, App Store Server Notifications)
+Production Server URL and Sandbox Server URL: `https://<your project>.supabase.co/functions/v1/apple-notifications`,
+**Version 2 Notifications**. Save.
+
+### 6. A Sandbox tester (Users and Access, Sandbox, Test Accounts)
+**+**, a name, an email address that is **not** an Apple Account already (for example a new Gmail alias), a password
+and the United States. On the iPhone: Settings, App Store, **Sandbox Account** (at the bottom), sign in with it.
+Purchases in TestFlight builds are free with it.
+
+### 7. App Privacy
+Add **Purchases → Purchase History**: App Functionality, linked to the user, no tracking. Publish.
+
+### 8. Ship it
+Build the app with version **1.1.0** (Actions, iPhone app, Run workflow, version `1.1.0`). Test buying, Restore
+purchases and a refund-free re-launch on TestFlight with the Sandbox tester. Then create version 1.1 in App Store
+Connect, pick the build, and under **In-App Purchases** add all seven products so they go to review with it.

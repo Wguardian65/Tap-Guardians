@@ -292,7 +292,7 @@ describe('Arena progression', () => {
   });
 
   it('saves the Arena, cleans bad data and migrates version 34 saves', () => {
-    expect(SAVE_VERSION).toBe(42);
+    expect(SAVE_VERSION).toBe(43);
     const s = sim();
     s.state.arena.rating = 1234;
     s.state.arena.tokens = 77;

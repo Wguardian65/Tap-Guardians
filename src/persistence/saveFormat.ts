@@ -53,7 +53,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 42;
+export const SAVE_VERSION = 43;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -83,6 +83,7 @@ export interface SaveDataV8 extends SaveRunFields {
   realmCrystals: string;
   vaultSigils: number;
   vaultPity?: number;
+  purchases?: { applied: string[]; revoked: string[]; supporter: boolean; starter: boolean };
   gearDust: number;
   chestPity: number[];
   codex: Record<string, number>;
@@ -197,6 +198,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     realmCrystals: serializeDecimal(state.realmCrystals),
     vaultSigils: state.vaultSigils,
     vaultPity: state.vaultPity,
+    purchases: { ...state.purchases, applied: [...state.purchases.applied], revoked: [...state.purchases.revoked] },
     gearDust: state.gearDust,
     chestPity: [...state.chestPity],
     codex: { ...state.codex },
@@ -636,6 +638,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   40: (data) => ({ ...data, arena: isObj(data.arena) ? { ...data.arena, friends: [] } : createArenaState() }),
   // v42: the Relic Vault's guarantee counter (Eternal or better every 20 spins) and Vault set weapons.
   41: (data) => ({ ...data, vaultPity: 0 }),
+  // v43: In-App Purchases paid into this save (iPhone app).
+  42: (data) => ({ ...data, purchases: { applied: [], revoked: [], supporter: false, starter: false } }),
 };
 
 /**
@@ -1116,6 +1120,14 @@ function decodeLastTower(raw: unknown): TowerResult | null {
   };
 }
 
+/** Purchase records: transaction ids are short strings of digits or letters; flags are booleans. */
+function decodePurchases(raw: unknown): GameState['purchases'] {
+  const ids = (v: unknown): string[] =>
+    Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && /^[A-Za-z0-9._:-]{1,64}$/.test(x)))].slice(-1000) : [];
+  if (!isObj(raw)) return { applied: [], revoked: [], supporter: false, starter: false };
+  return { applied: ids(raw.applied), revoked: ids(raw.revoked), supporter: raw.supporter === true, starter: raw.starter === true };
+}
+
 function decodeCosmetics(raw: unknown): Cosmetics {
   if (!isObj(raw) || !Array.isArray(raw.owned)) throw new SaveError('Invalid cosmetics');
   const owned: string[] = [];
@@ -1195,6 +1207,7 @@ export function decodeSave(
   Object.assign(state, decodeRunFields(data, limits));
   state.realmCrystals = dec(data.realmCrystals, 'realmCrystals');
   state.vaultSigils = int(data.vaultSigils, 'vaultSigils', 0, 1_000_000_000);
+  state.purchases = decodePurchases(data.purchases);
   state.vaultPity = typeof data.vaultPity === 'number' && Number.isFinite(data.vaultPity) ? Math.max(0, Math.min(1000, Math.floor(data.vaultPity))) : 0;
   decodeGear(data, state);
   state.riftProfile = decodeRiftProfile(data.riftProfile);

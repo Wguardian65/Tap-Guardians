@@ -12,6 +12,7 @@ import type { Community } from '../cloud/Community';
 import type { RiftBoards } from '../cloud/RiftBoards';
 import type { ArenaOnline } from '../cloud/ArenaOnline';
 import type { GiftCodes, GiftReward } from '../cloud/GiftCodes';
+import type { StoreService } from '../cloud/StoreService';
 import type { Leaderboard } from '../cloud/Leaderboard';
 import { SaveManager, type LoadResult } from '../persistence/SaveManager';
 import type { QuestPeriodId } from '../content/quests';
@@ -96,6 +97,8 @@ export class GameController {
   /** Bumped when online opponents arrive, so the Arena hall can redraw its offers. */
   arenaPoolVersion = 0;
   giftCodes: GiftCodes | null = null;
+  /** The iPhone app's In-App Purchase shop; null on the web and in builds without it. */
+  store: StoreService | null = null;
 
   constructor(storage: StorageAdapter) {
     this.saves = new SaveManager(storage);
