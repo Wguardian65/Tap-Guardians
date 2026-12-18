@@ -1,3 +1,4 @@
+import { NAME_REFUSED, nameAllowed } from '../content/nameFilter';
 import { CloudError, type SupabaseClient } from './supabase';
 
 /**
@@ -96,6 +97,7 @@ export class Leaderboard {
   async setName(raw: string, bestStage: number, rebirths: number): Promise<BoardEntry> {
     const name = cleanName(raw);
     if (!name) throw new CloudError('Use 3 to 16 letters, numbers, spaces, dots, dashes or underscores.', 400);
+    if (!nameAllowed(name)) throw new CloudError(NAME_REFUSED, 400);
     const s = this.client.session;
     if (!s) throw new CloudError('Sign in first.', 401);
     await this.client.ensureFresh();
@@ -105,6 +107,7 @@ export class Leaderboard {
       body: JSON.stringify({ user_id: s.userId, name, best_stage: Math.max(1, bestStage), rebirths: Math.max(0, rebirths) }),
     });
     if (res.status === 409) throw new CloudError('That name is taken. Try another.', 409);
+    if (res.status === 400) throw new CloudError(NAME_REFUSED, 400);
     if (!res.ok) throw new CloudError('Could not save your name.', res.status);
     const rows = (await res.json()) as Row[];
     this.me = rows[0] ? toEntry(rows[0]) : { userId: s.userId, name, bestStage, rebirths };

@@ -7,6 +7,7 @@ import { formatDuration } from '../../core/format';
 import { h, setText, type El } from '../dom';
 import { artOrSvg, loadPaintedArt, onPaintedArtReady } from '../paintedArt';
 import { rankMedalSvg } from '../paintedIcons';
+import { moderationControls } from '../moderationUi';
 
 /** The two standings plus the weekly Mythic Tower race. */
 export type BoardTab = BoardOrder | 'race';
@@ -103,6 +104,18 @@ export class LeaderboardPanel {
     }
   }
 
+  /** One board row, plus (for other players, when online) the Report / Hide panel that follows it. */
+  private rows(e: BoardEntry, rank: number, mine: boolean): El[] {
+    const mod = this.controller.moderation;
+    if (mine || !mod) return [this.row(e, rank, mine)];
+    const shown = { ...e, name: mod.displayName(e.userId, e.name) };
+    const controls = moderationControls(mod, { kind: 'player', id: e.userId, name: shown.name }, () => void this.update());
+    const row = this.row(shown, rank, false);
+    row.classList.add('board-row--moderated');
+    row.append(controls.button);
+    return [row, controls.panel];
+  }
+
   private row(e: BoardEntry, rank: number, mine: boolean): El {
     const value = this.order === 'stage' ? `Stage ${e.bestStage}` : `${e.rebirths} Rebirth${e.rebirths === 1 ? '' : 's'}`;
     const sub = this.order === 'stage' ? `${e.rebirths} Rebirth${e.rebirths === 1 ? '' : 's'}` : `Best stage ${e.bestStage}`;
@@ -135,7 +148,7 @@ export class LeaderboardPanel {
       const [top, standing] = await Promise.all([board.top(order), board.signedIn ? board.standing(order) : Promise.resolve({ me: null, rank: null })]);
       if (ticket !== this.loading) return;
       const myId = board.client.session?.userId ?? null;
-      this.list.replaceChildren(...top.map((e, i) => this.row(e, i + 1, e.userId === myId)));
+      this.list.replaceChildren(...top.flatMap((e, i) => this.rows(e, i + 1, e.userId === myId)));
       setText(this.status, top.length ? '' : 'Nobody is on the board yet. Be the first!');
       this.renderJoin(standing.me !== null);
       if (standing.me && standing.rank) {

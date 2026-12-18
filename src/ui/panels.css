@@ -2644,6 +2644,53 @@
   grid-template-columns: 1fr auto auto;
 }
 
+/* Report / Hide on other players' rows and open guilds (App Store guideline 1.2). */
+.board-row--moderated {
+  grid-template-columns: 3em 1fr auto 2.75em;
+}
+.guild-row--moderated {
+  grid-template-columns: 1fr auto auto 2.75em;
+}
+.board-more {
+  min-width: 2.75em;
+  min-height: 2.75em;
+  border: 0;
+  border-radius: 0.6em;
+  background: transparent;
+  color: inherit;
+  font-size: 1.15em;
+  line-height: 1;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.board-more:hover,
+.board-more[aria-expanded='true'] {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.08);
+}
+.board-actions {
+  list-style: none;
+  margin: -0.15em 0 0.2em;
+  padding: 0.55em 0.7em;
+  border-radius: 0.7em;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.25);
+}
+.board-actions[hidden] {
+  display: none;
+}
+.board-actions .setting-hint {
+  margin: 0 0 0.4em;
+}
+.board-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+.board-actions .text-btn {
+  min-height: 2.75em;
+}
+
 .guild-card h3 {
   margin: 0;
 }

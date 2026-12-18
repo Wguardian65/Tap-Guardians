@@ -101,6 +101,15 @@ cloud sync, updates the player's own row with their best stage and Rebirths once
 name. Like the save, those numbers come from the player's device, so the board is for friendly
 competition, not prizes.
 
+Public names (leaderboard and guild names, the only text players write that others see) pass
+`src/content/nameFilter.ts` in the game and the same lists in `public.tg_name_blocked`
+(`supabase/migrations/0012_moderation.sql`), which triggers check on every save. `src/cloud/Moderation.ts`
+reports a player or guild name (`report_player`, `report_guild`; the third different reporter gets it
+replaced by "Guardian 1a2b3c" / "Guild 1a2b3c", reports kept in `name_reports`) and keeps a device-only
+list of hidden players: `moderation.displayName` shows them as "Hidden player" and
+`GameController.refreshArenaOnline` leaves their Arena teams out. `src/ui/moderationUi.ts` is the
+row button and panel used by the Leaderboard and the open-guild list.
+
 ## Rendering
 
 - **Resolution.** The logical world is 720 units wide; its height follows the device aspect ratio
