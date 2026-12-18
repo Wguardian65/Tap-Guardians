@@ -1,5 +1,6 @@
 {
   "painted": [
+    "awakener",
     "challenge-ascetic",
     "challenge-blitz",
     "challenge-cursed-path",
@@ -8,9 +9,23 @@
     "challenge-pacifist",
     "conqueror-of-eternity",
     "deep-diver",
+    "diamond-gladiator",
+    "founder",
+    "frostfall-hero",
+    "gold-gladiator",
+    "guardian-collector",
     "heatwalker",
+    "keeper-of-legends",
+    "keeper-of-the-vault",
+    "master-of-guardians",
+    "moonrise-hero",
+    "mythic-gladiator",
+    "platinum-gladiator",
+    "raidbreaker",
     "riftborn",
     "riftwalker",
+    "soulforged",
+    "the-gladiator",
     "the-thronebreaker",
     "the-unbound-slayer"
   ]
