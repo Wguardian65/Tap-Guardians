@@ -42,7 +42,9 @@ export function storeCard(controller: GameController, productId: string, toast: 
       });
   });
   const el = h('article', { class: 'companion-card trail-card store-card', 'data-store-product': productId }, [
-    h('span', { class: 'trail-swatch store-card__swatch', 'aria-hidden': 'true' }),
+    h('span', { class: 'trail-swatch store-card__swatch is-painted', 'aria-hidden': 'true' }, [
+      h('img', { src: storeArt(productId), alt: '', loading: 'lazy', decoding: 'async' }),
+    ]),
     h('div', { class: 'companion-body' }, [
       h('div', { class: 'companion-head' }, [h('h3', {}, [def.name])]),
       h('p', { class: 'companion-lore' }, [def.blurb]),
@@ -52,6 +54,14 @@ export function storeCard(controller: GameController, productId: string, toast: 
   ]);
   update();
   return { el, update };
+}
+
+/** The picture on a product's row: the Founder Border, the Trailblazer trail, or a Vault Sigil. */
+function storeArt(productId: string): string {
+  const base = import.meta.env.BASE_URL;
+  if (productId === 'supporter_pack') return `${base}assets/ui/cosmetics/founder-border.webp`;
+  if (productId === 'starter_pack') return `${base}assets/fx/trails/trailblazer.webp`;
+  return `${base}assets/ui/sigil.webp`;
 }
 
 /** "Restore purchases": re-checks what Apple says this Apple Account owns (Apple requires this button). */

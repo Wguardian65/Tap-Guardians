@@ -2,6 +2,11 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Pictures on the purchase rows
+
+- The Supporter Pack, Starter Pack and Vault Sigil rows (iPhone app) showed a plain white circle. They now show the
+  Founder Border, the Trailblazer trail and a Vault Sigil.
+
 ## Unreleased — Privacy policy: Apple sign-in
 
 - The privacy policy now covers the iPhone app and Sign in with Apple (account id, email or Hide My Email relay
