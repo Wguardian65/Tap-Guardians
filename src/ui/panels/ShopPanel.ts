@@ -55,9 +55,11 @@ const TAB_LABEL: Record<ShopTab, string> = { offers: 'Offers', exchange: 'Exchan
 const NO_CRYSTALS = 'Not enough Realm Crystals.';
 
 /** A price button: crystal icon and the cost, with the cost in its own span so it can change. */
-function priceButton(testId: string): { btn: HTMLButtonElement; cost: El } {
+function priceButton(testId: string, name: string, price: number): { btn: HTMLButtonElement; cost: El } {
   const cost = h('span', { class: 'shop-price-num' });
+  setText(cost, String(price));
   const btn = h('button', { class: 'companion-action shop-price', type: 'button', 'data-testid': testId }, [icon('crystal', 'icon shop-price-icon'), cost]) as HTMLButtonElement;
+  btn.setAttribute('aria-label', `Buy ${name} for ${price} Realm Crystals`);
   return { btn, cost };
 }
 
@@ -206,8 +208,7 @@ export class ShopPanel {
 
   private makeOfferRow(def: CrystalOfferDef): OfferRefs {
     const price = h('span', { class: 'trail-price', 'data-testid': `offer-price-${def.id}` });
-    const { btn: buy, cost } = priceButton(`buy-offer-${def.id}`);
-    setText(cost, String(def.cost));
+    const { btn: buy } = priceButton(`buy-offer-${def.id}`, def.name, def.cost);
     buy.addEventListener('click', () => {
       this.controller.buyCrystalOffer(def.id);
       this.update();
@@ -229,8 +230,7 @@ export class ShopPanel {
     const swatch = h('span', { class: 'trail-swatch', 'aria-hidden': 'true' });
     swatch.style.setProperty('--trail-color', hex(def.color));
     const price = h('span', { class: 'trail-price', 'data-testid': `trail-price-${def.id}` });
-    const { btn: buy, cost } = priceButton(`buy-trail-${def.id}`);
-    setText(cost, String(def.cost));
+    const { btn: buy } = priceButton(`buy-trail-${def.id}`, def.name, def.cost);
     const equip = h('button', { class: 'companion-action', type: 'button', 'data-testid': `equip-trail-${def.id}` }, ['Equip']) as HTMLButtonElement;
     buy.addEventListener('click', () => {
       this.controller.buySlashTrail(def.id);
@@ -391,8 +391,8 @@ export class ShopPanel {
       const canAfford = state.realmCrystals.gte(def.cost);
 
       const from = def.vault ? 'Relic Vault' : def.packOnly ? 'Starter Pack' : null;
-      if (isEquipped) setText(refs.price, from ? `Equipped · ${from}` : 'Equipped');
-      else if (isOwned) setText(refs.price, from ? `Owned · ${from}` : 'Owned');
+      // Equipped / Owned is plain from the button; only say where a Vault or pack trail came from.
+      if (isOwned) setText(refs.price, from ? `From the ${from}` : '');
       else if (def.reward) setText(refs.price, `${season?.name ?? 'Seasonal'} reward · not sold`);
       else if (seasonClosed) setText(refs.price, `Sold only during ${season!.name}`);
       else setText(refs.price, '');

@@ -365,9 +365,10 @@
 }
 
 /* Collection and Titles: compact tiles. */
+.screen .journal-tiles,
 .journal-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.5em, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr));
   gap: 0.5em;
   margin: 0;
   padding: 0;
