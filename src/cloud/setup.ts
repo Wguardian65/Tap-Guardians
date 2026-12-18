@@ -8,6 +8,7 @@ import { Analytics } from './Analytics';
 import { Community, type RaidView } from './Community';
 import { RiftBoards } from './RiftBoards';
 import { ArenaOnline } from './ArenaOnline';
+import { Moderation } from './Moderation';
 import { GiftCodes } from './GiftCodes';
 import { Purchases } from './Purchases';
 import { StoreService } from './StoreService';
@@ -83,6 +84,7 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
     if (document.visibilityState === 'hidden') void rift.flush();
   });
   controller.arenaOnline = new ArenaOnline(client);
+  controller.moderation = new Moderation(client, storage);
   controller.giftCodes = new GiftCodes(client);
   const nativeStore = nativeApp()?.store;
   if (nativeStore) {

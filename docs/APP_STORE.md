@@ -100,6 +100,14 @@ App Store Connect, the app, the **1.0** version page:
   otherwise says Sigils cannot be earned yet.
 - Choose the build from TestFlight, then **Add for Review**, **Submit**.
 
+## Player names: filter, reports, hiding (version 1.1)
+
+Apple's guideline 1.2 covers apps that show what players write; here that is leaderboard and guild names.
+Run `supabase/migrations/0012_moderation.sql` once in the Supabase SQL Editor (before the 1.1 build reaches
+players). Reports arrive in the **name_reports** table (Supabase, Table Editor): look at it at least once a
+day, as the terms promise to review reports within 24 hours. A name reported by 3 different players is
+replaced automatically; to replace one yourself, edit the `name` in the `leaderboard` or `guilds` table.
+
 ## In-app purchases (version 1.1)
 
 Sold only in the iPhone app (the website sells nothing), and only to signed-in players so purchases follow the

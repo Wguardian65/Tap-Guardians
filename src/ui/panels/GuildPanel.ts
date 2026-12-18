@@ -3,6 +3,7 @@ import { getRaidBoss, RAID_SHOP, raidBossForWeek, raidTierRewardText } from '../
 import { secondsUntilReset } from '../../content/quests';
 import { cleanGuildName, GUILD_MAX_MEMBERS, type GuildSummary, type MyGuild, type RaidBoardEntry, type RaidView } from '../../cloud/Community';
 import { payRaid } from '../../cloud/setup';
+import { moderationControls } from '../moderationUi';
 import { CloudError } from '../../cloud/supabase';
 import { formatDuration } from '../../core/format';
 import type { GameController } from '../../game/GameController';
@@ -128,7 +129,8 @@ export class GuildPanel {
     );
     // Open guilds
     const listNote = h('p', { class: 'setting-hint', 'aria-live': 'polite' });
-    const rows = list.map((g) => {
+    const mod = this.controller.moderation;
+    const rows = list.flatMap((g) => {
       const join = h('button', { class: 'companion-action', type: 'button', 'data-testid': 'guild-join' }, ['Join']);
       join.addEventListener('click', () =>
         void this.act(join, listNote, async () => {
@@ -136,11 +138,16 @@ export class GuildPanel {
           this.controller.analytics?.track('guild_join', { by: 'list' });
         }),
       );
-      return h('li', { class: 'board-row guild-row', 'data-testid': 'guild-row' }, [
+      const row = h('li', { class: 'board-row guild-row', 'data-testid': 'guild-row' }, [
         h('span', { class: 'board-name' }, [g.name]),
         h('span', { class: 'board-value' }, [`${g.members}/${GUILD_MAX_MEMBERS}`, h('small', {}, ['members'])]),
         join,
       ]);
+      if (!mod) return [row];
+      const controls = moderationControls(mod, { kind: 'guild', id: g.id, name: g.name }, () => undefined);
+      row.classList.add('guild-row--moderated');
+      row.append(controls.button);
+      return [row, controls.panel];
     });
 
     this.body.replaceChildren(

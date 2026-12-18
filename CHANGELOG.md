@@ -9,6 +9,18 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - **Restore purchases** writes its result under the button (and in a toast): everything restored, nothing found for
   this Apple Account, or why it failed. It gives up after 30 seconds instead of waiting forever. TestFlight showed
   that a tap seemed to do nothing.
+## Unreleased — Name filter, Report and Hide player (App Store guideline 1.2)
+
+- Leaderboard and guild names are checked for slurs and profanity (also spelled with digits, symbols,
+  separators or repeated letters) in the game and again by the database on every save
+  (`supabase/migrations/0012_moderation.sql`, run once in the Supabase SQL Editor). Existing names that fail
+  the check are replaced by a neutral one when the file is run.
+- Other players' rows on the Leaderboard and open guilds have a **⋯** button: **Report name**, and for players
+  **Hide player** / **Show player**. When 3 different players report the same name it is replaced at once;
+  every report is kept in the `name_reports` table for the developer. Hidden players show as "Hidden player"
+  on this device and their Arena teams are left out.
+- The terms of service say there is no tolerance for objectionable names or abusive players and explain how to
+  report and hide.
 
 ## Unreleased — Privacy policy: Apple sign-in
 

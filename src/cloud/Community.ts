@@ -1,4 +1,5 @@
 import type { StorageAdapter } from '../persistence/storage';
+import { NAME_REFUSED, nameAllowed } from '../content/nameFilter';
 import { CloudError, type SupabaseClient } from './supabase';
 
 /**
@@ -106,6 +107,7 @@ const MESSAGES: Record<string, string> = {
   NO_NAME: 'Pick a leaderboard name first (Leaderboard in the menu).',
   IN_GUILD: 'You are already in a guild. Leave it first.',
   NAME_TAKEN: 'That guild name is taken. Try another.',
+  NAME_BLOCKED: NAME_REFUSED,
   NO_GUILD: 'No guild has that code, or it is no longer open.',
   GUILD_FULL: `That guild is full (${GUILD_MAX_MEMBERS} members).`,
   NOT_LEADER: 'Only the guild leader can do that.',
@@ -194,6 +196,7 @@ export class Community {
   async createGuild(rawName: string, open: boolean): Promise<void> {
     const name = cleanGuildName(rawName);
     if (!name) throw new CloudError('Guild names use 3 to 20 letters, numbers, spaces, dots, dashes or apostrophes.', 400);
+    if (!nameAllowed(name)) throw new CloudError(NAME_REFUSED, 400);
     await this.rpc('create_guild', { p_name: name, p_open: open });
     this.inGuild = true;
   }
