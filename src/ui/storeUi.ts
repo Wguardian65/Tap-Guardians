@@ -64,22 +64,38 @@ function storeArt(productId: string): string {
   return `${base}assets/ui/sigil.webp`;
 }
 
-/** "Restore purchases": re-checks what Apple says this Apple Account owns (Apple requires this button). */
+/**
+ * "Restore purchases": re-checks what Apple says this Apple Account owns (Apple requires this button). The result
+ * is written under the button as well as in a toast, so it is never missed.
+ */
 export function restoreButton(controller: GameController, toast: (m: string, tone: 'good' | 'warn') => void): El {
   const btn = h('button', { class: 'text-btn store-restore', type: 'button', 'data-testid': 'store-restore' }, ['Restore purchases']) as HTMLButtonElement;
+  const note = h('p', { class: 'setting-hint store-restore-note', 'aria-live': 'polite', 'data-testid': 'store-restore-note' });
+  const say = (message: string, tone: 'good' | 'warn'): void => {
+    setText(note, message);
+    toast(message, tone);
+  };
   btn.addEventListener('click', () => {
     const store = controller.store;
     if (!store) return;
     btn.disabled = true;
     setText(btn, 'Restoring…');
-    store
-      .restore()
-      .then(() => toast('Purchases restored.', 'good'))
-      .catch((e: unknown) => toast(e instanceof CloudError ? e.message : 'Could not restore right now. Try again in a moment.', 'warn'))
+    setText(note, 'Asking Apple what this Apple Account owns…');
+    const timeout = new Promise<never>((_, reject) => window.setTimeout(() => reject(new Error('timeout')), 30_000));
+    Promise.race([store.restore(), timeout])
+      .then((checked) =>
+        say(
+          checked > 0
+            ? 'Done. Everything bought with this Apple Account is in your game.'
+            : 'No purchases found for this Apple Account. Sign in with the account you bought with, then try again.',
+          checked > 0 ? 'good' : 'warn',
+        ),
+      )
+      .catch((e: unknown) => say(e instanceof CloudError ? e.message : 'Could not restore right now. Check your connection and try again.', 'warn'))
       .finally(() => {
         btn.disabled = false;
         setText(btn, 'Restore purchases');
       });
   });
-  return btn;
+  return h('div', { class: 'store-restore-box' }, [btn, note]);
 }

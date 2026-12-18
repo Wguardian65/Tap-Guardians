@@ -2,10 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
-## Unreleased — Pictures on the purchase rows
+## Unreleased — Purchase rows: pictures and a clearer Restore
 
 - The Supporter Pack, Starter Pack and Vault Sigil rows (iPhone app) showed a plain white circle. They now show the
   Founder Border, the Trailblazer trail and a Vault Sigil.
+- **Restore purchases** writes its result under the button (and in a toast): everything restored, nothing found for
+  this Apple Account, or why it failed. It gives up after 30 seconds instead of waiting forever. TestFlight showed
+  that a tap seemed to do nothing.
 
 ## Unreleased — Privacy policy: Apple sign-in
 
