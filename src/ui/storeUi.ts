@@ -12,18 +12,30 @@ export interface StoreCard {
   update(): void;
 }
 
-export function storeCard(controller: GameController, productId: string, toast: (m: string, tone: 'good' | 'warn') => void, owned?: () => boolean): StoreCard {
+/**
+ * `owned` marks a one-time pack as bought; `locked` returns why it cannot be bought yet (shown greyed out), or null.
+ */
+export function storeCard(
+  controller: GameController,
+  productId: string,
+  toast: (m: string, tone: 'good' | 'warn') => void,
+  owned?: () => boolean,
+  locked?: () => string | null,
+): StoreCard {
   const def = getStoreProduct(productId)!;
   const status = h('span', { class: 'trail-price store-card__status', 'data-testid': `store-status-${productId}` });
   const btn = h('button', { class: 'buy-btn buy-btn--ready store-card__buy', type: 'button', 'data-testid': `store-buy-${productId}` }, ['Buy']) as HTMLButtonElement;
   let busy = false;
+  let el: El | undefined;
   const update = (): void => {
     const store = controller.store;
     const price = store?.price(productId) ?? null;
     const has = owned?.() ?? false;
-    btn.disabled = busy || has || !store || !store.signedIn || !price;
+    const lock = has ? null : (locked?.() ?? null);
+    btn.disabled = busy || has || !!lock || !store || !store.signedIn || !price;
     setText(btn, has ? 'Owned' : busy ? 'Buying…' : price ? `Buy · ${price}` : 'Buy');
-    setText(status, has ? 'Owned' : !store?.signedIn ? 'Sign in from Settings to buy' : !price ? 'Loading price…' : '');
+    setText(status, has ? 'Owned' : lock ? lock : !store?.signedIn ? 'Sign in from Settings to buy' : !price ? 'Loading price…' : '');
+    el?.classList.toggle('shop-row--locked', !!lock);
   };
   btn.addEventListener('click', () => {
     const store = controller.store;
@@ -41,7 +53,7 @@ export function storeCard(controller: GameController, productId: string, toast: 
         update();
       });
   });
-  const el = h('article', { class: 'companion-card trail-card store-card shop-row', 'data-store-product': productId }, [
+  el = h('article', { class: 'companion-card trail-card store-card shop-row', 'data-store-product': productId }, [
     h('span', { class: 'trail-swatch store-card__swatch is-painted', 'aria-hidden': 'true' }, [
       h('img', { src: storeArt(productId), alt: '', loading: 'lazy', decoding: 'async' }),
     ]),
@@ -53,7 +65,7 @@ export function storeCard(controller: GameController, productId: string, toast: 
     h('div', { class: 'trail-actions' }, [btn]),
   ]);
   update();
-  return { el, update };
+  return { el: el!, update };
 }
 
 /** The picture on a product's row: the Founder Border, the Trailblazer trail, or a Vault Sigil. */

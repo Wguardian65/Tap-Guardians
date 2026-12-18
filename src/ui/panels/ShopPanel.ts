@@ -1,4 +1,5 @@
 import { VAULT_SETS } from '../../content/vaultPrizes';
+import { STARTER_PACK_STAGE, STORE_PRODUCTS } from '../../content/storeProducts';
 import { restoreButton, storeCard, type StoreCard } from '../storeUi';
 import { EXCLUSIVE_COSMETICS, SLASH_TRAILS, type ExclusiveCosmeticDef, type SlashTrailDef } from '../../content/cosmetics';
 import { CRYSTAL_OFFERS, type CrystalOfferDef } from '../../content/crystalShop';
@@ -136,15 +137,19 @@ export class ShopPanel {
     if (controller.store) {
       const toast = (message: string, tone: 'good' | 'warn'): void => controller.events.emit('toast', { message, tone });
       const sim = (): GameController['main'] => controller.main;
+      const starterLock = (): string | null =>
+        sim().starterPackOffered() || sim().state.purchases.starter ? null : `Unlocks at stage ${STARTER_PACK_STAGE}`;
       this.offerCards = [
-        { product: 'starter_pack', card: storeCard(controller, 'starter_pack', toast, () => sim().state.purchases.starter) },
+        { product: 'starter_pack', card: storeCard(controller, 'starter_pack', toast, () => sim().state.purchases.starter, starterLock) },
         { product: 'supporter_pack', card: storeCard(controller, 'supporter_pack', toast, () => sim().state.purchases.supporter) },
+        // The same Sigil packs as in the Relic Vault, so they can be found from the Shop too.
+        ...STORE_PRODUCTS.filter((p) => p.kind === 'sigils').map((p) => ({ product: p.id, card: storeCard(controller, p.id, toast) })),
       ];
       controller.store.onChange(() => this.update());
       this.sections.set(
         'offers',
         h('section', { class: 'equip-section shop-section', 'data-shop-section': 'offers' }, [
-          h('p', { class: 'shop-intro' }, ['Paid with your Apple Account. Packs stay with your account and come back with Restore purchases.']),
+          h('p', { class: 'shop-intro' }, ['Paid with your Apple Account. One-time packs stay with your account and come back with Restore purchases. Vault Sigils spin the Relic Vault.']),
           h('div', { class: 'trail-list shop-list', 'data-testid': 'store-offers' }, this.offerCards.map((o) => o.card.el)),
           restoreButton(controller, toast),
         ]),
@@ -342,8 +347,7 @@ export class ShopPanel {
 
   update(): void {
     for (const o of this.offerCards) {
-      // The Starter Pack appears from its stage on and stays listed once bought.
-      o.card.el.style.display = o.product === 'starter_pack' && !this.controller.main.starterPackOffered() && !this.controller.main.state.purchases.starter ? 'none' : '';
+      // The Starter Pack is always listed; before its stage it shows greyed out with the stage it unlocks at.
       o.card.update();
     }
     const c = this.controller;
