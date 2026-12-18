@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Last missing art: 15 title emblems and the Champion's Laurel
+
+- The 15 Journal titles that showed a plain grey square now have painted emblems (Raidbreaker, The Awakener,
+  Soulforged, the five Gladiator titles, Guardian Collector, Keeper of Legends, Master of Guardians, Founder, Keeper of
+  the Vault, Frostfall Hero, Moonrise Hero). Every title in the game is now painted.
+- The Champion's Laurel (Arena season border) has its painted card art like the other borders.
+- A search of every content list against the art on disk (monsters, bosses, Guardians, companions, gear, trails,
+  auras, borders, icons, Rift, Tower, Arena, Arcade, Shop, season, Journal) found nothing else missing.
+
 ## Unreleased — Shop and Journal redesign
 
 - **Shop** in tabs: Offers (iPhone app), Exchange, Vault, Looks and Exclusive, under a wallet bar with Realm

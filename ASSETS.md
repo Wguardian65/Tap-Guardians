@@ -166,12 +166,12 @@ Project-owned temporary art; no third-party or Tap Titans material. Source PNGs 
 | Fusions | `public/assets/ui/rift/fusions/` | 15 |
 | Tower | `public/assets/ui/tower/` | 4 (modes + crown); `hard.webp` repainted brighter with red lightning (Dec 2026) |
 | Achievement badges | `public/assets/ui/journal/achievements/` | 10 |
-| Title emblems | `public/assets/ui/journal/titles/` | 13; `riftborn.webp` repainted without letterforms (Dec 2026) |
+| Title emblems | `public/assets/ui/journal/titles/` | 28; `riftborn.webp` repainted without letterforms (Dec 2026); 15 added (Cursor image generation, Dec 2026). Generated for this project; no third-party or Tap Titans material |
 | Leaderboard medals | `public/assets/ui/ranks/` | 3 |
 | HUD glyphs | `public/assets/ui/hud/` | 11 (adds Evolution Essence; Cursor generation, same licence as other generated art) |
 | Arcade (orbs, fallers, runes) | `public/assets/ui/arcade/` | 11; `rune-sun.webp` repainted as a sun disc (no letter, Dec 2026) |
 | Crystal Shop offers | `public/assets/ui/shop/` | 9 |
-| Exclusive borders | `public/assets/ui/cosmetics/` | 3 (`eternity-border`, `frostfall-border`, `pantheon-border`); Cursor image generation, Dec 2026 |
+| Exclusive borders | `public/assets/ui/cosmetics/` | 7 (`eternity-border`, `founder-border`, `frostfall-border`, `gladiator-border`, `laurel-border`, `moonrise-border`, `pantheon-border`); Cursor image generation, Dec 2026. Generated for this project; no third-party or Tap Titans material |
 | Season event | `public/assets/ui/season/` | 3 (`snowflake`, `present`, `banner`) |
 
 ## Combat FX / trails / barriers (painted)
