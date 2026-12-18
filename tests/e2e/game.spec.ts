@@ -720,13 +720,19 @@ test.describe('interface', () => {
     await expect(page.getByTestId('journal-panel')).toBeVisible();
     await expect(page.getByTestId('daily-quests').locator('.task-card')).toHaveCount(3);
     await expect(page.getByTestId('weekly-quests').locator('.task-card')).toHaveCount(3);
-    await expect(page.getByTestId('achievement-list').locator('.task-card')).toHaveCount(ACHIEVEMENTS.length);
+    // Nothing is finished yet, so no Claim buttons show.
+    await expect(page.getByTestId('daily-quests').locator('button').first()).toBeHidden();
+    await page.getByTestId('journal-tab-achievements').click();
+    // One card per achievement family (Monster Hunter I to III and so on).
+    const families = new Set(ACHIEVEMENTS.map((a) => a.id.replace(/-\d+$/, ''))).size;
+    await expect(page.getByTestId('achievement-list').locator('.task-card')).toHaveCount(families);
+    await expect(page.getByTestId('daily-quests')).toBeHidden();
+    await page.getByTestId('journal-tab-collection').click();
     await expect(page.getByTestId('collection-companions')).toContainText('/ 15');
     await expect(page.getByTestId('collection-specials')).toContainText('0 / 7');
     await expect(page.getByTestId('special-list').locator('.special-row').first()).toContainText('Unknown special');
-    const firstQuestAction = page.getByTestId('daily-quests').locator('button').first();
-    await expect(firstQuestAction).toHaveText('In progress');
-    await expect(firstQuestAction).toBeDisabled();
+    await page.getByTestId('journal-tab-titles').click();
+    await expect(page.getByTestId('titles-count')).toContainText('Earned: 0 /');
     await page.getByTestId('screen-close-journal').click();
     await expect(page.getByTestId('screen-journal')).toBeHidden();
   });
@@ -746,7 +752,10 @@ test.describe('interface', () => {
     await expect(page.getByTestId('screen-shop')).toBeVisible();
     await expect(page.getByTestId('screen-meta-shop')).toHaveText('0 crystals');
     await expect(page.getByTestId('shop-panel')).toBeVisible();
-    await expect(page.getByTestId('crystal-balance')).toHaveText('Realm Crystals: 0');
+    await expect(page.getByTestId('crystal-balance')).toHaveText('0');
+    await expect(page.getByTestId('crystal-exchange')).toBeVisible();
+    await page.getByTestId('shop-tab-looks').click();
+    await expect(page.getByTestId('crystal-exchange')).toBeHidden();
     await expect(page.getByTestId('equip-trail-steel-arc')).toBeDisabled();
     await expect(page.getByTestId('equip-trail-steel-arc')).toHaveText('Equipped');
     await expect(page.getByTestId('buy-trail-ember-arc')).toBeDisabled();

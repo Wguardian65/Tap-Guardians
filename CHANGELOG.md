@@ -2,6 +2,20 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Shop and Journal redesign
+
+- **Shop** in tabs: Offers (iPhone app), Exchange, Vault, Looks and Exclusive, under a wallet bar with Realm
+  Crystals and Vault Sigils. Rows are a picture, a name, one line of text and a single action; prices are buttons
+  with a crystal icon, and the repeated "Not enough Realm Crystals" line is gone (the price greys out instead).
+  Trails show Buy until owned, then Equip. Exclusive cosmetics list the earned ones first and dim the rest with how
+  to win them, without a dead Wear button. The Vault is a card with the vault door art.
+- **Journal** in tabs: Quests, Achievements, Collection and Titles, with a red dot on a tab with something to claim.
+  Cards are about half as tall: name and a crystal reward chip, one line of text, the progress bar with its count.
+  The Claim button only appears when there is something to claim (no more greyed "In progress" buttons).
+  Achievements are one card per family showing the current tier and I/II/III pips; ready ones come first.
+  Titles and special monsters are compact tiles, earned first.
+- Styles live in `src/ui/shopJournal.css`.
+
 ## Unreleased — Purchase rows: pictures and a clearer Restore
 
 - The Supporter Pack, Starter Pack and Vault Sigil rows (iPhone app) showed a plain white circle. They now show the
