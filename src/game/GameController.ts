@@ -11,6 +11,7 @@ import type { Analytics } from '../cloud/Analytics';
 import type { Community } from '../cloud/Community';
 import type { RiftBoards } from '../cloud/RiftBoards';
 import type { ArenaOnline } from '../cloud/ArenaOnline';
+import type { Moderation } from '../cloud/Moderation';
 import type { GiftCodes, GiftReward } from '../cloud/GiftCodes';
 import type { StoreService } from '../cloud/StoreService';
 import type { Leaderboard } from '../cloud/Leaderboard';
@@ -94,6 +95,8 @@ export class GameController {
   /** Rift boards and the guild Rift race, alongside cloud saves. */
   riftBoards: RiftBoards | null = null;
   arenaOnline: ArenaOnline | null = null;
+  /** Reporting and hiding other players' names. */
+  moderation: Moderation | null = null;
   /** Bumped when online opponents arrive, so the Arena hall can redraw its offers. */
   arenaPoolVersion = 0;
   giftCodes: GiftCodes | null = null;
@@ -214,7 +217,8 @@ export class GameController {
     const a = this.main.state.arena;
     try {
       if (online.signedIn && !this.main.arenaLockReason()) await online.publish(a.rating, a.best, this.main.arenaTeam().fighters);
-      this.main.setArenaPool(await online.opponents(a.rating));
+      const hidden = this.moderation;
+      this.main.setArenaPool((await online.opponents(a.rating)).filter((p) => !hidden?.isHidden(p.id)));
       this.arenaPoolVersion++;
     } catch {
       /* offline or not set up: bots fill every offer */
