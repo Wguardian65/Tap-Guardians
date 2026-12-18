@@ -2,6 +2,13 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Every purchase in the Shop's Offers tab
+
+- The Shop's Offers tab (iPhone app) lists all seven products: the Starter Pack, the Supporter Pack and the five Vault
+  Sigil packs (still sold in the Relic Vault too). TestFlight showed only the Supporter Pack there, so the Sigils
+  were hard to find.
+- The Starter Pack is always listed; before stage 25 it is greyed out with "Unlocks at stage 25" instead of hidden.
+
 ## Unreleased — Last missing art: 15 title emblems and the Champion's Laurel
 
 - The 15 Journal titles that showed a plain grey square now have painted emblems (Raidbreaker, The Awakener,
