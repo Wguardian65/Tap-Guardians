@@ -1,0 +1,416 @@
+/* ---------------------------------------------------------------- Shop and Journal: tabs, wallet, tidy rows */
+
+.shop-panel,
+.journal-panel {
+  display: grid;
+  gap: 0.6em;
+  align-content: start;
+}
+
+/* The tab bar sits at the top of the page and stays there while the list scrolls. */
+.shop-tabs,
+.journal-tabs {
+  gap: 0.35em;
+}
+.shop-tabs .equip-tab,
+.journal-tabs .equip-tab {
+  flex: 1 1 0;
+  min-width: max-content;
+  min-height: 2.75em;
+  padding: 0.55em 0.7em;
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.shop-section,
+.journal-tab-section {
+  display: grid;
+  gap: 0.6em;
+  align-content: start;
+}
+
+.shop-intro {
+  margin: 0;
+  font-size: 0.8em;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Wallet: crystals and sigils with their icons. */
+.shop-wallet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em;
+}
+.shop-wallet-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.45em 0.7em;
+  border-radius: 0.8em;
+  border: 1px solid rgba(242, 182, 50, 0.28);
+  background: linear-gradient(180deg, rgba(60, 36, 86, 0.75), rgba(28, 17, 42, 0.85));
+}
+.shop-wallet-icon {
+  width: 1.6em;
+  height: 1.6em;
+  flex: none;
+  object-fit: contain;
+}
+.shop-wallet-icon img,
+.shop-wallet-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.shop-wallet-num {
+  font-family: var(--font-num);
+  font-size: 1.15em;
+  color: var(--gold-hi, #ffd86b);
+}
+.shop-wallet-pill small {
+  margin-left: auto;
+  font-size: 0.7em;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.shop-season {
+  margin: 0;
+  font-size: 0.78em;
+  line-height: 1.4;
+}
+
+/* Rows: picture, name and one line of text, then one action on the right. */
+.shop-list {
+  gap: 0.5em;
+}
+.shop-row {
+  display: grid;
+  grid-template-columns: 2.8em 1fr auto;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.6em 0.7em;
+  border-radius: 0.8em;
+}
+.shop-row .trail-swatch {
+  width: 2.8em;
+  height: 2.8em;
+}
+.shop-row .companion-body {
+  gap: 0.2em;
+}
+.shop-row h3 {
+  font-size: 0.95em;
+  line-height: 1.2;
+}
+.shop-row .companion-lore {
+  font-size: 0.76em;
+  line-height: 1.35;
+}
+.shop-row .task-meta {
+  gap: 0.4em;
+}
+.shop-row .trail-price,
+.shop-row .store-card__status {
+  font-size: 0.72em;
+  color: var(--muted);
+}
+.shop-row .trail-price:empty {
+  display: none;
+}
+.shop-row.trail-card--equipped .trail-price {
+  color: var(--gold-hi, #ffd86b);
+}
+.shop-note--warn {
+  color: #ffb98a !important;
+}
+.shop-row .trail-actions {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35em;
+}
+.shop-row .companion-action {
+  justify-content: center;
+  min-width: 4.6em;
+  min-height: 2.75em;
+  margin: 0;
+  font-size: 0.8em;
+}
+.shop-price {
+  gap: 0.3em;
+  font-family: var(--font-num);
+}
+.shop-price-icon {
+  width: 1.15em;
+  height: 1.15em;
+  display: inline-grid;
+}
+.shop-price-icon img,
+.shop-price-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.shop-row--locked {
+  opacity: 0.62;
+}
+.shop-row--locked .trail-swatch {
+  filter: grayscale(0.7);
+}
+
+/* The Vault: a hero card with the door art. */
+.shop-vault-hero {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  gap: 0.9em;
+  align-items: center;
+  padding: 0.9em;
+  border-radius: 1em;
+  border: 1px solid rgba(255, 155, 240, 0.35);
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(255, 140, 230, 0.18), transparent 60%),
+    linear-gradient(180deg, rgba(48, 26, 70, 0.92), rgba(20, 12, 32, 0.95));
+}
+.shop-vault-art {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px rgba(255, 150, 235, 0.45));
+}
+.shop-vault-body {
+  display: grid;
+  gap: 0.45em;
+}
+.shop-vault-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  flex-wrap: wrap;
+}
+.shop-vault-title h3 {
+  margin: 0;
+  font-family: var(--font-title);
+  color: var(--gold-hi, #ffd86b);
+}
+.shop-vault-body .trail-price {
+  font-size: 0.76em;
+  color: var(--muted);
+}
+.shop-vault-body .vault-enter-btn {
+  justify-self: start;
+}
+
+.store-restore-box {
+  display: grid;
+  gap: 0.3em;
+  justify-items: start;
+}
+.store-restore-box .text-btn {
+  min-height: 2.75em;
+}
+.store-restore-note {
+  margin: 0;
+}
+.store-restore-note:empty {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Journal */
+
+.journal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+.journal-head h3 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1em;
+  color: var(--gold-hi, #ffd86b);
+}
+.journal-head span {
+  font-size: 0.76em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quest and achievement cards: name and reward chip on top, then a line of text and the bar with the count. */
+.journal-card {
+  display: grid;
+  align-items: center;
+  gap: 0.25em 0.7em;
+  padding: 0.6em 0.75em;
+  border-radius: 0.8em;
+  background: rgba(36, 22, 52, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.journal-card--art {
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'art title chip'
+    'art desc action'
+    'art bar action';
+}
+.journal-card--plain {
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'title chip'
+    'desc action'
+    'bar action';
+}
+.journal-card .journal-row-art--badge {
+  grid-area: art;
+  width: 2.7em;
+  height: 2.7em;
+}
+.journal-card-title {
+  grid-area: title;
+  margin: 0;
+  font-size: 0.92em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.journal-card-desc {
+  grid-area: desc;
+  margin: 0;
+  font-size: 0.75em;
+  color: var(--muted);
+}
+.journal-chip {
+  grid-area: chip;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.15em 0.55em;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 220, 255, 0.35);
+  background: rgba(127, 220, 255, 0.1);
+  font-family: var(--font-num);
+  font-size: 0.75em;
+  color: #bfeaff;
+  white-space: nowrap;
+}
+.journal-chip .icon,
+.journal-chip img,
+.journal-chip svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+.journal-card-bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.journal-card-bar .task-bar {
+  flex: 1;
+  margin: 0;
+}
+.journal-card-count {
+  font-family: var(--font-num);
+  font-size: 0.72em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.journal-card .companion-action {
+  grid-area: action;
+  align-self: center;
+  justify-self: end;
+  min-height: 2.75em;
+  margin: 0;
+  font-size: 0.8em;
+}
+.journal-card--done {
+  border-color: rgba(242, 182, 50, 0.65);
+  background:
+    radial-gradient(ellipse at 100% 50%, rgba(242, 182, 50, 0.16), transparent 60%),
+    rgba(36, 22, 52, 0.8);
+}
+.journal-card--claimed {
+  opacity: 0.55;
+}
+.journal-card--claimed .journal-chip::after {
+  content: ' claimed';
+  font-family: var(--font-ui, inherit);
+}
+
+/* Achievement tiers: I, II, III as small pips under the name. */
+.journal-tiers {
+  display: inline-flex;
+  gap: 0.2em;
+  margin-left: 0.4em;
+  vertical-align: middle;
+}
+.journal-tier {
+  min-width: 1.5em;
+  padding: 0.05em 0.3em;
+  border-radius: 0.35em;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: var(--font-title);
+  font-size: 0.62em;
+  text-align: center;
+  color: var(--muted);
+}
+.journal-tier--done {
+  border-color: rgba(242, 182, 50, 0.7);
+  background: rgba(242, 182, 50, 0.2);
+  color: var(--gold-hi, #ffd86b);
+}
+.journal-tier--ready {
+  border-color: #7fffd4;
+  color: #7fffd4;
+}
+
+/* Collection and Titles: compact tiles. */
+.screen .journal-tiles,
+.journal-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5em, 1fr));
+  gap: 0.5em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journal-tiles .special-row {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.35em;
+  padding: 0.7em 0.5em;
+  border-radius: 0.8em;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.journal-tiles .special-row--seen {
+  border-color: rgba(242, 182, 50, 0.45);
+}
+.journal-tiles .journal-row-art {
+  width: 3em;
+  height: 3em;
+}
+.journal-tiles .node-name {
+  font-size: 0.82em;
+  font-weight: 700;
+}
+.journal-tiles .node-hint {
+  font-size: 0.7em;
+  color: var(--muted);
+}
+.journal-tiles .journal-row--locked .node-name {
+  color: var(--muted);
+}
+.journal-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5em;
+}
+.journal-stat {
+  margin: 0;
+  padding: 0.6em 0.7em;
+  border-radius: 0.8em;
+  background: rgba(36, 22, 52, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.82em;
+}

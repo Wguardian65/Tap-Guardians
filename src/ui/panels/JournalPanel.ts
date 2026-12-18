@@ -1,10 +1,10 @@
-import { ACHIEVEMENTS, achievementProgress, isAchievementUnlocked } from '../../content/achievements';
+import { ACHIEVEMENTS, achievementProgress, isAchievementUnlocked, type AchievementDef } from '../../content/achievements';
 import { COMPANIONS } from '../../content/companions';
 import { secondsUntilReset, type QuestPeriodId } from '../../content/quests';
 import { SPECIALS } from '../../content/specials';
 import { TITLES } from '../../content/titles';
 import type { GameController } from '../../game/GameController';
-import { h, setClass, setText, type El } from '../dom';
+import { h, icon, setClass, setText, type El } from '../dom';
 import { artOrSvg, loadPaintedArt, onPaintedArtReady } from '../paintedArt';
 import { achievementFamilySvg, titleSvg } from '../paintedIcons';
 
@@ -19,7 +19,19 @@ interface TaskRefs {
   art?: El;
 }
 
+interface FamilyRefs extends TaskRefs {
+  key: string;
+  tiers: AchievementDef[];
+  pips: El[];
+  /** The tier shown and claimed by the button: the first one not claimed yet. */
+  current: AchievementDef;
+}
+
+type JournalTab = 'quests' | 'achievements' | 'collection' | 'titles';
+
+const TAB_LABEL: Record<JournalTab, string> = { quests: 'Quests', achievements: 'Achievements', collection: 'Collection', titles: 'Titles' };
 const PERIOD_LABEL: Record<QuestPeriodId, string> = { daily: 'Daily quests', weekly: 'Weekly quests' };
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
 function formatCountdown(seconds: number): string {
   const total = Math.floor(seconds);
@@ -31,50 +43,67 @@ function formatCountdown(seconds: number): string {
   return `${Math.max(1, minutes)}m`;
 }
 
-/** Quests, achievements and the collection. Rows are built once per item and updated in place. */
+const familyOf = (def: AchievementDef): string => def.id.replace(/-\d+$/, '');
+const tierOf = (def: AchievementDef): number => Number(def.id.match(/-(\d+)$/)?.[1] ?? 1);
+
+/**
+ * The Journal, in tabs: Quests (daily and weekly), Achievements (one card per family, I to III), the Collection and
+ * Titles. Rows are built once and updated in place; a tab with something to claim gets a dot.
+ */
 export class JournalPanel {
   readonly el: El;
   private controller: GameController;
-  private summary: El;
   private boards: Record<QuestPeriodId, { list: El; countdown: El; signature: string; rows: Map<string, TaskRefs> }>;
-  private achievementRows = new Map<string, TaskRefs>();
+  private families: FamilyRefs[] = [];
+  private achievementList: El;
   private achievementSummary: El;
   private collection: Record<'companions' | 'specials', { count: El; total: number }>;
   private specialRows = new Map<string, { root: El; name: El; lore: El }>();
   private titleSummary: El;
+  private titleList: El;
   private titleRows = new Map<string, { root: El; name: El; lore: El; art: El }>();
+  private readonly tabs = new Map<JournalTab, HTMLButtonElement>();
+  private readonly sections = new Map<JournalTab, El>();
 
   constructor(controller: GameController) {
     this.controller = controller;
-    this.summary = h('p', { class: 'panel-intro', 'data-testid': 'journal-summary' });
     this.boards = {
       daily: this.makeBoard('daily'),
       weekly: this.makeBoard('weekly'),
     };
-    this.achievementSummary = h('p', { class: 'panel-intro', 'data-testid': 'achievement-summary' });
-    const achievementList = h('div', { class: 'task-list', 'data-testid': 'achievement-list' });
+
+    this.achievementSummary = h('span', { 'data-testid': 'achievement-summary' });
+    this.achievementList = h('div', { class: 'task-list', 'data-testid': 'achievement-list' });
+    const byFamily = new Map<string, AchievementDef[]>();
     for (const def of ACHIEVEMENTS) {
-      const familyKey = def.id.replace(/-\d+$/, '');
-      const refs = this.makeTask(def.name, def.description, `claim-ach-${def.id}`, {
+      const key = familyOf(def);
+      byFamily.set(key, [...(byFamily.get(key) ?? []), def]);
+    }
+    for (const [key, tiers] of byFamily) {
+      tiers.sort((a, b) => tierOf(a) - tierOf(b));
+      const refs = this.makeTask(tiers[0]!.name, tiers[0]!.description, `claim-ach-${key}`, {
         group: 'journal/achievements',
-        id: familyKey,
-        svg: achievementFamilySvg(familyKey),
-        tier: Number(def.id.match(/-(\d+)$/)?.[1] ?? 1),
+        id: key,
+        svg: achievementFamilySvg(key),
+        tier: 1,
       });
-      refs.action.dataset.achievement = def.id;
+      const pips = tiers.map((t) => h('span', { class: 'journal-tier' }, [ROMAN[tierOf(t) - 1] ?? String(tierOf(t))]));
+      if (pips.length > 1) refs.name.append(h('span', { class: 'journal-tiers', 'aria-hidden': 'true' }, pips));
+      const family: FamilyRefs = { ...refs, key, tiers, pips, current: tiers[0]! };
+      refs.root.dataset.family = key;
       refs.action.addEventListener('click', () => {
-        this.controller.claimAchievement(def.id);
+        this.controller.claimAchievement(family.current.id);
         this.update();
       });
-      this.achievementRows.set(def.id, refs);
-      achievementList.append(refs.root);
+      this.families.push(family);
+      this.achievementList.append(refs.root);
     }
 
     this.collection = {
       companions: this.makeCount('Companions', COMPANIONS.length, 'collection-companions'),
       specials: this.makeCount('Special monsters', SPECIALS.length, 'collection-specials'),
     };
-    const specialList = h('ul', { class: 'special-list', 'data-testid': 'special-list' });
+    const specialList = h('ul', { class: 'special-list journal-tiles', 'data-testid': 'special-list' });
     for (const special of SPECIALS) {
       const name = h('span', { class: 'node-name' });
       const lore = h('span', { class: 'node-hint' });
@@ -83,59 +112,86 @@ export class JournalPanel {
       specialList.append(root);
     }
 
-    this.titleSummary = h('p', { class: 'collection-count', 'data-testid': 'titles-count' });
-    const titleList = h('ul', { class: 'special-list', 'data-testid': 'title-list' });
+    this.titleSummary = h('span', { class: 'collection-count', 'data-testid': 'titles-count' });
+    this.titleList = h('ul', { class: 'special-list journal-tiles', 'data-testid': 'title-list' });
     for (const title of TITLES) {
       const name = h('span', { class: 'node-name' });
       const lore = h('span', { class: 'node-hint' });
       const art = artOrSvg('journal/titles', title.id, titleSvg(title.id), 'journal-row-art');
       const root = h('li', { class: 'special-row', 'data-title': title.id }, [art, h('div', { class: 'special-row-body' }, [name, lore])]);
       this.titleRows.set(title.id, { root, name, lore, art });
-      titleList.append(root);
+      this.titleList.append(root);
     }
 
     void loadPaintedArt();
     onPaintedArtReady(() => this.update());
 
-    this.el = h('div', { class: 'journal-panel', 'data-testid': 'journal-panel' }, [
-      this.summary,
-      h('section', { class: 'journal-section', 'data-testid': 'quests-section' }, [
-        h('h3', {}, ['Quests']),
-        this.boards.daily.countdown,
+    const head = (title: string, aside: El): El => h('div', { class: 'journal-head' }, [h('h3', {}, [title]), aside]);
+    this.sections.set(
+      'quests',
+      h('section', { class: 'equip-section journal-tab-section', 'data-testid': 'quests-section' }, [
+        head(PERIOD_LABEL.daily, this.boards.daily.countdown),
         this.boards.daily.list,
-        this.boards.weekly.countdown,
+        head(PERIOD_LABEL.weekly, this.boards.weekly.countdown),
         this.boards.weekly.list,
       ]),
-      h('section', { class: 'journal-section', 'data-testid': 'achievements-section' }, [
-        h('h3', {}, ['Achievements']),
-        this.achievementSummary,
-        achievementList,
+    );
+    this.sections.set(
+      'achievements',
+      h('section', { class: 'equip-section journal-tab-section', 'data-testid': 'achievements-section' }, [
+        head('Achievements', this.achievementSummary),
+        h('p', { class: 'shop-intro' }, ['Each card climbs from I to III. Rewards are Realm Crystals.']),
+        this.achievementList,
       ]),
-      h('section', { class: 'journal-section', 'data-testid': 'collection-section' }, [
-        h('h3', {}, ['Collection']),
-        ...Object.values(this.collection).map((c) => c.count),
-        h('h4', {}, ['Special monsters']),
+    );
+    this.sections.set(
+      'collection',
+      h('section', { class: 'equip-section journal-tab-section', 'data-testid': 'collection-section' }, [
+        h('div', { class: 'journal-stats' }, Object.values(this.collection).map((c) => c.count)),
+        head('Special monsters', h('span', {}, ['Rare finds in battle'])),
         specialList,
       ]),
-      h('section', { class: 'journal-section', 'data-testid': 'titles-section' }, [
-        h('h3', {}, ['Titles']),
-        this.titleSummary,
-        titleList,
-      ]),
-    ]);
+    );
+    this.sections.set(
+      'titles',
+      h('section', { class: 'equip-section journal-tab-section', 'data-testid': 'titles-section' }, [head('Titles', this.titleSummary), this.titleList]),
+    );
+
+    const tabBar = h('div', { class: 'equip-tabs journal-tabs', role: 'tablist', 'aria-label': 'Journal sections' });
+    for (const id of this.sections.keys()) {
+      const tab = h('button', { class: 'equip-tab', type: 'button', role: 'tab', 'data-journal-tab': id, 'data-testid': `journal-tab-${id}` }, [TAB_LABEL[id]]) as HTMLButtonElement;
+      tab.addEventListener('click', () => {
+        this.showTab(id);
+        this.controller.audio.play('ui');
+      });
+      this.tabs.set(id, tab);
+      tabBar.append(tab);
+    }
+
+    this.el = h('div', { class: 'journal-panel', 'data-testid': 'journal-panel' }, [tabBar, ...this.sections.values()]);
+    this.showTab('quests');
+  }
+
+  /** Shows one section of the Journal. */
+  showTab(tab: JournalTab): void {
+    for (const [id, btn] of this.tabs) {
+      btn.setAttribute('aria-selected', String(id === tab));
+      btn.classList.toggle('equip-tab--active', id === tab);
+    }
+    for (const [id, section] of this.sections) section.hidden = id !== tab;
   }
 
   private makeBoard(period: QuestPeriodId) {
     return {
       list: h('div', { class: 'task-list', 'data-testid': `${period}-quests` }),
-      countdown: h('p', { class: 'panel-intro', 'data-testid': `${period}-countdown` }),
+      countdown: h('span', { 'data-testid': `${period}-countdown` }),
       signature: '',
       rows: new Map<string, TaskRefs>(),
     };
   }
 
   private makeCount(label: string, total: number, testId: string) {
-    const count = h('p', { class: 'collection-count', 'data-testid': testId });
+    const count = h('p', { class: 'collection-count journal-stat', 'data-testid': testId });
     setText(count, `${label}: 0 / ${total}`);
     return { count, total };
   }
@@ -146,21 +202,25 @@ export class JournalPanel {
     testId: string,
     painted?: { group: 'journal/achievements'; id: string; svg: string; tier: number },
   ): TaskRefs {
-    const nameText = h('h3', {}, [name]);
+    const nameText = h('span', {}, [name]);
+    const title = h('h3', { class: 'journal-card-title' }, [nameText]);
     const art = painted ? artOrSvg(painted.group, painted.id, painted.svg, `journal-row-art journal-row-art--badge journal-row-art--t${painted.tier}`) : undefined;
-    const nameEl = h('div', { class: 'companion-head' }, [nameText]);
-    const descEl = h('p', { class: 'companion-lore' }, [description]);
+    const descEl = h('p', { class: 'journal-card-desc' }, [description]);
     const fill = h('span', { class: 'task-fill' });
     const bar = h('span', { class: 'task-bar' }, [fill]);
-    const progress = h('span', { class: 'node-level' });
-    const reward = h('span', { class: 'companion-cost' });
+    const progress = h('span', { class: 'journal-card-count' });
+    const rewardNum = h('span', {});
+    const reward = h('span', { class: 'journal-chip' }, [icon('crystal', 'icon'), rewardNum]);
     const action = h('button', { class: 'companion-action', type: 'button', 'data-testid': testId }, ['Claim']) as HTMLButtonElement;
-    const root = h('article', { class: 'companion-card task-card' }, [
+    const root = h('article', { class: `task-card journal-card ${art ? 'journal-card--art' : 'journal-card--plain'}` }, [
       ...(art ? [art] : []),
-      h('div', { class: 'companion-body' }, [nameEl, descEl, bar, h('div', { class: 'task-meta' }, [progress, reward])]),
+      title,
+      reward,
+      descEl,
+      h('div', { class: 'journal-card-bar' }, [bar, progress]),
       action,
     ]);
-    return { root, name: nameText, desc: descEl, fill, progress, reward, action, art };
+    return { root, name: title, desc: descEl, fill, progress, reward: rewardNum, action, art };
   }
 
   /** Quests and achievements that are finished and waiting to be claimed. */
@@ -210,7 +270,7 @@ export class JournalPanel {
           board.list.append(refs.root);
         }
       }
-      setText(board.countdown, `${PERIOD_LABEL[period]} reset in ${formatCountdown(secondsUntilReset(period, now))}.`);
+      setText(board.countdown, `Reset in ${formatCountdown(secondsUntilReset(period, now))}`);
       for (const entry of entries) {
         const refs = board.rows.get(entry.quest.id);
         if (!refs) continue;
@@ -226,24 +286,50 @@ export class JournalPanel {
     }
 
     let unlocked = 0;
-    for (const def of ACHIEVEMENTS) {
-      const refs = this.achievementRows.get(def.id);
-      if (!refs) continue;
-      const claimed = state.achievementsClaimed.includes(def.id);
-      const ready = isAchievementUnlocked(def, state);
-      if (ready) unlocked++;
-      if (ready && !claimed) claimable.achievements++;
-      this.paintTask(refs, {
-        progress: achievementProgress(def, state),
-        target: def.target,
-        reward: def.crystals,
-        claimed,
+    const ready: El[] = [];
+    const going: El[] = [];
+    const finished: El[] = [];
+    for (const fam of this.families) {
+      let readyTiers = 0;
+      fam.tiers.forEach((def, i) => {
+        const claimed = state.achievementsClaimed.includes(def.id);
+        const isUnlocked = isAchievementUnlocked(def, state);
+        if (isUnlocked) unlocked++;
+        if (isUnlocked && !claimed) readyTiers++;
+        const pip = fam.pips[i];
+        if (pip) {
+          setClass(pip, 'journal-tier--done', claimed);
+          setClass(pip, 'journal-tier--ready', isUnlocked && !claimed);
+        }
       });
-      setClass(refs.root, 'journal-row--locked', !ready);
+      claimable.achievements += readyTiers;
+      const current = fam.tiers.find((d) => !state.achievementsClaimed.includes(d.id)) ?? fam.tiers[fam.tiers.length - 1]!;
+      fam.current = current;
+      const allClaimed = fam.tiers.every((d) => state.achievementsClaimed.includes(d.id));
+      const nameText = fam.name.firstElementChild;
+      if (nameText) setText(nameText as El, current.name);
+      setText(fam.desc, current.description);
+      fam.action.dataset.achievement = current.id;
+      this.paintTask(fam, {
+        progress: achievementProgress(current, state),
+        target: current.target,
+        reward: current.crystals,
+        claimed: allClaimed,
+      });
+      const tier = tierOf(current);
+      if (fam.art) {
+        fam.art.classList.remove('journal-row-art--t1', 'journal-row-art--t2', 'journal-row-art--t3');
+        fam.art.classList.add(`journal-row-art--t${Math.min(3, tier)}`);
+      }
+      setClass(fam.root, 'journal-row--locked', !isAchievementUnlocked(current, state) && !allClaimed);
+      (readyTiers > 0 ? ready : allClaimed ? finished : going).push(fam.root);
     }
-    setText(this.achievementSummary, `${unlocked} of ${ACHIEVEMENTS.length} unlocked. Achievement rewards are paid in Realm Crystals.`);
+    const order = [...ready, ...going, ...finished];
+    if (order.some((el, i) => this.achievementList.children[i] !== el)) this.achievementList.replaceChildren(...order);
+    setText(this.achievementSummary, `${unlocked} of ${ACHIEVEMENTS.length} unlocked`);
 
-    setText(this.summary, `Claimable: ${claimable.quests} quest${claimable.quests === 1 ? '' : 's'} and ${claimable.achievements} achievement${claimable.achievements === 1 ? '' : 's'}.`);
+    setClass(this.tabs.get('quests')!, 'equip-tab--ready', claimable.quests > 0);
+    setClass(this.tabs.get('achievements')!, 'equip-tab--ready', claimable.achievements > 0);
 
     const counts = {
       companions: Object.keys(state.companions).length,
@@ -263,6 +349,8 @@ export class JournalPanel {
     }
 
     setText(this.titleSummary, `Earned: ${state.titles.length} / ${TITLES.length}`);
+    const earnedTitles: El[] = [];
+    const lockedTitles: El[] = [];
     for (const title of TITLES) {
       const refs = this.titleRows.get(title.id);
       if (!refs) continue;
@@ -271,22 +359,24 @@ export class JournalPanel {
       setText(refs.lore, earned ? title.description : 'Earn it to reveal it.');
       setClass(refs.root, 'special-row--seen', earned);
       setClass(refs.root, 'journal-row--locked', !earned);
+      (earned ? earnedTitles : lockedTitles).push(refs.root);
     }
+    const titleOrder = [...earnedTitles, ...lockedTitles];
+    if (titleOrder.some((el, i) => this.titleList.children[i] !== el)) this.titleList.replaceChildren(...titleOrder);
   }
 
-  private paintTask(
-    refs: TaskRefs,
-    v: { progress: number; target: number; reward: number; claimed: boolean },
-  ): void {
+  private paintTask(refs: TaskRefs, v: { progress: number; target: number; reward: number; claimed: boolean }): void {
     const done = v.progress >= v.target;
     setText(refs.progress, `${Math.min(v.progress, v.target).toLocaleString('en-US')} / ${v.target.toLocaleString('en-US')}`);
-    setText(refs.reward, `${v.reward} crystal${v.reward === 1 ? '' : 's'}`);
+    setText(refs.reward, String(v.reward));
     refs.fill.style.width = `${Math.min(100, (v.progress / v.target) * 100)}%`;
     setClass(refs.root, 'task-card--done', done);
+    setClass(refs.root, 'journal-card--done', done && !v.claimed);
     setClass(refs.root, 'task-card--claimed', v.claimed);
-    const label = v.claimed ? 'Claimed' : done ? 'Claim' : 'In progress';
-    setText(refs.action, label);
+    setClass(refs.root, 'journal-card--claimed', v.claimed);
+    // The button only shows when there is something to take.
+    setText(refs.action, 'Claim');
     refs.action.disabled = v.claimed || !done;
+    refs.action.style.display = done && !v.claimed ? '' : 'none';
   }
 }
-
