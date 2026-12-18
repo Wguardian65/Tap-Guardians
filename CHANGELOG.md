@@ -9,6 +9,7 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - **Restore purchases** writes its result under the button (and in a toast): everything restored, nothing found for
   this Apple Account, or why it failed. It gives up after 30 seconds instead of waiting forever. TestFlight showed
   that a tap seemed to do nothing.
+
 ## Unreleased — Name filter, Report and Hide player (App Store guideline 1.2)
 
 - Leaderboard and guild names are checked for slurs and profanity (also spelled with digits, symbols,
