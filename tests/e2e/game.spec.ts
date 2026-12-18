@@ -171,7 +171,9 @@ test.describe('persistence', () => {
     await openGame(page);
     await tapUntil(page, (s) => s.kills >= 2);
     await page.getByTestId('open-settings').click();
+    await page.getByTestId('settings-tab-gameplay').click();
     await page.locator('label:has([data-testid="setting-damageNumbers"])').click();
+    await page.getByTestId('settings-tab-account').click();
     await page.getByTestId('save-now').click();
     await page.getByTestId('close-settings').click();
     const before = await snapshot(page);
@@ -402,6 +404,7 @@ test.describe('interface', () => {
     await expect(page.getByTestId('guardian-panel')).toBeVisible();
 
     await page.getByTestId('open-settings').click();
+    await page.getByTestId('settings-tab-gameplay').click();
     await page.locator('label:has([data-testid="setting-reducedEffects"])').click();
     expect((await snapshot(page)).settings.reducedEffects).toBe(true);
     await expect(page.locator('html')).toHaveClass(/reduced-effects/);
@@ -411,6 +414,7 @@ test.describe('interface', () => {
     await page.locator('label:has([data-testid="setting-animatedBackgrounds"])').click();
     expect((await snapshot(page)).settings.animatedBackgrounds).toBe(true);
 
+    await page.getByTestId('settings-tab-sound').click();
     expect((await snapshot(page)).settings.musicStyle).toBe('realm');
     await expect(page.getByTestId('music-style-realm')).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('music-style-musicbox').click();
@@ -691,6 +695,7 @@ test.describe('interface', () => {
     expect((await snapshot(page)).stage).toBe(12);
 
     await page.getByTestId('open-settings').click();
+    await page.getByTestId('settings-tab-more').click();
     await page.getByTestId('reset-progress').click();
     await expect(page.getByTestId('reset-modal')).toBeVisible();
     await page.getByTestId('cancel-reset').click();

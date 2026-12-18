@@ -40,6 +40,11 @@ export class CompanionsPanel {
   private buyModes: El;
   private controller: GameController;
 
+  private readonly list: El;
+  private readonly upcoming: El;
+  private readonly upcomingHead: El;
+  private layoutKey = '';
+
   private readonly essenceChip: El;
   private readonly essenceCount: El;
   private readonly essenceToday: El;
@@ -67,6 +72,10 @@ export class CompanionsPanel {
     });
 
     const list = h('div', { class: 'companion-list' });
+    this.list = list;
+    // Companions that cannot be recruited yet sit in a compact grid of silhouettes under the roster.
+    this.upcoming = h('div', { class: 'companion-upcoming', 'data-testid': 'companion-upcoming' });
+    this.upcomingHead = h('div', { class: 'journal-head companion-upcoming-head' }, [h('h3', {}, ['Coming up']), h('span', {})]);
     for (const def of COMPANIONS) {
       const card = this.buildCard(def);
       this.cards.set(def.id, card);
@@ -106,6 +115,8 @@ export class CompanionsPanel {
         this.buyModes,
       ]),
       list,
+      this.upcomingHead,
+      this.upcoming,
     ]);
   }
 
@@ -144,16 +155,12 @@ export class CompanionsPanel {
         ]),
         title,
         h('p', { class: 'companion-lore' }, [def.lore]),
-        h('dl', { class: 'companion-stats' }, [
-          h('dt', {}, ['Level']),
-          h('dd', {}, [level]),
-          h('dt', {}, ['Damage/s']),
-          h('dd', {}, [dps]),
-          h('dt', {}, ['Passive']),
-          h('dd', {}, [passive]),
-          h('dt', {}, ['Next']),
-          h('dd', {}, [next]),
+        h('div', { class: 'companion-chips' }, [
+          h('span', { class: 'companion-chip companion-chip--level' }, ['Lv ', level]),
+          h('span', { class: 'companion-chip companion-chip--dps' }, [dps, h('small', {}, [' /s'])]),
+          h('span', { class: 'companion-chip companion-chip--passive' }, [passive]),
         ]),
+        h('p', { class: 'companion-next-line' }, ['Next bonus at ', next]),
         lock,
         evoBox,
       ]),
@@ -228,6 +235,21 @@ export class CompanionsPanel {
     setClass(this.essenceToday, 'is-capped', today >= cap);
   }
 
+  /** Recruitable companions in the roster, the rest as silhouettes under "Coming up". Moves cards only on change. */
+  private layout(): void {
+    const s = this.controller.sim.state;
+    const locked = COMPANIONS.filter((d) => !(s.companions[d.id] ?? 0) && !canRecruit(d, s.companions));
+    const key = locked.map((d) => d.id).join('|');
+    if (key === this.layoutKey) return;
+    this.layoutKey = key;
+    const lockedIds = new Set(locked.map((d) => d.id));
+    this.list.replaceChildren(...COMPANIONS.filter((d) => !lockedIds.has(d.id)).map((d) => this.cards.get(d.id)!.root));
+    this.upcoming.replaceChildren(...locked.map((d) => this.cards.get(d.id)!.root));
+    this.upcoming.hidden = locked.length === 0;
+    this.upcomingHead.hidden = locked.length === 0;
+    setText(this.upcomingHead.lastElementChild as El, `${locked.length} more to recruit`);
+  }
+
   update(): void {
     const c = this.controller;
     this.updateEssence();
@@ -237,8 +259,9 @@ export class CompanionsPanel {
     const shownIds = new Set(shown.map((d) => d.id));
     setText(
       this.summary,
-      `${recruitedCount} of ${COMPANIONS.length} recruited. Each companion strikes on its own, seen or not. ${shown.length} of ${MAX_SHOWN_COMPANIONS} are on the battlefield; use On the field to pick who.`,
+      `${recruitedCount} of ${COMPANIONS.length} recruited · ${shown.length} of ${MAX_SHOWN_COMPANIONS} are on the battlefield. Every companion strikes, shown or not; use On the field to pick who you see.`,
     );
+    this.layout();
 
     for (const btn of this.buyModes.querySelectorAll<HTMLButtonElement>('button')) {
       btn.setAttribute('aria-checked', String(btn.dataset.mode === String(c.buyMode)));
@@ -261,11 +284,11 @@ export class CompanionsPanel {
 
       const reached = milestonesReached(level, def.milestones);
       const nextMilestone = def.milestones[reached];
-      setText(refs.next, recruited ? (nextMilestone ? `Level ${nextMilestone}` : 'All milestones reached') : `Level ${def.milestones[0]}`);
+      setText(refs.next, recruited ? (nextMilestone ? `level ${nextMilestone}` : 'every milestone reached') : `level ${def.milestones[0]}`);
 
       if (!unlocked) {
         const previous = COMPANIONS.find((p) => p.tier === def.tier - 1);
-        setText(refs.lock, previous ? `Recruit ${previous.name} first.` : '');
+        setText(refs.lock, previous ? `After ${previous.name.split(/[ ,]/)[0]}` : '');
       } else {
         setText(refs.lock, '');
       }

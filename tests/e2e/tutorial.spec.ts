@@ -35,6 +35,7 @@ test('a new player gets the six-step tutorial, can keep tapping through it, and 
   await expect(card).toBeHidden();
 
   await page.getByTestId('open-settings').click();
+  await page.getByTestId('settings-tab-more').click();
   await page.getByTestId('replay-tutorial').click();
   await expect(card).toBeVisible();
   await page.getByTestId('tutorial-skip').click();

@@ -2,6 +2,20 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Companions, Settings and Leaderboard redesign
+
+- **Companions**: shorter cards. Stats are chips (level, damage per second, passive) with the next milestone under
+  them, and the story line only shows before you recruit. Upgrade / Recruit is a bigger button at thumb height with
+  On the field under it. Companions you cannot recruit yet are small dark silhouettes under "Coming up" (with who
+  comes first) instead of 14 full cards.
+- **Settings** in tabs: Account (cloud save, gift codes, progress, Save now) first, then Sound, Gameplay and More
+  (tutorial, report a problem, reset, legal links). Sign-in buttons elsewhere open it on Account.
+- **Leaderboard**: the top three stand on a podium (first in the middle) with their medals; your own row stays
+  pinned at the bottom while you scroll. Report / Hide work on the podium too.
+- **Arcade**: the game cards show a painted icon from `public/assets/ui/arcade/game-<id>.webp` once it is listed in
+  the arcade manifest; until then the drawn emblem stays.
+- Styles in `src/ui/redesign.css`.
+
 ## Unreleased — Every purchase in the Shop's Offers tab
 
 - The Shop's Offers tab (iPhone app) lists all seven products: the Starter Pack, the Supporter Pack and the five Vault

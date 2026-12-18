@@ -1,0 +1,268 @@
+/* ---------------------------------------------------------------- Companions: compact roster, silhouettes for later */
+
+.companions-panel .companion-list .companion-card {
+  display: grid;
+  grid-template-columns: 4.2em 1fr auto;
+  align-items: center;
+  gap: 0.6em 0.75em;
+  padding: 0.6em 0.7em;
+  border-radius: 0.9em;
+}
+.companions-panel .companion-list .companion-badge--art {
+  width: 4.2em;
+  height: 4.2em;
+  align-self: center;
+}
+.companions-panel .companion-head h3 {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.15;
+}
+.companions-panel .companion-title {
+  font-size: 0.72em;
+}
+/* The story line is for companions you have not met yet; once recruited the numbers matter more. */
+.companions-panel .companion-card--recruited .companion-lore {
+  display: none;
+}
+.companion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  margin-top: 0.3em;
+}
+.companion-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15em;
+  padding: 0.15em 0.5em;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.72em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.companion-chip--level {
+  border-color: rgba(242, 182, 50, 0.45);
+  color: var(--gold-hi, #ffd86b);
+  font-family: var(--font-num);
+}
+.companion-chip--dps {
+  font-family: var(--font-num);
+  color: #ffd2b0;
+}
+.companion-chip--dps small {
+  font-family: var(--font-ui, inherit);
+  color: var(--muted);
+}
+.companion-chip--passive {
+  color: #bfeaff;
+  border-color: rgba(127, 220, 255, 0.3);
+  white-space: normal;
+}
+.companions-panel .companion-card:not(.companion-card--recruited) .companion-chip--level,
+.companions-panel .companion-card:not(.companion-card--recruited) .companion-chip--dps,
+.companions-panel .companion-card:not(.companion-card--recruited) .companion-next-line {
+  display: none;
+}
+.companion-next-line {
+  margin: 0.25em 0 0;
+  font-size: 0.7em;
+  color: var(--muted);
+}
+
+/* One big action at thumb height, On the field under it. */
+.companions-panel .companion-list .companion-buttons {
+  align-self: center;
+  min-width: 6.2em;
+}
+.companions-panel .companion-list .companion-action {
+  flex-direction: column;
+  gap: 0.05em;
+  min-height: 3.1em;
+  margin: 0;
+  padding: 0.4em 0.7em;
+  font-size: 0.8em;
+  line-height: 1.15;
+}
+.companions-panel .companion-list .companion-show {
+  min-height: 2.4em;
+  font-size: 0.7em;
+}
+.companions-panel .companion-evo {
+  grid-column: 1 / -1;
+}
+
+/* Coming up: small silhouettes. */
+.companion-upcoming {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.2em, 1fr));
+  gap: 0.5em;
+}
+.companion-upcoming[hidden],
+.companion-upcoming-head[hidden] {
+  display: none;
+}
+.companion-upcoming .companion-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.55em 0.4em;
+  text-align: center;
+  opacity: 1;
+  border-radius: 0.8em;
+}
+.companion-upcoming .companion-badge--art {
+  width: 3.6em;
+  height: 3.6em;
+  align-self: center;
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: none;
+}
+.companion-upcoming .companion-portrait {
+  filter: brightness(0.12) saturate(0);
+}
+.companion-upcoming .companion-head {
+  justify-content: center;
+}
+.companion-upcoming .companion-head h3 {
+  font-size: 0.74em;
+  color: var(--muted);
+}
+.companion-upcoming .companion-attack,
+.companion-upcoming .companion-title,
+.companion-upcoming .companion-lore,
+.companion-upcoming .companion-chips,
+.companion-upcoming .companion-next-line,
+.companion-upcoming .companion-evo,
+.companion-upcoming .companion-buttons,
+.companion-upcoming .companion-form {
+  display: none;
+}
+.companion-upcoming .companion-lock {
+  margin: 0;
+  font-size: 0.66em;
+}
+
+/* ---------------------------------------------------------------- Settings in tabs */
+
+.settings-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 0 0.6em;
+  padding: 0.1em 0 0.5em;
+  background: inherit;
+}
+.settings-tabs .equip-tab {
+  flex: 1 1 0;
+  min-width: max-content;
+  min-height: 2.75em;
+  padding: 0.5em 0.6em;
+  font-family: var(--font-title);
+  font-weight: 700;
+}
+.settings-pane[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Leaderboard: podium and your own row */
+
+.board-podium {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: 0.45em;
+  margin: 0.2em 0 0.4em;
+}
+.board-podium[hidden] {
+  display: none;
+}
+.podium-step {
+  display: grid;
+  justify-items: center;
+  gap: 0.25em;
+  padding: 0.7em 0.4em 0.6em;
+  border-radius: 0.9em 0.9em 0.5em 0.5em;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, rgba(60, 36, 86, 0.85), rgba(24, 14, 36, 0.92));
+  text-align: center;
+  min-width: 0;
+}
+.podium-step--1 {
+  padding-top: 1em;
+  min-height: 9.2em;
+  border-color: rgba(255, 214, 90, 0.7);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 214, 90, 0.28), transparent 65%),
+    linear-gradient(180deg, rgba(70, 44, 90, 0.9), rgba(26, 15, 38, 0.95));
+}
+.podium-step--2 {
+  min-height: 7.8em;
+  border-color: rgba(215, 221, 232, 0.55);
+}
+.podium-step--3 {
+  min-height: 7.2em;
+  border-color: rgba(208, 138, 74, 0.6);
+}
+.podium-step .board-medal,
+.podium-step .board-rank--medal img,
+.podium-step .board-rank--medal svg {
+  width: 2.6em;
+  height: 2.6em;
+}
+.podium-step--1 .board-medal {
+  width: 3.2em;
+  height: 3.2em;
+}
+.podium-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 0.85em;
+}
+.podium-value {
+  font-family: var(--font-num);
+  font-size: 0.78em;
+  color: var(--gold-hi, #ffd86b);
+}
+.podium-step--me {
+  box-shadow: 0 0 0 2px rgba(127, 255, 212, 0.6);
+}
+.podium-step .board-more {
+  min-width: 2.2em;
+  min-height: 2.2em;
+  font-size: 1em;
+}
+.board-you-row {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  list-style: none;
+}
+.board-you-row[hidden] {
+  display: none;
+}
+.board-you-row .board-row {
+  border-color: rgba(127, 255, 212, 0.55);
+  background: linear-gradient(180deg, rgba(30, 60, 60, 0.95), rgba(16, 30, 34, 0.97));
+  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------------------------------------------------------------- Arcade: painted game icons fill the tile */
+
+.arcade-emblem.is-painted {
+  padding: 0;
+  overflow: hidden;
+  background: #160f22;
+}
+.arcade-emblem.is-painted img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

@@ -41,6 +41,7 @@ test.describe('music', () => {
       page.on('response', (r) => r.url().includes('/assets/music/') && loaded.push(r.status()));
       await openGame(page);
       await page.getByTestId('open-settings').click();
+    await page.getByTestId('settings-tab-sound').click();
       await page.getByTestId(`music-style-${style}`).click();
       await page.keyboard.press('Escape');
       await page.mouse.click(10, 10);
@@ -68,6 +69,7 @@ test.describe('music', () => {
       page.on('response', (r) => r.url().includes('/assets/music/') && loaded.push(r.status()));
       await openGame(page);
       await page.getByTestId('open-settings').click();
+    await page.getByTestId('settings-tab-sound').click();
       await page.getByTestId(`music-style-${style}`).click();
       await page.getByTestId('music-track').selectOption(track);
       expect(await page.getByTestId('music-track').inputValue()).toBe(track);
@@ -94,6 +96,7 @@ test.describe('music', () => {
   test('the track picker is disabled for styles that play generated notes', async ({ page }) => {
     await openGame(page);
     await page.getByTestId('open-settings').click();
+    await page.getByTestId('settings-tab-sound').click();
     await page.getByTestId('music-style-calm').click();
     await expect(page.getByTestId('music-track')).toBeDisabled();
     await page.getByTestId('music-style-organ').click();
