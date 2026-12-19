@@ -98,7 +98,7 @@ test('the 28th calendar day gives a Vault Guardian', async ({ page }) => {
   await expect(page.getByTestId('today-daily')).toContainText('calendar day 28 of 28');
   await page.getByTestId('today-go-daily').click();
   await expect(page.getByTestId('cal-day-28')).toHaveClass(/cal-day--next/);
-  await expect(page.getByTestId('daily-calendar')).toContainText(first.name);
+  await expect(page.getByTestId('daily-modal')).toContainText(`Day 28: ${first.name}`);
   await page.getByTestId('daily-claim').click();
   await expect(page.locator('.toast--good', { hasText: `the Vault Guardian ${first.name}` })).toBeVisible();
   // A fresh calendar starts.
