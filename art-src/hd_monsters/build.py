@@ -93,12 +93,17 @@ FALLBACK_REF = {
     'molten-hound': (480, 340, 0),
     'shadow-drake': (500, 380, 0),
     'obsidian-king': (380, 480, 10),
+    'wb-worldeater': (420, 480, 0),
+    'wb-archon': (400, 480, 0),
+    'wb-obsidian': (400, 480, 0),
+    'wb-nightmare': (360, 480, 36),
 }
 GLOW = {'elemental', 'wraith'} | {
     'crystal-golem', 'lava-golem', 'crystal-mimic', 'gilded-golem', 'shard-colossus', 'spire-golem', 'sandstone-sentinel',
     'rift-glyph-warden', 'rift-clockwork-titan', 'rift-frost-colossus', 'rift-bone-choir', 'rift-sovereign',
     'gingerbread-brute', 'snowman-golem', 'krampus',
     'moon-dragon', 'jade-lion',
+    'wb-worldeater', 'wb-archon', 'wb-obsidian', 'wb-nightmare',
 }
 
 IDLE = {
