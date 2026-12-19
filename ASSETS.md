@@ -174,6 +174,7 @@ Project-owned temporary art; no third-party or Tap Titans material. Source PNGs 
 | Crystal Shop offers | `public/assets/ui/shop/` | 9 |
 | Exclusive borders | `public/assets/ui/cosmetics/` | 7 (`eternity-border`, `founder-border`, `frostfall-border`, `gladiator-border`, `laurel-border`, `moonrise-border`, `pantheon-border`); Cursor image generation, Dec 2026. Generated for this project; no third-party or Tap Titans material |
 | Season event | `public/assets/ui/season/` | 3 (`snowflake`, `present`, `banner`) |
+| Realm story illustrations (14) | `public/assets/ui/stories/<realmId>.webp` | 14; Cursor image generation, Dec 2026; opaque 1280×720 WebP, each under 250 KB. Generated for this project; no third-party or Tap Titans material |
 
 ## Combat FX / trails / barriers (painted)
 

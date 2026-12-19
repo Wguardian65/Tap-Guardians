@@ -39,6 +39,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
   its manifest; the realm backdrop until then.
 - Save version 44: the calendar, Guardian stars, World Boss payments and the reminders setting.
 - Styles in `src/ui/daily.css`.
+- Fourteen painted realm story illustrations, one per realm, in `public/assets/ui/stories/<realmId>.webp`
+  (1280×720, listed in that folder's `manifest.json`). Cursor image generation, Dec 2026; generated for
+  this project, no third-party or Tap Titans material.
 
 ## Unreleased — Companions, Settings and Leaderboard redesign
 
