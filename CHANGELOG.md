@@ -6,6 +6,11 @@ All notable changes to Tap Guardians. Dates are in UTC.
 
 - The four World Bosses (Ruhvaal, Vaelkrath, Kharzul and Nhal'Zeroth) now have HD paintings of their own (`wb-worldeater`, `wb-archon`, `wb-obsidian`, `wb-nightmare`), built with the same monster pipeline as the Guild Raid bosses and Krampus.
 
+## Unreleased — Privacy policy for 1.1
+
+- The privacy policy mentions World Boss attacks (shown with your leaderboard name), explains that iPhone reminders are
+  scheduled on the phone and send nothing anywhere, and points account deletion at Settings → Account.
+
 ## Unreleased — Today and menu polish
 
 - **Today** opens with a progress ring (done / total) and how long until the new day, then groups the rows into
