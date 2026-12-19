@@ -2,6 +2,12 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Realm story illustrations
+
+- Fourteen painted realm story illustrations, one per realm, in `public/assets/ui/stories/<realmId>.webp`
+  (1280×720, listed in that folder's `manifest.json`). Cursor image generation, Dec 2026; generated for
+  this project, no third-party or Tap Titans material.
+
 ## Unreleased — Companions, Settings and Leaderboard redesign
 
 - **Companions**: shorter cards. Stats are chips (level, damage per second, passive) with the next milestone under
