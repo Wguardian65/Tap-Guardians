@@ -63,6 +63,9 @@ export class TodayPanel {
   private readonly summary: El;
   private readonly boost: El;
   extras: TodayExtras = { raidLeft: null, worldBoss: null };
+  /** The rows' kinds, states and buttons as last drawn. */
+  private drawn = '';
+  private readonly rowText = new Map<string, { title: El; detail: El }>();
 
   constructor(controller: GameController, go: (target: TodayTarget) => void) {
     this.controller = controller;
@@ -211,19 +214,36 @@ export class TodayPanel {
     const done = rows.filter((r) => r.state === 'done').length;
     const tracked = rows.filter((r) => r.state !== 'info').length;
     setText(this.summary, ready > 0 ? `${ready} thing${ready === 1 ? '' : 's'} ready · ${done} of ${tracked} done` : `All caught up · ${done} of ${tracked} done`);
-    this.list.replaceChildren(
-      ...rows.map((row) =>
-        h('li', { class: `today-row today-row--${row.state}`, 'data-testid': `today-${row.id}` }, [
-          h('span', { class: 'today-icon' }, [icon(row.icon, 'icon')]),
-          h('span', { class: 'today-text' }, [h('b', {}, [row.title]), h('span', {}, [row.detail])]),
-          row.state === 'done'
-            ? h('span', { class: 'today-tick', role: 'img', 'aria-label': 'Done' })
-            : row.go
-              ? h('button', { type: 'button', class: `mini-btn${row.state === 'ready' ? ' mini-btn--primary' : ''}`, 'data-go': row.go, 'data-testid': `today-go-${row.id}` }, [row.button ?? 'Go'])
-              : h('span'),
-        ]),
-      ),
-    );
+    // Rows are rebuilt only when their kind, state or button changes; countdowns are patched in place, so a tap
+    // never lands on a button that was replaced a moment ago.
+    const shape = rows.map((r) => `${r.id}:${r.state}:${r.go}:${r.button}`).join('|');
+    if (shape !== this.drawn) {
+      this.drawn = shape;
+      this.rowText.clear();
+      this.list.replaceChildren(
+        ...rows.map((row) => {
+          const title = h('b', {}, [row.title]);
+          const detail = h('span', {}, [row.detail]);
+          this.rowText.set(row.id, { title, detail });
+          return h('li', { class: `today-row today-row--${row.state}`, 'data-testid': `today-${row.id}` }, [
+            h('span', { class: 'today-icon' }, [icon(row.icon, 'icon')]),
+            h('span', { class: 'today-text' }, [title, detail]),
+            row.state === 'done'
+              ? h('span', { class: 'today-tick', role: 'img', 'aria-label': 'Done' })
+              : row.go
+                ? h('button', { type: 'button', class: `mini-btn${row.state === 'ready' ? ' mini-btn--primary' : ''}`, 'data-go': row.go, 'data-testid': `today-go-${row.id}` }, [row.button ?? 'Go'])
+                : h('span'),
+          ]);
+        }),
+      );
+    } else {
+      for (const row of rows) {
+        const refs = this.rowText.get(row.id);
+        if (!refs) continue;
+        setText(refs.title, row.title);
+        setText(refs.detail, row.detail);
+      }
+    }
 
     const sim = this.controller.main;
     if (sim.weekendActive) {
