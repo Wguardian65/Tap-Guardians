@@ -69,7 +69,8 @@ export class JournalPanel {
   private readonly tabs = new Map<JournalTab, HTMLButtonElement>();
   private readonly storyList: El;
   private readonly storySummary: El;
-  private storyKey = '';
+  /** Unlocked story ids last drawn; null until the first draw. */
+  private storyKey: string | null = null;
   private readonly sections = new Map<JournalTab, El>();
 
   constructor(controller: GameController) {
@@ -135,7 +136,7 @@ export class JournalPanel {
 
     void loadPaintedArt();
     onPaintedArtReady(() => {
-      this.storyKey = '';
+      this.storyKey = null;
       this.update();
     });
 

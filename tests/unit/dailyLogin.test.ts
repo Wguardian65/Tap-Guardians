@@ -44,7 +44,7 @@ describe('daily login reward', () => {
       const claim = s.claimDaily()!;
       expect(claim.day).toBe(d);
       expect(claim.streak).toBe(d);
-      expect(s.state.realmCrystals.sub(crystals).toNumber() + 0).toBe(days[d - 1]!.crystals);
+      expect(s.state.realmCrystals.sub(crystals).toNumber() + 0).toBe(days[d - 1]!.crystals + claim.calendar.crystals);
       expect(keyCount(s) - keys).toBe(days[d - 1]!.keys);
       expect(claim.keyTiers.every((t) => t >= days[d - 1]!.keyMinTier)).toBe(true);
       clock.t += DAY;

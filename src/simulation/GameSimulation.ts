@@ -1100,7 +1100,9 @@ export class GameSimulation {
     m.phase = 'dying';
     m.phaseTimer = this.cfg.stage.deathSeconds;
     const s = this.state;
-    const reward = m.goldReward.mul(this.derive().goldAbility).mul(this.bonusGoldMultiplier()).ceil();
+    const bonus = this.bonusGoldMultiplier();
+    const base = m.goldReward.mul(this.derive().goldAbility);
+    const reward = bonus === 1 ? base : base.mul(bonus);
     s.gold = s.gold.add(reward);
     s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(reward);
     s.stats.kills++;
@@ -3420,14 +3422,14 @@ export class GameSimulation {
     const owned = ownedVaultPrizes(s.cosmetics).has(prize.id);
     const refund = owned ? this.cfg.guardians.vaultDuplicateSigils : 0;
     if (owned) s.vaultSigils += refund;
+    else if (prize.kind === 'guardian') (s.cosmetics.guardians ??= []).push(prize.id);
+    else if (prize.kind === 'trail') s.cosmetics.owned.push(prize.id);
+    else (s.cosmetics.exclusive ??= []).push(prize.id);
     // A duplicate Vault Guardian also raises that Guardian's stars.
     if (owned && prize.kind === 'guardian') {
       const entry = (s.guardianStars[prize.id] ??= { kills: 0, dups: 0 });
       entry.dups = Math.min(this.cfg.guardianStars.max, entry.dups + 1);
     }
-    else if (prize.kind === 'guardian') (s.cosmetics.guardians ??= []).push(prize.id);
-    else if (prize.kind === 'trail') s.cosmetics.owned.push(prize.id);
-    else (s.cosmetics.exclusive ??= []).push(prize.id);
     return { kind: prize.kind, id: prize.id, rarity: RARITY_INDEX.get(pool.rarity) ?? 0, duplicate: owned, refund, name: prize.name, guaranteed };
   }
 
