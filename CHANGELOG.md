@@ -2,6 +2,15 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Today and menu polish
+
+- **Today** opens with a progress ring (done / total) and how long until the new day, then groups the rows into
+  Ready now, Coming up and Done today (finished rows shrink to a short checklist). Bigger, matching buttons; ready ones
+  are gold. Weekly quests have their own icon. The World Boss row says Sign in when you are signed out.
+- **Menu** in three short sections (Every day, Compete, Collect), three tiles to a row with Today as a wide row at the
+  top and Corruption as a slim row at the bottom. The Daily reward tile is gone: the reward opens by itself once a
+  day and is the first row on Today.
+
 ## Unreleased — Today, goals, World Boss weekends, reminders and more
 
 - **Today** (first tile in the menu): everything that refreshes daily or weekly on one page with a Go button and a
