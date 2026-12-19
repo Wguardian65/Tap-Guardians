@@ -289,11 +289,11 @@ export class TodayPanel {
       this.goal.replaceChildren(h('h3', {}, ['Next goal']), h('p', {}, ['Every milestone reached. Keep climbing!']));
       return;
     }
-    const pct = Math.max(0, Math.min(100, Math.floor((Math.min(g.value, g.goal.target) / g.goal.target) * 100)));
+    const goalPct = Math.max(0, Math.min(100, Math.floor((Math.min(g.value, g.goal.target) / g.goal.target) * 100)));
     this.goal.replaceChildren(
       h('h3', {}, ['Next goal']),
       h('p', { class: 'today-goal-title' }, [h('b', {}, [g.goal.label]), ` · ${g.goal.how}`]),
-      h('div', { class: 'today-goal-bar' }, [h('span', { style: `width:${pct}%` })]),
+      h('div', { class: 'today-goal-bar' }, [h('span', { style: `width:${goalPct}%` })]),
       h('p', { class: 'today-goal-left' }, [goalText(g)]),
     );
   }
