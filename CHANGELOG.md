@@ -12,8 +12,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
   (tutorial, report a problem, reset, legal links). Sign-in buttons elsewhere open it on Account.
 - **Leaderboard**: the top three stand on a podium (first in the middle) with their medals; your own row stays
   pinned at the bottom while you scroll. Report / Hide work on the podium too.
-- **Arcade**: the game cards show a painted icon from `public/assets/ui/arcade/game-<id>.webp` once it is listed in
-  the arcade manifest; until then the drawn emblem stays.
+- **Arcade**: the four game cards show painted icons (Gem Rush, Meteor Dash, Rune Echo, Perfect Strike; Cursor art in
+  `public/assets/ui/arcade/game-<id>.webp`) instead of drawn emblems; the drawn ones stay as a fallback.
 - Styles in `src/ui/redesign.css`.
 
 ## Unreleased — Every purchase in the Shop's Offers tab
