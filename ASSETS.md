@@ -170,6 +170,7 @@ Project-owned temporary art; no third-party or Tap Titans material. Source PNGs 
 | Leaderboard medals | `public/assets/ui/ranks/` | 3 |
 | HUD glyphs | `public/assets/ui/hud/` | 11 (adds Evolution Essence; Cursor generation, same licence as other generated art) |
 | Arcade (orbs, fallers, runes) | `public/assets/ui/arcade/` | 11; `rune-sun.webp` repainted as a sun disc (no letter, Dec 2026) |
+| Arcade game icons (4) | `public/assets/ui/arcade/game-<id>.webp` | Cursor image generation, Dec 2026; generated for this project, no third-party or Tap Titans material |
 | Crystal Shop offers | `public/assets/ui/shop/` | 9 |
 | Exclusive borders | `public/assets/ui/cosmetics/` | 7 (`eternity-border`, `founder-border`, `frostfall-border`, `gladiator-border`, `laurel-border`, `moonrise-border`, `pantheon-border`); Cursor image generation, Dec 2026. Generated for this project; no third-party or Tap Titans material |
 | Season event | `public/assets/ui/season/` | 3 (`snowflake`, `present`, `banner`) |
