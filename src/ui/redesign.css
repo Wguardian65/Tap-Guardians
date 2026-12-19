@@ -1,0 +1,496 @@
+/* ---------------------------------------------------------------- Companions: compact roster, silhouettes for later */
+
+.companions-panel .companion-list .companion-card {
+  display: grid;
+  grid-template-columns: 4.2em 1fr auto;
+  align-items: center;
+  gap: 0.6em 0.75em;
+  padding: 0.6em 0.7em;
+  border-radius: 0.9em;
+}
+.companions-panel .companion-list .companion-badge--art {
+  width: 4.2em;
+  height: 4.2em;
+  align-self: center;
+}
+.companions-panel .companion-head h3 {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.15;
+}
+.companions-panel .companion-title {
+  font-size: 0.72em;
+}
+/* The story line is for companions you have not met yet; once recruited the numbers matter more. */
+.companions-panel .companion-card--recruited .companion-lore {
+  display: none;
+}
+.companion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  margin-top: 0.3em;
+}
+.companion-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15em;
+  padding: 0.15em 0.5em;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.72em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.companion-chip--level {
+  border-color: rgba(242, 182, 50, 0.45);
+  color: var(--gold-hi, #ffd86b);
+  font-family: var(--font-num);
+}
+.companion-chip--dps {
+  font-family: var(--font-num);
+  color: #ffd2b0;
+}
+.companion-chip--dps small {
+  font-family: var(--font-ui, inherit);
+  color: var(--muted);
+}
+.companion-chip--passive {
+  color: #bfeaff;
+  border-color: rgba(127, 220, 255, 0.3);
+  white-space: normal;
+}
+.companions-panel .companion-card:not(.companion-card--recruited) .companion-chip--level,
+.companions-panel .companion-card:not(.companion-card--recruited) .companion-chip--dps,
+.companions-panel .companion-card:not(.companion-card--recruited) .companion-next-line {
+  display: none;
+}
+.companion-next-line {
+  margin: 0.25em 0 0;
+  font-size: 0.7em;
+  color: var(--muted);
+}
+
+/* One big action at thumb height, On the field under it. */
+.companions-panel .companion-list .companion-buttons {
+  align-self: center;
+  min-width: 6.2em;
+}
+.companions-panel .companion-list .companion-action {
+  flex-direction: column;
+  gap: 0.05em;
+  min-height: 3.1em;
+  margin: 0;
+  padding: 0.4em 0.7em;
+  font-size: 0.8em;
+  line-height: 1.15;
+}
+.companions-panel .companion-list .companion-show {
+  min-height: 2.4em;
+  font-size: 0.7em;
+}
+.companions-panel .companion-evo {
+  grid-column: 1 / -1;
+}
+
+/* Coming up: small silhouettes. */
+.companion-upcoming {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.2em, 1fr));
+  gap: 0.5em;
+}
+.companion-upcoming[hidden],
+.companion-upcoming-head[hidden] {
+  display: none;
+}
+.companion-upcoming .companion-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.55em 0.4em;
+  text-align: center;
+  opacity: 1;
+  border-radius: 0.8em;
+}
+.companion-upcoming .companion-badge--art {
+  width: 3.6em;
+  height: 3.6em;
+  align-self: center;
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: none;
+}
+.companion-upcoming .companion-portrait {
+  filter: brightness(0.12) saturate(0);
+}
+.companion-upcoming .companion-head {
+  justify-content: center;
+}
+.companion-upcoming .companion-head h3 {
+  font-size: 0.74em;
+  color: var(--muted);
+}
+.companion-upcoming .companion-attack,
+.companion-upcoming .companion-title,
+.companion-upcoming .companion-lore,
+.companion-upcoming .companion-chips,
+.companion-upcoming .companion-next-line,
+.companion-upcoming .companion-evo,
+.companion-upcoming .companion-buttons,
+.companion-upcoming .companion-form {
+  display: none;
+}
+.companion-upcoming .companion-lock {
+  margin: 0;
+  font-size: 0.66em;
+}
+
+/* ---------------------------------------------------------------- Settings in tabs */
+
+.settings-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 0 0.6em;
+  padding: 0.1em 0 0.5em;
+  background: inherit;
+}
+.settings-tabs .equip-tab {
+  flex: 1 1 0;
+  min-width: max-content;
+  min-height: 2.75em;
+  padding: 0.5em 0.6em;
+  font-family: var(--font-title);
+  font-weight: 700;
+}
+.settings-pane[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Leaderboard: podium and your own row */
+
+.board-podium {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: 0.45em;
+  margin: 0.2em 0 0.4em;
+}
+.board-podium[hidden] {
+  display: none;
+}
+.podium-step {
+  display: grid;
+  justify-items: center;
+  gap: 0.25em;
+  padding: 0.7em 0.4em 0.6em;
+  border-radius: 0.9em 0.9em 0.5em 0.5em;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, rgba(60, 36, 86, 0.85), rgba(24, 14, 36, 0.92));
+  text-align: center;
+  min-width: 0;
+}
+.podium-step--1 {
+  padding-top: 1em;
+  min-height: 9.2em;
+  border-color: rgba(255, 214, 90, 0.7);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 214, 90, 0.28), transparent 65%),
+    linear-gradient(180deg, rgba(70, 44, 90, 0.9), rgba(26, 15, 38, 0.95));
+}
+.podium-step--2 {
+  min-height: 7.8em;
+  border-color: rgba(215, 221, 232, 0.55);
+}
+.podium-step--3 {
+  min-height: 7.2em;
+  border-color: rgba(208, 138, 74, 0.6);
+}
+.podium-step .board-rank {
+  width: 3.4em;
+  height: 3.4em;
+  min-width: 0;
+}
+.podium-step .board-rank .board-medal {
+  position: static;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+.podium-step .board-rank-num {
+  position: absolute;
+  inset: auto 0 -0.2em 0;
+  text-align: center;
+  font-size: 0.8em;
+}
+.podium-step--1 .board-rank {
+  width: 4.2em;
+  height: 4.2em;
+}
+/* Fewer than three players: keep the podium centred. */
+.board-podium:has(> .podium-step:only-child) {
+  grid-template-columns: minmax(0, 12em);
+  justify-content: center;
+}
+.board-podium:has(> .podium-step:nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 11em));
+  justify-content: center;
+}
+.podium-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 0.85em;
+}
+.podium-value {
+  font-family: var(--font-num);
+  font-size: 0.78em;
+  color: var(--gold-hi, #ffd86b);
+}
+.podium-step--me {
+  box-shadow: 0 0 0 2px rgba(127, 255, 212, 0.6);
+}
+.podium-step .board-more {
+  min-width: 2.2em;
+  min-height: 2.2em;
+  font-size: 1em;
+}
+.board-you-row {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  list-style: none;
+}
+.board-you-row[hidden] {
+  display: none;
+}
+.board-you-row .board-row {
+  border-color: rgba(127, 255, 212, 0.55);
+  background: linear-gradient(180deg, rgba(30, 60, 60, 0.95), rgba(16, 30, 34, 0.97));
+  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------------------------------------------------------------- Arcade: painted game icons fill the tile */
+
+.arcade-emblem.is-painted {
+  padding: 0;
+  overflow: hidden;
+  background: #160f22;
+}
+.arcade-emblem.is-painted img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------------------------------------------------------------- Seasonal event: banner, top prizes, a real track */
+
+/* The painted banner shows through at the top; the text sits on the darker lower half. */
+.ev-hero.ev-hero--painted {
+  min-height: 13rem;
+  align-content: end;
+  background-image:
+    linear-gradient(180deg, rgba(8, 14, 28, 0.05) 0%, rgba(8, 14, 28, 0.35) 38%, rgba(8, 14, 28, 0.88) 72%),
+    var(--ev-banner);
+}
+.ev-hero .ev-title {
+  font-size: 1.35rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+.ev-next-reward {
+  grid-column: 2;
+  font-size: 0.7rem;
+  color: #bfeaff;
+}
+.ev-next-reward:empty {
+  display: none;
+}
+
+/* Top prizes: the cosmetics and title of the track, side by side. */
+.ev-prizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.45rem;
+}
+.ev-prize {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.65rem 0.4rem 0.55rem;
+  border-radius: 14px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(159, 233, 255, 0.2), transparent 65%),
+    rgba(10, 18, 34, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(159, 233, 255, 0.35);
+}
+.ev-prize b {
+  font-size: 0.74rem;
+  line-height: 1.2;
+  color: #f1f6ff;
+}
+.ev-prize-art {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(8, 14, 28, 0.6);
+}
+.ev-prize-art img,
+.ev-prize-art .art-img,
+.ev-prize-art svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ev-prize-at {
+  font-family: 'Lilita One', sans-serif;
+  font-size: 0.7rem;
+  color: #9fe9ff;
+}
+.ev-prize--ready {
+  box-shadow: inset 0 0 0 1.5px #7fe08a, 0 0 14px rgba(127, 224, 138, 0.4);
+}
+.ev-prize--won::after {
+  content: '✓';
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #8ff09a;
+}
+
+/* The track: a rail down the left with a node for each milestone. */
+.ev-track {
+  position: relative;
+  gap: 0.45rem;
+  padding-left: 0.2rem;
+}
+.ev-track::before {
+  content: '';
+  position: absolute;
+  top: 1rem;
+  bottom: 1rem;
+  left: calc(0.2rem + 1.45rem);
+  width: 3px;
+  border-radius: 3px;
+  background: rgba(159, 233, 255, 0.18);
+}
+.ev-ms {
+  position: relative;
+  grid-template-columns: 2.9rem 2.6rem 1fr auto;
+  gap: 0.6rem;
+  min-height: 3.4rem;
+}
+.ev-ms-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 50%;
+  font-family: 'Lilita One', sans-serif;
+  font-size: 0.8rem;
+  color: #dff6ff;
+  background: #14233d;
+  box-shadow: inset 0 0 0 2px rgba(159, 233, 255, 0.35);
+}
+.ev-ms--reached .ev-ms-node {
+  background: radial-gradient(circle at 40% 35%, #5fb9e6, #1b4a6e);
+  box-shadow: inset 0 0 0 2px #9fe9ff, 0 0 10px rgba(159, 233, 255, 0.5);
+}
+.ev-ms--claimed .ev-ms-node {
+  background: radial-gradient(circle at 40% 35%, #6fd07a, #1f5a2a);
+  box-shadow: inset 0 0 0 2px #8ff09a;
+}
+.ev-ms--next {
+  box-shadow: inset 0 0 0 1.5px rgba(159, 233, 255, 0.7), 0 0 14px rgba(159, 233, 255, 0.25);
+}
+.ev-ms-icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 10px;
+  background: rgba(8, 14, 28, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(159, 233, 255, 0.25);
+}
+.ev-ms-icon .icon,
+.ev-ms-icon img {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.ev-ms-icon.ev-ms-art img {
+  width: 100%;
+  height: 100%;
+}
+.ev-ms-body b {
+  font-size: 0.84rem;
+}
+.ev-ms-claim {
+  min-height: 2.6rem;
+}
+
+/* Event monsters: their portraits, the boss across the full width. */
+.ev-mon {
+  grid-template-columns: 3rem 1fr;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  column-gap: 0.55rem;
+}
+.ev-mon-frame {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(8, 14, 28, 0.6);
+}
+.ev-mon-art {
+  width: 100%;
+  max-height: 100%;
+  background-repeat: no-repeat;
+}
+.ev-mon span {
+  line-height: 1.3;
+}
+.ev-mon--boss .ev-mon-frame {
+  width: 3.6rem;
+  height: 3.6rem;
+}
+.ev-mon--boss {
+  grid-template-columns: 3.6rem 1fr;
+}
+
+/* Moonrise Festival colours for the new parts. */
+.ev-panel[data-event='moonrise-festival'] .ev-prize {
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 196, 90, 0.2), transparent 65%), rgba(40, 12, 20, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(255, 196, 90, 0.4);
+}
+.ev-panel[data-event='moonrise-festival'] .ev-prize-at,
+.ev-panel[data-event='moonrise-festival'] .ev-next-reward {
+  color: #ffd27a;
+}
+.ev-panel[data-event='moonrise-festival'] .ev-ms-node {
+  background: #3a1018;
+  box-shadow: inset 0 0 0 2px rgba(255, 196, 90, 0.4);
+  color: #ffe2a8;
+}
+.ev-panel[data-event='moonrise-festival'] .ev-ms--reached .ev-ms-node {
+  background: radial-gradient(circle at 40% 35%, #ffb84d, #8a2a1a);
+  box-shadow: inset 0 0 0 2px #ffd27a;
+}
+.ev-panel[data-event='moonrise-festival'] .ev-track::before {
+  background: rgba(255, 196, 90, 0.22);
+}

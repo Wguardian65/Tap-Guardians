@@ -17,6 +17,9 @@ for (const size of [
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(size.height);
 
+    await expect(page.getByTestId('settings-pane-account')).toBeVisible();
+    await page.getByTestId('settings-tab-more').click();
+    await expect(page.getByTestId('settings-pane-account')).toBeHidden();
     await page.locator('.modal:not([hidden]) .dialog-body').evaluate((el) => {
       el.scrollTop = el.scrollHeight;
     });

@@ -2,6 +2,7 @@ import { ARCADE_GAMES, type ArcadeKind } from '../../content/arcade';
 import { formatDuration, formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import { h, setClass, setText, type El } from '../dom';
+import { fillArtSlot, loadPaintedArt, onPaintedArtReady } from '../paintedArt';
 
 interface CardRefs {
   best: El;
@@ -42,9 +43,15 @@ export class ArcadePanel {
         this.update();
       });
       this.cards.set(def.id, { best, fill, play });
+      // The painted game icon (public/assets/ui/arcade/game-<id>.webp) when listed, else the drawn emblem.
+      const emblem = h('div', { class: 'arcade-emblem', 'data-testid': `arcade-emblem-${def.id}` });
+      const paint = (): void => fillArtSlot(emblem, 'arcade', `game-${def.id}`, EMBLEMS[def.id]);
+      paint();
+      onPaintedArtReady(paint);
+      void loadPaintedArt();
       list.append(
         h('article', { class: 'arcade-card', 'data-arcade': def.id, style: `--arcade: ${def.color}` }, [
-          h('div', { class: 'arcade-emblem', html: EMBLEMS[def.id] }),
+          emblem,
           h('div', { class: 'arcade-info' }, [
             h('h3', {}, [def.name]),
             h('p', { class: 'arcade-blurb' }, [def.blurb]),

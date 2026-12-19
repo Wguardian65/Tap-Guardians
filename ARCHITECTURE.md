@@ -110,6 +110,18 @@ list of hidden players: `moderation.displayName` shows them as "Hidden player" a
 `GameController.refreshArenaOnline` leaves their Arena teams out. `src/ui/moderationUi.ts` is the
 row button and panel used by the Leaderboard and the open-guild list.
 
+## Interface screens (Shop, Journal, Companions, Settings, Leaderboard, event)
+
+Screens with several parts use the Equipment tab style (`.equip-tabs` / `.equip-tab`, one `hidden` section each):
+the Shop (`ShopPanel`: Offers in the iPhone app, Exchange, Vault, Looks, Exclusive), the Journal (`JournalPanel`:
+Quests, Achievements as one card per family, Collection, Titles) and Settings (`GameUI.settingsPanes`: Account,
+Sound, Gameplay, More; `openSettings('account')` from sign-in buttons). The Companions tab keeps recruitable
+companions in the roster and the rest as silhouettes under "Coming up" (`CompanionsPanel.layout`). The Leaderboard
+puts the top three on a podium and pins the player's own row. Report / Hide on other players' names is
+`src/ui/moderationUi.ts`. Styles for these live in `src/ui/shopJournal.css` and `src/ui/redesign.css`, loaded last.
+Painted pictures set through a CSS custom property must use an absolute URL (`new URL(url, document.baseURI)`): a
+relative `url()` inside a variable resolves against the stylesheet, not the page.
+
 ## Rendering
 
 - **Resolution.** The logical world is 720 units wide; its height follows the device aspect ratio

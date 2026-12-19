@@ -80,6 +80,10 @@ interface TabDef {
   icon: IconName;
 }
 
+type SettingsTab = 'account' | 'sound' | 'gameplay' | 'more';
+const SETTINGS_TABS: SettingsTab[] = ['account', 'sound', 'gameplay', 'more'];
+const SETTINGS_TAB_LABEL: Record<SettingsTab, string> = { account: 'Account', sound: 'Sound', gameplay: 'Gameplay', more: 'More' };
+
 const TABS: TabDef[] = [
   { id: 'guardian', label: 'Guardian', icon: 'guardian' },
   { id: 'companions', label: 'Companions', icon: 'companions' },
@@ -259,14 +263,14 @@ export class GameUI implements UiBridge {
     this.reportDialog = controller.cloud ? new ReportDialog(controller, (message, tone) => this.toast(message, tone)) : null;
     this.leaderboardPanel = new LeaderboardPanel(controller, () => {
       this.leaderboardScreen.close();
-      this.openSettings();
+      this.openSettings('account');
     });
     this.leaderboardScreen = new ScreenOverlay({ id: 'ranks', title: 'Leaderboard' }, this.leaderboardPanel.el, { onOpen: () => void this.leaderboardPanel.update() });
     this.guildPanel = new GuildPanel(
       controller,
       () => {
         this.guildScreen.close();
-        this.openSettings();
+        this.openSettings('account');
       },
       () => {
         this.guildScreen.close();
@@ -766,6 +770,93 @@ export class GameUI implements UiBridge {
     ]);
   }
 
+  private readonly settingsTabButtons = new Map<SettingsTab, HTMLButtonElement>();
+  private readonly settingsPaneEls = new Map<SettingsTab, El>();
+
+  /** Account, Sound, Gameplay and More: one pane at a time instead of one long page. */
+  private settingsTabs(): El {
+    const bar = h('div', { class: 'equip-tabs settings-tabs', role: 'tablist', 'aria-label': 'Settings sections' });
+    for (const id of SETTINGS_TABS) {
+      const btn = h('button', { class: 'equip-tab', type: 'button', role: 'tab', 'data-testid': `settings-tab-${id}` }, [SETTINGS_TAB_LABEL[id]]) as HTMLButtonElement;
+      btn.addEventListener('click', () => {
+        this.showSettingsTab(id);
+        this.controller.audio.play('ui');
+      });
+      this.settingsTabButtons.set(id, btn);
+      bar.append(btn);
+    }
+    return bar;
+  }
+
+  showSettingsTab(tab: SettingsTab): void {
+    for (const [id, btn] of this.settingsTabButtons) {
+      btn.setAttribute('aria-selected', String(id === tab));
+      btn.classList.toggle('equip-tab--active', id === tab);
+    }
+    for (const [id, pane] of this.settingsPaneEls) pane.hidden = id !== tab;
+    const body = this.settingsPaneEls.get(tab)?.parentElement;
+    if (body) body.scrollTop = 0;
+  }
+
+  private settingsPanes(
+    slider: (key: 'musicVolume' | 'sfxVolume', label: string) => El,
+    toggle: (key: keyof Settings, label: string, hint: string) => El,
+  ): El[] {
+    const r = this.refs;
+    const pane = (id: SettingsTab, children: (El | null)[]): El => {
+      const el = h('section', { class: 'settings-pane', 'data-testid': `settings-pane-${id}` }, children.filter((c): c is El => c !== null));
+      this.settingsPaneEls.set(id, el);
+      return el;
+    };
+    return [
+      pane('account', [
+        ...(this.cloudPanel ? [h('h3', {}, ['Account & cloud save']), this.cloudPanel.section] : []),
+        ...(this.giftCodePanel ? [h('h3', {}, ['Gift codes']), this.giftCodePanel.section] : []),
+        h('h3', {}, ['Progress']),
+        r.statsList,
+        r.saveInfo,
+        h('div', { class: 'dialog-actions' }, [r.saveNow]),
+      ]),
+      pane('sound', [
+        h('h3', {}, ['Sound']),
+        slider('musicVolume', 'Music'),
+        h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Music style']), r.musicStyles, r.musicStyleHint]),
+        h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Music track']), r.musicTrack, r.musicTrackHint]),
+        slider('sfxVolume', 'Sound effects'),
+        toggle('coinSound', 'Coin collect sound', 'The chime as coins are collected'),
+        h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Tap sound']), r.tapSounds, r.tapSoundHint]),
+      ]),
+      pane('gameplay', [
+        h('h3', {}, ['Gameplay & effects']),
+        toggle('autoBoss', 'Auto boss challenge', 'Challenge the boss automatically when ready'),
+        toggle('autoTap', 'Auto tap', 'Keep tapping for you while a monster is alive'),
+        toggle('screenShake', 'Screen shake', 'Shake on critical hits and boss events'),
+        toggle('reducedEffects', 'Reduce effects', 'Fewer particles and calmer motion'),
+        toggle('animatedBackgrounds', 'Animated backgrounds', 'Moving scenery. Turn off if the game runs slowly'),
+        toggle('damageNumbers', 'Damage numbers', 'Show floating damage values'),
+        ...this.vibrationSetting(),
+        h('div', { class: 'setting' }, [h('span', { class: 'setting-label' }, ['Number format']), r.notation]),
+      ]),
+      pane('more', [
+        h('h3', {}, ['Help']),
+        h('div', { class: 'dialog-actions' }, [r.replayTutorial, ...(this.reportDialog ? [this.reportButton()] : [])]),
+        h('h3', {}, ['Danger zone']),
+        h('section', { class: 'danger-zone' }, [
+          h('p', {}, ['Start over from the very beginning. This permanently erases your stage, gold, companions, equipment, Rebirths, the skill tree, crystals, achievements and records. Your sound and display settings are kept.']),
+          h('div', { class: 'dialog-actions' }, [r.resetBtn]),
+        ]),
+        h('p', { class: 'fineprint' }, [
+          'Heroes, companions, monsters and realm backdrops are AI-generated paintings made for this game; music and sound are generated in the browser. See ASSETS.md.',
+        ]),
+        h('p', { class: 'fineprint legal-links' }, [
+          h('a', { href: './privacy.html', target: '_blank', rel: 'noopener', 'data-testid': 'link-privacy' }, ['Privacy Policy']),
+          ' · ',
+          h('a', { href: './terms.html', target: '_blank', rel: 'noopener', 'data-testid': 'link-terms' }, ['Terms of Service']),
+        ]),
+      ]),
+    ];
+  }
+
   private buildSettings(): void {
     const r = this.refs;
     const toggle = (key: keyof Settings, label: string, hint: string) => {
@@ -822,46 +913,10 @@ export class GameUI implements UiBridge {
 
     const dialog = h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'settings-title' }, [
       h('div', { class: 'dialog-head' }, [h('h2', { id: 'settings-title' }, ['Settings']), r.closeSettings]),
-      h('div', { class: 'dialog-body', 'data-scroll': '' }, [
-        h('h3', {}, ['Sound']),
-        slider('musicVolume', 'Music'),
-        h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Music style']), r.musicStyles, r.musicStyleHint]),
-        h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Music track']), r.musicTrack, r.musicTrackHint]),
-        slider('sfxVolume', 'Sound effects'),
-        toggle('coinSound', 'Coin collect sound', 'The chime as coins are collected'),
-        h('div', { class: 'setting setting--stack' }, [h('span', { class: 'setting-label' }, ['Tap sound']), r.tapSounds, r.tapSoundHint]),
-        h('h3', {}, ['Gameplay & effects']),
-        toggle('autoBoss', 'Auto boss challenge', 'Challenge the boss automatically when ready'),
-        toggle('autoTap', 'Auto tap', 'Keep tapping for you while a monster is alive'),
-        toggle('screenShake', 'Screen shake', 'Shake on critical hits and boss events'),
-        toggle('reducedEffects', 'Reduce effects', 'Fewer particles and calmer motion'),
-        toggle('animatedBackgrounds', 'Animated backgrounds', 'Moving scenery. Turn off if the game runs slowly'),
-        toggle('damageNumbers', 'Damage numbers', 'Show floating damage values'),
-        ...this.vibrationSetting(),
-        h('div', { class: 'setting' }, [h('span', { class: 'setting-label' }, ['Number format']), r.notation]),
-        ...(this.cloudPanel ? [h('h3', {}, ['Account & cloud save']), this.cloudPanel.section] : []),
-        ...(this.giftCodePanel ? [h('h3', {}, ['Gift codes']), this.giftCodePanel.section] : []),
-        h('h3', {}, ['Progress']),
-        r.statsList,
-        r.saveInfo,
-        h('div', { class: 'dialog-actions' }, [r.replayTutorial, r.saveNow]),
-        ...(this.reportDialog ? [h('h3', {}, ['Help']), h('div', { class: 'dialog-actions' }, [this.reportButton()])] : []),
-        h('h3', {}, ['Danger zone']),
-        h('section', { class: 'danger-zone' }, [
-          h('p', {}, ['Start over from the very beginning. This permanently erases your stage, gold, companions, equipment, Rebirths, the skill tree, crystals, achievements and records. Your sound and display settings are kept.']),
-          h('div', { class: 'dialog-actions' }, [r.resetBtn]),
-        ]),
-        h('p', { class: 'fineprint' }, [
-          'Heroes, companions, monsters and realm backdrops are AI-generated paintings made for this game; music and sound are generated in the browser. See ASSETS.md.',
-        ]),
-        h('p', { class: 'fineprint legal-links' }, [
-          h('a', { href: './privacy.html', target: '_blank', rel: 'noopener', 'data-testid': 'link-privacy' }, ['Privacy Policy']),
-          ' · ',
-          h('a', { href: './terms.html', target: '_blank', rel: 'noopener', 'data-testid': 'link-terms' }, ['Terms of Service']),
-        ]),
-      ]),
+      h('div', { class: 'dialog-body', 'data-scroll': '' }, [this.settingsTabs(), ...this.settingsPanes(slider, toggle)]),
     ]);
     r.modal = h('div', { class: 'modal', hidden: '' }, [dialog]);
+    this.showSettingsTab('account');
   }
 
   private buildRebirthDialog(): void {
@@ -1678,7 +1733,9 @@ export class GameUI implements UiBridge {
     this.tutorial.start();
   }
 
-  private openSettings(): void {
+  /** Opens Settings, on a given tab (sign-in buttons elsewhere open Account) or where the player left it. */
+  private openSettings(tab?: SettingsTab): void {
+    if (tab) this.showSettingsTab(tab);
     this.syncSettings();
     this.giftCodePanel?.update();
     this.updateSaveInfo();

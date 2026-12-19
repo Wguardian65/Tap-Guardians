@@ -31,6 +31,9 @@ export class LeaderboardPanel {
   private readonly nameNote: El;
   private readonly signInBtn: HTMLButtonElement;
   private readonly youLine: El;
+  private readonly podium: El;
+  private readonly youRow: El;
+  private readonly podiumActions: El;
   private loading = 0;
 
   constructor(controller: GameController, openSettings: () => void) {
@@ -46,6 +49,9 @@ export class LeaderboardPanel {
     this.youLine = h('p', { class: 'board-you', 'data-testid': 'board-you' });
     this.status = h('p', { class: 'setting-hint board-status', 'aria-live': 'polite' });
     this.list = h('ol', { class: 'board-list', 'data-testid': 'board-list' });
+    this.podium = h('div', { class: 'board-podium', 'data-testid': 'board-podium', hidden: '' });
+    this.podiumActions = h('ol', { class: 'board-list board-podium-actions' });
+    this.youRow = h('ol', { class: 'board-list board-you-row', 'data-testid': 'board-you-row', hidden: '' });
 
     this.nameInput = h('input', {
       type: 'text',
@@ -61,7 +67,7 @@ export class LeaderboardPanel {
     this.signInBtn = h('button', { class: 'buy-btn buy-btn--ready cloud-btn', type: 'button', 'data-testid': 'board-sign-in' }, ['Sign in to join']);
     this.joinBox = h('section', { class: 'cloud-section board-join' });
 
-    this.el = h('div', { class: 'board' }, [this.tabs, this.youLine, this.joinBox, this.status, this.list]);
+    this.el = h('div', { class: 'board' }, [this.tabs, this.youLine, this.joinBox, this.status, this.podium, this.podiumActions, this.list, this.youRow]);
 
     this.tabs.addEventListener('click', (e) => {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-order]');
@@ -116,6 +122,33 @@ export class LeaderboardPanel {
     return [row, controls.panel];
   }
 
+  /** Second, first and third place side by side, first in the middle and tallest. */
+  private renderPodium(top: BoardEntry[], myId: string | null): void {
+    this.podium.hidden = top.length === 0;
+    const mod = this.controller.moderation;
+    const steps = top.map((e, i) => {
+      const rank = i + 1;
+      const mine = e.userId === myId;
+      const name = mod && !mine ? mod.displayName(e.userId, e.name) : e.name;
+      const value = this.order === 'stage' ? `Stage ${e.bestStage}` : `${e.rebirths} Rebirth${e.rebirths === 1 ? '' : 's'}`;
+      const step = h('div', { class: `podium-step podium-step--${rank}${mine ? ' podium-step--me' : ''}`, 'data-testid': 'podium-step' }, [
+        this.rankLabel(rank),
+        h('span', { class: 'podium-name' }, [name]),
+        h('span', { class: 'podium-value' }, [value]),
+      ]);
+      if (mod && !mine) {
+        const controls = moderationControls(mod, { kind: 'player', id: e.userId, name }, () => void this.update());
+        step.append(controls.button);
+        return { step, panel: controls.panel as El | null };
+      }
+      return { step, panel: null };
+    });
+    const order = [steps[1], steps[0], steps[2]].filter((s): s is NonNullable<typeof s> => !!s);
+    this.podium.replaceChildren(...order.map((s) => s.step));
+    // A podium player's Report / Hide panel opens just under the podium.
+    this.podiumActions.replaceChildren(...steps.map((s) => s.panel).filter((p): p is El => !!p));
+  }
+
   private row(e: BoardEntry, rank: number, mine: boolean): El {
     const value = this.order === 'stage' ? `Stage ${e.bestStage}` : `${e.rebirths} Rebirth${e.rebirths === 1 ? '' : 's'}`;
     const sub = this.order === 'stage' ? `${e.rebirths} Rebirth${e.rebirths === 1 ? '' : 's'}` : `Best stage ${e.bestStage}`;
@@ -140,6 +173,9 @@ export class LeaderboardPanel {
     const ticket = ++this.loading;
     setText(this.status, 'Loading…');
     if (this.order === 'race') {
+      this.podium.hidden = true;
+      this.podiumActions.replaceChildren();
+      this.youRow.hidden = true;
       await this.updateRace(ticket);
       return;
     }
@@ -148,12 +184,18 @@ export class LeaderboardPanel {
       const [top, standing] = await Promise.all([board.top(order), board.signedIn ? board.standing(order) : Promise.resolve({ me: null, rank: null })]);
       if (ticket !== this.loading) return;
       const myId = board.client.session?.userId ?? null;
-      this.list.replaceChildren(...top.flatMap((e, i) => this.rows(e, i + 1, e.userId === myId)));
+      // The top three stand on a podium; everyone else is a row.
+      this.renderPodium(top.slice(0, 3), myId);
+      this.list.replaceChildren(...top.slice(3).flatMap((e, i) => this.rows(e, i + 4, e.userId === myId)));
       setText(this.status, top.length ? '' : 'Nobody is on the board yet. Be the first!');
       this.renderJoin(standing.me !== null);
       if (standing.me && standing.rank) {
         setText(this.youLine, `You are #${standing.rank} as ${standing.me.name}.`);
       } else setText(this.youLine, '');
+      // Your own row stays pinned at the bottom while you scroll, unless you are on the podium.
+      const pin = standing.me && standing.rank && standing.rank > 3 ? standing.me : null;
+      this.youRow.hidden = !pin;
+      this.youRow.replaceChildren(...(pin ? [this.row(pin, standing.rank!, true)] : []));
     } catch (err) {
       if (ticket !== this.loading) return;
       setText(this.status, err instanceof CloudError ? err.message : 'Could not load the leaderboard.');
@@ -197,7 +239,7 @@ export class LeaderboardPanel {
     if (!board.signedIn) {
       this.joinBox.hidden = false;
       this.joinBox.replaceChildren(
-        h('p', { class: 'setting-hint' }, ['Sign in with Google (Settings, Account & cloud save) to put your Guardian on the board.']),
+        h('p', { class: 'setting-hint' }, ['Sign in (Settings → Account) to put your Guardian on the board.']),
         this.signInBtn,
       );
       return;

@@ -103,7 +103,7 @@ const RAID_PENDING_KEY = 'tap-guardians.raid-pending';
 const MAX_HITS_PER_CALL = 5000;
 
 const MESSAGES: Record<string, string> = {
-  SIGN_IN: 'Sign in with Google first.',
+  SIGN_IN: 'Sign in first (Settings → Account).',
   NO_NAME: 'Pick a leaderboard name first (Leaderboard in the menu).',
   IN_GUILD: 'You are already in a guild. Leave it first.',
   NAME_TAKEN: 'That guild name is taken. Try another.',

@@ -8,6 +8,7 @@ import type { GameController } from '../../game/GameController';
 import { loadPaintedFxDom, paintedCosmeticPreviewUrl, paintedTrailPreviewUrl } from '../../rendering/art/paintedFx';
 import { h, icon, setClass, setText, type El } from '../dom';
 import { fillArtSlot, onPaintedArtReady, paintedUrl } from '../paintedArt';
+import { setMonsterPortrait } from '../monsterPortrait';
 
 const DAY_MS = 86_400_000;
 
@@ -33,7 +34,11 @@ interface MilestoneRefs {
   root: El;
   status: El;
   claim: HTMLButtonElement;
+  prize: El | null;
 }
+
+/** The milestones worth showing off at the top: a cosmetic, a slash trail or a title. */
+const isPrize = (r: SeasonReward): boolean => r.kind === 'trail' || r.kind === 'cosmetic' || r.kind === 'title';
 
 /**
  * The seasonal event screen: countdown, the season's currency, today's present, the reward track and the event's
@@ -56,6 +61,8 @@ export class SeasonPanel {
   private readonly bonusText: El;
   private readonly bonusBtn: HTMLButtonElement;
   private readonly monsters: El;
+  private readonly prizes: El;
+  private readonly nextReward: El;
   private readonly stats: El;
   private milestones: MilestoneRefs[] = [];
   private builtFor = '';
@@ -92,13 +99,15 @@ export class SeasonPanel {
     });
     this.bonus = h('div', { class: 'ev-bonus' }, [this.bonusText, this.bonusBtn]);
     this.monsters = h('div', { class: 'ev-monsters' });
+    this.prizes = h('div', { class: 'ev-prizes', 'data-testid': 'season-prizes' });
+    this.nextReward = h('span', { class: 'ev-next-reward' });
     this.stats = h('p', { class: 'ev-stats' });
 
     this.hero = h('section', { class: 'ev-hero' }, [
       this.weather,
       h('div', { class: 'ev-head' }, [this.title, this.when]),
       this.lore,
-      h('div', { class: 'ev-currency' }, [flake, h('div', {}, [this.total, this.nextText]), this.nextBar]),
+      h('div', { class: 'ev-currency' }, [flake, h('div', {}, [this.total, this.nextText]), this.nextBar, this.nextReward]),
     ]);
     this.syncArt();
     // The painted art manifests load after the panel is built, so the icons are filled again once they arrive.
@@ -112,6 +121,8 @@ export class SeasonPanel {
     this.el = h('div', { class: 'ev-panel', 'data-testid': 'season-panel' }, [
       this.hero,
       h('section', { class: 'ev-present' }, [gift, h('div', { class: 'ev-present-body' }, [this.giftTitle, this.presentText]), this.presentBtn]),
+      h('h4', { class: 'ev-section' }, ['Top prizes']),
+      this.prizes,
       h('h4', { class: 'ev-section' }, ['Reward track']),
       this.track,
       this.bonus,
@@ -149,7 +160,8 @@ export class SeasonPanel {
     fillArtSlot(this.gift, 'season', art.gift, iconHtml(season?.event.currencyIcon === 'lantern' ? 'envelope' : 'gift'));
     const url = paintedUrl('season', art.banner);
     if (url) {
-      this.hero.style.setProperty('--ev-banner', `url("${url}")`);
+      // Absolute: a relative url() inside a custom property resolves against the stylesheet, not the page.
+      this.hero.style.setProperty('--ev-banner', `url("${new URL(url, document.baseURI).href}")`);
       this.hero.classList.add('ev-hero--painted');
     } else {
       this.hero.style.removeProperty('--ev-banner');
@@ -214,26 +226,49 @@ export class SeasonPanel {
       claim.addEventListener('click', () => {
         if (this.controller.claimSeasonMilestone(i)) this.update();
       });
-      const art = m.rewards.map((r) => this.rewardArt(r)).find(Boolean) ?? null;
+      // A row on the track: the node on the rail with the amount, the reward's picture, its name, and Claim.
       const root = h('article', { class: 'ev-ms', 'data-testid': `season-milestone-${i}` }, [
-        art ?? h('span', { class: 'ev-ms-at' }, [formatNumber(m.at)]),
-        h('div', { class: 'ev-ms-body' }, [
-          art ? h('span', { class: 'ev-ms-at ev-ms-at--inline' }, [formatNumber(m.at)]) : null,
-          h('b', {}, [m.rewards.map(describeSeasonReward).join(' + ')]),
-          status,
-        ].filter(Boolean) as El[]),
+        h('span', { class: 'ev-ms-node' }, [formatNumber(m.at)]),
+        this.rewardIcon(m.rewards),
+        h('div', { class: 'ev-ms-body' }, [h('b', {}, [m.rewards.map(describeSeasonReward).join(' + ')]), status]),
         claim,
       ]);
-      return { root, status, claim };
+      const prizeReward = m.rewards.find(isPrize);
+      const prize = prizeReward
+        ? h('div', { class: 'ev-prize', 'data-testid': `season-prize-${i}` }, [
+            this.rewardIcon([prizeReward], 'ev-prize-art'),
+            h('b', {}, [describeSeasonReward(prizeReward).replace(/ \(.*\)$/, '')]),
+            h('span', { class: 'ev-prize-at' }, [`${formatNumber(m.at)} ${season.event.currency.many}`]),
+          ])
+        : null;
+      return { root, status, claim, prize };
     });
+    this.prizes.replaceChildren(...this.milestones.map((m) => m.prize).filter((p): p is El => !!p));
     this.track.replaceChildren(...this.milestones.map((m) => m.root));
     this.monsters.replaceChildren(
       ...[...season.event.monsters, season.event.boss].map((id) => {
         const def = getMonsterDef(id);
-        const chip = h('div', { class: `ev-mon${def.isBoss ? ' ev-mon--boss' : ''}` }, [h('b', {}, [def.name]), h('span', {}, [def.lore])]);
-        return chip;
+        const art = h('div', { class: 'monster-portrait ev-mon-art', role: 'img', 'aria-label': def.name });
+        setMonsterPortrait(art, id);
+        return h('div', { class: `ev-mon${def.isBoss ? ' ev-mon--boss' : ''}` }, [
+          h('span', { class: 'ev-mon-frame' }, [art]),
+          h('b', {}, [def.name]),
+          h('span', {}, [def.isBoss ? 'Boss · pays the most' : def.lore]),
+        ]);
       }),
     );
+  }
+
+  /** A small picture for a reward: its painted art for trails and cosmetics, else a crystal, key or crown icon. */
+  private rewardIcon(rewards: SeasonReward[], cls = 'ev-ms-icon'): El {
+    const art = rewards.map((r) => this.rewardArt(r)).find(Boolean);
+    if (art) {
+      art.className = `${cls} ev-ms-art`;
+      return art;
+    }
+    const first = rewards[0];
+    const name = first?.kind === 'keys' ? 'key' : first?.kind === 'title' ? 'flag' : 'crystal';
+    return h('span', { class: `${cls} ev-ms-icon--${name}`, 'aria-hidden': 'true' }, [icon(name, 'icon')]);
   }
 
   update(): void {
@@ -249,6 +284,7 @@ export class SeasonPanel {
     setText(this.total, `${formatNumber(earned)} ${earned === 1 ? one : many}`);
     const next = season.event.milestones.find((m) => earned < m.at);
     const prevAt = [...season.event.milestones].reverse().find((m) => earned >= m.at)?.at ?? 0;
+    setText(this.nextReward, next ? `Next: ${next.rewards.map(describeSeasonReward).join(' + ')}` : '');
     if (next) {
       setText(this.nextText, `${formatNumber(next.at - earned)} to the next reward`);
       (this.nextBar.firstChild as El).style.transform = `scaleX(${((earned - prevAt) / (next.at - prevAt)).toFixed(3)})`;
@@ -282,6 +318,12 @@ export class SeasonPanel {
       refs.claim.hidden = !ready;
       setClass(refs.root, 'ev-ms--claimed', claimed);
       setClass(refs.root, 'ev-ms--ready', ready);
+      setClass(refs.root, 'ev-ms--reached', earned >= m.at);
+      setClass(refs.root, 'ev-ms--next', m === next);
+      if (refs.prize) {
+        setClass(refs.prize, 'ev-prize--won', claimed);
+        setClass(refs.prize, 'ev-prize--ready', ready);
+      }
     });
 
     const boxes = sim.seasonBonusReady;
