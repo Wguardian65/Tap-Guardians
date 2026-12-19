@@ -18,6 +18,27 @@ export interface NativeBridge {
   appleSignIn?(nonce: string): Promise<{ idToken: string }>;
   /** In-App Purchase (StoreKit 2), in the iPhone app only. Absent on builds made before purchases. */
   store?: NativeStore;
+  /** Reminders scheduled on the phone. Absent on builds made before reminders. */
+  notify?: NativeNotify;
+}
+
+export interface NativeReminder {
+  /** Stable per kind, so a new set replaces the old one. */
+  id: number;
+  /** When to show it (ms since epoch). */
+  at: number;
+  title: string;
+  body: string;
+}
+
+export interface NativeNotify {
+  permission(): Promise<'granted' | 'denied' | 'prompt'>;
+  /** Shows iOS's permission prompt (only the first time); true when allowed. */
+  request(): Promise<boolean>;
+  /** Replaces every pending reminder with this set. */
+  schedule(list: NativeReminder[]): Promise<void>;
+  /** Cancels pending reminders and clears delivered ones. */
+  clear(): Promise<void>;
 }
 
 /** A purchase Apple completed: its signed record (JWS) for the server to check, and ids. */

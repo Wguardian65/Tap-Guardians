@@ -53,7 +53,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 43;
+export const SAVE_VERSION = 44;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -84,6 +84,9 @@ export interface SaveDataV8 extends SaveRunFields {
   vaultSigils: number;
   vaultPity?: number;
   purchases?: { applied: string[]; revoked: string[]; supporter: boolean; starter: boolean };
+  calendar?: { filled: number; cycles: number };
+  guardianStars?: Record<string, { kills: number; dups: number }>;
+  worldBossPaid?: Record<string, number>;
   gearDust: number;
   chestPity: number[];
   codex: Record<string, number>;
@@ -199,6 +202,9 @@ export function toSaveData(state: GameState): SaveDataV8 {
     vaultSigils: state.vaultSigils,
     vaultPity: state.vaultPity,
     purchases: { ...state.purchases, applied: [...state.purchases.applied], revoked: [...state.purchases.revoked] },
+    calendar: { ...state.calendar },
+    guardianStars: Object.fromEntries(Object.entries(state.guardianStars).map(([id, v]) => [id, { ...v }])),
+    worldBossPaid: { ...state.worldBossPaid },
     gearDust: state.gearDust,
     chestPity: [...state.chestPity],
     codex: { ...state.codex },
@@ -640,6 +646,8 @@ export const MIGRATIONS: Record<number, Migration> = {
   41: (data) => ({ ...data, vaultPity: 0 }),
   // v43: In-App Purchases paid into this save (iPhone app).
   42: (data) => ({ ...data, purchases: { applied: [], revoked: [], supporter: false, starter: false } }),
+  // v44: the 28-day login calendar and Guardian stars.
+  43: (data) => ({ ...data, calendar: { filled: 0, cycles: 0 }, guardianStars: {}, worldBossPaid: {} }),
 };
 
 /**
@@ -958,6 +966,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     tapSound: isTapSound(raw.tapSound) ? raw.tapSound : d.tapSound,
     autoBoss: flag(raw.autoBoss, d.autoBoss),
     autoTap: flag(raw.autoTap, d.autoTap),
+    reminders: flag(raw.reminders, d.reminders),
   };
 }
 
@@ -1121,6 +1130,32 @@ function decodeLastTower(raw: unknown): TowerResult | null {
 }
 
 /** Purchase records: transaction ids are short strings of digits or letters; flags are booleans. */
+function decodeCalendar(raw: unknown): GameState['calendar'] {
+  if (!isObj(raw)) return { filled: 0, cycles: 0 };
+  const n = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
+  return { filled: n(raw.filled, BALANCE.calendar.days - 1), cycles: n(raw.cycles, 100_000) };
+}
+
+function decodeWorldBossPaid(raw: unknown): GameState['worldBossPaid'] {
+  const out: GameState['worldBossPaid'] = {};
+  if (!isObj(raw)) return out;
+  for (const [key, v] of Object.entries(raw)) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(key) && typeof v === 'number' && Number.isFinite(v)) out[key] = Math.max(0, Math.min(1000, Math.floor(v)));
+  }
+  return out;
+}
+
+function decodeGuardianStars(raw: unknown): GameState['guardianStars'] {
+  const out: GameState['guardianStars'] = {};
+  if (!isObj(raw)) return out;
+  const n = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
+  for (const [id, v] of Object.entries(raw)) {
+    if (!getCharacter(id) || !isObj(v)) continue;
+    out[id] = { kills: n(v.kills, 1e12), dups: n(v.dups, BALANCE.guardianStars.max) };
+  }
+  return out;
+}
+
 function decodePurchases(raw: unknown): GameState['purchases'] {
   const ids = (v: unknown): string[] =>
     Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && /^[A-Za-z0-9._:-]{1,64}$/.test(x)))].slice(-1000) : [];
@@ -1208,6 +1243,9 @@ export function decodeSave(
   state.realmCrystals = dec(data.realmCrystals, 'realmCrystals');
   state.vaultSigils = int(data.vaultSigils, 'vaultSigils', 0, 1_000_000_000);
   state.purchases = decodePurchases(data.purchases);
+  state.calendar = decodeCalendar(data.calendar);
+  state.guardianStars = decodeGuardianStars(data.guardianStars);
+  state.worldBossPaid = decodeWorldBossPaid(data.worldBossPaid);
   state.vaultPity = typeof data.vaultPity === 'number' && Number.isFinite(data.vaultPity) ? Math.max(0, Math.min(1000, Math.floor(data.vaultPity))) : 0;
   decodeGear(data, state);
   state.riftProfile = decodeRiftProfile(data.riftProfile);

@@ -36,12 +36,15 @@ export interface Settings {
   autoTap: boolean;
   /** The chime that plays as each coin is collected. */
   coinSound: boolean;
+  /** iPhone reminders (offline gold full, daily reward ready...). Off until the player turns them on. */
+  reminders: boolean;
 }
 
 export function defaultSettings(): Settings {
   return {
     screenShake: true,
     coinSound: true,
+    reminders: false,
     reducedEffects: false,
     animatedBackgrounds: true,
     damageNumbers: true,
@@ -645,6 +648,12 @@ export interface GameState {
   vaultPity: number;
   /** Real-money purchases this save has been paid for (iPhone app), by Apple transaction id. */
   purchases: PurchaseState;
+  /** The 28-day login calendar: squares filled in the current calendar and calendars finished. */
+  calendar: { filled: number; cycles: number };
+  /** Guardian stars: monsters defeated with each Guardian, and Vault duplicates turned into stars. */
+  guardianStars: Record<string, { kills: number; dups: number }>;
+  /** World Boss tiers already paid, by weekend key (its Saturday's date). */
+  worldBossPaid: Record<string, number>;
   /** Gear Dust from salvaged gear; spent on item upgrades. Part of the run, so it resets with a Rebirth. */
   gearDust: number;
   /** Per chest tier: chests opened in a row without reaching that tier's guaranteed rarity. Kept through Rebirth. */
@@ -764,6 +773,9 @@ export function createInitialState(now = Date.now()): GameState {
     vaultSigils: 0,
     vaultPity: 0,
     purchases: { applied: [], revoked: [], supporter: false, starter: false },
+    calendar: { filled: 0, cycles: 0 },
+    guardianStars: {},
+    worldBossPaid: {},
     gearDust: 0,
     chestPity: CHEST_TIERS.map(() => 0),
     codex: {},

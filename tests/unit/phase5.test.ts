@@ -163,7 +163,7 @@ describe('save format v4', () => {
     expect(restored.stats.legendaryFinds).toBe(2);
     expect(restored.stats.specialsDefeated).toBe(3);
     expect(restored.stats.questsCompleted).toBe(4);
-    expect(SAVE_VERSION).toBe(43);
+    expect(SAVE_VERSION).toBe(44);
   });
 
   it('migrates a v3 save with empty Journal progress', () => {

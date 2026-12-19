@@ -312,6 +312,38 @@ export interface BalanceConfig {
     startStageMaxShare: number;
     /** A new run after a Rebirth starts with this many regular kills' worth of gold for its starting stage. */
     startGoldKills: number;
+    /** Minutes without a new best stage before the game calls Rebirth a good idea (the Skills tab pulses). */
+    stallMinutes: number;
+  };
+  /** World Boss weekends (src/content/worldBoss.ts). Health and caps must match supabase/migrations/0013_world_boss.sql. */
+  worldBoss: {
+    attemptsPerDay: number;
+    /** Shared points the first tier needs; each later tier needs hpGrowth times the one before. */
+    baseHp: number;
+    hpGrowth: number;
+    tierCrystals: number;
+  };
+  /** Saturday and Sunday (UTC): monster gold and chest-key drop chances are multiplied. */
+  weekend: {
+    goldMultiplier: number;
+    keyChanceMultiplier: number;
+  };
+  /** The 28-day login calendar: every daily claim also fills one square; the last square gives a Vault Guardian. */
+  calendar: {
+    days: number;
+    /** Extra Realm Crystals on these squares (day number to crystals). */
+    crystalDays: Record<number, number>;
+    /** Vault Guardian rarities the last square can give, in order; once all are owned it pays Vault Sigils. */
+    guardianRarities: string[];
+    fallbackSigils: number;
+  };
+  /** Guardian stars (0 to max): monsters defeated with that Guardian, plus duplicates from the Vault. */
+  guardianStars: {
+    max: number;
+    /** Kills with the Guardian needed for each star, in order. */
+    kills: number[];
+    /** Gold bonus per star while that Guardian fights (0.02 = +2%). */
+    goldPerStar: number;
   };
   offline: {
     capHours: number;
@@ -319,6 +351,11 @@ export interface BalanceConfig {
     efficiency: number;
     minSeconds: number;
     maxKillsPerSecond: number;
+    /**
+     * The Guardian keeps swinging while the game is closed: this many taps a second count toward the offline kill
+     * rate when it beats the companions' damage, so a brand-new player still comes back to some gold.
+     */
+    guardianTapsPerSecond: number;
   };
   skillPoints: {
     /** Skill points every Rebirth grants, even right at the Rebirth stage. */
@@ -650,12 +687,35 @@ export const BALANCE: BalanceConfig = {
     startStagePerRebirth: 10,
     startStageMaxShare: 0.58,
     startGoldKills: 48,
+    stallMinutes: 5,
+  },
+  worldBoss: {
+    attemptsPerDay: 3,
+    baseHp: 20000,
+    hpGrowth: 1.6,
+    tierCrystals: 6,
+  },
+  weekend: {
+    goldMultiplier: 2,
+    keyChanceMultiplier: 2,
+  },
+  calendar: {
+    days: 28,
+    crystalDays: { 7: 10, 14: 15, 21: 20 },
+    guardianRarities: ['ascendant', 'primordial'],
+    fallbackSigils: 40,
+  },
+  guardianStars: {
+    max: 5,
+    kills: [1000, 10000, 50000, 250000, 1000000],
+    goldPerStar: 0.02,
   },
   offline: {
     capHours: 8,
     efficiency: 0.58,
     minSeconds: 60,
     maxKillsPerSecond: 0.58,
+    guardianTapsPerSecond: 1,
   },
   skillPoints: {
     /** Flat points for Rebirthing right at the gate — trees take many Rebirths to finish. */

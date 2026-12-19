@@ -31,6 +31,8 @@ import { realmForStage, realmIndexForStage } from '../content/realms';
 import type { RealmDef } from '../content/types';
 import type { Bonuses, StatKey } from '../content/stats';
 import { Decimal, ZERO } from '../core/bignum';
+import { isWeekend, weekendGold, weekendKeys } from '../content/weekend';
+import { getWorldBoss, worldBossTierReward } from '../content/worldBoss';
 import { Emitter } from '../core/events';
 import { createRng, type Rng } from '../core/rng';
 import {
@@ -174,6 +176,17 @@ export interface DailyClaim {
   essence: number;
   /** Tier of each key granted. */
   keyTiers: number[];
+  /** The calendar square this claim filled. */
+  calendar: CalendarClaim;
+}
+
+export type CalendarPrize = { kind: 'guardian'; id: string; name: string } | { kind: 'sigils'; amount: number };
+
+export interface CalendarClaim {
+  day: number;
+  crystals: number;
+  /** The last square's prize, when this claim filled it. */
+  prize: CalendarPrize | null;
 }
 
 export interface BossTellState {
@@ -193,6 +206,7 @@ export interface SimEvents {
   monsterSpawned: { monster: MonsterState };
   monsterDamaged: { monster: MonsterState; amount: Decimal; crit: boolean; ally: boolean };
   monsterKilled: { monster: MonsterState; gold: Decimal };
+  guardianStar: { guardianId: string; stars: number };
   /** An Arena fight ended and its result was recorded. */
   arenaResult: { won: boolean; ratingDelta: number; tokens: number; rating: number };
   arenaPayout: { kind: 'season' | 'week'; tokens: number };
@@ -1086,10 +1100,11 @@ export class GameSimulation {
     m.phase = 'dying';
     m.phaseTimer = this.cfg.stage.deathSeconds;
     const s = this.state;
-    const reward = m.goldReward.mul(this.derive().goldAbility);
+    const reward = m.goldReward.mul(this.derive().goldAbility).mul(this.bonusGoldMultiplier()).ceil();
     s.gold = s.gold.add(reward);
     s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(reward);
     s.stats.kills++;
+    this.addGuardianKill();
     this.recordQuest('kills', 1);
     if (!m.seasonal) this.recordBestiaryKill(m.defId, this.corruptionEnabled && !m.tower && !m.raid && corruptionTier(m.stage, this.cfg) > 0 ? this.cfg.corruption.bestiaryKills : 1);
     this.events.emit('monsterKilled', { monster: m, gold: reward });
@@ -1369,6 +1384,7 @@ export class GameSimulation {
     const s = this.state;
     const r = status.reward;
     s.daily = { lastDay: periodKeysAt(this.clock()).dayIndex, streak: status.streak };
+    const calendar = this.fillCalendar();
     if (r.gold.gt(0)) {
       s.gold = s.gold.add(r.gold);
       s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(r.gold);
@@ -1384,7 +1400,84 @@ export class GameSimulation {
     }
     this.events.emit('dailyClaimed', { day: status.day, streak: status.streak });
     this.events.emit('checkpoint', { reason: 'daily' });
-    return { day: status.day, streak: status.streak, gold: r.gold, crystals: r.crystals, essence: r.essence, keyTiers };
+    return { day: status.day, streak: status.streak, gold: r.gold, crystals: r.crystals, essence: r.essence, keyTiers, calendar };
+  }
+
+  // ------------------------------------------------------------------ 28-day calendar
+
+  /** The calendar square the next daily claim fills (1 to 28) and the last square's prize. */
+  calendarStatus(): { filled: number; days: number; cycles: number; nextDay: number; prize: CalendarPrize } {
+    const c = this.state.calendar;
+    return { filled: c.filled, days: this.cfg.calendar.days, cycles: c.cycles, nextDay: c.filled + 1, prize: this.calendarPrize() };
+  }
+
+  /** What the last square gives now: the next Vault Guardian not owned yet (in rarity order), or Vault Sigils. */
+  calendarPrize(): CalendarPrize {
+    const owned = new Set(this.state.cosmetics.guardians ?? []);
+    for (const rarity of this.cfg.calendar.guardianRarities) {
+      const def = CHARACTERS.find((c) => c.unlock.kind === 'vault' && c.unlock.rarity === rarity && !owned.has(c.id));
+      if (def) return { kind: 'guardian', id: def.id, name: def.name };
+    }
+    return { kind: 'sigils', amount: this.cfg.calendar.fallbackSigils };
+  }
+
+  /** Fills one calendar square on a daily claim and pays the calendar's own squares. */
+  private fillCalendar(): CalendarClaim {
+    const s = this.state;
+    const cal = this.cfg.calendar;
+    const day = s.calendar.filled + 1;
+    const crystals = cal.crystalDays[day] ?? 0;
+    if (crystals > 0) s.realmCrystals = s.realmCrystals.add(crystals);
+    let prize: CalendarPrize | null = null;
+    if (day >= cal.days) {
+      prize = this.calendarPrize();
+      if (prize.kind === 'guardian') (s.cosmetics.guardians ??= []).push(prize.id);
+      else s.vaultSigils += prize.amount;
+      s.calendar = { filled: 0, cycles: s.calendar.cycles + 1 };
+    } else {
+      s.calendar = { filled: day, cycles: s.calendar.cycles };
+    }
+    return { day, crystals, prize };
+  }
+
+  // ------------------------------------------------------------------ Guardian stars and weekend boosts
+
+  /** Stars of a Guardian (0 to 5): one per kill milestone reached with it, plus Vault duplicates. */
+  guardianStarCount(id: string): number {
+    const entry = this.state.guardianStars[id];
+    if (!entry) return 0;
+    const cfg = this.cfg.guardianStars;
+    const fromKills = cfg.kills.filter((k) => entry.kills >= k).length;
+    return Math.min(cfg.max, fromKills + entry.dups);
+  }
+
+  /** Kills toward a Guardian's next star from fighting, or null once it has every star. */
+  guardianNextStar(id: string): { kills: number; need: number } | null {
+    const kills = this.state.guardianStars[id]?.kills ?? 0;
+    const need = this.cfg.guardianStars.kills.find((k) => kills < k);
+    return need === undefined || this.guardianStarCount(id) >= this.cfg.guardianStars.max ? null : { kills, need };
+  }
+
+  private addGuardianKill(): void {
+    const id = this.state.cosmetics.character ?? DEFAULT_CHARACTER;
+    const entry = (this.state.guardianStars[id] ??= { kills: 0, dups: 0 });
+    const before = this.guardianStarCount(id);
+    entry.kills += 1;
+    const after = this.guardianStarCount(id);
+    if (after > before) {
+      this.events.emit('guardianStar', { guardianId: id, stars: after });
+      this.events.emit('checkpoint', { reason: 'guardianStar' });
+    }
+  }
+
+  /** Weekend gold and the fighting Guardian's star gold, multiplied onto kill gold. */
+  bonusGoldMultiplier(): number {
+    const stars = this.guardianStarCount(this.state.cosmetics.character ?? DEFAULT_CHARACTER);
+    return weekendGold(this.clock(), this.cfg) * (1 + stars * this.cfg.guardianStars.goldPerStar);
+  }
+
+  get weekendActive(): boolean {
+    return isWeekend(this.clock());
   }
 
   /**
@@ -1941,12 +2034,13 @@ export class GameSimulation {
 
   private rollKeyDrop(m: MonsterState): void {
     const k = this.cfg.keys;
+    const boost = weekendKeys(this.clock(), this.cfg);
     if (!m.isBoss) {
-      if (this.rng() < k.regularChance) this.grantKey(0);
+      if (this.rng() < k.regularChance * boost) this.grantKey(0);
       return;
     }
     if (m.stage % k.milestoneEvery === 0) this.grantKey(k.milestoneMinTier);
-    else if (this.rng() < k.bossChance) this.grantKey(0);
+    else if (this.rng() < k.bossChance * boost) this.grantKey(0);
   }
 
   private grantKey(minTier: number): void {
@@ -2485,6 +2579,11 @@ export class GameSimulation {
    * their real damage rate. They never fight the boss or advance the stage: once the stage is cleared, further
    * time still pays gold and kill credit, and the boss is left waiting.
    */
+  /** How long offline earnings keep counting while the game is closed, in seconds. */
+  offlineCapNow(): number {
+    return offlineCapSeconds(this.derive().bonuses.offlineHours, this.cfg);
+  }
+
   applyOffline(elapsedSeconds: number): OfflineReport | null {
     if (!(elapsedSeconds >= this.cfg.offline.minSeconds)) return null;
     const s = this.state;
@@ -2499,7 +2598,8 @@ export class GameSimulation {
 
     const hasCompanions = COMPANIONS.some((def) => (s.companions[def.id] ?? 0) > 0);
     const hp = monsterHp(s.stage, this.cfg);
-    const liveRate = hp.gt(0) ? this.allyDps().div(hp).toNumber() : 0;
+    const guardianIdle = d.guardian.tapDamage.mul(this.cfg.offline.guardianTapsPerSecond);
+    const liveRate = hp.gt(0) ? Decimal.max(this.allyDps(), guardianIdle).div(hp).toNumber() : 0;
     const rate = Math.min(this.cfg.offline.maxKillsPerSecond, Number.isFinite(liveRate) ? Math.max(0, liveRate) : 0) * this.cfg.offline.efficiency;
     const defeated = rate * credited;
     const stageRoom = this.bossReady || s.bossFailed ? 0 : Math.max(0, this.cfg.stage.monstersPerStage - s.killsThisStage);
@@ -3026,7 +3126,7 @@ export class GameSimulation {
   /** Starts a raid attempt against `bossId` on `tier`. `attemptId` is the server's id, or null for practice. */
   startRaid(bossId: string, tier: number, attemptId: string | null): boolean {
     const s = this.state;
-    if (s.raid || s.tower || !getRaidBoss(bossId)) return false;
+    if (s.raid || s.tower || !(getRaidBoss(bossId) ?? getWorldBoss(bossId))) return false;
     s.raid = { bossId, tier: Math.max(1, Math.floor(tier)), attemptId, refHp: this.raidPointUnit(), damage: ZERO, killed: false };
     this.restartRun();
     this.events.emit('raidStarted', { bossId, tier: s.raid.tier });
@@ -3043,7 +3143,7 @@ export class GameSimulation {
   private spawnRaidBoss(): void {
     const s = this.state;
     const raid = s.raid!;
-    const def = getRaidBoss(raid.bossId)!;
+    const def = (getRaidBoss(raid.bossId) ?? getWorldBoss(raid.bossId))!;
     const monsterDef = getMonsterDef(def.monsterId);
     const hp = raid.refHp.mul(100).mul(this.cfg.raid.hpMultiplier).ceil();
     const monster: MonsterState = {
@@ -3094,9 +3194,11 @@ export class GameSimulation {
     const secondsLeft = s.boss.active ? s.boss.timeLeft : 0;
     raid.killed = killed;
     const points = this.raidPoints(raid.damage, raid.refHp, killed, secondsLeft);
-    const medals = raid.attemptId ? Math.min(cfg.medalsMaxPerAttempt, Math.floor(points / cfg.pointsPerMedal)) : 0;
+    // World Boss attempts (ids "wb:...") score for the world, not for the guild: no Raid Medals.
+    const guild = !!raid.attemptId && !raid.attemptId.startsWith('wb:');
+    const medals = guild ? Math.min(cfg.medalsMaxPerAttempt, Math.floor(points / cfg.pointsPerMedal)) : 0;
     const p = s.raidProgress;
-    if (raid.attemptId) {
+    if (guild) {
       p.medals += medals;
       p.attempts++;
       p.bestPoints = Math.max(p.bestPoints, points);
@@ -3135,6 +3237,27 @@ export class GameSimulation {
     const weeks = Object.keys(p.paidTiers).sort();
     for (const old of weeks.slice(0, Math.max(0, weeks.length - 8))) delete p.paidTiers[old];
     this.events.emit('checkpoint', { reason: 'raid' });
+    return to - from;
+  }
+
+  /**
+   * Pays World Boss tiers the world cleared on `weekend` that this save has not been paid yet (the server only says
+   * so for players who attacked that weekend). Returns the tiers paid.
+   */
+  payWorldBossTiers(weekend: string, clearedTiers: number): number {
+    const s = this.state;
+    const from = s.worldBossPaid[weekend] ?? 0;
+    const to = Math.max(0, Math.min(100, Math.floor(clearedTiers)));
+    if (to <= from) return 0;
+    for (let tier = from + 1; tier <= to; tier++) {
+      const r = worldBossTierReward(tier, this.cfg);
+      s.realmCrystals = s.realmCrystals.add(r.crystals);
+      for (let i = 0; i < r.keys; i++) this.grantKey(r.keyMinTier);
+    }
+    s.worldBossPaid[weekend] = to;
+    const keys = Object.keys(s.worldBossPaid).sort();
+    for (const old of keys.slice(0, Math.max(0, keys.length - 6))) delete s.worldBossPaid[old];
+    this.events.emit('checkpoint', { reason: 'worldBoss' });
     return to - from;
   }
 
@@ -3297,6 +3420,11 @@ export class GameSimulation {
     const owned = ownedVaultPrizes(s.cosmetics).has(prize.id);
     const refund = owned ? this.cfg.guardians.vaultDuplicateSigils : 0;
     if (owned) s.vaultSigils += refund;
+    // A duplicate Vault Guardian also raises that Guardian's stars.
+    if (owned && prize.kind === 'guardian') {
+      const entry = (s.guardianStars[prize.id] ??= { kills: 0, dups: 0 });
+      entry.dups = Math.min(this.cfg.guardianStars.max, entry.dups + 1);
+    }
     else if (prize.kind === 'guardian') (s.cosmetics.guardians ??= []).push(prize.id);
     else if (prize.kind === 'trail') s.cosmetics.owned.push(prize.id);
     else (s.cosmetics.exclusive ??= []).push(prize.id);

@@ -60,6 +60,13 @@ import { ACHIEVEMENTS } from '../content/achievements';
 import { DAILY_QUESTS, WEEKLY_QUESTS } from '../content/quests';
 import { getSpecialDef } from '../content/specials';
 import { CHEST_TIERS } from '../content/chests';
+import { bossAdvice } from '../simulation/advice';
+import { goalList, type GoalDef } from '../content/goals';
+import { REALM_STORIES, storyUnlockStage } from '../content/realmStories';
+import { WorldBossPanel } from './panels/WorldBossPanel';
+import { setReminders, startReminders } from '../game/reminders';
+import { getWorldBoss, worldBossFor, worldBossWeekend } from '../content/worldBoss';
+import { TodayPanel, goalFor, goalText, type TodayExtras, type TodayTarget } from './panels/TodayPanel';
 import { RARITIES } from '../content/equipment';
 import { rarityFx } from '../content/rarityFx';
 import { formatBonus, STAT_INFO } from '../content/stats';
@@ -93,7 +100,7 @@ const TABS: TabDef[] = [
 ];
 
 interface HubDef {
-  id: 'event' | 'arena' | 'journal' | 'bestiary' | 'corruption' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
+  id: 'today' | 'worldboss' | 'event' | 'arena' | 'journal' | 'bestiary' | 'corruption' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
   label: string;
   icon: IconName;
   /** Why the page cannot be opened yet; null when it can. */
@@ -101,6 +108,7 @@ interface HubDef {
 }
 
 const HUB_ITEMS: HubDef[] = [
+  { id: 'today', label: 'Today', icon: 'daily', locked: null },
   { id: 'event', label: 'Christmas', icon: 'gift', locked: null },
   { id: 'arena', label: 'Arena', icon: 'arena', locked: null },
   { id: 'journal', label: 'Journal', icon: 'journal', locked: null },
@@ -111,6 +119,7 @@ const HUB_ITEMS: HubDef[] = [
   { id: 'shop', label: 'Shop', icon: 'shop', locked: null },
   { id: 'ranks', label: 'Leaderboard', icon: 'flag', locked: cloudEnv() ? null : 'Needs online accounts' },
   { id: 'guilds', label: 'Guilds', icon: 'guilds', locked: cloudEnv() ? null : 'Needs online accounts' },
+  { id: 'worldboss', label: 'World Boss', icon: 'skull', locked: cloudEnv() ? null : 'Needs online accounts' },
 ];
 
 const BARRIER_NOUN: Record<BarrierKind, string> = { crystal: 'crystal', seal: 'seal', shadow: 'shadow' };
@@ -147,6 +156,11 @@ export class GameUI implements UiBridge {
   /** When the last chest reminder was shown (ms), to keep them occasional. */
   private chestNudgeAt = 0;
   private companionNudgeAt = 0;
+  /** Boss losses on the current stage, for the advice after a loss. */
+  private bossFails = { stage: 0, count: 0 };
+  /** When the main run last reached a new best stage (ms since epoch), to tell a stalled run. */
+  private bestStageAt = Date.now();
+  private lastAdvice = { kind: '', at: 0 };
   private readonly cloudPanel: CloudPanel | null;
   /** Boss uid the missed-parry hint was last shown for. */
   private lastTellToast = -1;
@@ -210,6 +224,12 @@ export class GameUI implements UiBridge {
   private skillsUnlocked: boolean | null = null;
   private journalNavAt = 0;
   private shopPanel: ShopPanel;
+  private readonly todayPanel: TodayPanel;
+  private readonly todayScreen: ScreenOverlay;
+  private readonly worldBossPanel: WorldBossPanel;
+  private readonly worldBossScreen: ScreenOverlay;
+  /** The goal shown in the HUD banner last frame, to announce when it is reached. */
+  private shownGoal: string | null = null;
   private abilityRefs: Record<string, { btn: El; sub: El; fill: El; lv: El }> = {};
 
   constructor(shell: El, controller: GameController) {
@@ -260,6 +280,21 @@ export class GameUI implements UiBridge {
       onOpen: () => this.seasonPanel.update(),
     });
     this.dailyDialog = new DailyDialog(controller, (message, tone) => this.toast(message, tone));
+    this.worldBossPanel = new WorldBossPanel(controller, {
+      openSettings: () => {
+        this.worldBossScreen.close();
+        this.openSettings('account');
+      },
+      onFight: () => this.worldBossScreen.close(),
+    });
+    this.worldBossScreen = new ScreenOverlay({ id: 'worldboss', title: 'World Boss' }, this.worldBossPanel.el, { onOpen: () => void this.worldBossPanel.update() });
+    this.todayPanel = new TodayPanel(controller, (target) => this.goFromToday(target));
+    this.todayScreen = new ScreenOverlay({ id: 'today', title: 'Today' }, this.todayPanel.el, {
+      onOpen: () => {
+        this.todayPanel.update();
+        void this.loadTodayExtras();
+      },
+    });
     this.reportDialog = controller.cloud ? new ReportDialog(controller, (message, tone) => this.toast(message, tone)) : null;
     this.leaderboardPanel = new LeaderboardPanel(controller, () => {
       this.leaderboardScreen.close();
@@ -293,6 +328,7 @@ export class GameUI implements UiBridge {
         this.towerScreen.setMeta(this.towerPanel.headline());
       },
     });
+    startReminders(controller);
     this.root = h('div', { class: 'ui', id: 'ui' });
     this.shell.append(this.root);
     this.build();
@@ -316,6 +352,102 @@ export class GameUI implements UiBridge {
         this.dailyShown = false;
         this.maybeOpenDaily();
       }
+    });
+  }
+
+  /** Where each Today row's button goes. */
+  private goFromToday(target: TodayTarget): void {
+    this.todayScreen.close();
+    switch (target) {
+      case 'daily':
+        this.dailyShown = true;
+        this.dailyDialog.open();
+        break;
+      case 'quests':
+        this.journalScreen.open();
+        this.journalPanel.showTab('quests');
+        break;
+      case 'arena':
+        this.arenaOverlay.open();
+        break;
+      case 'rift':
+        this.riftUI.button.click();
+        break;
+      case 'reminders':
+        void this.toggleReminders(true);
+        break;
+      case 'worldboss':
+        this.openWorldBoss();
+        break;
+      default:
+        this.screens[target]?.open();
+    }
+  }
+
+  /** Online rows for Today (Guild Raid attempts, World Boss), fetched when the page opens. */
+  private async loadTodayExtras(): Promise<void> {
+    const community = this.controller.community;
+    const extras: TodayExtras = { raidLeft: null, worldBoss: null };
+    if (community?.signedIn) {
+      const [raid, world] = await Promise.all([community.myRaid().catch(() => null), community.myWorldBoss().catch(() => null)]);
+      extras.raidLeft = raid ? raid.attemptsLeft : null;
+      if (world) this.worldBossPanel.view = world;
+    }
+    extras.worldBoss = this.worldBossTodayRow();
+    this.todayPanel.extras = extras;
+    if (this.todayScreen.isOpen) this.todayPanel.update();
+  }
+
+  private openWorldBoss(): void {
+    this.worldBossScreen.open();
+  }
+
+  /** The World Boss row on Today: only on World Boss weekends, in builds with online accounts. */
+  private worldBossTodayRow(): TodayExtras['worldBoss'] {
+    if (!cloudEnv() || !this.controller.main.weekendActive) return null;
+    const name = worldBossFor(worldBossWeekend(Date.now())).name;
+    const view = this.worldBossPanel.view;
+    const signedIn = !!this.controller.community?.signedIn;
+    if (!signedIn) return { title: `World Boss: ${name}`, detail: 'Sign in to fight with every other Guardian', ready: false };
+    const left = view?.active ? view.attemptsLeft : BALANCE.worldBoss.attemptsPerDay;
+    return {
+      title: `World Boss: ${name}`,
+      detail: left > 0 ? `${left} attack${left === 1 ? '' : 's'} left today` : 'No attacks left today · back tomorrow',
+      ready: left > 0,
+      done: left <= 0,
+    };
+  }
+
+  /** The small "Next goal" banner under the realm name, and a toast with a button when a goal is reached. */
+  private refreshGoal(): void {
+    const r = this.refs;
+    const c = this.controller;
+    const g = goalFor(c);
+    const hide = !!c.main.state.tower || c.mode === 'rift' || !g;
+    r.goal.hidden = hide;
+    r.weekend.hidden = !c.main.weekendActive || c.mode === 'rift';
+    if (g) {
+      setText(r.goalText, `Next: ${g.goal.label} · ${goalText(g)}`);
+      r.goalFill.style.width = `${Math.max(0, Math.min(100, Math.floor((Math.min(g.value, g.goal.target) / g.goal.target) * 100)))}%`;
+    }
+    const id = g?.goal.id ?? 'all';
+    if (this.shownGoal !== null && this.shownGoal !== id) {
+      const reached = goalList().find((d) => d.id === this.shownGoal);
+      if (reached) this.announceGoal(reached);
+    }
+    this.shownGoal = id;
+  }
+
+  private announceGoal(goal: GoalDef): void {
+    const go = goal.go;
+    if (!go) {
+      this.toast(`Goal reached: ${goal.label}!`, 'good', 5000);
+      return;
+    }
+    this.toast(`Goal reached: ${goal.label}!`, 'good', 7000, {
+      label: 'Take a look',
+      testid: 'goal-go',
+      run: () => (go === 'rift' ? this.riftUI.button.click() : go === 'arena' ? this.arenaOverlay.open() : this.screens[go]?.open()),
     });
   }
 
@@ -423,6 +555,32 @@ export class GameUI implements UiBridge {
     ];
   }
 
+  /** iPhone reminders (offline gold full, daily reward ready, World Boss): only in an app build that has them. */
+  private remindersSetting(): El[] {
+    if (!nativeApp()?.notify) return [];
+    const input = h('input', { type: 'checkbox', 'data-testid': 'setting-reminders' }) as HTMLInputElement;
+    input.checked = this.controller.main.state.settings.reminders;
+    input.addEventListener('change', () => void this.toggleReminders(input.checked).then((on) => (input.checked = on)));
+    return [
+      h('label', { class: 'setting setting--toggle' }, [
+        h('span', { class: 'setting-text' }, [
+          h('span', { class: 'setting-label' }, ['Reminders']),
+          h('span', { class: 'setting-hint' }, ['A notification when your offline gold is full, a reward is ready or the World Boss arrives. Never at night']),
+        ]),
+        input,
+        h('span', { class: 'switch', 'aria-hidden': 'true' }),
+      ]),
+    ];
+  }
+
+  private async toggleReminders(on: boolean): Promise<boolean> {
+    const result = await setReminders(this.controller, on);
+    if (on && !result) this.toast('Notifications are off for Tap Guardians. Turn them on in the iPhone Settings app, then try again.', 'warn', 6000);
+    else if (on) this.toast('Reminders on. You can turn them off in Settings → Gameplay.', 'good');
+    if (this.todayScreen.isOpen) this.todayPanel.update();
+    return result;
+  }
+
   /**
    * Routine news is announced the first few times (that is how a player learns the feature) and then left to the menu
    * dots and badges: new Bestiary pages for the first three, Bestiary ranks and Journal claims once each, then
@@ -522,6 +680,10 @@ export class GameUI implements UiBridge {
     r.stage = h('span', { class: 'stage-num', 'data-testid': 'stage' });
     r.highest = h('span', { class: 'stage-best', 'data-testid': 'highest-stage' });
     r.realm = h('div', { class: 'realm-name', 'data-testid': 'realm' });
+    r.goalFill = h('span', { class: 'goal-fill' });
+    r.goalText = h('span', { class: 'goal-text' });
+    r.goal = h('button', { class: 'goal-pill', type: 'button', hidden: '', 'data-testid': 'next-goal', 'aria-label': 'Next goal' }, [r.goalFill, r.goalText]);
+    r.weekend = h('span', { class: 'weekend-chip', hidden: '', 'data-testid': 'weekend-chip', title: 'Weekend boost' }, [`×${BALANCE.weekend.goldMultiplier} gold weekend`]);
     r.gold = h('span', { class: 'pill-value', 'data-testid': 'gold' });
     r.goldIcon = icon('gold', 'icon icon--currency');
     r.goldPill = h('div', { class: 'pill pill--gold', title: 'Gold' }, [r.goldIcon, r.gold]);
@@ -572,6 +734,7 @@ export class GameUI implements UiBridge {
         r.settingsBtn,
       ]),
       r.realm,
+      h('div', { class: 'goal-row' }, [r.goal, r.weekend]),
       r.trialPill,
       h('div', { class: 'monster-row' }, [r.bossTag, r.monsterName]),
       r.hpBar,
@@ -643,7 +806,7 @@ export class GameUI implements UiBridge {
     }, (name, props) => this.controller.analytics?.track(name, props));
     this.offerStarter();
     this.riftUI = new RiftUI(this.controller, { toast: (m, t) => this.toast(m, t), banner: (a, b, k) => this.banner(a, b, k) });
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.arenaOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.todayScreen.el, this.worldBossScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.arenaOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
     this.top.append(this.riftUI.strip);
     this.refs.hubBtn.before(this.riftUI.button);
     this.renderTab();
@@ -835,6 +998,7 @@ export class GameUI implements UiBridge {
         toggle('animatedBackgrounds', 'Animated backgrounds', 'Moving scenery. Turn off if the game runs slowly'),
         toggle('damageNumbers', 'Damage numbers', 'Show floating damage values'),
         ...this.vibrationSetting(),
+        ...this.remindersSetting(),
         h('div', { class: 'setting' }, [h('span', { class: 'setting-label' }, ['Number format']), r.notation]),
       ]),
       pane('more', [
@@ -1035,7 +1199,24 @@ export class GameUI implements UiBridge {
       ),
       h('p', { class: 'rebirth-push-tip' }, ['Tip: keep climbing while you still make progress, and Rebirth once you are stuck. Rebirthing the moment it unlocks is the slowest way to grow.']),
     ]);
+    const before = rebirthDamageMultiplier(state.rebirths);
+    const after = rebirthDamageMultiplier(state.rebirths + 1);
+    const worth = this.rebirthWorthIt();
+    const next = steps[1]!;
+    const verdict = h('div', { class: `rebirth-verdict${worth ? ' rebirth-verdict--go' : ''}`, 'data-testid': 'rebirth-verdict' }, [
+      h('div', { class: 'rebirth-verdict-gains' }, [
+        h('span', {}, [h('b', {}, [`+${preview.skillPoints}`]), ' skill points']),
+        h('span', {}, [h('b', {}, [`×${after}`]), ` damage (now ×${before})`]),
+        h('span', {}, [h('b', {}, [`Stage ${preview.startStage}`]), ' head start']),
+      ]),
+      h('p', { class: 'rebirth-verdict-text' }, [
+        worth
+          ? 'Good time to Rebirth: your run has stopped moving, and a fresh run with these gains will climb past here quickly.'
+          : `You are still climbing. Reaching stage ${next.stage} would raise this to ${next.points} skill points.`,
+      ]),
+    ]);
     r.rebirthBody.replaceChildren(
+      verdict,
       h('p', {}, [`You are on stage ${this.controller.sim.state.stage}. A Rebirth starts a fresh run with permanent gains.`]),
       push,
       ...list('You gain', gains),
@@ -1120,9 +1301,10 @@ export class GameUI implements UiBridge {
     }
 
     let note: string;
-    if (report.gold.gt(0)) note = 'Bosses wait for you: they are never fought offline.';
+    if (report.gold.gt(0) && !report.hasCompanions) note = 'Your Guardian kept fighting while you were away. Recruit companions to earn much more.';
+    else if (report.gold.gt(0)) note = 'Bosses wait for you: they are never fought offline.';
     else if (report.hasCompanions) note = 'Your companions kept watch but could not defeat a monster. Level them up to earn gold while you are away.';
-    else note = 'Recruit companions to earn gold while you are away.';
+    else note = 'Recruit companions to earn more gold while you are away.';
 
     r.welcomeBody.replaceChildren(
       ...(watch ? [watch] : []),
@@ -1263,6 +1445,53 @@ export class GameUI implements UiBridge {
    * beats the player while chests are waiting, or keys pile up, offer a one-tap way to the Chests tab.
    */
   /** After a failed boss: if the companions lag far behind the Guardian's tapping, say so and offer to open them. */
+  /**
+   * After a boss wins, one concrete next step with a button that goes straight there (learn an ability, recruit or
+   * level a companion, open chests, or Rebirth after a few losses on the same stage).
+   */
+  private adviseBoss(): void {
+    const sim = this.controller.sim;
+    const s = sim.state;
+    if (s.tower || s.raid || sim !== this.controller.main) return;
+    if (this.bossFails.stage !== s.stage) this.bossFails = { stage: s.stage, count: 0 };
+    this.bossFails.count += 1;
+    const advice = bossAdvice(sim, this.bossFails.count);
+    const now = Date.now();
+    if (advice.kind === this.lastAdvice.kind && now - this.lastAdvice.at < 60_000) return;
+    this.lastAdvice = { kind: advice.kind, at: now };
+    const openTab = (tab: string) => {
+      this.activeTab = tab;
+      this.renderTab();
+      this.setExpanded(true);
+    };
+    if (advice.kind === 'farm') {
+      this.toast(`The boss won. ${advice.text}`, 'warn', 5000);
+      return;
+    }
+    const run = () => {
+      switch (advice.kind) {
+        case 'ability':
+        case 'guardian':
+          openTab('guardian');
+          if (advice.kind === 'ability') this.abilitiesPanel.el.scrollIntoView({ block: 'nearest' });
+          break;
+        case 'recruit':
+        case 'companion':
+          openTab('companions');
+          break;
+        case 'chests':
+          this.equipmentScreen.open();
+          this.equipmentPanel.showSection('chests');
+          this.equipmentPanel.update();
+          break;
+        case 'rebirth':
+          this.openRebirth();
+          break;
+      }
+    };
+    this.toast(`The boss won. ${advice.text}`, 'warn', 7000, { label: advice.button, testid: 'boss-advice', run });
+  }
+
   private maybeNudgeCompanions(): boolean {
     const sim = this.controller.sim;
     if (sim.state.tower || !sim.companionsFallingBehind) return false;
@@ -1380,6 +1609,10 @@ export class GameUI implements UiBridge {
     });
 
     r.settingsBtn.addEventListener('click', () => this.openSettings());
+    r.goal.addEventListener('click', () => {
+      c.audio.play('ui');
+      this.todayScreen.open();
+    });
     r.hubBtn.addEventListener('click', () => this.setHub(Boolean(r.hub.hidden)));
     r.hubScrim.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
@@ -1523,8 +1756,22 @@ export class GameUI implements UiBridge {
       this.refs.tapHint.classList.add('tap-hint--gone');
       this.floatGold(gold);
     });
-    ev.on('stageAdvanced', ({ newHighest }) => {
+    ev.on('stageAdvanced', ({ newHighest, from, to }) => {
       if (!newHighest) return;
+      this.bestStageAt = Date.now();
+      if (this.controller.sim === this.controller.main && !this.controller.main.state.tower) {
+        const story = REALM_STORIES.find((st) => storyUnlockStage(st.realmId) >= from && storyUnlockStage(st.realmId) < to);
+        if (story) {
+          this.toast(`New realm story unlocked: ${story.title}`, 'good', 7000, {
+            label: 'Read',
+            testid: 'story-read',
+            run: () => {
+              this.journalScreen.open();
+              this.journalPanel.openStory(story.realmId);
+            },
+          });
+        }
+      }
       const preview = this.controller.sim.rebirthPreview();
       if (!preview.allowed) return;
       const step = 10;
@@ -1535,6 +1782,12 @@ export class GameUI implements UiBridge {
     });
     ev.on('rebirthed', () => {
       this.rebirthNudgeAt = 0;
+      this.bestStageAt = Date.now();
+      this.bossFails = { stage: 0, count: 0 };
+    });
+    ev.on('guardianStar', ({ guardianId, stars }) => {
+      const name = getCharacter(guardianId)?.name ?? 'Your Guardian';
+      this.toast(`${name} earned star ${stars}: +${Math.round(stars * BALANCE.guardianStars.goldPerStar * 100)}% gold while fighting.`, 'good', 5000);
     });
     ev.on('companionEvolved', ({ companionId, tier }) => {
       const form = evolvedForm(companionId, tier);
@@ -1553,8 +1806,9 @@ export class GameUI implements UiBridge {
       if (tier >= 3 || !this.taught('key')) this.toast(`${CHEST_TIERS[tier].keyName} found. Open chests in the Gear tab.`, 'good');
       this.maybeNudgeChests('keys');
     });
-    ev.on('bossFailed', () => {
-      if (!this.maybeNudgeCompanions()) this.maybeNudgeChests('boss');
+    ev.on('bossFailed', ({ reason }) => {
+      if (reason === 'timeout') this.adviseBoss();
+      else if (!this.maybeNudgeCompanions()) this.maybeNudgeChests('boss');
     });
     ev.on('monsterSpawned', ({ monster }) => {
       const def = monster.special ? getSpecialDef(monster.special) : null;
@@ -1563,11 +1817,20 @@ export class GameUI implements UiBridge {
     ev.on('raidStarted', ({ bossId, tier }) => {
       for (const screen of Object.values(this.screens)) screen.close();
       this.setHub(false);
-      const boss = getRaidBoss(bossId);
-      this.banner(boss ? `${boss.name}, ${boss.title}` : 'Raid Boss', `Guild Raid, tier ${tier}. Your main run waits until the attempt ends.`, 'boss');
+      const world = getWorldBoss(bossId);
+      const boss = getRaidBoss(bossId) ?? world;
+      this.banner(
+        boss ? `${boss.name}, ${boss.title}` : 'Raid Boss',
+        `${world ? 'World Boss' : 'Guild Raid'}, tier ${tier}. Your main run waits until the attempt ends.`,
+        'boss',
+      );
     });
     ev.on('raidEnded', ({ points, medals, attemptId, killed }) => {
-      this.banner(killed ? 'Raid Boss staggered!' : 'Raid attempt over', `${points} Raid Points${attemptId ? ` · +${medals} Raid Medals` : ' (practice)'}`, 'realm');
+      if (attemptId?.startsWith('wb:')) {
+        this.banner(killed ? 'World Boss staggered!' : 'World Boss attack over', `${points} points for the world`, 'realm');
+      } else {
+        this.banner(killed ? 'Raid Boss staggered!' : 'Raid attempt over', `${points} Raid Points${attemptId ? ` · +${medals} Raid Medals` : ' (practice)'}`, 'realm');
+      }
       this.toast('Your main run is back.', 'info');
     });
     ev.on('towerStarted', ({ mode, floor }) => {
@@ -1903,6 +2166,8 @@ export class GameUI implements UiBridge {
       corruption: this.corruptionScreen,
       arcade: this.arcadeScreen,
       shop: this.shopScreen,
+      today: this.todayScreen,
+      worldboss: this.worldBossScreen,
       event: this.seasonScreen,
       ranks: this.leaderboardScreen,
       guilds: this.guildScreen,
@@ -1937,7 +2202,11 @@ export class GameUI implements UiBridge {
     eventTile.hidden = !eventOn;
     const eventReady = eventOn && this.seasonPanel.ready;
     setClass(eventTile, 'hub-ready', eventReady);
-    setClass(this.refs.hubBtn, 'hub-ready', ready || daily || eventReady || bestiaryReady);
+    const today = this.todayPanel.readyCount() > 0;
+    setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="today"]')!, 'hub-ready', today);
+    setClass(this.refs.hubBtn, 'hub-ready', ready || daily || eventReady || bestiaryReady || today);
+    if (this.todayScreen.isOpen) this.todayPanel.update();
+    this.refreshGoal();
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="bestiary"]')!, 'hub-ready', bestiaryReady);
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="journal"]')!, 'hub-ready', ready);
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="daily"]')!, 'hub-ready', daily);
@@ -1983,6 +2252,8 @@ export class GameUI implements UiBridge {
   }
 
   private refreshHubSubs(): void {
+    setText(this.hubSubs.today, this.todayPanel.headline());
+    setText(this.hubSubs.worldboss, this.worldBossPanel.headline());
     setText(this.hubSubs.event, this.seasonPanel.headline());
     setText(this.hubSubs.journal, this.journalPanel.headline());
     setText(this.hubSubs.bestiary, this.bestiaryPanel.headline());
@@ -2032,12 +2303,25 @@ export class GameUI implements UiBridge {
     const btn = this.refs.nav.querySelector<HTMLButtonElement>('button[data-tab="paths"]');
     if (btn) {
       if (btn.hidden === unlocked) btn.hidden = !unlocked;
-      setClass(btn, 'nav-btn--ready', unlocked && this.controller.sim.rebirthPreview().allowed);
+      const allowed = unlocked && this.controller.sim.rebirthPreview().allowed;
+      setClass(btn, 'nav-btn--ready', allowed);
+      setClass(btn, 'nav-btn--pulse', allowed && this.rebirthWorthIt());
     }
     if (unlocked && this.skillsUnlocked === false) {
       this.toast(`The Skills tab is open. Defeat the Realm Guardian on stage ${BALANCE.rebirth.stage} to Rebirth.`, 'good');
     }
     this.skillsUnlocked = unlocked;
+  }
+
+  /**
+   * Rebirth pays off once the run has stalled: no new best stage for a few minutes, or several boss losses in a row
+   * on the same stage. Before that, climbing further earns more skill points.
+   */
+  private rebirthWorthIt(): boolean {
+    const s = this.controller.main.state;
+    if (s.tower || !this.controller.main.rebirthPreview().allowed) return false;
+    const stalled = this.bestStageAt > 0 && Date.now() - this.bestStageAt > BALANCE.rebirth.stallMinutes * 60_000;
+    return stalled || (this.bossFails.stage === s.stage && this.bossFails.count >= 3);
   }
 
   private fmt(v: Parameters<typeof formatNumber>[0]): string {

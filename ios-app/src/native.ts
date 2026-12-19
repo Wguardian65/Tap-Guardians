@@ -6,6 +6,7 @@ import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { SignInWithApple } from '@capacitor-community/apple-sign-in';
 import { NativePurchases, PURCHASE_TYPE, type Transaction } from '@capgo/native-purchases';
 
@@ -86,6 +87,31 @@ if (Capacitor.getPlatform() === 'ios') {
     onTransaction(cb: (t: { transactionId: string; productId: string; jws: string }) => void) {
       storeHandler = cb;
       for (const t of storeQueue.splice(0)) cb(t);
+    },
+  },
+  // Reminders: notifications scheduled on the phone itself (no server, no push). The game replaces the whole set
+  // each time it goes to the background and clears it when it comes back.
+  notify: {
+    async permission(): Promise<'granted' | 'denied' | 'prompt'> {
+      const p = await LocalNotifications.checkPermissions();
+      return p.display === 'granted' ? 'granted' : p.display === 'denied' ? 'denied' : 'prompt';
+    },
+    async request(): Promise<boolean> {
+      const p = await LocalNotifications.requestPermissions();
+      return p.display === 'granted';
+    },
+    async schedule(list: { id: number; at: number; title: string; body: string }[]) {
+      const pending = await LocalNotifications.getPending();
+      if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+      if (!list.length) return;
+      await LocalNotifications.schedule({
+        notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, schedule: { at: new Date(n.at), allowWhileIdle: true } })),
+      });
+    },
+    async clear() {
+      const pending = await LocalNotifications.getPending();
+      if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+      await LocalNotifications.removeAllDeliveredNotifications().catch(() => undefined);
     },
   },
   async appleSignIn(nonce: string) {

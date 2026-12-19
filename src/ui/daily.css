@@ -1,0 +1,455 @@
+/* ---------------------------------------------------------------- Next goal banner and weekend chip (HUD) */
+
+.goal-row {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  margin-top: 0.15em;
+  max-width: 100%;
+}
+.goal-row:has(> [hidden]:first-child):has(> [hidden]:last-child) {
+  display: none;
+}
+.goal-pill {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  max-width: 19em;
+  padding: 0.18em 0.75em;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 216, 107, 0.35);
+  background: rgba(12, 8, 22, 0.62);
+  color: #f6ecd6;
+  font: inherit;
+  font-size: 0.68em;
+  line-height: 1.35;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.goal-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: linear-gradient(90deg, rgba(242, 182, 50, 0.32), rgba(242, 182, 50, 0.12));
+  transition: width 0.4s ease;
+}
+.goal-text {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.weekend-chip {
+  flex: none;
+  padding: 0.18em 0.6em;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe9a6, #f2b632);
+  color: #2a1a04;
+  font-size: 0.66em;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 10px rgba(242, 182, 50, 0.55);
+}
+
+/* ---------------------------------------------------------------- Today */
+
+.today {
+  display: grid;
+  gap: 0.75em;
+}
+.today-summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.today-boost {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.55em 0.75em;
+  border-radius: 0.8em;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.82em;
+}
+.today-boost--on {
+  background: linear-gradient(90deg, rgba(242, 182, 50, 0.25), rgba(242, 182, 50, 0.08));
+  border-color: rgba(242, 182, 50, 0.55);
+}
+.today-boost .icon {
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+}
+.today-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45em;
+}
+.today-row {
+  display: grid;
+  grid-template-columns: 2.4em 1fr auto;
+  align-items: center;
+  gap: 0.65em;
+  padding: 0.55em 0.65em;
+  border-radius: 0.85em;
+  background: var(--glass);
+  box-shadow: var(--hairline);
+}
+.today-row--ready {
+  box-shadow: inset 0 0 0 1px rgba(127, 255, 212, 0.45), 0 0 14px rgba(127, 255, 212, 0.12);
+}
+.today-row--done {
+  opacity: 0.62;
+}
+.today-icon {
+  display: grid;
+  place-items: center;
+  width: 2.4em;
+  height: 2.4em;
+  border-radius: 0.7em;
+  background: rgba(255, 255, 255, 0.07);
+}
+.today-icon .icon {
+  width: 1.5em;
+  height: 1.5em;
+}
+.today-text {
+  display: grid;
+  min-width: 0;
+}
+.today-text b {
+  font-size: 0.95em;
+}
+.today-text span {
+  font-size: 0.78em;
+  color: var(--muted);
+}
+.today-tick {
+  position: relative;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: rgba(127, 255, 212, 0.18);
+  border: 1px solid rgba(127, 255, 212, 0.6);
+}
+.today-tick::after {
+  content: '';
+  position: absolute;
+  left: 0.55em;
+  top: 0.3em;
+  width: 0.4em;
+  height: 0.75em;
+  border: solid #7fffd4;
+  border-width: 0 0.16em 0.16em 0;
+  transform: rotate(45deg);
+}
+.today-goal {
+  padding: 0.7em 0.8em;
+  border-radius: 0.9em;
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px rgba(242, 182, 50, 0.35);
+}
+.today-goal h3 {
+  margin: 0 0 0.25em;
+  font-size: 0.85em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-hi, #ffd86b);
+}
+.today-goal p {
+  margin: 0.2em 0;
+  font-size: 0.85em;
+}
+.today-goal-bar {
+  height: 0.55em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin: 0.4em 0 0.2em;
+}
+.today-goal-bar span {
+  display: block;
+  height: 100%;
+  background: var(--gold-grad);
+}
+.today-goal-left {
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- Rebirth verdict and Skills pulse */
+
+.rebirth-verdict {
+  display: grid;
+  gap: 0.45em;
+  padding: 0.7em 0.8em;
+  margin-bottom: 0.6em;
+  border-radius: 0.9em;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.rebirth-verdict--go {
+  background: linear-gradient(135deg, rgba(127, 255, 212, 0.16), rgba(242, 182, 50, 0.1));
+  border-color: rgba(127, 255, 212, 0.55);
+}
+.rebirth-verdict-gains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em 0.9em;
+  font-size: 0.85em;
+}
+.rebirth-verdict-gains b {
+  color: var(--gold-hi, #ffd86b);
+  font-family: var(--font-num);
+  margin-right: 0.15em;
+}
+.rebirth-verdict-text {
+  margin: 0;
+  font-size: 0.85em;
+}
+.nav-btn--pulse {
+  animation: nav-pulse 1.4s ease-in-out infinite;
+}
+@keyframes nav-pulse {
+  0%,
+  100% {
+    filter: none;
+  }
+  50% {
+    filter: drop-shadow(0 0 8px rgba(127, 255, 212, 0.85));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-btn--pulse {
+    animation: none;
+    filter: drop-shadow(0 0 6px rgba(127, 255, 212, 0.8));
+  }
+}
+
+/* ---------------------------------------------------------------- 28-day calendar (daily reward) */
+
+.cal {
+  margin-top: 0.9em;
+  padding-top: 0.8em;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.cal-head h3 {
+  margin: 0;
+  font-size: 0.95em;
+}
+.cal-head p {
+  margin: 0.2em 0 0.55em;
+  font-size: 0.8em;
+  color: var(--muted);
+}
+.cal-head b {
+  color: var(--gold-hi, #ffd86b);
+}
+.cal-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.3em;
+}
+.cal-day {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 0.55em;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.72em;
+  color: var(--muted);
+}
+.cal-day .icon {
+  width: 1.4em;
+  height: 1.4em;
+}
+.cal-day--bonus {
+  border-color: rgba(159, 233, 255, 0.4);
+}
+.cal-day--prize {
+  border-color: rgba(242, 182, 50, 0.7);
+  background: radial-gradient(circle, rgba(242, 182, 50, 0.3), rgba(242, 182, 50, 0.05));
+  box-shadow: 0 0 10px rgba(242, 182, 50, 0.35);
+}
+.cal-day--done {
+  background: rgba(127, 255, 212, 0.18);
+  border-color: rgba(127, 255, 212, 0.55);
+  color: #d8fff0;
+}
+.cal-day--next {
+  border-color: #ffd86b;
+  box-shadow: 0 0 0 1px #ffd86b, 0 0 10px rgba(255, 216, 107, 0.5);
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------- Guardian stars */
+
+.guardian-stars {
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  margin: 0.15em 0;
+}
+.guardian-star {
+  width: 0.85em;
+  height: 0.85em;
+  background: rgba(255, 255, 255, 0.18);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.guardian-star--on {
+  background: linear-gradient(180deg, #fff2b8, #f2b632);
+}
+.guardian-star-next {
+  margin-left: 0.35em;
+  font-size: 0.68em;
+  color: var(--muted);
+}
+.guardian-card[data-stars='3'],
+.guardian-card[data-stars='4'] {
+  box-shadow: 0 0 0 1px rgba(242, 182, 50, 0.45), 0 0 14px rgba(242, 182, 50, 0.18);
+}
+.guardian-card[data-stars='5'] {
+  box-shadow: 0 0 0 1.5px rgba(255, 216, 107, 0.85), 0 0 22px rgba(255, 216, 107, 0.35);
+}
+
+/* ---------------------------------------------------------------- World Boss */
+
+.wb-body {
+  display: grid;
+  gap: 0.8em;
+}
+.wb-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  gap: 0.8em;
+  align-items: center;
+  padding: 0.8em;
+  border-radius: 1em;
+  background: radial-gradient(circle at 20% 40%, rgba(160, 60, 255, 0.28), transparent 60%), var(--glass);
+  box-shadow: var(--hairline);
+  overflow: hidden;
+}
+.wb-hero--live {
+  box-shadow: inset 0 0 0 1px rgba(255, 90, 90, 0.6), 0 0 18px rgba(255, 60, 60, 0.2);
+}
+.wb-portrait {
+  width: 6.5em;
+  height: 6.5em;
+  border-radius: 0.8em;
+  background-color: rgba(0, 0, 0, 0.35);
+  background-size: contain;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+.wb-hero-text h3 {
+  margin: 0.1em 0 0;
+  font-size: 1.25em;
+}
+.wb-hero-text p {
+  margin: 0.15em 0;
+}
+.wb-when {
+  font-size: 0.72em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ff8a8a;
+}
+.wb-hero:not(.wb-hero--live) .wb-when {
+  color: var(--muted);
+}
+.wb-title {
+  color: var(--gold-hi, #ffd86b);
+  font-size: 0.85em;
+}
+.wb-bar-fill {
+  background: linear-gradient(90deg, #ff5a5a, #ffb347);
+}
+.wb-attack {
+  width: 100%;
+  margin-top: 0.4em;
+}
+
+/* ---------------------------------------------------------------- Realm stories (Journal) */
+
+.story-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55em;
+}
+.story {
+  border-radius: 0.9em;
+  background: var(--glass);
+  box-shadow: var(--hairline);
+  overflow: hidden;
+}
+.story summary,
+.story--locked {
+  display: grid;
+  grid-template-columns: 5.5em 1fr;
+  gap: 0.7em;
+  align-items: center;
+  padding: 0.5em;
+  list-style: none;
+  cursor: pointer;
+}
+.story summary::-webkit-details-marker {
+  display: none;
+}
+.story-art {
+  display: block;
+  width: 5.5em;
+  height: 3.6em;
+  border-radius: 0.6em;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.35);
+}
+.story-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.story--locked {
+  cursor: default;
+  opacity: 0.6;
+}
+.story--locked .story-art {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.4));
+}
+.story-head {
+  display: grid;
+  min-width: 0;
+}
+.story-head span {
+  font-size: 0.78em;
+  color: var(--muted);
+}
+.story-text {
+  padding: 0 0.9em 0.8em;
+  font-size: 0.88em;
+  line-height: 1.5;
+}
+.story-text p {
+  margin: 0.5em 0;
+}
+.story details[open] .story-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.story details[open] summary {
+  grid-template-columns: 1fr;
+}
