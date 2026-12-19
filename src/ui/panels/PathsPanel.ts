@@ -321,7 +321,7 @@ export class PathsPanel {
   private applyTreeBg(pathId: PathId, box: El): void {
     const url = paintedUrl('skills/trees', pathId);
     if (url) {
-      box.style.setProperty('--tree-bg', `url("${url}")`);
+      box.style.setProperty('--tree-bg', `url("${new URL(url, document.baseURI).href}")`);
       box.classList.add('sk-tree--painted');
     } else {
       box.style.removeProperty('--tree-bg');
@@ -332,7 +332,7 @@ export class PathsPanel {
   private applyRebirthPortal(): void {
     const url = paintedUrl('skills/rebirth', 'portal');
     if (url) {
-      this.gateCore.style.setProperty('--portal-bg', `url("${url}")`);
+      this.gateCore.style.setProperty('--portal-bg', `url("${new URL(url, document.baseURI).href}")`);
       this.gateCore.classList.add('rb-gate-core--painted');
     } else {
       this.gateCore.style.removeProperty('--portal-bg');

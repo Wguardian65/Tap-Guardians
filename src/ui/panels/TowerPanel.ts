@@ -272,7 +272,7 @@ export class TowerPanel {
     const guide: El[] = REALMS.slice(0, TOWER_DISTINCT_FLOORS / 6).map((realm, i) => {
       const from = i * 6 + 1;
       const thumb = h('span', { class: 'tower-guide-thumb' });
-      thumb.style.backgroundImage = `url("${realmBackdropUrl(realm.id)}")`;
+      thumb.style.backgroundImage = `url("${new URL(realmBackdropUrl(realm.id), document.baseURI).href}")`;
       return h('li', { class: 'tower-guide-row' }, [
         thumb,
         h('span', {}, [h('strong', {}, [`Floors ${from}–${from + 5}`]), ` ${realm.name}: five regulars, then ${getMonsterDef(realm.boss).name}.`]),
@@ -344,7 +344,7 @@ export class TowerPanel {
     if (key !== this.heroKey) {
       this.heroKey = key;
       this.hero.className = `tower-hero ${MODE_THEME[mode]}${floorDef.finale ? ' tower-hero--finale' : floorDef.boss ? ' tower-hero--boss' : ''}`;
-      if (realm) this.hero.style.setProperty('--backdrop', `url("${realmBackdropUrl(realm.id)}")`);
+      if (realm) this.hero.style.setProperty('--backdrop', `url("${new URL(realmBackdropUrl(realm.id), document.baseURI).href}")`);
       this.hero.style.setProperty('--accent', realm?.palette.accent ?? '#c9a5ff');
       setMonsterPortrait(this.portrait, floorDef.monsterId);
       this.portrait.setAttribute('aria-label', monsterName);

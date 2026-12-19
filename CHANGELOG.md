@@ -18,7 +18,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
   the next reward and what it is. A Top prizes row shows the cosmetics and title of the track with their cost, a tick
   once won and a glow when ready. The reward track is a rail of round milestone nodes (lit once reached, green once
   claimed, the next one outlined) with a picture for each reward. The event monsters show their portraits.
-- Fixed: the event's painted banner never showed (its address was read relative to the stylesheet, not the page).
+- Fixed: the event's painted banner, the Tower's realm backdrop and the skill-tree backgrounds never showed (their
+  addresses were read relative to the stylesheet, not the page).
 - Styles in `src/ui/redesign.css`.
 
 ## Unreleased — Every purchase in the Shop's Offers tab
