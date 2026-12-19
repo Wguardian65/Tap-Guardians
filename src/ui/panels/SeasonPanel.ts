@@ -160,7 +160,8 @@ export class SeasonPanel {
     fillArtSlot(this.gift, 'season', art.gift, iconHtml(season?.event.currencyIcon === 'lantern' ? 'envelope' : 'gift'));
     const url = paintedUrl('season', art.banner);
     if (url) {
-      this.hero.style.setProperty('--ev-banner', `url("${url}")`);
+      // Absolute: a relative url() inside a custom property resolves against the stylesheet, not the page.
+      this.hero.style.setProperty('--ev-banner', `url("${new URL(url, document.baseURI).href}")`);
       this.hero.classList.add('ev-hero--painted');
     } else {
       this.hero.style.removeProperty('--ev-banner');
