@@ -28,7 +28,7 @@ interface TodayRow {
 /** Extra rows from online features (Guild Raid, World Boss), loaded when the page opens. */
 export interface TodayExtras {
   raidLeft: number | null;
-  worldBoss: { title: string; detail: string; ready: boolean; done?: boolean } | null;
+  worldBoss: { title: string; detail: string; ready: boolean; done?: boolean; button?: string } | null;
 }
 
 /** The goal and how far along the player is, for the HUD banner and the Today page. */
@@ -61,6 +61,7 @@ export class TodayPanel {
   private readonly list: El;
   private readonly goal: El;
   private readonly summary: El;
+  private readonly ring: El;
   private readonly boost: El;
   extras: TodayExtras = { raidLeft: null, worldBoss: null };
   /** The rows' kinds, states and buttons as last drawn. */
@@ -70,11 +71,12 @@ export class TodayPanel {
   constructor(controller: GameController, go: (target: TodayTarget) => void) {
     this.controller = controller;
     this.go = go;
-    this.summary = h('p', { class: 'today-summary', 'data-testid': 'today-summary' });
+    this.summary = h('div', { class: 'today-head-text' });
+    this.ring = h('div', { class: 'today-ring', 'data-testid': 'today-summary', role: 'img' });
     this.boost = h('div', { class: 'today-boost', 'data-testid': 'today-boost', hidden: '' });
     this.goal = h('div', { class: 'today-goal', 'data-testid': 'today-goal' });
-    this.list = h('ol', { class: 'today-list', 'data-testid': 'today-list' });
-    this.el = h('div', { class: 'today' }, [this.summary, this.boost, this.list, this.goal]);
+    this.list = h('div', { class: 'today-list', 'data-testid': 'today-list' });
+    this.el = h('div', { class: 'today' }, [h('section', { class: 'today-head' }, [this.ring, this.summary]), this.boost, this.list, this.goal]);
     this.list.addEventListener('click', (e) => {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-go]');
       if (!btn) return;
@@ -128,7 +130,7 @@ export class TodayPanel {
       const done = claimed === board.length;
       rows.push({
         id: `quests-${period}`,
-        icon: 'journal',
+        icon: period === 'daily' ? 'journal' : 'flag',
         title: period === 'daily' ? 'Daily quests' : 'Weekly quests',
         detail: done
           ? `All ${board.length} done · new ones in ${formatDuration(Math.ceil(secondsUntilReset(period, now)))}`
@@ -190,7 +192,7 @@ export class TodayPanel {
     }
 
     const wb = this.extras.worldBoss;
-    if (wb) rows.push({ id: 'worldboss', icon: 'skull', title: wb.title, detail: wb.detail, state: wb.ready ? 'ready' : wb.done ? 'done' : 'info', go: 'worldboss', button: 'Fight' });
+    if (wb) rows.push({ id: 'worldboss', icon: 'skull', title: wb.title, detail: wb.detail, state: wb.ready ? 'ready' : wb.done ? 'done' : 'info', go: 'worldboss', button: wb.button ?? 'Fight' });
 
     if (nativeApp()?.notify && !s.settings.reminders) {
       rows.push({ id: 'reminders', icon: 'settings', title: 'Reminders', detail: 'Get a nudge when your gold is full or a reward is ready', state: 'info', go: 'reminders', button: 'Turn on' });
@@ -209,32 +211,58 @@ export class TodayPanel {
   }
 
   update(): void {
-    const rows = this.rows();
+    const order: Record<TodayRow['state'], number> = { ready: 0, wait: 1, info: 2, done: 3 };
+    const rows = this.rows().sort((a, b) => order[a.state] - order[b.state]);
     const ready = rows.filter((r) => r.state === 'ready').length;
     const done = rows.filter((r) => r.state === 'done').length;
     const tracked = rows.filter((r) => r.state !== 'info').length;
-    setText(this.summary, ready > 0 ? `${ready} thing${ready === 1 ? '' : 's'} ready · ${done} of ${tracked} done` : `All caught up · ${done} of ${tracked} done`);
+    const pct = tracked > 0 ? Math.round((done / tracked) * 100) : 100;
+    this.ring.style.setProperty('--p', `${pct}%`);
+    this.ring.setAttribute('aria-label', `${done} of ${tracked} done`);
+    this.ring.replaceChildren(h('b', {}, [`${done}/${tracked}`]), h('span', {}, ['done']));
+    const reset = formatDuration(Math.ceil(secondsUntilReset('daily', Date.now())));
+    this.summary.replaceChildren(
+      h('h3', {}, [ready > 0 ? `${ready} ready to collect` : done === tracked ? 'All done for today' : 'Nothing to collect yet']),
+      h('p', {}, [`New day in ${reset}`]),
+    );
     // Rows are rebuilt only when their kind, state or button changes; countdowns are patched in place, so a tap
     // never lands on a button that was replaced a moment ago.
     const shape = rows.map((r) => `${r.id}:${r.state}:${r.go}:${r.button}`).join('|');
     if (shape !== this.drawn) {
       this.drawn = shape;
       this.rowText.clear();
+      const groups: { title: string; states: TodayRow['state'][]; cls: string }[] = [
+        { title: 'Ready now', states: ['ready'], cls: 'ready' },
+        { title: 'Coming up', states: ['wait', 'info'], cls: 'later' },
+        { title: 'Done today', states: ['done'], cls: 'done' },
+      ];
       this.list.replaceChildren(
-        ...rows.map((row) => {
-          const title = h('b', {}, [row.title]);
-          const detail = h('span', {}, [row.detail]);
-          this.rowText.set(row.id, { title, detail });
-          return h('li', { class: `today-row today-row--${row.state}`, 'data-testid': `today-${row.id}` }, [
-            h('span', { class: 'today-icon' }, [icon(row.icon, 'icon')]),
-            h('span', { class: 'today-text' }, [title, detail]),
-            row.state === 'done'
-              ? h('span', { class: 'today-tick', role: 'img', 'aria-label': 'Done' })
-              : row.go
-                ? h('button', { type: 'button', class: `mini-btn${row.state === 'ready' ? ' mini-btn--primary' : ''}`, 'data-go': row.go, 'data-testid': `today-go-${row.id}` }, [row.button ?? 'Go'])
-                : h('span'),
-          ]);
-        }),
+        ...groups
+          .map((g) => ({ ...g, rows: rows.filter((r) => g.states.includes(r.state)) }))
+          .filter((g) => g.rows.length > 0)
+          .map((g) =>
+            h('section', { class: `today-group today-group--${g.cls}` }, [
+              h('h4', { class: 'today-group-title' }, [g.title, h('span', {}, [String(g.rows.length)])]),
+              h(
+                'ol',
+                { class: 'today-rows' },
+                g.rows.map((row) => {
+                  const title = h('b', {}, [row.title]);
+                  const detail = h('span', {}, [row.detail]);
+                  this.rowText.set(row.id, { title, detail });
+                  return h('li', { class: `today-row today-row--${row.state}`, 'data-testid': `today-${row.id}` }, [
+                    h('span', { class: 'today-icon' }, [icon(row.icon, 'icon')]),
+                    h('span', { class: 'today-text' }, [title, detail]),
+                    row.state === 'done'
+                      ? h('span', { class: 'today-tick', role: 'img', 'aria-label': 'Done' })
+                      : row.go
+                        ? h('button', { type: 'button', class: `today-btn${row.state === 'ready' ? ' today-btn--go' : ''}`, 'data-go': row.go, 'data-testid': `today-go-${row.id}` }, [row.button ?? 'Go'])
+                        : h('span'),
+                  ]);
+                }),
+              ),
+            ]),
+          ),
       );
     } else {
       for (const row of rows) {
@@ -246,22 +274,14 @@ export class TodayPanel {
     }
 
     const sim = this.controller.main;
-    if (sim.weekendActive) {
-      this.boost.hidden = false;
-      this.boost.replaceChildren(
-        icon('gold', 'icon'),
-        h('span', {}, [
-          h('b', {}, [`Weekend boost: ×${BALANCE.weekend.goldMultiplier} gold, ×${BALANCE.weekend.keyChanceMultiplier} chest keys`]),
-          ` · ends in ${formatDuration(Math.ceil((weekendBoundary(Date.now()) - Date.now()) / 1000))}`,
-        ]),
-      );
-    } else {
-      this.boost.hidden = false;
-      this.boost.replaceChildren(
-        icon('gold', 'icon'),
-        h('span', {}, [`Next weekend boost (×${BALANCE.weekend.goldMultiplier} gold and chest keys) in ${formatDuration(Math.ceil((weekendBoundary(Date.now()) - Date.now()) / 1000))}`]),
-      );
-    }
+    const until = formatDuration(Math.ceil((weekendBoundary(Date.now()) - Date.now()) / 1000));
+    this.boost.hidden = false;
+    this.boost.replaceChildren(
+      icon('gold', 'icon'),
+      sim.weekendActive
+        ? h('span', {}, [h('b', {}, [`Weekend boost · ×${BALANCE.weekend.goldMultiplier} gold & chest keys`]), h('small', {}, [`Ends in ${until}`])])
+        : h('span', {}, [h('b', {}, [`Weekend boost in ${until}`]), h('small', {}, [`×${BALANCE.weekend.goldMultiplier} gold & chest keys, plus the World Boss`])]),
+    );
     this.boost.classList.toggle('today-boost--on', sim.weekendActive);
 
     const g = goalFor(this.controller);
@@ -269,11 +289,11 @@ export class TodayPanel {
       this.goal.replaceChildren(h('h3', {}, ['Next goal']), h('p', {}, ['Every milestone reached. Keep climbing!']));
       return;
     }
-    const pct = Math.max(0, Math.min(100, Math.floor((Math.min(g.value, g.goal.target) / g.goal.target) * 100)));
+    const goalPct = Math.max(0, Math.min(100, Math.floor((Math.min(g.value, g.goal.target) / g.goal.target) * 100)));
     this.goal.replaceChildren(
       h('h3', {}, ['Next goal']),
       h('p', { class: 'today-goal-title' }, [h('b', {}, [g.goal.label]), ` · ${g.goal.how}`]),
-      h('div', { class: 'today-goal-bar' }, [h('span', { style: `width:${pct}%` })]),
+      h('div', { class: 'today-goal-bar' }, [h('span', { style: `width:${goalPct}%` })]),
       h('p', { class: 'today-goal-left' }, [goalText(g)]),
     );
   }

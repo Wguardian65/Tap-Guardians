@@ -4,9 +4,11 @@ import { expectTappable, openGame, snapshot } from './helpers';
 test('the daily reward is claimed once from the menu, and the leaderboard waits for online accounts', async ({ page }) => {
   await openGame(page);
   await page.getByTestId('open-hub').click();
-  await expect(page.getByTestId('hub-sub-daily')).toHaveText('Day 1 ready!');
   await expect(page.getByTestId('hub-ranks')).toHaveAttribute('aria-disabled', 'true');
-  await page.getByTestId('hub-daily').click();
+  // The daily reward lives on Today (it has no menu tile of its own).
+  await page.getByTestId('hub-today').click();
+  await expect(page.getByTestId('today-daily')).toContainText('Day 1 of 7');
+  await page.getByTestId('today-go-daily').click();
 
   const modal = page.getByTestId('daily-modal');
   await expect(modal).toBeVisible();
@@ -25,7 +27,8 @@ test('the daily reward is claimed once from the menu, and the leaderboard waits 
   await page.reload();
   await page.waitForFunction(() => window.__tapGuardians?.ready() === true);
   await page.getByTestId('open-hub').click();
-  await expect(page.getByTestId('hub-sub-daily')).toHaveText('Claimed today');
+  await page.getByTestId('hub-today').click();
+  await expect(page.getByTestId('today-daily')).toHaveClass(/today-row--done/);
   await page.keyboard.press('Escape');
   await expectTappable(page);
 });

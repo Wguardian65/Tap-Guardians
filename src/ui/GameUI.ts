@@ -100,26 +100,38 @@ const TABS: TabDef[] = [
 ];
 
 interface HubDef {
-  id: 'today' | 'worldboss' | 'event' | 'arena' | 'journal' | 'bestiary' | 'corruption' | 'daily' | 'arcade' | 'shop' | 'ranks' | 'guilds';
+  id: 'today' | 'worldboss' | 'event' | 'arena' | 'journal' | 'bestiary' | 'corruption' | 'arcade' | 'shop' | 'ranks' | 'guilds';
+  /** The menu section the tile sits in. */
+  group: HubGroup;
   label: string;
   icon: IconName;
   /** Why the page cannot be opened yet; null when it can. */
   locked: string | null;
 }
 
+type HubGroup = 'daily' | 'compete' | 'more';
+const HUB_GROUPS: { id: HubGroup; title: string }[] = [
+  { id: 'daily', title: 'Every day' },
+  { id: 'compete', title: 'Compete' },
+  { id: 'more', title: 'Collect' },
+];
+
+/**
+ * The menu, in three short sections. The daily reward has no tile of its own: it opens by itself once a day and sits
+ * first on Today. Today and the endgame (Corruption) are full-width rows; everything else is three to a row.
+ */
 const HUB_ITEMS: HubDef[] = [
-  { id: 'today', label: 'Today', icon: 'daily', locked: null },
-  { id: 'event', label: 'Christmas', icon: 'gift', locked: null },
-  { id: 'arena', label: 'Arena', icon: 'arena', locked: null },
-  { id: 'journal', label: 'Journal', icon: 'journal', locked: null },
-  { id: 'bestiary', label: 'Bestiary', icon: 'bestiary', locked: null },
-  { id: 'corruption', label: 'Corruption', icon: 'corruption', locked: null },
-  { id: 'daily', label: 'Daily reward', icon: 'daily', locked: null },
-  { id: 'arcade', label: 'Arcade', icon: 'arcade', locked: null },
-  { id: 'shop', label: 'Shop', icon: 'shop', locked: null },
-  { id: 'ranks', label: 'Leaderboard', icon: 'flag', locked: cloudEnv() ? null : 'Needs online accounts' },
-  { id: 'guilds', label: 'Guilds', icon: 'guilds', locked: cloudEnv() ? null : 'Needs online accounts' },
-  { id: 'worldboss', label: 'World Boss', icon: 'skull', locked: cloudEnv() ? null : 'Needs online accounts' },
+  { id: 'today', group: 'daily', label: 'Today', icon: 'daily', locked: null },
+  { id: 'event', group: 'daily', label: 'Christmas', icon: 'gift', locked: null },
+  { id: 'worldboss', group: 'daily', label: 'World Boss', icon: 'skull', locked: cloudEnv() ? null : 'Needs online accounts' },
+  { id: 'arcade', group: 'daily', label: 'Arcade', icon: 'arcade', locked: null },
+  { id: 'arena', group: 'compete', label: 'Arena', icon: 'arena', locked: null },
+  { id: 'guilds', group: 'compete', label: 'Guilds', icon: 'guilds', locked: cloudEnv() ? null : 'Needs online accounts' },
+  { id: 'ranks', group: 'compete', label: 'Leaderboard', icon: 'flag', locked: cloudEnv() ? null : 'Needs online accounts' },
+  { id: 'journal', group: 'more', label: 'Journal', icon: 'journal', locked: null },
+  { id: 'bestiary', group: 'more', label: 'Bestiary', icon: 'bestiary', locked: null },
+  { id: 'shop', group: 'more', label: 'Shop', icon: 'shop', locked: null },
+  { id: 'corruption', group: 'more', label: 'Corruption', icon: 'corruption', locked: null },
 ];
 
 const BARRIER_NOUN: Record<BarrierKind, string> = { crystal: 'crystal', seal: 'seal', shadow: 'shadow' };
@@ -408,7 +420,7 @@ export class GameUI implements UiBridge {
     const name = worldBossFor(worldBossWeekend(Date.now())).name;
     const view = this.worldBossPanel.view;
     const signedIn = !!this.controller.community?.signedIn;
-    if (!signedIn) return { title: `World Boss: ${name}`, detail: 'Sign in to fight with every other Guardian', ready: false };
+    if (!signedIn) return { title: `World Boss: ${name}`, detail: 'Sign in to fight with every other Guardian', ready: false, button: 'Sign in' };
     const left = view?.active ? view.attemptsLeft : BALANCE.worldBoss.attemptsPerDay;
     return {
       title: `World Boss: ${name}`,
@@ -1629,10 +1641,7 @@ export class GameUI implements UiBridge {
         return;
       }
       this.setHub(false);
-      if (item.id === 'daily') {
-        this.dailyShown = true;
-        this.dailyDialog.open();
-      } else if (item.id === 'arena') this.arenaOverlay.open();
+      if (item.id === 'arena') this.arenaOverlay.open();
       else this.screens[item.id]?.open();
       c.audio.play('ui');
     });
@@ -2209,33 +2218,44 @@ export class GameUI implements UiBridge {
     this.refreshGoal();
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="bestiary"]')!, 'hub-ready', bestiaryReady);
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="journal"]')!, 'hub-ready', ready);
-    setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="daily"]')!, 'hub-ready', daily);
     if (!this.refs.hub.hidden) this.refreshHubSubs();
   }
 
   private buildHub(): void {
     const r = this.refs;
     r.hubScrim = h('div', { class: 'hub-scrim', hidden: '' });
+    const tile = (item: HubDef): El => {
+      const sub = h('span', { class: 'hub-sub', 'data-testid': `hub-sub-${item.id}` });
+      this.hubSubs[item.id] = sub;
+      const el = h(
+        'button',
+        {
+          class: `hub-tile${item.locked ? ' hub-tile--locked' : ''}${item.id === 'today' ? ' hub-tile--wide' : item.id === 'corruption' ? ' hub-tile--wide hub-tile--slim' : ''}`,
+          type: 'button',
+          'data-hub': item.id,
+          'data-testid': `hub-${item.id}`,
+          ...(item.locked ? { 'aria-disabled': 'true' } : {}),
+        },
+        [icon(item.icon, 'icon hub-icon'), h('span', { class: 'hub-text' }, [h('span', { class: 'hub-label' }, [item.label]), sub])],
+      );
+      if (item.id === 'event') {
+        // The Christmas tile shows the painted present once the art manifests have loaded.
+        const slot = el.firstElementChild as HTMLElement;
+        const drawn = slot.innerHTML;
+        onPaintedArtReady(() => fillArtSlot(slot, 'season', 'present', drawn));
+      }
+      if (item.locked) el.append(icon('lock', 'icon hub-lock'));
+      return el;
+    };
     r.hub = h(
       'div',
       { class: 'hub-menu', role: 'group', 'aria-label': 'More places', hidden: '', 'data-testid': 'hub-menu' },
-      HUB_ITEMS.map((item) => {
-        const sub = h('span', { class: 'hub-sub', 'data-testid': `hub-sub-${item.id}` });
-        this.hubSubs[item.id] = sub;
-        const tile = h(
-          'button',
-          { class: `hub-tile${item.locked ? ' hub-tile--locked' : ''}`, type: 'button', 'data-hub': item.id, 'data-testid': `hub-${item.id}`, ...(item.locked ? { 'aria-disabled': 'true' } : {}) },
-          [icon(item.icon, 'icon hub-icon'), h('span', { class: 'hub-label' }, [item.label]), sub],
-        );
-        if (item.id === 'event') {
-          // The Christmas tile shows the painted present once the art manifests have loaded.
-          const slot = tile.firstElementChild as HTMLElement;
-          const drawn = slot.innerHTML;
-          onPaintedArtReady(() => fillArtSlot(slot, 'season', 'present', drawn));
-        }
-        if (item.locked) tile.append(icon('lock', 'icon hub-lock'));
-        return tile;
-      }),
+      HUB_GROUPS.map((g) =>
+        h('section', { class: `hub-group hub-group--${g.id}` }, [
+          h('h3', { class: 'hub-group-title' }, [g.title]),
+          h('div', { class: 'hub-grid' }, HUB_ITEMS.filter((i) => i.group === g.id).map(tile)),
+        ]),
+      ),
     );
   }
 
@@ -2261,7 +2281,6 @@ export class GameUI implements UiBridge {
     setText(this.hubSubs.arena, this.arenaHeadline());
     setText(this.hubSubs.arcade, this.arcadePanel.headline());
     setText(this.hubSubs.shop, this.shopPanel.headline());
-    setText(this.hubSubs.daily, this.dailyDialog.headline());
     setText(this.hubSubs.ranks, this.leaderboardPanel.headline());
     setText(this.hubSubs.guilds, this.guildPanel.headline());
   }
