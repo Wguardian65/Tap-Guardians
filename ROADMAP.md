@@ -129,6 +129,11 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Boss tells and parry    | Done     | Stage bosses wind up a parryable blow from stage 5; see CHANGELOG 0.59.0 |
 | Cloud saves and sign-in | Done     | Guest play stays local; email-link or Google sign-in syncs the save through Supabase; see CHANGELOG 0.60.0 |
 | Daily reward and streak | Done     | 7-day streak, one claim per UTC day; see CHANGELOG 0.61.0 |
+| Today page and next goal | Done | One page for every daily/weekly task; goal banner under the realm name |
+| 28-day calendar, weekend boosts, Guardian stars | Done | Save version 44; see CHANGELOG |
+| World Boss weekends | Done (needs migration 0013) | One shared health bar for every player on Saturday and Sunday (UTC) |
+| iPhone reminders | Done (next app build) | Local notifications, off until the player turns them on |
+| Realm stories | Done (pictures optional) | Journal Stories tab; painted pictures from Cursor when ready |
 | Leaderboard             | Done     | Best stage and Rebirths, public names, needs sign-in to join |
 | Leaderboard hardening   | Done     | `supabase/migrations/0006_hardening.sql`: the board can't be ahead of the player's cloud save, growth is limited to what play allows, Rift scores need a believable run time, rate limits. Still client-reported, so not fully cheat-proof |
 | Late-game realms | Done | Clockwork Depths, Bloodmoon Reach, Dreaming Garden, Obsidian Throne (stages 1001-1400 on the first pass), painted |

@@ -61,6 +61,23 @@ export interface RaidView {
   prev: { week: string; cleared: number; attacked: boolean };
 }
 
+/** The World Boss as the server sees it (supabase/migrations/0013_world_boss.sql). */
+export interface WorldBossView {
+  active: boolean;
+  weekend: string;
+  boss: string;
+  tier: number;
+  tierDamage: number;
+  tierHp: number;
+  total: number;
+  players: number;
+  attemptsLeft: number;
+  myPoints: number;
+  myRank: number | null;
+  top: { rank: number; name: string; points: number; you: boolean }[];
+  prev: { weekend: string; cleared: number; attacked: boolean };
+}
+
 export interface RaidAttempt {
   id: string;
   boss: string;
@@ -100,6 +117,7 @@ export const GUILD_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _.'-]{1,18}[A-Za-z0-9]$/;
 const HITS_KEY = 'tap-guardians.guild-hits';
 const RACE_KEY = 'tap-guardians.race';
 const RAID_PENDING_KEY = 'tap-guardians.raid-pending';
+const WORLD_BOSS_PENDING_KEY = 'tap-guardians.world-boss-pending';
 const MAX_HITS_PER_CALL = 5000;
 
 const MESSAGES: Record<string, string> = {
@@ -310,6 +328,48 @@ export class Community {
     } catch (e) {
       // Already scored (or gone): nothing left to send.
       if (e instanceof CloudError && e.status < 500) this.storage.remove(RAID_PENDING_KEY);
+    }
+  }
+
+  // ------------------------------------------------------------------ World Boss weekends
+
+  myWorldBoss(): Promise<WorldBossView | null> {
+    if (!this.signedIn) return Promise.resolve(null);
+    return this.rpc<WorldBossView | null>('my_world_boss');
+  }
+
+  /** Opens a World Boss attempt (uses one of today's). The id is prefixed "wb:" for the fight. */
+  async startWorldBossAttempt(): Promise<RaidAttempt> {
+    const a = await this.rpc<RaidAttempt>('start_world_boss_attempt');
+    return { ...a, id: `wb:${a.id}` };
+  }
+
+  /** Sends a finished World Boss attempt's points; kept on the device first so a dropped connection is retried. */
+  async finishWorldBossAttempt(attemptId: string, points: number): Promise<WorldBossView | null> {
+    const id = attemptId.replace(/^wb:/, '');
+    try {
+      this.storage.write(WORLD_BOSS_PENDING_KEY, JSON.stringify({ user: this.client.session?.userId, attemptId: id, points }));
+    } catch {
+      /* best effort */
+    }
+    const view = await this.rpc<WorldBossView | null>('finish_world_boss_attempt', { p_attempt: id, p_points: Math.max(0, Math.floor(points)) });
+    this.storage.remove(WORLD_BOSS_PENDING_KEY);
+    return view;
+  }
+
+  async flushWorldBoss(): Promise<void> {
+    if (!this.signedIn) return;
+    const raw = this.storage.read(WORLD_BOSS_PENDING_KEY);
+    if (!raw) return;
+    try {
+      const p = JSON.parse(raw) as { user?: string; attemptId?: string; points?: number };
+      if (p.user !== this.client.session?.userId || typeof p.attemptId !== 'string') {
+        this.storage.remove(WORLD_BOSS_PENDING_KEY);
+        return;
+      }
+      await this.finishWorldBossAttempt(p.attemptId, p.points ?? 0);
+    } catch (e) {
+      if (e instanceof CloudError && e.status < 500) this.storage.remove(WORLD_BOSS_PENDING_KEY);
     }
   }
 

@@ -5,7 +5,7 @@ import { decodeSave, savedAtOf } from '../persistence/saveFormat';
 import type { StorageAdapter } from '../persistence/storage';
 import { CloudSync, type SaveSummary } from './CloudSync';
 import { Analytics } from './Analytics';
-import { Community, type RaidView } from './Community';
+import { Community, type RaidView, type WorldBossView } from './Community';
 import { RiftBoards } from './RiftBoards';
 import { ArenaOnline } from './ArenaOnline';
 import { Moderation } from './Moderation';
@@ -137,6 +137,13 @@ function setupCommunity(controller: GameController, community: Community, cloud:
     const ev = controller.main.events;
     ev.on('raidEnded', ({ attemptId, points }) => {
       if (!attemptId) return;
+      if (attemptId.startsWith('wb:')) {
+        void community
+          .finishWorldBossAttempt(attemptId, points)
+          .then((view) => payWorldBoss(controller, view))
+          .catch(() => undefined); // kept on the device; flushWorldBoss sends it later
+        return;
+      }
       void community
         .finishRaidAttempt(attemptId, points)
         .then((view) => payRaid(controller, view))
@@ -158,6 +165,8 @@ function setupCommunity(controller: GameController, community: Community, cloud:
       await community.myGuild();
       await community.flushRaid();
       if (community.inGuild) payRaid(controller, await community.myRaid());
+      await community.flushWorldBoss();
+      payWorldBoss(controller, await community.myWorldBoss().catch(() => null));
       const result = await community.claimRaceReward();
       if (result) payRace(controller, result.rank, result.floor);
     } catch {
@@ -188,6 +197,16 @@ export function payRaid(controller: GameController, view: RaidView | null): void
   controller.saveNow();
   controller.audio.play('discovery');
   controller.events.emit('toast', { message: `Guild Raid: rewards for ${paid} cleared tier${paid === 1 ? '' : 's'} added.`, tone: 'good' });
+}
+
+/** Pays the last finished World Boss weekend's cleared tiers, once, to players who attacked it. */
+export function payWorldBoss(controller: GameController, view: WorldBossView | null): void {
+  if (!view || !view.prev.attacked) return;
+  const paid = controller.main.payWorldBossTiers(view.prev.weekend, view.prev.cleared);
+  if (paid <= 0) return;
+  controller.saveNow();
+  controller.audio.play('discovery');
+  controller.events.emit('toast', { message: `World Boss: the world cleared ${view.prev.cleared} tier${view.prev.cleared === 1 ? '' : 's'}. Your rewards were added.`, tone: 'good' });
 }
 
 function payRace(controller: GameController, rank: number, floor: number): void {

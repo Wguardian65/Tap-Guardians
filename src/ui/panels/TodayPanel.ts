@@ -1,0 +1,280 @@
+import { BALANCE } from '../../config/balance';
+import { COMPANIONS } from '../../content/companions';
+import { nextGoal, type GoalDef } from '../../content/goals';
+import { secondsUntilReset } from '../../content/quests';
+import { weekendBoundary } from '../../content/weekend';
+import { formatDuration } from '../../core/format';
+import type { GameController } from '../../game/GameController';
+import { nativeApp } from '../../platform/native';
+import { h, icon, setText, type El } from '../dom';
+import type { IconName } from '../icons';
+
+const isNativeApp = () => nativeApp() !== null;
+
+/** Where a Today row's button goes. */
+export type TodayTarget = 'daily' | 'event' | 'quests' | 'arcade' | 'arena' | 'rift' | 'guilds' | 'worldboss' | 'tower' | 'shop' | 'paths' | 'corruption' | 'reminders';
+
+interface TodayRow {
+  id: string;
+  icon: IconName;
+  title: string;
+  detail: string;
+  /** ready: something to do now; done: finished for today; wait: nothing to do yet; info: news only. */
+  state: 'ready' | 'done' | 'wait' | 'info';
+  go: TodayTarget | null;
+  button?: string;
+}
+
+/** Extra rows from online features (Guild Raid, World Boss), loaded when the page opens. */
+export interface TodayExtras {
+  raidLeft: number | null;
+  worldBoss: { title: string; detail: string; ready: boolean; done?: boolean } | null;
+}
+
+/** The goal and how far along the player is, for the HUD banner and the Today page. */
+export function goalFor(controller: GameController): { goal: GoalDef; value: number; left: number } | null {
+  const s = controller.main.state;
+  return nextGoal(
+    {
+      highestStage: s.highestStage,
+      rebirths: s.rebirths,
+      ascensions: s.ascensions,
+      companions: COMPANIONS.filter((c) => (s.companions[c.id] ?? 0) > 0).length,
+    },
+    isNativeApp(),
+  );
+}
+
+export function goalText(g: { goal: GoalDef; left: number }): string {
+  const unit = g.goal.measure === 'stage' ? 'stage' : g.goal.measure === 'rebirths' ? 'Rebirth' : 'companion';
+  return `${g.left.toLocaleString('en-US')} ${unit}${g.left === 1 ? '' : 's'} to go`;
+}
+
+/**
+ * Today: everything that refreshes each day (or week) on one page, each with a button that goes there and a tick
+ * once it is done, plus the next goal and any weekend boost.
+ */
+export class TodayPanel {
+  readonly el: El;
+  private readonly controller: GameController;
+  private readonly go: (target: TodayTarget) => void;
+  private readonly list: El;
+  private readonly goal: El;
+  private readonly summary: El;
+  private readonly boost: El;
+  extras: TodayExtras = { raidLeft: null, worldBoss: null };
+  /** The rows' kinds, states and buttons as last drawn. */
+  private drawn = '';
+  private readonly rowText = new Map<string, { title: El; detail: El }>();
+
+  constructor(controller: GameController, go: (target: TodayTarget) => void) {
+    this.controller = controller;
+    this.go = go;
+    this.summary = h('p', { class: 'today-summary', 'data-testid': 'today-summary' });
+    this.boost = h('div', { class: 'today-boost', 'data-testid': 'today-boost', hidden: '' });
+    this.goal = h('div', { class: 'today-goal', 'data-testid': 'today-goal' });
+    this.list = h('ol', { class: 'today-list', 'data-testid': 'today-list' });
+    this.el = h('div', { class: 'today' }, [this.summary, this.boost, this.list, this.goal]);
+    this.list.addEventListener('click', (e) => {
+      const btn = (e.target as El).closest<HTMLButtonElement>('button[data-go]');
+      if (!btn) return;
+      this.controller.audio.play('ui');
+      this.go(btn.dataset.go as TodayTarget);
+    });
+    this.goal.addEventListener('click', (e) => {
+      const btn = (e.target as El).closest<HTMLButtonElement>('button[data-go]');
+      if (btn) this.go(btn.dataset.go as TodayTarget);
+    });
+  }
+
+  rows(): TodayRow[] {
+    const c = this.controller;
+    const sim = c.main;
+    const s = sim.state;
+    const rows: TodayRow[] = [];
+    const now = Date.now();
+    const dayLeft = formatDuration(Math.ceil(secondsUntilReset('daily', now)));
+
+    const daily = sim.dailyStatus();
+    const cal = sim.calendarStatus();
+    rows.push({
+      id: 'daily',
+      icon: 'daily',
+      title: 'Daily reward',
+      detail: daily.available ? `Day ${daily.day} of 7 · calendar day ${cal.nextDay} of ${cal.days}` : `Claimed · next in ${dayLeft}`,
+      state: daily.available ? 'ready' : 'done',
+      go: 'daily',
+      button: 'Claim',
+    });
+
+    const season = sim.seasonEvent;
+    if (season) {
+      const ready = sim.seasonPresentReady;
+      rows.push({
+        id: 'present',
+        icon: 'gift',
+        title: `${season.name} present`,
+        detail: ready ? 'A present is waiting under the tree' : `Opened · next in ${dayLeft}`,
+        state: ready ? 'ready' : 'done',
+        go: 'event',
+        button: 'Open',
+      });
+    }
+
+    for (const period of ['daily', 'weekly'] as const) {
+      const board = sim.questBoard(period);
+      const claimed = board.filter((q) => q.claimed).length;
+      const claimable = board.filter((q) => !q.claimed && q.progress >= q.quest.target).length;
+      const done = claimed === board.length;
+      rows.push({
+        id: `quests-${period}`,
+        icon: 'journal',
+        title: period === 'daily' ? 'Daily quests' : 'Weekly quests',
+        detail: done
+          ? `All ${board.length} done · new ones in ${formatDuration(Math.ceil(secondsUntilReset(period, now)))}`
+          : `${claimed} of ${board.length} done${claimable ? ` · ${claimable} to claim` : ''}`,
+        state: done ? 'done' : claimable ? 'ready' : 'wait',
+        go: 'quests',
+        button: claimable ? 'Claim' : 'View',
+      });
+    }
+
+    const plays = Math.floor(sim.arcadeEnergy);
+    rows.push({
+      id: 'arcade',
+      icon: 'arcade',
+      title: 'Arcade',
+      detail: plays > 0 ? `${plays} play${plays === 1 ? '' : 's'} ready` : `Next play in ${formatDuration(Math.ceil(sim.arcadeSecondsToNext))}`,
+      state: plays > 0 ? 'ready' : 'wait',
+      go: 'arcade',
+      button: 'Play',
+    });
+
+    if (!sim.arenaLockReason()) {
+      const left = sim.arenaFightsLeft();
+      rows.push({
+        id: 'arena',
+        icon: 'arena',
+        title: 'Arena',
+        detail: left > 0 ? `${left} fight${left === 1 ? '' : 's'} left today` : `No fights left · back in ${dayLeft}`,
+        state: left > 0 ? 'ready' : 'done',
+        go: 'arena',
+        button: 'Fight',
+      });
+    }
+
+    if (c.riftUnlocked) {
+      const open = c.dailyOpen;
+      rows.push({
+        id: 'rift',
+        icon: 'corruption',
+        title: 'Daily Rift',
+        detail: open ? "Today's run is waiting" : `Done · next in ${dayLeft}`,
+        state: open ? 'ready' : 'done',
+        go: 'rift',
+        button: 'Enter',
+      });
+    }
+
+    if (this.extras.raidLeft !== null) {
+      const left = this.extras.raidLeft;
+      rows.push({
+        id: 'raid',
+        icon: 'guilds',
+        title: 'Guild Raid',
+        detail: left > 0 ? `${left} of ${BALANCE.raid.attemptsPerDay} attempts left today` : `No attempts left · back in ${dayLeft}`,
+        state: left > 0 ? 'ready' : 'done',
+        go: 'guilds',
+        button: 'Attack',
+      });
+    }
+
+    const wb = this.extras.worldBoss;
+    if (wb) rows.push({ id: 'worldboss', icon: 'skull', title: wb.title, detail: wb.detail, state: wb.ready ? 'ready' : wb.done ? 'done' : 'info', go: 'worldboss', button: 'Fight' });
+
+    if (nativeApp()?.notify && !s.settings.reminders) {
+      rows.push({ id: 'reminders', icon: 'settings', title: 'Reminders', detail: 'Get a nudge when your gold is full or a reward is ready', state: 'info', go: 'reminders', button: 'Turn on' });
+    }
+    return rows;
+  }
+
+  /** Things ready to do right now, for the menu badge. */
+  readyCount(): number {
+    return this.rows().filter((r) => r.state === 'ready').length;
+  }
+
+  headline(): string {
+    const ready = this.readyCount();
+    return ready > 0 ? `${ready} ready` : 'All done';
+  }
+
+  update(): void {
+    const rows = this.rows();
+    const ready = rows.filter((r) => r.state === 'ready').length;
+    const done = rows.filter((r) => r.state === 'done').length;
+    const tracked = rows.filter((r) => r.state !== 'info').length;
+    setText(this.summary, ready > 0 ? `${ready} thing${ready === 1 ? '' : 's'} ready · ${done} of ${tracked} done` : `All caught up · ${done} of ${tracked} done`);
+    // Rows are rebuilt only when their kind, state or button changes; countdowns are patched in place, so a tap
+    // never lands on a button that was replaced a moment ago.
+    const shape = rows.map((r) => `${r.id}:${r.state}:${r.go}:${r.button}`).join('|');
+    if (shape !== this.drawn) {
+      this.drawn = shape;
+      this.rowText.clear();
+      this.list.replaceChildren(
+        ...rows.map((row) => {
+          const title = h('b', {}, [row.title]);
+          const detail = h('span', {}, [row.detail]);
+          this.rowText.set(row.id, { title, detail });
+          return h('li', { class: `today-row today-row--${row.state}`, 'data-testid': `today-${row.id}` }, [
+            h('span', { class: 'today-icon' }, [icon(row.icon, 'icon')]),
+            h('span', { class: 'today-text' }, [title, detail]),
+            row.state === 'done'
+              ? h('span', { class: 'today-tick', role: 'img', 'aria-label': 'Done' })
+              : row.go
+                ? h('button', { type: 'button', class: `mini-btn${row.state === 'ready' ? ' mini-btn--primary' : ''}`, 'data-go': row.go, 'data-testid': `today-go-${row.id}` }, [row.button ?? 'Go'])
+                : h('span'),
+          ]);
+        }),
+      );
+    } else {
+      for (const row of rows) {
+        const refs = this.rowText.get(row.id);
+        if (!refs) continue;
+        setText(refs.title, row.title);
+        setText(refs.detail, row.detail);
+      }
+    }
+
+    const sim = this.controller.main;
+    if (sim.weekendActive) {
+      this.boost.hidden = false;
+      this.boost.replaceChildren(
+        icon('gold', 'icon'),
+        h('span', {}, [
+          h('b', {}, [`Weekend boost: ×${BALANCE.weekend.goldMultiplier} gold, ×${BALANCE.weekend.keyChanceMultiplier} chest keys`]),
+          ` · ends in ${formatDuration(Math.ceil((weekendBoundary(Date.now()) - Date.now()) / 1000))}`,
+        ]),
+      );
+    } else {
+      this.boost.hidden = false;
+      this.boost.replaceChildren(
+        icon('gold', 'icon'),
+        h('span', {}, [`Next weekend boost (×${BALANCE.weekend.goldMultiplier} gold and chest keys) in ${formatDuration(Math.ceil((weekendBoundary(Date.now()) - Date.now()) / 1000))}`]),
+      );
+    }
+    this.boost.classList.toggle('today-boost--on', sim.weekendActive);
+
+    const g = goalFor(this.controller);
+    if (!g) {
+      this.goal.replaceChildren(h('h3', {}, ['Next goal']), h('p', {}, ['Every milestone reached. Keep climbing!']));
+      return;
+    }
+    const pct = Math.max(0, Math.min(100, Math.floor((Math.min(g.value, g.goal.target) / g.goal.target) * 100)));
+    this.goal.replaceChildren(
+      h('h3', {}, ['Next goal']),
+      h('p', { class: 'today-goal-title' }, [h('b', {}, [g.goal.label]), ` · ${g.goal.how}`]),
+      h('div', { class: 'today-goal-bar' }, [h('span', { style: `width:${pct}%` })]),
+      h('p', { class: 'today-goal-left' }, [goalText(g)]),
+    );
+  }
+}

@@ -1,3 +1,7 @@
+import { REALM_STORIES, storyUnlockStage, storyUnlocked } from '../../content/realmStories';
+import { REALMS } from '../../content/realms';
+import { realmBackdropUrl } from '../monsterPortrait';
+import { fillArtSlot } from '../paintedArt';
 import { ACHIEVEMENTS, achievementProgress, isAchievementUnlocked, type AchievementDef } from '../../content/achievements';
 import { COMPANIONS } from '../../content/companions';
 import { secondsUntilReset, type QuestPeriodId } from '../../content/quests';
@@ -27,9 +31,9 @@ interface FamilyRefs extends TaskRefs {
   current: AchievementDef;
 }
 
-type JournalTab = 'quests' | 'achievements' | 'collection' | 'titles';
+export type JournalTab = 'quests' | 'achievements' | 'collection' | 'titles' | 'stories';
 
-const TAB_LABEL: Record<JournalTab, string> = { quests: 'Quests', achievements: 'Achievements', collection: 'Collection', titles: 'Titles' };
+const TAB_LABEL: Record<JournalTab, string> = { quests: 'Quests', achievements: 'Achievements', collection: 'Collection', titles: 'Titles', stories: 'Stories' };
 const PERIOD_LABEL: Record<QuestPeriodId, string> = { daily: 'Daily quests', weekly: 'Weekly quests' };
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
@@ -63,6 +67,10 @@ export class JournalPanel {
   private titleList: El;
   private titleRows = new Map<string, { root: El; name: El; lore: El; art: El }>();
   private readonly tabs = new Map<JournalTab, HTMLButtonElement>();
+  private readonly storyList: El;
+  private readonly storySummary: El;
+  /** Unlocked story ids last drawn; null until the first draw. */
+  private storyKey: string | null = null;
   private readonly sections = new Map<JournalTab, El>();
 
   constructor(controller: GameController) {
@@ -123,8 +131,14 @@ export class JournalPanel {
       this.titleList.append(root);
     }
 
+    this.storySummary = h('span', { class: 'collection-count', 'data-testid': 'stories-count' });
+    this.storyList = h('ol', { class: 'story-list', 'data-testid': 'story-list' });
+
     void loadPaintedArt();
-    onPaintedArtReady(() => this.update());
+    onPaintedArtReady(() => {
+      this.storyKey = null;
+      this.update();
+    });
 
     const head = (title: string, aside: El): El => h('div', { class: 'journal-head' }, [h('h3', {}, [title]), aside]);
     this.sections.set(
@@ -156,6 +170,14 @@ export class JournalPanel {
       'titles',
       h('section', { class: 'equip-section journal-tab-section', 'data-testid': 'titles-section' }, [head('Titles', this.titleSummary), this.titleList]),
     );
+    this.sections.set(
+      'stories',
+      h('section', { class: 'equip-section journal-tab-section', 'data-testid': 'stories-section' }, [
+        head('Realm stories', this.storySummary),
+        h('p', { class: 'shop-intro' }, ['Defeat each realm’s Realm Guardian to unlock its story.']),
+        this.storyList,
+      ]),
+    );
 
     const tabBar = h('div', { class: 'equip-tabs journal-tabs', role: 'tablist', 'aria-label': 'Journal sections' });
     for (const id of this.sections.keys()) {
@@ -170,6 +192,47 @@ export class JournalPanel {
 
     this.el = h('div', { class: 'journal-panel', 'data-testid': 'journal-panel' }, [tabBar, ...this.sections.values()]);
     this.showTab('quests');
+  }
+
+  /** Story cards: unlocked ones open to read, the rest say which Realm Guardian unlocks them. */
+  private renderStories(): void {
+    const best = this.controller.main.state.highestStage;
+    const unlocked = REALM_STORIES.filter((st) => storyUnlocked(st.realmId, best));
+    const key = unlocked.map((st) => st.realmId).join(',');
+    if (key === this.storyKey) return;
+    this.storyKey = key;
+    setText(this.storySummary, `${unlocked.length} / ${REALM_STORIES.length}`);
+    this.storyList.replaceChildren(
+      ...REALM_STORIES.map((story) => {
+        const realm = REALMS.find((r) => r.id === story.realmId);
+        const open = storyUnlocked(story.realmId, best);
+        const art = h('span', { class: 'story-art', 'aria-hidden': 'true' });
+        if (open) fillArtSlot(art, 'stories', story.realmId, `<img src="${realmBackdropUrl(story.realmId)}" alt="" loading="lazy">`);
+        if (!open) {
+          return h('li', { class: 'story story--locked', 'data-testid': `story-${story.realmId}` }, [
+            art,
+            h('div', { class: 'story-head' }, [h('b', {}, [realm?.name ?? story.title]), h('span', {}, [`Defeat the Realm Guardian on stage ${storyUnlockStage(story.realmId)}`])]),
+          ]);
+        }
+        return h('li', { class: 'story', 'data-testid': `story-${story.realmId}` }, [
+          h('details', {}, [
+            h('summary', {}, [art, h('div', { class: 'story-head' }, [h('b', {}, [story.title]), h('span', {}, [realm?.name ?? ''])])]),
+            h('div', { class: 'story-text' }, story.paragraphs.map((p) => h('p', {}, [p]))),
+          ]),
+        ]);
+      }),
+    );
+  }
+
+  /** Opens the Stories tab with one story unfolded. */
+  openStory(realmId: string): void {
+    this.showTab('stories');
+    this.renderStories();
+    const card = this.storyList.querySelector<HTMLDetailsElement>(`[data-testid="story-${realmId}"] details`);
+    if (card) {
+      card.open = true;
+      card.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   /** Shows one section of the Journal. */
@@ -245,6 +308,7 @@ export class JournalPanel {
   }
 
   update(): void {
+    this.renderStories();
     const c = this.controller;
     const now = Date.now();
     const state = c.sim.state;

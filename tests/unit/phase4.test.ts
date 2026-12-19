@@ -270,15 +270,15 @@ describe('offline progress', () => {
     expect(sim.state.boss.active).toBe(false);
   });
 
-  it('earns nothing without companions and says so', () => {
+  it('still earns a little from the Guardian alone, without companions', () => {
     const sim = makeSim();
     sim.state.gold = new Decimal(0);
     const report = sim.applyOffline(2 * 3600);
     expect(report).not.toBeNull();
     expect(report!.hasCompanions).toBe(false);
-    expect(report!.kills).toBe(0);
-    expect(report!.gold.eq(0)).toBe(true);
-    expect(sim.state.gold.eq(0)).toBe(true);
+    expect(report!.kills).toBeGreaterThan(0);
+    expect(report!.gold.gt(0)).toBe(true);
+    expect(sim.state.gold.eq(report!.gold)).toBe(true);
   });
 
   it('credits kills at a real rate and caps the duration', () => {
@@ -350,7 +350,7 @@ describe('save format v3', () => {
     expect(restored.rebirths).toBe(0);
     expect(restored.paths).toEqual({});
     expect(restored.stats.offlineKills).toBe(0);
-    expect(SAVE_VERSION).toBe(43);
+    expect(SAVE_VERSION).toBe(44);
   });
 
   it('migrates a v6 save: relics and shards become skill points and retired gear stats are kept on live stats', () => {

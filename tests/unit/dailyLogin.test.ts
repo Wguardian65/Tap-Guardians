@@ -44,7 +44,7 @@ describe('daily login reward', () => {
       const claim = s.claimDaily()!;
       expect(claim.day).toBe(d);
       expect(claim.streak).toBe(d);
-      expect(s.state.realmCrystals.sub(crystals).toNumber() + 0).toBe(days[d - 1]!.crystals);
+      expect(s.state.realmCrystals.sub(crystals).toNumber() + 0).toBe(days[d - 1]!.crystals + claim.calendar.crystals);
       expect(keyCount(s) - keys).toBe(days[d - 1]!.keys);
       expect(claim.keyTiers.every((t) => t >= days[d - 1]!.keyMinTier)).toBe(true);
       clock.t += DAY;
@@ -84,7 +84,7 @@ describe('daily login reward', () => {
   });
 
   it('older saves start with no claims', () => {
-    expect(SAVE_VERSION).toBe(43);
+    expect(SAVE_VERSION).toBe(44);
     const data = toSaveData(createInitialState(START)) as unknown as Record<string, unknown>;
     delete data.daily;
     const raw = JSON.stringify({ game: 'tap-guardians', version: 18, savedAt: START, checksum: checksumOf(data), data });

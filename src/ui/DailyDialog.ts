@@ -30,6 +30,8 @@ export class DailyDialog {
   private readonly streakLine: El;
   private readonly countdown: El;
   private readonly burst: El;
+  private readonly calendar: El;
+  private readonly calendarHead: El;
   private readonly claimBtn: HTMLButtonElement;
   private readonly closeBtn: HTMLButtonElement;
   private timer = 0;
@@ -45,6 +47,8 @@ export class DailyDialog {
     this.streakLine = h('p', { class: 'daily-streak', 'aria-live': 'polite', 'data-testid': 'daily-streak' });
     this.countdown = h('span', { class: 'daily-countdown', 'data-testid': 'daily-next' });
     this.burst = h('div', { class: 'daily-burst', 'aria-live': 'polite', 'data-testid': 'daily-burst', hidden: '' });
+    this.calendarHead = h('div', { class: 'cal-head' });
+    this.calendar = h('ol', { class: 'cal-grid', 'data-testid': 'daily-calendar' });
     this.claimBtn = h('button', { class: 'buy-btn buy-btn--ready daily-claim', type: 'button', 'data-testid': 'daily-claim' }, ['Claim']);
     this.closeBtn = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'daily-close' }, ['Close']);
     const hero = h('div', { class: 'daily-hero' }, [
@@ -68,7 +72,13 @@ export class DailyDialog {
     ]);
     const dialog = h('div', { class: 'dialog dialog--daily', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'daily-title' }, [
       hero,
-      h('div', { class: 'dialog-body', 'data-scroll': '' }, [this.days, week, this.streakLine, this.burst]),
+      h('div', { class: 'dialog-body', 'data-scroll': '' }, [
+        this.days,
+        week,
+        this.streakLine,
+        this.burst,
+        h('section', { class: 'cal', 'aria-label': 'Login calendar' }, [this.calendarHead, this.calendar]),
+      ]),
       h('div', { class: 'dialog-actions' }, [this.closeBtn, this.claimBtn]),
     ]);
     this.modal = h('div', { class: 'modal', hidden: '', 'data-testid': 'daily-modal' }, [dialog]);
@@ -139,6 +149,7 @@ export class DailyDialog {
         ]);
       }),
     );
+    this.renderCalendar();
     const weekDay = st.available ? st.day - 1 : st.day;
     this.streakBar.style.width = `${Math.round((weekDay / total) * 100)}%`;
     setText(this.streakBadge, `${Math.max(0, st.available ? st.streak - 1 : st.streak)}`);
@@ -160,6 +171,42 @@ export class DailyDialog {
       setText(this.countdown, `Next reward in ${reset}`);
       this.claimBtn.hidden = true;
     }
+  }
+
+  /**
+   * The 28-day calendar under the week: every claim fills one square (missed days never reset it), days 7, 14 and 21
+   * add Realm Crystals and the last square gives a Vault Guardian.
+   */
+  private renderCalendar(): void {
+    const sim = this.controller.sim;
+    const cal = sim.calendarStatus();
+    const st = sim.dailyStatus();
+    const crystalDays = BALANCE.calendar.crystalDays;
+    const prize = cal.prize.kind === 'guardian' ? cal.prize.name : `${cal.prize.amount} Vault Sigils`;
+    this.calendarHead.replaceChildren(
+      h('h3', {}, ['Login calendar']),
+      h('p', {}, [`${cal.filled} of ${cal.days} days. Day ${cal.days}: `, h('b', {}, [prize]), '. Missing a day never resets it.']),
+    );
+    this.calendar.replaceChildren(
+      ...Array.from({ length: cal.days }, (_, i) => {
+        const day = i + 1;
+        const filled = day <= cal.filled;
+        const next = day === cal.nextDay && st.available;
+        const last = day === cal.days;
+        const crystals = crystalDays[day] ?? 0;
+        const mark = last ? icon(cal.prize.kind === 'guardian' ? 'guardian' : 'shop', 'icon cal-icon') : crystals > 0 ? icon('crystal', 'icon cal-icon') : h('span', { class: 'cal-num' }, [String(day)]);
+        return h(
+          'li',
+          {
+            class: `cal-day${filled ? ' cal-day--done' : ''}${next ? ' cal-day--next' : ''}${last ? ' cal-day--prize' : ''}${crystals ? ' cal-day--bonus' : ''}`,
+            'data-testid': `cal-day-${day}`,
+            title: last ? `Day ${day}: ${prize}` : crystals ? `Day ${day}: ${crystals} Realm Crystals` : `Day ${day}`,
+            'aria-label': `Day ${day}${filled ? ', claimed' : ''}${last ? `, ${prize}` : crystals ? `, ${crystals} Realm Crystals` : ''}`,
+          },
+          [mark],
+        );
+      }),
+    );
   }
 
   open(): void {
@@ -195,6 +242,9 @@ export class DailyDialog {
     if (claim.crystals > 0) got.push(`${claim.crystals} crystal${claim.crystals === 1 ? '' : 's'}`);
     if (claim.essence > 0) got.push(`${claim.essence} Evolution Essence`);
     for (const t of claim.keyTiers) got.push(CHEST_TIERS[t]?.keyName ?? 'a key');
+    if (claim.calendar.crystals > 0) got.push(`${claim.calendar.crystals} calendar crystals`);
+    const prize = claim.calendar.prize;
+    if (prize) got.push(prize.kind === 'guardian' ? `the Vault Guardian ${prize.name}` : `${prize.amount} Vault Sigils`);
     this.burst.replaceChildren(
       h('span', { class: 'daily-burst-title' }, [`Day ${claim.day} claimed!`]),
       h(

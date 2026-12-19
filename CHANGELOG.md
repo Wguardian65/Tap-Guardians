@@ -2,6 +2,47 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Today, goals, World Boss weekends, reminders and more
+
+- **Today** (first tile in the menu): everything that refreshes daily or weekly on one page with a Go button and a
+  tick once done: daily reward, event present, daily and weekly quests, Arcade plays, Arena fights, Daily Rift,
+  Guild Raid attempts and the World Boss. It also shows the weekend boost and the next goal.
+- **Next goal**: a small banner under the realm name ("Next: The Tower opens · 7 stages to go") with a progress fill.
+  Goals run from the Tower to Corruption (`src/content/goals.ts`); reaching one shows a toast with a button to go
+  there. Tapping the banner opens Today.
+- **Offline earnings from the start**: the Guardian keeps swinging while the game is closed (1 tap a second,
+  `BALANCE.offline.guardianTapsPerSecond`), counted when it beats the companions' damage. A new player now comes back
+  to some gold; later in the game the companions out-earn it, so nothing changes there.
+- **After a boss wins**, one concrete next step with a button: learn an ability, recruit or level a companion (×N it
+  can afford), level the Guardian, open chests, or Rebirth after three losses on the same stage
+  (`src/simulation/advice.ts`).
+- **Rebirth**: the Rebirth window opens with what you gain (skill points, damage, head start) and a verdict: keep
+  climbing (and what stage N would pay), or "good time to Rebirth" once the run has stalled (no new best stage for 5
+  minutes, or three boss losses in a row). The Skills tab glows when it is a good time.
+- **28-day login calendar** under the daily week: every claim fills a square, missed days never reset it, days 7, 14
+  and 21 add Realm Crystals and day 28 gives a Vault Guardian (Ascendant, then Primordial; 40 Vault Sigils once
+  those are owned).
+- **Weekend boosts**: double gold from monsters and double chest-key drop chances all Saturday and Sunday (UTC). A gold
+  chip shows in the HUD while it runs.
+- **Guardian stars**: each Guardian earns up to 5 stars, at 5k, 25k, 100k, 400k and 1.5M monsters defeated with it, and a
+  duplicate Vault Guardian adds a star (Vault Sigils still come back too). Each star gives +2% gold while that
+  Guardian fights; three or more stars light the card's frame.
+- **World Boss weekends** (signed-in players; needs `supabase/migrations/0013_world_boss.sql`): every Saturday and
+  Sunday (UTC) one boss has a single health bar for every player. 3 attacks a day, scored like Guild Raid attempts
+  (no Raid Medals). Each tier the world clears pays everyone who attacked (Realm Crystals and a key) after the
+  weekend. Four bosses rotate weekly, using painted late-game boss art. Top 10 attackers and your rank.
+- **Reminders** (iPhone app, off until turned on in Settings → Gameplay or from Today): a notification when offline
+  gold is full, the daily reward (and event present) is ready, Arcade energy is full, or the World Boss arrives.
+  Scheduled on the phone (`@capacitor/local-notifications`), never between 22:00 and 08:00.
+- **Realm stories**: a Stories tab in the Journal with one short story per realm, unlocked by defeating its Realm
+  Guardian (a toast offers to read it). Pictures come from `public/assets/ui/stories/<realmId>.webp` when listed in
+  its manifest; the realm backdrop until then.
+- Save version 44: the calendar, Guardian stars, World Boss payments and the reminders setting.
+- Styles in `src/ui/daily.css`.
+- Fourteen painted realm story illustrations, one per realm, in `public/assets/ui/stories/<realmId>.webp`
+  (1280×720, listed in that folder's `manifest.json`). Cursor image generation, Dec 2026; generated for
+  this project, no third-party or Tap Titans material.
+
 ## Unreleased — Companions, Settings and Leaderboard redesign
 
 - **Companions**: shorter cards. Stats are chips (level, damage per second, passive) with the next milestone under

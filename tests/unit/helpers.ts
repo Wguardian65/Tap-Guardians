@@ -10,7 +10,9 @@ export function cloneConfig(overrides: (cfg: BalanceConfig) => void = () => {}):
 }
 
 export function makeSim(options: { state?: GameState; cfg?: BalanceConfig; seed?: number } = {}): GameSimulation {
-  const sim = new GameSimulation({ state: options.state, cfg: options.cfg, rng: createRng(options.seed ?? 1) });
+  // These sims run on the real clock: weekend boosts are switched off so results do not depend on the day of the week.
+  const cfg = { ...(options.cfg ?? BALANCE), weekend: { goldMultiplier: 1, keyChanceMultiplier: 1 } };
+  const sim = new GameSimulation({ state: options.state, cfg, rng: createRng(options.seed ?? 1) });
   sim.start();
   return sim;
 }

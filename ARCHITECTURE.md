@@ -122,6 +122,19 @@ puts the top three on a podium and pins the player's own row. Report / Hide on o
 Painted pictures set through a CSS custom property must use an absolute URL (`new URL(url, document.baseURI)`): a
 relative `url()` inside a variable resolves against the stylesheet, not the page.
 
+## Daily play: Today, goals, World Boss, reminders
+
+`src/ui/panels/TodayPanel.ts` gathers every daily and weekly task from the main simulation (plus Guild Raid and World
+Boss rows loaded from the server when Today opens) and routes each Go button through `GameUI.goFromToday`. Goals are
+content (`src/content/goals.ts`); the HUD banner and Today share `goalFor`. After a lost boss fight
+`src/simulation/advice.ts` picks one step (read-only). Weekend boosts (`src/content/weekend.ts`) multiply kill gold and
+key chances in the simulation; Guardian stars and the 28-day calendar live in the save (version 44). World Boss
+attempts reuse the Guild Raid fight (`startRaid` with an attempt id prefixed `wb:`); `src/cloud/setup.ts` sends their
+points to `finish_world_boss_attempt` instead of the guild raid and pays finished weekends once
+(`payWorldBossTiers`). Reminders (`src/game/reminders.ts`) replace the phone's pending local notifications each time
+the game goes to the background and clear them when it returns, through `window.__tgNative.notify`. Realm stories are
+content (`src/content/realmStories.ts`) shown in the Journal's Stories tab.
+
 ## Rendering
 
 - **Resolution.** The logical world is 720 units wide; its height follows the device aspect ratio

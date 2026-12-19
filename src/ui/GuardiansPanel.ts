@@ -1,3 +1,4 @@
+import { BALANCE } from '../config/balance';
 import { CHARACTERS, STARTERS, unlockLabel, type CharacterDef } from '../content/characters';
 import { RARITIES, RARITY_INDEX } from '../content/equipment';
 import { ROLE_LABEL, guardianKit } from '../content/arena';
@@ -90,7 +91,7 @@ export class GuardiansPanel {
   readonly el: El;
   private readonly controller: GameController;
   private readonly painter = new PaintQueue();
-  private readonly cards = new Map<string, { card: El; status: El; action: HTMLButtonElement; canvas: HTMLCanvasElement }>();
+  private readonly cards = new Map<string, { card: El; status: El; action: HTMLButtonElement; canvas: HTMLCanvasElement; stars: El }>();
   private key = '';
   private readonly milestones: El;
   private milestoneKey = '';
@@ -135,6 +136,7 @@ export class GuardiansPanel {
   private buildCard(def: CharacterDef): El {
     const canvas = h('canvas', { class: 'guardian-card-art', width: '180', height: '230', 'aria-hidden': 'true' }) as HTMLCanvasElement;
     const status = h('span', { class: 'guardian-card-status' });
+    const stars = h('span', { class: 'guardian-stars', 'data-testid': `guardian-stars-${def.id}` });
     const action = h('button', { type: 'button', class: 'mini-btn mini-btn--primary', 'data-play': def.id, 'data-testid': `guardian-play-${def.id}` }, ['Play']) as HTMLButtonElement;
     const rarity = def.unlock.kind === 'vault' ? RARITIES[RARITY_INDEX.get(def.unlock.rarity) ?? 0] : null;
     const kit = guardianKit(def.id);
@@ -152,13 +154,14 @@ export class GuardiansPanel {
           h('h4', { class: 'guardian-card-name' }, [def.name]),
           h('p', { class: 'guardian-card-title' }, [def.title]),
           rarity ? h('span', { class: 'guardian-card-rarity', style: `color:${rarity.color};border-color:${rarity.color}` }, [rarity.label]) : '',
+          stars,
           status,
           action,
           kitInfo,
         ]),
       ],
     );
-    this.cards.set(def.id, { card, status, action, canvas });
+    this.cards.set(def.id, { card, status, action, canvas, stars });
     return card;
   }
 
@@ -220,7 +223,9 @@ export class GuardiansPanel {
     const owned = new Set(this.controller.sim.ownedGuardians().map((c) => c.id));
     this.renderMilestones(owned.size);
     const current = this.controller.character;
-    const key = `${[...owned].join(',')}|${current}`;
+    const sim = this.controller.sim;
+    const starKey = CHARACTERS.map((c) => sim.guardianStarCount(c.id)).join('');
+    const key = `${[...owned].join(',')}|${current}|${starKey}`;
     if (key === this.key) return;
     this.key = key;
     for (const def of CHARACTERS) {
@@ -232,6 +237,19 @@ export class GuardiansPanel {
       parts.card.classList.toggle('guardian-card--playing', playing);
       setText(parts.status, playing ? 'Fighting for you' : has ? 'Ready' : unlockLabel(def));
       parts.action.hidden = !has || playing;
+      const count = sim.guardianStarCount(def.id);
+      const next = sim.guardianNextStar(def.id);
+      const max = BALANCE.guardianStars.max;
+      parts.stars.hidden = !has;
+      parts.card.dataset.stars = String(count);
+      parts.stars.setAttribute('aria-label', `${count} of ${max} stars`);
+      parts.stars.title = next
+        ? `${count} of ${max} stars, +${Math.round(count * BALANCE.guardianStars.goldPerStar * 100)}% gold while fighting. Next star at ${next.need.toLocaleString('en-US')} monsters defeated (${next.kills.toLocaleString('en-US')} so far).`
+        : `${count} of ${max} stars, +${Math.round(count * BALANCE.guardianStars.goldPerStar * 100)}% gold while fighting.`;
+      parts.stars.replaceChildren(
+        ...Array.from({ length: max }, (_, i) => h('i', { class: `guardian-star${i < count ? ' guardian-star--on' : ''}`, 'aria-hidden': 'true' })),
+        ...(next && playing ? [h('span', { class: 'guardian-star-next' }, [`${Math.floor((next.kills / next.need) * 100)}%`])] : []),
+      );
     }
   }
 }
