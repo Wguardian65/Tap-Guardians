@@ -8,7 +8,7 @@ import type { RaidBossDef } from './raids';
  * everyone who attacked is paid for every tier the world cleared. The server (supabase/migrations/0013_world_boss.sql)
  * keeps the shared total, limits attempts and caps each score.
  *
- * The fights borrow painted late-game boss art (monsterId), renamed and with their own abilities.
+ * Each boss has its own painting (public/assets/monsters/hd/wb-*.webp) and its own abilities.
  */
 export const WORLD_BOSSES: RaidBossDef[] = [
   {
@@ -16,7 +16,7 @@ export const WORLD_BOSSES: RaidBossDef[] = [
     name: 'Ruhvaal',
     title: 'The World-Eater',
     lore: 'Older than the realms, it wakes when the stars line up and tries to swallow all fourteen at once.',
-    monsterId: 'void-god',
+    monsterId: 'wb-worldeater',
     realmId: 'endless-void',
     fight: {
       phases: [
@@ -35,7 +35,7 @@ export const WORLD_BOSSES: RaidBossDef[] = [
     name: 'Vaelkrath',
     title: 'Herald of the Broken Sky',
     lore: 'The Citadel sealed him in light. Once a week the seal thins, and every Guardian in the world is needed to close it.',
-    monsterId: 'vaelkrath',
+    monsterId: 'wb-archon',
     realmId: 'celestial-citadel',
     fight: {
       phases: [
@@ -54,7 +54,7 @@ export const WORLD_BOSSES: RaidBossDef[] = [
     name: 'Kharzul',
     title: 'The Obsidian Colossus',
     lore: 'A king who turned to stone rather than die, now so large that his footsteps are earthquakes in every realm.',
-    monsterId: 'obsidian-king',
+    monsterId: 'wb-obsidian',
     realmId: 'obsidian-throne',
     fight: {
       phases: [
@@ -73,7 +73,7 @@ export const WORLD_BOSSES: RaidBossDef[] = [
     name: "Nhal'Zeroth",
     title: 'The Nightmare Tide',
     lore: 'A dream that escaped its dreamer. It grows with every Guardian who fears it, so the world fights it together.',
-    monsterId: 'nhal-zeroth',
+    monsterId: 'wb-nightmare',
     realmId: 'dreaming-garden',
     fight: {
       phases: [
