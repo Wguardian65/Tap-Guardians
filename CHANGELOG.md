@@ -14,6 +14,10 @@ All notable changes to Tap Guardians. Dates are in UTC.
   pinned at the bottom while you scroll. Report / Hide work on the podium too.
 - **Arcade**: the four game cards show painted icons (Gem Rush, Meteor Dash, Rune Echo, Perfect Strike; Cursor art in
   `public/assets/ui/arcade/game-<id>.webp`) instead of drawn emblems; the drawn ones stay as a fallback.
+- **Seasonal event** screen: the painted banner shows through the top of the card, with how many you have, the bar to
+  the next reward and what it is. A Top prizes row shows the cosmetics and title of the track with their cost, a tick
+  once won and a glow when ready. The reward track is a rail of round milestone nodes (lit once reached, green once
+  claimed, the next one outlined) with a picture for each reward. The event monsters show their portraits.
 - Styles in `src/ui/redesign.css`.
 
 ## Unreleased — Every purchase in the Shop's Offers tab

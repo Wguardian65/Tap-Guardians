@@ -286,3 +286,211 @@
   object-fit: cover;
   display: block;
 }
+
+/* ---------------------------------------------------------------- Seasonal event: banner, top prizes, a real track */
+
+/* The painted banner shows through at the top; the text sits on the darker lower half. */
+.ev-hero.ev-hero--painted {
+  min-height: 13rem;
+  align-content: end;
+  background-image:
+    linear-gradient(180deg, rgba(8, 14, 28, 0.05) 0%, rgba(8, 14, 28, 0.35) 38%, rgba(8, 14, 28, 0.88) 72%),
+    var(--ev-banner);
+}
+.ev-hero .ev-title {
+  font-size: 1.35rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+.ev-next-reward {
+  grid-column: 2;
+  font-size: 0.7rem;
+  color: #bfeaff;
+}
+.ev-next-reward:empty {
+  display: none;
+}
+
+/* Top prizes: the cosmetics and title of the track, side by side. */
+.ev-prizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.45rem;
+}
+.ev-prize {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.65rem 0.4rem 0.55rem;
+  border-radius: 14px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(159, 233, 255, 0.2), transparent 65%),
+    rgba(10, 18, 34, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(159, 233, 255, 0.35);
+}
+.ev-prize b {
+  font-size: 0.74rem;
+  line-height: 1.2;
+  color: #f1f6ff;
+}
+.ev-prize-art {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(8, 14, 28, 0.6);
+}
+.ev-prize-art img,
+.ev-prize-art .art-img,
+.ev-prize-art svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ev-prize-at {
+  font-family: 'Lilita One', sans-serif;
+  font-size: 0.7rem;
+  color: #9fe9ff;
+}
+.ev-prize--ready {
+  box-shadow: inset 0 0 0 1.5px #7fe08a, 0 0 14px rgba(127, 224, 138, 0.4);
+}
+.ev-prize--won::after {
+  content: '✓';
+  position: absolute;
+  top: 0.35rem;
+  right: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #8ff09a;
+}
+
+/* The track: a rail down the left with a node for each milestone. */
+.ev-track {
+  position: relative;
+  gap: 0.45rem;
+  padding-left: 0.2rem;
+}
+.ev-track::before {
+  content: '';
+  position: absolute;
+  top: 1rem;
+  bottom: 1rem;
+  left: calc(0.2rem + 1.45rem);
+  width: 3px;
+  border-radius: 3px;
+  background: rgba(159, 233, 255, 0.18);
+}
+.ev-ms {
+  position: relative;
+  grid-template-columns: 2.9rem 2.6rem 1fr auto;
+  gap: 0.6rem;
+  min-height: 3.4rem;
+}
+.ev-ms-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 50%;
+  font-family: 'Lilita One', sans-serif;
+  font-size: 0.8rem;
+  color: #dff6ff;
+  background: #14233d;
+  box-shadow: inset 0 0 0 2px rgba(159, 233, 255, 0.35);
+}
+.ev-ms--reached .ev-ms-node {
+  background: radial-gradient(circle at 40% 35%, #5fb9e6, #1b4a6e);
+  box-shadow: inset 0 0 0 2px #9fe9ff, 0 0 10px rgba(159, 233, 255, 0.5);
+}
+.ev-ms--claimed .ev-ms-node {
+  background: radial-gradient(circle at 40% 35%, #6fd07a, #1f5a2a);
+  box-shadow: inset 0 0 0 2px #8ff09a;
+}
+.ev-ms--next {
+  box-shadow: inset 0 0 0 1.5px rgba(159, 233, 255, 0.7), 0 0 14px rgba(159, 233, 255, 0.25);
+}
+.ev-ms-icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 10px;
+  background: rgba(8, 14, 28, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(159, 233, 255, 0.25);
+}
+.ev-ms-icon .icon,
+.ev-ms-icon img {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.ev-ms-icon.ev-ms-art img {
+  width: 100%;
+  height: 100%;
+}
+.ev-ms-body b {
+  font-size: 0.84rem;
+}
+.ev-ms-claim {
+  min-height: 2.6rem;
+}
+
+/* Event monsters: their portraits, the boss across the full width. */
+.ev-mon {
+  grid-template-columns: 3rem 1fr;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  column-gap: 0.55rem;
+}
+.ev-mon-frame {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(8, 14, 28, 0.6);
+}
+.ev-mon-art {
+  width: 100%;
+  max-height: 100%;
+  background-repeat: no-repeat;
+}
+.ev-mon span {
+  line-height: 1.3;
+}
+.ev-mon--boss .ev-mon-frame {
+  width: 3.6rem;
+  height: 3.6rem;
+}
+.ev-mon--boss {
+  grid-template-columns: 3.6rem 1fr;
+}
+
+/* Moonrise Festival colours for the new parts. */
+.ev-panel[data-event='moonrise-festival'] .ev-prize {
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 196, 90, 0.2), transparent 65%), rgba(40, 12, 20, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(255, 196, 90, 0.4);
+}
+.ev-panel[data-event='moonrise-festival'] .ev-prize-at,
+.ev-panel[data-event='moonrise-festival'] .ev-next-reward {
+  color: #ffd27a;
+}
+.ev-panel[data-event='moonrise-festival'] .ev-ms-node {
+  background: #3a1018;
+  box-shadow: inset 0 0 0 2px rgba(255, 196, 90, 0.4);
+  color: #ffe2a8;
+}
+.ev-panel[data-event='moonrise-festival'] .ev-ms--reached .ev-ms-node {
+  background: radial-gradient(circle at 40% 35%, #ffb84d, #8a2a1a);
+  box-shadow: inset 0 0 0 2px #ffd27a;
+}
+.ev-panel[data-event='moonrise-festival'] .ev-track::before {
+  background: rgba(255, 196, 90, 0.22);
+}
