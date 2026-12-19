@@ -10,7 +10,7 @@ export interface GiftReward {
 }
 
 const MESSAGES: Record<string, string> = {
-  SIGN_IN: 'Sign in with Google first (Account, just above).',
+  SIGN_IN: 'Sign in first (Account, just above).',
   NO_CODE: 'That code does not exist or is no longer active.',
   EXPIRED: 'That code has expired.',
   USED_UP: 'That code has been used up.',

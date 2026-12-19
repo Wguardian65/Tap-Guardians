@@ -294,7 +294,7 @@ export class TowerPanel {
     const community = this.controller.community;
     let text: string;
     if (!community) text = 'Needs online accounts.';
-    else if (!community.signedIn) text = 'Sign in with Google (Settings) to race other players every week.';
+    else if (!community.signedIn) text = 'Sign in (Settings → Account) to race other players every week.';
     else {
       const best = community.raceBestThisWeek();
       text = `Start a climb on floor 1: your highest floor this week counts. Your best this week: ${best > 0 ? `floor ${best}` : 'no climb yet'}.`;

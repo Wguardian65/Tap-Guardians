@@ -239,7 +239,7 @@ export class LeaderboardPanel {
     if (!board.signedIn) {
       this.joinBox.hidden = false;
       this.joinBox.replaceChildren(
-        h('p', { class: 'setting-hint' }, ['Sign in with Google (Settings, Account & cloud save) to put your Guardian on the board.']),
+        h('p', { class: 'setting-hint' }, ['Sign in (Settings → Account) to put your Guardian on the board.']),
         this.signInBtn,
       );
       return;

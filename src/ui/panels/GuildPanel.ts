@@ -57,7 +57,7 @@ export class GuildPanel {
       return;
     }
     if (!c.signedIn) {
-      const btn = h('button', { class: 'buy-btn buy-btn--ready cloud-btn', type: 'button', 'data-testid': 'guild-sign-in' }, ['Sign in with Google']);
+      const btn = h('button', { class: 'buy-btn buy-btn--ready cloud-btn', type: 'button', 'data-testid': 'guild-sign-in' }, ['Sign in to join']);
       btn.addEventListener('click', () => this.openSettings());
       setText(this.status, '');
       this.body.replaceChildren(

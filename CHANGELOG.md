@@ -20,6 +20,8 @@ All notable changes to Tap Guardians. Dates are in UTC.
   claimed, the next one outlined) with a picture for each reward. The event monsters show their portraits.
 - Fixed: the event's painted banner, the Tower's realm backdrop and the skill-tree backgrounds never showed (their
   addresses were read relative to the stylesheet, not the page).
+- Sign-in hints (Leaderboard, Tower race, Guilds, gift codes) no longer say "Google" only: the iPhone app also has
+  Sign in with Apple.
 - Styles in `src/ui/redesign.css`.
 
 ## Unreleased — Every purchase in the Shop's Offers tab
