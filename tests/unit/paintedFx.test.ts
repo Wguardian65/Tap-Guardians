@@ -33,6 +33,10 @@ const ARCADE_IDS = new Set([
   'rune-moss',
   'rune-tide',
   'rune-sun',
+  'game-orbs',
+  'game-dash',
+  'game-runes',
+  'game-strike',
 ]);
 const SHOP_IDS = new Set(CRYSTAL_OFFERS.map((o) => o.id));
 
