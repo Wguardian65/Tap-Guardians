@@ -123,6 +123,10 @@ MANIFEST = {
  'molten-hound': ('3:4', G, 'Molten Hound: a hound of cooling black glass with bright magma cracks, violet and orange glow through the cracks'),
  'shadow-drake': ('3:4', G, 'Shadow Drake: a winged serpent of living shadow and black glass, violet and magenta light along the wings'),
  'obsidian-king': ('3:4', G, 'Obsidian King Realm Guardian: a regal king in black-glass armour with a crystal crown, cape and staff, violet magenta light, towering ornate presence'),
+ 'wb-worldeater': ('3:4', G, 'Ruhvaal the World-Eater: a colossal cosmic serpent-leviathan of deep violet and black, its body coiling out of a starry void rift, rows of glowing magenta eyes, a gaping maw with a swirling galaxy inside, cracked horns, small planets and realm fragments being pulled into its mouth, facing the viewer'),
+ 'wb-archon': ('3:4', M, 'Vaelkrath Herald of the Broken Sky: a towering fallen angel-knight in cracked gold and ivory plate, six broken radiant wings, a halo shattered into floating shards, cyan light bleeding from the cracks, a huge greatsword of light held downward, chains of light trailing from its wrists, facing the viewer'),
+ 'wb-obsidian': ('3:4', G, 'Kharzul the Obsidian Colossus: a giant king of black volcanic glass, molten orange veins glowing through cracks, a jagged obsidian crown, a cape of cooling lava, huge fists, glowing amber eyes, embers rising, facing the viewer'),
+ 'wb-nightmare': ('3:4', G, "Nhal'Zeroth the Nightmare Tide: a towering hooded wraith made of dark water and smoke, a tide of shadowy hands spilling from its robe, a pale porcelain mask with periwinkle eyes, violet dream-light swirling around it, crescent moons drifting in its wake, facing the viewer"),
 }
 COMMON = ('Single full-body dark-fantasy mobile-game monster illustration. {desc}. '
           'The creature faces and moves toward the LEFT of the image in a menacing combat stance (side or three-quarter view). '

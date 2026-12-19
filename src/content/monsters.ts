@@ -27,6 +27,27 @@ export const MONSTERS: MonsterDef[] = [
     palette: { primary: '#2a2438', secondary: '#8a7fa8', dark: '#0d0a14', accent: '#f2c14e', eye: '#7cf2ff' },
     features: ['crown', 'cape'], scale: 1.45, lore: 'The century ended; the crown did not let him go.',
   }),
+  // World Bosses (src/content/worldBoss.ts); fought only in World Boss attempts on weekends
+  boss({
+    id: 'wb-worldeater', name: 'Ruhvaal', realmId: 'raid:world', archetype: 'serpent',
+    palette: { primary: '#2a1240', secondary: '#9a5cff', dark: '#0b0614', accent: '#ff4fd8', eye: '#ffe36b' },
+    features: ['void', 'horns'], scale: 1.6, lore: 'Older than the realms, it tries to swallow all fourteen at once.',
+  }),
+  boss({
+    id: 'wb-archon', name: 'Vaelkrath', realmId: 'raid:world', archetype: 'knight',
+    palette: { primary: '#d9c27a', secondary: '#fff3c4', dark: '#3a2c12', accent: '#7fe7ff', eye: '#ffffff' },
+    features: ['wings', 'crown'], scale: 1.6, lore: 'Sealed in light by the Citadel; the seal thins once a week.',
+  }),
+  boss({
+    id: 'wb-obsidian', name: 'Kharzul', realmId: 'raid:world', archetype: 'golem',
+    palette: { primary: '#1c1a24', secondary: '#5a5670', dark: '#07060b', accent: '#ff6a2a', eye: '#ffb347' },
+    features: ['crystals', 'crown'], scale: 1.6, lore: 'A king who turned to stone rather than die.',
+  }),
+  boss({
+    id: 'wb-nightmare', name: "Nhal'Zeroth", realmId: 'raid:world', archetype: 'wraith',
+    palette: { primary: '#1a2340', secondary: '#7a8cff', dark: '#070a16', accent: '#c46bff', eye: '#d9f7ff' },
+    features: ['void', 'cape'], scale: 1.6, lore: 'A dream that escaped its dreamer and grows with every fear.',
+  }),
   // Frostfall Christmas (seasonal; they replace some ordinary monsters in every realm while the season runs)
   regular({
     id: 'gingerbread-brute', name: 'Gingerbread Brute', realmId: 'season:frostfall-christmas', archetype: 'golem',

@@ -5231,5 +5231,205 @@
     }
    }
   ]
+ },
+ "wb-worldeater": {
+  "monster": "wb-worldeater",
+  "unit": 0.625,
+  "imgScale": 0.625,
+  "hover": 0,
+  "height": 480,
+  "width": 400,
+  "center": {
+   "x": 0,
+   "y": -240.0
+  },
+  "radius": {
+   "x": 132.0,
+   "y": 168.0
+  },
+  "parts": [
+   {
+    "name": "body",
+    "img": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "idle": {
+     "sy": 0.014,
+     "sx": 0.01,
+     "scaleSpeed": 1.4,
+     "rot": 0.028,
+     "rotSpeed": 1.1,
+     "x": 4,
+     "moveSpeed": 0.8
+    }
+   },
+   {
+    "name": "glow",
+    "img": "body",
+    "parent": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "blend": "add",
+    "alpha": 0.1,
+    "noFlash": true,
+    "idle": {
+     "alpha": 0.09,
+     "alphaSpeed": 1.7
+    }
+   }
+  ]
+ },
+ "wb-archon": {
+  "monster": "wb-archon",
+  "unit": 0.625,
+  "imgScale": 0.625,
+  "hover": 0,
+  "height": 480,
+  "width": 371,
+  "center": {
+   "x": 0,
+   "y": -240.0
+  },
+  "radius": {
+   "x": 122.4,
+   "y": 168.0
+  },
+  "parts": [
+   {
+    "name": "body",
+    "img": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "idle": {
+     "sy": 0.011,
+     "sx": 0.005,
+     "scaleSpeed": 1.3,
+     "rot": 0.007,
+     "rotSpeed": 0.9
+    }
+   },
+   {
+    "name": "glow",
+    "img": "body",
+    "parent": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "blend": "add",
+    "alpha": 0.1,
+    "noFlash": true,
+    "idle": {
+     "alpha": 0.09,
+     "alphaSpeed": 1.7
+    }
+   }
+  ]
+ },
+ "wb-obsidian": {
+  "monster": "wb-obsidian",
+  "unit": 0.625,
+  "imgScale": 0.625,
+  "hover": 0,
+  "height": 480,
+  "width": 348,
+  "center": {
+   "x": 0,
+   "y": -240.0
+  },
+  "radius": {
+   "x": 114.8,
+   "y": 168.0
+  },
+  "parts": [
+   {
+    "name": "body",
+    "img": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "idle": {
+     "sy": 0.009,
+     "sx": 0.005,
+     "scaleSpeed": 0.9,
+     "rot": 0.005,
+     "rotSpeed": 0.6
+    }
+   },
+   {
+    "name": "glow",
+    "img": "body",
+    "parent": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "blend": "add",
+    "alpha": 0.1,
+    "noFlash": true,
+    "idle": {
+     "alpha": 0.09,
+     "alphaSpeed": 1.1
+    }
+   }
+  ]
+ },
+ "wb-nightmare": {
+  "monster": "wb-nightmare",
+  "unit": 0.625,
+  "imgScale": 0.625,
+  "hover": 36,
+  "height": 480,
+  "width": 333,
+  "center": {
+   "x": 0,
+   "y": -240.0
+  },
+  "radius": {
+   "x": 109.9,
+   "y": 168.0
+  },
+  "parts": [
+   {
+    "name": "body",
+    "img": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "idle": {
+     "sy": 0.014,
+     "sx": 0.012,
+     "scaleSpeed": 1.2,
+     "rot": 0.022,
+     "rotSpeed": 0.9,
+     "y": -9,
+     "moveSpeed": 1.3
+    }
+   },
+   {
+    "name": "glow",
+    "img": "body",
+    "parent": "body",
+    "x": 0,
+    "y": 0,
+    "ox": 0.5,
+    "oy": 1.0,
+    "blend": "add",
+    "alpha": 0.1,
+    "noFlash": true,
+    "idle": {
+     "alpha": 0.09,
+     "alphaSpeed": 1.7
+    }
+   }
+  ]
  }
 }
