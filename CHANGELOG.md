@@ -24,7 +24,7 @@ All notable changes to Tap Guardians. Dates are in UTC.
   those are owned).
 - **Weekend boosts**: double gold from monsters and double chest-key drop chances all Saturday and Sunday (UTC). A gold
   chip shows in the HUD while it runs.
-- **Guardian stars**: each Guardian earns up to 5 stars, at 1k, 10k, 50k, 250k and 1M monsters defeated with it, and a
+- **Guardian stars**: each Guardian earns up to 5 stars, at 5k, 25k, 100k, 400k and 1.5M monsters defeated with it, and a
   duplicate Vault Guardian adds a star (Vault Sigils still come back too). Each star gives +2% gold while that
   Guardian fights; three or more stars light the card's frame.
 - **World Boss weekends** (signed-in players; needs `supabase/migrations/0013_world_boss.sql`): every Saturday and

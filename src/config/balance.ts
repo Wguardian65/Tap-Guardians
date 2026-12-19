@@ -707,7 +707,7 @@ export const BALANCE: BalanceConfig = {
   },
   guardianStars: {
     max: 5,
-    kills: [1000, 10000, 50000, 250000, 1000000],
+    kills: [5000, 25000, 100000, 400000, 1500000],
     goldPerStar: 0.02,
   },
   offline: {
