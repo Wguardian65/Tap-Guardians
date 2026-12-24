@@ -22,6 +22,7 @@ import './ui/arena.css';
 import './ui/shopJournal.css';
 import './ui/redesign.css';
 import './ui/daily.css';
+import './ui/firstSteps.css';
 
 import Phaser from 'phaser';
 import { setupCloud } from './cloud/setup';

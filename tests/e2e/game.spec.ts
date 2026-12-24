@@ -3,6 +3,7 @@ import { ABILITIES } from '../../src/content/abilities';
 import { ACHIEVEMENTS } from '../../src/content/achievements';
 import { Decimal } from '../../src/core/bignum';
 import { encodeSave } from '../../src/persistence/saveFormat';
+import { GameSimulation } from '../../src/simulation/GameSimulation';
 import { createInitialState } from '../../src/simulation/state';
 import { expectTappable, monsterPoint, openGame, openHub, snapshot, tapAt, tapMonster, tapUntil } from './helpers';
 
@@ -119,7 +120,10 @@ test.describe('progression', () => {
     await buy.click();
     const after = await snapshot(page);
     expect(after.guardianLevel).toBe(2);
-    expect(Number(after.gold)).toBe(Number(before.gold) - cost);
+    // The first level up of a save also pays its first-time reward.
+    const reward = new GameSimulation({ state: createInitialState() }).firstStepReward('level').gold.toNumber();
+    expect(reward).toBeGreaterThan(0);
+    expect(Number(after.gold)).toBe(Number(before.gold) - cost + reward);
     await expect(page.getByTestId('tap-damage')).toHaveText('2');
 
     await page.getByTestId('buy-mode-max').click();

@@ -1,9 +1,11 @@
 import { BALANCE } from '../../config/balance';
 import { COMPANIONS } from '../../content/companions';
+import type { MenuPlaceId } from '../../content/firstSteps';
+import { comingUp } from '../../simulation/comingUp';
 import { nextGoal, type GoalDef } from '../../content/goals';
 import { secondsUntilReset } from '../../content/quests';
 import { weekendBoundary } from '../../content/weekend';
-import { formatDuration } from '../../core/format';
+import { formatDuration, formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import { nativeApp } from '../../platform/native';
 import { h, icon, setText, type El } from '../dom';
@@ -24,6 +26,9 @@ interface TodayRow {
   go: TodayTarget | null;
   button?: string;
 }
+
+/** The menu place a row belongs to, for rows that wait until it opens. */
+const PLACE_OF: Record<string, MenuPlaceId | undefined> = { present: 'event', arcade: 'arcade', arena: 'arena', raid: 'guilds', worldboss: 'worldboss' };
 
 /** Extra rows from online features (Guild Raid, World Boss), loaded when the page opens. */
 export interface TodayExtras {
@@ -63,25 +68,34 @@ export class TodayPanel {
   private readonly summary: El;
   private readonly ring: El;
   private readonly boost: El;
+  private readonly next: El;
+  /** Whether a menu place is open yet: Today only lists places the player can reach. */
+  private readonly placeOpen: (id: MenuPlaceId) => boolean;
   extras: TodayExtras = { raidLeft: null, worldBoss: null };
   /** The rows' kinds, states and buttons as last drawn. */
   private drawn = '';
+  private nextDrawn = '';
   private readonly rowText = new Map<string, { title: El; detail: El }>();
 
-  constructor(controller: GameController, go: (target: TodayTarget) => void) {
+  constructor(controller: GameController, go: (target: TodayTarget) => void, placeOpen: (id: MenuPlaceId) => boolean = () => true) {
+    this.placeOpen = placeOpen;
     this.controller = controller;
     this.go = go;
     this.summary = h('div', { class: 'today-head-text' });
     this.ring = h('div', { class: 'today-ring', 'data-testid': 'today-summary', role: 'img' });
     this.boost = h('div', { class: 'today-boost', 'data-testid': 'today-boost', hidden: '' });
     this.goal = h('div', { class: 'today-goal', 'data-testid': 'today-goal' });
+    this.next = h('section', { class: 'today-next', 'data-testid': 'today-next' });
     this.list = h('div', { class: 'today-list', 'data-testid': 'today-list' });
-    this.el = h('div', { class: 'today' }, [h('section', { class: 'today-head' }, [this.ring, this.summary]), this.boost, this.list, this.goal]);
+    this.el = h('div', { class: 'today' }, [h('section', { class: 'today-head' }, [this.ring, this.summary]), this.boost, this.list, this.next, this.goal]);
     this.list.addEventListener('click', (e) => {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-go]');
       if (!btn) return;
       this.controller.audio.play('ui');
       this.go(btn.dataset.go as TodayTarget);
+    });
+    this.next.addEventListener('click', (e) => {
+      if ((e.target as El).closest('button[data-go]')) this.go('reminders');
     });
     this.goal.addEventListener('click', (e) => {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-go]');
@@ -92,7 +106,6 @@ export class TodayPanel {
   rows(): TodayRow[] {
     const c = this.controller;
     const sim = c.main;
-    const s = sim.state;
     const rows: TodayRow[] = [];
     const now = Date.now();
     const dayLeft = formatDuration(Math.ceil(secondsUntilReset('daily', now)));
@@ -193,11 +206,7 @@ export class TodayPanel {
 
     const wb = this.extras.worldBoss;
     if (wb) rows.push({ id: 'worldboss', icon: 'skull', title: wb.title, detail: wb.detail, state: wb.ready ? 'ready' : wb.done ? 'done' : 'info', go: 'worldboss', button: wb.button ?? 'Fight' });
-
-    if (nativeApp()?.notify && !s.settings.reminders) {
-      rows.push({ id: 'reminders', icon: 'settings', title: 'Reminders', detail: 'Get a nudge when your gold is full or a reward is ready', state: 'info', go: 'reminders', button: 'Turn on' });
-    }
-    return rows;
+    return rows.filter((r) => !PLACE_OF[r.id] || this.placeOpen(PLACE_OF[r.id]!));
   }
 
   /** Things ready to do right now, for the menu badge. */
@@ -284,6 +293,8 @@ export class TodayPanel {
     );
     this.boost.classList.toggle('today-boost--on', sim.weekendActive);
 
+    this.drawNext();
+
     const g = goalFor(this.controller);
     if (!g) {
       this.goal.replaceChildren(h('h3', {}, ['Next goal']), h('p', {}, ['Every milestone reached. Keep climbing!']));
@@ -295,6 +306,40 @@ export class TodayPanel {
       h('p', { class: 'today-goal-title' }, [h('b', {}, [g.goal.label]), ` · ${g.goal.how}`]),
       h('div', { class: 'today-goal-bar' }, [h('span', { style: `width:${goalPct}%` })]),
       h('p', { class: 'today-goal-left' }, [goalText(g)]),
+    );
+  }
+
+  /** Scrolls to what will be waiting, for a player about to stop. */
+  showNext(): void {
+    this.next.scrollIntoView({ block: 'center' });
+  }
+
+  /** What will be waiting next time: the next daily reward, gold earned while away and the next place to open. */
+  private drawNext(): void {
+    const c = this.controller;
+    const up = comingUp(c.main);
+    const n = (v: Parameters<typeof formatNumber>[0]) => formatNumber(v, { notation: c.settings.notation });
+    const r = up.daily.reward;
+    const reward = [
+      r.gold.gt(0) ? `${n(r.gold)} gold` : '',
+      r.crystals > 0 ? `${r.crystals} Realm Crystals` : '',
+      r.keys > 0 ? `${r.keys} chest key${r.keys === 1 ? '' : 's'}` : '',
+      r.essence > 0 ? `${r.essence} Essence` : '',
+    ].filter(Boolean);
+    const lines: { icon: IconName; title: string; detail: string }[] = [];
+    // Today's own reward is already the first row while it is unclaimed.
+    if (!up.daily.ready) lines.push({ icon: 'daily', title: `Tomorrow: ${reward.join(', ')}`, detail: `Day ${up.daily.day} of your daily rewards` });
+    if (up.offline) lines.push({ icon: 'gold', title: `About ${n(up.offline.gold)} gold`, detail: `Earned for you over ${formatDuration(up.offline.seconds)} away` });
+    if (up.unlock) lines.push({ icon: 'chevronUp', title: `${up.unlock.label} opens`, detail: `${up.unlock.stagesLeft} stage${up.unlock.stagesLeft === 1 ? '' : 's'} to go` });
+    const remind = !!nativeApp()?.notify && !c.main.state.settings.reminders;
+    const shape = JSON.stringify([lines, remind]);
+    this.next.hidden = lines.length === 0;
+    if (shape === this.nextDrawn) return;
+    this.nextDrawn = shape;
+    this.next.replaceChildren(
+      h('h3', {}, ['Waiting for you next time']),
+      h('ul', {}, lines.map((l) => h('li', {}, [icon(l.icon, 'icon'), h('span', {}, [h('b', {}, [l.title]), h('small', {}, [l.detail])])]))),
+      ...(remind ? [h('button', { type: 'button', class: 'today-btn today-btn--go today-remind', 'data-go': 'reminders', 'data-testid': 'today-reminders' }, ['Remind me when it is ready'])] : []),
     );
   }
 }

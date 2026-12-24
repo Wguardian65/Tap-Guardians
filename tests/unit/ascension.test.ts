@@ -116,7 +116,7 @@ describe('Ascension', () => {
   });
 
   it('saves Ascension progress and migrates older saves', () => {
-    expect(SAVE_VERSION).toBe(44);
+    expect(SAVE_VERSION).toBe(45);
     const g = sim();
     g.state.ascensions = 2;
     g.state.pastRebirths = 27;

@@ -45,10 +45,11 @@ declare global {
 
 /**
  * Opens the game. Browser tests skip the day-one starter picker (the first starter is picked for them); pass
- * `pickHero` to see the picker as a new player does.
+ * `pickHero` to see the picker as a new player does. They also start with the whole menu open; pass `newPlayer` for the
+ * menu that opens step by step.
  */
-export async function openGame(page: Page, options: { pickHero?: boolean } = {}): Promise<void> {
-  await page.goto(options.pickHero ? '/?pick' : '/');
+export async function openGame(page: Page, options: { pickHero?: boolean; newPlayer?: boolean } = {}): Promise<void> {
+  await page.goto(options.pickHero ? '/?pick' : options.newPlayer ? '/?newplayer' : '/');
   await page.waitForFunction(() => window.__tapGuardians?.ready() === true);
   await expect(page.locator('#boot')).toHaveCount(0, { timeout: 5000 });
   if (!options.pickHero) await expect(page.getByTestId('starter-modal')).toBeHidden();

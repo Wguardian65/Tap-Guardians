@@ -20,6 +20,10 @@ export interface NativeBridge {
   store?: NativeStore;
   /** Reminders scheduled on the phone. Absent on builds made before reminders. */
   notify?: NativeNotify;
+  /** Asks Apple to show its rating prompt (it decides whether to). Absent on builds made before it. */
+  requestReview?(): Promise<void>;
+  /** True on a simulator, so its sessions are not counted as players. Absent on older builds. */
+  virtualDevice?(): Promise<boolean>;
 }
 
 export interface NativeReminder {

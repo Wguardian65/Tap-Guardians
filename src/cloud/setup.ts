@@ -5,6 +5,7 @@ import { decodeSave, savedAtOf } from '../persistence/saveFormat';
 import type { StorageAdapter } from '../persistence/storage';
 import { CloudSync, type SaveSummary } from './CloudSync';
 import { Analytics } from './Analytics';
+import { audienceLabels, readTesterLink } from './audience';
 import { Community, type RaidView, type WorldBossView } from './Community';
 import { RiftBoards } from './RiftBoards';
 import { ArenaOnline } from './ArenaOnline';
@@ -15,7 +16,7 @@ import { StoreService } from './StoreService';
 import { nativeApp } from '../platform/native';
 import { Leaderboard } from './Leaderboard';
 import { wireAnalytics } from './telemetry';
-import { cloudEnv, SupabaseClient, type RedirectResult } from './supabase';
+import { cloudEnv, signInMethod, SupabaseClient, type RedirectResult } from './supabase';
 
 /** Reads the progress a save holds, for the "which progress do you want?" choice. */
 export function summarizeSave(raw: string): SaveSummary | null {
@@ -118,9 +119,22 @@ export function setupCloud(controller: GameController, storage: StorageAdapter):
   // Play analytics, only in builds testers play (not local development or the browser tests).
   if (!import.meta.env.DEV && import.meta.env.MODE !== 'e2e') {
     const analytics = new Analytics(client, storage, __BUILD__);
+    readTesterLink(location.search);
+    const app = nativeApp();
+    let virtualDevice = false;
+    // Answers long before the first batch is sent (half a minute in).
+    void app?.virtualDevice?.().then((v) => (virtualDevice = v)).catch(() => undefined);
+    analytics.labels = () =>
+      audienceLabels({
+        native: app?.platform ?? null,
+        standalone: window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true,
+        host: location.hostname,
+        webdriver: navigator.webdriver === true,
+        virtualDevice,
+      });
     controller.analytics = analytics;
     wireAnalytics(controller, analytics);
-    if (redirect.kind === 'signedIn') analytics.track('sign_in', { method: 'google' });
+    if (redirect.kind === 'signedIn') analytics.track('sign_in', { method: signInMethod(redirect.session) });
   }
   return redirect;
 }

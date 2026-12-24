@@ -1,3 +1,4 @@
+import { MENU_PLACES, menuPlaceDue, type FirstStepId, type MenuPlaceId } from '../content/firstSteps';
 import type { ArenaHistoryEntry } from "./state";
 import { guardianMilestones, type GuardianMilestone } from '../content/guardianCollection';
 import { LEAGUES, arenaSeason, companionStars, getArenaShopItem, guardianStars, leagueIndex, makeBot, onlineOpponent, ratingChange, seasonResetRating, seasonReward, type ArenaTeam, type BotOpponent, type Difficulty, type OnlineArenaPlayer } from '../content/arena';
@@ -100,6 +101,14 @@ import {
 const SUPPORTER_GOLD = 0.25;
 export const FOUNDER_TITLE = 'founder';
 export const FOUNDER_BORDER = 'founder-border';
+
+/** What a first step paid (src/content/firstSteps.ts). */
+export interface FirstStepReward {
+  gold: Decimal;
+  crystals: number;
+  woodenKeys: number;
+  gearDust: number;
+}
 
 export interface OfflineReport {
   elapsedSeconds: number;
@@ -240,6 +249,10 @@ export interface SimEvents {
   questCompleted: { id: string; period: QuestPeriodId };
   dailyClaimed: { day: number; streak: number };
   achievementUnlocked: { id: string };
+  /** A new player's first time doing a core thing, with what it paid. */
+  firstStep: { id: FirstStepId; reward: FirstStepReward };
+  /** Menu places that just opened. */
+  menuOpened: { ids: MenuPlaceId[] };
   bossStarted: { monster: MonsterState; duration: number };
   /** A stage boss winds up a heavy blow: parry within `window` seconds. */
   bossTell: { monster: MonsterState; window: number };
@@ -1500,6 +1513,58 @@ export class GameSimulation {
     return tiers;
   }
 
+  // ------------------------------------------------------------------ A new player's way in
+
+  /** What a first step pays at the current best stage. */
+  firstStepReward(id: FirstStepId): FirstStepReward {
+    const def = this.cfg.firstSteps[id];
+    const gold = def.goldKills > 0 ? monsterGold(Math.max(1, this.state.highestStage), 1, this.cfg).mul(def.goldKills).ceil() : ZERO;
+    return { gold, crystals: def.crystals, woodenKeys: def.woodenKeys, gearDust: def.gearDust };
+  }
+
+  /** Pays a first step, once per save. Returns null when it was already paid. */
+  completeFirstStep(id: FirstStepId): FirstStepReward | null {
+    const s = this.state;
+    if (s.onboarding.paid.includes(id)) return null;
+    const reward = this.firstStepReward(id);
+    s.onboarding.paid.push(id);
+    if (reward.gold.gt(0)) {
+      s.gold = s.gold.add(reward.gold);
+      s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(reward.gold);
+    }
+    if (reward.crystals > 0) s.realmCrystals = s.realmCrystals.add(reward.crystals);
+    if (reward.woodenKeys > 0) s.keys[0] = (s.keys[0] ?? 0) + reward.woodenKeys;
+    s.gearDust += reward.gearDust;
+    this.events.emit('firstStep', { id, reward });
+    this.events.emit('checkpoint', { reason: 'firstStep' });
+    return reward;
+  }
+
+  /**
+   * Opens every menu place the player has reached. An opened place never closes again. `announce` marks them New and
+   * emits `menuOpened`; a save being loaded opens its places quietly.
+   */
+  openMenuPlaces(announce: boolean): MenuPlaceId[] {
+    const s = this.state;
+    const o = s.onboarding;
+    const ids = MENU_PLACES.filter((id) => !o.menuOpen.includes(id) && menuPlaceDue(id, s.highestStage, this.lifetimeRebirths, this.cfg));
+    if (ids.length === 0) return ids;
+    o.menuOpen.push(...ids);
+    if (announce) {
+      o.menuNew.push(...ids);
+      this.events.emit('menuOpened', { ids });
+    }
+    return ids;
+  }
+
+  /** The player went to a menu place: it is not new any more. */
+  visitMenuPlace(id: MenuPlaceId): void {
+    const o = this.state.onboarding;
+    if (!o.menuNew.includes(id)) return;
+    o.menuNew = o.menuNew.filter((x) => x !== id);
+    this.events.emit('checkpoint', { reason: 'menu' });
+  }
+
   /** Pays a redeemed gift code: Vault Sigils, Realm Crystals and chest keys. Returns the key tiers given. */
   grantGift(gift: { sigils: number; crystals: number; keys: number }): number[] {
     if (gift.sigils > 0) this.state.vaultSigils += Math.floor(gift.sigils);
@@ -2586,6 +2651,19 @@ export class GameSimulation {
     return offlineCapSeconds(this.derive().bonuses.offlineHours, this.cfg);
   }
 
+  /** Regular monsters defeated each second while the game is closed. */
+  private offlineKillRate(): number {
+    const hp = monsterHp(this.state.stage, this.cfg);
+    const guardianIdle = this.derive().guardian.tapDamage.mul(this.cfg.offline.guardianTapsPerSecond);
+    const liveRate = hp.gt(0) ? Decimal.max(this.allyDps(), guardianIdle).div(hp).toNumber() : 0;
+    return Math.min(this.cfg.offline.maxKillsPerSecond, Number.isFinite(liveRate) ? Math.max(0, liveRate) : 0) * this.cfg.offline.efficiency;
+  }
+
+  /** What this many seconds away (already within the cap) would earn at the current stage. */
+  offlineGold(seconds: number): Decimal {
+    return monsterGold(this.state.stage, this.derive().guardian.goldMultiplier, this.cfg).mul(this.offlineKillRate() * seconds);
+  }
+
   applyOffline(elapsedSeconds: number): OfflineReport | null {
     if (!(elapsedSeconds >= this.cfg.offline.minSeconds)) return null;
     const s = this.state;
@@ -2599,15 +2677,11 @@ export class GameSimulation {
     const capped = elapsedSeconds > cap;
 
     const hasCompanions = COMPANIONS.some((def) => (s.companions[def.id] ?? 0) > 0);
-    const hp = monsterHp(s.stage, this.cfg);
-    const guardianIdle = d.guardian.tapDamage.mul(this.cfg.offline.guardianTapsPerSecond);
-    const liveRate = hp.gt(0) ? Decimal.max(this.allyDps(), guardianIdle).div(hp).toNumber() : 0;
-    const rate = Math.min(this.cfg.offline.maxKillsPerSecond, Number.isFinite(liveRate) ? Math.max(0, liveRate) : 0) * this.cfg.offline.efficiency;
-    const defeated = rate * credited;
+    const defeated = this.offlineKillRate() * credited;
     const stageRoom = this.bossReady || s.bossFailed ? 0 : Math.max(0, this.cfg.stage.monstersPerStage - s.killsThisStage);
     const stageKills = Math.min(stageRoom, Math.floor(defeated));
     const kills = Math.floor(defeated);
-    const gold = monsterGold(s.stage, d.guardian.goldMultiplier, this.cfg).mul(defeated);
+    const gold = this.offlineGold(credited);
 
     if (gold.gt(0)) {
       s.gold = s.gold.add(gold);

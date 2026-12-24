@@ -1,3 +1,4 @@
+import { FIRST_STEP_IDS, MENU_PLACES, isFirstStepId, isMenuPlaceId } from '../content/firstSteps';
 import { bestiaryRank, getBestiaryEntry, type BestiaryRecord } from '../content/bestiary';
 import { isSealId } from '../content/corruption';
 import { LEAGUES, getArenaShopItem, type ArenaFighter, type ArenaTeam } from '../content/arena';
@@ -53,7 +54,7 @@ import {
   type RaidProgress,
 } from '../simulation/state';
 
-export const SAVE_VERSION = 44;
+export const SAVE_VERSION = 45;
 
 export interface SaveQuestPeriod {
   key: string;
@@ -87,6 +88,7 @@ export interface SaveDataV8 extends SaveRunFields {
   calendar?: { filled: number; cycles: number };
   guardianStars?: Record<string, { kills: number; dups: number }>;
   worldBossPaid?: Record<string, number>;
+  onboarding?: { paid: string[]; menuOpen: string[]; menuNew: string[] };
   gearDust: number;
   chestPity: number[];
   codex: Record<string, number>;
@@ -205,6 +207,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     calendar: { ...state.calendar },
     guardianStars: Object.fromEntries(Object.entries(state.guardianStars).map(([id, v]) => [id, { ...v }])),
     worldBossPaid: { ...state.worldBossPaid },
+    onboarding: { paid: [...state.onboarding.paid], menuOpen: [...state.onboarding.menuOpen], menuNew: [...state.onboarding.menuNew] },
     gearDust: state.gearDust,
     chestPity: [...state.chestPity],
     codex: { ...state.codex },
@@ -648,6 +651,13 @@ export const MIGRATIONS: Record<number, Migration> = {
   42: (data) => ({ ...data, purchases: { applied: [], revoked: [], supporter: false, starter: false } }),
   // v44: the 28-day login calendar and Guardian stars.
   43: (data) => ({ ...data, calendar: { filled: 0, cycles: 0 }, guardianStars: {}, worldBossPaid: {} }),
+  // v45: first-time rewards and the menu that opens step by step. Anyone who had already started keeps the whole menu
+  // and is past the first-time rewards; an untouched save starts like a new one.
+  44: (data) => {
+    const stats = isObj(data.stats) ? data.stats : {};
+    const started = Number(data.highestStage) > 1 || Number(data.rebirths) > 0 || Number(data.ascensions) > 0 || Number(stats.taps) > 0;
+    return { ...data, onboarding: { paid: started ? [...FIRST_STEP_IDS] : [], menuOpen: started ? [...MENU_PLACES] : [], menuNew: [] } };
+  },
 };
 
 /**
@@ -1136,6 +1146,13 @@ function decodeCalendar(raw: unknown): GameState['calendar'] {
   return { filled: n(raw.filled, BALANCE.calendar.days - 1), cycles: n(raw.cycles, 100_000) };
 }
 
+function decodeOnboarding(raw: unknown): GameState['onboarding'] {
+  if (!isObj(raw)) return { paid: [], menuOpen: [], menuNew: [] };
+  const list = <T>(v: unknown, ok: (x: unknown) => x is T): T[] => (Array.isArray(v) ? [...new Set(v.filter(ok))] : []);
+  const menuOpen = list(raw.menuOpen, isMenuPlaceId);
+  return { paid: list(raw.paid, isFirstStepId), menuOpen, menuNew: list(raw.menuNew, isMenuPlaceId).filter((id) => menuOpen.includes(id)) };
+}
+
 function decodeWorldBossPaid(raw: unknown): GameState['worldBossPaid'] {
   const out: GameState['worldBossPaid'] = {};
   if (!isObj(raw)) return out;
@@ -1246,6 +1263,7 @@ export function decodeSave(
   state.calendar = decodeCalendar(data.calendar);
   state.guardianStars = decodeGuardianStars(data.guardianStars);
   state.worldBossPaid = decodeWorldBossPaid(data.worldBossPaid);
+  state.onboarding = decodeOnboarding(data.onboarding);
   state.vaultPity = typeof data.vaultPity === 'number' && Number.isFinite(data.vaultPity) ? Math.max(0, Math.min(1000, Math.floor(data.vaultPity))) : 0;
   decodeGear(data, state);
   state.riftProfile = decodeRiftProfile(data.riftProfile);

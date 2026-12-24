@@ -59,6 +59,12 @@ function decodeJwt(token: string): Record<string, unknown> | null {
   }
 }
 
+/** How the player signed in ('google', 'apple' or 'email'), read from the session's own token. */
+export function signInMethod(session: Session): string {
+  const app = decodeJwt(session.accessToken)?.app_metadata as { provider?: unknown } | undefined;
+  return typeof app?.provider === 'string' ? app.provider.slice(0, 20) : 'unknown';
+}
+
 /** Builds a session from the tokens Supabase hands back after sign-in or a refresh. */
 export function sessionFromTokens(
   accessToken: string,

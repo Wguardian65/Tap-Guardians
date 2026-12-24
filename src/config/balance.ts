@@ -1,3 +1,4 @@
+import type { FirstStepId, MenuPlaceId } from '../content/firstSteps';
 /**
  * Every tunable number that drives combat, stages and the economy lives here.
  * Formulas in src/economy and src/systems read from this object; nothing else should hardcode balance values.
@@ -323,6 +324,14 @@ export interface BalanceConfig {
     hpGrowth: number;
     tierCrystals: number;
   };
+  /** One-time rewards for a new player's firsts (src/content/firstSteps.ts). Gold is worth this many regular kills at the best stage. */
+  firstSteps: Record<FirstStepId, { goldKills: number; crystals: number; woodenKeys: number; gearDust: number }>;
+  /** Best stage at which each menu place opens for a new player. */
+  menuStages: Record<MenuPlaceId, number>;
+  /** "A good place to stop": offered once a day after a boss loss, this far into a visit and once progress has stalled. */
+  restHint: { visitMinutes: number; stallMinutes: number };
+  /** The iPhone app asks for an App Store rating after a Rebirth, at most once in this many days. */
+  review: { minDaysBetween: number };
   /** Saturday and Sunday (UTC): monster gold and chest-key drop chances are multiplied. */
   weekend: {
     goldMultiplier: number;
@@ -699,6 +708,29 @@ export const BALANCE: BalanceConfig = {
     goldMultiplier: 2,
     keyChanceMultiplier: 2,
   },
+  firstSteps: {
+    level: { goldKills: 8, crystals: 0, woodenKeys: 0, gearDust: 0 },
+    hire: { goldKills: 15, crystals: 0, woodenKeys: 0, gearDust: 0 },
+    // Exactly one Wooden Chest, so the next lesson is opening it.
+    boss: { goldKills: 0, crystals: 0, woodenKeys: 3, gearDust: 0 },
+    chest: { goldKills: 0, crystals: 2, woodenKeys: 0, gearDust: 0 },
+    rare: { goldKills: 0, crystals: 0, woodenKeys: 0, gearDust: 10 },
+  },
+  menuStages: {
+    today: 1,
+    journal: 1,
+    shop: 3,
+    bestiary: 5,
+    event: 6,
+    arcade: 8,
+    worldboss: 12,
+    ranks: 16,
+    guilds: 20,
+    arena: 60,
+    corruption: 100,
+  },
+  restHint: { visitMinutes: 10, stallMinutes: 3 },
+  review: { minDaysBetween: 120 },
   calendar: {
     days: 28,
     crystalDays: { 7: 10, 14: 15, 21: 20 },

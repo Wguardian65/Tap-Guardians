@@ -1,3 +1,4 @@
+import type { FirstStepId, MenuPlaceId } from '../content/firstSteps';
 import type { ArenaTeam } from '../content/arena';
 import type { BestiaryRecord } from '../content/bestiary';
 import { BALANCE } from '../config/balance';
@@ -654,6 +655,11 @@ export interface GameState {
   guardianStars: Record<string, { kills: number; dups: number }>;
   /** World Boss tiers already paid, by weekend key (its Saturday's date). */
   worldBossPaid: Record<string, number>;
+  /**
+   * A new player's way in: first-time rewards already paid, menu places opened so far, and those not visited yet
+   * (they carry a New tag). Kept through Rebirth.
+   */
+  onboarding: { paid: FirstStepId[]; menuOpen: MenuPlaceId[]; menuNew: MenuPlaceId[] };
   /** Gear Dust from salvaged gear; spent on item upgrades. Part of the run, so it resets with a Rebirth. */
   gearDust: number;
   /** Per chest tier: chests opened in a row without reaching that tier's guaranteed rarity. Kept through Rebirth. */
@@ -776,6 +782,7 @@ export function createInitialState(now = Date.now()): GameState {
     calendar: { filled: 0, cycles: 0 },
     guardianStars: {},
     worldBossPaid: {},
+    onboarding: { paid: [], menuOpen: [], menuNew: [] },
     gearDust: 0,
     chestPity: CHEST_TIERS.map(() => 0),
     codex: {},

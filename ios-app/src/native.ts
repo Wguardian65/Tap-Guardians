@@ -5,8 +5,10 @@
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
+import { Device } from '@capacitor/device';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { InAppReview } from '@capacitor-community/in-app-review';
 import { SignInWithApple } from '@capacitor-community/apple-sign-in';
 import { NativePurchases, PURCHASE_TYPE, type Transaction } from '@capgo/native-purchases';
 
@@ -114,6 +116,9 @@ if (Capacitor.getPlatform() === 'ios') {
       await LocalNotifications.removeAllDeliveredNotifications().catch(() => undefined);
     },
   },
+  // Apple's own rating prompt. Apple limits how often it appears and never says whether it did.
+  requestReview: () => InAppReview.requestReview(),
+  virtualDevice: async () => (await Device.getInfo()).isVirtual,
   async appleSignIn(nonce: string) {
     // clientId and redirectURI are only used on the web; on iPhone Apple's own sheet is shown.
     const r = await SignInWithApple.authorize({ clientId: 'com.evravynstudios.tapguardians', redirectURI: '', scopes: 'email', nonce });

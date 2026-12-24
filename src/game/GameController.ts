@@ -1,3 +1,5 @@
+import { wireFirstSteps } from './firstSteps';
+import type { MenuPlaceId } from '../content/firstSteps';
 import { onlineOpponent, type ArenaTeam, type BotOpponent, type Difficulty, type OnlineArenaPlayer } from '../content/arena';
 import { ArenaBattle, type ArenaEvent } from '../simulation/arena/ArenaBattle';
 import { AudioEngine } from '../audio/AudioEngine';
@@ -163,6 +165,12 @@ export class GameController {
 
   private wireSimulation(): void {
     this.sim.events.on('checkpoint', () => this.scheduleSave());
+    wireFirstSteps(this.sim);
+  }
+
+  /** The player opened a menu place, so it is no longer New. */
+  visitMenuPlace(id: MenuPlaceId): void {
+    this.main.visitMenuPlace(id);
   }
 
   get settings(): Settings {

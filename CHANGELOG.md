@@ -2,6 +2,30 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — A better first hour (1.2)
+
+- **The tutorial teaches by doing.** Six lessons: tap, level up, hire a companion, beat the first boss, open the first
+  chest, then the menu. Each moves on when the player has done it, shows live progress and pays a small reward: gold,
+  gold, three Wooden Keys, 2 Realm Crystals (`BALANCE.firstSteps`). Rewards are paid once per save, even with the
+  tutorial skipped. Closing the game part-way picks up at the next lesson. The old Guardian portrait and hide-menu
+  steps are gone.
+- **The menu opens step by step.** New players start with Today and the Journal; the Shop opens at stage 3, Bestiary 5,
+  Christmas 6 (during its event), Arcade 8, World Boss 12, Leaderboard 16, Guilds 20, Arena 60 and Corruption 100
+  (`BALANCE.menuStages`), or all at the first Rebirth. Each opens with a message and a New tag until visited. Today
+  lists only open places. Anyone who had already started playing keeps the whole menu.
+- **Bigger first moments.** The first companion, first boss and first Rare-or-better item get a full-screen
+  celebration that never blocks a tap.
+- **A reason to come back.** Today shows what will be waiting: tomorrow's reward, the gold the team earns while away
+  and the next place to open. Once a day, when a boss has the player stuck ten minutes or more into a visit, a message
+  says it is a good place to rest and points there. The iPhone Reminders button moved into this card.
+- **App Store rating.** Six seconds after a Rebirth the iPhone app asks Apple to show its rating prompt, at most once
+  every 120 days. Needs a new app build; the website never asks.
+- **Statistics tell players from tests.** Every event now carries `platform` (`ios`, `android`, `web_installed`, `web`)
+  and `test`. See [`docs/ANALYTICS.md`](docs/ANALYTICS.md). `sign_in` records the real sign-in method instead of
+  always `google`.
+- **Save version 45** (first-time rewards and opened menu places). App builds made before it cannot read these saves, so
+  release the website and the iPhone app close together.
+
 ## Unreleased — Tighter database permissions
 
 - `supabase/migrations/0014_function_access.sql` (run once in the Supabase SQL Editor): signed-out visitors can no longer
