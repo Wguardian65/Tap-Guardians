@@ -2,6 +2,14 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Tighter database permissions
+
+- `supabase/migrations/0014_function_access.sql` (run once in the Supabase SQL Editor): signed-out visitors can no longer
+  call functions meant for signed-in players, and nobody can call internal helpers directly. That closes two gaps: a
+  signed-in player could call the rate limiter to raise their own Rift limits, and a guild's raid could be read by
+  anyone who had its id. Boards shown without signing in stay open. It also drops `board_score_ok`, which is not part of
+  this game.
+
 ## Unreleased — App Store status check
 
 - A read-only GitHub Action (*App Store check*, `scripts/check-app-store.mjs`) lists the latest builds, App Store versions,
