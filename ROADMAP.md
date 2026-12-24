@@ -8,7 +8,7 @@ playtesting on real phones is still the final check.
 
 **Where things stand (Dec 2026):** the game is live on Vercel with testers. Supabase runs cloud saves, sign-in,
 the leaderboard, guilds, gift codes, reports and analytics, and the Rift boards. Its database is set up by the SQL
-files in `supabase/migrations/` (0001 to 0007), each run once in the Supabase SQL Editor.
+files in `supabase/migrations/` (0001 to 0014), each run once in the Supabase SQL Editor.
 
 **Open items:** real-money purchases (not approved yet; Vault Sigils will be sold only for real money, with no way
 to earn them in play).
