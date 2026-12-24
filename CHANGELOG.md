@@ -2,6 +2,11 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — App Store status check
+
+- A read-only GitHub Action (*App Store check*, `scripts/check-app-store.mjs`) lists the latest builds, App Store versions,
+  review submissions and the seven in-app purchases with their status. It changes nothing in App Store Connect.
+
 ## Unreleased — World Boss paintings
 
 - The four World Bosses (Ruhvaal, Vaelkrath, Kharzul and Nhal'Zeroth) now have HD paintings of their own (`wb-worldeater`, `wb-archon`, `wb-obsidian`, `wb-nightmare`), built with the same monster pipeline as the Guild Raid bosses and Krampus.

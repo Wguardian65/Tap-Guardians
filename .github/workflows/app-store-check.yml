@@ -1,0 +1,31 @@
+name: App Store check
+
+# Read-only: prints build, version, review and in-app purchase statuses from App Store Connect
+# (scripts/check-app-store.mjs). It changes nothing there. This log is public, so only statuses are printed.
+# Runs from the Actions tab once it is on main, and when the check itself changes on the branch below.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/amazing-tesla-q65ibv']
+    paths:
+      - 'scripts/check-app-store.mjs'
+      - '.github/workflows/app-store-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-app-store.mjs
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_API_KEY: ${{ secrets.ASC_API_KEY }}
