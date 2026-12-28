@@ -23,6 +23,20 @@ From a crawl of every screen at 375x667 and 393x852 with an early, a mid and a l
 - **Looks.** The Daily Rewards title, Companion Teams, Constellations and Login Calendar use the game's title font. The
   Christmas row shows the painted present. The Shop's event notice is one line.
 
+## Unreleased — Second polish pass (1.2)
+
+- **Art that was missing.** The six constellations show their paintings (they were asked for before the art list had
+  loaded). Quests have a picture for their kind. Special monsters show as silhouettes, and in full once defeated. The
+  Shop's Vault page previews four of its Guardians, and the closed Arena page has art.
+- **Clearer icons.** Tab icons are larger and lit; menu, stat and filter icons are brighter; locks are a plain glyph, since
+  the painted chest-lock could not be read at that size. Companions still to come are visible instead of black.
+- **Tidier layouts.** Companion pictures and buttons line up at the top, with Evolve across the full width. Loadouts are
+  centred, Rift totals sit under their numbers, Kept and Reset line up, Rebirth and Ascend buttons match, and auto-salvage
+  uses the Settings switch. An empty strip in the Relic Vault is gone. "Best" and "Upgrade" no longer overlap in chests.
+- **Health bar.** Damage just dealt is amber, so the number on top stays readable.
+- **Small amounts.** Values from 0.05 to 1 show one decimal: a first companion hits for 0.7, not 0.
+- "Coming up" no longer shows when every companion is recruited.
+
 ## Unreleased — Livelier fights (1.2)
 
 The main climb only: the Tower, raids, World Boss, Arena and Rift play as before. Numbers are in `BALANCE.flow`.

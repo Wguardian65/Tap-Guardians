@@ -61,6 +61,16 @@ describe('formatNumber (scientific)', () => {
   });
 });
 
+describe('amounts under one', () => {
+  it('never shows something as nothing', () => {
+    expect(formatNumber(0.72)).toBe('0.7');
+    expect(formatNumber(0.05)).toBe('0.1');
+    expect(formatNumber(0)).toBe('0');
+    expect(formatNumber(1)).toBe('1');
+    expect(formatNumber(1.9)).toBe('1');
+  });
+});
+
 describe('formatDuration', () => {
   it('formats seconds, minutes and hours', () => {
     expect(formatDuration(9)).toBe('9s');

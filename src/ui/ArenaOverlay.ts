@@ -324,6 +324,7 @@ export class ArenaOverlay {
     if (lock) {
       this.hall.replaceChildren(
         h('div', { class: 'arena-locked', 'data-testid': 'arena-locked' }, [
+          h('img', { class: 'arena-locked__art', src: `${import.meta.env.BASE_URL}assets/ui/menu-arena.webp`, alt: '', draggable: 'false' }),
           h('h3', {}, ['The Arena is closed']),
           h('p', {}, [lock]),
           h('p', { class: 'setting-hint' }, [

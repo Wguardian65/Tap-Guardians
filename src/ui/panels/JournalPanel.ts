@@ -4,8 +4,9 @@ import { realmBackdropUrl } from '../monsterPortrait';
 import { fillArtSlot } from '../paintedArt';
 import { ACHIEVEMENTS, achievementProgress, isAchievementUnlocked, type AchievementDef } from '../../content/achievements';
 import { COMPANIONS } from '../../content/companions';
-import { secondsUntilReset, type QuestPeriodId } from '../../content/quests';
-import { SPECIALS } from '../../content/specials';
+import { secondsUntilReset, type QuestKind, type QuestPeriodId } from '../../content/quests';
+import { SPECIALS, type SpecialKind } from '../../content/specials';
+import { monsterPortrait } from '../monsterPortrait';
 import { TITLES } from '../../content/titles';
 import type { GameController } from '../../game/GameController';
 import { h, icon, setClass, setText, type El } from '../dom';
@@ -30,6 +31,32 @@ interface FamilyRefs extends TaskRefs {
   /** The tier shown and claimed by the button: the first one not claimed yet. */
   current: AchievementDef;
 }
+
+/** A picture for each kind of quest, from the painted interface art. */
+const QUEST_ART: Record<QuestKind, string> = {
+  kills: 'journal/achievements/kills',
+  taps: 'journal/achievements/taps',
+  bosses: 'journal/achievements/bosses',
+  specials: 'journal/achievements/specials',
+  upgrades: 'skills/stats/tapDamage',
+  weakPoints: 'skills/stats/critChance',
+  furies: 'skills/stats/critDamage',
+  parries: 'hud/shield',
+  elites: 'combat',
+  chests: 'key',
+  arcade: 'menu-arcade',
+};
+
+/** The battle art behind each special monster. */
+const SPECIAL_PORTRAIT: Record<SpecialKind, string> = {
+  gildedMimic: 'gilded-mimic',
+  crystalMimic: 'crystal-mimic',
+  riftWalker: 'rift-walker',
+  manaWraith: 'mana-wraith',
+  timePhantom: 'time-phantom',
+  relicKeeper: 'vault-keeper',
+  mimicChest: 'mimic-chest',
+};
 
 export type JournalTab = 'quests' | 'achievements' | 'collection' | 'titles' | 'stories';
 
@@ -121,7 +148,7 @@ export class JournalPanel {
     for (const special of SPECIALS) {
       const name = h('span', { class: 'node-name' });
       const lore = h('span', { class: 'node-hint' });
-      const root = h('li', { class: 'special-row', 'data-special': special.id }, [h('div', { class: 'special-row-body' }, [name, lore])]);
+      const root = h('li', { class: 'special-row', 'data-special': special.id }, [monsterPortrait(SPECIAL_PORTRAIT[special.id], 'special-portrait'), h('div', { class: 'special-row-body' }, [name, lore])]);
       this.specialRows.set(special.id, { root, name, lore });
       specialList.append(root);
     }
@@ -331,6 +358,12 @@ export class JournalPanel {
         board.list.replaceChildren();
         for (const entry of entries) {
           const refs = this.makeTask(entry.quest.name, entry.quest.description, `claim-quest-${entry.quest.id}`);
+          refs.root.classList.replace('journal-card--plain', 'journal-card--art');
+          refs.root.prepend(
+            h('span', { class: 'journal-row-art journal-row-art--badge journal-row-art--quest is-painted', 'aria-hidden': 'true' }, [
+              h('img', { src: `${import.meta.env.BASE_URL}assets/ui/${QUEST_ART[entry.quest.kind]}.webp`, alt: '', loading: 'lazy', draggable: 'false' }),
+            ]),
+          );
           refs.action.dataset.quest = entry.quest.id;
           refs.action.dataset.period = period;
           refs.action.addEventListener('click', () => {

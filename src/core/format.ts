@@ -30,6 +30,8 @@ function formatSmall(n: number, decimals: number): string {
     const factor = 10 ** decimals;
     return (Math.floor(n * factor + 1e-9) / factor).toString();
   }
+  // A small amount is not nothing: a first companion's hit reads 0.4, never 0.
+  if (n >= 0.05 && n < 1 - 1e-9) return (Math.max(1, Math.floor(n * 10 + 1e-9)) / 10).toString();
   return Math.floor(n + 1e-9).toString();
 }
 

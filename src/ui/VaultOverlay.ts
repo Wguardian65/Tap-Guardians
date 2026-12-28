@@ -31,14 +31,14 @@ function startVaultArt(): void {
 }
 
 /** A Vault Guardian's painting in a small canvas, repainted until its art has downloaded. */
-function guardianArt(def: CharacterDef, className: string, w: number, hgt: number): HTMLCanvasElement {
+export function guardianArt(def: CharacterDef, className: string, w: number, hgt: number, now = false): HTMLCanvasElement {
   const canvas = h('canvas', { class: className, width: String(w), height: String(hgt), 'aria-hidden': 'true' }) as HTMLCanvasElement;
   let tries = 0;
   const paint = (): void => {
     if (paintGuardian(canvas, def) || ++tries > 40) return;
     window.setTimeout(paint, 300);
   };
-  if (vaultArtStarted) paint();
+  if (now || vaultArtStarted) paint();
   else vaultArtWaiting.push(paint);
   return canvas;
 }

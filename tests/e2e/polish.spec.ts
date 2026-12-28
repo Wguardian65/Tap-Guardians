@@ -77,3 +77,22 @@ test('every recorded track is in the build and decodes', async ({ page }) => {
   for (const s of seconds) expect(s).toBeGreaterThan(15);
   console.log(`TRACKS ${seconds.map((s) => s.toFixed(3)).join(' ')}`);
 });
+
+test('constellations show their own art, and special monsters have a silhouette', async ({ page }) => {
+  await seed(page, (s) => {
+    s.stage = 200;
+    s.highestStage = 1290;
+    s.rebirths = 14;
+    s.ascensions = 1;
+  });
+  await openGame(page);
+  await page.locator('.bottom-nav button[data-tab="paths"]').click();
+  await expect(page.locator('.asc-glyph img')).toHaveCount(6);
+  await page.reload();
+  await page.waitForFunction(() => window.__tapGuardians?.ready() === true);
+  await page.getByTestId('open-hub').click();
+  await page.getByTestId('hub-journal').click();
+  await expect(page.locator('.journal-row-art--quest img').first()).toBeVisible();
+  await page.getByTestId('journal-tab-collection').click();
+  await expect(page.locator('.special-portrait.monster-portrait--ready')).toHaveCount(7);
+});

@@ -50,7 +50,7 @@ export class CompanionsPanel {
   private readonly list: El;
   private readonly upcoming: El;
   private readonly upcomingHead: El;
-  private layoutKey = '';
+  private layoutKey: string | null = null;
 
   private readonly essenceChip: El;
   private readonly essenceCount: El;
@@ -225,9 +225,9 @@ export class CompanionsPanel {
         ]),
         h('p', { class: 'companion-next-line' }, ['Next bonus at ', next]),
         lock,
-        evoBox,
       ]),
       h('div', { class: 'companion-buttons' }, [action, show]),
+      evoBox,
     ]);
     const portraitImg = portrait.querySelector('img') as HTMLImageElement;
     return { root, level, dps, passive, next, lock, action, actionLabel, cost, show, name, title, form, portraitImg, evoBox, evoText, evoBtn, evoCost };

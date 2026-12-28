@@ -157,7 +157,9 @@ export class PathsPanel {
         this.update();
       });
       const star = h('span', { class: 'asc-glyph', 'aria-hidden': 'true' });
-      fillArtSlot(star, 'skills/ascension', def.id, STAR_SVG);
+      const paint = (): void => fillArtSlot(star, 'skills/ascension', def.id, STAR_SVG);
+      paint();
+      onPaintedArtReady(paint);
       this.ascList.append(
         h('div', { class: 'asc-row' }, [star, h('div', { class: 'asc-info' }, [h('b', {}, [def.name, ' ', level]), h('span', {}, [def.description]), value]), btn]),
       );

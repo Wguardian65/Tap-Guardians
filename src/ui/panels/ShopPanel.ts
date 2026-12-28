@@ -14,6 +14,7 @@ import {
   paintedTrailPreviewUrl,
 } from '../../rendering/art/paintedFx';
 import { h, icon, setClass, setText, type El } from '../dom';
+import { guardianArt } from '../VaultOverlay';
 import { fillArtSlot, loadPaintedArt, onPaintedArtReady, paintedUrl } from '../paintedArt';
 
 const DAY_MS = 86_400_000;
@@ -76,6 +77,7 @@ export class ShopPanel {
   private sigils: El;
   private season: El;
   private vaultCount: El;
+  private readonly vaultPeek = h('div', { class: 'shop-vault-peek', 'aria-hidden': 'true' });
   private exclusiveCount: El;
   private exclusiveList: El;
   private offerRows = new Map<string, OfferRefs>();
@@ -131,6 +133,8 @@ export class ShopPanel {
         this.vaultCount,
         enterVault,
       ]),
+      // A look at who lives inside.
+      this.vaultPeek,
     ]);
 
     // Real-money offers: in the iPhone app only (controller.store), never on the web.
@@ -209,6 +213,11 @@ export class ShopPanel {
       btn.classList.toggle('equip-tab--active', id === tab);
     }
     for (const [id, section] of this.sections) section.hidden = id !== tab;
+    if (tab === 'vault' && !this.vaultPeek.childElementCount) {
+      // Drawn on the first look only: each painting is a download.
+      const best = VAULT_GUARDIANS.filter((g) => g.unlock.kind === 'vault' && g.unlock.rarity === 'absolute').slice(0, 4);
+      this.vaultPeek.replaceChildren(...best.map((def) => h('figure', {}, [guardianArt(def, 'shop-vault-peek__art', 150, 200, true), h('figcaption', {}, [def.name])])));
+    }
   }
 
   private makeOfferRow(def: CrystalOfferDef): OfferRefs {

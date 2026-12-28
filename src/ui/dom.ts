@@ -9,7 +9,6 @@ const PAINTED_HUD: ReadonlySet<IconName> = new Set([
   'crit',
   'shield',
   'skull',
-  'lock',
   'flag',
   'armor',
   'aura',
