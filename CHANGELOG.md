@@ -2,6 +2,12 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Events name themselves
+
+- The menu tile and its picture, the claim message, Today, the iPhone reminder and the battlefield pop-ups follow whichever
+  event is running, instead of always saying Christmas, present and Snowflakes. The Moonrise Festival (8 January 2027) is
+  the first to need it. Saves are unchanged.
+
 ## Unreleased — Tighter database permissions
 
 - `supabase/migrations/0014_function_access.sql` (run once in the Supabase SQL Editor): signed-out visitors can no longer

@@ -39,7 +39,7 @@ export function plannedReminders(controller: GameController, now = Date.now()): 
     id: ID.daily,
     at: dailyAt,
     title: daily.available ? 'Your daily reward is waiting' : 'A new daily reward is ready',
-    body: season ? `Claim it, and open today's ${season.name} present.` : 'Claim it to keep your streak and fill your calendar.',
+    body: season ? `Claim it, and open today's ${season.name} ${season.event.gift.one}.` : 'Claim it to keep your streak and fill your calendar.',
   });
   const energy = sim.arcadeEnergy;
   const max = BALANCE.arcade.maxEnergy;

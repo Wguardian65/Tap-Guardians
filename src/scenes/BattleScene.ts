@@ -264,7 +264,9 @@ export class BattleScene extends Phaser.Scene {
       ev.on('seasonCurrency', ({ amount, source }) => {
         // Only kills pop a number on the battlefield; the daily present shows in its own screen.
         if (source !== 'kill') return;
-        this.numbers.spawn(this.monsterX(), this.monsterGround() - 220, `+${amount} ${amount === 1 ? 'Snowflake' : 'Snowflakes'}`, amount > 1);
+        const currency = this.controller.sim.seasonEvent?.event.currency;
+        if (!currency) return;
+        this.numbers.spawn(this.monsterX(), this.monsterGround() - 220, `+${amount} ${amount === 1 ? currency.one : currency.many}`, amount > 1);
       }),
       ev.on('towerStarted', () => this.onRunSwapped()),
       ev.on('towerEnded', () => this.onRunSwapped()),

@@ -41,6 +41,10 @@ export class ScreenOverlay {
     this.el.addEventListener('pointerdown', (e) => e.stopPropagation());
   }
 
+  setTitle(title: string): void {
+    setText(this.el.querySelector('.screen-title') as El, title);
+  }
+
   get isOpen(): boolean {
     return !this.el.hidden;
   }
