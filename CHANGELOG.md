@@ -43,11 +43,14 @@ The main climb only: the Tower, raids, World Boss, Arena and Rift play as before
 - **Statistics tell players from tests.** Every event now carries `platform` (`ios`, `android`, `web_installed`, `web`)
   and `test`. See [`docs/ANALYTICS.md`](docs/ANALYTICS.md). `sign_in` records the real sign-in method instead of
   always `google`.
-- **Events name themselves.** The menu tile and its picture, the claim message, Today, the iPhone reminder and the
-  battlefield pop-ups follow whichever event is running, instead of always saying Christmas, present and Snowflakes.
-  The Moonrise Festival (8 January 2027) was the first to need it.
 - **Save version 45** (first-time rewards and opened menu places). App builds made before it cannot read these saves, so
   release the website and the iPhone app close together.
+
+## Unreleased — Events name themselves
+
+- The menu tile and its picture, the claim message, Today, the iPhone reminder and the battlefield pop-ups follow whichever
+  event is running, instead of always saying Christmas, present and Snowflakes. The Moonrise Festival (8 January 2027) is
+  the first to need it. Saves are unchanged.
 
 ## Unreleased — Tighter database permissions
 
