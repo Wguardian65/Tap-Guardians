@@ -154,7 +154,7 @@ export class ArcadeOverlay {
     if (this.phase !== 'playing' && this.phase !== 'countdown') return;
     this.phase = 'paused';
     this.countdown.hidden = true;
-    const resume = h('button', { class: 'buy-btn', type: 'button', 'data-testid': 'arcade-resume' }, ['Resume']);
+    const resume = h('button', { class: 'buy-btn buy-btn--ready', type: 'button', 'data-testid': 'arcade-resume' }, ['Resume']);
     const leave = h('button', { class: 'text-btn', type: 'button', 'data-testid': 'arcade-leave' }, ['Leave and collect']);
     resume.addEventListener('click', () => this.resume());
     leave.addEventListener('click', () => this.finishRound());
@@ -243,7 +243,7 @@ export class ArcadeOverlay {
     this.teardownView();
 
     const rank = RANKS.find((r) => reward.perf >= r.min)!.label;
-    const playAgain = h('button', { class: 'buy-btn', type: 'button', 'data-testid': 'arcade-again' }, [again ? `Play again (${energy} left)` : 'Out of energy']) as HTMLButtonElement;
+    const playAgain = h('button', { class: 'buy-btn buy-btn--ready', type: 'button', 'data-testid': 'arcade-again' }, [again ? `Play again (${energy} left)` : 'Out of energy']) as HTMLButtonElement;
     playAgain.disabled = !again;
     playAgain.addEventListener('click', () => {
       if (kind && c.startArcade(kind)) this.open(kind);

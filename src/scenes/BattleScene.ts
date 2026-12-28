@@ -153,6 +153,7 @@ export class BattleScene extends Phaser.Scene {
   private abilityFx!: AbilityFx;
   private activeAbilityKey = '';
   private realmToken = 0;
+  private nextFlashAt = 0;
   private realmTimer: Phaser.Time.TimerEvent | null = null;
   private loadingRealms = new Set<string>();
   /** Companions shown with stand-in art because their painting had not loaded yet. */
@@ -1034,7 +1035,7 @@ export class BattleScene extends Phaser.Scene {
       if (monster.isBoss) {
         this.fx.bossEntrance(c.x, this.monsterGround(), actor.accentColor);
         this.shake(monster.ascendant ? 520 : 360, monster.ascendant ? 0.012 : 0.007);
-        this.cameras.main.flash(monster.ascendant ? 320 : 180, 255, 200, 140, false);
+        this.softFlash(monster.ascendant ? 320 : 180, 255, 200, 140);
         this.controller.audio.play('discovery');
       } else {
         this.fx.ring(c.x, this.monsterGround() - 10, actor.accentColor, 0.2, 1.6, 0.45);
@@ -1203,19 +1204,16 @@ export class BattleScene extends Phaser.Scene {
       this.shake(380, 0.012);
       this.controller.audio.setBossMode(false);
       this.controller.audio.play('stageClear');
-      this.cameras.main.flash(180, 255, 240, 200, false);
+      this.softFlash(monster.raid || monster.tower?.finale || monster.ascendant ? 420 : 180, 255, 235, 180);
       if (monster.raid) {
         this.shake(900, 0.02);
-        this.cameras.main.flash(420, 255, 225, 150, false);
         this.ui.banner(`${monster.name} staggered`, 'A perfect attempt: bonus points for every second left.', 'stage');
       } else if (monster.tower?.finale) {
         this.shake(900, 0.02);
-        this.cameras.main.flash(420, 255, 225, 150, false);
         this.coins.burst(c.x, c.y, this.monsterGround() + 30, 30);
         this.ui.banner(`${monster.name} defeated`, `Floor ${monster.tower.floor} falls.`, 'stage');
       } else if (monster.ascendant) {
         this.shake(900, 0.02);
-        this.cameras.main.flash(420, 255, 225, 150, false);
         this.coins.burst(c.x, c.y, this.monsterGround() + 30, 30);
         this.ui.banner('Realm Guardian defeated', 'The battlefield shifts. A new realm opens.', 'stage');
       }
@@ -1237,7 +1235,7 @@ export class BattleScene extends Phaser.Scene {
     this.fx.telegraph(c.x, c.y, actor.accentColor, true);
     this.fx.ring(c.x, c.y, actor.accentColor, 0.3, 3.6, 0.75);
     this.shake(index >= 2 ? 720 : 420, index >= 2 ? 0.014 : 0.009);
-    this.cameras.main.flash(280, 255, 120, 90, false);
+    this.softFlash(280, 255, 120, 90);
     this.controller.audio.play('ability');
     if (actor.hasAttackFrames || actor.bends) actor.strikeAs('melee', 1.2);
   }
@@ -1293,7 +1291,7 @@ export class BattleScene extends Phaser.Scene {
     if (!actor) return;
     const c = actor.center();
     this.fx.ring(c.x, c.y, 0xb07cff, 0.4, 4.2, 1.1);
-    this.cameras.main.flash(420, 170, 120, 255, false);
+    this.softFlash(420, 170, 120, 255);
     this.shake(600, 0.01);
   }
 
@@ -1705,6 +1703,16 @@ export class BattleScene extends Phaser.Scene {
     } else {
       this.ui.banner(`Stage ${to}`, realmForStage(to).name, 'stage');
     }
+  }
+
+  /** A tint over the battlefield for a big moment. Never opaque, and never twice in quick succession: strong bursts fell bosses back to back. */
+  private softFlash(ms: number, red: number, green: number, blue: number): void {
+    if (this.controller.settings.reducedEffects || this.time.now < this.nextFlashAt) return;
+    this.nextFlashAt = this.time.now + 900;
+    const cam = this.cameras.main;
+    cam.flashEffect.reset();
+    cam.flashEffect.alpha = 0.38;
+    cam.flash(ms, red, green, blue);
   }
 
   private shake(ms: number, intensity: number): void {

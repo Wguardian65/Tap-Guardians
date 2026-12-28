@@ -2649,7 +2649,7 @@ export class GameUI implements UiBridge {
       r.timerFill.style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`;
       setText(r.timerText, `${s.boss.timeLeft.toFixed(1)}s`);
       setClass(r.timer, 'urgent', s.boss.timeLeft <= 10);
-      setText(r.progressLabel, tower ? (tower.floor > TOWER_FLOORS ? `Floor ${tower.floor} · endless` : `Floor ${tower.floor} of ${TOWER_FLOORS}`) : '');
+      setText(r.progressLabel, '');
     } else if (s.bossFailed) {
       const left = Math.max(0, BALANCE.stage.autoBossRetryKills - s.farmKillsSinceFail);
       setText(r.progressLabel, s.settings.autoBoss ? `Auto retry in ${left}` : 'Boss ready');

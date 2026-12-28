@@ -115,7 +115,7 @@ export class DailyDialog {
     if (r.crystals > 0) parts.push({ art: () => painted('crystal', icon('crystal', 'icon daily-art-icon')), text: `${r.crystals} Crystal${r.crystals === 1 ? '' : 's'}` });
     if (r.keys > 0) {
       const tier = CHEST_TIERS[r.keyMinTier];
-      const kind = r.keyMinTier > 0 && tier ? `${tier.keyName}+` : `Key${r.keys === 1 ? '' : 's'}`;
+      const kind = r.keyMinTier > 0 && tier ? `${tier.keyName}${r.keys === 1 ? '' : 's'}+` : `Key${r.keys === 1 ? '' : 's'}`;
       parts.push({ art: () => painted('key', icon('key', 'icon daily-art-icon')), text: `${r.keys} ${kind}` });
     }
     if (r.essence > 0) parts.push({ art: () => essenceIcon('essence-icon daily-art-icon'), text: `${r.essence} Essence` });

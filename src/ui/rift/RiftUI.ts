@@ -25,6 +25,7 @@ import type { RiftSimulation } from '../../simulation/RiftSimulation';
 import type { RiftRunEnd } from '../../simulation/state';
 import { h, icon, setClass, setText, type El } from '../dom';
 import { paintGuardian } from '../GuardiansPanel';
+import { monsterPortrait } from '../monsterPortrait';
 import { artOrSvg, loadPaintedArt, onPaintedArtReady } from '../paintedArt';
 import { boonFamilySvg, fusionSvg } from '../paintedIcons';
 import { ScreenOverlay } from '../ScreenOverlay';
@@ -232,7 +233,7 @@ export class RiftUI {
         h('img', { class: 'rift-hero-portal', src: '/assets/ui/rift/portal.webp', alt: '', draggable: 'false' }),
         h('div', {}, [
           h('h3', {}, ['Enter the Rift']),
-          h('p', {}, [
+          h('p', { class: this.lobbyTab === 'play' ? '' : 'rift-hero-more' }, [
             `${RIFT_STAGES} stages that get much harder as you go. Pick Boons as you climb, beat a Rift Boss every ${RIFT_BOSS_EVERY} stages, and finish each stage before it collapses. Fail and the run is over. Your main game is not touched.`,
           ]),
         ]),
@@ -683,7 +684,10 @@ export class RiftUI {
         });
         rows.push(
           h('div', { class: `rift-boss${met ? '' : ' rift-boss--hidden'}` }, [
-            h('span', { class: `rift-grade${grade ? ` rift-grade--${grade}` : ''}` }, [grade || '–']),
+            h('span', { class: 'rift-boss-art' }, [
+              monsterPortrait(boss.art, 'rift-boss-portrait'),
+              ...(grade ? [h('span', { class: `rift-grade rift-grade--${grade}` }, [grade])] : []),
+            ]),
             h('div', { class: 'rift-boss-text' }, [
               h('b', {}, [met ? boss.name : '???']),
               h('span', { class: 'rift-dim' }, [` · stage ${boss.stage}`]),
@@ -1035,9 +1039,9 @@ export class RiftUI {
     const boss = run.practice ? getRiftBoss(run.practice) : riftBossForStage(s.stage);
     const tags = runTags(run);
     const where = run.practice ? 'Practice' : `${tags ? `${tags} · ` : ''}${run.deep ? `Deep Rift · stage ${s.stage}` : `Stage ${Math.min(s.stage, RIFT_STAGES)}/${RIFT_STAGES}`}`;
-    setText(this.stageText, `${where}${boss ? ` · ${boss.name}` : ''}${run.jackpot ? ' · JACKPOT' : ''}`);
+    setText(this.stageText, `${where}${boss ? ` · ${boss.name}` : ''}`);
     setClass(this.strip, 'rift-strip--jackpot', run.jackpot);
-    setText(this.tokens, `Rerolls ${run.rerolls} · Banish ${run.banishes}${rift.comboCount >= 3 ? ` · Combo ${rift.comboCount}` : ''}`);
+    setText(this.tokens, run.jackpot ? 'Jackpot stage' : `Rerolls ${run.rerolls} · Banish ${run.banishes}${rift.comboCount >= 3 ? ` · Combo ${rift.comboCount}` : ''}`);
     setText(this.boonsBtn, `Boons ${Object.keys(run.boons).length}${run.fusions.length ? ` +${run.fusions.length}` : ''}`);
     // The ghost: how this run compares with your best one at the same stage.
     const best = c.main.state.riftProfile.bestSplits[s.stage - 1];

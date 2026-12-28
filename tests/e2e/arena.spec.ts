@@ -67,6 +67,6 @@ test('reloading in the middle of an Arena fight counts it as a loss', async ({ p
   await openGame(page);
   await page.getByTestId('open-hub').click();
   await page.getByTestId('hub-arena').click();
-  await expect(page.getByTestId('arena-league')).toContainText('0 wins · 1 losses');
+  await expect(page.getByTestId('arena-league')).toContainText('0 wins · 1 loss');
   await expect(page.getByTestId('arena-fights')).toContainText('9');
 });

@@ -521,3 +521,249 @@
 .guardian-card .mini-btn {
   min-height: 32px;
 }
+
+/* ---------------------------------------------------------------- Battle and pop-ups */
+
+/* In a Tower fight the floor line sits where the boss badge goes: leave the badge its own row. */
+.trial-pill:not(.hidden) ~ .monster-row:has(.boss-tag:not(.hidden)) {
+  margin-top: 1.6em;
+}
+
+/* No keys yet is not news. */
+.nav-key-badge--empty {
+  display: none;
+}
+
+.buy-btn--danger,
+.buy-btn--danger:not(:disabled) {
+  background: linear-gradient(180deg, #f0565c, #a8242d);
+  box-shadow: 0 3px 0 #5c0f16;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(60, 0, 5, 0.6);
+}
+
+.track-select {
+  min-height: 2.9em;
+  padding-right: 2.2em;
+  appearance: none;
+  border-color: rgba(242, 193, 78, 0.4);
+  background:
+    linear-gradient(45deg, transparent 50%, var(--gold-hi) 50%) right 1.25em center / 0.42em 0.42em no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--gold-hi) 50%) right 0.85em center / 0.42em 0.42em no-repeat,
+    linear-gradient(180deg, #33224d, #1f1431);
+}
+
+.track-select option {
+  background: #1f1431;
+}
+
+.music-styles > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* ---------------------------------------------------------------- Shadows of things to find */
+
+.bestiary-page--unknown .bestiary-page__art {
+  filter: brightness(0) drop-shadow(0 0 2px rgba(190, 160, 255, 0.85));
+  opacity: 0.85;
+}
+
+.special-row.journal-row--locked {
+  opacity: 1;
+}
+
+.special-row.journal-row--locked .journal-row-art {
+  filter: grayscale(0.6) brightness(1.05);
+  opacity: 0.75;
+}
+
+/* ---------------------------------------------------------------- Tower, Today, Corruption */
+
+.tower-climb:disabled {
+  filter: none;
+  background: var(--btn-dark);
+  box-shadow: var(--btn-dark-edge);
+  color: #a99bbd;
+  text-shadow: none;
+}
+
+.today-icon {
+  background: radial-gradient(circle at 50% 35%, #4a3670, #1c132b 80%);
+}
+
+.today-row .today-icon .icon,
+.today-icon img {
+  filter: brightness(1.25);
+}
+
+.corruption-now {
+  position: relative;
+  justify-content: center;
+  min-height: 4.6em;
+  padding-left: 5em;
+}
+
+.corruption-now__art {
+  position: absolute;
+  left: 0.6em;
+  top: 50%;
+  width: 3.8em;
+  height: 3.8em;
+  object-fit: contain;
+  transform: translateY(-50%);
+  filter: brightness(1.2) drop-shadow(0 0 8px rgba(214, 90, 255, 0.5));
+}
+
+/* ---------------------------------------------------------------- Arena */
+
+/* Along the foot of the field, where it covers nobody. */
+.arena-prompt {
+  left: 0.6em;
+  top: auto;
+  bottom: calc(var(--safe-bottom) + 0.7em);
+  align-items: flex-start;
+  max-width: calc(100% - 8.4em);
+  padding: 0.45em 0.8em;
+  text-align: left;
+  transform: none;
+  animation-name: arena-prompt-glow;
+}
+
+@keyframes arena-prompt-glow {
+  to {
+    box-shadow: 0 0 1.2em rgba(197, 139, 255, 0.7);
+  }
+}
+
+.arena-result {
+  background: radial-gradient(circle at 50% 42%, rgba(242, 182, 50, 0.16), transparent 60%);
+}
+
+.arena-result__card {
+  display: grid;
+  justify-items: center;
+  gap: 0.5em;
+}
+
+.arena-result__card > * {
+  margin: 0;
+}
+
+.arena-result__card .arena-league__badge {
+  width: 6em;
+  height: 6em;
+}
+
+.arena-result__card--loss .arena-league__badge {
+  filter: grayscale(0.5) brightness(0.8);
+}
+
+.arena-result__card .buy-btn {
+  width: 100%;
+  min-height: 3em;
+  margin-top: 0.4em;
+}
+
+.arena-shop__art {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.9em;
+  height: 2.9em;
+  border-radius: 0.6em;
+  background: radial-gradient(circle at 50% 35%, #4a3670, #1c132b 80%);
+}
+
+.arena-shop__art:empty {
+  display: none;
+}
+
+.arena-shop__art img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+
+/* ---------------------------------------------------------------- Rift */
+
+/* The rules are on the Play page; the others give the room to their own content. */
+.rift-hero-more {
+  display: none;
+}
+
+.rift-boss-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.6em;
+  height: 3.6em;
+  border-radius: 0.7em;
+  background: radial-gradient(circle at 50% 35%, #553a8a, #1a1030 80%);
+}
+
+.rift-boss-portrait {
+  max-width: 90%;
+  height: 88%;
+}
+
+.rift-boss--hidden {
+  opacity: 0.85;
+}
+
+.rift-boss--hidden .rift-boss-portrait {
+  filter: brightness(0) drop-shadow(0 0 2px rgba(190, 160, 255, 0.85));
+}
+
+.rift-boss-art .rift-grade {
+  position: absolute;
+  right: -0.35em;
+  bottom: -0.35em;
+  width: 1.6em;
+  height: 1.6em;
+  font-size: max(var(--text-min), 0.8em);
+}
+
+.rift-chip--on {
+  border-color: #e5d2ff;
+  background: linear-gradient(180deg, #9a6bff, #5a32ae);
+}
+
+.rift-codex-boons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.6em, 1fr));
+}
+
+.rift-codex-boon:not(.rift-codex-boon--unknown) {
+  grid-column: span 2;
+}
+
+/* ---------------------------------------------------------------- Arcade */
+
+.arcade-stage--runes,
+.arcade-stage--strike {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(10, 6, 18, 0.55), rgba(10, 6, 18, 0.88) 75%),
+    url('/assets/ui/arena/arena-floor-grove.webp') center / cover;
+}
+
+.arcade-stage--strike {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(10, 6, 18, 0.6), rgba(10, 6, 18, 0.88) 75%),
+    url('/assets/ui/arena/arena-floor-ember.webp') center / cover;
+}
+
+.arcade-pause .buy-btn,
+.arcade-pause .text-btn {
+  min-width: 11em;
+  min-height: 2.8em;
+}
+
+/* Messages wait underneath an announcement instead of printing over it. */
+:has(> .banner--show) > .toasts {
+  transform: translate(-50%, 4.4em);
+}
+
+:has(> .hud-top .trick-tag:not(.hidden)):has(> .banner--show) > .toasts {
+  transform: translate(-50%, 9em);
+}

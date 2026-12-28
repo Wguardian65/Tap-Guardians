@@ -3,6 +3,7 @@ import { RECORDING_IDS } from '../../src/audio/recordings';
 import { BALANCE } from '../../src/config/balance';
 import { encodeSave } from '../../src/persistence/saveFormat';
 import { createInitialState, type GameState } from '../../src/simulation/state';
+import { COMPANIONS } from '../../src/content/companions';
 import { openGame, tapMonster } from './helpers';
 
 async function seed(page: Page, edit: (s: GameState) => void): Promise<void> {
@@ -95,4 +96,36 @@ test('constellations show their own art, and special monsters have a silhouette'
   await expect(page.locator('.journal-row-art--quest img').first()).toBeVisible();
   await page.getByTestId('journal-tab-collection').click();
   await expect(page.locator('.special-portrait.monster-portrait--ready')).toHaveCount(7);
+});
+
+test('the Journal downloads special-monster art only when its page is opened', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (r) => void (/monsters\/hd\/(gilded|crystal)-mimic/.test(r.url()) && asked.push(r.url())));
+  await openGame(page);
+  await page.getByTestId('open-hub').click();
+  await page.getByTestId('hub-journal').click();
+  await expect(page.getByTestId('journal-panel')).toBeVisible();
+  expect(asked).toEqual([]);
+  await page.getByTestId('journal-tab-collection').click();
+  await expect.poll(() => asked.length).toBeGreaterThan(0);
+});
+
+test('a Tower boss badge stays clear of the floor line', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await seed(page, (s) => {
+    s.stage = 1234;
+    s.highestStage = 1290;
+    s.guardianLevel = 2450;
+    s.companions = Object.fromEntries(COMPANIONS.map((c) => [c.id, 1500]));
+  });
+  await openGame(page);
+  await page.locator('.bottom-nav button[data-tab="tower"]').click();
+  await page.getByTestId('tower-start').click();
+  const badge = page.locator('.boss-tag:not(.hidden)');
+  await expect(badge).toBeVisible({ timeout: 25_000 });
+  const gap = await page.evaluate(() => {
+    const pill = document.querySelector('[data-testid="tower-pill"]')!.getBoundingClientRect();
+    return document.querySelector('.boss-tag')!.getBoundingClientRect().top - pill.bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(0);
 });

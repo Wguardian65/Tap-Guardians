@@ -6,7 +6,7 @@ import { ACHIEVEMENTS, achievementProgress, isAchievementUnlocked, type Achievem
 import { COMPANIONS } from '../../content/companions';
 import { secondsUntilReset, type QuestKind, type QuestPeriodId } from '../../content/quests';
 import { SPECIALS, type SpecialKind } from '../../content/specials';
-import { monsterPortrait } from '../monsterPortrait';
+import { setMonsterPortrait } from '../monsterPortrait';
 import { TITLES } from '../../content/titles';
 import type { GameController } from '../../game/GameController';
 import { h, icon, setClass, setText, type El } from '../dom';
@@ -148,7 +148,7 @@ export class JournalPanel {
     for (const special of SPECIALS) {
       const name = h('span', { class: 'node-name' });
       const lore = h('span', { class: 'node-hint' });
-      const root = h('li', { class: 'special-row', 'data-special': special.id }, [monsterPortrait(SPECIAL_PORTRAIT[special.id], 'special-portrait'), h('div', { class: 'special-row-body' }, [name, lore])]);
+      const root = h('li', { class: 'special-row', 'data-special': special.id }, [h('div', { class: 'monster-portrait special-portrait', 'aria-hidden': 'true' }), h('div', { class: 'special-row-body' }, [name, lore])]);
       this.specialRows.set(special.id, { root, name, lore });
       specialList.append(root);
     }
@@ -276,6 +276,13 @@ export class JournalPanel {
       btn.classList.toggle('equip-tab--active', id === tab);
     }
     for (const [id, section] of this.sections) section.hidden = id !== tab;
+    // Each portrait is a battle sheet to download, so they wait until somebody looks.
+    if (tab === 'collection') {
+      for (const special of SPECIALS) {
+        const portrait = this.specialRows.get(special.id)?.root.querySelector<HTMLElement>('.special-portrait');
+        if (portrait) setMonsterPortrait(portrait, SPECIAL_PORTRAIT[special.id]);
+      }
+    }
   }
 
   private makeBoard(period: QuestPeriodId) {

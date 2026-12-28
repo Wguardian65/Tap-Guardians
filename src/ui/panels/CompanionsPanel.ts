@@ -344,7 +344,8 @@ export class CompanionsPanel {
 
       this.updateEvolution(def, refs, level);
       const passive = companionPassive(def, Math.max(1, level), c.sim.evolutionOf(def.id));
-      setText(refs.passive, recruited ? `${formatBonus(passive.stat, passive.value)} ${STAT_INFO[passive.stat].label}` : `${formatBonus(def.passive.stat, def.passive.perMilestone)} ${STAT_INFO[def.passive.stat].label} per milestone`);
+      // Before the first milestone the bonus is still zero: say what each one will give instead.
+      setText(refs.passive, recruited && milestonesReached(level, def.milestones) > 0 ? `${formatBonus(passive.stat, passive.value)} ${STAT_INFO[passive.stat].label}` : `${formatBonus(def.passive.stat, def.passive.perMilestone)} ${STAT_INFO[def.passive.stat].label} per milestone`);
 
       const reached = milestonesReached(level, def.milestones);
       const nextMilestone = def.milestones[reached];

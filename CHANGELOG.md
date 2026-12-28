@@ -23,6 +23,25 @@ From a crawl of every screen at 375x667 and 393x852 with an early, a mid and a l
 - **Looks.** The Daily Rewards title, Companion Teams, Constellations and Login Calendar use the game's title font. The
   Christmas row shows the painted present. The Shop's event notice is one line.
 
+## Unreleased — Third polish pass (1.2)
+
+- **No more white-outs.** A boss arriving or falling used to fill the whole screen with solid cream for a moment. It is now a
+  soft tint, at most about once a second, and off with Reduce effects.
+- **Messages** wait under a boss's or realm's announcement instead of printing over its name.
+- **Tower.** The BOSS badge no longer covers the floor line, the floor is no longer written twice, and a locked mode's button
+  matches the rest of the game instead of being grey.
+- **Arena.** The opening tip sits at the foot of the field instead of over the fighters. The result shows your league badge and
+  a full-width button. Shop items have pictures. "1 win, 1 loss" instead of "1 wins, 1 losses".
+- **Rift.** The Bestiary shows each boss, as a shadow until you meet it. The rules appear on the Play page only. The strip no
+  longer cuts off "JACKPOT", and the Codex lines up in columns.
+- **Arcade.** Rune Echo and Perfect Strike have painted backdrops, Meteor Dash has a gilded bowl, and Resume and Play again
+  no longer look switched off.
+- **Easier to see.** Bestiary shadows and titles still to earn stand out from their cards; Today's icons are brighter.
+- **Smaller things.** "Erase everything" is red. The music track list matches the game. Corruption has its emblem. The key count
+  hides at zero. A new companion shows what its first milestone gives instead of "+0%". Rebirth says "Defeat its Realm
+  Guardian" at the gate instead of "0 stages to go".
+- **Lighter start.** The Journal's special-monster pictures (about 1.5 MB, added in the second pass) load when that page opens.
+
 ## Unreleased — Second polish pass (1.2)
 
 - **Art that was missing.** The six constellations show their paintings (they were asked for before the art list had

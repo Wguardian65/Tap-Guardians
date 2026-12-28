@@ -44,7 +44,11 @@ export class CorruptionPanel {
     ]);
     this.currentName = h('strong', { class: 'corruption-now__name' });
     this.currentSummary = h('span', { class: 'corruption-now__summary' });
-    this.current = h('div', { class: 'corruption-now', 'data-testid': 'corruption-now' }, [this.currentName, this.currentSummary]);
+    this.current = h('div', { class: 'corruption-now', 'data-testid': 'corruption-now' }, [
+      h('img', { class: 'corruption-now__art', src: `${import.meta.env.BASE_URL}assets/ui/menu-corruption.webp`, alt: '', draggable: 'false' }),
+      this.currentName,
+      this.currentSummary,
+    ]);
     this.sealsLine = h('p', { class: 'panel-intro corruption-seals', 'data-testid': 'corruption-seals' });
     this.tierLabel = h('span', { class: 'corruption-tier__label', 'data-testid': 'corruption-tier' });
     this.prev = h('button', { type: 'button', class: 'text-btn corruption-tier__step', 'aria-label': 'Previous tier' }, ['‹']);
