@@ -47,11 +47,18 @@
   background: linear-gradient(90deg, #ff4d2e, #ffb347);
 }
 
+/* An empty line under the boss timer: takes no room itself, so the battlefield never shifts. */
+.trick-slot {
+  position: relative;
+  height: 0;
+  margin-top: -0.35em;
+}
+
 .trick-tag {
   position: absolute;
   left: 50%;
-  /* Above the boss, over the toasts, so it never hides a weak point. */
-  top: 23%;
+  /* Right under the boss timer and Retreat at any screen height, over the toasts and clear of weak points. */
+  top: 0.3em;
   transform: translateX(-50%);
   z-index: 19;
   display: grid;
@@ -59,7 +66,7 @@
   gap: 0;
   width: max-content;
   max-width: 88%;
-  padding: 0.25em 1em 0.35em;
+  padding: 0.2em 0.9em 0.25em;
   border-radius: 0.8em;
   background: rgba(14, 9, 24, 0.86);
   border: 2px solid var(--trick, #fff);
@@ -72,6 +79,12 @@
 .trick-tag b {
   color: var(--trick, #fff);
   font-size: 1.1em;
+}
+
+.trick-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
 }
 
 .trick-count {

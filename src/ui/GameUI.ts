@@ -800,7 +800,8 @@ export class GameUI implements UiBridge {
     r.trickName = h('b');
     r.trickText = h('span');
     r.trickCount = h('span', { class: 'trick-count', 'data-testid': 'trick-count' });
-    r.trick = h('div', { class: 'trick-tag hidden', 'data-testid': 'trick-tag', 'aria-live': 'polite' }, [r.trickName, r.trickText, r.trickCount]);
+    r.trick = h('div', { class: 'trick-tag hidden', 'data-testid': 'trick-tag', 'aria-live': 'polite' }, [h('span', { class: 'trick-head' }, [r.trickName, r.trickCount]), r.trickText]);
+    this.top.append(h('div', { class: 'trick-slot' }, [r.trick]));
     r.staggerTag = h('div', { class: 'stagger-tag hidden', 'data-testid': 'stagger-tag', 'aria-live': 'polite' }, ['Staggered! Hits land harder']);
 
     // Lower HUD
@@ -846,7 +847,7 @@ export class GameUI implements UiBridge {
     this.tutorial = new Tutorial(this.tutorialHost(), (name, props) => this.controller.analytics?.track(name, props));
     this.offerStarter();
     this.riftUI = new RiftUI(this.controller, { toast: (m, t) => this.toast(m, t), banner: (a, b, k) => this.banner(a, b, k) });
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, r.combo, r.trick, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.todayScreen.el, this.worldBossScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.arenaOverlay.el, this.vaultOverlay.el, this.celebration.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, r.combo, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.todayScreen.el, this.worldBossScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.arenaOverlay.el, this.vaultOverlay.el, this.celebration.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
     this.top.append(this.riftUI.strip);
     this.refs.hubBtn.before(this.riftUI.button);
     this.renderTab();

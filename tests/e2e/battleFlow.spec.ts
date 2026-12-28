@@ -30,7 +30,6 @@ test('tapping fills the combo and turns it into Fury', async ({ page }) => {
     await expect(label).toHaveText('FURY!', { timeout: 50 });
   }).toPass({ timeout: 60_000, intervals: [10] });
   await expect(page.getByTestId('combo')).toBeVisible();
-  await page.screenshot({ path: test.info().outputPath('fury.png') });
 });
 
 test('tapping the glowing spot lands a weak point hit', async ({ page }) => {
@@ -40,7 +39,6 @@ test('tapping the glowing spot lands a weak point hit', async ({ page }) => {
   await expect(async () => {
     const spot = await page.waitForFunction(() => window.__tapGuardians!.weakPointScreenPoint(), null, { timeout: 15_000 });
     const p = (await spot.jsonValue())!;
-    await page.screenshot({ path: test.info().outputPath('weak.png') });
     await tapAt(page, p.x, p.y);
     // Hit: it goes away at once, long before it would run out.
     expect(await page.evaluate(() => window.__tapGuardians!.weakPointScreenPoint())).toBeNull();
@@ -59,11 +57,33 @@ test("a realm boss uses its trick, and enough taps break it", async ({ page }) =
   const tag = page.getByTestId('trick-tag');
   await expect(tag).toContainText('Bark Ward', { timeout: 30_000 });
   await expect(page.getByTestId('trick-count')).toContainText('taps to go');
-  await page.screenshot({ path: test.info().outputPath('trick.png') });
   const p = await monsterPoint(page);
   for (let i = 0; i < 30 && (await tag.isVisible()); i++) await tapAt(page, p.x, p.y);
   await expect(page.getByTestId('stagger-tag')).toBeVisible({ timeout: 2000 });
 });
+
+for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
+  test(`the trick message leaves the boss timer, Retreat and the weak point clear at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await seed(page, (s) => {
+      // Stage 110: the Shard Colossus, whose trick is answered on its weak point.
+      s.stage = 110;
+      s.highestStage = 110;
+      s.killsThisStage = BALANCE.stage.monstersPerStage;
+      s.settings.autoBoss = true;
+    });
+    await openGame(page);
+    const tag = page.getByTestId('trick-tag');
+    await expect(tag).toBeVisible({ timeout: 30_000 });
+    const box = (await tag.boundingBox())!;
+    const spot = (await page.evaluate(() => window.__tapGuardians!.weakPointScreenPoint()))!;
+    const retreat = (await page.getByRole('button', { name: 'Retreat' }).boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(retreat.y + retreat.height - 1);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+    expect(spot.y).toBeGreaterThan(box.y + box.height);
+  });
+}
 
 test('companion teams: Use puts the pair on the battlefield and turns their bonus on', async ({ page }) => {
   await seed(page, (s) => {
@@ -79,5 +99,4 @@ test('companion teams: Use puts the pair on the battlefield and turns their bonu
   await button.click();
   await expect(page.getByTestId('team-btn-blade-and-moon')).toHaveText('Active');
   await expect(page.getByTestId('companion-show-kael-bladeborn')).toHaveAttribute('aria-pressed', 'true');
-  await page.screenshot({ path: test.info().outputPath('teams.png') });
 });
