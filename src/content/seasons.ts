@@ -26,6 +26,10 @@ export interface SeasonEvent {
   bonusEvery: number;
   /** Battlefield weather while the season runs: falling snow, or lanterns drifting up. */
   weather: 'snow' | 'lanterns' | null;
+  /** Short name for the menu tile and messages. */
+  shortName: string;
+  /** Today's line while the day's gift is unopened. */
+  giftWaiting: string;
   /** Short lines for the event screen. */
   lore: string;
   /** What the event's monsters are called together ("Christmas monsters"). */
@@ -81,6 +85,8 @@ export const SEASONS: SeasonDef[] = [
       boss: 'krampus',
       bonusEvery: 100,
       weather: 'snow',
+      shortName: 'Christmas',
+      giftWaiting: 'A present is waiting under the tree',
       lore: 'The realms are dusted white. Gingerbread, frost and soot-stained imps wander among the usual monsters, and Krampus prowls the boss stages with a sack full of Snowflakes.',
       monstersName: 'Christmas monsters',
       gift: { one: 'present', many: 'presents' },
@@ -118,6 +124,8 @@ export const SEASONS: SeasonDef[] = [
       boss: 'moon-dragon',
       bonusEvery: 120,
       weather: 'lanterns',
+      shortName: 'Moonrise',
+      giftWaiting: 'A Lucky Envelope is waiting among the lanterns',
       lore: 'The new year rises with the moon. Lantern wisps, firecracker imps, paper dragons and jade lions dance through the realms, and the Moon Dragon descends on the boss stages, its coils hung with Lanterns.',
       monstersName: 'festival monsters',
       gift: { one: 'Lucky Envelope', many: 'Lucky Envelopes' },

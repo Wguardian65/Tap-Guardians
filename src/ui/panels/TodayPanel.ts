@@ -115,8 +115,8 @@ export class TodayPanel {
       rows.push({
         id: 'present',
         icon: 'gift',
-        title: `${season.name} present`,
-        detail: ready ? 'A present is waiting under the tree' : `Opened · next in ${dayLeft}`,
+        title: `${season.event.shortName} ${season.event.gift.one}`,
+        detail: ready ? season.event.giftWaiting : `Opened · next in ${dayLeft}`,
         state: ready ? 'ready' : 'done',
         go: 'event',
         button: 'Open',

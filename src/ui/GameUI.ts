@@ -122,7 +122,7 @@ const HUB_GROUPS: { id: HubGroup; title: string }[] = [
  */
 const HUB_ITEMS: HubDef[] = [
   { id: 'today', group: 'daily', label: 'Today', icon: 'daily', locked: null },
-  { id: 'event', group: 'daily', label: 'Christmas', icon: 'gift', locked: null },
+  { id: 'event', group: 'daily', label: 'Event', icon: 'gift', locked: null },
   { id: 'worldboss', group: 'daily', label: 'World Boss', icon: 'skull', locked: cloudEnv() ? null : 'Needs online accounts' },
   { id: 'arcade', group: 'daily', label: 'Arcade', icon: 'arcade', locked: null },
   { id: 'arena', group: 'compete', label: 'Arena', icon: 'arena', locked: null },
@@ -182,6 +182,8 @@ export class GameUI implements UiBridge {
   private panelExpanded = false;
   private hudHidden = false;
   private hubSubs: Record<string, El> = {};
+  /** Names and draws the event tile for the event running now; set when the menu is built. */
+  private dressEventTile: () => void = () => undefined;
   private bannerTimer: number | null = null;
   private lastFrame = 0;
   private hpPercent = -1;
@@ -1891,7 +1893,7 @@ export class GameUI implements UiBridge {
       const ev = this.controller.sim.seasonEvent?.event;
       if (monster.seasonal === 'boss' && ev) this.toast(ev.bossToast.replace('{boss}', monster.name).replace('{currency}', ev.currency.many), 'good');
     });
-    ev.on('seasonClaimed', () => this.toast('Christmas reward claimed.', 'good'));
+    ev.on('seasonClaimed', () => this.toast(`${activeSeasonEvent(Date.now())?.event.shortName ?? 'Event'} reward claimed.`, 'good'));
     ev.on('specialFled', ({ kind }) => {
       const def = getSpecialDef(kind);
       if (def) this.toast(`${def.name} escaped.`, 'warn');
@@ -2209,6 +2211,7 @@ export class GameUI implements UiBridge {
     const eventTile = this.refs.hub.querySelector<HTMLElement>('button[data-hub="event"]')!;
     const eventOn = !!activeSeasonEvent(Date.now());
     eventTile.hidden = !eventOn;
+    this.dressEventTile();
     const eventReady = eventOn && this.seasonPanel.ready;
     setClass(eventTile, 'hub-ready', eventReady);
     const today = this.todayPanel.readyCount() > 0;
@@ -2239,10 +2242,18 @@ export class GameUI implements UiBridge {
         [icon(item.icon, 'icon hub-icon'), h('span', { class: 'hub-text' }, [h('span', { class: 'hub-label' }, [item.label]), sub])],
       );
       if (item.id === 'event') {
-        // The Christmas tile shows the painted present once the art manifests have loaded.
         const slot = el.firstElementChild as HTMLElement;
+        const label = el.querySelector('.hub-label') as El;
         const drawn = slot.innerHTML;
-        onPaintedArtReady(() => fillArtSlot(slot, 'season', 'present', drawn));
+        // Named and drawn for whichever event is running, so one event can follow another without an update.
+        this.dressEventTile = () => {
+          const season = activeSeasonEvent(Date.now());
+          if (!season) return;
+          setText(label, season.event.shortName);
+          fillArtSlot(slot, 'season', season.event.art.gift, drawn);
+          this.seasonScreen.setTitle(season.name);
+        };
+        onPaintedArtReady(this.dressEventTile);
       }
       if (item.locked) el.append(icon('lock', 'icon hub-lock'));
       return el;
