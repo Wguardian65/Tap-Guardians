@@ -21,7 +21,7 @@ export const MENU_PLACE_LABEL: Record<MenuPlaceId, string> = {
   journal: 'Journal',
   shop: 'Shop',
   bestiary: 'Bestiary',
-  event: 'Christmas',
+  event: 'Event',
   arcade: 'Arcade',
   worldboss: 'World Boss',
   ranks: 'Leaderboard',

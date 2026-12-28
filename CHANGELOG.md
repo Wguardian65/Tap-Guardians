@@ -10,7 +10,7 @@ All notable changes to Tap Guardians. Dates are in UTC.
   tutorial skipped. Closing the game part-way picks up at the next lesson. The old Guardian portrait and hide-menu
   steps are gone.
 - **The menu opens step by step.** New players start with Today and the Journal; the Shop opens at stage 3, Bestiary 5,
-  Christmas 6 (during its event), Arcade 8, World Boss 12, Leaderboard 16, Guilds 20, Arena 60 and Corruption 100
+  the seasonal event 6 (while one runs), Arcade 8, World Boss 12, Leaderboard 16, Guilds 20, Arena 60 and Corruption 100
   (`BALANCE.menuStages`), or all at the first Rebirth. Each opens with a message and a New tag until visited. Today
   lists only open places. Anyone who had already started playing keeps the whole menu.
 - **Bigger first moments.** The first companion, first boss and first Rare-or-better item get a full-screen
@@ -23,6 +23,9 @@ All notable changes to Tap Guardians. Dates are in UTC.
 - **Statistics tell players from tests.** Every event now carries `platform` (`ios`, `android`, `web_installed`, `web`)
   and `test`. See [`docs/ANALYTICS.md`](docs/ANALYTICS.md). `sign_in` records the real sign-in method instead of
   always `google`.
+- **Events name themselves.** The menu tile and its picture, the claim message, Today, the iPhone reminder and the
+  battlefield pop-ups follow whichever event is running, instead of always saying Christmas, present and Snowflakes.
+  The Moonrise Festival (8 January 2027) was the first to need it.
 - **Save version 45** (first-time rewards and opened menu places). App builds made before it cannot read these saves, so
   release the website and the iPhone app close together.
 

@@ -62,7 +62,7 @@ import { getSpecialDef } from '../content/specials';
 import { CHEST_TIERS } from '../content/chests';
 import { bossAdvice } from '../simulation/advice';
 import { goalList, type GoalDef } from '../content/goals';
-import type { FirstStepId, MenuPlaceId } from '../content/firstSteps';
+import { MENU_PLACE_LABEL, type FirstStepId, type MenuPlaceId } from '../content/firstSteps';
 import type { FirstStepReward } from '../simulation/GameSimulation';
 import { comingUp, restHintDue } from '../simulation/comingUp';
 import { askForReview } from '../platform/review';
@@ -129,7 +129,7 @@ const HUB_GROUPS: { id: HubGroup; title: string }[] = [
  */
 const HUB_ITEMS: HubDef[] = [
   { id: 'today', group: 'daily', label: 'Today', icon: 'daily', locked: null },
-  { id: 'event', group: 'daily', label: 'Christmas', icon: 'gift', locked: null },
+  { id: 'event', group: 'daily', label: MENU_PLACE_LABEL.event, icon: 'gift', locked: null },
   { id: 'worldboss', group: 'daily', label: 'World Boss', icon: 'skull', locked: cloudEnv() ? null : 'Needs online accounts' },
   { id: 'arcade', group: 'daily', label: 'Arcade', icon: 'arcade', locked: null },
   { id: 'arena', group: 'compete', label: 'Arena', icon: 'arena', locked: null },
@@ -195,6 +195,7 @@ export class GameUI implements UiBridge {
   private rarePaid = false;
   /** When this visit began (ms since epoch), for the "good place to stop" hint. */
   private visitAt = Date.now();
+  private dressEventTile: () => void = () => undefined;
   private hubNew: Partial<Record<MenuPlaceId, El>> = {};
   /** Browser tests use every menu place from a fresh save; `?newplayer` shows the menu a new player gets. */
   private readonly wholeMenu = import.meta.env.MODE === 'e2e' && !new URLSearchParams(location.search).has('newplayer');
@@ -1924,7 +1925,7 @@ export class GameUI implements UiBridge {
       const ev = this.controller.sim.seasonEvent?.event;
       if (monster.seasonal === 'boss' && ev) this.toast(ev.bossToast.replace('{boss}', monster.name).replace('{currency}', ev.currency.many), 'good');
     });
-    ev.on('seasonClaimed', () => this.toast('Christmas reward claimed.', 'good'));
+    ev.on('seasonClaimed', () => this.toast(`${activeSeasonEvent(Date.now())?.event.shortName ?? 'Event'} reward claimed.`, 'good'));
     ev.on('specialFled', ({ kind }) => {
       const def = getSpecialDef(kind);
       if (def) this.toast(`${def.name} escaped.`, 'warn');
@@ -2274,10 +2275,18 @@ export class GameUI implements UiBridge {
         [icon(item.icon, 'icon hub-icon'), h('span', { class: 'hub-text' }, [h('span', { class: 'hub-label' }, [item.label]), sub])],
       );
       if (item.id === 'event') {
-        // The Christmas tile shows the painted present once the art manifests have loaded.
         const slot = el.firstElementChild as HTMLElement;
+        const label = el.querySelector('.hub-label') as El;
         const drawn = slot.innerHTML;
-        onPaintedArtReady(() => fillArtSlot(slot, 'season', 'present', drawn));
+        // Named and drawn for whichever event is running, so one event can follow another without an update.
+        this.dressEventTile = () => {
+          const season = activeSeasonEvent(Date.now());
+          if (!season) return;
+          setText(label, season.event.shortName);
+          fillArtSlot(slot, 'season', season.event.art.gift, drawn);
+          this.seasonScreen.setTitle(season.name);
+        };
+        onPaintedArtReady(this.dressEventTile);
       }
       if (item.locked) el.append(icon('lock', 'icon hub-lock'));
       const tag = h('span', { class: 'hub-new', hidden: '', 'data-testid': `hub-new-${item.id}` }, ['New']);
@@ -2309,13 +2318,14 @@ export class GameUI implements UiBridge {
     return this.controller.main.state.onboarding.menuNew.filter((id) => this.placeUsable(id));
   }
 
-  /** Christmas only exists during its event, and online places need online accounts. */
+  /** The event page only exists while an event runs, and online places need online accounts. */
   private placeUsable(id: MenuPlaceId): boolean {
     if (id === 'event' && !activeSeasonEvent(Date.now())) return false;
     return !HUB_ITEMS.find((i) => i.id === id)?.locked;
   }
 
   private refreshMenuPlaces(eventOn: boolean): void {
+    this.dressEventTile();
     const fresh = new Set(this.newPlaces());
     for (const item of HUB_ITEMS) {
       const tile = this.refs.hub.querySelector<HTMLElement>(`button[data-hub="${item.id}"]`)!;
@@ -2338,7 +2348,7 @@ export class GameUI implements UiBridge {
   private announceMenu(ids: MenuPlaceId[]): void {
     const places = ids.filter((id) => this.placeUsable(id));
     if (this.wholeMenu || places.length === 0) return;
-    const names = places.map((id) => HUB_ITEMS.find((i) => i.id === id)!.label);
+    const names = places.map((id) => (id === 'event' ? activeSeasonEvent(Date.now())?.event.shortName : undefined) ?? MENU_PLACE_LABEL[id]);
     this.toast(`New in the menu: ${names.join(', ')}`, 'good', 7000, {
       label: 'Take a look',
       testid: 'menu-new-go',

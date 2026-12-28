@@ -19,7 +19,7 @@ export function comingUp(sim: GameSimulation): ComingUp {
   const day = status.available ? status.day : (status.day % days) + 1;
   const seconds = sim.offlineCapNow();
   const gold = sim.offlineGold(seconds).floor();
-  // The Christmas page only opens during its event, so it is never promised here.
+  // The event page only opens while an event runs, so it is never promised here.
   const next = MENU_PLACES.filter((id) => id !== 'event' && !s.onboarding.menuOpen.includes(id)).sort((a, b) => sim.cfg.menuStages[a] - sim.cfg.menuStages[b])[0];
   return {
     daily: { ready: status.available, day, reward: sim.dailyReward(day) },
