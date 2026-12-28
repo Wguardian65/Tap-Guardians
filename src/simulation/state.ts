@@ -1,3 +1,4 @@
+import type { EliteTrait, FlowTipId } from '../content/battleFlow';
 import type { FirstStepId, MenuPlaceId } from '../content/firstSteps';
 import type { ArenaTeam } from '../content/arena';
 import type { BestiaryRecord } from '../content/bestiary';
@@ -107,6 +108,8 @@ export interface MonsterState {
   tint?: number;
   riftBoss?: string;
   elite?: boolean;
+  /** An Elite of the main climb and what makes it different. */
+  trait?: EliteTrait;
 }
 
 export type BarrierKind = 'crystal' | 'seal' | 'shadow';
@@ -392,6 +395,8 @@ export interface QuestPeriod {
   key: string;
   progress: Record<string, number>;
   claimed: string[];
+  /** Best stage when the period began: fixes which quests are on the board, so it never changes mid-period. */
+  stage: number;
 }
 
 export function emptyTowerRecord(): TowerRecord {
@@ -659,7 +664,7 @@ export interface GameState {
    * A new player's way in: first-time rewards already paid, menu places opened so far, and those not visited yet
    * (they carry a New tag). Kept through Rebirth.
    */
-  onboarding: { paid: FirstStepId[]; menuOpen: MenuPlaceId[]; menuNew: MenuPlaceId[] };
+  onboarding: { paid: FirstStepId[]; menuOpen: MenuPlaceId[]; menuNew: MenuPlaceId[]; tips: FlowTipId[] };
   /** Gear Dust from salvaged gear; spent on item upgrades. Part of the run, so it resets with a Rebirth. */
   gearDust: number;
   /** Per chest tier: chests opened in a row without reaching that tier's guaranteed rarity. Kept through Rebirth. */
@@ -764,7 +769,7 @@ export function emptyStats(): Stats {
 }
 
 export function emptyQuestPeriod(): QuestPeriod {
-  return { key: '', progress: {}, claimed: [] };
+  return { key: '', progress: {}, claimed: [], stage: 1 };
 }
 
 export function createInitialState(now = Date.now()): GameState {
@@ -782,7 +787,7 @@ export function createInitialState(now = Date.now()): GameState {
     calendar: { filled: 0, cycles: 0 },
     guardianStars: {},
     worldBossPaid: {},
-    onboarding: { paid: [], menuOpen: [], menuNew: [] },
+    onboarding: { paid: [], menuOpen: [], menuNew: [], tips: [] },
     gearDust: 0,
     chestPity: CHEST_TIERS.map(() => 0),
     codex: {},

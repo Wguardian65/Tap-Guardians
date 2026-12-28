@@ -1,3 +1,4 @@
+import { isFlowTipId } from '../content/battleFlow';
 import { FIRST_STEP_IDS, MENU_PLACES, isFirstStepId, isMenuPlaceId } from '../content/firstSteps';
 import { bestiaryRank, getBestiaryEntry, type BestiaryRecord } from '../content/bestiary';
 import { isSealId } from '../content/corruption';
@@ -60,6 +61,7 @@ export interface SaveQuestPeriod {
   key: string;
   progress: Record<string, number>;
   claimed: string[];
+  stage?: number;
 }
 
 /** Run-level fields in serialized form. */
@@ -88,7 +90,7 @@ export interface SaveDataV8 extends SaveRunFields {
   calendar?: { filled: number; cycles: number };
   guardianStars?: Record<string, { kills: number; dups: number }>;
   worldBossPaid?: Record<string, number>;
-  onboarding?: { paid: string[]; menuOpen: string[]; menuNew: string[] };
+  onboarding?: { paid: string[]; menuOpen: string[]; menuNew: string[]; tips?: string[] };
   gearDust: number;
   chestPity: number[];
   codex: Record<string, number>;
@@ -207,7 +209,7 @@ export function toSaveData(state: GameState): SaveDataV8 {
     calendar: { ...state.calendar },
     guardianStars: Object.fromEntries(Object.entries(state.guardianStars).map(([id, v]) => [id, { ...v }])),
     worldBossPaid: { ...state.worldBossPaid },
-    onboarding: { paid: [...state.onboarding.paid], menuOpen: [...state.onboarding.menuOpen], menuNew: [...state.onboarding.menuNew] },
+    onboarding: { paid: [...state.onboarding.paid], menuOpen: [...state.onboarding.menuOpen], menuNew: [...state.onboarding.menuNew], tips: [...state.onboarding.tips] },
     gearDust: state.gearDust,
     chestPity: [...state.chestPity],
     codex: { ...state.codex },
@@ -259,8 +261,8 @@ export function toSaveData(state: GameState): SaveDataV8 {
     specialsSeen: [...state.specialsSeen],
     achievementsClaimed: [...state.achievementsClaimed],
     quests: {
-      daily: { key: state.quests.daily.key, progress: { ...state.quests.daily.progress }, claimed: [...state.quests.daily.claimed] },
-      weekly: { key: state.quests.weekly.key, progress: { ...state.quests.weekly.progress }, claimed: [...state.quests.weekly.claimed] },
+      daily: { key: state.quests.daily.key, progress: { ...state.quests.daily.progress }, claimed: [...state.quests.daily.claimed], stage: state.quests.daily.stage },
+      weekly: { key: state.quests.weekly.key, progress: { ...state.quests.weekly.progress }, claimed: [...state.quests.weekly.claimed], stage: state.quests.weekly.stage },
     },
     stats: {
       taps: state.stats.taps,
@@ -1051,7 +1053,9 @@ function decodeQuestPeriod(raw: unknown, field: string): QuestPeriod {
     if (typeof id !== 'string') throw new SaveError(`Invalid ${field}.claimed[${i}]`);
     return id;
   });
-  return { key: raw.key, progress, claimed };
+  // Saves from before the board remembered its stage keep the older quests until the next reset.
+  const stage = typeof raw.stage === 'number' && Number.isFinite(raw.stage) ? Math.max(1, Math.floor(raw.stage)) : 1;
+  return { key: raw.key, progress, claimed, stage };
 }
 
 function decodeAbilities(raw: unknown): Record<string, AbilityRuntime> {
@@ -1147,10 +1151,10 @@ function decodeCalendar(raw: unknown): GameState['calendar'] {
 }
 
 function decodeOnboarding(raw: unknown): GameState['onboarding'] {
-  if (!isObj(raw)) return { paid: [], menuOpen: [], menuNew: [] };
+  if (!isObj(raw)) return { paid: [], menuOpen: [], menuNew: [], tips: [] };
   const list = <T>(v: unknown, ok: (x: unknown) => x is T): T[] => (Array.isArray(v) ? [...new Set(v.filter(ok))] : []);
   const menuOpen = list(raw.menuOpen, isMenuPlaceId);
-  return { paid: list(raw.paid, isFirstStepId), menuOpen, menuNew: list(raw.menuNew, isMenuPlaceId).filter((id) => menuOpen.includes(id)) };
+  return { paid: list(raw.paid, isFirstStepId), menuOpen, menuNew: list(raw.menuNew, isMenuPlaceId).filter((id) => menuOpen.includes(id)), tips: list(raw.tips, isFlowTipId) };
 }
 
 function decodeWorldBossPaid(raw: unknown): GameState['worldBossPaid'] {

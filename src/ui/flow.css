@@ -1,0 +1,175 @@
+/* Combo and Fury, the realm boss's trick, and companion teams. */
+.combo {
+  position: absolute;
+  left: 4%;
+  top: 47%;
+  z-index: 18;
+  width: 7.2em;
+  padding: 0.3em 0.55em 0.4em;
+  border-radius: 0.7em;
+  background: rgba(12, 8, 20, 0.72);
+  border: 1px solid rgba(242, 182, 50, 0.45);
+  color: var(--gold-hi);
+  font-size: 0.85em;
+  pointer-events: none;
+}
+
+.combo b {
+  display: block;
+  white-space: nowrap;
+}
+
+.combo-bar {
+  display: block;
+  height: 0.4em;
+  margin-top: 0.2em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.combo-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f2b632, #ffe9a8);
+  transform-origin: left;
+}
+
+.combo--fury {
+  border-color: #ff8a3c;
+  background: rgba(90, 22, 8, 0.85);
+  color: #ffe2b0;
+  box-shadow: 0 0 18px 4px rgba(255, 110, 40, 0.55);
+}
+
+.combo--fury .combo-fill {
+  background: linear-gradient(90deg, #ff4d2e, #ffb347);
+}
+
+.trick-tag {
+  position: absolute;
+  left: 50%;
+  /* Above the boss, over the toasts, so it never hides a weak point. */
+  top: 23%;
+  transform: translateX(-50%);
+  z-index: 19;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  width: max-content;
+  max-width: 88%;
+  padding: 0.25em 1em 0.35em;
+  border-radius: 0.8em;
+  background: rgba(14, 9, 24, 0.86);
+  border: 2px solid var(--trick, #fff);
+  color: #fff;
+  font-size: 0.85em;
+  text-align: center;
+  pointer-events: none;
+}
+
+.trick-tag b {
+  color: var(--trick, #fff);
+  font-size: 1.1em;
+}
+
+.trick-count {
+  font-weight: 800;
+}
+
+.monster-name--elite {
+  color: #ffe08a;
+}
+
+.teams {
+  display: grid;
+  gap: 0.45em;
+  margin: 0.6em 0;
+}
+
+.teams h3,
+.teams-note {
+  margin: 0;
+}
+
+.teams-note {
+  color: var(--muted);
+  font-size: 0.78em;
+}
+
+.team-list {
+  display: grid;
+  gap: 0.4em;
+}
+
+.team {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.4em 0.55em;
+  border-radius: 0.7em;
+  background: rgba(12, 8, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.team--active {
+  border-color: rgba(242, 182, 50, 0.7);
+}
+
+.team--locked {
+  opacity: 0.65;
+}
+
+.team-faces {
+  display: flex;
+  flex: none;
+}
+
+.team-faces img {
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(12, 8, 22, 0.9);
+  background: #241a38;
+}
+
+.team-faces img + img {
+  margin-left: -0.7em;
+}
+
+.team-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  font-size: 0.85em;
+}
+
+.team-bonus {
+  color: var(--gold-hi);
+}
+
+.team-who {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.team-btn {
+  flex: none;
+  min-width: 4.6em;
+  min-height: 44px;
+  border-radius: 0.6em;
+  border: 1px solid rgba(242, 182, 50, 0.6);
+  background: rgba(242, 182, 50, 0.16);
+  color: var(--gold-hi);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.85em;
+}
+
+.team-btn:disabled {
+  border-color: transparent;
+  background: none;
+  color: #9be8a8;
+}

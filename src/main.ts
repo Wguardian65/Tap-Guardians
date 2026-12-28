@@ -23,6 +23,7 @@ import './ui/shopJournal.css';
 import './ui/redesign.css';
 import './ui/daily.css';
 import './ui/firstSteps.css';
+import './ui/flow.css';
 
 import Phaser from 'phaser';
 import { setupCloud } from './cloud/setup';
@@ -290,6 +291,13 @@ async function start(): Promise<void> {
     monsterScreenPoint: () => {
       const scene = battle();
       const p = scene?.monsterWorldCenter();
+      if (!p) return null;
+      const rect = game.canvas.getBoundingClientRect();
+      const k = rect.width / LOGICAL_WIDTH;
+      return { x: rect.left + p.x * k, y: rect.top + p.y * k };
+    },
+    weakPointScreenPoint: () => {
+      const p = battle()?.weakPointAt();
       if (!p) return null;
       const rect = game.canvas.getBoundingClientRect();
       const k = rect.width / LOGICAL_WIDTH;

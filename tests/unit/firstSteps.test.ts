@@ -85,7 +85,7 @@ describe('the menu opens as you climb', () => {
 describe('save version 45', () => {
   it('round-trips', () => {
     const s = createInitialState();
-    s.onboarding = { paid: ['level', 'boss'], menuOpen: ['today', 'shop'], menuNew: ['shop'] };
+    s.onboarding = { paid: ['level', 'boss'], menuOpen: ['today', 'shop'], menuNew: ['shop'], tips: ['combo'] };
     expect(decode(encodeSave(s)).onboarding).toEqual(s.onboarding);
   });
 
@@ -99,11 +99,11 @@ describe('save version 45', () => {
 
   it('keeps the whole menu, with no New tags or first-time rewards, for anyone already playing', () => {
     const back = v44((s) => (s.stats.taps = 5));
-    expect(back.onboarding).toEqual({ paid: [...FIRST_STEP_IDS], menuOpen: [...MENU_PLACES], menuNew: [] });
+    expect(back.onboarding).toEqual({ paid: [...FIRST_STEP_IDS], menuOpen: [...MENU_PLACES], menuNew: [], tips: [] });
   });
 
   it('starts an untouched older save like a new player', () => {
-    expect(v44(() => undefined).onboarding).toEqual({ paid: [], menuOpen: [], menuNew: [] });
+    expect(v44(() => undefined).onboarding).toEqual({ paid: [], menuOpen: [], menuNew: [], tips: [] });
   });
 });
 

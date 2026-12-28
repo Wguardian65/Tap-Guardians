@@ -184,6 +184,10 @@ content (`src/content/realmStories.ts`) shown in the Journal's Stories tab.
   places through `GameSimulation` (`completeFirstStep`, `openMenuPlaces`), kept in `state.onboarding`. `src/ui/Tutorial.ts`
   is a non-blocking coach card that only watches that state; its "seen" flag stays in localStorage, outside the save.
   `src/ui/Celebration.ts` shows the big first moments, and `src/simulation/comingUp.ts` works out what will be waiting.
+- `src/simulation/BattleFlow.ts` holds the combo, Fury, weak points and realm boss tricks of the main climb. It is on only
+  with the `battleFlow` option, so the Rift and pacing tests run without it, and it is never saved. The scene decides whether
+  a tap landed on the weak point and passes that to `tap({ weakPoint })`; the simulation checks one is showing. Content is in
+  `src/content/battleFlow.ts` and `src/content/companionTeams.ts`.
 - **Session labels.** `src/cloud/audience.ts` decides `platform` and `test`, added to every analytics event as it is sent.
 - **Effects.** Damage numbers, coins, slash arcs and rings are pooled. Sparks, debris, souls and
   ambient realm particles use Phaser particle emitters. Reduced-effects mode lowers particle counts

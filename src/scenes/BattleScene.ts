@@ -1,3 +1,4 @@
+import { ELITE_TRAIT_INFO } from '../content/battleFlow';
 import { requestPaintedFx } from '../rendering/art/paintedFx';
 import Phaser from 'phaser';
 import { haptic } from '../platform/native';
@@ -59,6 +60,10 @@ const BOSS_ABILITY_TINT: Record<string, number> = {
   'echoes-of-oblivion': 0x8a6bff,
   'eternal-rebirth': 0xd4a0ff,
 };
+
+/** How close a tap must land to a weak point, in world units: about a fingertip and a half on a phone. */
+const WEAK_POINT_REACH = 72;
+const TRICK_HELPERS = 3;
 
 const MAX_BUFFERED_TAPS = 5;
 const BUFFERED_TAP_TTL_SECONDS = 1.6;
@@ -130,6 +135,9 @@ export class BattleScene extends Phaser.Scene {
   private crystalGfx: Phaser.GameObjects.Graphics | null = null;
   private auraGfx: Phaser.GameObjects.Graphics | null = null;
   private auraSprite: Phaser.GameObjects.Image | null = null;
+  private flowGfx: Phaser.GameObjects.Graphics | null = null;
+  private ringGfx: Phaser.GameObjects.Graphics | null = null;
+  private eliteGlow: Phaser.GameObjects.Image | null = null;
   private readonly barrierSprites: Phaser.GameObjects.Image[] = [];
   private shieldFlash: Phaser.GameObjects.Image | null = null;
   private bossGlow: Phaser.GameObjects.Image | null = null;
@@ -278,6 +286,10 @@ export class BattleScene extends Phaser.Scene {
       ev.on('abilityPulse', (pulse) => this.onAbilityPulse(pulse)),
       ev.on('autoTapped', ({ crit }) => this.onAutoTapped(crit)),
       ev.on('bossStarted', ({ monster }) => this.onBossStarted(monster)),
+      ev.on('weakPointHit', ({ monster }) => this.onWeakPointHit(monster)),
+      ev.on('furyStarted', () => this.onFury()),
+      ev.on('bossTrick', ({ monster, trick }) => this.onBossTrick(monster, trick.def.color)),
+      ev.on('bossTrickEnded', ({ monster, trick, beaten }) => this.onBossTrickEnded(monster, trick.def.color, beaten)),
       ev.on('bossTell', ({ monster }) => this.onBossTell(monster)),
       ev.on('bossParried', ({ monster }) => this.onBossParried(monster)),
       ev.on('bossTellMissed', ({ monster, healed }) => this.onBossTellMissed(monster, healed.div(monster.maxHp).toNumber())),
@@ -1112,11 +1124,13 @@ export class BattleScene extends Phaser.Scene {
     const actor = this.monster;
     const live = this.controller.sim.state.monster;
     if (!actor || !actor.alive || !live || live.phase !== 'alive' || live.uid !== actor.uid) return false;
-    const impact = actor.contains(wx, wy) ? { x: wx, y: wy } : actor.randomImpactPoint();
+    const weak = this.weakPointAt();
+    const weakPoint = !!weak && Math.hypot(wx - weak.x, wy - weak.y) <= WEAK_POINT_REACH;
+    const impact = weakPoint ? { x: weak.x, y: weak.y } : actor.contains(wx, wy) ? { x: wx, y: wy } : actor.randomImpactPoint();
     this.pendingImpact = impact;
     let result: ReturnType<GameController['tap']>;
     try {
-      result = this.controller.tap();
+      result = this.controller.tap({ weakPoint });
     } finally {
       this.pendingImpact = null;
     }
@@ -1323,6 +1337,131 @@ export class BattleScene extends Phaser.Scene {
     this.fx.ring(c.x, c.y - 20, 0x7dffa8, 0.3, 2.4, 0.5);
     if (share > 0) this.numbers.spawn(c.x, c.y - 100, `+${Math.max(1, Math.round(share * 100))}% HP`, false);
     this.controller.audio.play('bossFail');
+  }
+
+  /** Where the weak point is on screen, in world units, or null when there is none. */
+  weakPointAt(): { x: number; y: number } | null {
+    const m = this.controller.sim.state.monster;
+    const weak = this.controller.sim.flow?.weakPoint;
+    const actor = m ? this.bossActor(m) : null;
+    if (!weak || !actor || m?.phase !== 'alive') return null;
+    const c = actor.center();
+    const r = actor.blueprint.radius;
+    return { x: c.x + weak.x * r.x * actor.scale, y: c.y + weak.y * r.y * actor.scale };
+  }
+
+  /** The weak point (a closing gold ring) and the realm boss's trick, drawn from the simulation's state each frame. */
+  private syncFlowFx(): void {
+    const g = (this.flowGfx ??= this.add.graphics().setDepth(DEPTH.monster + 3));
+    g.clear();
+    this.ringGfx?.clear();
+    const m = this.controller.sim.state.monster;
+    const flow = this.controller.sim.flow;
+    const actor = m ? this.bossActor(m) : null;
+    const glow = (this.eliteGlow ??= this.add
+      .image(0, 0, FX.soft)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setDepth(DEPTH.monster - 1)
+      .setVisible(false));
+    glow.setVisible(false);
+    if (!flow || !m || !actor || m.phase !== 'alive') return;
+    const reduced = this.controller.settings.reducedEffects;
+    const t = this.tapClock;
+    if (m.trait) {
+      // Elites glow in their trait's color with a ring at their feet: painted art hides a plain tint.
+      const { tint } = ELITE_TRAIT_INFO[m.trait];
+      const c = actor.center();
+      const size = Math.max(actor.blueprint.radius.x, actor.blueprint.radius.y) * actor.scale;
+      const beat = reduced ? 0 : Math.sin(t * 3) * 0.1;
+      glow.setVisible(true).setTint(tint).setPosition(c.x, c.y).setScale(size / 32).setAlpha(0.75 + beat);
+      this.ringGfx ??= this.add.graphics().setDepth(DEPTH.monster - 1);
+      this.ringGfx.lineStyle(6, tint, 0.85 + beat);
+      this.ringGfx.strokeEllipse(c.x, this.monsterGround(), size * 1.7, size * 0.4);
+    }
+    const trick = flow.trick;
+    if (trick) {
+      const c = actor.center();
+      const r = actor.blueprint.radius;
+      const base = Math.max(r.x, r.y) * actor.scale * 1.12;
+      const { kind, color } = trick.def;
+      const left = trick.tapsNeeded > 0 ? trick.tapsLeft / trick.tapsNeeded : 1;
+      if (kind === 'shield') {
+        g.fillStyle(color, 0.12 + 0.1 * left);
+        g.fillCircle(c.x, c.y, base);
+        g.lineStyle(4 + 8 * left, color, 0.9);
+        g.strokeCircle(c.x, c.y, base);
+      } else if (kind === 'helpers') {
+        const count = Math.ceil(left * TRICK_HELPERS);
+        for (let i = 0; i < count; i++) {
+          const a = (reduced ? 0 : t * 1.2) + (i / TRICK_HELPERS) * Math.PI * 2;
+          const x = c.x + Math.cos(a) * base;
+          const y = c.y + Math.sin(a) * base * 0.55;
+          g.lineStyle(3, color, 0.4);
+          g.lineBetween(x, y, c.x, c.y);
+          g.fillStyle(color, 0.35);
+          g.fillCircle(x, y, 26);
+          g.fillStyle(0xffffff, 0.95);
+          g.fillCircle(x, y, 11);
+        }
+      } else {
+        // Rage, mending and the veil: rings that rush out, draw in, or drift.
+        for (let i = 0; i < 3; i++) {
+          const p = reduced ? (i + 1) / 3 : (t * (kind === 'rage' ? 1.6 : 0.7) + i / 3) % 1;
+          const k = kind === 'mend' ? 1.25 - p * 0.8 : 0.45 + p * 0.8;
+          g.lineStyle(kind === 'veil' ? 14 : 6, color, 0.75 * (1 - p));
+          g.strokeEllipse(c.x, c.y, base * 2 * k, base * 2 * k * (kind === 'veil' ? 0.6 : 1));
+        }
+      }
+    }
+    const spot = this.weakPointAt();
+    const weak = flow.weakPoint;
+    if (!spot || !weak) return;
+    const left = Math.max(0, weak.timeLeft / weak.window);
+    const pulse = reduced ? 1 : 1 + Math.sin(t * 10) * 0.12;
+    g.fillStyle(0xff4d2e, 0.35);
+    g.fillCircle(spot.x, spot.y, 34 * pulse);
+    g.fillStyle(0xffe9a8, 0.95);
+    g.fillCircle(spot.x, spot.y, 13 * pulse);
+    g.lineStyle(5, 0xffd24a, 1);
+    g.strokeCircle(spot.x, spot.y, 30 + 34 * left);
+    g.lineStyle(3, 0x3a1406, 0.7);
+    g.strokeCircle(spot.x, spot.y, 34 + 34 * left);
+  }
+
+  private onWeakPointHit(monster: MonsterState): void {
+    const actor = this.bossActor(monster);
+    const p = this.pendingImpact;
+    if (!actor || !p) return;
+    this.fx.ring(p.x, p.y, 0xffd24a, 0.15, 1.8, 0.35);
+    this.numbers.spawn(p.x, p.y - 90, 'WEAK POINT!', true);
+    this.controller.audio.play('crit');
+  }
+
+  private onBossTrick(monster: MonsterState, color: number): void {
+    const actor = this.bossActor(monster);
+    if (!actor) return;
+    const c = actor.center();
+    this.fx.telegraph(c.x, c.y - 20, color, true);
+    this.controller.audio.play('ability');
+    if (actor.bends || actor.hasAttackFrames) actor.strikeAs('magic', 0.6);
+  }
+
+  /** Beaten: the trick shatters and the boss reels. Otherwise it simply runs out. */
+  private onBossTrickEnded(monster: MonsterState, color: number, beaten: boolean): void {
+    const actor = this.bossActor(monster);
+    if (!actor || !beaten) return;
+    const c = actor.center();
+    this.fx.ring(c.x, c.y - 30, color, 0.3, 3, 0.45);
+    this.fx.impact(c.x, c.y - 40, true, color);
+    this.shake(200, 0.006);
+    actor.hit(true, 1.3);
+    this.numbers.spawn(c.x, c.y - 110, 'BROKEN!', true);
+    this.controller.audio.play('hit');
+  }
+
+  private onFury(): void {
+    this.fx.ring(this.guardian.x, this.guardian.y - this.heroHeight() * 0.5, 0xff8a3c, 0.2, 3, 0.5);
+    this.controller.audio.play('ability');
   }
 
   /** Draws the tell each frame from the simulation's state, so it can never drift from the real window. */
@@ -1600,6 +1739,7 @@ export class BattleScene extends Phaser.Scene {
       this.syncAbilityAuras();
       this.syncBossFx(dt);
       this.syncTellFx();
+      this.syncFlowFx();
       this.syncGuardianAura();
       this.abilityFx.update(dt, { x: this.guardian.x, y: this.guardian.y, height: this.heroHeight() * 1.08 });
     });

@@ -62,6 +62,7 @@ import { getSpecialDef } from '../content/specials';
 import { CHEST_TIERS } from '../content/chests';
 import { bossAdvice } from '../simulation/advice';
 import { goalList, type GoalDef } from '../content/goals';
+import { ELITE_TRAIT_INFO, FLOW_TIPS } from '../content/battleFlow';
 import { MENU_PLACE_LABEL, type FirstStepId, type MenuPlaceId } from '../content/firstSteps';
 import type { FirstStepReward } from '../simulation/GameSimulation';
 import { comingUp, restHintDue } from '../simulation/comingUp';
@@ -792,6 +793,14 @@ export class GameUI implements UiBridge {
       icon('shield', 'icon parry-icon'),
       h('span', { class: 'parry-label' }, ['PARRY']),
     ]);
+    // Combo: fills as you tap, then burns down as Fury (see BattleFlow).
+    r.comboLabel = h('b', { 'data-testid': 'combo-label' });
+    r.comboFill = h('span', { class: 'combo-fill' });
+    r.combo = h('div', { class: 'combo hidden', 'data-testid': 'combo' }, [r.comboLabel, h('span', { class: 'combo-bar' }, [r.comboFill])]);
+    r.trickName = h('b');
+    r.trickText = h('span');
+    r.trickCount = h('span', { class: 'trick-count', 'data-testid': 'trick-count' });
+    r.trick = h('div', { class: 'trick-tag hidden', 'data-testid': 'trick-tag', 'aria-live': 'polite' }, [r.trickName, r.trickText, r.trickCount]);
     r.staggerTag = h('div', { class: 'stagger-tag hidden', 'data-testid': 'stagger-tag', 'aria-live': 'polite' }, ['Staggered! Hits land harder']);
 
     // Lower HUD
@@ -837,7 +846,7 @@ export class GameUI implements UiBridge {
     this.tutorial = new Tutorial(this.tutorialHost(), (name, props) => this.controller.analytics?.track(name, props));
     this.offerStarter();
     this.riftUI = new RiftUI(this.controller, { toast: (m, t) => this.toast(m, t), banner: (a, b, k) => this.banner(a, b, k) });
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.todayScreen.el, this.worldBossScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.arenaOverlay.el, this.vaultOverlay.el, this.celebration.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
+    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, r.combo, r.trick, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.todayScreen.el, this.worldBossScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.arenaOverlay.el, this.vaultOverlay.el, this.celebration.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
     this.top.append(this.riftUI.strip);
     this.refs.hubBtn.before(this.riftUI.button);
     this.renderTab();
@@ -1882,6 +1891,8 @@ export class GameUI implements UiBridge {
     ev.on('bossPhase', ({ name, description }) => this.banner(name, description, 'boss'));
     ev.on('bossLastStand', ({ name, description }) => this.banner(name, description, 'fail'));
     ev.on('bossAbility', ({ ability }) => this.toast(`${ability.name}: ${ability.description}`, 'warn'));
+    ev.on('flowTip', ({ id }) => this.toast(FLOW_TIPS[id], 'good'));
+    ev.on('eliteFled', ({ trait }) => this.toast(`The ${ELITE_TRAIT_INFO[trait].label} Elite got away.`, 'warn'));
     ev.on('bossTellMissed', () => {
       // Teach once per boss: the canvas already shows the heal.
       const uid = this.controller.sim.state.monster?.uid ?? -1;
@@ -2646,6 +2657,7 @@ export class GameUI implements UiBridge {
     setClass(r.parryBtn, 'hidden', !winding);
     if (winding && tell) r.parryBtn.style.setProperty('--p', String(Math.max(0, Math.min(1, tell.windup / Math.max(0.01, tell.window)))));
     setClass(r.staggerTag, 'hidden', !tell || tell.stagger <= 0);
+    this.refreshFlow();
 
     let label = '';
     let mode = 'none';
@@ -2659,6 +2671,28 @@ export class GameUI implements UiBridge {
     setText(r.bossBtn, label);
     r.bossBtn.dataset.mode = mode;
     setClass(r.bossBtn, 'hidden', mode === 'none');
+  }
+
+  /** The combo bar and the realm boss's trick. */
+  private refreshFlow(): void {
+    const r = this.refs;
+    const { flow, state } = this.controller.sim;
+    const c = BALANCE.flow.combo;
+    const fury = !!flow && flow.fury > 0;
+    const combo = flow ? Math.floor(flow.combo) : 0;
+    setClass(r.combo, 'hidden', !fury && combo < 5);
+    setClass(r.combo, 'combo--fury', fury);
+    if (flow) {
+      r.comboFill.style.transform = `scaleX(${fury ? flow.fury / c.furySeconds : combo / c.full})`;
+      setText(r.comboLabel, fury ? 'FURY!' : `Combo ${combo}`);
+    }
+    const trick = state.monster?.phase === 'alive' ? flow?.trick : null;
+    setClass(r.trick, 'hidden', !trick);
+    if (!trick) return;
+    setText(r.trickName, trick.def.name);
+    setText(r.trickText, trick.def.text);
+    setText(r.trickCount, trick.tapsNeeded > 0 ? `${trick.tapsLeft} ${trick.tapsLeft === 1 ? 'tap' : 'taps'} to go` : `${Math.ceil(trick.timeLeft)}s left`);
+    r.trick.style.setProperty('--trick', `#${trick.def.color.toString(16).padStart(6, '0')}`);
   }
 
   private refreshFight(m: MonsterState | null): void {
@@ -2703,7 +2737,8 @@ export class GameUI implements UiBridge {
       setClass(this.top, 'hud-top--boss', false);
       return;
     }
-    setText(r.monsterName, m.name);
+    setText(r.monsterName, m.trait === 'swift' && m.phase === 'alive' ? `${m.name} · flees in ${Math.ceil(m.fleeTimer)}s` : m.name);
+    setClass(r.monsterName, 'monster-name--elite', !!m.trait);
     setClass(r.bossTag, 'hidden', !m.isBoss);
     // In a boss fight the boss tag takes the realm line's place, so the name stays centred under it.
     setClass(this.top, 'hud-top--boss', m.isBoss);

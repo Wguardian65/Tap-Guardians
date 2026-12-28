@@ -2,6 +2,26 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Livelier fights (1.2)
+
+The main climb only: the Tower, raids, World Boss, Arena and Rift play as before. Numbers are in `BALANCE.flow`.
+
+- **Combo and Fury** (stage 3). The player's own taps build a combo worth up to 15% more tap damage. At 60 it becomes six
+  seconds of Fury: 50% more tap damage and 25% more gold. It fades after 1.5 seconds without a tap. Auto-tap does not build it.
+- **Weak points** (stage 4). A glowing spot appears every 6 to 10 seconds. Tapping it always crits, for 2.5 times the damage.
+- **Elites** (stage 8). About one monster in 25 is Armored (half damage except on its weak point), Swift (flees after ten
+  seconds) or Golden (ten times the gold). All pay more gold and may drop a key.
+- **Realm boss tricks** (stage 10). Each of the 14 realm bosses has its own: a shield, helpers, rage, mending or a veil,
+  answered with fast taps or a weak point hit. Beating it staggers the boss; otherwise it ends after five seconds.
+- **Companion Teams.** Eleven pairs give a bonus while both stand on the battlefield, so who is shown now matters. The
+  Companions tab lists them with a Use button. Every companion still fights, shown or not.
+- **New quests.** Six daily and two weekly quests: weak points, Fury, parries, Elites, chests and the Arcade. A quest appears
+  only once the player has reached its feature, and the day's board no longer depends on progress made that day.
+- **Balance.** Ten simulated play styles, before and after: reaching stage 100 takes most of them 0 to 25% less time, about the
+  same for idle players, and roughly half the time for the two slowest styles (no gear; no abilities or skill tree).
+- `session_end` statistics add `furies`, `weak_points`, `tricks_beaten` and `tricks_missed`. The save gains the tips already
+  shown and the stage each quest board began at, inside the unreleased version 45.
+
 ## Unreleased — A better first hour (1.2)
 
 - **The tutorial teaches by doing.** Six lessons: tap, level up, hire a companion, beat the first boss, open the first

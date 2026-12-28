@@ -1,3 +1,6 @@
+import { ELITE_TRAIT_INFO, type EliteTrait, type FlowTipId } from '../content/battleFlow';
+import { getCompanionTeam, teamsAmong, type CompanionTeam } from '../content/companionTeams';
+import { BattleFlow, type BossTrickState } from './BattleFlow';
 import { MENU_PLACES, menuPlaceDue, type FirstStepId, type MenuPlaceId } from '../content/firstSteps';
 import type { ArenaHistoryEntry } from "./state";
 import { guardianMilestones, type GuardianMilestone } from '../content/guardianCollection';
@@ -260,6 +263,17 @@ export interface SimEvents {
   bossParried: { monster: MonsterState; seconds: number; multiplier: number };
   /** The tell was not parried in time: the boss regained `healed` health. */
   bossTellMissed: { monster: MonsterState; healed: Decimal };
+  /** The combo filled: bigger hits and more gold for `seconds`. */
+  furyStarted: { seconds: number };
+  furyEnded: Record<string, never>;
+  weakPointHit: { monster: MonsterState; damage: Decimal };
+  eliteDefeated: { monster: MonsterState; trait: EliteTrait };
+  eliteFled: { trait: EliteTrait };
+  /** A realm boss used its trick; `beaten` when the player answered it in time (the boss is staggered). */
+  bossTrick: { monster: MonsterState; trick: BossTrickState };
+  bossTrickEnded: { monster: MonsterState; trick: BossTrickState; beaten: boolean };
+  /** The first time this happens in a save. */
+  flowTip: { id: FlowTipId };
   bossFailed: { reason: 'timeout' | 'retreat' };
   stageAdvanced: { from: number; to: number; realmChanged: boolean; newHighest: boolean };
   guardianUpgraded: { levels: number; level: number; cost: Decimal; weaponTierChanged: boolean };
@@ -302,6 +316,7 @@ export interface TapResult {
   damage: Decimal;
   crit: boolean;
   killed: boolean;
+  weakPoint?: boolean;
 }
 
 export interface Derived {
@@ -415,11 +430,13 @@ export class GameSimulation {
   private idleAutoTapTimer = 0;
   /** Boss tells are on in the game; pacing tests that model players without them leave them off. */
   private readonly bossTellsOn: boolean;
+  /** Combo, weak points, Elites, boss tricks and companion teams: the main game only (never the Rift). */
+  readonly flow: BattleFlow | null = null;
   /** Live boss tell. Not saved: a fight never survives a reload. */
   protected tell: BossTellState | null = null;
 
   constructor(
-    options: { state?: GameState; cfg?: BalanceConfig; rng?: Rng; now?: () => number; bossTells?: boolean } = {},
+    options: { state?: GameState; cfg?: BalanceConfig; rng?: Rng; now?: () => number; bossTells?: boolean; battleFlow?: boolean } = {},
   ) {
     this.bossTellsOn = options.bossTells ?? false;
     this.cfg = options.cfg ?? BALANCE;
@@ -430,6 +447,21 @@ export class GameSimulation {
     this.clock = options.now ?? Date.now;
     this.rng = options.rng ?? createRng((this.clock() ^ 0x9e3779b9) >>> 0);
     this.limiter = new TapLimiter(this.cfg.input.maxTapsPerSecond);
+    if (options.battleFlow) {
+      this.flow = new BattleFlow(this.cfg, this.rng, {
+        furyStarted: (seconds) => {
+          this.recordQuest('furies', 1);
+          this.events.emit('furyStarted', { seconds });
+        },
+        furyEnded: () => this.events.emit('furyEnded', {}),
+        weakPointShown: () => this.tip('weakPoint'),
+        trickStarted: (monster, trick) => this.events.emit('bossTrick', { monster, trick }),
+        trickEnded: (monster, trick, beaten) => {
+          if (beaten) this.staggerBoss(monster, this.cfg.flow.trick.staggerSeconds);
+          this.events.emit('bossTrickEnded', { monster, trick, beaten });
+        },
+      });
+    }
     this.nextUid = Math.max(1, this.state.nextItemUid);
     this.announced = new Set(ACHIEVEMENTS.filter((a) => isAchievementUnlocked(a, this.state)).map((a) => a.id));
   }
@@ -472,6 +504,7 @@ export class GameSimulation {
     const extra = this.rules.bonuses?.();
     if (extra) for (const [key, value] of Object.entries(extra)) bonuses[key as StatKey] += value ?? 0;
     bonuses.allDamage += this.vaultSetBonus().bonus;
+    for (const team of this.activeTeams) bonuses[team.stat] += team.value;
     if (s.purchases.supporter) {
       bonuses.goldGain += SUPPORTER_GOLD;
       bonuses.offlineHours += this.cfg.offline.capHours;
@@ -604,18 +637,19 @@ export class GameSimulation {
       }
     } else if (m.phase === 'alive') {
       if (m.fight) this.tickBossFight(m, dt);
-      if (m.special) {
+      this.tickFlow(m, dt);
+      if (m.special || m.trait === 'swift') {
         m.fleeTimer -= dt;
         if (m.fleeTimer <= 0) {
-          this.fleeSpecial(m);
+          this.flee(m);
           return;
         }
       }
-      if (m.isBoss && !m.tower && !m.raid && s.boss.active && (this.rules.tells?.(m) ?? true)) this.tickBossTell(m, dt);
+      if (m.isBoss && !m.tower && !m.raid && s.boss.active && (this.rules.tells?.(m) ?? true) && !this.flow?.trick) this.tickBossTell(m, dt);
       const regen = this.corruptionEnabled && !m.tower && !m.raid ? blightAt(m.stage, this.cfg)?.regen : undefined;
       if (regen && m.hp.lt(m.maxHp)) m.hp = Decimal.min(m.maxHp, m.hp.add(m.maxHp.mul(regen * dt)));
       if ((m.isBoss || m.tower) && s.boss.active) {
-        s.boss.timeLeft = Math.max(0, s.boss.timeLeft - dt);
+        s.boss.timeLeft = Math.max(0, s.boss.timeLeft - dt * (this.flow?.timerSpeed ?? 1));
         if (s.boss.timeLeft <= 0) {
           if (m.tower) this.failTower();
           else if (m.raid) this.endRaid(false);
@@ -679,6 +713,7 @@ export class GameSimulation {
     s.stats.totalGoldEarned = s.stats.totalGoldEarned.add(gold);
     if (crystals > 0) s.realmCrystals = s.realmCrystals.add(crystals);
     const reward: ArcadeReward = { kind, perf: p, gold, crystals, newBest };
+    this.recordQuest('arcade', 1);
     this.events.emit('arcadeFinished', reward);
     this.events.emit('checkpoint', { reason: 'arcade' });
     return reward;
@@ -789,7 +824,9 @@ export class GameSimulation {
     this.state.stats.taps++;
     if (roll.crit) this.state.stats.crits++;
     this.recordQuest('taps', 1);
-    return { ...roll, damage, killed: this.applyDamage(damage, roll.crit) };
+    const killed = this.applyDamage(damage, roll.crit);
+    if (!killed && this.flowOn(m)) this.flow!.hitTrick(m);
+    return { ...roll, damage, killed };
   }
 
   private tickCompanions(dt: number): void {
@@ -830,19 +867,96 @@ export class GameSimulation {
     this.applyDamage(amount, false, true);
   }
 
-  /** A player tap on the battlefield. Returns null when the tap is not valid (no live target or rate limited). */
-  tap(): TapResult | null {
+  /**
+   * A player tap on the battlefield. `weakPoint`: it landed on the weak point on screen. Returns null when the tap is
+   * not valid (no live target or rate limited).
+   */
+  tap(on: { weakPoint?: boolean } = {}): TapResult | null {
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return null;
     if (this.rules.tapAllowed && !this.rules.tapAllowed()) return null;
     if (!this.limiter.tryConsume()) return null;
-    const roll = rollTapDamage(this.guardianStats, this.rng);
+    const flow = this.flowOn(m) ? this.flow : null;
+    const weak = !!on.weakPoint && !!flow?.weakPoint;
+    const roll = rollTapDamage(weak ? { ...this.guardianStats, critChance: 1 } : this.guardianStats, this.rng);
     let damage = this.debuffed(roll.damage, 'tap');
     if (this.rules.tapDamage) damage = this.rules.tapDamage(damage, roll.crit, m);
+    if (flow) damage = damage.mul(flow.tapMultiplier * (weak ? this.cfg.flow.weakPoint.damage : 1)).floor().max(1);
     this.state.stats.taps++;
     if (roll.crit) this.state.stats.crits++;
     this.recordQuest('taps', 1);
-    return { ...roll, damage, killed: this.applyDamage(damage, roll.crit) };
+    if (weak) {
+      this.recordQuest('weakPoints', 1);
+      this.events.emit('weakPointHit', { monster: m, damage });
+    }
+    const killed = this.applyDamage(damage, roll.crit, false, weak);
+    if (flow) {
+      flow.tapped(m, this.state.highestStage, weak);
+      if (flow.combo >= 15) this.tip('combo');
+      if (!killed) flow.hitTrick(m);
+    }
+    return { ...roll, damage, killed, weakPoint: weak };
+  }
+
+  // ------------------------------------------------------------------ Battle flow
+
+  /** Whether combo, weak points and tricks apply to this monster: the main climb, not the Tower or a raid. */
+  private flowOn(m: MonsterState): boolean {
+    return !!this.flow && !m.tower && !m.raid;
+  }
+
+  private tickFlow(m: MonsterState, dt: number): void {
+    const flow = this.flow;
+    if (!flow) return;
+    if (!this.flowOn(m)) {
+      flow.reset();
+      return;
+    }
+    const busy = !!this.tell && this.tell.uid === m.uid && (this.tell.windup > 0 || this.tell.stagger > 0);
+    const heal = flow.tick(dt, m, this.state.highestStage, busy);
+    if (heal) m.hp = Decimal.min(m.maxHp, m.hp.add(heal));
+  }
+
+  private staggerBoss(m: MonsterState, seconds: number): void {
+    if (this.tell?.uid !== m.uid) this.tell = { uid: m.uid, next: this.between(this.cfg.bossTells.interval), windup: 0, window: 0, stagger: 0 };
+    this.tell!.stagger = seconds;
+  }
+
+  /** Shows a tip the first time something happens in this save. */
+  private tip(id: FlowTipId): void {
+    const seen = this.state.onboarding.tips;
+    if (seen.includes(id)) return;
+    seen.push(id);
+    this.events.emit('flowTip', { id });
+  }
+
+  /** Companion teams with both members on the battlefield. */
+  get activeTeams(): CompanionTeam[] {
+    if (!this.flow) return [];
+    return teamsAmong(shownCompanions(this.state.companions, this.state.cosmetics.shownCompanions).map((c) => c.id));
+  }
+
+  /** Puts a team on the battlefield, keeping as many of the others as fit. */
+  fieldTeam(id: string): boolean {
+    const s = this.state;
+    const team = getCompanionTeam(id);
+    if (!team || !team.members.every((c) => s.companions[c])) return false;
+    const others = shownCompanions(s.companions, s.cosmetics.shownCompanions).map((c) => c.id).filter((c) => !team.members.includes(c));
+    s.cosmetics.shownCompanions = [...team.members, ...this.keepTeams(others, MAX_SHOWN_COMPANIONS - team.members.length)];
+    this.partyChanged();
+    return true;
+  }
+
+  /** Up to `room` of these companions, a complete pair first so fielding one team does not break another. */
+  private keepTeams(ids: string[], room: number): string[] {
+    const pair = room >= 2 ? teamsAmong(ids)[0] : undefined;
+    return (pair ? [...pair.members, ...ids.filter((id) => !pair.members.includes(id))] : ids).slice(0, room);
+  }
+
+  private partyChanged(): void {
+    this.invalidate();
+    this.events.emit('loadoutChanged', {});
+    this.events.emit('checkpoint', { reason: 'cosmetic' });
   }
 
   /** The boss tell the UI should show, if any: winding up (parry now) or staggered after a parry. */
@@ -862,6 +976,7 @@ export class GameSimulation {
     t.stagger = cfg.staggerSeconds;
     t.next = this.between(cfg.interval);
     this.rules.onParry?.(early);
+    this.recordQuest('parries', 1);
     this.events.emit('bossParried', { monster: m, seconds: t.stagger, multiplier: cfg.staggerDamageMultiplier });
     return true;
   }
@@ -906,7 +1021,7 @@ export class GameSimulation {
   }
 
   /** Applies damage from any source. Returns true if this damage killed the monster. */
-  applyDamage(amount: Decimal, crit = false, ally = false): boolean {
+  applyDamage(amount: Decimal, crit = false, ally = false, weak = false): boolean {
     const m = this.state.monster;
     if (!m || m.phase !== 'alive' || m.hp.lte(0)) return false;
     if (this.rules.damage) amount = this.rules.damage(amount, m, ally);
@@ -919,6 +1034,11 @@ export class GameSimulation {
       const blight = blightAt(m.stage, this.cfg);
       if (blight) mult *= (ally ? blight.ally ?? 1 : blight.tap ?? 1) * (crit ? blight.crit ?? 1 : blight.nonCrit ?? 1);
       if (mult !== 1) amount = amount.mul(mult);
+    }
+    if (this.flowOn(m)) {
+      const taken = this.flow!.damageTaken(m, ally, weak);
+      if (taken <= 0) return false;
+      if (taken !== 1) amount = amount.mul(taken);
     }
     if (this.tell && this.tell.uid === m.uid && this.tell.stagger > 0) {
       amount = amount.mul(this.cfg.bossTells.staggerDamageMultiplier);
@@ -1097,6 +1217,7 @@ export class GameSimulation {
 
   private killMonster(m: MonsterState): void {
     if (m.rewarded) return;
+    this.flow?.monsterGone();
     if (m.raid) {
       m.rewarded = true;
       m.phase = 'dying';
@@ -1113,7 +1234,7 @@ export class GameSimulation {
     m.phase = 'dying';
     m.phaseTimer = this.cfg.stage.deathSeconds;
     const s = this.state;
-    const bonus = this.bonusGoldMultiplier();
+    const bonus = this.bonusGoldMultiplier() * (this.flow?.goldMultiplier ?? 1);
     const base = m.goldReward.mul(this.derive().goldAbility);
     const reward = bonus === 1 ? base : base.mul(bonus);
     s.gold = s.gold.add(reward);
@@ -1126,6 +1247,11 @@ export class GameSimulation {
     this.rules.onKill?.(m);
 
     this.rollKeyDrop(m);
+    if (m.trait) {
+      if (this.rng() < this.cfg.flow.elite.keyChance[m.trait]) this.grantKey(0);
+      this.events.emit('eliteDefeated', { monster: m, trait: m.trait });
+    }
+    if (m.elite) this.recordQuest('elites', 1);
 
     if (m.isBoss) {
       s.boss = { active: false, timeLeft: 0, duration: 0 };
@@ -1317,10 +1443,12 @@ export class GameSimulation {
     this.events.emit('checkpoint', { reason: 'special' });
   }
 
-  private fleeSpecial(m: MonsterState): void {
-    if (!m.special) return;
+  /** A special or a Swift Elite runs out of patience and leaves with its reward. */
+  private flee(m: MonsterState): void {
+    this.flow?.monsterGone();
     this.events.emit('monsterDespawned', { monster: m, reason: 'fled' });
-    this.events.emit('specialFled', { kind: m.special });
+    if (m.special) this.events.emit('specialFled', { kind: m.special });
+    else if (m.trait) this.events.emit('eliteFled', { trait: m.trait });
     this.state.monster = null;
     this.spawnNext();
   }
@@ -1333,7 +1461,7 @@ export class GameSimulation {
 
   private rollPeriod(period: QuestPeriodId, key: string): void {
     if (this.state.quests[period].key === key) return;
-    this.state.quests[period] = { ...emptyQuestPeriod(), key };
+    this.state.quests[period] = { ...emptyQuestPeriod(), key, stage: this.state.highestStage };
   }
 
   private recordQuest(kind: QuestKind, amount: number): void {
@@ -1342,7 +1470,7 @@ export class GameSimulation {
     const keys = periodKeysAt(this.clock());
     for (const period of ['daily', 'weekly'] as const) {
       const board = this.state.quests[period];
-      for (const quest of questsForPeriod(period, keys)) {
+      for (const quest of questsForPeriod(period, keys, board.stage)) {
         if (quest.kind !== kind) continue;
         const before = board.progress[quest.id] ?? 0;
         if (before >= quest.target) continue;
@@ -1357,7 +1485,7 @@ export class GameSimulation {
   questBoard(period: QuestPeriodId): { quest: QuestDef; progress: number; claimed: boolean }[] {
     this.refreshPeriods();
     const board = this.state.quests[period];
-    return questsForPeriod(period, periodKeysAt(this.clock())).map((quest) => ({
+    return questsForPeriod(period, periodKeysAt(this.clock()), board.stage).map((quest) => ({
       quest,
       progress: Math.min(quest.target, board.progress[quest.id] ?? 0),
       claimed: board.claimed.includes(quest.id),
@@ -2122,6 +2250,7 @@ export class GameSimulation {
     const essenceBefore = this.state.evolutionEssence;
     const items = this.rollChests(tier, count);
     if (items.length === 0) return items;
+    this.recordQuest('chests', 1);
     this.events.emit('chestOpened', { tier, items, essence: this.state.evolutionEssence - essenceBefore });
     this.events.emit('loadoutChanged', {});
     this.events.emit('checkpoint', { reason: 'chest' });
@@ -2144,6 +2273,7 @@ export class GameSimulation {
       }
     }
     if (items.length === 0) return items;
+    this.recordQuest('chests', 1);
     this.events.emit('chestOpened', { tier: opened[0].tier, items, opened, essence: this.state.evolutionEssence - essenceBefore });
     this.events.emit('loadoutChanged', {});
     this.events.emit('checkpoint', { reason: 'chest' });
@@ -2350,6 +2480,7 @@ export class GameSimulation {
     const chosen = s.cosmetics.shownCompanions;
     if (chosen && chosen.length < MAX_SHOWN_COMPANIONS) chosen.push(id);
     this.companionChanged(id, 1, true, 'recruit');
+    if (this.flow && teamsAmong(Object.keys(s.companions)).length > 0) this.tip('teams');
     return true;
   }
 
@@ -2431,8 +2562,7 @@ export class GameSimulation {
     } else {
       return false;
     }
-    this.events.emit('loadoutChanged', {});
-    this.events.emit('checkpoint', { reason: 'cosmetic' });
+    this.partyChanged();
     return true;
   }
 
@@ -3705,13 +3835,16 @@ export class GameSimulation {
     if (seasonal) def = getMonsterDef(season.event.monsters[Math.floor(this.rng() * season.event.monsters.length) % season.event.monsters.length]);
     const blight = this.corruptionEnabled && !s.tower && !s.raid ? blightAt(s.stage, this.cfg) : null;
     const elite = !!blight?.elites && !special && !seasonal && this.rng() < this.cfg.corruption.eliteChance;
-    const baseHp = monsterHp(s.stage, this.cfg).mul((blight?.hp ?? 1) * (elite ? this.cfg.corruption.eliteHp : 1));
+    const trait = this.flow && !special && !seasonal && !blight?.elites && !s.tower && !s.raid ? this.flow.rollElite(s.highestStage) : null;
+    if (trait) this.tip('elite');
+    const el = this.cfg.flow.elite;
+    const baseHp = monsterHp(s.stage, this.cfg).mul((blight?.hp ?? 1) * (elite ? this.cfg.corruption.eliteHp : trait ? el.hp[trait] : 1));
     const hp = special ? baseHp.mul(this.cfg.specials.hpMultiplier) : baseHp;
-    const goldReward = monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg).mul((blight?.gold ?? 1) * (elite ? this.cfg.corruption.eliteGold : 1));
+    const goldReward = monsterGold(s.stage, this.guardianStats.goldMultiplier, this.cfg).mul((blight?.gold ?? 1) * (elite ? this.cfg.corruption.eliteGold : trait ? el.gold[trait] : 1));
     const monster: MonsterState = {
       uid: this.nextUid++,
       defId: def.id,
-      name: special ? getSpecialDef(special)?.name ?? def.name : elite ? `Elite ${def.name}` : def.name,
+      name: special ? getSpecialDef(special)?.name ?? def.name : elite ? `Elite ${def.name}` : trait ? `${ELITE_TRAIT_INFO[trait].label} ${def.name}` : def.name,
       realmId: realm.id,
       isBoss: false,
       stage: s.stage,
@@ -3722,9 +3855,9 @@ export class GameSimulation {
       goldReward: special === 'gildedMimic' ? goldReward.mul(this.cfg.specials.gildedGoldMultiplier) : special === 'mimicChest' ? goldReward.mul(this.cfg.specials.mimicChestGoldMultiplier) : goldReward,
       rewarded: false,
       special,
-      fleeTimer: special ? this.cfg.specials.fleeSeconds : 0,
+      fleeTimer: special ? this.cfg.specials.fleeSeconds : trait === 'swift' ? el.swiftFleeSeconds : 0,
       ...(seasonal ? { seasonal: 'monster' as const } : {}),
-      ...(elite ? { elite: true, tint: ELITE_TINT } : {}),
+      ...(elite ? { elite: true, tint: ELITE_TINT } : trait ? { elite: true, trait, tint: ELITE_TRAIT_INFO[trait].tint } : {}),
     };
     this.rules.onSpawn?.(monster);
     s.monster = monster;

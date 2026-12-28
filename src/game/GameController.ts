@@ -108,7 +108,7 @@ export class GameController {
   constructor(storage: StorageAdapter) {
     this.saves = new SaveManager(storage);
     this.storage = storage;
-    this.sim = new GameSimulation({ state: createInitialState(), bossTells: true });
+    this.sim = new GameSimulation({ state: createInitialState(), bossTells: true, battleFlow: true });
     this.main = this.sim;
   }
 
@@ -116,7 +116,7 @@ export class GameController {
     const result = this.saves.load();
     this.loadResult = result;
     if (result.source === 'newer') this.block('newerSave');
-    this.sim = new GameSimulation({ state: result.state, bossTells: true });
+    this.sim = new GameSimulation({ state: result.state, bossTells: true, battleFlow: true });
     this.main = this.sim;
     this.wireSimulation();
     this.sim.start();
@@ -202,8 +202,8 @@ export class GameController {
     }
   }
 
-  tap(): TapResult | null {
-    return this.sim.tap();
+  tap(on: { weakPoint?: boolean } = {}): TapResult | null {
+    return this.sim.tap(on);
   }
 
   // ------------------------------------------------------------------ Arena
@@ -418,6 +418,14 @@ export class GameController {
 
   toggleCompanionShown(id: string): boolean {
     const ok = this.sim.toggleCompanionShown(id);
+    this.audio.play(ok ? 'ui' : 'denied');
+    if (ok) this.saveNow();
+    return ok;
+  }
+
+  /** Puts a companion team on the battlefield. */
+  fieldTeam(id: string): boolean {
+    const ok = this.sim.fieldTeam(id);
     this.audio.play(ok ? 'ui' : 'denied');
     if (ok) this.saveNow();
     return ok;
@@ -775,7 +783,7 @@ export class GameController {
     this.main.events.clear();
     const state = createInitialState();
     state.settings = settings;
-    this.sim = new GameSimulation({ state, bossTells: true });
+    this.sim = new GameSimulation({ state, bossTells: true, battleFlow: true });
     this.main = this.sim;
     this.wireSimulation();
     this.offlineReport = null;
