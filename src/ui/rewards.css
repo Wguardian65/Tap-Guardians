@@ -63,13 +63,13 @@
 .daily-hero h2,
 .welcome-hero h2 {
   margin: 0;
-  font-family: var(--font-display, Georgia, serif);
+  font-family: var(--font-title);
   font-size: 1.45em;
   color: #ffe3a0;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
 }
 .daily-hero p,
-.welcome-hero p { margin: 0.2em 0 0; font-size: 0.82em; color: #e4d9f7; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
+.welcome-hero p { margin: 0.2em 0 0; font-size: max(var(--text-min), 0.82em); color: #e4d9f7; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
 .welcome-away { font-size: 0.95em !important; font-weight: 700; color: #fff !important; }
 
 /* the streak flame badge */
@@ -121,7 +121,7 @@
   box-shadow: inset 0 0 0 1px rgba(170, 140, 230, 0.28);
   overflow: hidden;
 }
-.daily-label { font-size: 0.7em; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #cbb9ee; }
+.daily-label { font-size: max(var(--text-min), 0.7em); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #cbb9ee; }
 .daily-art { display: grid; place-items: center; width: 3em; height: 3em; }
 .daily-art .icon,
 .daily-art .daily-art-slot,
@@ -132,7 +132,7 @@
 .daily-art .icon img,
 .daily-art .icon svg { width: 100%; height: 100%; object-fit: contain; }
 .daily-rewards { display: grid; gap: 0.1em; justify-items: center; }
-.daily-reward { display: inline-flex; align-items: center; gap: 0.25em; font-size: 0.78em; font-weight: 800; color: #fff3d6; line-height: 1.15; }
+.daily-reward { display: inline-flex; align-items: center; gap: 0.25em; font-size: max(var(--text-min), 0.78em); font-weight: 800; color: #fff3d6; line-height: 1.15; }
 .daily-reward .icon,
 .daily-reward .daily-art-slot,
 .daily-reward .essence-icon { width: 1.25em; height: 1.25em; }
@@ -148,7 +148,7 @@
   justify-content: center;
   gap: 0.2em;
   padding: 0.2em 0;
-  font-size: 0.66em;
+  font-size: max(var(--text-min), 0.66em);
   font-weight: 900;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -174,7 +174,7 @@
   right: 0;
   padding: 0.25em 0.6em;
   border-radius: 0 0.8em 0 0.6em;
-  font-size: 0.55em;
+  font-size: max(var(--text-min), 0.55em);
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -198,10 +198,10 @@
     linear-gradient(180deg, rgba(74, 46, 110, 0.95), rgba(32, 20, 56, 0.98));
   box-shadow: inset 0 0 0 1px rgba(242, 192, 90, 0.55);
 }
-.daily-day--grand .daily-label { grid-area: label; color: #ffd98a; font-size: 0.78em; }
+.daily-day--grand .daily-label { grid-area: label; color: #ffd98a; font-size: max(var(--text-min), 0.78em); }
 .daily-day--grand .daily-art { grid-area: art; width: 5em; height: 4.2em; }
 .daily-day--grand .daily-rewards { grid-area: rewards; justify-items: start; grid-auto-flow: row; }
-.daily-day--grand .daily-reward { font-size: 0.85em; }
+.daily-day--grand .daily-reward { font-size: max(var(--text-min), 0.85em); }
 .daily-grand-chest { width: 100%; height: 100%; display: grid; place-items: center; }
 .daily-grand-chest img,
 .daily-grand-chest svg { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(255, 190, 80, 0.45)); }
@@ -211,8 +211,8 @@
 .daily-week { display: flex; align-items: center; gap: 0.7em; }
 .daily-week-track { flex: 1; height: 0.5em; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
 .daily-week-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f0a83a, #ffe08a); transition: width 0.5s ease; }
-.daily-countdown { flex: none; font-size: 0.78em; font-weight: 700; color: #f4e2b8; }
-.daily-streak { margin: 0.5em 0 0; font-size: 0.82em; text-align: center; color: #d9cdf0; }
+.daily-countdown { flex: none; font-size: max(var(--text-min), 0.78em); font-weight: 700; color: #f4e2b8; }
+.daily-streak { margin: 0.5em 0 0; font-size: max(var(--text-min), 0.82em); text-align: center; color: #d9cdf0; }
 
 /* the claim burst */
 .daily-burst {
@@ -258,7 +258,7 @@
   animation: welcome-face 0.4s ease-out calc(var(--i, 0) * 0.08s) both;
 }
 @keyframes welcome-face { from { opacity: 0; transform: translateY(6px); } }
-.welcome-watch-text { font-size: 0.85em; color: #d9cdf0; }
+.welcome-watch-text { font-size: max(var(--text-min), 0.85em); color: #d9cdf0; }
 .welcome-tiles { display: grid; gap: 0.5em; grid-template-columns: repeat(2, 1fr); }
 .welcome-tiles--1 { grid-template-columns: 1fr; }
 .welcome-tile {
@@ -281,17 +281,17 @@
 .welcome-tile-icon { grid-area: icon; width: 100%; height: auto; aspect-ratio: 1; }
 .welcome-tile-icon img,
 .welcome-tile-icon svg { width: 100%; height: 100%; object-fit: contain; }
-.welcome-tile-label { grid-area: label; font-size: 0.72em; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #cbb9ee; }
+.welcome-tile-label { grid-area: label; font-size: max(var(--text-min), 0.72em); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #cbb9ee; }
 .welcome-tile-value { grid-area: value; font-size: 1.15em; color: #fff; font-variant-numeric: tabular-nums; }
 .welcome-tile--gold .welcome-tile-value { font-size: 1.55em; color: #ffe08a; text-shadow: 0 0 10px rgba(255, 200, 90, 0.45); }
 .welcome-cap { display: grid; gap: 0.3em; }
-.welcome-cap-head { display: flex; justify-content: space-between; font-size: 0.78em; color: #d9cdf0; }
+.welcome-cap-head { display: flex; justify-content: space-between; font-size: max(var(--text-min), 0.78em); color: #d9cdf0; }
 .welcome-cap-head b { color: #fff; }
 .welcome-cap-track { height: 0.5em; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
 .welcome-cap-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6aa8ff, #b38cff); }
 .welcome-cap--full .welcome-cap-fill { background: linear-gradient(90deg, #f0a83a, #ff7a4a); }
-.welcome-cap-note { margin: 0; font-size: 0.76em; color: #ffcf8a; }
-.welcome-note { margin: 0; font-size: 0.78em; color: #b9add3; text-align: center; }
+.welcome-cap-note { margin: 0; font-size: max(var(--text-min), 0.76em); color: #ffcf8a; }
+.welcome-note { margin: 0; font-size: max(var(--text-min), 0.78em); color: #b9add3; text-align: center; }
 .welcome-collect { min-width: 10em; font-size: 1.05em; margin: 0 auto; }
 .dialog--welcome .dialog-actions { justify-content: center; }
 .dialog--daily .dialog-actions { justify-content: center; }

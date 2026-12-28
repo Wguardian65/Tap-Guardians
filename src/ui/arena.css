@@ -8,7 +8,7 @@
   align-items: center;
   gap: 0.3em;
   font-family: var(--font-num);
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
   color: var(--gold-hi);
   white-space: nowrap;
 }
@@ -89,7 +89,7 @@
   color: var(--league);
 }
 .arena-league__text span {
-  font-size: 0.82em;
+  font-size: max(var(--text-min), 0.82em);
 }
 .arena-league__record {
   color: var(--muted);
@@ -98,7 +98,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   color: var(--muted);
   text-align: center;
 }
@@ -143,7 +143,7 @@ canvas.arena-card__art {
   aspect-ratio: 180 / 220;
 }
 .arena-card__role {
-  font-size: 0.62em;
+  font-size: max(var(--text-min), 0.62em);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -152,7 +152,7 @@ canvas.arena-card__art {
 .arena-card__name {
   width: 100%;
   overflow: hidden;
-  font-size: 0.66em;
+  font-size: max(var(--text-min), 0.66em);
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -162,7 +162,7 @@ canvas.arena-card__art {
   align-items: center;
   gap: 0.1em;
   font-family: var(--font-num);
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   color: var(--gold-hi);
 }
 .arena-stars__glyph {
@@ -195,15 +195,15 @@ canvas.arena-card__art {
   border-radius: 1em;
   background: color-mix(in srgb, var(--tone) 25%, transparent);
   color: var(--tone);
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   font-weight: 700;
 }
 .arena-offer__name {
-  font-size: 0.95em;
+  font-size: max(var(--text-min), 0.95em);
 }
 .arena-offer__rating {
   width: 100%;
-  font-size: 0.75em;
+  font-size: max(var(--text-min), 0.75em);
   color: var(--muted);
 }
 .arena-offer__team {
@@ -240,7 +240,7 @@ canvas.arena-mini__art {
   gap: 0.5em;
 }
 .arena-offer__reward {
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
   color: var(--gold-hi);
 }
 .arena-offer__fight {
@@ -267,10 +267,10 @@ canvas.arena-mini__art {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
 }
 .arena-shop__text span {
-  font-size: 0.86em;
+  font-size: max(var(--text-min), 0.86em);
   color: var(--muted);
 }
 .arena-shop__left {
@@ -283,7 +283,7 @@ canvas.arena-mini__art {
 .arena-rules {
   margin: 0;
   padding-left: 1.2em;
-  font-size: 0.82em;
+  font-size: max(var(--text-min), 0.82em);
   color: #d9cdee;
 }
 .arena-rules li {
@@ -333,7 +333,7 @@ canvas.arena-mini__art {
 }
 .arena-kit p {
   margin: 0.45em 0;
-  font-size: 0.88em;
+  font-size: max(var(--text-min), 0.88em);
 }
 .arena-kit__stats {
   color: var(--muted);
@@ -376,18 +376,18 @@ canvas.arena-mini__art {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  font-size: 0.84em;
+  font-size: max(var(--text-min), 0.84em);
 }
 .arena-pick__text span {
   color: var(--muted);
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
 }
 .arena-pick__ult {
   font-size: 0.82em !important;
 }
 .arena-pick__state {
   flex: none;
-  font-size: 0.75em;
+  font-size: max(var(--text-min), 0.75em);
   font-weight: 700;
   color: var(--gold-hi);
 }
@@ -424,7 +424,7 @@ canvas.arena-mini__art {
 .arena-side__name {
   font-family: var(--font-title);
   font-weight: 700;
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
   color: #ffb3a8;
   text-shadow: 0 1px 3px #000;
 }
@@ -454,7 +454,7 @@ canvas.arena-mini__art {
   border-radius: 1em;
   background: rgba(255, 70, 70, 0.85);
   color: #fff;
-  font-size: 0.75em;
+  font-size: max(var(--text-min), 0.75em);
   font-weight: 700;
   animation: arena-pulse 0.8s ease-in-out infinite alternate;
 }
@@ -462,7 +462,7 @@ canvas.arena-mini__art {
   display: none;
 }
 .arena-tap-hint {
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   color: rgba(255, 255, 255, 0.7);
   text-shadow: 0 1px 3px #000;
 }
@@ -511,7 +511,7 @@ canvas.arena-unit__art {
   inset: auto 0.2em 0.2em auto;
   display: flex;
   gap: 0.15em;
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
 }
 .arena-unit__bars {
   display: flex;
@@ -545,7 +545,7 @@ canvas.arena-unit__art {
   display: grid;
   place-items: center;
   font-family: var(--font-num);
-  font-size: 0.6em;
+  font-size: max(var(--text-min), 0.6em);
   line-height: 1;
   color: #fff;
   text-shadow: 0 1px 2px #000;
@@ -564,7 +564,7 @@ canvas.arena-unit__art {
 }
 .arena-unit__name {
   overflow: hidden;
-  font-size: 0.64em;
+  font-size: max(var(--text-min), 0.64em);
   font-weight: 700;
   text-align: center;
   text-overflow: ellipsis;
@@ -640,7 +640,7 @@ canvas.arena-unit__art {
 .arena-float {
   position: absolute;
   font-family: var(--font-num);
-  font-size: 0.95em;
+  font-size: max(var(--text-min), 0.95em);
   font-weight: 700;
   color: #fff;
   text-shadow: 0 2px 3px #000, 0 0 2px #000;
@@ -656,15 +656,15 @@ canvas.arena-unit__art {
 }
 .arena-float--shield {
   color: #9fd8ff;
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
 }
 .arena-float--status {
   color: #ffe9a8;
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
 }
 .arena-float--burn {
   color: #ff9a3c;
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
 }
 .arena-shot {
   position: absolute;
@@ -775,7 +775,7 @@ canvas.arena-unit__art {
   color: #f0c9ff;
 }
 .arena-prompt span {
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   color: #e6d8f4;
 }
 @keyframes arena-prompt {
@@ -795,7 +795,7 @@ canvas.arena-unit__art {
   background: rgba(14, 9, 22, 0.8);
   color: var(--muted);
   font: inherit;
-  font-size: 0.75em;
+  font-size: max(var(--text-min), 0.75em);
   font-weight: 700;
   cursor: pointer;
 }
@@ -839,10 +839,10 @@ canvas.arena-unit__art {
   opacity: 0.55;
 }
 .arena-syn strong {
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
 }
 .arena-syn span {
-  font-size: 0.68em;
+  font-size: max(var(--text-min), 0.68em);
   color: var(--muted);
 }
 .arena-syn.is-on {
@@ -855,13 +855,13 @@ canvas.arena-unit__art {
 }
 .arena-offer__syn {
   margin: 0 0 0.4em;
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   color: #ffd27a;
 }
 .arena-side__syn {
   margin-left: 0.5em;
   font-family: var(--font-ui);
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
   font-weight: 600;
   color: #ffe39a;
 }
@@ -888,7 +888,7 @@ canvas.arena-unit__art {
   color: var(--gold-hi);
 }
 .arena-best__text span {
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
   color: var(--muted);
 }
 .arena-field.is-replay .arena-tap-hint::after {
@@ -904,7 +904,7 @@ canvas.arena-unit__art {
   border: 1px solid rgba(242, 193, 78, 0.35);
   border-radius: 12px;
   background: rgba(242, 193, 78, 0.06);
-  font-size: 0.82em;
+  font-size: max(var(--text-min), 0.82em);
 }
 .arena-season span {
   color: var(--muted);
@@ -921,7 +921,7 @@ canvas.arena-unit__art {
 }
 .arena-payout p {
   margin: 0;
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
 }
 .arena-payout .mini-btn {
   justify-self: start;
@@ -931,7 +931,7 @@ canvas.arena-unit__art {
   border-radius: 999px;
   background: #3a7bd5;
   color: white;
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -942,7 +942,7 @@ canvas.arena-unit__art {
   list-style: none;
   display: grid;
   gap: 0.2em;
-  font-size: 0.82em;
+  font-size: max(var(--text-min), 0.82em);
 }
 .arena-board__row {
   display: grid;
@@ -1044,7 +1044,7 @@ canvas.arena-unit__art {
   background: linear-gradient(180deg, #ffe39a, #f2b632);
   color: #2a1606;
   font-family: var(--font-num);
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   font-weight: 700;
   box-shadow: 0 0 0.8em rgba(255, 210, 90, 0.9);
   animation: arena-tap 0.6s ease-in-out infinite alternate;
@@ -1082,12 +1082,12 @@ canvas.arena-unit__art {
 }
 .arena-hud__team .arena-side__name {
   overflow: hidden;
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .arena-hud__team .arena-side__syn {
-  font-size: 0.82em;
+  font-size: max(var(--text-min), 0.82em);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -1130,7 +1130,7 @@ canvas.arena-unit__art {
   color: #ffe9b0;
 }
 .arena-field--stage .arena-overtime {
-  font-size: 0.65em;
+  font-size: max(var(--text-min), 0.65em);
 }
 /* Shade the crowd behind the top bar and the sand under the bottom controls. */
 .arena-field--stage::before {
@@ -1149,7 +1149,7 @@ canvas.arena-unit__art {
 /* ---- Challenges and match history ---- */
 .arena-board__challenge {
   justify-self: end;
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
   padding: 0.2em 0.55em;
 }
 .arena-code {
@@ -1170,7 +1170,7 @@ canvas.arena-unit__art {
 }
 .arena-code__mine span {
   color: var(--muted);
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
 }
 .arena-code__mine strong {
   font-family: ui-monospace, Menlo, Consolas, monospace;
@@ -1205,7 +1205,7 @@ canvas.arena-unit__art {
 .arena-code__msg {
   margin: 0;
   min-height: 1.2em;
-  font-size: 0.82em;
+  font-size: max(var(--text-min), 0.82em);
   color: #ffd58a;
 }
 .arena-history {
@@ -1214,7 +1214,7 @@ canvas.arena-unit__art {
   list-style: none;
   display: grid;
   gap: 0.25em;
-  font-size: 0.82em;
+  font-size: max(var(--text-min), 0.82em);
 }
 .arena-history__row {
   display: grid;
@@ -1253,7 +1253,7 @@ canvas.arena-unit__art {
 }
 .arena-history__foe span {
   color: var(--muted);
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
 }
 .arena-history__delta {
   font-weight: 700;
@@ -1261,7 +1261,7 @@ canvas.arena-unit__art {
 }
 .arena-history__when {
   color: var(--muted);
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
 }
 
 /* ---- Arena friends ---- */
@@ -1270,7 +1270,7 @@ canvas.arena-unit__art {
 }
 .arena-friends__title {
   margin: 0.5em 0 0;
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
   color: #f2c14e;
   letter-spacing: 0.04em;
 }
@@ -1283,7 +1283,7 @@ canvas.arena-unit__art {
   list-style: none;
   display: grid;
   gap: 0.3em;
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
 }
 .arena-friends__row {
   display: grid;
@@ -1306,7 +1306,7 @@ canvas.arena-unit__art {
 }
 .arena-friends__who span {
   color: var(--muted);
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
 }
 .arena-friends__remove[data-confirm='1'] {
   border-color: #e0645a;

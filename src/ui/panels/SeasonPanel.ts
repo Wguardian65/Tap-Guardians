@@ -3,7 +3,7 @@ import { getExclusiveCosmetic, getSlashTrail } from '../../content/cosmetics';
 import { getMonsterDef } from '../../content/monsters';
 import { activeSeasonEvent, seasonEnd, type SeasonReward } from '../../content/seasons';
 import { getTitleDef } from '../../content/titles';
-import { formatDuration, formatNumber } from '../../core/format';
+import { formatDay, formatDuration, formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import { loadPaintedFxDom, paintedCosmeticPreviewUrl, paintedTrailPreviewUrl } from '../../rendering/art/paintedFx';
 import { h, icon, setClass, setText, type El } from '../dom';
@@ -280,7 +280,7 @@ export class SeasonPanel {
     const earned = progress?.earned ?? 0;
     const { one, many } = season.event.currency;
     const left = seasonEnd(season) - Date.now();
-    setText(this.when, left > DAY_MS ? `${Math.ceil(left / DAY_MS)} days left · ends ${season.endsOn}` : `Ends in ${formatDuration(Math.max(0, Math.ceil(left / 1000)))}`);
+    setText(this.when, left > DAY_MS ? `${Math.ceil(left / DAY_MS)} days left · ends ${formatDay(season.endsOn)}` : `Ends in ${formatDuration(Math.max(0, Math.ceil(left / 1000)))}`);
     setText(this.total, `${formatNumber(earned)} ${earned === 1 ? one : many}`);
     const next = season.event.milestones.find((m) => earned < m.at);
     const prevAt = [...season.event.milestones].reverse().find((m) => earned >= m.at)?.at ?? 0;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Decimal } from '../../src/core/bignum';
-import { formatDuration, formatNumber, suffixForGroup } from '../../src/core/format';
+import { formatDay, formatDuration, formatNumber, suffixForGroup } from '../../src/core/format';
 
 describe('formatNumber (letters)', () => {
   it.each([
@@ -66,5 +66,15 @@ describe('formatDuration', () => {
     expect(formatDuration(9)).toBe('9s');
     expect(formatDuration(75)).toBe('1m 15s');
     expect(formatDuration(3 * 3600 + 120)).toBe('3h 2m');
+  });
+
+  it('counts days from two days up', () => {
+    expect(formatDuration(47 * 3600)).toBe('47h 0m');
+    expect(formatDuration(111 * 3600 + 34 * 60)).toBe('4d 15h');
+  });
+
+  it('writes calendar days in words', () => {
+    expect(formatDay('2027-01-08')).toBe('January 8');
+    expect(formatDay('soon')).toBe('soon');
   });
 });

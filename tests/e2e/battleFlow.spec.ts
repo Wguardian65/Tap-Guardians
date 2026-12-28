@@ -27,7 +27,7 @@ test('tapping fills the combo and turns it into Fury', async ({ page }) => {
   const p = await monsterPoint(page);
   await expect(async () => {
     for (let i = 0; i < 10; i++) await tapAt(page, p.x, p.y);
-    await expect(label).toHaveText('FURY!', { timeout: 50 });
+    await expect(label).toHaveText(/^FURY!/, { timeout: 50 });
   }).toPass({ timeout: 60_000, intervals: [10] });
   await expect(page.getByTestId('combo')).toBeVisible();
 });
@@ -93,6 +93,8 @@ test('companion teams: Use puts the pair on the battlefield and turns their bonu
   });
   await openGame(page);
   await page.locator('[data-tab="companions"]').first().click();
+  // Pairs already standing together come first; the rest are one tap away.
+  await page.getByTestId('teams-more').click();
   const button = page.getByTestId('team-btn-blade-and-moon');
   await expect(button).toHaveText('Use');
   await button.scrollIntoViewIfNeeded();

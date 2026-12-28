@@ -9,7 +9,7 @@
   display: none;
 }
 .tut-status {
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
   color: var(--gold-hi);
 }
 .tutorial--aside {
@@ -83,7 +83,7 @@
   text-shadow: 0 2px 6px #000;
 }
 .celebration-kicker {
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--glow);
@@ -96,7 +96,7 @@
   color: #fff3d2;
 }
 .celebration-detail {
-  font-size: 0.98em;
+  font-size: max(var(--text-min), 0.98em);
   color: #e6dcff;
 }
 @keyframes celebration-pop {
@@ -130,7 +130,7 @@
   right: 0.35em;
   padding: 0.1em 0.45em;
   border-radius: 999px;
-  font-size: 0.68em;
+  font-size: max(var(--text-min), 0.68em);
   color: #2a1503;
   background: var(--gold-grad);
 }
@@ -140,7 +140,7 @@
 }
 .hub-more {
   margin: 0.1em 0 0;
-  font-size: 0.82em;
+  font-size: max(var(--text-min), 0.82em);
   text-align: center;
   color: var(--muted);
 }
@@ -156,7 +156,7 @@
 }
 .today-next h3 {
   margin: 0 0 0.35em;
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold-hi, #ffd86b);
@@ -173,7 +173,7 @@
   grid-template-columns: 1.7em 1fr;
   align-items: center;
   gap: 0.6em;
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
 }
 .today-next li .icon {
   width: 1.7em;
@@ -184,14 +184,14 @@
 }
 .today-next small {
   color: var(--muted);
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
 }
 .build-tag {
   padding: 0.6em 0;
   border: 0;
   background: none;
   font: inherit;
-  font-size: 0.75em;
+  font-size: max(var(--text-min), 0.75em);
   color: var(--muted);
 }
 .today-remind {

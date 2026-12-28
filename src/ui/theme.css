@@ -53,7 +53,7 @@
 }
 
 .stage-label {
-  font-size: 0.4em;
+  font-size: max(var(--text-min), 0.4em);
   line-height: 1;
   letter-spacing: 0.2em;
   padding-left: 0.2em;
@@ -79,7 +79,7 @@
   border-radius: 999px;
   border: 1px solid rgba(242, 182, 50, 0.45);
   background: #130b21;
-  font-size: 0.55em;
+  font-size: max(var(--text-min), 0.55em);
   line-height: 1.2;
   color: var(--gold-hi);
 }
@@ -152,7 +152,7 @@
 .realm-name {
   gap: 0.6em;
   margin-top: 0;
-  font-size: 0.58em;
+  font-size: max(var(--text-min), 0.58em);
   letter-spacing: 0.26em;
   opacity: 0.9;
 }
@@ -204,7 +204,7 @@
   background: rgba(8, 5, 16, 0.72);
   box-shadow: inset 0 0 0 1px rgba(255, 214, 150, 0.45);
   color: #ffe9c2;
-  font-size: 0.62em;
+  font-size: max(var(--text-min), 0.62em);
   letter-spacing: 0.04em;
   line-height: 1.25;
   white-space: nowrap;
@@ -213,7 +213,7 @@
 }
 
 .boss-tag {
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   padding: 0.1em 0.6em;
   border-radius: 999px;
 }
@@ -248,7 +248,7 @@
 }
 
 .hp-text {
-  font-size: 0.82em;
+  font-size: max(var(--text-min), 0.82em);
   letter-spacing: 0.05em;
 }
 
@@ -276,7 +276,7 @@
 }
 
 .progress-label {
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   color: #cdbfe6;
 }
 
@@ -284,7 +284,7 @@
   padding: 0.28em 0.95em;
   border: 0;
   border-radius: 999px;
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
   box-shadow:
     var(--rim),
     inset 0 0 0 1.5px rgba(255, 208, 184, 0.85),
@@ -351,7 +351,7 @@
 
 .banner-sub {
   margin-top: 0.1em;
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
 }
 
 .toasts {
@@ -370,7 +370,7 @@
   box-shadow:
     var(--rim),
     inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   line-height: 1.25;
 }
 
@@ -393,7 +393,7 @@
   border: 0;
   background: rgba(8, 5, 15, 0.6);
   box-shadow: inset 0 0 0 1px rgba(242, 182, 50, 0.6);
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   letter-spacing: 0.05em;
   animation: none;
 }
@@ -439,7 +439,7 @@
 
 .mana-text {
   display: block;
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   line-height: 1;
   text-align: center;
   letter-spacing: 0.04em;
@@ -517,7 +517,7 @@
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(8, 5, 14, 0.94);
-  font-size: 0.55em;
+  font-size: max(var(--text-min), 0.55em);
   white-space: nowrap;
   color: #d9ccf0;
 }
@@ -609,7 +609,7 @@
   background: #f2b632;
   color: #1b1103;
   font-family: var(--font-num);
-  font-size: 0.5em;
+  font-size: max(var(--text-min), 0.5em);
   font-weight: 800;
   line-height: 1.5;
   text-align: center;
@@ -621,7 +621,7 @@
   padding: 0.25em 0.8em;
   border-radius: 999px;
   background: rgba(8, 5, 14, 0.72);
-  font-size: 0.62em;
+  font-size: max(var(--text-min), 0.62em);
   color: #d9ccf0;
   letter-spacing: 0.04em;
 }
@@ -660,7 +660,7 @@
   padding: 0.22em 0.4em;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.05);
-  font-size: 0.64em;
+  font-size: max(var(--text-min), 0.64em);
 }
 
 .stat:last-child {
@@ -680,7 +680,7 @@
 }
 
 .panel-title {
-  font-size: 0.74em;
+  font-size: max(var(--text-min), 0.74em);
   letter-spacing: 0.2em;
 }
 
@@ -831,12 +831,12 @@
   }
 
   .pill-value {
-    font-size: 0.98em;
+    font-size: max(var(--text-min), 0.98em);
     max-width: none;
   }
 
   .fight-chip {
-    font-size: 0.58em;
+    font-size: max(var(--text-min), 0.58em);
     padding: 0.1em 0.45em;
   }
 
@@ -894,14 +894,14 @@
 
 .tut-count {
   color: var(--gold-hi);
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .tut-skip {
   padding: 0.2em 0.4em;
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
 }
 
 .tut-title {
@@ -912,7 +912,7 @@
 
 .tut-body {
   margin: 0;
-  font-size: 0.92em;
+  font-size: max(var(--text-min), 0.92em);
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.86);
 }

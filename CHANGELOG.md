@@ -2,11 +2,32 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Polish pass (1.2)
+
+From a crawl of every screen at 375x667 and 393x852 with an early, a mid and a late save.
+
+- **Readable.** No interface text below 10 px (`--text-min`), except the word above the stage number. Boss timer and
+  "until boss" have outlines for bright realms; the mana count sits inside its bar.
+- **Easier to tap.** Larger tap areas for the info, close, back, x1/x5/x100, Learn, tab and Today buttons (`comfort.css`).
+- **Battle screen.** The goal hides during a boss instead of sitting under the BOSS tag. Messages move below a boss's
+  trick. "Tap the monster" shows only to someone who has never fought. The first-boss card waits for open pages to close.
+- **Fury at 80 taps** (was 60, unreleased). It has a start burst, a warm glow at the screen edges and a countdown. Beating a
+  trick reads "STAGGERED!" with a heavier hit. Fury, weak points, tricks and staggers have their own sounds, and vibrate
+  in the iPhone app.
+- **Real recordings play again.** The eight CC0 tracks had been left out of the build in 0.70.1 to save space, so the style
+  fell back to generated music without saying so. They are back as MP3, about 8 MB, downloaded only when chosen on the web.
+- **Journal.** Claim all for achievements; all five tabs fit; locked stories show dimmed art instead of an empty box.
+- **Companions.** Teams show two rows and a "Show all" button, so companions are near the top again.
+- **Words.** Waits of two days or more read "4d 15h"; dates read "January 7". Menu tiles, Arena names and the stat strip are
+  no longer cut off. Settings no longer mentions a project file, and says "this phone" in the iPhone app.
+- **Looks.** The Daily Rewards title, Companion Teams, Constellations and Login Calendar use the game's title font. The
+  Christmas row shows the painted present. The Shop's event notice is one line.
+
 ## Unreleased — Livelier fights (1.2)
 
 The main climb only: the Tower, raids, World Boss, Arena and Rift play as before. Numbers are in `BALANCE.flow`.
 
-- **Combo and Fury** (stage 3). The player's own taps build a combo worth up to 15% more tap damage. At 60 it becomes six
+- **Combo and Fury** (stage 3). The player's own taps build a combo worth up to 15% more tap damage. At 80 it becomes six
   seconds of Fury: 50% more tap damage and 25% more gold. It fades after 1.5 seconds without a tap. Auto-tap does not build it.
 - **Weak points** (stage 4). A glowing spot appears every 6 to 10 seconds. Tapping it always crits, for 2.5 times the damage.
 - **Elites** (stage 8). About one monster in 25 is Armored (half damage except on its weak point), Swift (flees after ten

@@ -2219,6 +2219,13 @@ export class GameSimulation {
     return def.crystals;
   }
 
+  /** Claims every finished achievement at once. Returns the Realm Crystals paid. */
+  claimAllAchievements(): number {
+    let total = 0;
+    for (const def of ACHIEVEMENTS) total += this.claimAchievement(def.id) ?? 0;
+    return total;
+  }
+
   private checkAchievements(): void {
     for (const def of ACHIEVEMENTS) {
       if (this.announced.has(def.id) || !isAchievementUnlocked(def, this.state)) continue;

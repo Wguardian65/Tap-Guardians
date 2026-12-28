@@ -1,0 +1,277 @@
+/* Loaded last: comfortable touch areas, headings and buttons that match, and the battle HUD's finishing touches. */
+
+/* ---------------------------------------------------------------- Touch areas */
+
+/* The control keeps its size; an invisible edge around it also takes the tap. */
+.info-btn,
+.icon-btn,
+.screen-back,
+.hud-fold,
+.segmented button,
+.companion-show {
+  position: relative;
+}
+
+.info-btn::after,
+.icon-btn:not(.hub-ready)::after,
+.screen-back::after,
+.hud-fold::after,
+.segmented button::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.hud-fold {
+  position: absolute;
+}
+
+/* Upward only: below it is the mana bar and the abilities. */
+.hud-fold::after {
+  inset: -14px -10px 0;
+}
+
+.info-btn::after {
+  inset: -14px;
+}
+
+.segmented button::after {
+  inset: -7px 0;
+}
+
+.segmented button {
+  min-height: 24px;
+}
+
+.screen-back {
+  min-height: 34px;
+}
+
+.ability-tile-action {
+  min-height: 32px;
+}
+
+.companion-show {
+  min-height: 30px;
+}
+
+.today-btn {
+  min-height: 34px;
+}
+
+.equip-tab {
+  min-height: 38px;
+}
+
+.goal-pill {
+  padding-block: 0.35em;
+}
+
+/* ---------------------------------------------------------------- Buttons and headings that match */
+
+.buy-btn,
+.daily-claim {
+  font-weight: 700;
+}
+
+.teams h3,
+.asc-head h4,
+.cal-head h3 {
+  font-family: var(--font-title);
+  font-size: 1em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--gold-hi);
+}
+
+.teams-more,
+.journal-claim-all {
+  justify-self: stretch;
+  min-height: 38px;
+}
+
+.teams-more {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.6em;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--gold-hi);
+  font: inherit;
+  font-size: max(var(--text-min), 0.86em);
+  font-weight: 700;
+}
+
+.teams-more[hidden],
+.journal-claim-all[hidden] {
+  display: none;
+}
+
+.journal-claim-all {
+  width: 100%;
+  margin: 0.2em 0 0.6em;
+}
+
+/* ---------------------------------------------------------------- Words that no longer get cut off */
+
+.goal-pill {
+  max-width: min(100%, 30em);
+}
+
+.hub-menu .hub-sub,
+.arena-card__name {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.arena-card__name {
+  min-height: 2.4em;
+}
+
+/* All five Journal tabs fit without scrolling. */
+.journal-tabs {
+  gap: 0.25em;
+}
+
+.journal-tabs .equip-tab {
+  flex: 1 1 auto;
+  padding-inline: 0.35em;
+  font-size: max(var(--text-min), 0.72em);
+  letter-spacing: 0;
+}
+
+.story--locked .story-art img {
+  filter: grayscale(0.8) brightness(0.45);
+}
+
+/* ---------------------------------------------------------------- Battle HUD */
+
+/* The boss tag hangs where the goal is, so the goal goes the moment a boss arrives. */
+.goal-row:has(~ .monster-row .boss-tag:not(.hidden)) {
+  visibility: hidden;
+}
+
+/* The count sits inside the mana bar, clear of the button that hides the menu. */
+.mana {
+  position: relative;
+}
+
+.mana-track {
+  height: 14px;
+}
+
+.mana-text {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  font-size: 10px;
+  line-height: 14px;
+  color: #fff;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+}
+
+.stage-label {
+  font-size: 6px;
+  letter-spacing: 0.08em;
+}
+
+.timer-text {
+  color: #fff;
+}
+
+.timer-text,
+.progress-label {
+  text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.9);
+}
+
+/* Messages step down below a boss's trick instead of sitting under it. */
+.toasts {
+  transition: transform 0.2s ease-out;
+}
+
+.hud-top:has(.trick-tag:not(.hidden)) ~ .toasts,
+.hud-top:has(.trick-tag:not(.hidden)) ~ .banner {
+  transform: translate(-50%, 5em);
+}
+
+/* Fury: embers at the edges of the screen for as long as it burns. */
+.fury-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    inset 0 0 70px 14px rgba(255, 106, 36, 0.6),
+    inset 0 0 18px 4px rgba(255, 196, 92, 0.55);
+  transition: opacity 0.35s ease;
+}
+
+.fury-glow--on {
+  opacity: 1;
+  animation: fury-breathe 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes fury-breathe {
+  to {
+    opacity: 0.62;
+  }
+}
+
+.reduced-effects .fury-glow--on {
+  opacity: 0.5;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fury-glow--on {
+    opacity: 0.5;
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Small fits */
+
+/* A painted picture in a Today row stays inside its slot. */
+.today-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hub-menu .hub-label {
+  font-size: max(var(--text-min), 0.68em);
+  letter-spacing: -0.03em;
+  overflow: visible;
+}
+
+.rift-tabs {
+  gap: 0.2em;
+}
+
+.rift-tab {
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding-inline: 0.4em;
+  font-size: max(var(--text-min), 0.74em);
+}
+
+.tower-chip-btn,
+.loadout-btn {
+  min-height: 30px;
+}
+
+/* "Day 1" keeps clear of the Today flag. */
+.daily-day--today:not(.daily-day--grand) .daily-label {
+  justify-self: start;
+  letter-spacing: 0;
+}
+
+/* The red dot sits left of the icon when the tab also counts keys. */
+.nav-btn--ready:has(.nav-key-badge:not(.nav-key-badge--empty))::before {
+  right: auto;
+  left: 24%;
+}

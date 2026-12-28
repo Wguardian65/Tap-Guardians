@@ -1434,7 +1434,7 @@ export class BattleScene extends Phaser.Scene {
     if (!actor || !p) return;
     this.fx.ring(p.x, p.y, 0xffd24a, 0.15, 1.8, 0.35);
     this.numbers.spawn(p.x, p.y - 90, 'WEAK POINT!', true);
-    this.controller.audio.play('crit');
+    this.controller.audio.play('weakPoint');
   }
 
   private onBossTrick(monster: MonsterState, color: number): void {
@@ -1442,7 +1442,7 @@ export class BattleScene extends Phaser.Scene {
     if (!actor) return;
     const c = actor.center();
     this.fx.telegraph(c.x, c.y - 20, color, true);
-    this.controller.audio.play('ability');
+    this.controller.audio.play('bossTrick');
     if (actor.bends || actor.hasAttackFrames) actor.strikeAs('magic', 0.6);
   }
 
@@ -1451,17 +1451,23 @@ export class BattleScene extends Phaser.Scene {
     const actor = this.bossActor(monster);
     if (!actor || !beaten) return;
     const c = actor.center();
-    this.fx.ring(c.x, c.y - 30, color, 0.3, 3, 0.45);
+    this.fx.ring(c.x, c.y - 30, color, 0.3, 3.6, 0.5);
+    this.fx.ring(c.x, c.y - 30, 0xfff2b8, 0.15, 2.4, 0.4);
     this.fx.impact(c.x, c.y - 40, true, color);
-    this.shake(200, 0.006);
-    actor.hit(true, 1.3);
-    this.numbers.spawn(c.x, c.y - 110, 'BROKEN!', true);
-    this.controller.audio.play('hit');
+    this.shake(320, 0.009);
+    actor.hit(true, 1.6);
+    this.numbers.spawn(c.x, c.y - 110, 'STAGGERED!', true);
+    this.controller.audio.play('stagger');
   }
 
   private onFury(): void {
-    this.fx.ring(this.guardian.x, this.guardian.y - this.heroHeight() * 0.5, 0xff8a3c, 0.2, 3, 0.5);
-    this.controller.audio.play('ability');
+    const y = this.guardian.y - this.heroHeight() * 0.5;
+    this.fx.ring(this.guardian.x, y, 0xff8a3c, 0.2, 3.6, 0.55);
+    this.fx.ring(this.guardian.x, y, 0xffe2a0, 0.1, 2.2, 0.4);
+    this.fx.impact(this.guardian.x, y, true, 0xffb347);
+    this.numbers.spawn(this.guardian.x, this.guardian.y - this.heroHeight() - 20, 'FURY!', true);
+    this.shake(220, 0.006);
+    this.controller.audio.play('fury');
   }
 
   /** Draws the tell each frame from the simulation's state, so it can never drift from the real window. */

@@ -891,7 +891,7 @@ export const BALANCE: BalanceConfig = {
     retiredLookCrystals: 36,
   },
   flow: {
-    combo: { unlockStage: 3, full: 60, weakPointHits: 6, fullDamage: 1.15, graceSeconds: 1.5, decayPerSecond: 12, furySeconds: 6, furyDamage: 1.5, furyGold: 1.25 },
+    combo: { unlockStage: 3, full: 80, weakPointHits: 6, fullDamage: 1.15, graceSeconds: 1.5, decayPerSecond: 12, furySeconds: 6, furyDamage: 1.5, furyGold: 1.25 },
     weakPoint: { unlockStage: 4, every: [6, 10], seconds: 2.4, damage: 2.5, spread: 0.5, armoredWait: 0.8 },
     elite: {
       unlockStage: 8,

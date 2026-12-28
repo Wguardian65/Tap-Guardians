@@ -77,5 +77,5 @@ export const REALM_RECORDINGS: Record<SongId, { rest: RecordingId; boss: Recordi
 };
 
 export function recordingUrl(id: RecordingId): string {
-  return `${import.meta.env.BASE_URL}assets/music/${id}.ogg`;
+  return `${import.meta.env.BASE_URL}assets/music/${id}.mp3`;
 }

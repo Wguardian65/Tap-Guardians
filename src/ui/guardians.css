@@ -14,7 +14,7 @@
 .guardians-group-blurb {
   margin: 0;
   color: var(--muted);
-  font-size: 0.82em;
+  font-size: max(var(--text-min), 0.82em);
 }
 
 .guardians-grid {
@@ -72,14 +72,14 @@
   margin: 0;
   font-family: var(--font-title);
   font-weight: 900;
-  font-size: 0.86em;
+  font-size: max(var(--text-min), 0.86em);
   letter-spacing: 0.03em;
   color: color-mix(in srgb, var(--accent) 55%, white);
 }
 
 .guardian-card-title {
   margin: 0;
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   color: var(--muted);
 }
 
@@ -88,14 +88,14 @@
   padding: 0.05em 0.5em;
   border: 1px solid;
   border-radius: 999px;
-  font-size: 0.66em;
+  font-size: max(var(--text-min), 0.66em);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .guardian-card-status {
-  font-size: 0.74em;
+  font-size: max(var(--text-min), 0.74em);
   color: var(--text);
   opacity: 0.85;
 }
@@ -177,13 +177,13 @@
 .starter-name {
   font-family: var(--font-title);
   font-weight: 900;
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   color: color-mix(in srgb, var(--accent) 55%, white);
   text-align: center;
 }
 
 .starter-title {
-  font-size: 0.66em;
+  font-size: max(var(--text-min), 0.66em);
   color: var(--muted);
   text-align: center;
 }
@@ -192,7 +192,7 @@
   min-height: 2.6em;
   margin: 0.6em 0 0;
   text-align: center;
-  font-size: 0.88em;
+  font-size: max(var(--text-min), 0.88em);
 }
 
 /* ------------------------------------------------------------ Vault Guardians */
@@ -281,11 +281,11 @@ textarea {
 .guardian-milestone-text {
   display: grid;
   gap: 0.1em;
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
 }
 .guardian-milestone-text span {
   color: var(--muted);
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
 }
 .guardian-milestone--ready {
   border-color: #e8c25a;
@@ -298,7 +298,7 @@ textarea {
 /* Arena kit on each card */
 .guardian-card-kit {
   margin-top: 0.25em;
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   text-align: left;
 }
 .guardian-card-kit summary {

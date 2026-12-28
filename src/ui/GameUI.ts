@@ -188,7 +188,7 @@ export class GameUI implements UiBridge {
   /** Boss uid the missed-parry hint was last shown for. */
   private lastTellToast = -1;
   private tutorial!: Tutorial;
-  private readonly celebration = new Celebration();
+  private readonly celebration = new Celebration(() => Object.values(this.screens).some((screen) => screen.isOpen));
   /** The last boss faced, for the first-boss celebration. */
   private lastBossMet: { id: string; name: string } | null = null;
   /** The first rare item, celebrated once the chest window closes. */
@@ -460,7 +460,8 @@ export class GameUI implements UiBridge {
     const c = this.controller;
     const g = goalFor(c);
     const hide = !!c.main.state.tower || c.mode === 'rift' || !g;
-    r.goal.hidden = hide;
+    // The boss tag stands where the goal does, so the goal steps aside during a boss.
+    r.goal.hidden = hide || c.sim.state.boss.active;
     r.weekend.hidden = !c.main.weekendActive || c.mode === 'rift';
     if (g) {
       setText(r.goalText, `Next: ${g.goal.label} · ${goalText(g)}`);
@@ -785,7 +786,8 @@ export class GameUI implements UiBridge {
     r.bannerSub = h('div', { class: 'banner-sub' });
     r.banner = h('div', { class: 'banner', 'aria-live': 'polite' }, [r.bannerTitle, r.bannerSub]);
     r.toasts = h('div', { class: 'toasts' });
-    r.tapHint = h('div', { class: 'tap-hint' }, ['Tap the monster to attack']);
+    // Only for someone who has never fought: a returning player knows.
+    r.tapHint = h('div', { class: `tap-hint${this.controller.main.state.stats.kills > 0 ? ' tap-hint--gone' : ''}` }, ['Tap the monster to attack']);
     // Boss tell: a big shield button with a countdown ring while the boss winds up (see GameSimulation.bossTell).
     r.parryRing = h('span', { class: 'parry-ring' });
     r.parryBtn = h('button', { class: 'parry-btn hidden', type: 'button', 'data-testid': 'parry-button', 'aria-label': 'Parry the boss attack' }, [
@@ -809,9 +811,9 @@ export class GameUI implements UiBridge {
     r.statCrit = h('b');
     r.statDps = h('b', { 'data-testid': 'companion-dps' });
     const stats = h('div', { class: 'combat-strip' }, [
-      h('div', { class: 'stat' }, [icon('sword', 'icon icon--sm'), h('span', {}, ['Tap damage']), r.statTap]),
-      h('div', { class: 'stat' }, [icon('crit', 'icon icon--sm'), h('span', {}, ['Critical']), r.statCrit]),
-      h('div', { class: 'stat' }, [icon('companions', 'icon icon--sm'), h('span', {}, ['Companions/s']), r.statDps]),
+      h('div', { class: 'stat' }, [icon('sword', 'icon icon--sm'), h('span', {}, ['Tap']), r.statTap]),
+      h('div', { class: 'stat' }, [icon('crit', 'icon icon--sm'), h('span', {}, ['Crit']), r.statCrit]),
+      h('div', { class: 'stat' }, [icon('companions', 'icon icon--sm'), h('span', {}, ['Allies/s']), r.statDps]),
     ]);
     const abilityBar = this.buildAbilityBar();
 
@@ -847,7 +849,8 @@ export class GameUI implements UiBridge {
     this.tutorial = new Tutorial(this.tutorialHost(), (name, props) => this.controller.analytics?.track(name, props));
     this.offerStarter();
     this.riftUI = new RiftUI(this.controller, { toast: (m, t) => this.toast(m, t), banner: (a, b, k) => this.banner(a, b, k) });
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, r.combo, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.todayScreen.el, this.worldBossScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.arenaOverlay.el, this.vaultOverlay.el, this.celebration.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
+    r.furyGlow = h('div', { class: 'fury-glow', 'aria-hidden': 'true' });
+    this.root.append(r.furyGlow, this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, r.combo, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.todayScreen.el, this.worldBossScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.arenaOverlay.el, this.vaultOverlay.el, this.celebration.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
     this.top.append(this.riftUI.strip);
     this.refs.hubBtn.before(this.riftUI.button);
     this.renderTab();
@@ -1051,7 +1054,7 @@ export class GameUI implements UiBridge {
           h('div', { class: 'dialog-actions' }, [r.resetBtn]),
         ]),
         h('p', { class: 'fineprint' }, [
-          'Heroes, companions, monsters and realm backdrops are AI-generated paintings made for this game; music and sound are generated in the browser. See ASSETS.md.',
+          'Heroes, companions, monsters and realm backdrops are AI-generated paintings made for this game. Music and sound are made live by the game, except the Real recordings: eight tracks shared freely (CC0) by independent composers.',
         ]),
         h('p', { class: 'fineprint legal-links' }, [
           h('a', { href: './privacy.html', target: '_blank', rel: 'noopener', 'data-testid': 'link-privacy' }, ['Privacy Policy']),
@@ -2114,14 +2117,15 @@ export class GameUI implements UiBridge {
   private updateSaveInfo(): void {
     const at = this.controller.saves.lastSavedAt;
     const err = this.controller.saves.lastError;
+    const place = nativeApp() ? 'on this phone' : 'in this browser';
     const when = at ? new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : 'not yet';
     setText(
       this.refs.saveInfo,
       err
         ? `Saving failed: ${err}`
         : this.controller.cloud?.signedIn
-          ? `Progress is saved in this browser (last saved ${when}) and backed up to your cloud save.`
-          : `Progress is saved locally in this browser (last saved ${when}). It is not a cloud save and can be lost if browser data is cleared.${this.controller.cloud ? ' Sign in above to back it up.' : ''}`,
+          ? `Progress is saved ${place} (last saved ${when}) and backed up to your cloud save.`
+          : `Progress is saved only ${place} (last saved ${when}). It can be lost if ${nativeApp() ? 'the app is deleted' : 'browser data is cleared'}.${this.controller.cloud ? ' Sign in above to back it up.' : ''}`,
     );
   }
 
@@ -2393,7 +2397,7 @@ export class GameUI implements UiBridge {
       });
     } else if (id === 'boss') {
       const boss = this.lastBossMet;
-      this.celebrate({ kicker: 'First boss defeated', title: boss?.name ?? 'Victory', detail: pay, art: boss ? monsterPortrait(boss.id) : icon('skull', 'icon') });
+      this.celebrate({ kicker: 'First boss defeated', title: boss?.name ?? 'Victory', detail: pay, onBattlefield: true, art: boss ? monsterPortrait(boss.id) : icon('skull', 'icon') });
     }
   }
 
@@ -2683,9 +2687,10 @@ export class GameUI implements UiBridge {
     const combo = flow ? Math.floor(flow.combo) : 0;
     setClass(r.combo, 'hidden', !fury && combo < 5);
     setClass(r.combo, 'combo--fury', fury);
+    setClass(r.furyGlow, 'fury-glow--on', fury);
     if (flow) {
       r.comboFill.style.transform = `scaleX(${fury ? flow.fury / c.furySeconds : combo / c.full})`;
-      setText(r.comboLabel, fury ? 'FURY!' : `Combo ${combo}`);
+      setText(r.comboLabel, fury ? `FURY! ${Math.ceil(flow.fury)}s` : `Combo ${combo}`);
     }
     const trick = state.monster?.phase === 'alive' ? flow?.trick : null;
     setClass(r.trick, 'hidden', !trick);

@@ -6,7 +6,7 @@ import { CRYSTAL_OFFERS, type CrystalOfferDef } from '../../content/crystalShop'
 import { CHEST_TIERS } from '../../content/chests';
 import { VAULT_GUARDIANS } from '../../content/characters';
 import { activeSeason, nextSeason, SEASONS, type SeasonDef } from '../../content/seasons';
-import { formatNumber } from '../../core/format';
+import { formatDay, formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import {
   loadPaintedFxDom,
@@ -440,7 +440,7 @@ export class ShopPanel {
 
   private updateSeason(now: number, live: SeasonDef | null): void {
     if (live) {
-      setText(this.season, `${live.name} is on until ${live.endsOn}. ${live.description}`);
+      setText(this.season, `${live.name} is on until ${formatDay(live.endsOn)}.`);
       setClass(this.season, 'season-banner--live', true);
       return;
     }
@@ -448,7 +448,7 @@ export class ShopPanel {
     const upcoming = nextSeason(now);
     if (upcoming) {
       const days = Math.max(1, Math.ceil((Date.parse(`${upcoming.startsOn}T00:00:00Z`) - now) / DAY_MS));
-      setText(this.season, `${upcoming.name} starts ${upcoming.startsOn} (in ${days} day${days === 1 ? '' : 's'}). ${upcoming.description}`);
+      setText(this.season, `${upcoming.name} starts ${formatDay(upcoming.startsOn)} (in ${days} day${days === 1 ? '' : 's'}).`);
       return;
     }
     setText(this.season, 'No seasonal event is running right now.');

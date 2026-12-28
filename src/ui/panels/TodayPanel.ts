@@ -1,3 +1,4 @@
+import { fillArtSlot } from '../paintedArt';
 import { BALANCE } from '../../config/balance';
 import { COMPANIONS } from '../../content/companions';
 import type { MenuPlaceId } from '../../content/firstSteps';
@@ -209,6 +210,14 @@ export class TodayPanel {
     return rows.filter((r) => !PLACE_OF[r.id] || this.placeOpen(PLACE_OF[r.id]!));
   }
 
+  /** The event's painted gift when there is one; the drawn icon otherwise. */
+  private rowIcon(row: TodayRow): El {
+    const slot = h('span', { class: 'today-icon' }, [icon(row.icon, 'icon')]);
+    const season = row.id === 'present' ? this.controller.main.seasonEvent : null;
+    if (season) fillArtSlot(slot, 'season', season.event.art.gift, slot.innerHTML);
+    return slot;
+  }
+
   /** Things ready to do right now, for the menu badge. */
   readyCount(): number {
     return this.rows().filter((r) => r.state === 'ready').length;
@@ -260,7 +269,7 @@ export class TodayPanel {
                   const detail = h('span', {}, [row.detail]);
                   this.rowText.set(row.id, { title, detail });
                   return h('li', { class: `today-row today-row--${row.state}`, 'data-testid': `today-${row.id}` }, [
-                    h('span', { class: 'today-icon' }, [icon(row.icon, 'icon')]),
+                    this.rowIcon(row),
                     h('span', { class: 'today-text' }, [title, detail]),
                     row.state === 'done'
                       ? h('span', { class: 'today-tick', role: 'img', 'aria-label': 'Done' })

@@ -19,7 +19,7 @@ import {
 } from '../../content/rift';
 import { BOONS, ESSENCE_UPGRADES, FUSIONS, GUARDIAN_SECOND_PERKS, MASTERY_LEVELS, MASTERY_REWARDS, RIFT_EVENTS, getRiftBoss, masteryLevel, GUARDIAN_PERKS, RIFT, RIFT_BOSSES, RIFT_DOORS, RIFT_BOSS_EVERY, RIFT_SHOP, RIFT_STAGES, essenceUpgradeCost, getBoon, riftBossForStage, type BoonDef, type RiftShopItem } from '../../content/rift';
 import { Decimal } from '../../core/bignum';
-import { formatDuration, formatNumber } from '../../core/format';
+import { formatDay, formatDuration, formatNumber } from '../../core/format';
 import type { GameController } from '../../game/GameController';
 import type { RiftSimulation } from '../../simulation/RiftSimulation';
 import type { RiftRunEnd } from '../../simulation/state';
@@ -383,7 +383,7 @@ export class RiftUI {
     const board = h('div', { class: 'rift-board', 'data-testid': 'rift-daily-board' });
     this.loadBoard(board, 'daily', today.day);
     return h('section', { class: 'rift-card', 'data-testid': 'rift-daily' }, [
-      h('h4', {}, [`Daily Rift · ${today.day}`]),
+      h('h4', {}, [`Daily Rift · ${formatDay(today.day)}`]),
       h('p', {}, [
         `Everyone plays the same Rift today: the same Guardian (${g?.name ?? today.guardian}, lent to you if needed), the same Boon offers, doors and events. No Essence upgrades or mastery: pure skill. `,
         h('b', {}, ['One counted attempt a day.']),

@@ -32,7 +32,7 @@
   color: var(--text);
 }
 .corruption-now__summary {
-  font-size: 0.86em;
+  font-size: max(var(--text-min), 0.86em);
   color: #e6d8f4;
 }
 .corruption-lead {
@@ -86,21 +86,21 @@
   min-width: 0;
   overflow: hidden;
   font-weight: 700;
-  font-size: 0.88em;
+  font-size: max(var(--text-min), 0.88em);
   text-overflow: ellipsis;
   white-space: nowrap;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 .corruption-row__stage {
   font-family: var(--font-num);
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   color: var(--muted);
   white-space: nowrap;
 }
 .corruption-row__seal {
   padding: 0.1em 0.5em;
   border-radius: 1em;
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   font-weight: 700;
   color: var(--muted);
   background: rgba(255, 255, 255, 0.08);
@@ -117,10 +117,10 @@
   padding: 0.4em 0.7em 0.5em;
 }
 .corruption-row__blight {
-  font-size: 0.84em;
+  font-size: max(var(--text-min), 0.84em);
   color: #e9b8ff;
 }
 .corruption-row__summary {
-  font-size: 0.76em;
+  font-size: max(var(--text-min), 0.76em);
   color: #d9cdee;
 }

@@ -24,6 +24,7 @@ import './ui/redesign.css';
 import './ui/daily.css';
 import './ui/firstSteps.css';
 import './ui/flow.css';
+import './ui/comfort.css';
 
 import Phaser from 'phaser';
 import { setupCloud } from './cloud/setup';
@@ -349,6 +350,12 @@ function wireHaptics(controller: GameController): void {
       if (monster.isBoss) haptic('success');
     });
     ev.on('bossFailed', () => haptic('warning'));
+    ev.on('furyStarted', () => haptic('heavy'));
+    ev.on('weakPointHit', () => haptic('medium'));
+    ev.on('bossTrick', () => haptic('warning'));
+    ev.on('bossTrickEnded', ({ beaten }) => {
+      if (beaten) haptic('success');
+    });
     ev.on('rebirthed', () => haptic('heavy'));
     ev.on('vaultOpened', () => haptic('heavy'));
     ev.on('arenaResult', ({ won }) => haptic(won ? 'success' : 'warning'));

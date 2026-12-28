@@ -10,7 +10,7 @@
   background: rgba(12, 8, 20, 0.72);
   border: 1px solid rgba(242, 182, 50, 0.45);
   color: var(--gold-hi);
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
   pointer-events: none;
 }
 
@@ -71,7 +71,7 @@
   background: rgba(14, 9, 24, 0.86);
   border: 2px solid var(--trick, #fff);
   color: #fff;
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
   text-align: center;
   pointer-events: none;
 }
@@ -108,7 +108,7 @@
 
 .teams-note {
   color: var(--muted);
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
 }
 
 .team-list {
@@ -156,7 +156,7 @@
   flex: 1;
   min-width: 0;
   display: grid;
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
 }
 
 .team-bonus {
@@ -165,7 +165,7 @@
 
 .team-who {
   color: var(--muted);
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
 }
 
 .team-btn {
@@ -178,7 +178,7 @@
   color: var(--gold-hi);
   font: inherit;
   font-weight: 700;
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
 }
 
 .team-btn:disabled {

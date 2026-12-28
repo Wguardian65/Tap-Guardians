@@ -130,6 +130,19 @@ describe('achievements', () => {
     expect(sim.claimAchievement(def.id)).toBeNull();
     expect(sim.state.achievementsClaimed).toEqual([def.id]);
   });
+
+  it('claims everything finished at once, and only once', () => {
+    const sim = makeSim();
+    sim.state.stats.kills = getAchievementDef('kills-1')!.target;
+    sim.state.stats.taps = 1_000_000;
+    const due = ACHIEVEMENTS.filter((a) => isAchievementUnlocked(a, sim.state));
+    expect(due.length).toBeGreaterThan(1);
+    const before = sim.state.realmCrystals;
+    const paid = sim.claimAllAchievements();
+    expect(paid).toBe(due.reduce((n, a) => n + a.crystals, 0));
+    expect(sim.state.realmCrystals.sub(before).eq(paid)).toBe(true);
+    expect(sim.claimAllAchievements()).toBe(0);
+  });
 });
 
 describe('content sets', () => {

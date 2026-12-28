@@ -32,7 +32,7 @@
 
 .shop-intro {
   margin: 0;
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
   line-height: 1.4;
   color: var(--muted);
 }
@@ -70,7 +70,7 @@
 }
 .shop-wallet-pill small {
   margin-left: auto;
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -78,7 +78,7 @@
 
 .shop-season {
   margin: 0;
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   line-height: 1.4;
 }
 
@@ -102,11 +102,11 @@
   gap: 0.2em;
 }
 .shop-row h3 {
-  font-size: 0.95em;
+  font-size: max(var(--text-min), 0.95em);
   line-height: 1.2;
 }
 .shop-row .companion-lore {
-  font-size: 0.76em;
+  font-size: max(var(--text-min), 0.76em);
   line-height: 1.35;
 }
 .shop-row .task-meta {
@@ -114,7 +114,7 @@
 }
 .shop-row .trail-price,
 .shop-row .store-card__status {
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   color: var(--muted);
 }
 .shop-row .trail-price:empty {
@@ -136,7 +136,7 @@
   min-width: 4.6em;
   min-height: 2.75em;
   margin: 0;
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
 }
 .shop-price {
   gap: 0.3em;
@@ -194,7 +194,7 @@
   color: var(--gold-hi, #ffd86b);
 }
 .shop-vault-body .trail-price {
-  font-size: 0.76em;
+  font-size: max(var(--text-min), 0.76em);
   color: var(--muted);
 }
 .shop-vault-body .vault-enter-btn {
@@ -231,7 +231,7 @@
   color: var(--gold-hi, #ffd86b);
 }
 .journal-head span {
-  font-size: 0.76em;
+  font-size: max(var(--text-min), 0.76em);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -268,14 +268,14 @@
 .journal-card-title {
   grid-area: title;
   margin: 0;
-  font-size: 0.92em;
+  font-size: max(var(--text-min), 0.92em);
   font-weight: 700;
   line-height: 1.2;
 }
 .journal-card-desc {
   grid-area: desc;
   margin: 0;
-  font-size: 0.75em;
+  font-size: max(var(--text-min), 0.75em);
   color: var(--muted);
 }
 .journal-chip {
@@ -289,7 +289,7 @@
   border: 1px solid rgba(127, 220, 255, 0.35);
   background: rgba(127, 220, 255, 0.1);
   font-family: var(--font-num);
-  font-size: 0.75em;
+  font-size: max(var(--text-min), 0.75em);
   color: #bfeaff;
   white-space: nowrap;
 }
@@ -311,7 +311,7 @@
 }
 .journal-card-count {
   font-family: var(--font-num);
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -321,7 +321,7 @@
   justify-self: end;
   min-height: 2.75em;
   margin: 0;
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
 }
 .journal-card--done {
   border-color: rgba(242, 182, 50, 0.65);
@@ -350,7 +350,7 @@
   border-radius: 0.35em;
   border: 1px solid rgba(255, 255, 255, 0.18);
   font-family: var(--font-title);
-  font-size: 0.62em;
+  font-size: max(var(--text-min), 0.62em);
   text-align: center;
   color: var(--muted);
 }
@@ -391,11 +391,11 @@
   height: 3em;
 }
 .journal-tiles .node-name {
-  font-size: 0.82em;
+  font-size: max(var(--text-min), 0.82em);
   font-weight: 700;
 }
 .journal-tiles .node-hint {
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   color: var(--muted);
 }
 .journal-tiles .journal-row--locked .node-name {
@@ -412,5 +412,5 @@
   border-radius: 0.8em;
   background: rgba(36, 22, 52, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.82em;
+  font-size: max(var(--text-min), 0.82em);
 }

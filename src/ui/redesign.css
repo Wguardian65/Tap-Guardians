@@ -19,7 +19,7 @@
   line-height: 1.15;
 }
 .companions-panel .companion-title {
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
 }
 /* The story line is for companions you have not met yet; once recruited the numbers matter more. */
 .companions-panel .companion-card--recruited .companion-lore {
@@ -39,7 +39,7 @@
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.06);
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -68,7 +68,7 @@
 }
 .companion-next-line {
   margin: 0.25em 0 0;
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   color: var(--muted);
 }
 
@@ -83,12 +83,12 @@
   min-height: 3.1em;
   margin: 0;
   padding: 0.4em 0.7em;
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
   line-height: 1.15;
 }
 .companions-panel .companion-list .companion-show {
   min-height: 2.4em;
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
 }
 .companions-panel .companion-evo {
   grid-column: 1 / -1;
@@ -128,7 +128,7 @@
   justify-content: center;
 }
 .companion-upcoming .companion-head h3 {
-  font-size: 0.74em;
+  font-size: max(var(--text-min), 0.74em);
   color: var(--muted);
 }
 .companion-upcoming .companion-attack,
@@ -143,7 +143,7 @@
 }
 .companion-upcoming .companion-lock {
   margin: 0;
-  font-size: 0.66em;
+  font-size: max(var(--text-min), 0.66em);
 }
 
 /* ---------------------------------------------------------------- Settings in tabs */
@@ -222,7 +222,7 @@
   position: absolute;
   inset: auto 0 -0.2em 0;
   text-align: center;
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
 }
 .podium-step--1 .board-rank {
   width: 4.2em;
@@ -243,11 +243,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 700;
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
 }
 .podium-value {
   font-family: var(--font-num);
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   color: var(--gold-hi, #ffd86b);
 }
 .podium-step--me {
@@ -303,7 +303,7 @@
 }
 .ev-next-reward {
   grid-column: 2;
-  font-size: 0.7rem;
+  font-size: max(var(--text-min), 0.7rem);
   color: #bfeaff;
 }
 .ev-next-reward:empty {
@@ -330,7 +330,7 @@
   box-shadow: inset 0 0 0 1px rgba(159, 233, 255, 0.35);
 }
 .ev-prize b {
-  font-size: 0.74rem;
+  font-size: max(var(--text-min), 0.74rem);
   line-height: 1.2;
   color: #f1f6ff;
 }
@@ -352,7 +352,7 @@
 }
 .ev-prize-at {
   font-family: 'Lilita One', sans-serif;
-  font-size: 0.7rem;
+  font-size: max(var(--text-min), 0.7rem);
   color: #9fe9ff;
 }
 .ev-prize--ready {
@@ -363,7 +363,7 @@
   position: absolute;
   top: 0.35rem;
   right: 0.45rem;
-  font-size: 0.8rem;
+  font-size: max(var(--text-min), 0.8rem);
   font-weight: 700;
   color: #8ff09a;
 }
@@ -399,7 +399,7 @@
   height: 2.9rem;
   border-radius: 50%;
   font-family: 'Lilita One', sans-serif;
-  font-size: 0.8rem;
+  font-size: max(var(--text-min), 0.8rem);
   color: #dff6ff;
   background: #14233d;
   box-shadow: inset 0 0 0 2px rgba(159, 233, 255, 0.35);
@@ -434,7 +434,7 @@
   height: 100%;
 }
 .ev-ms-body b {
-  font-size: 0.84rem;
+  font-size: max(var(--text-min), 0.84rem);
 }
 .ev-ms-claim {
   min-height: 2.6rem;

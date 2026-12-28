@@ -534,6 +534,12 @@ export class GameController {
     return crystals !== null;
   }
 
+  claimAllAchievements(): number {
+    const crystals = this.sim.claimAllAchievements();
+    this.audio.play(crystals > 0 ? 'discovery' : 'denied');
+    return crystals;
+  }
+
   startArcade(kind: ArcadeKind): boolean {
     const started = this.sim.startArcade(kind);
     this.audio.play(started ? 'ui' : 'denied');

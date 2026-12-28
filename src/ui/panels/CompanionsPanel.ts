@@ -36,6 +36,9 @@ const shortName = (id: string): string => (getCompanionDef(id)?.name ?? id).spli
 
 const ATTACK_LABEL = { melee: 'Melee', ranged: 'Ranged', magic: 'Magic' } as const;
 
+/** Teams listed before "Show all", so the companions themselves stay near the top. */
+const TEAMS_SHOWN = 2;
+
 /** Recruit and upgrade companions. Cards are built once and updated in place so frequent gold changes never rebuild the DOM under the cursor. */
 export class CompanionsPanel {
   readonly el: El;
@@ -55,6 +58,8 @@ export class CompanionsPanel {
   private lastEssence = -1;
   private readonly teams: El;
   private readonly teamList = h('div', { class: 'team-list' });
+  private readonly teamsMore = h('button', { class: 'teams-more', type: 'button', hidden: '', 'data-testid': 'teams-more' });
+  private allTeams = false;
   private teamKey = '';
 
   constructor(controller: GameController) {
@@ -111,7 +116,13 @@ export class CompanionsPanel {
       h('h3', {}, ['Companion Teams']),
       h('p', { class: 'teams-note' }, ['Each pair gives its bonus while both stand on the battlefield.']),
       this.teamList,
+      this.teamsMore,
     ]);
+    this.teamsMore.addEventListener('click', () => {
+      this.allTeams = !this.allTeams;
+      this.teamKey = '';
+      this.update();
+    });
     this.teamList.addEventListener('click', (e) => {
       const btn = (e.target as El).closest<HTMLButtonElement>('button[data-team]');
       if (btn && !btn.disabled && this.controller.fieldTeam(btn.dataset.team!)) this.update();
@@ -137,13 +148,18 @@ export class CompanionsPanel {
     ]);
   }
 
-  /** Teams the player can field, and the next one a recruit would complete. */
+  /** Teams the player can field, and the next one a recruit would complete. Active pairs first; the rest fold away. */
   private updateTeams(shownIds: Set<string>): void {
     const owned = this.controller.sim.state.companions;
     const ready = COMPANION_TEAMS.filter((t) => t.members.every((id) => owned[id]));
     const next = COMPANION_TEAMS.find((t) => !ready.includes(t) && t.members.some((id) => owned[id]));
     this.teams.hidden = ready.length === 0 && Object.keys(owned).length === 0;
-    const rows = next ? [...ready, next] : ready;
+    const isActive = (t: (typeof COMPANION_TEAMS)[number]) => t.members.every((id) => shownIds.has(id));
+    const every = [...ready.filter(isActive), ...ready.filter((t) => !isActive(t)), ...(next ? [next] : [])];
+    const rows = this.allTeams ? every : every.slice(0, TEAMS_SHOWN);
+    this.teamsMore.hidden = every.length <= TEAMS_SHOWN;
+    setText(this.teamsMore, this.allTeams ? 'Show fewer' : `Show all ${every.length} teams`);
+    this.teamsMore.setAttribute('aria-expanded', String(this.allTeams));
     const key = rows.map((t) => `${t.id}:${t.members.map((id) => (owned[id] ? (shownIds.has(id) ? 2 : 1) : 0)).join('')}`).join('|');
     if (key === this.teamKey) return;
     this.teamKey = key;

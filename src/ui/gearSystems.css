@@ -15,7 +15,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   color: var(--muted);
 }
 
@@ -48,7 +48,7 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(140, 220, 255, 0.35), 0 2px 0 #0a2232;
   color: #dff8ff;
   font: inherit;
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   font-weight: 700;
   cursor: pointer;
 }
@@ -77,7 +77,7 @@
 
 .auto-salvage-text {
   flex: 1;
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   color: var(--muted);
 }
 
@@ -111,7 +111,7 @@
   box-shadow: inset 0 0 0 1px rgba(159, 243, 255, 0.55);
   color: #c9f6ff;
   font-family: var(--font-num);
-  font-size: 0.62em;
+  font-size: max(var(--text-min), 0.62em);
   pointer-events: none;
 }
 
@@ -137,7 +137,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5em;
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   color: #dff8ff;
 }
 
@@ -167,7 +167,7 @@
 
 .item-upgrade-gain {
   flex: 1;
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   color: var(--muted);
 }
 
@@ -184,7 +184,7 @@
   color: #fff;
   font: inherit;
   font-family: var(--font-num);
-  font-size: 0.86em;
+  font-size: max(var(--text-min), 0.86em);
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
   cursor: pointer;
 }
@@ -199,7 +199,7 @@
 
 .item-upgrade-hint {
   margin: 0;
-  font-size: 0.66em;
+  font-size: max(var(--text-min), 0.66em);
   color: var(--muted);
 }
 
@@ -262,13 +262,13 @@
 }
 
 .loadout-name {
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   font-weight: 800;
   color: #efe6ff;
 }
 
 .loadout-note {
-  font-size: 0.62em;
+  font-size: max(var(--text-min), 0.62em);
   color: var(--muted);
 }
 
@@ -309,7 +309,7 @@
   box-shadow: var(--btn-dark-edge);
   color: #efe6ff;
   font: inherit;
-  font-size: 0.64em;
+  font-size: max(var(--text-min), 0.64em);
   font-weight: 800;
   cursor: pointer;
 }
@@ -346,7 +346,7 @@
   gap: 0.3em;
   padding: 0.2em 0.55em 0.2em 0.35em;
   border-radius: 999px;
-  font-size: 0.64em;
+  font-size: max(var(--text-min), 0.64em);
   font-weight: 700;
 }
 
@@ -395,7 +395,7 @@
 }
 
 .chest-pity-text {
-  font-size: 0.64em;
+  font-size: max(var(--text-min), 0.64em);
   color: var(--muted);
 }
 
@@ -426,7 +426,7 @@
   background: linear-gradient(180deg, #7fe6ff, #2a9fd0);
   box-shadow: 0 0 10px rgba(90, 200, 255, 0.7);
   color: #fff;
-  font-size: 0.52em;
+  font-size: max(var(--text-min), 0.52em);
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -464,7 +464,7 @@
   grid-template-columns: auto 1fr;
   align-items: baseline;
   gap: 0.2em 0.4em;
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   color: var(--muted);
 }
 
@@ -521,18 +521,18 @@
 
 .codex-milestone-share {
   font-family: var(--font-num);
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   color: #fff3d0;
 }
 
 .codex-milestone-note {
-  font-size: 0.58em;
+  font-size: max(var(--text-min), 0.58em);
   color: var(--muted);
 }
 
 .codex-hint {
   margin: 0;
-  font-size: 0.68em;
+  font-size: max(var(--text-min), 0.68em);
   color: var(--muted);
 }
 
@@ -585,7 +585,7 @@
 }
 
 .codex-name {
-  font-size: 0.62em;
+  font-size: max(var(--text-min), 0.62em);
   font-weight: 800;
   line-height: 1.15;
   color: #fff7e2;
@@ -596,7 +596,7 @@
 }
 
 .codex-rarity {
-  font-size: 0.54em;
+  font-size: max(var(--text-min), 0.54em);
   color: color-mix(in srgb, var(--rarity, #999) 60%, white);
 }
 
@@ -642,7 +642,7 @@
   padding: 0.35em 0.2em;
   border-radius: 0.6em;
   background: rgba(0, 0, 0, 0.3);
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   color: var(--muted);
 }
 
@@ -659,7 +659,7 @@
 
 .rebirth-push-tip {
   margin: 0;
-  font-size: 0.76em;
+  font-size: max(var(--text-min), 0.76em);
   color: var(--muted);
 }
 
@@ -685,7 +685,7 @@
   box-shadow: var(--btn-gold-edge);
   color: #2a1600;
   font: inherit;
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
   font-weight: 900;
   cursor: pointer;
 }

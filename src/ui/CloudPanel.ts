@@ -93,7 +93,7 @@ export class CloudPanel {
       h('p', { class: 'setting-hint' }, [
         native
           ? `You are playing as a guest: progress is saved only on this ${native.platform === 'ios' ? 'iPhone' : 'phone'}. Sign in to back it up and keep playing on another phone or computer, or on the web.`
-          : 'You are playing as a guest: progress is saved only in this browser. Sign in with Google to back it up and keep playing on another phone or computer.',
+          : `You are playing as a guest: progress is saved only ${nativeApp() ? 'on this phone' : 'in this browser'}. Sign in with Google to back it up and keep playing on another phone or computer.`,
       ]),
       ...(appleBtn ? [appleBtn] : []),
       this.googleBtn,

@@ -62,14 +62,14 @@
 .tower-mode-name {
   font-family: var(--font-title);
   font-weight: 900;
-  font-size: 0.95em;
+  font-size: max(var(--text-min), 0.95em);
   letter-spacing: 0.04em;
   color: color-mix(in srgb, var(--tm) 60%, white);
 }
 
 .tower-mode-progress {
   font-family: var(--font-num);
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
   color: var(--muted);
 }
 
@@ -286,7 +286,7 @@
 
 .tower-enemy-realm {
   margin: 0;
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   color: color-mix(in srgb, var(--accent) 55%, white);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
@@ -304,7 +304,7 @@
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -334,7 +334,7 @@
   border-radius: 0.7em;
   background: rgba(255, 255, 255, 0.05);
   border-left: 3px solid var(--gold);
-  font-size: 0.86em;
+  font-size: max(var(--text-min), 0.86em);
 }
 
 .tower-status--locked {
@@ -412,7 +412,7 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.06);
   color: inherit;
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
 }
 
 .tower-chip-btn:disabled {
@@ -469,7 +469,7 @@
 }
 
 .tower-chip span {
-  font-size: 0.68em;
+  font-size: max(var(--text-min), 0.68em);
   color: var(--muted);
 }
 
@@ -479,7 +479,7 @@
   gap: 0.35em;
   padding: 0.7em 0.8em;
   border-radius: 0.8em;
-  font-size: 0.86em;
+  font-size: max(var(--text-min), 0.86em);
 }
 
 .tower-race-card {
@@ -506,7 +506,7 @@
 
 .tower-last-card h4 {
   margin: 0;
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
   color: var(--muted);
 }
 
@@ -547,7 +547,7 @@
 
 .tower-fold-body {
   padding: 0 0.9em 0.8em;
-  font-size: 0.86em;
+  font-size: max(var(--text-min), 0.86em);
 }
 
 .tower-fold h5 {

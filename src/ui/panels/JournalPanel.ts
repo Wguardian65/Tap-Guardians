@@ -61,6 +61,7 @@ export class JournalPanel {
   private families: FamilyRefs[] = [];
   private achievementList: El;
   private achievementSummary: El;
+  private readonly claimAll: HTMLButtonElement;
   private collection: Record<'companions' | 'specials', { count: El; total: number }>;
   private specialRows = new Map<string, { root: El; name: El; lore: El }>();
   private titleSummary: El;
@@ -81,6 +82,11 @@ export class JournalPanel {
     };
 
     this.achievementSummary = h('span', { 'data-testid': 'achievement-summary' });
+    this.claimAll = h('button', { class: 'today-btn today-btn--go journal-claim-all', type: 'button', hidden: '', 'data-testid': 'achievements-claim-all' }, ['Claim all']) as HTMLButtonElement;
+    this.claimAll.addEventListener('click', () => {
+      this.controller.claimAllAchievements();
+      this.update();
+    });
     this.achievementList = h('div', { class: 'task-list', 'data-testid': 'achievement-list' });
     const byFamily = new Map<string, AchievementDef[]>();
     for (const def of ACHIEVEMENTS) {
@@ -155,6 +161,7 @@ export class JournalPanel {
       h('section', { class: 'equip-section journal-tab-section', 'data-testid': 'achievements-section' }, [
         head('Achievements', this.achievementSummary),
         h('p', { class: 'shop-intro' }, ['Each card climbs from I to III. Rewards are Realm Crystals.']),
+        this.claimAll,
         this.achievementList,
       ]),
     );
@@ -207,7 +214,7 @@ export class JournalPanel {
         const realm = REALMS.find((r) => r.id === story.realmId);
         const open = storyUnlocked(story.realmId, best);
         const art = h('span', { class: 'story-art', 'aria-hidden': 'true' });
-        if (open) fillArtSlot(art, 'stories', story.realmId, `<img src="${realmBackdropUrl(story.realmId)}" alt="" loading="lazy">`);
+        fillArtSlot(art, 'stories', story.realmId, `<img src="${realmBackdropUrl(story.realmId)}" alt="" loading="lazy">`);
         if (!open) {
           return h('li', { class: 'story story--locked', 'data-testid': `story-${story.realmId}` }, [
             art,
@@ -390,6 +397,8 @@ export class JournalPanel {
     }
     const order = [...ready, ...going, ...finished];
     if (order.some((el, i) => this.achievementList.children[i] !== el)) this.achievementList.replaceChildren(...order);
+    this.claimAll.hidden = claimable.achievements < 2;
+    setText(this.claimAll, `Claim all ${claimable.achievements}`);
     setText(this.achievementSummary, `${unlocked} of ${ACHIEVEMENTS.length} unlocked`);
 
     setClass(this.tabs.get('quests')!, 'equip-tab--ready', claimable.quests > 0);
