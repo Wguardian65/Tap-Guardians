@@ -44,7 +44,7 @@ import { ArcadePanel } from './panels/ArcadePanel';
 import { ArcadeOverlay } from './ArcadeOverlay';
 import { ArenaOverlay } from './ArenaOverlay';
 import { VaultOverlay } from './VaultOverlay';
-import { Tutorial } from './Tutorial';
+import { Tutorial, type TutorialHost } from './Tutorial';
 import { CloudPanel } from './CloudPanel';
 import { DailyDialog } from './DailyDialog';
 import { ReportDialog } from './ReportDialog';
@@ -62,6 +62,14 @@ import { getSpecialDef } from '../content/specials';
 import { CHEST_TIERS } from '../content/chests';
 import { bossAdvice } from '../simulation/advice';
 import { goalList, type GoalDef } from '../content/goals';
+import { ELITE_TRAIT_INFO, FLOW_TIPS } from '../content/battleFlow';
+import { MENU_PLACE_LABEL, type FirstStepId, type MenuPlaceId } from '../content/firstSteps';
+import type { FirstStepReward } from '../simulation/GameSimulation';
+import { comingUp, restHintDue } from '../simulation/comingUp';
+import { askForReview } from '../platform/review';
+import { isTester, setTester } from '../cloud/audience';
+import { Celebration } from './Celebration';
+import { monsterPortrait } from './monsterPortrait';
 import { REALM_STORIES, storyUnlockStage } from '../content/realmStories';
 import { WorldBossPanel } from './panels/WorldBossPanel';
 import { setReminders, startReminders } from '../game/reminders';
@@ -100,7 +108,7 @@ const TABS: TabDef[] = [
 ];
 
 interface HubDef {
-  id: 'today' | 'worldboss' | 'event' | 'arena' | 'journal' | 'bestiary' | 'corruption' | 'arcade' | 'shop' | 'ranks' | 'guilds';
+  id: MenuPlaceId;
   /** The menu section the tile sits in. */
   group: HubGroup;
   label: string;
@@ -122,7 +130,7 @@ const HUB_GROUPS: { id: HubGroup; title: string }[] = [
  */
 const HUB_ITEMS: HubDef[] = [
   { id: 'today', group: 'daily', label: 'Today', icon: 'daily', locked: null },
-  { id: 'event', group: 'daily', label: 'Event', icon: 'gift', locked: null },
+  { id: 'event', group: 'daily', label: MENU_PLACE_LABEL.event, icon: 'gift', locked: null },
   { id: 'worldboss', group: 'daily', label: 'World Boss', icon: 'skull', locked: cloudEnv() ? null : 'Needs online accounts' },
   { id: 'arcade', group: 'daily', label: 'Arcade', icon: 'arcade', locked: null },
   { id: 'arena', group: 'compete', label: 'Arena', icon: 'arena', locked: null },
@@ -146,6 +154,9 @@ const PORTRAIT_BORDER_CLASS: Record<string, string> = {
   'laurel-border': 'portrait-frame--laurel',
   'founder-border': 'portrait-frame--founder',
 };
+
+/** The first steps the tutorial teaches. */
+const LESSON_STEPS: FirstStepId[] = ['level', 'hire', 'boss', 'chest'];
 
 const MAX_TOASTS = 2;
 const TOAST_VISIBLE_MS = 2600;
@@ -177,13 +188,23 @@ export class GameUI implements UiBridge {
   /** Boss uid the missed-parry hint was last shown for. */
   private lastTellToast = -1;
   private tutorial!: Tutorial;
+  private readonly celebration = new Celebration(() => Object.values(this.screens).some((screen) => screen.isOpen));
+  /** The last boss faced, for the first-boss celebration. */
+  private lastBossMet: { id: string; name: string } | null = null;
+  /** The first rare item, celebrated once the chest window closes. */
+  private firstRare: Item | null = null;
+  private rarePaid = false;
+  /** When this visit began (ms since epoch), for the "good place to stop" hint. */
+  private visitAt = Date.now();
+  private dressEventTile: () => void = () => undefined;
+  private hubNew: Partial<Record<MenuPlaceId, El>> = {};
+  /** Browser tests use every menu place from a fresh save; `?newplayer` shows the menu a new player gets. */
+  private readonly wholeMenu = import.meta.env.MODE === 'e2e' && !new URLSearchParams(location.search).has('newplayer');
   private portraitKey = '';
   private activeTab = 'guardian';
   private panelExpanded = false;
   private hudHidden = false;
   private hubSubs: Record<string, El> = {};
-  /** Names and draws the event tile for the event running now; set when the menu is built. */
-  private dressEventTile: () => void = () => undefined;
   private bannerTimer: number | null = null;
   private lastFrame = 0;
   private hpPercent = -1;
@@ -302,7 +323,7 @@ export class GameUI implements UiBridge {
       onFight: () => this.worldBossScreen.close(),
     });
     this.worldBossScreen = new ScreenOverlay({ id: 'worldboss', title: 'World Boss' }, this.worldBossPanel.el, { onOpen: () => void this.worldBossPanel.update() });
-    this.todayPanel = new TodayPanel(controller, (target) => this.goFromToday(target));
+    this.todayPanel = new TodayPanel(controller, (target) => this.goFromToday(target), (id) => this.menuOpen(id));
     this.todayScreen = new ScreenOverlay({ id: 'today', title: 'Today' }, this.todayPanel.el, {
       onOpen: () => {
         this.todayPanel.update();
@@ -364,6 +385,7 @@ export class GameUI implements UiBridge {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         this.dailyShown = false;
+        this.visitAt = Date.now();
         this.maybeOpenDaily();
       }
     });
@@ -438,7 +460,8 @@ export class GameUI implements UiBridge {
     const c = this.controller;
     const g = goalFor(c);
     const hide = !!c.main.state.tower || c.mode === 'rift' || !g;
-    r.goal.hidden = hide;
+    // The boss tag stands where the goal does, so the goal steps aside during a boss.
+    r.goal.hidden = hide || c.sim.state.boss.active;
     r.weekend.hidden = !c.main.weekendActive || c.mode === 'rift';
     if (g) {
       setText(r.goalText, `Next: ${g.goal.label} · ${goalText(g)}`);
@@ -521,6 +544,8 @@ export class GameUI implements UiBridge {
   }
 
   banner(title: string, subtitle: string, kind: BannerKind): void {
+    // A celebration already fills the middle of the screen; a routine line under it would only clutter it.
+    if (this.celebration.active && (kind === 'stage' || kind === 'level')) return;
     const b = this.refs.banner;
     b.className = `banner banner--${kind}`;
     setText(this.refs.bannerTitle, title);
@@ -761,7 +786,8 @@ export class GameUI implements UiBridge {
     r.bannerSub = h('div', { class: 'banner-sub' });
     r.banner = h('div', { class: 'banner', 'aria-live': 'polite' }, [r.bannerTitle, r.bannerSub]);
     r.toasts = h('div', { class: 'toasts' });
-    r.tapHint = h('div', { class: 'tap-hint' }, ['Tap the monster to attack']);
+    // Only for someone who has never fought: a returning player knows.
+    r.tapHint = h('div', { class: `tap-hint${this.controller.main.state.stats.kills > 0 ? ' tap-hint--gone' : ''}` }, ['Tap the monster to attack']);
     // Boss tell: a big shield button with a countdown ring while the boss winds up (see GameSimulation.bossTell).
     r.parryRing = h('span', { class: 'parry-ring' });
     r.parryBtn = h('button', { class: 'parry-btn hidden', type: 'button', 'data-testid': 'parry-button', 'aria-label': 'Parry the boss attack' }, [
@@ -769,6 +795,15 @@ export class GameUI implements UiBridge {
       icon('shield', 'icon parry-icon'),
       h('span', { class: 'parry-label' }, ['PARRY']),
     ]);
+    // Combo: fills as you tap, then burns down as Fury (see BattleFlow).
+    r.comboLabel = h('b', { 'data-testid': 'combo-label' });
+    r.comboFill = h('span', { class: 'combo-fill' });
+    r.combo = h('div', { class: 'combo hidden', 'data-testid': 'combo' }, [r.comboLabel, h('span', { class: 'combo-bar' }, [r.comboFill])]);
+    r.trickName = h('b');
+    r.trickText = h('span');
+    r.trickCount = h('span', { class: 'trick-count', 'data-testid': 'trick-count' });
+    r.trick = h('div', { class: 'trick-tag hidden', 'data-testid': 'trick-tag', 'aria-live': 'polite' }, [h('span', { class: 'trick-head' }, [r.trickName, r.trickCount]), r.trickText]);
+    this.top.append(h('div', { class: 'trick-slot' }, [r.trick]));
     r.staggerTag = h('div', { class: 'stagger-tag hidden', 'data-testid': 'stagger-tag', 'aria-live': 'polite' }, ['Staggered! Hits land harder']);
 
     // Lower HUD
@@ -776,9 +811,9 @@ export class GameUI implements UiBridge {
     r.statCrit = h('b');
     r.statDps = h('b', { 'data-testid': 'companion-dps' });
     const stats = h('div', { class: 'combat-strip' }, [
-      h('div', { class: 'stat' }, [icon('sword', 'icon icon--sm'), h('span', {}, ['Tap damage']), r.statTap]),
-      h('div', { class: 'stat' }, [icon('crit', 'icon icon--sm'), h('span', {}, ['Critical']), r.statCrit]),
-      h('div', { class: 'stat' }, [icon('companions', 'icon icon--sm'), h('span', {}, ['Companions/s']), r.statDps]),
+      h('div', { class: 'stat' }, [icon('sword', 'icon icon--sm'), h('span', {}, ['Tap']), r.statTap]),
+      h('div', { class: 'stat' }, [icon('crit', 'icon icon--sm'), h('span', {}, ['Crit']), r.statCrit]),
+      h('div', { class: 'stat' }, [icon('companions', 'icon icon--sm'), h('span', {}, ['Allies/s']), r.statDps]),
     ]);
     const abilityBar = this.buildAbilityBar();
 
@@ -811,16 +846,11 @@ export class GameUI implements UiBridge {
     this.buildResetDialog();
     this.buildWelcomeDialog();
     this.buildChestDialog();
-    this.tutorial = new Tutorial({
-      levelUp: () => r.buyLevels.closest<HTMLElement>('button') ?? r.buyLevels,
-      portrait: () => r.changeHero,
-      menu: () => r.hubBtn,
-      companionsTab: () => r.nav.querySelector<HTMLElement>('button[data-tab="companions"]'),
-      fold: () => r.hudFold,
-    }, (name, props) => this.controller.analytics?.track(name, props));
+    this.tutorial = new Tutorial(this.tutorialHost(), (name, props) => this.controller.analytics?.track(name, props));
     this.offerStarter();
     this.riftUI = new RiftUI(this.controller, { toast: (m, t) => this.toast(m, t), banner: (a, b, k) => this.banner(a, b, k) });
-    this.root.append(this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.todayScreen.el, this.worldBossScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.arenaOverlay.el, this.vaultOverlay.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
+    r.furyGlow = h('div', { class: 'fury-glow', 'aria-hidden': 'true' });
+    this.root.append(r.furyGlow, this.top, r.banner, r.toasts, r.tapHint, r.parryBtn, r.staggerTag, r.combo, this.tutorial.el, this.bottom, r.hubScrim, r.hub, r.modal, r.rebirthModal, r.resetModal, r.welcomeModal, r.chestModal, this.dailyDialog.modal, ...(this.reportDialog ? [this.reportDialog.modal] : []), ...(this.cloudPanel ? [this.cloudPanel.modal] : []), this.equipmentScreen.el, this.guardiansScreen.el, this.starterPicker.modal, this.leaderboardScreen.el, this.guildScreen.el, this.towerScreen.el, this.pathsScreen.el, this.journalScreen.el, this.bestiaryScreen.el, this.corruptionScreen.el, this.arcadeScreen.el, this.shopScreen.el, this.todayScreen.el, this.worldBossScreen.el, this.seasonScreen.el, this.arcadeOverlay.el, this.arenaOverlay.el, this.vaultOverlay.el, this.celebration.el, ...this.riftUI.elements.filter((el) => el !== this.riftUI.strip && el !== this.riftUI.button));
     this.top.append(this.riftUI.strip);
     this.refs.hubBtn.before(this.riftUI.button);
     this.renderTab();
@@ -1024,13 +1054,14 @@ export class GameUI implements UiBridge {
           h('div', { class: 'dialog-actions' }, [r.resetBtn]),
         ]),
         h('p', { class: 'fineprint' }, [
-          'Heroes, companions, monsters and realm backdrops are AI-generated paintings made for this game; music and sound are generated in the browser. See ASSETS.md.',
+          'Heroes, companions, monsters and realm backdrops are AI-generated paintings made for this game. Music and sound are made live by the game, except the Real recordings: eight tracks shared freely (CC0) by independent composers.',
         ]),
         h('p', { class: 'fineprint legal-links' }, [
           h('a', { href: './privacy.html', target: '_blank', rel: 'noopener', 'data-testid': 'link-privacy' }, ['Privacy Policy']),
           ' · ',
           h('a', { href: './terms.html', target: '_blank', rel: 'noopener', 'data-testid': 'link-terms' }, ['Terms of Service']),
         ]),
+        this.buildTag(),
       ]),
     ];
   }
@@ -1642,9 +1673,7 @@ export class GameUI implements UiBridge {
         window.setTimeout(() => tile.classList.remove('shake'), 300);
         return;
       }
-      this.setHub(false);
-      if (item.id === 'arena') this.arenaOverlay.open();
-      else this.screens[item.id]?.open();
+      this.openMenuPlace(item.id);
       c.audio.play('ui');
     });
     r.closeSettings.addEventListener('click', () => this.closeSettings());
@@ -1767,6 +1796,15 @@ export class GameUI implements UiBridge {
       this.refs.tapHint.classList.add('tap-hint--gone');
       this.floatGold(gold);
     });
+    ev.on('bossStarted', ({ monster }) => (this.lastBossMet = { id: monster.defId, name: monster.name }));
+    ev.on('chestOpened', ({ items }) => {
+      // The first-rare step is paid just before this runs.
+      if (!this.rarePaid) return;
+      this.rarePaid = false;
+      this.firstRare = [...items].sort((a, b) => b.rarity - a.rarity)[0] ?? null;
+    });
+    ev.on('firstStep', ({ id, reward }) => this.celebrateFirst(id, reward));
+    ev.on('menuOpened', ({ ids }) => this.announceMenu(ids));
     ev.on('stageAdvanced', ({ newHighest, from, to }) => {
       if (!newHighest) return;
       this.bestStageAt = Date.now();
@@ -1795,6 +1833,10 @@ export class GameUI implements UiBridge {
       this.rebirthNudgeAt = 0;
       this.bestStageAt = Date.now();
       this.bossFails = { stage: 0, count: 0 };
+      // A Rebirth is the happiest moment in the game: let the new run settle, then let Apple ask for a rating.
+      window.setTimeout(() => {
+        if (document.visibilityState === 'visible' && askForReview()) this.controller.analytics?.track('review_asked', { rebirths: this.controller.main.state.rebirths });
+      }, 6000);
     });
     ev.on('guardianStar', ({ guardianId, stars }) => {
       const name = getCharacter(guardianId)?.name ?? 'Your Guardian';
@@ -1818,7 +1860,10 @@ export class GameUI implements UiBridge {
       this.maybeNudgeChests('keys');
     });
     ev.on('bossFailed', ({ reason }) => {
-      if (reason === 'timeout') this.adviseBoss();
+      if (reason === 'timeout') {
+        this.adviseBoss();
+        this.maybeHintRest();
+      }
       else if (!this.maybeNudgeCompanions()) this.maybeNudgeChests('boss');
     });
     ev.on('monsterSpawned', ({ monster }) => {
@@ -1850,6 +1895,8 @@ export class GameUI implements UiBridge {
     ev.on('bossPhase', ({ name, description }) => this.banner(name, description, 'boss'));
     ev.on('bossLastStand', ({ name, description }) => this.banner(name, description, 'fail'));
     ev.on('bossAbility', ({ ability }) => this.toast(`${ability.name}: ${ability.description}`, 'warn'));
+    ev.on('flowTip', ({ id }) => this.toast(FLOW_TIPS[id], 'good'));
+    ev.on('eliteFled', ({ trait }) => this.toast(`The ${ELITE_TRAIT_INFO[trait].label} Elite got away.`, 'warn'));
     ev.on('bossTellMissed', () => {
       // Teach once per boss: the canvas already shows the heal.
       const uid = this.controller.sim.state.monster?.uid ?? -1;
@@ -2001,8 +2048,8 @@ export class GameUI implements UiBridge {
   }
 
   private offerTutorial(): void {
-    const s = this.controller.sim.state;
-    if (this.tutorial.done || s.stats.taps >= 10 || s.highestStage > 2) return;
+    const paid = this.controller.main.state.onboarding.paid;
+    if (this.tutorial.done || LESSON_STEPS.every((id) => paid.includes(id))) return;
     this.refs.tapHint.classList.add('tap-hint--gone');
     this.tutorial.start();
   }
@@ -2070,14 +2117,15 @@ export class GameUI implements UiBridge {
   private updateSaveInfo(): void {
     const at = this.controller.saves.lastSavedAt;
     const err = this.controller.saves.lastError;
+    const place = nativeApp() ? 'on this phone' : 'in this browser';
     const when = at ? new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : 'not yet';
     setText(
       this.refs.saveInfo,
       err
         ? `Saving failed: ${err}`
         : this.controller.cloud?.signedIn
-          ? `Progress is saved in this browser (last saved ${when}) and backed up to your cloud save.`
-          : `Progress is saved locally in this browser (last saved ${when}). It is not a cloud save and can be lost if browser data is cleared.${this.controller.cloud ? ' Sign in above to back it up.' : ''}`,
+          ? `Progress is saved ${place} (last saved ${when}) and backed up to your cloud save.`
+          : `Progress is saved only ${place} (last saved ${when}). It can be lost if ${nativeApp() ? 'the app is deleted' : 'browser data is cleared'}.${this.controller.cloud ? ' Sign in above to back it up.' : ''}`,
     );
   }
 
@@ -2210,14 +2258,15 @@ export class GameUI implements UiBridge {
     const daily = this.dailyDialog.available;
     const eventTile = this.refs.hub.querySelector<HTMLElement>('button[data-hub="event"]')!;
     const eventOn = !!activeSeasonEvent(Date.now());
-    eventTile.hidden = !eventOn;
-    this.dressEventTile();
-    const eventReady = eventOn && this.seasonPanel.ready;
+    this.refreshMenuPlaces(eventOn);
+    const eventReady = eventOn && this.menuOpen('event') && this.seasonPanel.ready;
     setClass(eventTile, 'hub-ready', eventReady);
     const today = this.todayPanel.readyCount() > 0;
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="today"]')!, 'hub-ready', today);
-    setClass(this.refs.hubBtn, 'hub-ready', ready || daily || eventReady || bestiaryReady || today);
+    setClass(this.refs.hubBtn, 'hub-ready', ready || daily || eventReady || bestiaryReady || today || this.newPlaces().length > 0);
     if (this.todayScreen.isOpen) this.todayPanel.update();
+    if (this.tutorial.active) this.tutorial.refresh();
+    if (this.firstRare && this.refs.chestModal.hidden) this.celebrateRare();
     this.refreshGoal();
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="bestiary"]')!, 'hub-ready', bestiaryReady);
     setClass(this.refs.hub.querySelector<HTMLElement>('button[data-hub="journal"]')!, 'hub-ready', ready);
@@ -2256,18 +2305,220 @@ export class GameUI implements UiBridge {
         onPaintedArtReady(this.dressEventTile);
       }
       if (item.locked) el.append(icon('lock', 'icon hub-lock'));
+      const tag = h('span', { class: 'hub-new', hidden: '', 'data-testid': `hub-new-${item.id}` }, ['New']);
+      this.hubNew[item.id] = tag;
+      el.append(tag);
       return el;
     };
-    r.hub = h(
-      'div',
-      { class: 'hub-menu', role: 'group', 'aria-label': 'More places', hidden: '', 'data-testid': 'hub-menu' },
-      HUB_GROUPS.map((g) =>
+    r.hubMore = h('p', { class: 'hub-more', hidden: '', 'data-testid': 'hub-more' });
+    r.hub = h('div', { class: 'hub-menu', role: 'group', 'aria-label': 'More places', hidden: '', 'data-testid': 'hub-menu' }, [
+      ...HUB_GROUPS.map((g) =>
         h('section', { class: `hub-group hub-group--${g.id}` }, [
           h('h3', { class: 'hub-group-title' }, [g.title]),
           h('div', { class: 'hub-grid' }, HUB_ITEMS.filter((i) => i.group === g.id).map(tile)),
         ]),
       ),
-    );
+      r.hubMore,
+    ]);
+  }
+
+  // ---------------------------------------------------------------- A new player's way in
+
+  private menuOpen(id: MenuPlaceId): boolean {
+    return this.wholeMenu || this.controller.main.state.onboarding.menuOpen.includes(id);
+  }
+
+  /** Opened places the player can use now but has not visited yet. */
+  private newPlaces(): MenuPlaceId[] {
+    if (this.wholeMenu) return [];
+    return this.controller.main.state.onboarding.menuNew.filter((id) => this.placeUsable(id));
+  }
+
+  /** The event page only exists while an event runs, and online places need online accounts. */
+  private placeUsable(id: MenuPlaceId): boolean {
+    if (id === 'event' && !activeSeasonEvent(Date.now())) return false;
+    return !HUB_ITEMS.find((i) => i.id === id)?.locked;
+  }
+
+  private refreshMenuPlaces(eventOn: boolean): void {
+    this.dressEventTile();
+    const fresh = new Set(this.newPlaces());
+    for (const item of HUB_ITEMS) {
+      const tile = this.refs.hub.querySelector<HTMLElement>(`button[data-hub="${item.id}"]`)!;
+      tile.hidden = !this.menuOpen(item.id) || (item.id === 'event' && !eventOn);
+      this.hubNew[item.id]!.hidden = !fresh.has(item.id);
+    }
+    for (const group of this.refs.hub.querySelectorAll<HTMLElement>('.hub-group')) group.hidden = !group.querySelector('.hub-tile:not([hidden])');
+    const next = this.wholeMenu ? null : comingUp(this.controller.main).unlock;
+    this.refs.hubMore.hidden = !next;
+    if (next) setText(this.refs.hubMore, `More opens as you climb. Next: ${next.label} at stage ${next.stage}.`);
+  }
+
+  private openMenuPlace(id: MenuPlaceId): void {
+    this.setHub(false);
+    this.controller.visitMenuPlace(id);
+    if (id === 'arena') this.arenaOverlay.open();
+    else this.screens[id]?.open();
+  }
+
+  private announceMenu(ids: MenuPlaceId[]): void {
+    const places = ids.filter((id) => this.placeUsable(id));
+    if (this.wholeMenu || places.length === 0) return;
+    const names = places.map((id) => (id === 'event' ? activeSeasonEvent(Date.now())?.event.shortName : undefined) ?? MENU_PLACE_LABEL[id]);
+    this.toast(`New in the menu: ${names.join(', ')}`, 'good', 7000, {
+      label: 'Take a look',
+      testid: 'menu-new-go',
+      run: () => (places.length === 1 ? this.openMenuPlace(places[0]!) : this.setHub(true)),
+    });
+  }
+
+  private rewardText(r: FirstStepReward): string {
+    const parts: string[] = [];
+    if (r.gold.gt(0)) parts.push(`${this.fmt(r.gold)} gold`);
+    if (r.crystals > 0) parts.push(`${r.crystals} Realm Crystals`);
+    if (r.woodenKeys > 0) parts.push(`${r.woodenKeys} Wooden Keys`);
+    if (r.gearDust > 0) parts.push(`${r.gearDust} Gear Dust`);
+    return parts.join(' and ');
+  }
+
+  private celebrateFirst(id: FirstStepId, reward: FirstStepReward): void {
+    const pay = `+${this.rewardText(reward)}`;
+    if (id === 'level') this.toast(`First level up: ${pay}`, 'good', 3500);
+    else if (id === 'chest') this.toast(`First chest opened: ${pay}`, 'good', 3500);
+    else if (id === 'rare') this.rarePaid = true;
+    else if (id === 'hire') {
+      const def = COMPANIONS.find((c) => (this.controller.main.state.companions[c.id] ?? 0) > 0) ?? COMPANIONS[0]!;
+      this.celebrate({
+        kicker: 'First companion',
+        title: `${def.name} joins you`,
+        detail: pay,
+        art: h('img', { class: 'celebration-face', src: companionPortraitUrl(def.id), alt: '' }),
+        color: '#9fb4ff',
+      });
+    } else if (id === 'boss') {
+      const boss = this.lastBossMet;
+      this.celebrate({ kicker: 'First boss defeated', title: boss?.name ?? 'Victory', detail: pay, onBattlefield: true, art: boss ? monsterPortrait(boss.id) : icon('skull', 'icon') });
+    }
+  }
+
+  private celebrateRare(): void {
+    const item = this.firstRare;
+    this.firstRare = null;
+    if (!item) return;
+    const rarity = RARITIES[item.rarity]!;
+    this.celebrate({
+      kicker: `First ${rarity.label} item`,
+      title: itemName(item),
+      detail: `+${this.rewardText(this.controller.main.firstStepReward('rare'))} to upgrade it`,
+      art: gearThumb(item.baseId, item.slot, { rarityColor: rarity.color, rarity: item.rarity, eager: true }),
+      color: rarity.color,
+    });
+  }
+
+  private celebrate(card: Parameters<Celebration['show']>[0]): void {
+    this.celebration.show(card);
+    this.tutorial.refresh();
+    this.controller.audio.play('realm');
+    haptic('success');
+  }
+
+  private openTab(tab: string): void {
+    this.activeTab = tab;
+    this.renderTab();
+    this.setExpanded(true);
+  }
+
+  private openChests(): void {
+    this.equipmentScreen.open();
+    this.equipmentPanel.showSection('chests');
+    this.equipmentPanel.update();
+  }
+
+  /** What the tutorial's lessons point at and how far along each one is. */
+  private tutorialHost(): TutorialHost {
+    const r = this.refs;
+    const c = this.controller;
+    const nav = (id: string) => r.nav.querySelector<HTMLElement>(`button[data-tab="${id}"]`);
+    const first = COMPANIONS[0]!;
+    const gold = (cost: Decimal) => `Gold ${this.fmt(Decimal.min(c.main.state.gold, cost).floor())} / ${this.fmt(cost)}`;
+    return {
+      target: (id) => {
+        switch (id) {
+          case 'level':
+            return this.activeTab === 'guardian' ? r.buyBtn : nav('guardian');
+          case 'hire':
+            return this.activeTab === 'companions' ? r.panelBody.querySelector<HTMLElement>(`[data-companion="${first.id}"]`) : nav('companions');
+          case 'boss':
+            return c.main.state.bossFailed ? r.bossBtn : null;
+          case 'chest':
+            return this.equipmentScreen.isOpen ? this.equipmentScreen.el.querySelector<HTMLElement>('[data-chest-open="0"]') : nav('equipment');
+          case 'menu':
+            return r.hubBtn;
+          default:
+            return null;
+        }
+      },
+      done: (id) => c.main.state.onboarding.paid.includes(id),
+      progress: (id) => {
+        const s = c.main.state;
+        if (id === 'level') return gold(c.main.quoteGuardian(1).cost);
+        if (id === 'hire') return gold(companionRecruitCost(first, c.main.cfg));
+        if (id === 'chest') return `Keys ${Math.min(s.keys[0] ?? 0, CHEST_TIERS[0]!.keysRequired)} / ${CHEST_TIERS[0]!.keysRequired}`;
+        return s.bossFailed ? 'Level up, then try again' : `Monsters ${s.killsThisStage} / ${c.main.cfg.stage.monstersPerStage}`;
+      },
+      reward: (id) => this.rewardText(c.main.firstStepReward(id)),
+      shortcut: (id) => {
+        if (id === 'level' && this.activeTab !== 'guardian') return { label: 'Show me', run: () => this.openTab('guardian') };
+        if (id === 'hire' && this.activeTab !== 'companions') return { label: 'Show me', run: () => this.openTab('companions') };
+        if (id === 'chest') return { label: 'Open chests', run: () => this.openChests() };
+        return null;
+      },
+      hushed: () => c.main.state.boss.active || this.celebration.active,
+    };
+  }
+
+  /** Once a day, when the climb has stalled well into a visit: a good place to stop, and what will be waiting. */
+  private maybeHintRest(): void {
+    const c = this.controller;
+    if (c.sim !== c.main || c.main.state.tower || c.main.state.raid) return;
+    const KEY = 'tap-guardians.rest-hint';
+    const now = Date.now();
+    const today = new Date(now).toDateString();
+    try {
+      const shownToday = localStorage.getItem(KEY) === today;
+      if (!restHintDue({ visitSeconds: (now - this.visitAt) / 1000, stalledSeconds: (now - this.bestStageAt) / 1000, shownToday }, BALANCE.restHint)) return;
+      localStorage.setItem(KEY, today);
+    } catch {
+      return;
+    }
+    // After the boss advice has had its moment.
+    window.setTimeout(() => {
+      this.toast('A good place to rest. Your team keeps earning gold while you are away.', 'info', 9000, {
+        label: 'What is waiting',
+        testid: 'rest-go',
+        run: () => {
+          this.todayScreen.open();
+          this.todayPanel.showNext();
+        },
+      });
+    }, 7500);
+  }
+
+  /** The build number; five quick taps mark this device as a tester's, so its play is not counted with real players'. */
+  private buildTag(): El {
+    const text = () => `Build ${__BUILD__}${isTester() ? ' · tester device' : ''}`;
+    const btn = h('button', { class: 'build-tag', type: 'button', 'data-testid': 'build-tag' }, [text()]);
+    let taps: number[] = [];
+    btn.addEventListener('click', () => {
+      const now = Date.now();
+      taps = [...taps.filter((t) => now - t < 3000), now];
+      if (taps.length < 5) return;
+      taps = [];
+      setTester(!isTester());
+      setText(btn, text());
+      this.toast(isTester() ? 'Tester device: play here is left out of the player statistics.' : 'This device counts as a player again.', 'info', 4000);
+    });
+    return btn;
   }
 
   private setHub(open: boolean): void {
@@ -2398,7 +2649,7 @@ export class GameUI implements UiBridge {
       r.timerFill.style.transform = `scaleX(${Math.max(0, Math.min(1, frac))})`;
       setText(r.timerText, `${s.boss.timeLeft.toFixed(1)}s`);
       setClass(r.timer, 'urgent', s.boss.timeLeft <= 10);
-      setText(r.progressLabel, tower ? (tower.floor > TOWER_FLOORS ? `Floor ${tower.floor} · endless` : `Floor ${tower.floor} of ${TOWER_FLOORS}`) : '');
+      setText(r.progressLabel, '');
     } else if (s.bossFailed) {
       const left = Math.max(0, BALANCE.stage.autoBossRetryKills - s.farmKillsSinceFail);
       setText(r.progressLabel, s.settings.autoBoss ? `Auto retry in ${left}` : 'Boss ready');
@@ -2411,6 +2662,7 @@ export class GameUI implements UiBridge {
     setClass(r.parryBtn, 'hidden', !winding);
     if (winding && tell) r.parryBtn.style.setProperty('--p', String(Math.max(0, Math.min(1, tell.windup / Math.max(0.01, tell.window)))));
     setClass(r.staggerTag, 'hidden', !tell || tell.stagger <= 0);
+    this.refreshFlow();
 
     let label = '';
     let mode = 'none';
@@ -2424,6 +2676,29 @@ export class GameUI implements UiBridge {
     setText(r.bossBtn, label);
     r.bossBtn.dataset.mode = mode;
     setClass(r.bossBtn, 'hidden', mode === 'none');
+  }
+
+  /** The combo bar and the realm boss's trick. */
+  private refreshFlow(): void {
+    const r = this.refs;
+    const { flow, state } = this.controller.sim;
+    const c = BALANCE.flow.combo;
+    const fury = !!flow && flow.fury > 0;
+    const combo = flow ? Math.floor(flow.combo) : 0;
+    setClass(r.combo, 'hidden', !fury && combo < 5);
+    setClass(r.combo, 'combo--fury', fury);
+    setClass(r.furyGlow, 'fury-glow--on', fury);
+    if (flow) {
+      r.comboFill.style.transform = `scaleX(${fury ? flow.fury / c.furySeconds : combo / c.full})`;
+      setText(r.comboLabel, fury ? `FURY! ${Math.ceil(flow.fury)}s` : `Combo ${combo}`);
+    }
+    const trick = state.monster?.phase === 'alive' ? flow?.trick : null;
+    setClass(r.trick, 'hidden', !trick);
+    if (!trick) return;
+    setText(r.trickName, trick.def.name);
+    setText(r.trickText, trick.def.text);
+    setText(r.trickCount, trick.tapsNeeded > 0 ? `${trick.tapsLeft} ${trick.tapsLeft === 1 ? 'tap' : 'taps'} to go` : `${Math.ceil(trick.timeLeft)}s left`);
+    r.trick.style.setProperty('--trick', `#${trick.def.color.toString(16).padStart(6, '0')}`);
   }
 
   private refreshFight(m: MonsterState | null): void {
@@ -2468,7 +2743,8 @@ export class GameUI implements UiBridge {
       setClass(this.top, 'hud-top--boss', false);
       return;
     }
-    setText(r.monsterName, m.name);
+    setText(r.monsterName, m.trait === 'swift' && m.phase === 'alive' ? `${m.name} · flees in ${Math.ceil(m.fleeTimer)}s` : m.name);
+    setClass(r.monsterName, 'monster-name--elite', !!m.trait);
     setClass(r.bossTag, 'hidden', !m.isBoss);
     // In a boss fight the boss tag takes the realm line's place, so the name stays centred under it.
     setClass(this.top, 'hud-top--boss', m.isBoss);

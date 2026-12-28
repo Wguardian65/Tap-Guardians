@@ -143,6 +143,7 @@ describe('analytics', () => {
     const a = new Analytics(client, storage, 'abc1234', () => NOW);
     a.track('session_start', { stage: 3, note: 'x'.repeat(500) });
     a.track('Bad Name', {});
+    a.labels = () => ({ platform: 'ios', test: false });
     expect(a.pending).toBe(1);
     await a.flush();
     expect(a.pending).toBe(1);
@@ -152,6 +153,7 @@ describe('analytics', () => {
     const body = calls[calls.length - 1]!.body as { player: string; name: string; build: string; props: { note: string } }[];
     expect(body[0]).toMatchObject({ name: 'session_start', build: 'abc1234', player: a.player });
     expect(body[0]!.props.note.length).toBe(200);
+    expect(body[0]!.props).toMatchObject({ stage: 3, platform: 'ios', test: false });
     expect(calls.every((c) => !c.auth)).toBe(true);
     // The same device keeps its id.
     expect(new Analytics(client, storage, 'abc1234').player).toBe(a.player);

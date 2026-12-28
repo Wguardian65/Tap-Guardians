@@ -1,0 +1,769 @@
+/* Loaded last: comfortable touch areas, headings and buttons that match, and the battle HUD's finishing touches. */
+
+/* ---------------------------------------------------------------- Touch areas */
+
+/* The control keeps its size; an invisible edge around it also takes the tap. */
+.info-btn,
+.icon-btn,
+.screen-back,
+.hud-fold,
+.segmented button,
+.companion-show {
+  position: relative;
+}
+
+.info-btn::after,
+.icon-btn:not(.hub-ready)::after,
+.screen-back::after,
+.hud-fold::after,
+.segmented button::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.hud-fold {
+  position: absolute;
+}
+
+/* Upward only: below it is the mana bar and the abilities. */
+.hud-fold::after {
+  inset: -14px -10px 0;
+}
+
+.info-btn::after {
+  inset: -14px;
+}
+
+.segmented button::after {
+  inset: -7px 0;
+}
+
+.segmented button {
+  min-height: 24px;
+}
+
+.screen-back {
+  min-height: 34px;
+}
+
+.ability-tile-action {
+  min-height: 32px;
+}
+
+.companion-show {
+  min-height: 30px;
+}
+
+.today-btn {
+  min-height: 34px;
+}
+
+.equip-tab {
+  min-height: 38px;
+}
+
+.goal-pill {
+  padding-block: 0.35em;
+}
+
+/* ---------------------------------------------------------------- Buttons and headings that match */
+
+.buy-btn,
+.daily-claim {
+  font-weight: 700;
+}
+
+.teams h3,
+.asc-head h4,
+.cal-head h3 {
+  font-family: var(--font-title);
+  font-size: 1em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--gold-hi);
+}
+
+.teams-more,
+.journal-claim-all {
+  justify-self: stretch;
+  min-height: 38px;
+}
+
+.teams-more {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0.6em;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--gold-hi);
+  font: inherit;
+  font-size: max(var(--text-min), 0.86em);
+  font-weight: 700;
+}
+
+.teams-more[hidden],
+.journal-claim-all[hidden] {
+  display: none;
+}
+
+.journal-claim-all {
+  width: 100%;
+  margin: 0.2em 0 0.6em;
+}
+
+/* ---------------------------------------------------------------- Words that no longer get cut off */
+
+.goal-pill {
+  max-width: min(100%, 30em);
+}
+
+.hub-menu .hub-sub,
+.arena-card__name {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.arena-card__name {
+  min-height: 2.4em;
+}
+
+/* All five Journal tabs fit without scrolling. */
+.journal-tabs {
+  gap: 0.25em;
+}
+
+.journal-tabs .equip-tab {
+  flex: 1 1 auto;
+  padding-inline: 0.35em;
+  font-size: max(var(--text-min), 0.72em);
+  letter-spacing: 0;
+}
+
+.story--locked .story-art img {
+  filter: grayscale(0.8) brightness(0.45);
+}
+
+/* ---------------------------------------------------------------- Battle HUD */
+
+/* The boss tag hangs where the goal is, so the goal goes the moment a boss arrives. */
+.goal-row:has(~ .monster-row .boss-tag:not(.hidden)) {
+  visibility: hidden;
+}
+
+/* The count sits inside the mana bar, clear of the button that hides the menu. */
+.mana {
+  position: relative;
+}
+
+.mana-track {
+  height: 14px;
+}
+
+.mana-text {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  font-size: 10px;
+  line-height: 14px;
+  color: #fff;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+}
+
+.stage-label {
+  font-size: 6px;
+  letter-spacing: 0.08em;
+}
+
+.timer-text {
+  color: #fff;
+}
+
+.timer-text,
+.progress-label {
+  text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.9);
+}
+
+/* Messages step down below a boss's trick instead of sitting under it. */
+.toasts {
+  transition: transform 0.2s ease-out;
+}
+
+.hud-top:has(.trick-tag:not(.hidden)) ~ .toasts,
+.hud-top:has(.trick-tag:not(.hidden)) ~ .banner {
+  transform: translate(-50%, 5em);
+}
+
+/* Fury: embers at the edges of the screen for as long as it burns. */
+.fury-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    inset 0 0 70px 14px rgba(255, 106, 36, 0.6),
+    inset 0 0 18px 4px rgba(255, 196, 92, 0.55);
+  transition: opacity 0.35s ease;
+}
+
+.fury-glow--on {
+  opacity: 1;
+  animation: fury-breathe 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes fury-breathe {
+  to {
+    opacity: 0.62;
+  }
+}
+
+.reduced-effects .fury-glow--on {
+  opacity: 0.5;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fury-glow--on {
+    opacity: 0.5;
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Small fits */
+
+/* A painted picture in a Today row stays inside its slot. */
+.today-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hub-menu .hub-label {
+  font-size: max(var(--text-min), 0.68em);
+  letter-spacing: -0.03em;
+  overflow: visible;
+}
+
+.rift-tabs {
+  gap: 0.2em;
+}
+
+.rift-tab {
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding-inline: 0.4em;
+  font-size: max(var(--text-min), 0.74em);
+}
+
+.tower-chip-btn,
+.loadout .loadout-btn {
+  min-height: 30px;
+}
+
+/* "Day 1" keeps clear of the Today flag. */
+.daily-day--today:not(.daily-day--grand) .daily-label {
+  justify-self: start;
+  letter-spacing: 0;
+}
+
+/* The red dot sits left of the icon when the tab also counts keys. */
+.nav-btn--ready:has(.nav-key-badge:not(.nav-key-badge--empty))::before {
+  right: auto;
+  left: 24%;
+}
+
+/* ---------------------------------------------------------------- Pictures you can make out */
+
+/* The painted tab icons are dark metal on a dark bar: larger, lit, and set off from it. */
+.bottom-nav .nav-icon {
+  width: 2.05em;
+  height: 2.05em;
+  filter: brightness(1.35) contrast(1.05) drop-shadow(0 0 5px rgba(196, 160, 255, 0.4));
+}
+
+.bottom-nav .nav-btn--active .nav-icon {
+  filter: brightness(1.4) drop-shadow(0 0 6px rgba(255, 210, 110, 0.9)) drop-shadow(0 0 12px rgba(242, 182, 50, 0.5));
+}
+
+.bottom-nav .nav-btn--locked .nav-icon {
+  filter: none;
+}
+
+.stat .icon img,
+.equip-filter .icon img {
+  transform: scale(1.4);
+  filter: brightness(1.35) saturate(1.1);
+}
+
+.hub-menu .hub-icon {
+  width: 2em;
+  height: 2em;
+  filter: brightness(1.2);
+}
+
+.hub-tile--locked {
+  opacity: 0.72;
+}
+
+.hub-lock,
+.tower-mode-lock {
+  color: #e9dcff;
+  opacity: 0.85;
+}
+
+.tower-mode--locked {
+  filter: grayscale(0.45) brightness(0.85);
+}
+
+/* Damage just dealt: amber behind the red, dark enough for the white number on top. */
+.hp-trail {
+  background: linear-gradient(180deg, #ffab52, #c8621a);
+}
+
+/* ---------------------------------------------------------------- Companions */
+
+.companions-panel .companion-list .companion-card {
+  align-items: start;
+}
+
+.companions-panel .companion-list .companion-badge--art,
+.companions-panel .companion-list .companion-buttons {
+  align-self: start;
+}
+
+.companions-panel .companion-evo {
+  margin-top: 0;
+}
+
+/* Still a mystery, but you can see somebody is there. */
+.companion-upcoming .companion-portrait {
+  filter: grayscale(0.85) brightness(0.8);
+}
+
+/* ---------------------------------------------------------------- Equipment */
+
+.equip-tabs .equip-tab {
+  font-family: var(--font-title);
+  font-weight: 700;
+}
+
+.loadouts .loadout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The same switch as in Settings. */
+.auto-salvage input {
+  position: relative;
+  width: 2.6em;
+  height: 1.5em;
+  margin: 0;
+  appearance: none;
+  border-radius: 1em;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.2s;
+  cursor: pointer;
+}
+
+.auto-salvage input::after {
+  content: '';
+  position: absolute;
+  top: 0.18em;
+  left: 0.18em;
+  width: 1.14em;
+  height: 1.14em;
+  border-radius: 50%;
+  background: #d8cfe6;
+  transition: transform 0.2s;
+}
+
+.auto-salvage input:checked {
+  background: linear-gradient(180deg, var(--violet), #4e2f8a);
+}
+
+.auto-salvage input:checked::after {
+  transform: translateX(1.1em);
+  background: #fff;
+}
+
+/* ---------------------------------------------------------------- Rebirth and Ascension */
+
+.buy-btn {
+  justify-content: center;
+}
+
+.rb-rule {
+  align-content: start;
+}
+
+.asc-btn {
+  width: 100%;
+  min-height: 2.9rem;
+}
+
+.asc-glyph {
+  width: 2.9rem;
+  height: 2.9rem;
+}
+
+/* ---------------------------------------------------------------- Journal */
+
+.journal-card .task-fill {
+  background: linear-gradient(180deg, #ffd873, #e59a1f);
+}
+
+.journal-row-art--quest {
+  padding: 0.3em;
+  background: radial-gradient(circle at 50% 35%, #4a3670, #1c132b 78%);
+  box-shadow: 0 0 0 1.5px rgba(242, 193, 78, 0.55);
+}
+
+.journal-row-art--quest.is-painted {
+  padding: 0.3em;
+}
+
+.special-portrait {
+  height: 5em;
+  max-width: 100%;
+  filter: brightness(0) drop-shadow(0 0 2px rgba(190, 160, 255, 0.8));
+}
+
+.special-row--seen .special-portrait {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+}
+
+/* ---------------------------------------------------------------- Arena, Rift, Vault */
+
+.arena-locked {
+  background:
+    linear-gradient(180deg, rgba(24, 14, 38, 0.55), rgba(18, 10, 28, 0.94) 60%),
+    url('/assets/ui/arena/arena-floor-sky.webp') center / cover;
+}
+
+.arena-locked__art {
+  width: 7em;
+  height: 7em;
+  object-fit: contain;
+  filter: brightness(1.15) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.7));
+}
+
+.arena-syn:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.rift-hero .rift-record {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.05em 0.4em;
+}
+
+.rift-hero .rift-record dt {
+  grid-row: 2;
+  font-size: max(var(--text-min), 0.8em);
+  text-align: center;
+}
+
+.rift-hero .rift-record dd {
+  grid-row: 1;
+  font-family: var(--font-num);
+  font-size: 1.3em;
+  font-weight: 400;
+  color: var(--gold-hi);
+  text-align: center;
+}
+
+/* Its own display would keep an empty strip on the page. */
+.vault-reveal[hidden] {
+  display: none;
+}
+
+.shop-vault-peek {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5em;
+}
+
+.shop-vault-peek figure {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.3em;
+  margin: 0;
+  padding: 0.5em 0.2em;
+  border-radius: 0.7em;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 170, 240, 0.2), rgba(0, 0, 0, 0.3) 75%);
+}
+
+.shop-vault-peek__art {
+  width: 100%;
+  height: auto;
+}
+
+.shop-vault-peek figcaption {
+  font-size: max(var(--text-min), 0.68em);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- Chest rewards and Guardians */
+
+/* Best and Upgrade share the first card: one under the other, so neither hides the other. */
+.reveal-best-ribbon ~ .reveal-upgrade {
+  top: calc(5px + 2.1em);
+  right: auto;
+  left: 5px;
+}
+
+.guardian-card .mini-btn {
+  min-height: 32px;
+}
+
+/* ---------------------------------------------------------------- Battle and pop-ups */
+
+/* In a Tower fight the floor line sits where the boss badge goes: leave the badge its own row. */
+.trial-pill:not(.hidden) ~ .monster-row:has(.boss-tag:not(.hidden)) {
+  margin-top: 1.6em;
+}
+
+/* No keys yet is not news. */
+.nav-key-badge--empty {
+  display: none;
+}
+
+.buy-btn--danger,
+.buy-btn--danger:not(:disabled) {
+  background: linear-gradient(180deg, #f0565c, #a8242d);
+  box-shadow: 0 3px 0 #5c0f16;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(60, 0, 5, 0.6);
+}
+
+.track-select {
+  min-height: 2.9em;
+  padding-right: 2.2em;
+  appearance: none;
+  border-color: rgba(242, 193, 78, 0.4);
+  background:
+    linear-gradient(45deg, transparent 50%, var(--gold-hi) 50%) right 1.25em center / 0.42em 0.42em no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--gold-hi) 50%) right 0.85em center / 0.42em 0.42em no-repeat,
+    linear-gradient(180deg, #33224d, #1f1431);
+}
+
+.track-select option {
+  background: #1f1431;
+}
+
+.music-styles > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* ---------------------------------------------------------------- Shadows of things to find */
+
+.bestiary-page--unknown .bestiary-page__art {
+  filter: brightness(0) drop-shadow(0 0 2px rgba(190, 160, 255, 0.85));
+  opacity: 0.85;
+}
+
+.special-row.journal-row--locked {
+  opacity: 1;
+}
+
+.special-row.journal-row--locked .journal-row-art {
+  filter: grayscale(0.6) brightness(1.05);
+  opacity: 0.75;
+}
+
+/* ---------------------------------------------------------------- Tower, Today, Corruption */
+
+.tower-climb:disabled {
+  filter: none;
+  background: var(--btn-dark);
+  box-shadow: var(--btn-dark-edge);
+  color: #a99bbd;
+  text-shadow: none;
+}
+
+.today-icon {
+  background: radial-gradient(circle at 50% 35%, #4a3670, #1c132b 80%);
+}
+
+.today-row .today-icon .icon,
+.today-icon img {
+  filter: brightness(1.25);
+}
+
+.corruption-now {
+  position: relative;
+  justify-content: center;
+  min-height: 4.6em;
+  padding-left: 5em;
+}
+
+.corruption-now__art {
+  position: absolute;
+  left: 0.6em;
+  top: 50%;
+  width: 3.8em;
+  height: 3.8em;
+  object-fit: contain;
+  transform: translateY(-50%);
+  filter: brightness(1.2) drop-shadow(0 0 8px rgba(214, 90, 255, 0.5));
+}
+
+/* ---------------------------------------------------------------- Arena */
+
+/* Along the foot of the field, where it covers nobody. */
+.arena-prompt {
+  left: 0.6em;
+  top: auto;
+  bottom: calc(var(--safe-bottom) + 0.7em);
+  align-items: flex-start;
+  max-width: calc(100% - 8.4em);
+  padding: 0.45em 0.8em;
+  text-align: left;
+  transform: none;
+  animation-name: arena-prompt-glow;
+}
+
+@keyframes arena-prompt-glow {
+  to {
+    box-shadow: 0 0 1.2em rgba(197, 139, 255, 0.7);
+  }
+}
+
+.arena-result {
+  background: radial-gradient(circle at 50% 42%, rgba(242, 182, 50, 0.16), transparent 60%);
+}
+
+.arena-result__card {
+  display: grid;
+  justify-items: center;
+  gap: 0.5em;
+}
+
+.arena-result__card > * {
+  margin: 0;
+}
+
+.arena-result__card .arena-league__badge {
+  width: 6em;
+  height: 6em;
+}
+
+.arena-result__card--loss .arena-league__badge {
+  filter: grayscale(0.5) brightness(0.8);
+}
+
+.arena-result__card .buy-btn {
+  width: 100%;
+  min-height: 3em;
+  margin-top: 0.4em;
+}
+
+.arena-shop__art {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.9em;
+  height: 2.9em;
+  border-radius: 0.6em;
+  background: radial-gradient(circle at 50% 35%, #4a3670, #1c132b 80%);
+}
+
+.arena-shop__art:empty {
+  display: none;
+}
+
+.arena-shop__art img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+
+/* ---------------------------------------------------------------- Rift */
+
+/* The rules are on the Play page; the others give the room to their own content. */
+.rift-hero-more {
+  display: none;
+}
+
+.rift-boss-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.6em;
+  height: 3.6em;
+  border-radius: 0.7em;
+  background: radial-gradient(circle at 50% 35%, #553a8a, #1a1030 80%);
+}
+
+.rift-boss-portrait {
+  max-width: 90%;
+  height: 88%;
+}
+
+.rift-boss--hidden {
+  opacity: 0.85;
+}
+
+.rift-boss--hidden .rift-boss-portrait {
+  filter: brightness(0) drop-shadow(0 0 2px rgba(190, 160, 255, 0.85));
+}
+
+.rift-boss-art .rift-grade {
+  position: absolute;
+  right: -0.35em;
+  bottom: -0.35em;
+  width: 1.6em;
+  height: 1.6em;
+  font-size: max(var(--text-min), 0.8em);
+}
+
+.rift-chip--on {
+  border-color: #e5d2ff;
+  background: linear-gradient(180deg, #9a6bff, #5a32ae);
+}
+
+.rift-codex-boons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.6em, 1fr));
+}
+
+.rift-codex-boon:not(.rift-codex-boon--unknown) {
+  grid-column: span 2;
+}
+
+/* ---------------------------------------------------------------- Arcade */
+
+.arcade-stage--runes,
+.arcade-stage--strike {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(10, 6, 18, 0.55), rgba(10, 6, 18, 0.88) 75%),
+    url('/assets/ui/arena/arena-floor-grove.webp') center / cover;
+}
+
+.arcade-stage--strike {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(10, 6, 18, 0.6), rgba(10, 6, 18, 0.88) 75%),
+    url('/assets/ui/arena/arena-floor-ember.webp') center / cover;
+}
+
+.arcade-pause .buy-btn,
+.arcade-pause .text-btn {
+  min-width: 11em;
+  min-height: 2.8em;
+}
+
+/* Messages wait underneath an announcement instead of printing over it. */
+:has(> .banner--show) > .toasts {
+  transform: translate(-50%, 4.4em);
+}
+
+:has(> .hud-top .trick-tag:not(.hidden)):has(> .banner--show) > .toasts {
+  transform: translate(-50%, 9em);
+}

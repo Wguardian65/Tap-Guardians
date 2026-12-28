@@ -1,4 +1,5 @@
-import { COMPANIONS, companionPortraitUrl, type CompanionDef } from '../../content/companions';
+import { COMPANION_TEAMS } from '../../content/companionTeams';
+import { COMPANIONS, companionPortraitUrl, getCompanionDef, type CompanionDef } from '../../content/companions';
 import { formatBonus, STAT_INFO } from '../../content/stats';
 import { formatNumber } from '../../core/format';
 import { BUY_MODES, type BuyMode } from '../../economy/formulas';
@@ -30,7 +31,13 @@ interface CardRefs {
   evoCost: El;
 }
 
+/** "Kael the Bladeborn" → "Kael". */
+const shortName = (id: string): string => (getCompanionDef(id)?.name ?? id).split(/[ ,]/)[0];
+
 const ATTACK_LABEL = { melee: 'Melee', ranged: 'Ranged', magic: 'Magic' } as const;
+
+/** Teams listed before "Show all", so the companions themselves stay near the top. */
+const TEAMS_SHOWN = 2;
 
 /** Recruit and upgrade companions. Cards are built once and updated in place so frequent gold changes never rebuild the DOM under the cursor. */
 export class CompanionsPanel {
@@ -43,12 +50,17 @@ export class CompanionsPanel {
   private readonly list: El;
   private readonly upcoming: El;
   private readonly upcomingHead: El;
-  private layoutKey = '';
+  private layoutKey: string | null = null;
 
   private readonly essenceChip: El;
   private readonly essenceCount: El;
   private readonly essenceToday: El;
   private lastEssence = -1;
+  private readonly teams: El;
+  private readonly teamList = h('div', { class: 'team-list' });
+  private readonly teamsMore = h('button', { class: 'teams-more', type: 'button', hidden: '', 'data-testid': 'teams-more' });
+  private allTeams = false;
+  private teamKey = '';
 
   constructor(controller: GameController) {
     this.controller = controller;
@@ -100,6 +112,21 @@ export class CompanionsPanel {
       if (recruited) this.controller.upgradeCompanion(id);
       else this.controller.recruitCompanion(id);
     });
+    this.teams = h('section', { class: 'teams', 'data-testid': 'companion-teams', hidden: '' }, [
+      h('h3', {}, ['Companion Teams']),
+      h('p', { class: 'teams-note' }, ['Each pair gives its bonus while both stand on the battlefield.']),
+      this.teamList,
+      this.teamsMore,
+    ]);
+    this.teamsMore.addEventListener('click', () => {
+      this.allTeams = !this.allTeams;
+      this.teamKey = '';
+      this.update();
+    });
+    this.teamList.addEventListener('click', (e) => {
+      const btn = (e.target as El).closest<HTMLButtonElement>('button[data-team]');
+      if (btn && !btn.disabled && this.controller.fieldTeam(btn.dataset.team!)) this.update();
+    });
     this.essenceCount = h('b', { 'data-testid': 'essence-count' });
     this.essenceToday = h('span', { class: 'essence-today', 'data-testid': 'essence-today' });
     this.essenceChip = h(
@@ -114,10 +141,46 @@ export class CompanionsPanel {
         h('span', { class: 'companion-toolbar-label' }, ['Upgrade amount']),
         this.buyModes,
       ]),
+      this.teams,
       list,
       this.upcomingHead,
       this.upcoming,
     ]);
+  }
+
+  /** Teams the player can field, and the next one a recruit would complete. Active pairs first; the rest fold away. */
+  private updateTeams(shownIds: Set<string>): void {
+    const owned = this.controller.sim.state.companions;
+    const ready = COMPANION_TEAMS.filter((t) => t.members.every((id) => owned[id]));
+    const next = COMPANION_TEAMS.find((t) => !ready.includes(t) && t.members.some((id) => owned[id]));
+    this.teams.hidden = ready.length === 0 && Object.keys(owned).length === 0;
+    const isActive = (t: (typeof COMPANION_TEAMS)[number]) => t.members.every((id) => shownIds.has(id));
+    const every = [...ready.filter(isActive), ...ready.filter((t) => !isActive(t)), ...(next ? [next] : [])];
+    const rows = this.allTeams ? every : every.slice(0, TEAMS_SHOWN);
+    this.teamsMore.hidden = every.length <= TEAMS_SHOWN;
+    setText(this.teamsMore, this.allTeams ? 'Show fewer' : `Show all ${every.length} teams`);
+    this.teamsMore.setAttribute('aria-expanded', String(this.allTeams));
+    const key = rows.map((t) => `${t.id}:${t.members.map((id) => (owned[id] ? (shownIds.has(id) ? 2 : 1) : 0)).join('')}`).join('|');
+    if (key === this.teamKey) return;
+    this.teamKey = key;
+    this.teamList.replaceChildren(
+      ...rows.map((team) => {
+        const usable = ready.includes(team);
+        const active = usable && team.members.every((id) => shownIds.has(id));
+        const missing = team.members.filter((id) => !owned[id]).map((id) => getCompanionDef(id)?.name ?? id);
+        return h('div', { class: `team${active ? ' team--active' : ''}${usable ? '' : ' team--locked'}`, 'data-testid': `team-${team.id}` }, [
+          h('div', { class: 'team-faces', 'aria-hidden': 'true' }, team.members.map((id) => h('img', { src: companionPortraitUrl(id), alt: '', loading: 'lazy', draggable: 'false' }))),
+          h('div', { class: 'team-body' }, [
+            h('b', {}, [team.name]),
+            h('span', { class: 'team-bonus' }, [`${formatBonus(team.stat, team.value)} ${STAT_INFO[team.stat].label.toLowerCase()}`]),
+            h('span', { class: 'team-who' }, [usable ? team.members.map((id) => shortName(id)).join(' and ') : `Recruit ${missing.join(' and ')}`]),
+          ]),
+          ...(usable
+            ? [h('button', { class: 'team-btn', type: 'button', 'data-team': team.id, 'data-testid': `team-btn-${team.id}`, ...(active ? { disabled: '' } : {}) }, [active ? 'Active' : 'Use'])]
+            : []),
+        ]);
+      }),
+    );
   }
 
   private buildCard(def: CompanionDef): CardRefs {
@@ -162,9 +225,9 @@ export class CompanionsPanel {
         ]),
         h('p', { class: 'companion-next-line' }, ['Next bonus at ', next]),
         lock,
-        evoBox,
       ]),
       h('div', { class: 'companion-buttons' }, [action, show]),
+      evoBox,
     ]);
     const portraitImg = portrait.querySelector('img') as HTMLImageElement;
     return { root, level, dps, passive, next, lock, action, actionLabel, cost, show, name, title, form, portraitImg, evoBox, evoText, evoBtn, evoCost };
@@ -259,8 +322,9 @@ export class CompanionsPanel {
     const shownIds = new Set(shown.map((d) => d.id));
     setText(
       this.summary,
-      `${recruitedCount} of ${COMPANIONS.length} recruited · ${shown.length} of ${MAX_SHOWN_COMPANIONS} are on the battlefield. Every companion strikes, shown or not; use On the field to pick who you see.`,
+      `${recruitedCount} of ${COMPANIONS.length} recruited · ${shown.length} of ${MAX_SHOWN_COMPANIONS} are on the battlefield. Every companion strikes, shown or not; the ones on the field also give their team bonuses.`,
     );
+    this.updateTeams(shownIds);
     this.layout();
 
     for (const btn of this.buyModes.querySelectorAll<HTMLButtonElement>('button')) {
@@ -280,7 +344,8 @@ export class CompanionsPanel {
 
       this.updateEvolution(def, refs, level);
       const passive = companionPassive(def, Math.max(1, level), c.sim.evolutionOf(def.id));
-      setText(refs.passive, recruited ? `${formatBonus(passive.stat, passive.value)} ${STAT_INFO[passive.stat].label}` : `${formatBonus(def.passive.stat, def.passive.perMilestone)} ${STAT_INFO[def.passive.stat].label} per milestone`);
+      // Before the first milestone the bonus is still zero: say what each one will give instead.
+      setText(refs.passive, recruited && milestonesReached(level, def.milestones) > 0 ? `${formatBonus(passive.stat, passive.value)} ${STAT_INFO[passive.stat].label}` : `${formatBonus(def.passive.stat, def.passive.perMilestone)} ${STAT_INFO[def.passive.stat].label} per milestone`);
 
       const reached = milestonesReached(level, def.milestones);
       const nextMilestone = def.milestones[reached];

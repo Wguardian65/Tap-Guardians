@@ -13,6 +13,10 @@ export function wireAnalytics(controller: GameController, analytics: Analytics):
   let base = { taps: 0, kills: 0 };
   let parries = 0;
   let missedTells = 0;
+  let furies = 0;
+  let weakPoints = 0;
+  let tricksBeaten = 0;
+  let tricksMissed = 0;
   let errors = 0;
 
   const snapshot = () => {
@@ -46,6 +50,10 @@ export function wireAnalytics(controller: GameController, analytics: Analytics):
       kills: s.stats.kills - base.kills,
       parries,
       missed_tells: missedTells,
+      furies,
+      weak_points: weakPoints,
+      tricks_beaten: tricksBeaten,
+      tricks_missed: tricksMissed,
     });
   };
 
@@ -61,6 +69,9 @@ export function wireAnalytics(controller: GameController, analytics: Analytics):
     });
     ev.on('bossFailed', ({ reason }) => analytics.track('boss_failed', { stage: controller.main.state.stage, reason }));
     ev.on('bossParried', () => parries++);
+    ev.on('furyStarted', () => furies++);
+    ev.on('weakPointHit', () => weakPoints++);
+    ev.on('bossTrickEnded', ({ beaten }) => (beaten ? tricksBeaten++ : tricksMissed++));
     ev.on('bossTellMissed', () => missedTells++);
     ev.on('rebirthed', ({ rebirths, stage }) => analytics.track('rebirth', { rebirths, stage }));
     ev.on('ascended', ({ ascensions, stars }) => analytics.track('ascend', { ascensions, stars }));

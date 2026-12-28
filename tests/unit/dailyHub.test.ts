@@ -184,7 +184,7 @@ describe('offline from the start', () => {
 
 describe('save version 44', () => {
   it('round-trips the calendar, stars and World Boss payments', () => {
-    expect(SAVE_VERSION).toBe(44);
+    expect(SAVE_VERSION).toBe(45);
     const s = sim({ t: WED });
     const id = CHARACTERS[0]!.id;
     s.state.calendar = { filled: 9, cycles: 2 };

@@ -112,7 +112,7 @@ describe('Monster Bestiary', () => {
   });
 
   it('saves the book, cleans bad pages and migrates version 32 saves', () => {
-    expect(SAVE_VERSION).toBe(44);
+    expect(SAVE_VERSION).toBe(45);
     const g = sim();
     g.state.bestiary = {
       'hollow-wolf': { kills: 60, claimed: 2 },

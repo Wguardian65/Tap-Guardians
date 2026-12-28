@@ -35,7 +35,7 @@
 
 .chest-intro p {
   margin: 0;
-  font-size: 0.74em;
+  font-size: max(var(--text-min), 0.74em);
   color: var(--muted);
 }
 
@@ -64,7 +64,7 @@
 .key-chip b {
   font-family: var(--font-num);
   font-weight: 400;
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
   color: color-mix(in srgb, var(--chest) 55%, white);
 }
 
@@ -163,7 +163,7 @@
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.6);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  font-size: 0.6em;
+  font-size: max(var(--text-min), 0.6em);
   font-weight: 800;
   letter-spacing: 0.04em;
   color: var(--muted);
@@ -196,7 +196,7 @@
 }
 
 .equipment-panel .chest-blurb {
-  font-size: 0.68em;
+  font-size: max(var(--text-min), 0.68em);
   line-height: 1.35;
   color: var(--muted);
 }
@@ -214,14 +214,14 @@
 }
 
 .chest-key-label {
-  font-size: 0.68em;
+  font-size: max(var(--text-min), 0.68em);
   font-weight: 700;
   color: #d8cdea;
 }
 
 .equipment-panel .chest-key-count {
   font-family: var(--font-num);
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   color: #fff3d0;
 }
 
@@ -268,7 +268,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.15em 0.6em;
-  font-size: 0.6em;
+  font-size: max(var(--text-min), 0.6em);
   color: var(--muted);
 }
 
@@ -305,7 +305,7 @@
   border: 0;
   border-radius: 0.7em;
   font: inherit;
-  font-size: 0.8em;
+  font-size: max(var(--text-min), 0.8em);
   font-weight: 900;
   cursor: pointer;
 }
@@ -457,7 +457,7 @@
   box-shadow: 0 2px 0 #6a3d05, 0 0 12px rgba(255, 200, 80, 0.6);
   color: #2a1600;
   font-family: var(--font-num);
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
 }
 
 .chest-reveal-title {
@@ -475,7 +475,7 @@
 
 .chest-reveal-best {
   margin: 0;
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   color: #e5dcf5;
   text-align: center;
   animation: chest-fade-up 0.4s ease-out calc(var(--open-at) + 0.1s) both;
@@ -490,7 +490,7 @@
   font-weight: 900;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  font-size: 0.86em;
+  font-size: max(var(--text-min), 0.86em);
 }
 
 .chest-dialog--big .chest-reveal-best-tag {
@@ -563,7 +563,7 @@
   background: var(--btn-gold);
   box-shadow: 0 1px 0 #6a3d05;
   color: #2a1600;
-  font-size: 0.56em;
+  font-size: max(var(--text-min), 0.56em);
   font-weight: 900;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -583,7 +583,7 @@
 
 .modal--chest .reveal-rarity {
   margin-top: 0.15em;
-  font-size: 0.56em;
+  font-size: max(var(--text-min), 0.56em);
   font-weight: 900;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -591,14 +591,14 @@
 }
 
 .modal--chest .reveal-name {
-  font-size: 0.7em;
+  font-size: max(var(--text-min), 0.7em);
   font-weight: 800;
   line-height: 1.2;
   color: #fff7e2;
 }
 
 .modal--chest .reveal-stat {
-  font-size: 0.6em;
+  font-size: max(var(--text-min), 0.6em);
   color: var(--trim-hi);
 }
 
@@ -616,7 +616,7 @@
   box-shadow: var(--btn-gold-edge);
   color: #2a1600;
   font: inherit;
-  font-size: 0.95em;
+  font-size: max(var(--text-min), 0.95em);
   font-weight: 900;
   letter-spacing: 0.04em;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
@@ -735,7 +735,7 @@
 }
 
 .chest-intro-label {
-  font-size: 0.66em;
+  font-size: max(var(--text-min), 0.66em);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -764,7 +764,7 @@
   box-shadow: var(--btn-gold-edge), 0 0 18px rgba(255, 200, 80, 0.35);
   color: #2a1600;
   font: inherit;
-  font-size: 0.95em;
+  font-size: max(var(--text-min), 0.95em);
   font-weight: 900;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
   cursor: pointer;
@@ -777,7 +777,7 @@
   background: #2a1600;
   color: #ffe39a;
   font-family: var(--font-num);
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
   text-shadow: none;
 }
 
@@ -786,7 +786,7 @@
   padding: 0.5em 0.7em;
   border-radius: 0.7em;
   background: rgba(0, 0, 0, 0.3);
-  font-size: 0.78em;
+  font-size: max(var(--text-min), 0.78em);
   color: #d8cdea;
   text-align: center;
 }
@@ -804,7 +804,7 @@
   border-radius: 0.7em;
   background: rgba(220, 70, 70, 0.16);
   box-shadow: inset 0 0 0 1px rgba(255, 130, 130, 0.45);
-  font-size: 0.76em;
+  font-size: max(var(--text-min), 0.76em);
   color: #ffc9c9;
 }
 
@@ -813,25 +813,25 @@
 }
 
 .chest-intro .key-chip b {
-  font-size: 0.9em;
+  font-size: max(var(--text-min), 0.9em);
 }
 
 /* Bigger, easier text on the cards. */
 .equipment-panel .chest-blurb {
-  font-size: 0.74em;
+  font-size: max(var(--text-min), 0.74em);
 }
 
 .chest-key-label {
-  font-size: 0.74em;
+  font-size: max(var(--text-min), 0.74em);
 }
 
 .equipment-panel .chest-key-count {
-  font-size: 0.86em;
+  font-size: max(var(--text-min), 0.86em);
 }
 
 .chest-btn {
   min-height: 2.7em;
-  font-size: 0.86em;
+  font-size: max(var(--text-min), 0.86em);
 }
 
 .odds-fold summary {
@@ -839,7 +839,7 @@
   align-items: center;
   gap: 0.5em;
   list-style: none;
-  font-size: 0.68em;
+  font-size: max(var(--text-min), 0.68em);
   font-weight: 700;
   color: var(--muted);
   cursor: pointer;
@@ -870,7 +870,7 @@
 
 .odds-fold .odds-legend {
   margin-top: 0.35em;
-  font-size: 0.68em;
+  font-size: max(var(--text-min), 0.68em);
 }
 
 /* Reveal extras */
@@ -884,7 +884,7 @@
   background: radial-gradient(circle at 35% 30%, #8affb8, #1f9a52 60%, #0d5a2e);
   box-shadow: 0 0 8px rgba(80, 230, 140, 0.7);
   color: #fff;
-  font-size: 0.54em;
+  font-size: max(var(--text-min), 0.54em);
   font-weight: 900;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -951,7 +951,7 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 0 #0b4a25, 0 0 12px rgba(80, 230, 140, 0.45);
   color: #fff;
   font: inherit;
-  font-size: 0.72em;
+  font-size: max(var(--text-min), 0.72em);
   font-weight: 900;
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
   cursor: pointer;
@@ -962,7 +962,7 @@
 }
 
 .equip-best-arrow {
-  font-size: 0.85em;
+  font-size: max(var(--text-min), 0.85em);
 }
 
 /* Painted chests (public/assets/ui/chests): closed and open images stacked; the reveal swaps them when the lid would fly. */

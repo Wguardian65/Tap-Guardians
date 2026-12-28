@@ -153,4 +153,6 @@ Not in Phase 5: Realm Trials, Void Trials, seasonal events and the cosmetic shop
 | Ascension | Done | Second prestige at 12 Rebirths: Ascension Stars, six Constellations, an Ascendant skill per path; see CHANGELOG |
 | Guilds and Guild Raids | Done | Up to 20 members, open or invite code. Guild Raids replaced the passive weekly guild boss (see CHANGELOG) |
 | Mythic Tower and weekly race | Done | Opens at Hard floor 50; race prizes paid the following week |
+| Livelier fights (1.2) | Built, waiting for the owner's playtest | Combo and Fury, weak points, Elites, realm boss tricks, Companion Teams, new quests. Expeditions were considered and declined by the owner |
+| A better first hour (1.2) | Built, waiting for the owner's playtest | Tutorial by doing, step-by-step menu, first celebrations, what is waiting, rating prompt (needs an app build), session labels |
 | Bug reports and play analytics | Done | Read them in Supabase's Table Editor (`reports`, `events`) |

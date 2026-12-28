@@ -20,6 +20,7 @@ describe('companions on the battlefield', () => {
   it('lets the player hide and show recruits, never more than four, and keeps them all fighting', () => {
     const sim = makeSim();
     recruitAll(sim, 7);
+    sim.invalidate();
     const dpsBefore = COMPANIONS.slice(0, 7).map((c) => sim.companionDps(c.id).toString());
     const first = COMPANIONS[0].id;
     const top = COMPANIONS[6].id;

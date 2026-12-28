@@ -130,6 +130,19 @@ describe('achievements', () => {
     expect(sim.claimAchievement(def.id)).toBeNull();
     expect(sim.state.achievementsClaimed).toEqual([def.id]);
   });
+
+  it('claims everything finished at once, and only once', () => {
+    const sim = makeSim();
+    sim.state.stats.kills = getAchievementDef('kills-1')!.target;
+    sim.state.stats.taps = 1_000_000;
+    const due = ACHIEVEMENTS.filter((a) => isAchievementUnlocked(a, sim.state));
+    expect(due.length).toBeGreaterThan(1);
+    const before = sim.state.realmCrystals;
+    const paid = sim.claimAllAchievements();
+    expect(paid).toBe(due.reduce((n, a) => n + a.crystals, 0));
+    expect(sim.state.realmCrystals.sub(before).eq(paid)).toBe(true);
+    expect(sim.claimAllAchievements()).toBe(0);
+  });
 });
 
 describe('content sets', () => {
@@ -152,7 +165,7 @@ describe('save format v4', () => {
     const s = createInitialState(NOON_UTC);
     s.specialsSeen = ['gildedMimic', 'riftWalker'];
     s.achievementsClaimed = ['kills-1'];
-    s.quests.daily = { key: 'd20000', progress: { 'daily-kills-60': 12 }, claimed: [] };
+    s.quests.daily = { key: 'd20000', progress: { 'daily-kills-60': 12 }, claimed: [], stage: 1 };
     s.stats.legendaryFinds = 2;
     s.stats.specialsDefeated = 3;
     s.stats.questsCompleted = 4;
@@ -163,7 +176,7 @@ describe('save format v4', () => {
     expect(restored.stats.legendaryFinds).toBe(2);
     expect(restored.stats.specialsDefeated).toBe(3);
     expect(restored.stats.questsCompleted).toBe(4);
-    expect(SAVE_VERSION).toBe(44);
+    expect(SAVE_VERSION).toBe(45);
   });
 
   it('migrates a v3 save with empty Journal progress', () => {

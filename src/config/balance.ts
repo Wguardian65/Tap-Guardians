@@ -1,3 +1,5 @@
+import type { EliteTrait } from '../content/battleFlow';
+import type { FirstStepId, MenuPlaceId } from '../content/firstSteps';
 /**
  * Every tunable number that drives combat, stages and the economy lives here.
  * Formulas in src/economy and src/systems read from this object; nothing else should hardcode balance values.
@@ -323,6 +325,14 @@ export interface BalanceConfig {
     hpGrowth: number;
     tierCrystals: number;
   };
+  /** One-time rewards for a new player's firsts (src/content/firstSteps.ts). Gold is worth this many regular kills at the best stage. */
+  firstSteps: Record<FirstStepId, { goldKills: number; crystals: number; woodenKeys: number; gearDust: number }>;
+  /** Best stage at which each menu place opens for a new player. */
+  menuStages: Record<MenuPlaceId, number>;
+  /** "A good place to stop": offered once a day after a boss loss, this far into a visit and once progress has stalled. */
+  restHint: { visitMinutes: number; stallMinutes: number };
+  /** The iPhone app asks for an App Store rating after a Rebirth, at most once in this many days. */
+  review: { minDaysBetween: number };
   /** Saturday and Sunday (UTC): monster gold and chest-key drop chances are multiplied. */
   weekend: {
     goldMultiplier: number;
@@ -449,6 +459,65 @@ export interface BalanceConfig {
     vaultSetBonusCap: number;
     /** Realm Crystals back for each Vault gear look owned before Vault drops became Guardians. */
     retiredLookCrystals: number;
+  };
+  /**
+   * What the player does in every fight of the main climb (src/simulation/BattleFlow.ts): the combo and Fury, weak
+   * points, Elites and realm boss tricks. Never in the Tower, raids, the Arena or the Rift.
+   */
+  flow: {
+    combo: {
+      unlockStage: number;
+      /** Taps to fill the combo, and how many a weak point hit counts for. */
+      full: number;
+      weakPointHits: number;
+      /** Tap damage multiplier just before Fury; it grows evenly with the combo. */
+      fullDamage: number;
+      /** Seconds without a tap before the combo starts to fade, and hits lost per second after that. */
+      graceSeconds: number;
+      decayPerSecond: number;
+      furySeconds: number;
+      furyDamage: number;
+      furyGold: number;
+    };
+    weakPoint: {
+      unlockStage: number;
+      /** Seconds between weak points (random within the range), and how long one stays. */
+      every: [number, number];
+      seconds: number;
+      /** A weak point hit always crits; its damage is multiplied by this as well. */
+      damage: number;
+      /** How far from the monster's middle it can appear, as a share of the monster's half size. */
+      spread: number;
+      /** An Armored Elite shows a weak point within this many seconds. */
+      armoredWait: number;
+    };
+    elite: {
+      unlockStage: number;
+      chance: number;
+      hp: Record<EliteTrait, number>;
+      gold: Record<EliteTrait, number>;
+      /** Chance of a Wooden key or better, on top of the usual key chance. */
+      keyChance: Record<EliteTrait, number>;
+      /** Share of normal damage an Armored Elite takes outside its weak point. */
+      armoredDamage: number;
+      swiftFleeSeconds: number;
+    };
+    trick: {
+      unlockStage: number;
+      /** Seconds into the fight before the first trick, or sooner once the boss drops below this share of health. */
+      firstSeconds: number;
+      startsAtHealth: number;
+      everySeconds: number;
+      /** How long a trick lasts if it is not answered, and the taps that end it. */
+      seconds: number;
+      taps: number;
+      shieldDamage: number;
+      mendPerSecond: number;
+      helpersPerSecond: number;
+      rageTimer: number;
+      /** Seconds the boss is staggered when its trick is beaten (damage as in `bossTells`). */
+      staggerSeconds: number;
+    };
   };
   bossTells: {
     /** Highest stage reached before tells start, so new players learn to tap first. */
@@ -699,6 +768,29 @@ export const BALANCE: BalanceConfig = {
     goldMultiplier: 2,
     keyChanceMultiplier: 2,
   },
+  firstSteps: {
+    level: { goldKills: 8, crystals: 0, woodenKeys: 0, gearDust: 0 },
+    hire: { goldKills: 15, crystals: 0, woodenKeys: 0, gearDust: 0 },
+    // Exactly one Wooden Chest, so the next lesson is opening it.
+    boss: { goldKills: 0, crystals: 0, woodenKeys: 3, gearDust: 0 },
+    chest: { goldKills: 0, crystals: 2, woodenKeys: 0, gearDust: 0 },
+    rare: { goldKills: 0, crystals: 0, woodenKeys: 0, gearDust: 10 },
+  },
+  menuStages: {
+    today: 1,
+    journal: 1,
+    shop: 3,
+    bestiary: 5,
+    event: 6,
+    arcade: 8,
+    worldboss: 12,
+    ranks: 16,
+    guilds: 20,
+    arena: 60,
+    corruption: 100,
+  },
+  restHint: { visitMinutes: 10, stallMinutes: 3 },
+  review: { minDaysBetween: 120 },
   calendar: {
     days: 28,
     crystalDays: { 7: 10, 14: 15, 21: 20 },
@@ -797,6 +889,32 @@ export const BALANCE: BalanceConfig = {
     vaultSetBonus: 0.025,
     vaultSetBonusCap: 0.5,
     retiredLookCrystals: 36,
+  },
+  flow: {
+    combo: { unlockStage: 3, full: 80, weakPointHits: 6, fullDamage: 1.15, graceSeconds: 1.5, decayPerSecond: 12, furySeconds: 6, furyDamage: 1.5, furyGold: 1.25 },
+    weakPoint: { unlockStage: 4, every: [6, 10], seconds: 2.4, damage: 2.5, spread: 0.5, armoredWait: 0.8 },
+    elite: {
+      unlockStage: 8,
+      chance: 0.04,
+      hp: { armored: 1.2, swift: 1.2, golden: 2 },
+      gold: { armored: 4, swift: 5, golden: 10 },
+      keyChance: { armored: 0.35, swift: 0.25, golden: 0.1 },
+      armoredDamage: 0.5,
+      swiftFleeSeconds: 10,
+    },
+    trick: {
+      unlockStage: 10,
+      firstSeconds: 6,
+      startsAtHealth: 0.7,
+      everySeconds: 14,
+      seconds: 5,
+      taps: 14,
+      shieldDamage: 0.5,
+      mendPerSecond: 0.02,
+      helpersPerSecond: 0.015,
+      rageTimer: 1.6,
+      staggerSeconds: 2.5,
+    },
   },
   bossTells: {
     unlockStage: 5,

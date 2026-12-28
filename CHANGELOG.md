@@ -2,6 +2,104 @@
 
 All notable changes to Tap Guardians. Dates are in UTC.
 
+## Unreleased — Polish pass (1.2)
+
+From a crawl of every screen at 375x667 and 393x852 with an early, a mid and a late save.
+
+- **Readable.** No interface text below 10 px (`--text-min`), except the word above the stage number. Boss timer and
+  "until boss" have outlines for bright realms; the mana count sits inside its bar.
+- **Easier to tap.** Larger tap areas for the info, close, back, x1/x5/x100, Learn, tab and Today buttons (`comfort.css`).
+- **Battle screen.** The goal hides during a boss instead of sitting under the BOSS tag. Messages move below a boss's
+  trick. "Tap the monster" shows only to someone who has never fought. The first-boss card waits for open pages to close.
+- **Fury at 80 taps** (was 60, unreleased). It has a start burst, a warm glow at the screen edges and a countdown. Beating a
+  trick reads "STAGGERED!" with a heavier hit. Fury, weak points, tricks and staggers have their own sounds, and vibrate
+  in the iPhone app.
+- **Real recordings play again.** The eight CC0 tracks had been left out of the build in 0.70.1 to save space, so the style
+  fell back to generated music without saying so. They are back as MP3, about 8 MB, downloaded only when chosen on the web.
+- **Journal.** Claim all for achievements; all five tabs fit; locked stories show dimmed art instead of an empty box.
+- **Companions.** Teams show two rows and a "Show all" button, so companions are near the top again.
+- **Words.** Waits of two days or more read "4d 15h"; dates read "January 7". Menu tiles, Arena names and the stat strip are
+  no longer cut off. Settings no longer mentions a project file, and says "this phone" in the iPhone app.
+- **Looks.** The Daily Rewards title, Companion Teams, Constellations and Login Calendar use the game's title font. The
+  Christmas row shows the painted present. The Shop's event notice is one line.
+
+## Unreleased — Third polish pass (1.2)
+
+- **No more white-outs.** A boss arriving or falling used to fill the whole screen with solid cream for a moment. It is now a
+  soft tint, at most about once a second, and off with Reduce effects.
+- **Messages** wait under a boss's or realm's announcement instead of printing over its name.
+- **Tower.** The BOSS badge no longer covers the floor line, the floor is no longer written twice, and a locked mode's button
+  matches the rest of the game instead of being grey.
+- **Arena.** The opening tip sits at the foot of the field instead of over the fighters. The result shows your league badge and
+  a full-width button. Shop items have pictures. "1 win, 1 loss" instead of "1 wins, 1 losses".
+- **Rift.** The Bestiary shows each boss, as a shadow until you meet it. The rules appear on the Play page only. The strip no
+  longer cuts off "JACKPOT", and the Codex lines up in columns.
+- **Arcade.** Rune Echo and Perfect Strike have painted backdrops, Meteor Dash has a gilded bowl, and Resume and Play again
+  no longer look switched off.
+- **Easier to see.** Bestiary shadows and titles still to earn stand out from their cards; Today's icons are brighter.
+- **Smaller things.** "Erase everything" is red. The music track list matches the game. Corruption has its emblem. The key count
+  hides at zero. A new companion shows what its first milestone gives instead of "+0%". Rebirth says "Defeat its Realm
+  Guardian" at the gate instead of "0 stages to go".
+- **Lighter start.** The Journal's special-monster pictures (about 1.5 MB, added in the second pass) load when that page opens.
+
+## Unreleased — Second polish pass (1.2)
+
+- **Art that was missing.** The six constellations show their paintings (they were asked for before the art list had
+  loaded). Quests have a picture for their kind. Special monsters show as silhouettes, and in full once defeated. The
+  Shop's Vault page previews four of its Guardians, and the closed Arena page has art.
+- **Clearer icons.** Tab icons are larger and lit; menu, stat and filter icons are brighter; locks are a plain glyph, since
+  the painted chest-lock could not be read at that size. Companions still to come are visible instead of black.
+- **Tidier layouts.** Companion pictures and buttons line up at the top, with Evolve across the full width. Loadouts are
+  centred, Rift totals sit under their numbers, Kept and Reset line up, Rebirth and Ascend buttons match, and auto-salvage
+  uses the Settings switch. An empty strip in the Relic Vault is gone. "Best" and "Upgrade" no longer overlap in chests.
+- **Health bar.** Damage just dealt is amber, so the number on top stays readable.
+- **Small amounts.** Values from 0.05 to 1 show one decimal: a first companion hits for 0.7, not 0.
+- "Coming up" no longer shows when every companion is recruited.
+
+## Unreleased — Livelier fights (1.2)
+
+The main climb only: the Tower, raids, World Boss, Arena and Rift play as before. Numbers are in `BALANCE.flow`.
+
+- **Combo and Fury** (stage 3). The player's own taps build a combo worth up to 15% more tap damage. At 80 it becomes six
+  seconds of Fury: 50% more tap damage and 25% more gold. It fades after 1.5 seconds without a tap. Auto-tap does not build it.
+- **Weak points** (stage 4). A glowing spot appears every 6 to 10 seconds. Tapping it always crits, for 2.5 times the damage.
+- **Elites** (stage 8). About one monster in 25 is Armored (half damage except on its weak point), Swift (flees after ten
+  seconds) or Golden (ten times the gold). All pay more gold and may drop a key.
+- **Realm boss tricks** (stage 10). Each of the 14 realm bosses has its own: a shield, helpers, rage, mending or a veil,
+  answered with fast taps or a weak point hit. Beating it staggers the boss; otherwise it ends after five seconds.
+- **Companion Teams.** Eleven pairs give a bonus while both stand on the battlefield, so who is shown now matters. The
+  Companions tab lists them with a Use button. Every companion still fights, shown or not.
+- **New quests.** Six daily and two weekly quests: weak points, Fury, parries, Elites, chests and the Arcade. A quest appears
+  only once the player has reached its feature, and the day's board no longer depends on progress made that day.
+- **Balance.** Ten simulated play styles, before and after: reaching stage 100 takes most of them 0 to 25% less time, about the
+  same for idle players, and roughly half the time for the two slowest styles (no gear; no abilities or skill tree).
+- `session_end` statistics add `furies`, `weak_points`, `tricks_beaten` and `tricks_missed`. The save gains the tips already
+  shown and the stage each quest board began at, inside the unreleased version 45.
+
+## Unreleased — A better first hour (1.2)
+
+- **The tutorial teaches by doing.** Six lessons: tap, level up, hire a companion, beat the first boss, open the first
+  chest, then the menu. Each moves on when the player has done it, shows live progress and pays a small reward: gold,
+  gold, three Wooden Keys, 2 Realm Crystals (`BALANCE.firstSteps`). Rewards are paid once per save, even with the
+  tutorial skipped. Closing the game part-way picks up at the next lesson. The old Guardian portrait and hide-menu
+  steps are gone.
+- **The menu opens step by step.** New players start with Today and the Journal; the Shop opens at stage 3, Bestiary 5,
+  the seasonal event 6 (while one runs), Arcade 8, World Boss 12, Leaderboard 16, Guilds 20, Arena 60 and Corruption 100
+  (`BALANCE.menuStages`), or all at the first Rebirth. Each opens with a message and a New tag until visited. Today
+  lists only open places. Anyone who had already started playing keeps the whole menu.
+- **Bigger first moments.** The first companion, first boss and first Rare-or-better item get a full-screen
+  celebration that never blocks a tap.
+- **A reason to come back.** Today shows what will be waiting: tomorrow's reward, the gold the team earns while away
+  and the next place to open. Once a day, when a boss has the player stuck ten minutes or more into a visit, a message
+  says it is a good place to rest and points there. The iPhone Reminders button moved into this card.
+- **App Store rating.** Six seconds after a Rebirth the iPhone app asks Apple to show its rating prompt, at most once
+  every 120 days. Needs a new app build; the website never asks.
+- **Statistics tell players from tests.** Every event now carries `platform` (`ios`, `android`, `web_installed`, `web`)
+  and `test`. See [`docs/ANALYTICS.md`](docs/ANALYTICS.md). `sign_in` records the real sign-in method instead of
+  always `google`.
+- **Save version 45** (first-time rewards and opened menu places). App builds made before it cannot read these saves, so
+  release the website and the iPhone app close together.
+
 ## Unreleased — Events name themselves
 
 - The menu tile and its picture, the claim message, Today, the iPhone reminder and the battlefield pop-ups follow whichever

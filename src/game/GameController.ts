@@ -1,3 +1,5 @@
+import { wireFirstSteps } from './firstSteps';
+import type { MenuPlaceId } from '../content/firstSteps';
 import { onlineOpponent, type ArenaTeam, type BotOpponent, type Difficulty, type OnlineArenaPlayer } from '../content/arena';
 import { ArenaBattle, type ArenaEvent } from '../simulation/arena/ArenaBattle';
 import { AudioEngine } from '../audio/AudioEngine';
@@ -106,7 +108,7 @@ export class GameController {
   constructor(storage: StorageAdapter) {
     this.saves = new SaveManager(storage);
     this.storage = storage;
-    this.sim = new GameSimulation({ state: createInitialState(), bossTells: true });
+    this.sim = new GameSimulation({ state: createInitialState(), bossTells: true, battleFlow: true });
     this.main = this.sim;
   }
 
@@ -114,7 +116,7 @@ export class GameController {
     const result = this.saves.load();
     this.loadResult = result;
     if (result.source === 'newer') this.block('newerSave');
-    this.sim = new GameSimulation({ state: result.state, bossTells: true });
+    this.sim = new GameSimulation({ state: result.state, bossTells: true, battleFlow: true });
     this.main = this.sim;
     this.wireSimulation();
     this.sim.start();
@@ -163,6 +165,12 @@ export class GameController {
 
   private wireSimulation(): void {
     this.sim.events.on('checkpoint', () => this.scheduleSave());
+    wireFirstSteps(this.sim);
+  }
+
+  /** The player opened a menu place, so it is no longer New. */
+  visitMenuPlace(id: MenuPlaceId): void {
+    this.main.visitMenuPlace(id);
   }
 
   get settings(): Settings {
@@ -194,8 +202,8 @@ export class GameController {
     }
   }
 
-  tap(): TapResult | null {
-    return this.sim.tap();
+  tap(on: { weakPoint?: boolean } = {}): TapResult | null {
+    return this.sim.tap(on);
   }
 
   // ------------------------------------------------------------------ Arena
@@ -415,6 +423,14 @@ export class GameController {
     return ok;
   }
 
+  /** Puts a companion team on the battlefield. */
+  fieldTeam(id: string): boolean {
+    const ok = this.sim.fieldTeam(id);
+    this.audio.play(ok ? 'ui' : 'denied');
+    if (ok) this.saveNow();
+    return ok;
+  }
+
   upgradeCompanion(id: string): boolean {
     const ok = this.sim.upgradeCompanion(id, this.buyMode);
     this.audio.play(ok ? 'upgrade' : 'denied');
@@ -516,6 +532,12 @@ export class GameController {
     const crystals = this.sim.claimAchievement(id);
     this.audio.play(crystals !== null ? 'discovery' : 'denied');
     return crystals !== null;
+  }
+
+  claimAllAchievements(): number {
+    const crystals = this.sim.claimAllAchievements();
+    this.audio.play(crystals > 0 ? 'discovery' : 'denied');
+    return crystals;
   }
 
   startArcade(kind: ArcadeKind): boolean {
@@ -767,7 +789,7 @@ export class GameController {
     this.main.events.clear();
     const state = createInitialState();
     state.settings = settings;
-    this.sim = new GameSimulation({ state, bossTells: true });
+    this.sim = new GameSimulation({ state, bossTells: true, battleFlow: true });
     this.main = this.sim;
     this.wireSimulation();
     this.offlineReport = null;

@@ -374,7 +374,8 @@ export function runInstance(index: number): Metrics {
   const seed = 1000 + index;
   const rng = createRng(seed * 7 + 3);
   const clock = { t: startT };
-  const sim = new GameSimulation({ rng: createRng(seed), now: () => clock.t });
+  // FLOW=0 turns off combo, weak points, Elites, boss tricks and companion teams, to compare against.
+  const sim = new GameSimulation({ rng: createRng(seed), now: () => clock.t, bossTells: true, battleFlow: process.env.FLOW !== '0' });
   sim.start();
   const m: Metrics = {
     profile: p.id, seed, activeMin: 0, offlineHours: 0, highestStage: 1, rebirths: 0, rebirthAtMin: [], ascendAtMin: [], companionLevelsAtRebirth: [], evolvedAt: [], rebirthStage: [], marks: {},
@@ -400,6 +401,7 @@ export function runInstance(index: number): Metrics {
   let tapDebt = 0;
   let manageClock = 0;
   let parriedUid = -1;
+  let aimedId = -1;
   let sessionLeft = p.sessionMin * 60;
   const total = p.activeMin * 60;
 
@@ -410,7 +412,11 @@ export function runInstance(index: number): Metrics {
       tapDebt += STEP * p.tps;
       while (tapDebt >= 1) {
         tapDebt -= 1;
-        sim.tap();
+        // A player who parries well also spots weak points well.
+        const spot = sim.flow?.weakPoint;
+        const aimed = !!spot && spot.id !== aimedId && spot.window - spot.timeLeft >= 0.5;
+        if (aimed) aimedId = spot.id;
+        sim.tap({ weakPoint: aimed && rng() < p.parry });
       }
       const tell = sim.bossTell;
       if (tell && tell.windup > 0 && tell.uid !== parriedUid) {

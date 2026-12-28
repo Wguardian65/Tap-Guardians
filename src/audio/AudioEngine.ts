@@ -20,6 +20,10 @@ export type Sfx =
   | 'stageClear'
   | 'realm'
   | 'ability'
+  | 'fury'
+  | 'weakPoint'
+  | 'bossTrick'
+  | 'stagger'
   | 'discovery'
   | 'companion'
   | 'ui'
@@ -381,6 +385,30 @@ export class AudioEngine {
         [349.23, 440, 554.37, 783.99].forEach((f, i) => this.tone('sine', f, t + i * 0.045, 0.01, 0.2, 0.38, bus));
         this.noise(t, 0.45, 0.16, 'highpass', 2200, 7000, 1.1);
         this.tone('triangle', 220, t, 0.02, 0.12, 0.5, bus, 110);
+        break;
+      case 'fury':
+        // A rising roar under a bright rally of notes.
+        this.noise(t, 0.55, 0.3, 'bandpass', 300, 3200, 1.3);
+        this.tone('sawtooth', 98, t, 0.04, 0.2, 0.55, bus, 196);
+        [392, 523.25, 659.25, 783.99].forEach((f, i) => this.tone('triangle', f, t + 0.08 + i * 0.05, 0.005, 0.2, 0.34, bus));
+        break;
+      case 'weakPoint':
+        // Glass-bright, well above the ordinary critical hit.
+        this.tone('sine', 130 * v, t, 0.003, 0.6, 0.16, bus, 48);
+        [1568, 2349.3, 3136].forEach((f, i) => this.tone('sine', f * v, t + i * 0.025, 0.002, 0.16, 0.32, bus));
+        this.noise(t, 0.09, 0.28, 'highpass', 4200, 8000, 0.8);
+        break;
+      case 'bossTrick':
+        // Low and uneasy: something needs an answer.
+        this.tone('sawtooth', 110, t, 0.03, 0.22, 0.5, bus, 82);
+        this.tone('triangle', 233.08, t + 0.05, 0.02, 0.2, 0.45, bus);
+        this.tone('triangle', 329.63, t + 0.2, 0.02, 0.2, 0.45, bus);
+        break;
+      case 'stagger':
+        // The guard shatters and the boss reels.
+        this.noise(t, 0.3, 0.45, 'highpass', 2600, 900, 0.9);
+        this.tone('sine', 92, t, 0.003, 0.9, 0.4, bus, 30);
+        [523.25, 783.99, 1046.5].forEach((f, i) => this.tone('triangle', f, t + 0.06 + i * 0.05, 0.004, 0.2, 0.34, bus));
         break;
       case 'discovery':
         [659.25, 830.61, 987.77, 1318.5].forEach((f, i) => this.tone('triangle', f, t + i * 0.065, 0.008, 0.22, 0.32, bus));

@@ -3,6 +3,7 @@ import {
   seasonLabel,
   ARENA,
   ARENA_SHOP,
+  type ArenaShopItem,
   COMPANION_KITS,
   LEAGUES,
   ROLE_LABEL,
@@ -34,6 +35,7 @@ const ARENA_FLOORS = ['arena-floor-sky', 'arena-floor-ember', 'arena-floor-grove
 import { paintGuardian } from './GuardiansPanel';
 import { realmBackdropUrl } from './monsterPortrait';
 import { fillArtSlot, paintedUrl } from './paintedArt';
+import { paintedCosmeticPreviewUrl } from '../rendering/art/paintedFx';
 
 type View = 'hall' | 'battle' | 'result';
 
@@ -324,6 +326,7 @@ export class ArenaOverlay {
     if (lock) {
       this.hall.replaceChildren(
         h('div', { class: 'arena-locked', 'data-testid': 'arena-locked' }, [
+          h('img', { class: 'arena-locked__art', src: `${import.meta.env.BASE_URL}assets/ui/menu-arena.webp`, alt: '', draggable: 'false' }),
           h('h3', {}, ['The Arena is closed']),
           h('p', {}, [lock]),
           h('p', { class: 'setting-hint' }, [
@@ -350,7 +353,7 @@ export class ArenaOverlay {
         h('div', { class: 'arena-league__text' }, [
           h('strong', {}, [`${league.name} League`]),
           h('span', { 'data-testid': 'arena-rating' }, [`Rating ${a.rating}${next ? ` · ${next.from - a.rating} to ${next.name}` : ''}`]),
-          h('span', { class: 'arena-league__record' }, [`${a.wins} wins · ${a.losses} losses${a.streak > 1 ? ` · ${a.streak} win streak` : ''} · best ${a.best}`]),
+          h('span', { class: 'arena-league__record' }, [`${count(a.wins, 'win')} · ${count(a.losses, 'loss', 'losses')}${a.streak > 1 ? ` · ${a.streak} win streak` : ''} · best ${a.best}`]),
         ]),
         h('div', { class: 'arena-league__fights', 'data-testid': 'arena-fights' }, [h('strong', {}, [String(left)]), h('span', {}, [`of ${ARENA.fightsPerDay} fights today`])]),
       ]),
@@ -584,7 +587,7 @@ export class ArenaOverlay {
     const wins = list.filter((e) => e.won).length;
     return [
       h('h3', { class: 'arena-h' }, ['Match history']),
-      h('p', { class: 'setting-hint' }, [`Last ${list.length} fights: ${wins} won, ${list.length - wins} lost.`]),
+      h('p', { class: 'setting-hint' }, [`Last ${count(list.length, 'fight')}: ${wins} won, ${list.length - wins} lost.`]),
       h('ol', { class: 'arena-history', 'data-testid': 'arena-history' }, rows),
     ];
   }
@@ -695,7 +698,11 @@ export class ArenaOverlay {
           this.controller.audio.play(ok ? 'upgrade' : 'denied');
           if (ok) this.showHall();
         });
+        const art = h('span', { class: 'arena-shop__art', 'aria-hidden': 'true' });
+        const src = shopArt(item);
+        if (src) art.append(h('img', { src, alt: '', loading: 'lazy', draggable: 'false' }));
         return h('div', { class: 'arena-shop__item' }, [
+          art,
           h('div', { class: 'arena-shop__text' }, [h('strong', {}, [item.name]), h('span', {}, [item.text]), h('span', { class: 'arena-shop__left' }, [owned ? (item.reward.kind === 'title' ? 'Yours: pick it from your profile' : 'Yours: wear it from Equipment') : item.once ? 'One of a kind' : left > 0 ? `${left} left today` : 'Sold out today'])]),
           buy,
         ]);
@@ -1198,17 +1205,31 @@ export class ArenaOverlay {
     again.addEventListener('click', () => this.showHall());
     this.resultEl.replaceChildren(
       h('div', { class: `arena-result__card arena-result__card--${won ? 'win' : 'loss'}` }, [
+        this.leagueBadge(leagueOf(s.rating).id, leagueOf(s.rating).name),
         h('h3', {}, [won ? 'Victory!' : 'Defeat']),
         h('p', { class: 'arena-result__delta', 'data-testid': 'arena-result-rating' }, [
           last?.challenge ? `Challenge against ${arena?.offer.team.name ?? 'a player'}: practice, rating stays ${s.rating}` : last ? `Rating ${last.ratingDelta >= 0 ? '+' : ''}${last.ratingDelta} → ${s.rating}` : `Rating ${s.rating}`,
         ]),
         h('p', { class: 'arena-result__tokens', 'data-testid': 'arena-result-tokens' }, [last && !last.challenge ? `+${last.tokens} Arena Tokens` : '']),
-        h('p', { class: 'setting-hint' }, [`${leagueOf(s.rating).name} League · ${s.wins} wins, ${s.losses} losses${s.streak > 1 ? ` · ${s.streak} win streak` : ''}`]),
+        h('p', { class: 'setting-hint' }, [`${leagueOf(s.rating).name} League · ${count(s.wins, 'win')}, ${count(s.losses, 'loss', 'losses')}${s.streak > 1 ? ` · ${s.streak} win streak` : ''}`]),
         again,
       ]),
     );
   }
 }
+
+/** The picture beside an Arena shop item. */
+function shopArt(item: ArenaShopItem): string | null {
+  const ui = `${import.meta.env.BASE_URL}assets/ui/`;
+  const { kind, id, tier } = item.reward;
+  if (kind === 'essence') return `${ui}hud/essence.webp`;
+  if (kind === 'crystals') return `${ui}crystal.webp`;
+  if (kind === 'key') return `${ui}shop/${tier === 3 ? 'golden' : 'silver'}-key.webp`;
+  if (kind === 'title') return paintedUrl('journal/titles', id ?? '') ?? null;
+  return paintedUrl('cosmetics', id ?? '') ?? paintedCosmeticPreviewUrl(id ?? '');
+}
+
+const count = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 
 /** "5m ago", "3h ago", "2d ago". */
 function ago(ms: number): string {

@@ -157,7 +157,9 @@ export class PathsPanel {
         this.update();
       });
       const star = h('span', { class: 'asc-glyph', 'aria-hidden': 'true' });
-      fillArtSlot(star, 'skills/ascension', def.id, STAR_SVG);
+      const paint = (): void => fillArtSlot(star, 'skills/ascension', def.id, STAR_SVG);
+      paint();
+      onPaintedArtReady(paint);
       this.ascList.append(
         h('div', { class: 'asc-row' }, [star, h('div', { class: 'asc-info' }, [h('b', {}, [def.name, ' ', level]), h('span', {}, [def.description]), value]), btn]),
       );
@@ -424,7 +426,7 @@ export class PathsPanel {
     setClass(this.gateRing, 'rb-gate--ready', preview.allowed);
     this.applyRebirthPortal();
     setText(this.gateText, preview.allowed ? `+${preview.skillPoints}` : `${s.stage}`);
-    setText(this.gateSub, preview.allowed ? 'skill points' : `of ${gate}`);
+    setText(this.gateSub, preview.allowed ? 'points' : `of ${gate}`);
     if (preview.allowed) {
       setText(this.rebirthSummary, `The Realm Guardian of stage ${gate} has fallen. Rebirth now for ${preview.skillPoints} skill points, or push deeper first: every stage past the gate adds more.`);
       setText(this.rewardPoints, `+${preview.skillPoints} skill points`);
@@ -432,7 +434,8 @@ export class PathsPanel {
     } else {
       setText(this.rebirthSummary, `Defeat the Realm Guardian on stage ${gate} to Rebirth for skill points. Each Rebirth raises the gate by ${BALANCE.rebirth.stage} stages. You are on stage ${s.stage}.`);
       setText(this.rewardPoints, `${sp.rebirthBase}+ skill points at the gate`);
-      setText(this.rewardStart, `${Math.max(0, gate - s.stage)} stages to go`);
+      const toGo = gate - s.stage;
+      setText(this.rewardStart, toGo > 0 ? `${toGo} stage${toGo === 1 ? '' : 's'} to go` : 'Defeat its Realm Guardian');
     }
     this.rebirthBtn.disabled = !preview.allowed;
     setClass(this.rebirthBtn, 'buy-btn--ready', preview.allowed);

@@ -56,6 +56,8 @@ export class Analytics {
   private readonly recent: TrackedEvent[] = [];
   private sending = false;
   private timer = 0;
+  /** Added to every event as it is sent (see audience.ts). */
+  labels: () => Props = () => ({});
 
   constructor(client: SupabaseClient, storage: StorageAdapter, build: string, now = () => Date.now()) {
     this.client = client;
@@ -103,9 +105,10 @@ export class Analytics {
     if (this.sending || this.queue.length === 0) return;
     this.sending = true;
     const batch = this.queue.slice(0, BATCH);
+    const labels = clean(this.labels());
     try {
       const body = JSON.stringify(
-        batch.map((e) => ({ player: this.player, session: this.session, name: e.name, props: e.props, build: this.build, at: new Date(e.at).toISOString() })),
+        batch.map((e) => ({ player: this.player, session: this.session, name: e.name, props: { ...e.props, ...labels }, build: this.build, at: new Date(e.at).toISOString() })),
       );
       const res = await this.client.publicRest('events', {
         method: 'POST',

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { REALM_RECORDINGS, RECORDINGS, RECORDING_IDS, isRecordingId } from '../../src/audio/recordings';
 import { isMusicTrackId } from '../../src/audio/musicStyles';
@@ -11,10 +11,9 @@ describe('recorded music', () => {
   it('ships every recording with credits and an OpenGameArt source', () => {
     expect(RECORDING_IDS.length).toBe(8);
     for (const id of RECORDING_IDS) {
-      // The recordings are optional and kept out of the tracked tree (0.70.1); check any that are present.
-      const file = `public/assets/music/${id}.ogg`;
-      if (existsSync(file)) expect(statSync(file).size).toBeGreaterThan(100_000);
-      expect(credits).toContain(`${id}.ogg`);
+      const file = `public/assets/music/${id}.mp3`;
+      expect(statSync(file).size).toBeGreaterThan(100_000);
+      expect(credits).toContain(`${id}.mp3`);
       expect(credits).toContain(RECORDINGS[id].author);
       expect(RECORDINGS[id].source).toMatch(/^https:\/\/opengameart\.org\/content\//);
       expect(credits).toContain(RECORDINGS[id].source);
